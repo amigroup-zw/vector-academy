@@ -1,26 +1,27 @@
-# VECTOR Research Report (Phase 1 — Initial Discovery)
+# VECTOR Research Report (Phase 1 — Discovery, expanded)
 
-**Date:** 2026-11-12  
-**Status:** Partially completed (initial verified batch). This is not an exhaustive catalogue.
+**Date:** 2026-11-12 (updated)  
+**Status:** Partially completed (expanded verified batch). This is not an exhaustive catalogue.
 
 ## 1. Scope and method
 - Inspected existing Vector project (`vector-learning`): VP-001 engine/lab and VP-002 platform foundation are implemented and reusable (25 automated tests passing at audit time). Research-first mission proceeds without discarding working assets.
 - Conducted live web research and opened primary sources to verify titles, publishers, URLs, dates/edition signals, and licensing/terms where visible.
-- Compiled an initial **verified source register** (10 sources) in `VECTOR_SOURCE_REGISTER.xlsx/.csv` and licensing register in `VECTOR_CONTENT_LICENSING_REGISTER.xlsx/.csv`.
-- Prioritized authoritative OER, safety/regulatory guidance, manufacturer technical education, and simulators relevant to electrical foundations and safe fault-finding.
+- Compiled an expanded **verified/partially verified source register** (17 sources) in `VECTOR_SOURCE_REGISTER.xlsx/.csv` and licensing register in `VECTOR_CONTENT_LICENSING_REGISTER.xlsx/.csv` (regenerated via `research/build_registers.py`).
+- Prioritized authoritative OER, safety/regulatory guidance, manufacturer technical education, simulators, and licensing policy relevant to electrical foundations and safe fault-finding.
 
 ## 2. Key findings by category
 
 ### A. University and open educational resources
 - **MIT OpenCourseWare** provides structured EE courses (e.g., *Circuits and Electronics 6.002*, Spring 2007, Prof. Anant Agarwal) with lectures, notes, labs, assignments, exams. **License:** CC BY-NC-SA 4.0 per OCW Terms (verified). Strong for Level 1 foundations; redistribution/modification allowed with attribution, NC, SA.
-- **LibreTexts Engineering** hosts open textbooks such as *DC Electrical Circuit Analysis – A Practical Approach* (James M. Fiore), tagged CC BY-NC-SA 4.0 (verified page metadata). Suitable for DC theory, analysis methods, and practice problems.
-- **Gaps:** Need broader verified coverage (AC/three-phase, machines, power, measurements/instrumentation, control/automation labs) from complete courses with explicit licenses (Open AGH, European universities, additional open textbooks).
+- **LibreTexts Engineering** hosts open textbooks by James M. Fiore: *DC Electrical Circuit Analysis – A Practical Approach* and *AC Electrical Circuit Analysis – A Practical Approach*, both tagged CC BY-NC-SA 4.0 (verified page metadata). Suitable for DC/AC theory, analysis methods, and practice.
+- **Gaps:** Need broader verified coverage (three-phase, machines, power, measurements/instrumentation, control/automation labs) from complete courses with explicit licenses (Open AGH, European universities, additional open textbooks).
 
 ### B. Electrical safety and professional institutions
 - **OSHA (US)**: Control of Hazardous Energy (LOTO) topic page and linked standards/guidance verified. Authoritative for hazardous energy control concepts; U.S. regulatory context. Public information but verify per-document reuse terms.
-- **HSE (UK)**: *HSR25 – The Electricity at Work Regulations 1989 (Guidance)* third edition (Oct 2015), free PDF available; page states purpose and relevance. UK site content generally under OGL context, but document-specific notice must be confirmed before redistribution.
+- **HSE (UK)**: *HSR25 – The Electricity at Work Regulations 1989 (Guidance)* (3rd ed., Oct 2015) and *HSG85 – Electricity at work: Safe working practices* (3rd ed., 2013) verified with free PDF availability. HSE site states Open Government Licence v3.0 except where otherwise stated; document-specific notices must still be confirmed before redistribution.
+- **Electrical Safety First (UK)**: Best Practice Guides collection verified (including Guide 2: Safe isolation procedures, free PDFs). Practical, UK-focused guidance; copyright/redistribution terms should be verified before reuse beyond linking.
 - **IET/BS 7671**: Current wiring regulations/guidance are authoritative but **commercial/licensed** (not open). Critical for UK installation competence; Vector can teach standards-based reasoning and reference publicly available guidance without reproducing copyrighted clauses.
-- **Gaps:** Verified sources needed for ESFI, European safety bodies, South African and Zimbabwean institutions/regulations, and clear jurisdictional comparison (EU/UK/ZA/ZW). Binding legal requirements vs educational guidance must be distinguished per jurisdiction.
+- **Gaps:** Verified sources needed for ESFI (beyond BPGs), European safety bodies, South African and Zimbabwean institutions/regulations, and clear jurisdictional comparison (EU/UK/ZA/ZW). Binding legal requirements vs educational guidance must be distinguished per jurisdiction.
 
 ### C. Industrial equipment manufacturers
 - **Schneider Electric**: Electrical Installation Guide (IEC-aligned practical guidance) verified as major manufacturer resource; **proprietary/restricted** for reuse (reference/link/category C).
@@ -36,15 +37,15 @@
 - **Gaps:** Verified curricula/outcomes for European VET frameworks, South African QCTO, Zimbabwean polytechnics/apprenticeships, mining/manufacturing maintenance training.
 
 ### F. Interactive learning and simulation
-- **Falstad Circuit Simulator**: verified browser/offline simulator; educational for circuit behavior visualization. Source/license must be confirmed per repository before integration/redistribution.
-- **PhET Circuit Construction Kit**: verified platform; **licensing/version-dependent** (historical vs newer terms differ) — per-simulation verification required.
+- **Falstad Circuit Simulator**: verified browser/offline simulator; educational for circuit behavior visualization. Source commonly stated as GPL-2.0 in ecosystem, but exact repository license file should be confirmed before integration/redistribution (**partially verified**).
+- **PhET Circuit Construction Kit**: verified platform; **licensing/version-dependent**. PhET historical licensing page states HTML simulations published prior to 2026-03-29 were under CC BY 4.0; newer versions/terms differ — per-simulation/version verification required.
 - **OpenPLC v3**: verified open-source PLC runtime (GPL-3.0) but repository marked **archived/EOL** (v4 successor exists) — useful reference for automation/control learning with status caveats.
 - **Gaps:** Evaluate Tinkercad Circuits terms, OpenPLC v4/current docs, and suitability for industrial fault diagnosis (most basic simulators are conceptual, not industrial-grade).
 
-## 3. Licensing and reuse (initial classification)
-- **Category A (reusable, conditions apply):** MIT OCW and LibreTexts Fiore materials under CC BY-NC-SA 4.0; OpenPLC v3 under GPL-3.0 (verify scope). Attribution/NC/SA or GPL obligations apply.
-- **Category B (reference/link/verify):** US/UK government guidance pages and documents where open-government/public terms are likely but document-specific notices must be confirmed.
-- **Category C (commercial/proprietary):** Schneider guides, Fluke courses, IET/BSI standards/publications, most manufacturer training — link/reference only unless permission obtained.
+## 3. Licensing and reuse (expanded classification)
+- **Category A (reusable, conditions apply):** MIT OCW and LibreTexts Fiore (DC/AC) under CC BY-NC-SA 4.0; OpenPLC v3 under GPL-3.0; PhET historical simulations under CC BY 4.0 where version/date qualifies (verify per simulation); IEC 60364 Wikipedia overview under CC BY-SA 4.0 (orientation only, not standard text). Attribution/NC/SA or GPL/share-alike obligations apply as relevant.
+- **Category B (reference/link/verify):** US/UK government guidance and pages where open-government/public terms are likely but document-specific notices must be confirmed (OSHA, HSE HSR25/HSG85); Electrical Safety First free-download guides (copyright/terms to verify); Falstad license file confirmation pending.
+- **Category C (commercial/proprietary):** Schneider Installation Guide and Schneider Electric University, Fluke course, IET/BSI standards/publications, Siemens SITRAIN portfolio — link/reference only unless permission obtained.
 
 ## 4. Implications for Vector curriculum/product
 - Strong, licensable foundations exist for **DC circuit theory and conceptual labs** (OER). Safety can be grounded in **authoritative guidance** with careful jurisdictional framing.
@@ -52,5 +53,5 @@
 - Scenario-based learning must progressively disclose evidence, require reasoning, and enforce safety boundaries (simulation vs real work).
 
 ## 5. Evidence and limitations
-- All entries in the register include source URLs and verification status. No standards clauses, proprietary content, or unverified programme details are fabricated.
-- This report reflects an **initial batch (10 sources)**; target 100–150 requires continued systematic discovery and verification across all mandated categories and jurisdictions. See `VECTOR_SOURCE_GAPS.md` and `VECTOR_PROGRESS_REGISTER.md`.
+- All entries in the register include source URLs and verification/acquisition status. No standards clauses, proprietary content, or unverified programme details are fabricated.
+- This report reflects an **expanded batch (17 sources)**; target 100–150 requires continued systematic discovery and verification across all mandated categories and jurisdictions (notably AC/3-phase/machines/instrumentation, EU/ZA/ZW safety/vocational sources, manufacturer document-level indexes with terms, and standards public guidance). See `VECTOR_SOURCE_GAPS.md` and `VECTOR_PROGRESS_REGISTER.md`.

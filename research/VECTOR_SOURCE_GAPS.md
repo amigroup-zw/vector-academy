@@ -1,16 +1,18 @@
 # VECTOR Source Gaps (Phase 1)
 
-**Date:** 2026-11-12  
-**Status:** Initial assessment. Gaps must be addressed through continued verified discovery and, where necessary, original content creation with expert review.
+**Date:** 2026-11-12 (updated)  
+**Status:** Ongoing assessment (17 verified/partially verified sources catalogued). Gaps must be addressed through continued verified discovery and, where necessary, original content creation with expert review.
 
 ## 1. Coverage gaps by mandated category
 
 ### A. University and open educational resources
-- **Missing/insufficient (verified):** Open AGH materials; complete European university EE courses with clear reuse licenses; additional open textbooks/labs for AC systems, three-phase power, electrical machines, power engineering, instrumentation/measurements, control systems, industrial automation, engineering mathematics.
+- **Progress:** Verified CC BY-NC-SA textbooks for DC and AC circuit analysis (Fiore/LibreTexts) and MIT OCW 6.002.
+- **Missing/insufficient (verified):** Open AGH materials; complete European university EE courses with clear reuse licenses; additional open textbooks/labs for three-phase power, electrical machines, power engineering, instrumentation/measurements, control systems, industrial automation, engineering mathematics.
 - **Need:** Prioritize complete, structured courses and lab exercises with explicit redistribution permissions (CC/OER licenses).
 
 ### B. Electrical safety and professional institutions
-- **Missing/insufficient (verified):** Electrical Safety First resources; European electrical safety organizations; South African electrical safety/vocational institutions; Zimbabwean electrical training institutions; detailed jurisdictional mapping (EU/UK/ZA/ZW) for safe isolation, LOTO, verification of absence of voltage, PPE, risk assessment.
+- **Progress:** Verified UK/US guidance sources (OSHA LOTO, HSE HSR25, HSE HSG85, Electrical Safety First Best Practice Guides incl. safe isolation).
+- **Missing/insufficient (verified):** Electrical Safety First document-level terms verification for reuse; European electrical safety organizations; South African electrical safety/vocational institutions; Zimbabwean electrical training institutions; detailed jurisdictional mapping (EU/UK/ZA/ZW) for safe isolation, LOTO, verification of absence of voltage, PPE, risk assessment.
 - **Need:** Distinguish educational guidance vs binding legal requirements per jurisdiction; collect publicly reusable guidance.
 
 ### C. Industrial equipment manufacturers (documentation & training)
