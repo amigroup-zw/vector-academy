@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vector Learning - 12 V Lamp Laboratory</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #111827; color: #e5e7eb; }
+    .layout { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; padding: 12px; }
+    .panel { background: #1f2937; border: 1px solid #374151; border-radius: 8px; padding: 12px; }
+    h1 { font-size: 1.25rem; margin: 0 0 8px 0; }
+    h2 { font-size: 1.05rem; margin: 12px 0 6px; color: #93c5fd; }
+    button { background: #2563eb; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; margin: 2px; }
+    button.secondary { background: #374151; }
+    button.danger { background: #dc2626; }
+    select, input, textarea { background: #111827; color: #e5e7eb; border: 1px solid #374151; border-radius: 4px; padding: 4px; }
+    .meter { font-family: monospace; font-size: 1.4rem; background: #000; color: #22c55e; padding: 8px; border-radius: 6px; text-align: center; min-height: 36px; }
+    .status { padding: 6px; border-radius: 4px; background: #111827; }
+    svg { width: 100%; height: 320px; background: #0f172a; border-radius: 6px; }
+    .log { max-height: 200px; overflow: auto; font-size: 0.8rem; font-family: monospace; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0; }
+    label { font-size: 0.85rem; color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="panel">
+      <h1>Vector Learning — 12 V Lamp Laboratory</h1>
+      <div id="symptom" class="status"></div>
+      <svg id="circuit" viewBox="0 0 600 320"></svg>
+      <h2>Safety Status</h2>
+      <div id="safetyStatus" class="status"></div>
+      <div class="row">
+        <button id="identifySupply">Identify Supply</button>
+        <button id="isolateSupply">Isolate Supply</button>
+        <button id="verifyIsolation">Verify Isolation</button>
+        <button id="reenergise">Re-energise</button>
+      </div>
+      <h2>Component Actions</h2>
+      <div class="row">
+        <button id="toggleSwitch">Toggle Switch</button>
+        <button id="replaceFuse">Replace Fuse</button>
+        <button id="inspectFuse">Inspect Fuse</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Multimeter</h2>
+      <div class="row">
+        <label>Mode</label>
+        <select id="meterMode">
+          <option value="voltage">DC Voltage</option>
+          <option value="resistance">Resistance</option>
+          <option value="continuity">Continuity</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>Red probe</label>
+        <select id="redProbe"></select>
+        <label>Black probe</label>
+        <select id="blackProbe"></select>
+      </div>
+      <button id="measure">Measure</button>
+      <div id="meterDisplay" class="meter">---</div>
+      <div id="meterNote" class="status"></div>
+
+      <h2>Diagnosis</h2>
+      <div class="row">
+        <select id="diagComponent"></select>
+        <select id="diagFault">
+          <option value="open">Open circuit</option>
+          <option value="short">Short circuit</option>
+          <option value="degraded">Degraded</option>
+        </select>
+      </div>
+      <textarea id="diagNotes" rows="3" placeholder="Evidence / reasoning" style="width:100%"></textarea>
+      <button id="submitDiagnosis">Submit Diagnosis</button>
+
+      <h2>Score</h2>
+      <div id="score" class="status"></div>
+
+      <h2>Actions</h2>
+      <button id="exportAttempt">Export Attempt JSON</button>
+      <button id="showLog">Show Log</button>
+      <div id="log" class="log"></div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

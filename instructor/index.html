@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vector Instructor Viewer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 20px; background: #111827; color: #e5e7eb; }
+    pre { background: #1f2937; padding: 12px; border-radius: 6px; overflow: auto; max-height: 60vh; }
+    input { background: #1f2937; color: #e5e7eb; border: 1px solid #374151; padding: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Instructor Results Viewer (Static)</h1>
+  <p>Load an exported attempt JSON file.</p>
+  <input type="file" id="file" accept="application/json" />
+  <div id="out"></div>
+  <script>
+    document.getElementById('file').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const text = await f.text();
+      const data = JSON.parse(text);
+      const el = document.getElementById('out');
+      el.innerHTML = '<h2>Attempt ' + data.attemptId + '</h2>' +
+        '<p>Scenario: ' + data.scenarioId + ' v' + data.scenarioVersion + '</p>' +
+        '<p>Status: ' + data.status + '</p>' +
+        '<p>Score: ' + (data.score ? JSON.stringify(data.score) : 'n/a') + '</p>' +
+        '<h3>Action Log</h3><pre>' + JSON.stringify(data.actionLog, null, 2) + '</pre>' +
+        '<h3>Measurements</h3><pre>' + JSON.stringify(data.measurements, null, 2) + '</pre>';
+    });
+  </script>
+</body>
+</html>

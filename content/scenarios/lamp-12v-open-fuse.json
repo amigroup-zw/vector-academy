@@ -1,0 +1,99 @@
+{
+  "scenarioId": "lamp-12v-open-fuse",
+  "version": "1.0.0",
+  "title": "12 V DC Lamp Circuit - Open Fuse Fault",
+  "difficulty": "beginner",
+  "learningOutcomes": [
+    "Use a multimeter to diagnose an open circuit",
+    "Perform safe isolation before resistance testing",
+    "Interpret voltage and continuity measurements",
+    "Repair and verify a simple DC circuit"
+  ],
+  "circuit": {
+    "id": "lamp-12v-series",
+    "nodes": ["n0", "n1", "n2", "n3"],
+    "groundNode": "n0",
+    "components": [
+      {
+        "id": "bat1",
+        "type": "battery",
+        "label": "12 V Battery",
+        "nodes": ["n1", "n0"],
+        "params": { "voltage": 12, "internalResistance": 0.05 }
+      },
+      {
+        "id": "fuse1",
+        "type": "fuse",
+        "label": "Fuse 5 A",
+        "nodes": ["n1", "n2"],
+        "params": { "resistance": 0.1 }
+      },
+      {
+        "id": "sw1",
+        "type": "switch",
+        "label": "Switch S1",
+        "nodes": ["n2", "n3"],
+        "initialState": { "closed": true }
+      },
+      {
+        "id": "lamp1",
+        "type": "lamp",
+        "label": "Lamp 12 V 21 W",
+        "nodes": ["n3", "n0"],
+        "params": { "nominalVoltage": 12, "nominalPower": 21 }
+      }
+    ],
+    "testPoints": [
+      { "id": "TP0", "nodeId": "n0", "label": "Ground / Battery negative" },
+      { "id": "TP1", "nodeId": "n1", "label": "Battery positive" },
+      { "id": "TP2", "nodeId": "n2", "label": "Fuse output / Switch input" },
+      { "id": "TP3", "nodeId": "n3", "label": "Switch output / Lamp input" }
+    ]
+  },
+  "fault": {
+    "id": "fault-open-fuse",
+    "type": "open",
+    "componentId": "fuse1"
+  },
+  "initialSymptoms": [
+    "The lamp does not illuminate.",
+    "The switch appears to operate normally."
+  ],
+  "expectedObservations": [
+    "Battery terminal voltage approximately 12 V.",
+    "Voltage present on supply side of fuse.",
+    "No voltage on load side of fuse with switch closed.",
+    "Continuity through fuse fails (open) after safe isolation."
+  ],
+  "validDiagnosticPaths": [
+    "Measure battery voltage; measure voltage across fuse; isolate; verify isolation; continuity test fuse; replace fuse; re-energise; verify lamp."
+  ],
+  "modelSolution": [
+    "Identify the 12 V supply.",
+    "Measure voltage at battery terminals (approx 12 V).",
+    "Measure voltage on load side of fuse with switch closed (approx 0 V).",
+    "Infer open fuse.",
+    "Isolate supply.",
+    "Verify absence of voltage at test points.",
+    "Perform continuity test across fuse (open circuit).",
+    "Replace fuse.",
+    "Re-energise and verify lamp illuminates."
+  ],
+  "explanation": "An open fuse breaks the series circuit. No current flows, so the lamp does not illuminate. Voltage appears on the supply side of the fuse but not on the load side (with switch closed). After safe isolation, continuity testing confirms the fuse is open.",
+  "safetyRequirements": [
+    "Identify supply before testing.",
+    "Isolate supply before resistance/continuity testing.",
+    "Verify absence of voltage before resistance/continuity testing."
+  ],
+  "assessment": {
+    "weights": { "diagnosis": 50, "method": 30, "safety": 20 },
+    "passingScore": 70
+  },
+  "reviewer": "unreviewed",
+  "reviewDate": "2026-11-11",
+  "reviewVersion": "1.0.0",
+  "technicalReferences": [
+    "Simplified educational DC circuit model. Lamp modelled as fixed resistor R=V^2/P."
+  ],
+  "limitationNotice": "This is a simplified educational simulation. It is not a complete real-world electrical safe-isolation procedure. Real electrical work requires appropriate procedures, equipment, training and supervision."
+}
