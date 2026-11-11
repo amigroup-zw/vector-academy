@@ -1,27 +1,18 @@
 # PROJECT_STATUS
 
 ## Environment
-- Windows, Node v24.18.0, npm 11.16.0, git 2.55.
-- Empty working directory; no existing Vector project. `vector` (Python) unrelated.
-- Created project in current directory.
+- Windows, Node v24.18.0, npm 11.16.0.
 
 ## Implemented
-- TypeScript + Vite + Vitest project.
-- MNA DC solver with open/short handling, partial pivoting, singularity detection.
-- Multimeter (voltage loading, resistance, continuity).
-- Safety state machine.
-- Scenario schema (Zod) + 12 V lamp scenario.
-- Fault engine, assessment engine.
-- PWA build (service worker).
-- UI (basic).
-- IndexedDB persistence implemented (saveAttempt). Export also available.
-- Instructor static viewer.
+- Vector Engine: MNA solver, multimeter, safety, fault, assessment.
+- VP-001: 12 V lamp lab, scenario, tests, PWA.
+- VP-002 (foundation): Vector Practice app shell with navigation, course schema/content, learning path/lesson player, lab launcher integration, assessments view, competencies, instructor workspace (import JSON), progress persistence (localStorage + IndexedDB attempts), course manifest and download-state marker.
 
 ## Tests
-- 23 tests passing (npm test).
+- `npm test` → exit 0, 6 files, 25 tests passed.
+- `npm run build` → exit 0, PWA generated.
 
 ## Known limitations
-- UI is basic; no IndexedDB persistence yet (records exported as JSON).
-- No Android APK.
-- Moodle/Kolibri POC docs only.
-- PWA icons not included.
+- Course is bundled in build (no remote download flow); manifest/integrity is basic.
+- Full offline journey (airplane mode) and complete learner-journey screenshots not captured in this run.
+- Instructor workspace is local-import only (no backend/accounts).

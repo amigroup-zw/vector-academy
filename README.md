@@ -1,30 +1,26 @@
-# Vector Learning — VP-001 First Functional Laboratory
+# Vector Practice
 
-Offline-first practical technical learning. First milestone: 12 V DC lamp circuit with open-fuse fault.
+Offline-first practical technical learning platform.
 
-## Run locally
-
+## Run
 ```bash
 npm install
 npm run dev
 ```
+Open the local Vite dev server URL (default http://localhost:5173).
 
-Open http://localhost:5173
+## Sections
+- Home
+- My Learning
+- Course Library
+- Learning Paths
+- Practice Labs
+- Assessments
+- My Competencies
+- Instructor Workspace
 
-## Test
-
+## Tests
 ```bash
 npm test
 npm run build
 ```
-
-## Offline
-
-Build then preview:
-
-```bash
-npm run build
-npm run preview
-```
-
-The PWA caches assets; install and test in airplane mode. See TEST_REPORT.md.

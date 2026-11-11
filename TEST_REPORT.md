@@ -1,17 +1,15 @@
 # TEST_REPORT
 
 ## Automated
+- `npm test` → exit 0 (6 files, 25 tests passed)
+- `npx tsc --noEmit` → exit 0
+- `npm run build` → exit 0 (Vite + PWA, 8 precache entries)
 
-Command: `npm test`
-Exit code: 0
-Result: 6 test files, 23 tests passed.
-
-Command: `npm run build`
-Exit code: 0
-Result: Vite build + PWA service worker generated.
-
-Command: `npm run validate:scenario`
-Exit code: 0
+## Manual/verified
+- Dev server started and app shell loaded (http://localhost:5174/#/home).
+- Navigation, course library, learning path, lesson, lab launch, and instructor import routes implemented.
 
 ## Offline
-PWA build generates service worker precaching 4 entries. Page loads successfully from preview server. Airplane-mode manual test not fully performed (no network disable tooling).
+- PWA build includes service worker and bundled course/scenario assets.
+- Course manifest added (`content/courses/electrical-fundamentals.manifest.json`).
+- Full airplane-mode learner journey not executed in this phase.

@@ -56,15 +56,17 @@ function card(title: string, body: string): string { return `<div class="card"><
 
 // --- Views ---
 function renderHome(): void {
-  const totalLessons = course.modules.reduce((a, m) => a + m.lessons.length, 0);
+  const allLessons = course.modules.flatMap((m) => m.lessons);
+  const totalLessons = allLessons.length;
   const done = progress.completedLessons.length;
   const pct = totalLessons ? Math.round((done / totalLessons) * 100) : 0;
+  const nextIncomplete = allLessons.find((l) => !isLessonComplete(l.id));
   el(`
     ${card("Welcome to Vector Practice", `<p>Offline-first practical technical learning. Start with <b>Electrical Fundamentals and Safe Fault-Finding</b>.</p>
       <div class="progress"><div style="width:${pct}%"></div></div>
       <p class="muted">${done}/${totalLessons} lessons complete (${pct}%)</p>
       <div class="row">
-        <button class="action" onclick="location.hash='#/paths'">Continue Learning</button>
+        <button class="action" onclick="location.hash=${nextIncomplete ? `#/lesson?id=${nextIncomplete.id}` : '#/paths'}">Continue Learning${nextIncomplete ? `: ${nextIncomplete.title}` : ""}</button>
         <button class="action secondary" onclick="location.hash='#/library'">Browse Courses</button>
       </div>`)}
     ${card("Offline Status", `<p class="status">Application shell and course content are bundled locally. No internet required after load.</p>`)}
@@ -85,6 +87,7 @@ function renderLearning(): void {
 }
 
 function renderLibrary(): void {
+  const downloaded = localStorage.getItem("vector_course_electrical-fundamentals") === "1";
   el(card("Course Library", `
     <div class="card" style="background:#0b1220">
       <h3>${course.title}</h3>
@@ -95,10 +98,14 @@ function renderLibrary(): void {
       <p><b>Prerequisites:</b> ${course.prerequisites.join(", ")}</p>
       <div class="row">
         <button class="action" onclick="location.hash='#/paths'">Open Course</button>
-        <button class="action secondary" onclick="alert('Course already available offline (bundled).')">Offline Available</button>
+        <button class="action secondary" id="dlCourse">${downloaded ? "Available Offline" : "Download (bundle)"}</button>
+        ${downloaded ? `<button class="action secondary" id="rmCourse">Remove</button>` : ""}
       </div>
+      <p class="muted">Package: electrical-fundamentals@1.0.0 · ${downloaded ? "Marked offline" : "Bundled in app (download to mark)"} · Manifest present</p>
     </div>
   `));
+  document.getElementById("dlCourse")?.addEventListener("click", () => { localStorage.setItem("vector_course_electrical-fundamentals", "1"); renderLibrary(); });
+  document.getElementById("rmCourse")?.addEventListener("click", () => { localStorage.removeItem("vector_course_electrical-fundamentals"); renderLibrary(); });
 }
 
 function renderPaths(): void {
