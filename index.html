@@ -3,86 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vector Learning - 12 V Lamp Laboratory</title>
+  <title>Vector Practice</title>
   <style>
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #111827; color: #e5e7eb; }
-    .layout { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; padding: 12px; }
-    .panel { background: #1f2937; border: 1px solid #374151; border-radius: 8px; padding: 12px; }
-    h1 { font-size: 1.25rem; margin: 0 0 8px 0; }
-    h2 { font-size: 1.05rem; margin: 12px 0 6px; color: #93c5fd; }
-    button { background: #2563eb; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; margin: 2px; }
-    button.secondary { background: #374151; }
-    button.danger { background: #dc2626; }
-    select, input, textarea { background: #111827; color: #e5e7eb; border: 1px solid #374151; border-radius: 4px; padding: 4px; }
-    .meter { font-family: monospace; font-size: 1.4rem; background: #000; color: #22c55e; padding: 8px; border-radius: 6px; text-align: center; min-height: 36px; }
-    .status { padding: 6px; border-radius: 4px; background: #111827; }
-    svg { width: 100%; height: 320px; background: #0f172a; border-radius: 6px; }
-    .log { max-height: 200px; overflow: auto; font-size: 0.8rem; font-family: monospace; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0; }
-    label { font-size: 0.85rem; color: #9ca3af; }
+    :root { --bg:#0b1220; --panel:#111827; --card:#1f2937; --border:#334155; --text:#e5e7eb; --muted:#94a3b8; --accent:#3b82f6; --ok:#22c55e; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin:0; background:var(--bg); color:var(--text); }
+    .shell { display:grid; grid-template-columns: 220px 1fr; min-height:100vh; }
+    @media (max-width:768px){ .shell { grid-template-columns:1fr; } .nav { display:flex; overflow:auto; } .nav button { flex:0 0 auto; } }
+    .nav { background:var(--panel); border-right:1px solid var(--border); padding:12px; display:flex; flex-direction:column; gap:6px; }
+    .nav h1 { font-size:1rem; margin:0 0 8px; color:#93c5fd; }
+    .nav button { background:transparent; color:var(--text); border:1px solid transparent; text-align:left; padding:8px 10px; border-radius:8px; cursor:pointer; font-size:.9rem; }
+    .nav button.active { background:#1e3a8a; border-color:#3b82f6; }
+    .nav button:hover { background:#1f2937; }
+    .main { padding:16px; overflow:auto; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px; }
+    h2 { font-size:1.05rem; margin:0 0 8px; color:#93c5fd; }
+    h3 { font-size:.9rem; margin:10px 0 4px; color:var(--muted); }
+    button.action { background:var(--accent); color:#fff; border:none; padding:7px 12px; border-radius:8px; cursor:pointer; margin:2px; font-size:.85rem; }
+    button.secondary { background:#334155; }
+    button.danger { background:#ef4444; }
+    select, input, textarea { background:#0b1220; color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px; font-size:.85rem; }
+    textarea { width:100%; }
+    .meter { font-family: ui-monospace, monospace; font-size:1.5rem; background:#000; color:var(--ok); padding:10px; border-radius:8px; text-align:center; min-height:40px; }
+    .status { padding:8px; border-radius:8px; background:#0b1220; border:1px solid var(--border); font-size:.85rem; }
+    svg { width:100%; height:260px; background:#0a1020; border-radius:8px; border:1px solid var(--border); }
+    .log { max-height:200px; overflow:auto; font-size:.75rem; font-family: ui-monospace, monospace; background:#0b1220; padding:8px; border-radius:8px; border:1px solid var(--border); white-space:pre-wrap; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0; }
+    label { font-size:.8rem; color:var(--muted); }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#334155; font-size:.75rem; margin:2px; }
+    .cols { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .note { font-size:.75rem; color:var(--muted); margin-top:4px; }
+    .progress { height:8px; background:#334155; border-radius:4px; overflow:hidden; }
+    .progress > div { height:100%; background:var(--accent); }
+    ul.clean { padding-left:18px; }
+    .muted { color:var(--muted); }
   </style>
 </head>
 <body>
-  <div class="layout">
-    <div class="panel">
-      <h1>Vector Learning — 12 V Lamp Laboratory</h1>
-      <div id="symptom" class="status"></div>
-      <svg id="circuit" viewBox="0 0 600 320"></svg>
-      <h2>Safety Status</h2>
-      <div id="safetyStatus" class="status"></div>
-      <div class="row">
-        <button id="identifySupply">Identify Supply</button>
-        <button id="isolateSupply">Isolate Supply</button>
-        <button id="verifyIsolation">Verify Isolation</button>
-        <button id="reenergise">Re-energise</button>
-      </div>
-      <h2>Component Actions</h2>
-      <div class="row">
-        <button id="toggleSwitch">Toggle Switch</button>
-        <button id="replaceFuse">Replace Fuse</button>
-        <button id="inspectFuse">Inspect Fuse</button>
-      </div>
-    </div>
-    <div class="panel">
-      <h2>Multimeter</h2>
-      <div class="row">
-        <label>Mode</label>
-        <select id="meterMode">
-          <option value="voltage">DC Voltage</option>
-          <option value="resistance">Resistance</option>
-          <option value="continuity">Continuity</option>
-        </select>
-      </div>
-      <div class="row">
-        <label>Red probe</label>
-        <select id="redProbe"></select>
-        <label>Black probe</label>
-        <select id="blackProbe"></select>
-      </div>
-      <button id="measure">Measure</button>
-      <div id="meterDisplay" class="meter">---</div>
-      <div id="meterNote" class="status"></div>
-
-      <h2>Diagnosis</h2>
-      <div class="row">
-        <select id="diagComponent"></select>
-        <select id="diagFault">
-          <option value="open">Open circuit</option>
-          <option value="short">Short circuit</option>
-          <option value="degraded">Degraded</option>
-        </select>
-      </div>
-      <textarea id="diagNotes" rows="3" placeholder="Evidence / reasoning" style="width:100%"></textarea>
-      <button id="submitDiagnosis">Submit Diagnosis</button>
-
-      <h2>Score</h2>
-      <div id="score" class="status"></div>
-
-      <h2>Actions</h2>
-      <button id="exportAttempt">Export Attempt JSON</button>
-      <button id="showLog">Show Log</button>
-      <div id="log" class="log"></div>
-    </div>
+  <div class="shell">
+    <nav class="nav" id="nav">
+      <h1>Vector Practice</h1>
+      <button data-route="#/home">Home</button>
+      <button data-route="#/learning">My Learning</button>
+      <button data-route="#/library">Course Library</button>
+      <button data-route="#/paths">Learning Paths</button>
+      <button data-route="#/labs">Practice Labs</button>
+      <button data-route="#/assessments">Assessments</button>
+      <button data-route="#/competencies">My Competencies</button>
+      <button data-route="#/instructor">Instructor Workspace</button>
+    </nav>
+    <main class="main" id="app"></main>
   </div>
   <script type="module" src="/src/main.ts"></script>
 </body>

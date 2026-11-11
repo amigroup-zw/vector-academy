@@ -1,0 +1,305 @@
+import { ScenarioSchema } from "../../schemas/scenario";
+import scenarioJson from "../../content/scenarios/lamp-12v-open-fuse.json";
+import { buildRuntimeCircuit, applyFault, toggleSwitch, replaceComponent } from "../../engine/circuit";
+import { solveCircuit } from "../../engine/solver";
+import {
+  measureVoltageDC, measureResistance, measureContinuity, METER_INPUT_IMPEDANCE_OHMS,
+} from "../../engine/multimeter";
+import { SafetyController } from "../../engine/safety";
+import { scoreAttempt } from "../../engine/assessment";
+import { saveAttempt } from "../storage";
+import type { Scenario, AttemptRecord, ActionEvent, MeasurementResult } from "../../engine/types";
+
+export function renderLampLab(container: HTMLElement): void {
+  const scenario = ScenarioSchema.parse(scenarioJson) as unknown as Scenario;
+  const engineVersion = "0.1.0";
+  const circuit = buildRuntimeCircuit(scenario.circuit);
+  applyFault(circuit, scenario.fault);
+  const safety = new SafetyController();
+  const attemptId = "attempt-" + Math.random().toString(36).slice(2, 10);
+  const learnerId = "learner-" + Math.random().toString(36).slice(2, 10);
+  const attempt: AttemptRecord = {
+    attemptId, learnerId, scenarioId: scenario.scenarioId, scenarioVersion: scenario.version,
+    engineVersion, startedAt: new Date().toISOString(), status: "in_progress",
+    actionLog: [], measurements: [], safetyEvents: [],
+  };
+
+  let sourcesEnabled = true;
+
+  container.innerHTML = `
+    <div class="card">
+      <h2>12 V DC Lamp — Fault-Finding Laboratory</h2>
+      <div id="symptom" class="status"></div>
+      <svg id="circuit" viewBox="0 0 640 260"></svg>
+      <div class="row">
+        <span class="pill" id="pillSources">Sources</span>
+        <span class="pill" id="pillSwitch">Switch</span>
+        <span class="pill" id="pillFuse">Fuse</span>
+        <span class="pill" id="pillLamp">Lamp</span>
+      </div>
+      <h3>Electrical State</h3>
+      <div id="nodeVoltages" class="status"></div>
+      <h3>Safety</h3>
+      <div id="safetyStatus" class="status"></div>
+      <div class="row">
+        <button class="action" id="identifySupply">1. Identify Supply</button>
+        <button class="action" id="isolateSupply">2. Isolate Supply</button>
+        <button class="action" id="verifyIsolation">3. Verify Isolation</button>
+        <button class="action secondary" id="reenergise">Re-energise</button>
+      </div>
+      <h3>Component Actions</h3>
+      <div class="row">
+        <button class="action" id="toggleSwitch">Toggle Switch</button>
+        <button class="action" id="replaceFuse">Replace Fuse</button>
+        <button class="action secondary" id="inspectFuse">Inspect Fuse</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Multimeter</h2>
+      <div class="row">
+        <label>Mode</label>
+        <select id="meterMode">
+          <option value="voltage">DC Voltage</option>
+          <option value="resistance">Resistance</option>
+          <option value="continuity">Continuity</option>
+        </select>
+      </div>
+      <div class="cols">
+        <div><label>Red probe</label><select id="redProbe" style="width:100%"></select></div>
+        <div><label>Black probe</label><select id="blackProbe" style="width:100%"></select></div>
+      </div>
+      <div class="row">
+        <button class="action" id="measure">Measure</button>
+        <button class="action secondary" id="measureAll">Measure All Voltages</button>
+      </div>
+      <div id="meterDisplay" class="meter">---</div>
+      <div id="meterNote" class="note"></div>
+      <h2>Diagnosis</h2>
+      <div class="cols">
+        <select id="diagComponent"></select>
+        <select id="diagFault">
+          <option value="open">Open circuit</option>
+          <option value="short">Short circuit</option>
+          <option value="degraded">Degraded</option>
+        </select>
+      </div>
+      <textarea id="diagNotes" rows="3" placeholder="Evidence / reasoning"></textarea>
+      <div class="row"><button class="action" id="submitDiagnosis">Submit Diagnosis</button></div>
+      <h2>Score</h2>
+      <div id="score" class="status"></div>
+      <h2>Records</h2>
+      <div class="row">
+        <button class="action" id="exportAttempt">Export Attempt JSON</button>
+        <button class="action secondary" id="showLog">Toggle Log</button>
+      </div>
+      <div id="log" class="log" style="display:none"></div>
+    </div>
+  `;
+
+  const $ = (id: string) => container.querySelector("#" + id) as HTMLElement;
+
+  function logEvent(type: ActionEvent["type"], payload: Record<string, unknown> = {}): void {
+    const ev: ActionEvent = { id: "ev-" + Math.random().toString(36).slice(2, 8), timestamp: new Date().toISOString(), type, payload };
+    attempt.actionLog.push(ev);
+    if (type === "unsafe_measurement_attempt") attempt.safetyEvents.push(ev);
+    renderLog();
+  }
+  function tpNodeId(tpId: string): string {
+    const tp = scenario.circuit.testPoints.find((t) => t.id === tpId);
+    return tp ? tp.nodeId : tpId;
+  }
+  function renderSafety(): void {
+    ($("safetyStatus") as HTMLElement).textContent = `State: ${safety.state} | Identified: ${safety.supplyIdentified} | Isolated: ${safety.isolated} | Verified: ${safety.verified}`;
+  }
+  function renderSymptom(): void { ($("symptom") as HTMLElement).textContent = "Symptom: " + scenario.initialSymptoms.join(" "); }
+  function renderMeterDisplay(text: string): void { ($("meterDisplay") as HTMLElement).textContent = text; }
+  function renderLog(): void {
+    ($("log") as HTMLElement).textContent = attempt.actionLog.map((e) => `${e.timestamp.slice(11, 19)} ${e.type} ${JSON.stringify(e.payload)}`).join("\n");
+  }
+  function renderScore(): void {
+    if (!attempt.score) { ($("score") as HTMLElement).textContent = "Not scored yet"; return; }
+    const sc = attempt.score;
+    ($("score") as HTMLElement).textContent = `Diagnosis ${sc.diagnosis}/${sc.maxDiagnosis}, Method ${sc.method}/${sc.maxMethod}, Safety ${sc.safety}/${sc.maxSafety}, Total ${sc.total}/100`;
+  }
+
+  // populate probes
+  const redSel = $("redProbe") as HTMLSelectElement;
+  const blackSel = $("blackProbe") as HTMLSelectElement;
+  for (const tp of scenario.circuit.testPoints) {
+    const o1 = document.createElement("option"); o1.value = tp.id; o1.textContent = `${tp.id} - ${tp.label}`; redSel.appendChild(o1);
+    const o2 = document.createElement("option"); o2.value = tp.id; o2.textContent = `${tp.id} - ${tp.label}`; blackSel.appendChild(o2);
+  }
+  blackSel.value = "TP0";
+  const diagComp = $("diagComponent") as HTMLSelectElement;
+  for (const c of scenario.circuit.components) {
+    const o = document.createElement("option"); o.value = c.id; o.textContent = `${c.id} - ${c.label}`; diagComp.appendChild(o);
+  }
+
+  function renderCircuit(): void {
+    const svg = $("circuit") as unknown as SVGSVGElement;
+    const sw = circuit.components.find((c) => c.id === "sw1");
+    const fuse = circuit.components.find((c) => c.id === "fuse1");
+    const lampOn = (() => {
+      try { const r = solveCircuit(circuit, { sourcesEnabled }); return sourcesEnabled && (r.nodeVoltages["n3"] ?? 0) > 10; } catch { return false; }
+    })();
+    svg.innerHTML = `
+      <line x1="40" y1="160" x2="600" y2="160" stroke="#64748b" stroke-width="3"/>
+      <rect x="50" y="120" width="60" height="80" fill="#1e3a8a" stroke="#93c5fd" rx="6"/>
+      <text x="80" y="150" text-anchor="middle" fill="#fff" font-size="12">BAT</text>
+      <text x="80" y="170" text-anchor="middle" fill="#fff" font-size="10">12 V</text>
+      <circle cx="80" cy="110" r="5" fill="#fbbf24"/><text x="80" y="98" text-anchor="middle" fill="#fbbf24" font-size="11">TP1</text>
+      <rect x="170" y="145" width="90" height="30" fill="${fuse?.state.blown ? "#7f1d1d" : "#374151"}" stroke="#9ca3af" rx="6"/>
+      <text x="215" y="165" text-anchor="middle" fill="#fff" font-size="11">FUSE</text>
+      <circle cx="215" cy="130" r="5" fill="#fbbf24"/><text x="215" y="118" text-anchor="middle" fill="#fbbf24" font-size="11">TP2</text>
+      <rect x="300" y="145" width="90" height="30" fill="#374151" stroke="#9ca3af" rx="6"/>
+      <text x="345" y="165" text-anchor="middle" fill="#fff" font-size="11">SW ${sw?.state.closed ? "CLOSED" : "OPEN"}</text>
+      <circle cx="345" cy="130" r="5" fill="#fbbf24"/><text x="345" y="118" text-anchor="middle" fill="#fbbf24" font-size="11">TP3</text>
+      <circle cx="480" cy="160" r="34" fill="${lampOn ? "#facc15" : "#374151"}" stroke="#9ca3af"/>
+      <text x="480" y="165" text-anchor="middle" fill="#fff" font-size="11">LAMP</text>
+      <circle cx="560" cy="160" r="4" fill="#fbbf24"/><text x="560" y="145" text-anchor="middle" fill="#fbbf24" font-size="11">TP0 GND</text>
+      <text x="20" y="230" fill="#94a3b8" font-size="12">Sources: ${sourcesEnabled ? "ENERGISED" : "ISOLATED"} · Switch: ${sw?.state.closed ? "CLOSED" : "OPEN"} · Fuse: ${fuse?.state.blown ? "BLOWN/OPEN" : "INTACT"} · Lamp: ${lampOn ? "ON" : "OFF"}</text>
+    `;
+    const setPill = (id: string, text: string) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    setPill("pillSources", "Sources: " + (sourcesEnabled ? "ENERGISED" : "ISOLATED"));
+    setPill("pillSwitch", "Switch: " + (sw?.state.closed ? "CLOSED" : "OPEN"));
+    setPill("pillFuse", "Fuse: " + (fuse?.state.blown ? "OPEN" : "INTACT"));
+    setPill("pillLamp", "Lamp: " + (lampOn ? "ON" : "OFF"));
+    const res = solveCircuit(circuit, { sourcesEnabled });
+    const nv = res.ok ? res.nodeVoltages : {};
+    ($("nodeVoltages") as HTMLElement).textContent = `TP1(n1)=${(nv["n1"]??0).toFixed(3)} V  TP2(n2)=${(nv["n2"]??0).toFixed(3)} V  TP3(n3)=${(nv["n3"]??0).toFixed(3)} V  TP0(n0)=0 V`;
+  }
+
+  // event wiring
+  ($("identifySupply") as HTMLElement).addEventListener("click", () => { safety.identifySupply({ componentId: "bat1" }); logEvent("supply_identified", { componentId: "bat1" }); renderSafety(); });
+  ($("isolateSupply") as HTMLElement).addEventListener("click", () => { safety.isolateSupply({}); sourcesEnabled = false; logEvent("supply_isolated", {}); renderSafety(); renderCircuit(); });
+  ($("verifyIsolation") as HTMLElement).addEventListener("click", () => {
+    const vals: number[] = [];
+    for (const tp of ["TP1", "TP2", "TP3"]) {
+      const r = measureVoltageDC(circuit, tpNodeId(tp), tpNodeId("TP0"), sourcesEnabled);
+      if (r.valid && r.value !== null) vals.push(r.value);
+    }
+    const ok = safety.verifyIsolation(vals.length ? vals : [999]);
+    logEvent("isolation_verified", { measured: vals, result: ok });
+    renderSafety();
+  });
+  ($("reenergise") as HTMLElement).addEventListener("click", () => { sourcesEnabled = true; safety.state = "energised"; safety.isolated = false; safety.verified = false; logEvent("scenario_opened", { action: "reenergised" }); renderSafety(); renderCircuit(); });
+  ($("toggleSwitch") as HTMLElement).addEventListener("click", () => { const comp = circuit.components.find((c) => c.id === "sw1")!; const nowClosed = !comp.state.closed; toggleSwitch(circuit, "sw1", nowClosed); logEvent("switch_toggled", { closed: nowClosed }); renderCircuit(); });
+  ($("replaceFuse") as HTMLElement).addEventListener("click", () => {
+    const newComp = { id: "fuse1", type: "fuse", label: "Fuse 5 A (new)", nodes: ["n1", "n2"] as [string, string], params: { resistance: 0.1 }, state: {} };
+    replaceComponent(circuit, "fuse1", newComp as any);
+    circuit.appliedFaults.delete(scenario.fault.id);
+    logEvent("repair_performed", { componentId: "fuse1", action: "replace" });
+    renderCircuit();
+  });
+  ($("inspectFuse") as HTMLElement).addEventListener("click", () => { logEvent("component_inspected", { componentId: "fuse1" }); });
+
+  ($("measure") as HTMLElement).addEventListener("click", () => {
+    const mode = ($("meterMode") as HTMLSelectElement).value;
+    const redTp = (redSel as HTMLSelectElement).value;
+    const blackTp = (blackSel as HTMLSelectElement).value;
+    const redNode = tpNodeId(redTp);
+    const blackNode = tpNodeId(blackTp);
+    if (mode === "voltage") {
+      const r = measureVoltageDC(circuit, redNode, blackNode, sourcesEnabled);
+      let display = "---";
+      if (r.valid && r.value !== null) {
+        display = r.value.toFixed(3) + " V";
+        logEvent("voltage_measured", { redPoint: redTp, blackPoint: blackTp, value: r.value });
+        const repaired = circuit.components.find((c) => c.id === "fuse1")?.label.includes("new");
+        if (repaired && sourcesEnabled && redTp === "TP3" && blackTp === "TP0" && r.value > 10) logEvent("verification_measured", { redPoint: redTp, blackPoint: blackTp, value: r.value });
+      } else display = "INVALID";
+      renderMeterDisplay(display);
+      attempt.measurements.push({ id: "m-" + Math.random().toString(36).slice(2, 8), timestamp: new Date().toISOString(), mode: "voltage", redPoint: redTp, blackPoint: blackTp, value: r.value, unit: "V", display, valid: r.valid, reason: r.reason });
+    } else if (mode === "resistance") {
+      if (!safety.canMeasureResistance()) {
+        safety.recordUnsafeMeasurement({ redPoint: redTp, blackPoint: blackTp, mode: "resistance" });
+        logEvent("unsafe_measurement_attempt", { redPoint: redTp, blackPoint: blackTp, mode: "resistance" });
+        renderMeterDisplay("UNSAFE"); ($("meterNote") as HTMLElement).textContent = "Resistance measurement rejected: isolate and verify first."; return;
+      }
+      const r = measureResistance(circuit, redNode, blackNode);
+      let display = "---";
+      if (!r.valid) display = "ERR";
+      else if (r.overload || r.value === null) display = "OL";
+      else display = r.value.toFixed(2) + " Ω";
+      renderMeterDisplay(display);
+      logEvent("resistance_measured", { redPoint: redTp, blackPoint: blackTp, value: r.value, overload: r.overload });
+      attempt.measurements.push({ id: "m-" + Math.random().toString(36).slice(2, 8), timestamp: new Date().toISOString(), mode: "resistance", redPoint: redTp, blackPoint: blackTp, value: r.value, unit: "Ω", display, valid: r.valid, reason: r.reason });
+      ($("meterNote") as HTMLElement).textContent = `Meter input impedance ${METER_INPUT_IMPEDANCE_OHMS / 1e6} MΩ (voltage mode).`;
+    } else if (mode === "continuity") {
+      if (!safety.canMeasureContinuity()) {
+        safety.recordUnsafeMeasurement({ redPoint: redTp, blackPoint: blackTp, mode: "continuity" });
+        logEvent("unsafe_measurement_attempt", { redPoint: redTp, blackPoint: blackTp, mode: "continuity" });
+        renderMeterDisplay("UNSAFE"); ($("meterNote") as HTMLElement).textContent = "Continuity measurement rejected: isolate and verify first."; return;
+      }
+      const r = measureContinuity(circuit, redNode, blackNode);
+      let display = "---";
+      if (!r.valid) display = "ERR";
+      else if (r.overload || r.resistance === null) display = "OL (open)";
+      else display = r.resistance.toFixed(2) + " Ω " + (r.beep ? "BEEP" : "no beep");
+      renderMeterDisplay(display);
+      logEvent("continuity_measured", { redPoint: redTp, blackPoint: blackTp, resistance: r.resistance, beep: r.beep });
+      attempt.measurements.push({ id: "m-" + Math.random().toString(36).slice(2, 8), timestamp: new Date().toISOString(), mode: "continuity", redPoint: redTp, blackPoint: blackTp, value: r.resistance, unit: "Ω", display, valid: r.valid, reason: r.reason });
+    }
+  });
+
+  ($("measureAll") as HTMLElement).addEventListener("click", () => {
+    const pts = ["TP1", "TP2", "TP3"];
+    const vals: string[] = [];
+    for (const tp of pts) {
+      const r = measureVoltageDC(circuit, tpNodeId(tp), tpNodeId("TP0"), sourcesEnabled);
+      vals.push(`${tp}=${r.valid && r.value !== null ? r.value.toFixed(3) : "ERR"} V`);
+      if (r.valid && r.value !== null) {
+        logEvent("voltage_measured", { redPoint: tp, blackPoint: "TP0", value: r.value, bulk: true });
+        attempt.measurements.push({ id: "m-" + Math.random().toString(36).slice(2, 8), timestamp: new Date().toISOString(), mode: "voltage", redPoint: tp, blackPoint: "TP0", value: r.value, unit: "V", display: r.value.toFixed(3) + " V", valid: true });
+      }
+    }
+    renderMeterDisplay(vals.join("  "));
+    renderLog();
+  });
+
+  ($("submitDiagnosis") as HTMLElement).addEventListener("click", () => {
+    const compId = ($("diagComponent") as HTMLSelectElement).value;
+    const faultType = ($("diagFault") as HTMLSelectElement).value;
+    const notes = ($("diagNotes") as HTMLTextAreaElement).value;
+    attempt.diagnosis = { componentId: compId, faultType, notes };
+    logEvent("diagnosis_submitted", { componentId: compId, faultType, notes });
+    attempt.score = scoreAttempt(scenario, attempt);
+    renderScore();
+    saveAttempt(attempt).catch((e) => console.warn("save failed", e));
+  });
+
+  ($("exportAttempt") as HTMLElement).addEventListener("click", () => {
+    attempt.completedAt = new Date().toISOString();
+    attempt.status = "completed";
+    attempt.verificationPassed = attempt.measurements.some((m) => m.mode === "voltage" && m.value !== null && Math.abs(m.value - 12) < 0.5 && m.redPoint === "TP3");
+    if (attempt.verificationPassed && !attempt.actionLog.some((e) => e.type === "verification_measured")) logEvent("verification_measured", { auto: true });
+    attempt.score = scoreAttempt(scenario, attempt);
+    renderScore();
+    saveAttempt(attempt).catch((e) => console.warn("save failed", e));
+    const blob = new Blob([JSON.stringify(attempt, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `attempt-${attempt.attemptId}.json`; a.click();
+    URL.revokeObjectURL(url);
+    logEvent("scenario_completed", { exported: true });
+    try {
+      const p = JSON.parse(localStorage.getItem("vector_progress") || "{}");
+      if (!p.completedLabs) p.completedLabs = [];
+      if (!p.completedLabs.includes("lamp-12v-open-fuse")) p.completedLabs.push("lamp-12v-open-fuse");
+      localStorage.setItem("vector_progress", JSON.stringify(p));
+    } catch {}
+  });
+
+  ($("showLog") as HTMLElement).addEventListener("click", () => {
+    const el = $("log") as HTMLElement;
+    el.style.display = el.style.display === "none" ? "block" : "none";
+    renderLog();
+  });
+
+  renderSymptom();
+  renderSafety();
+  renderCircuit();
+  renderMeterDisplay("---");
+  renderLog();
+  logEvent("scenario_opened", { scenarioId: scenario.scenarioId });
+}

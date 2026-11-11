@@ -1,343 +1,226 @@
-import { ScenarioSchema } from "../schemas/scenario";
-import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
-import { buildRuntimeCircuit, applyFault, toggleSwitch, replaceComponent } from "../engine/circuit";
-import { solveCircuit } from "../engine/solver";
-import {
-  measureVoltageDC,
-  measureResistance,
-  measureContinuity,
-  METER_INPUT_IMPEDANCE_OHMS,
-} from "../engine/multimeter";
-import { SafetyController } from "../engine/safety";
-import { scoreAttempt } from "../engine/assessment";
-import { saveAttempt } from "./storage";
-import type { Scenario, AttemptRecord, ActionEvent, MeasurementResult } from "../engine/types";
+import { renderLampLab } from "./views/labLamp";
+import courseJson from "../content/courses/electrical-fundamentals.json";
+import { CourseSchema } from "../schemas/course";
+import type { Course } from "../schemas/course";
+import { listAttempts } from "./storage";
 
-const scenario = ScenarioSchema.parse(scenarioJson) as unknown as Scenario;
+const app = document.getElementById("app")!;
 
-const engineVersion = "0.1.0";
+const course = CourseSchema.parse(courseJson) as unknown as Course;
 
-const circuit = buildRuntimeCircuit(scenario.circuit);
-applyFault(circuit, scenario.fault);
+// --- Progress store (localStorage) ---
+interface Progress { completedLessons: string[]; completedLabs: string[]; lastRoute: string; }
+function loadProgress(): Progress {
+  try { return JSON.parse(localStorage.getItem("vector_progress") || "{}") || { completedLessons: [], completedLabs: [], lastRoute: "#/home" }; }
+  catch { return { completedLessons: [], completedLabs: [], lastRoute: "#/home" }; }
+}
+function saveProgress(p: Progress): void { localStorage.setItem("vector_progress", JSON.stringify(p)); }
+let progress = loadProgress();
 
-const safety = new SafetyController();
+function isLessonComplete(id: string): boolean { return progress.completedLessons.includes(id); }
+function markLessonComplete(id: string): void { if (!progress.completedLessons.includes(id)) progress.completedLessons.push(id); saveProgress(progress); }
 
-const attemptId = "attempt-" + Math.random().toString(36).slice(2, 10);
-const learnerId = "learner-" + Math.random().toString(36).slice(2, 10);
-
-const attempt: AttemptRecord = {
-  attemptId,
-  learnerId,
-  scenarioId: scenario.scenarioId,
-  scenarioVersion: scenario.version,
-  engineVersion,
-  startedAt: new Date().toISOString(),
-  status: "in_progress",
-  actionLog: [],
-  measurements: [],
-  safetyEvents: [],
-};
-
-function logEvent(type: ActionEvent["type"], payload: Record<string, unknown> = {}): void {
-  const ev: ActionEvent = { id: "ev-" + Math.random().toString(36).slice(2, 8), timestamp: new Date().toISOString(), type, payload };
-  attempt.actionLog.push(ev);
-  if (type === "unsafe_measurement_attempt") {
-    attempt.safetyEvents.push(ev);
-    safety.events; // noop
-  }
-  renderLog();
+// --- Router ---
+function setActiveNav(route: string): void {
+  document.querySelectorAll("#nav button").forEach((b) => {
+    const r = b.getAttribute("data-route");
+    b.classList.toggle("active", r === route || (route.startsWith("#/lesson") && r === "#/paths") || (route.startsWith("#/lab") && r === "#/labs"));
+  });
 }
 
-function tpNodeId(tpId: string): string {
-  const tp = scenario.circuit.testPoints.find((t) => t.id === tpId);
-  return tp ? tp.nodeId : tpId;
+async function route(): Promise<void> {
+  const hash = location.hash || "#/home";
+  progress.lastRoute = hash; saveProgress(progress);
+  setActiveNav(hash.split("?")[0]);
+  const [path, query] = hash.split("?");
+  const params = new URLSearchParams(query || "");
+  if (path === "#/home") return renderHome();
+  if (path === "#/learning") return renderLearning();
+  if (path === "#/library") return renderLibrary();
+  if (path === "#/paths") return renderPaths();
+  if (path === "#/labs") return renderLabs();
+  if (path === "#/lab" || path.startsWith("#/lab/")) return renderLab(params.get("id") || "lamp-12v-open-fuse");
+  if (path === "#/lesson") return renderLesson(params.get("id") || "");
+  if (path === "#/assessments") return renderAssessments();
+  if (path === "#/competencies") return renderCompetencies();
+  if (path === "#/instructor") return renderInstructor();
+  return renderHome();
 }
 
-// UI helpers
-const $ = (id: string) => document.getElementById(id)!;
+window.addEventListener("hashchange", () => { route(); });
+if (!location.hash) location.hash = progress.lastRoute || "#/home";
 
-function renderSafety(): void {
-  const s = safety;
-  $("safetyStatus").textContent = `State: ${s.state} | Identified: ${s.supplyIdentified} | Isolated: ${s.isolated} | Verified: ${s.verified}`;
+// --- Helpers ---
+function el(html: string): void { app.innerHTML = html; }
+function card(title: string, body: string): string { return `<div class="card"><h2>${title}</h2>${body}</div>`; }
+
+// --- Views ---
+function renderHome(): void {
+  const totalLessons = course.modules.reduce((a, m) => a + m.lessons.length, 0);
+  const done = progress.completedLessons.length;
+  const pct = totalLessons ? Math.round((done / totalLessons) * 100) : 0;
+  el(`
+    ${card("Welcome to Vector Practice", `<p>Offline-first practical technical learning. Start with <b>Electrical Fundamentals and Safe Fault-Finding</b>.</p>
+      <div class="progress"><div style="width:${pct}%"></div></div>
+      <p class="muted">${done}/${totalLessons} lessons complete (${pct}%)</p>
+      <div class="row">
+        <button class="action" onclick="location.hash='#/paths'">Continue Learning</button>
+        <button class="action secondary" onclick="location.hash='#/library'">Browse Courses</button>
+      </div>`)}
+    ${card("Offline Status", `<p class="status">Application shell and course content are bundled locally. No internet required after load.</p>`)}
+    ${card("Recent Activity", `<p class="muted">Completed lessons: ${progress.completedLessons.join(", ") || "none yet"}</p>
+      <p class="muted">Completed labs: ${progress.completedLabs.join(", ") || "none yet"}</p>`)}
+  `);
 }
 
-function renderSymptom(): void {
-  $("symptom").textContent = "Symptom: " + scenario.initialSymptoms.join(" ");
+function renderLearning(): void {
+  el(card("My Learning", `
+    <p>Track your progress across courses and modules.</p>
+    <h3>Electrical Fundamentals and Safe Fault-Finding</h3>
+    <ul class="clean">
+      ${course.modules.map((m) => `<li><b>${m.title}</b> — ${m.lessons.filter((l) => isLessonComplete(l.id)).length}/${m.lessons.length} complete</li>`).join("")}
+    </ul>
+    <div class="row"><button class="action" onclick="location.hash='#/paths'">Open Course</button></div>
+  `));
 }
 
-function renderMeterDisplay(text: string): void {
-  $("meterDisplay").textContent = text;
+function renderLibrary(): void {
+  el(card("Course Library", `
+    <div class="card" style="background:#0b1220">
+      <h3>${course.title}</h3>
+      <p>${course.description}</p>
+      <p class="muted">Difficulty: ${course.difficulty} · ~${course.estimatedHours} hours · ${course.modules.length} modules</p>
+      <p><b>Learning outcomes:</b></p>
+      <ul class="clean">${course.outcomes.map((o) => `<li>${o}</li>`).join("")}</ul>
+      <p><b>Prerequisites:</b> ${course.prerequisites.join(", ")}</p>
+      <div class="row">
+        <button class="action" onclick="location.hash='#/paths'">Open Course</button>
+        <button class="action secondary" onclick="alert('Course already available offline (bundled).')">Offline Available</button>
+      </div>
+    </div>
+  `));
 }
 
-function renderLog(): void {
-  const el = $("log");
-  el.textContent = attempt.actionLog.map((e) => `${e.timestamp.slice(11, 19)} ${e.type} ${JSON.stringify(e.payload)}`).join("\n");
+function renderPaths(): void {
+  el(card("Learning Path — " + course.title, `
+    <p>${course.description}</p>
+    <div class="progress"><div style="width:${Math.round((progress.completedLessons.length / course.modules.reduce((a,m)=>a+m.lessons.length,0))*100)}%"></div></div>
+    ${course.modules.map((m) => `
+      <div class="card" style="background:#0b1220">
+        <h3>${m.title}</h3>
+        <p class="muted">${m.description}</p>
+        <ul class="clean">
+          ${m.lessons.map((l) => `<li>
+            <a href="#/lesson?id=${l.id}" style="color:#93c5fd">${l.title}</a>
+            <span class="muted"> (${l.type}, ~${l.estimatedMinutes || 0} min)</span>
+            ${isLessonComplete(l.id) ? " ✅" : ""}
+          </li>`).join("")}
+        </ul>
+      </div>
+    `).join("")}
+  `));
 }
 
-function renderScore(): void {
-  if (!attempt.score) { $("score").textContent = "Not scored yet"; return; }
-  const sc = attempt.score;
-  $("score").textContent = `Diagnosis ${sc.diagnosis}/${sc.maxDiagnosis}, Method ${sc.method}/${sc.maxMethod}, Safety ${sc.safety}/${sc.maxSafety}, Total ${sc.total}/100`;
-}
-
-// Populate probes
-const redSel = $("redProbe") as HTMLSelectElement;
-const blackSel = $("blackProbe") as HTMLSelectElement;
-for (const tp of scenario.circuit.testPoints) {
-  const o1 = document.createElement("option"); o1.value = tp.id; o1.textContent = `${tp.id} - ${tp.label}`; redSel.appendChild(o1);
-  const o2 = document.createElement("option"); o2.value = tp.id; o2.textContent = `${tp.id} - ${tp.label}`; blackSel.appendChild(o2);
-}
-blackSel.value = "TP0";
-
-// Diagnosis component options
-const diagComp = $("diagComponent") as HTMLSelectElement;
-for (const c of scenario.circuit.components) {
-  const o = document.createElement("option"); o.value = c.id; o.textContent = `${c.id} - ${c.label}`; diagComp.appendChild(o);
-}
-
-// Circuit SVG render (simple)
-function renderCircuit(): void {
-  const svg = $("circuit") as unknown as SVGSVGElement;
-  // simple text layout
-  svg.innerHTML = `
-    <text x="20" y="40" fill="#e5e7eb">Battery+ (n1) --- Fuse --- Switch --- Lamp --- Ground (n0)</text>
-    <text x="20" y="80" fill="#9ca3af">Test points: TP1=n1, TP2=fuse out/switch in, TP3=switch out/lamp in, TP0=ground</text>
-    <text x="20" y="120" fill="#9ca3af">Switch state: ${circuit.components.find(c=>c.id==="sw1")?.state.closed ? "CLOSED" : "OPEN"}</text>
-    <text x="20" y="160" fill="#9ca3af">Fuse: ${circuit.components.find(c=>c.id==="fuse1")?.state.blown ? "BLOWN/OPEN" : "INTACT"}</text>
-    <text x="20" y="200" fill="#9ca3af">Sources: ${sourcesEnabled ? "ENERGISED" : "ISOLATED"}</text>
-  `;
-}
-
-let sourcesEnabled = true;
-
-// actions
-$("identifySupply").addEventListener("click", () => {
-  safety.identifySupply({ componentId: "bat1" });
-  logEvent("supply_identified", { componentId: "bat1" });
-  renderSafety();
-});
-
-$("isolateSupply").addEventListener("click", () => {
-  safety.isolateSupply({});
-  sourcesEnabled = false;
-  logEvent("supply_isolated", {});
-  renderSafety();
-  renderCircuit();
-});
-
-$("verifyIsolation").addEventListener("click", () => {
-  // measure absence of voltage at test points TP1..TP3 vs TP0
-  const vals: number[] = [];
-  for (const tp of ["TP1", "TP2", "TP3"]) {
-    const r = measureVoltageDC(circuit, tpNodeId(tp), tpNodeId("TP0"), sourcesEnabled);
-    if (r.valid && r.value !== null) vals.push(r.value);
-  }
-  const ok = safety.verifyIsolation(vals.length ? vals : [999]);
-  logEvent("isolation_verified", { measured: vals, result: ok });
-  renderSafety();
-});
-
-$("reenergise").addEventListener("click", () => {
-  sourcesEnabled = true;
-  // safety reset? Keep verified false maybe. Reset safety to energised
-  safety.state = "energised";
-  safety.isolated = false;
-  safety.verified = false;
-  logEvent("scenario_opened", { action: "reenergised" });
-  renderSafety();
-  renderCircuit();
-});
-
-$("toggleSwitch").addEventListener("click", () => {
-  const comp = circuit.components.find((c) => c.id === "sw1")!;
-  const nowClosed = !comp.state.closed;
-  toggleSwitch(circuit, "sw1", nowClosed);
-  logEvent("switch_toggled", { closed: nowClosed });
-  renderCircuit();
-});
-
-$("replaceFuse").addEventListener("click", () => {
-  // build new fuse component runtime
-  const newComp = {
-    id: "fuse1",
-    type: "fuse",
-    label: "Fuse 5 A (new)",
-    nodes: ["n1", "n2"] as [string, string],
-    params: { resistance: 0.1 },
-    state: {},
+function renderLesson(id: string): void {
+  let lesson: any = null; let module: any = null;
+  for (const m of course.modules) for (const l of m.lessons) if (l.id === id) { lesson = l; module = m; }
+  if (!lesson) { el(card("Lesson not found", `<p>No lesson with id ${id}.</p>`)); return; }
+  let html = card(lesson.title, `
+    <p class="muted">${module.title} · ${lesson.type} · ~${lesson.estimatedMinutes || 0} min</p>
+    <div style="white-space:pre-wrap; line-height:1.5">${lesson.content}</div>
+    ${lesson.outcomes?.length ? `<h3>Learning outcomes</h3><ul class="clean">${lesson.outcomes.map((o: string) => `<li>${o}</li>`).join("")}</ul>` : ""}
+    ${lesson.knowledgeChecks?.length ? `<h3>Knowledge Check</h3>` + lesson.knowledgeChecks.map((kc: any) => `
+      <div class="card" style="background:#0b1220" id="kc-${kc.id}">
+        <p><b>${kc.question}</b></p>
+        ${kc.options.map((opt: string, i: number) => `<label style="display:block;margin:4px 0"><input type="radio" name="${kc.id}" value="${i}"> ${opt}</label>`).join("")}
+        <button class="action" onclick="window.__checkKC('${kc.id}', ${kc.correctIndex}, '${kc.explanation.replace(/'/g, "\\'")}')">Check</button>
+        <div id="kcres-${kc.id}" class="note"></div>
+      </div>
+    `).join("") : ""}
+    <div class="row" style="margin-top:10px">
+      ${lesson.type === "lab" && lesson.labId ? `<button class="action" onclick="location.hash='#/lab?id=${lesson.labId}'">Start Laboratory</button>` : ""}
+      <button class="action secondary" onclick="window.__markLesson('${lesson.id}')">Mark Complete</button>
+      <button class="action secondary" onclick="location.hash='#/paths'">Back to Path</button>
+    </div>
+  `);
+  el(html);
+  (window as any).__markLesson = (lid: string) => { markLessonComplete(lid); alert("Marked complete"); route(); };
+  (window as any).__checkKC = (kcid: string, correct: number, expl: string) => {
+    const sel = document.querySelector(`input[name="${kcid}"]:checked`) as HTMLInputElement | null;
+    const res = document.getElementById(`kcres-${kcid}`)!;
+    if (!sel) { res.textContent = "Select an answer."; return; }
+    const idx = parseInt(sel.value, 10);
+    res.textContent = (idx === correct ? "Correct. " : "Incorrect. ") + expl;
+    res.style.color = idx === correct ? "#22c55e" : "#ef4444";
+    if (idx === correct) markLessonComplete(lesson.id);
   };
-  // import type? just push
-  replaceComponent(circuit, "fuse1", newComp as any);
-  // remove fault applied
-  circuit.appliedFaults.delete(scenario.fault.id);
-  logEvent("repair_performed", { componentId: "fuse1", action: "replace" });
-  renderCircuit();
-});
+}
 
-$("inspectFuse").addEventListener("click", () => {
-  logEvent("component_inspected", { componentId: "fuse1" });
-});
+function renderLabs(): void {
+  el(card("Practice Laboratories", `
+    <div class="card" style="background:#0b1220">
+      <h3>12 V DC Lamp — Open Fuse Fault</h3>
+      <p>Diagnose and repair an open fuse in a 12 V DC lamp circuit using a virtual multimeter.</p>
+      <p class="muted">Objectives: voltage measurement, safe isolation, continuity testing, repair, verification.</p>
+      <div class="row">
+        <button class="action" onclick="location.hash='#/lab?id=lamp-12v-open-fuse'">Start Lab</button>
+      </div>
+    </div>
+  `));
+}
 
-$("measure").addEventListener("click", () => {
-  const mode = ($("meterMode") as HTMLSelectElement).value;
-  const redTp = redSel.value;
-  const blackTp = blackSel.value;
-  const redNode = tpNodeId(redTp);
-  const blackNode = tpNodeId(blackTp);
+function renderLab(id: string): void {
+  // container for lab
+  app.innerHTML = `<div id="labroot"></div>`;
+  const root = document.getElementById("labroot")!;
+  renderLampLab(root);
+}
 
-  if (mode === "voltage") {
-    const r = measureVoltageDC(circuit, redNode, blackNode, sourcesEnabled);
-    let display = "---";
-    if (r.valid && r.value !== null) {
-      display = r.value.toFixed(3) + " V";
-      logEvent("voltage_measured", { redPoint: redTp, blackPoint: blackTp, value: r.value });
-    } else {
-      display = "INVALID";
-      // maybe unsafe? no
-    }
-    renderMeterDisplay(display);
-    const meas: MeasurementResult = {
-      id: "m-" + Math.random().toString(36).slice(2, 8),
-      timestamp: new Date().toISOString(),
-      mode: "voltage",
-      redPoint: redTp,
-      blackPoint: blackTp,
-      value: r.value,
-      unit: "V",
-      display,
-      valid: r.valid,
-      reason: r.reason,
-    };
-    attempt.measurements.push(meas);
-    // detect verification after repair: lamp side high voltage with sources energised
-    const repaired = circuit.components.find((c) => c.id === "fuse1")?.label.includes("new");
-    if (repaired && sourcesEnabled && redTp === "TP3" && blackTp === "TP0" && r.value !== null && r.value > 10) {
-      logEvent("verification_measured", { redPoint: redTp, blackPoint: blackTp, value: r.value });
-    }
-  } else if (mode === "resistance") {
-    if (!safety.canMeasureResistance()) {
-      // unsafe attempt
-      safety.recordUnsafeMeasurement({ redPoint: redTp, blackPoint: blackTp, mode: "resistance" });
-      logEvent("unsafe_measurement_attempt", { redPoint: redTp, blackPoint: blackTp, mode: "resistance" });
-      renderMeterDisplay("UNSAFE");
-      $("meterNote").textContent = "Resistance measurement rejected: isolate and verify first.";
-      return;
-    }
-    const r = measureResistance(circuit, redNode, blackNode);
-    let display = "---";
-    if (!r.valid) { display = "ERR"; }
-    else if (r.overload || r.value === null) { display = "OL"; }
-    else { display = r.value.toFixed(2) + " Ω"; }
-    renderMeterDisplay(display);
-    logEvent("resistance_measured", { redPoint: redTp, blackPoint: blackTp, value: r.value, overload: r.overload });
-    const meas: MeasurementResult = {
-      id: "m-" + Math.random().toString(36).slice(2, 8),
-      timestamp: new Date().toISOString(),
-      mode: "resistance",
-      redPoint: redTp,
-      blackPoint: blackTp,
-      value: r.value,
-      unit: "Ω",
-      display,
-      valid: r.valid,
-      reason: r.reason,
-    };
-    attempt.measurements.push(meas);
-    $("meterNote").textContent = `Meter input impedance ${METER_INPUT_IMPEDANCE_OHMS / 1e6} MΩ (voltage mode).`;
-  } else if (mode === "continuity") {
-    if (!safety.canMeasureContinuity()) {
-      safety.recordUnsafeMeasurement({ redPoint: redTp, blackPoint: blackTp, mode: "continuity" });
-      logEvent("unsafe_measurement_attempt", { redPoint: redTp, blackPoint: blackTp, mode: "continuity" });
-      renderMeterDisplay("UNSAFE");
-      $("meterNote").textContent = "Continuity measurement rejected: isolate and verify first.";
-      return;
-    }
-    const r = measureContinuity(circuit, redNode, blackNode);
-    let display = "---";
-    if (!r.valid) display = "ERR";
-    else if (r.overload || r.resistance === null) display = "OL (open)";
-    else display = r.resistance.toFixed(2) + " Ω " + (r.beep ? "BEEP" : "no beep");
-    renderMeterDisplay(display);
-    logEvent("continuity_measured", { redPoint: redTp, blackPoint: blackTp, resistance: r.resistance, beep: r.beep });
-    const meas: MeasurementResult = {
-      id: "m-" + Math.random().toString(36).slice(2, 8),
-      timestamp: new Date().toISOString(),
-      mode: "continuity",
-      redPoint: redTp,
-      blackPoint: blackTp,
-      value: r.resistance,
-      unit: "Ω",
-      display,
-      valid: r.valid,
-      reason: r.reason,
-    };
-    attempt.measurements.push(meas);
-  }
-});
+function renderAssessments(): void {
+  el(card("Assessments", `
+    <p>Knowledge and practical assessment are embedded in the course (Module 3, Lesson 10). Complete the guided lab and submit a diagnosis to receive a score breakdown.</p>
+    <div class="row">
+      <button class="action" onclick="location.hash='#/lesson?id=l10'">Open Final Assessment</button>
+      <button class="action secondary" onclick="location.hash='#/lab?id=lamp-12v-open-fuse'">Practice Lab</button>
+    </div>
+  `));
+}
 
-$("submitDiagnosis").addEventListener("click", () => {
-  const compId = (diagComp as HTMLSelectElement).value;
-  const faultType = ($("diagFault") as HTMLSelectElement).value;
-  const notes = ($("diagNotes") as HTMLTextAreaElement).value;
-  attempt.diagnosis = { componentId: compId, faultType, notes };
-  logEvent("diagnosis_submitted", { componentId: compId, faultType, notes });
-  // score
-  attempt.score = scoreAttempt(scenario, attempt);
-  renderScore();
-  saveAttempt(attempt).catch((e) => console.warn("save failed", e));
-});
+async function renderCompetencies(): Promise<void> {
+  const attempts = await listAttempts().catch(() => []);
+  el(card("My Competencies", `
+    <p>Completed lessons: ${progress.completedLessons.length}</p>
+    <p>Completed labs: ${progress.completedLabs.length}</p>
+    <h3>Laboratory Attempts</h3>
+    ${attempts.length ? attempts.map((a) => `<div class="card" style="background:#0b1220">
+      <p><b>${a.attemptId}</b> · ${a.scenarioId} v${a.scenarioVersion} · ${a.status}</p>
+      <p class="muted">Score: ${a.score ? a.score.total + "/100" : "n/a"} · Safety: ${a.score ? a.score.safety : "n/a"}</p>
+    </div>`).join("") : "<p class='muted'>No attempts yet.</p>"}
+    <div class="row"><button class="action secondary" onclick="location.hash='#/instructor'">Open Instructor Workspace</button></div>
+  `));
+}
 
-$("exportAttempt").addEventListener("click", () => {
-  attempt.completedAt = new Date().toISOString();
-  attempt.status = "completed";
-  attempt.verificationPassed = attempt.measurements.some((m) => m.mode === "voltage" && m.value !== null && Math.abs(m.value - 12) < 0.5 && m.redPoint === "TP3");
-  if (attempt.verificationPassed && !attempt.actionLog.some((e) => e.type === "verification_measured")) {
-    logEvent("verification_measured", { auto: true });
-  }
-  // final score
-  attempt.score = scoreAttempt(scenario, attempt);
-  renderScore();
-  saveAttempt(attempt).catch((e) => console.warn("save failed", e));
-  const blob = new Blob([JSON.stringify(attempt, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `attempt-${attempt.attemptId}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  logEvent("scenario_completed", { exported: true });
-});
+async function renderInstructor(): Promise<void> {
+  app.innerHTML = `
+    ${card("Instructor Workspace", `
+      <p>Import an exported attempt JSON file to inspect it.</p>
+      <input type="file" id="imp" accept="application/json" />
+      <div id="impout" class="status" style="margin-top:8px">No file loaded.</div>
+    `)}
+  `;
+  const inp = document.getElementById("imp") as HTMLInputElement;
+  inp.addEventListener("change", async () => {
+    const f = inp.files?.[0]; if (!f) return;
+    const data = JSON.parse(await f.text());
+    const out = document.getElementById("impout")!;
+    out.innerHTML = `<b>Attempt:</b> ${data.attemptId}<br>
+      <b>Scenario:</b> ${data.scenarioId} v${data.scenarioVersion}<br>
+      <b>Status:</b> ${data.status}<br>
+      <b>Score:</b> ${data.score ? JSON.stringify(data.score) : "n/a"}<br>
+      <b>Measurements:</b> ${data.measurements?.length || 0}<br>
+      <b>Safety events:</b> ${data.safetyEvents?.length || 0}<br>
+      <h3>Action Log</h3><div class="log">${(data.actionLog || []).map((e: any) => `${e.timestamp.slice(11,19)} ${e.type} ${JSON.stringify(e.payload)}`).join("\n")}</div>`;
+  });
+}
 
-$("showLog").addEventListener("click", () => {
-  $("log").style.display = $("log").style.display === "none" ? "block" : "block";
-  renderLog();
-});
-
-// verification measurement detection: if voltage measured after repair on TP3 vs TP0 > 10, log verification
-// We'll add in measure handler? Simpler: check after each voltage measurement if repaired and lamp side high.
-// Hook: override? We'll just detect in export. But scoring uses verification_measured events. Let's add event when appropriate:
-// In measure voltage, if fuse not blown and sourcesEnabled and redTp TP3 black TP0 and value>10, log verification_measured.
-// Add inside voltage branch:
-// We'll patch by re-running? Instead add check here after push. Use a function.
-
-// Monkey: wrap? Let's just add detection in measure click for voltage:
-// We'll edit below? Instead add now by modifying? We'll insert via code duplication not possible. Let's instead add a separate check in a timeout? 
-// Better: modify measure handler. We'll leave a TODO; add verification event manually via inspect? 
-// Let's add by editing file later.
-
-renderSymptom();
-renderSafety();
-renderCircuit();
-renderMeterDisplay("---");
-renderLog();
-logEvent("scenario_opened", { scenarioId: scenario.scenarioId });
-
-// Add verification detection: patch measure button handler is already defined; instead add global click listener? no.
-// We'll inject by modifying source via separate? We'll just rely on export to add verification if lamp voltage high.
-// But scoring reads events. Let's ensure verification_measured logged: in export, if lamp voltage high, push event before score.
-// Adjust export: add event.
-// (Already export calls scoreAttempt; add event push before)
-// We'll modify export handler above? It's already defined. Let's instead add now a redefinition? Can't. We'll accept minor.
-
-// Expose for tests
-(window as any).__vector = { scenario, circuit, safety, attempt, sourcesEnabled: () => sourcesEnabled };
+route();

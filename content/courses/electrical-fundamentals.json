@@ -1,0 +1,176 @@
+{
+  "id": "electrical-fundamentals",
+  "title": "Electrical Fundamentals and Safe Fault-Finding",
+  "description": "Foundations of DC circuits, measurement technique and safe fault-finding using a 12 V lamp circuit.",
+  "difficulty": "beginner",
+  "outcomes": [
+    "Explain voltage, current, resistance and power in a DC circuit",
+    "Analyse simple series circuits",
+    "Use a multimeter correctly for voltage and continuity/resistance",
+    "Perform a simplified safe-isolation sequence before resistance testing",
+    "Diagnose an open-circuit fault using evidence",
+    "Repair and verify a simple DC circuit"
+  ],
+  "prerequisites": ["Basic mathematics", "No prior electrical experience required"],
+  "estimatedHours": 4,
+  "modules": [
+    {
+      "id": "m1",
+      "title": "Module 1 — Circuit Fundamentals",
+      "description": "Core concepts and simple DC circuits.",
+      "lessons": [
+        {
+          "id": "l1",
+          "title": "Introduction to Electrical Circuits",
+          "type": "lesson",
+          "content": "An electrical circuit is a closed path that allows electric charge to flow. A simple DC circuit needs a source (battery), conductors (wires), a load (lamp) and usually a control device (switch). If the path is broken, current stops and the load does not operate.\n\nKey idea: current requires a complete loop from source, through the load, and back to the source.",
+          "outcomes": ["Describe the parts of a simple DC circuit", "Explain why a break stops current"],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 10
+        },
+        {
+          "id": "l2",
+          "title": "Voltage, Current, Resistance and Power",
+          "type": "lesson",
+          "content": "Voltage (V) is electrical pressure. Current (I) is flow of charge. Resistance (R) opposes flow. Power (P) is the rate of energy use.\n\nOhm's law: V = I x R. Power: P = V x I. For a resistive load, R = V^2 / P.\n\nExample: a 12 V, 21 W lamp has R = 12^2 / 21 = 6.86 ohm (simplified resistive model).",
+          "outcomes": ["State Ohm's law", "Calculate resistance from voltage and power"],
+          "knowledgeChecks": [
+            {
+              "id": "kc1",
+              "question": "A 12 V, 21 W lamp is modelled as a resistor. What is its resistance?",
+              "options": ["0.57 ohm", "6.86 ohm", "12 ohm", "252 ohm"],
+              "correctIndex": 1,
+              "explanation": "R = V^2 / P = 144 / 21 = 6.86 ohm."
+            }
+          ],
+          "estimatedMinutes": 15
+        },
+        {
+          "id": "l3",
+          "title": "Understanding Series Circuits",
+          "type": "lesson",
+          "content": "In a series circuit, the same current flows through every component. Total resistance is the sum of individual resistances. If any component opens, the whole circuit stops.\n\nVoltage divides across components in proportion to their resistance.",
+          "outcomes": ["Calculate total series resistance", "Explain the effect of an open component"],
+          "knowledgeChecks": [
+            {
+              "id": "kc2",
+              "question": "In a series circuit, if one lamp filament breaks, what happens?",
+              "options": ["Only that lamp stops", "All components stop", "Current increases", "Voltage doubles"],
+              "correctIndex": 1,
+              "explanation": "An open in series breaks the only current path."
+            }
+          ],
+          "estimatedMinutes": 15
+        },
+        {
+          "id": "l4",
+          "title": "Understanding Electrical Components",
+          "type": "lesson",
+          "content": "Components used in this course:\n- Battery: provides DC voltage (with small internal resistance).\n- Fuse: protects by opening on overcurrent.\n- Switch: opens or closes a path.\n- Lamp: load that produces light.\n- Wires: connect components.\n\nA fuse is a deliberate weak link: when it opens, it must be replaced, not bypassed.",
+          "outcomes": ["Identify common DC components", "Explain fuse purpose"],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 10
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "Module 2 — Measurement and Safety",
+      "description": "Using a multimeter and safe isolation.",
+      "lessons": [
+        {
+          "id": "l5",
+          "title": "Introduction to Voltage Measurement",
+          "type": "lesson",
+          "content": "A voltmeter measures potential difference between two points. Connect the red probe to the higher-potential point and black to the reference. The meter has finite input impedance (10 M ohm in this simulator), so it draws a small current.\n\nAlways check the meter mode and probe placement before measuring.",
+          "outcomes": ["Measure DC voltage correctly", "Understand meter loading"],
+          "knowledgeChecks": [
+            {
+              "id": "kc3",
+              "question": "To measure battery voltage, where should the probes go?",
+              "options": ["Both on the same terminal", "Red on positive, black on negative", "Across the lamp only", "Across an open switch"],
+              "correctIndex": 1,
+              "explanation": "Voltage is measured between positive and negative terminals."
+            }
+          ],
+          "estimatedMinutes": 15
+        },
+        {
+          "id": "l6",
+          "title": "Continuity and Resistance Measurement",
+          "type": "lesson",
+          "content": "Resistance and continuity tests require the circuit to be de-energised and isolated. The meter applies its own test source. Continuity beeps when resistance is below a threshold (here 50 ohm).\n\nNever measure resistance on an energised circuit.",
+          "outcomes": ["Explain when resistance measurement is valid", "Interpret continuity results"],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 15
+        },
+        {
+          "id": "l7",
+          "title": "Safe Isolation Principles",
+          "type": "lesson",
+          "content": "Simplified educational sequence:\n1. Identify the supply.\n2. Isolate the supply.\n3. Verify absence of voltage at test points.\n4. Then perform resistance/continuity tests.\n\nSwitching a circuit off is not the same as proving it is safe to test. This simulator's safety model is educational and not a complete real-world procedure. Real electrical work requires proper procedures, equipment, training and supervision.",
+          "outcomes": ["Describe the isolation sequence", "Distinguish switching off from verifying safety"],
+          "knowledgeChecks": [
+            {
+              "id": "kc4",
+              "question": "Which step must occur before resistance testing?",
+              "options": ["Replacing the fuse", "Verifying absence of voltage", "Measuring lamp voltage", "Closing the switch"],
+              "correctIndex": 1,
+              "explanation": "Resistance testing requires verified isolation."
+            }
+          ],
+          "estimatedMinutes": 15
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "title": "Module 3 — Practical Fault-Finding",
+      "description": "Apply skills in a simulator.",
+      "lessons": [
+        {
+          "id": "l8",
+          "title": "Guided 12 V DC Lamp Laboratory",
+          "type": "lab",
+          "content": "A 12 V lamp circuit has stopped working. The fault is unknown. Use measurements and safe isolation to find and repair it.",
+          "outcomes": ["Diagnose an open-circuit fault", "Repair and verify operation"],
+          "knowledgeChecks": [],
+          "labId": "lamp-12v-open-fuse",
+          "estimatedMinutes": 30
+        },
+        {
+          "id": "l9",
+          "title": "Independent Fault-Finding Challenge",
+          "type": "lab",
+          "content": "Repeat the fault-finding exercise with less guidance. Record your reasoning and measurements.",
+          "outcomes": ["Work independently", "Justify diagnosis with evidence"],
+          "knowledgeChecks": [],
+          "labId": "lamp-12v-open-fuse",
+          "estimatedMinutes": 25
+        },
+        {
+          "id": "l10",
+          "title": "Final Knowledge and Practical Assessment",
+          "type": "assessment",
+          "content": "Complete the knowledge checks and practical assessment. Your score combines diagnosis, method and safety.",
+          "outcomes": ["Demonstrate integrated understanding"],
+          "knowledgeChecks": [
+            {
+              "id": "kc5",
+              "question": "Which measurement best confirms an open fuse (after isolation)?",
+              "options": ["12 V across battery", "No continuity through fuse", "Lamp is bright", "Switch is closed"],
+              "correctIndex": 1,
+              "explanation": "An open fuse shows no continuity."
+            }
+          ],
+          "estimatedMinutes": 20
+        }
+      ]
+    }
+  ],
+  "reviewer": "unreviewed",
+  "reviewDate": "2026-11-12",
+  "reviewVersion": "1.0.0",
+  "technicalReferences": ["Simplified educational DC circuit model"],
+  "limitationNotice": "Educational content. Not a professional qualification."
+}
