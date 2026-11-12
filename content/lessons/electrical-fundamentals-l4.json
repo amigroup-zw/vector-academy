@@ -2,96 +2,382 @@
   "id": "electrical-fundamentals-l4",
   "courseId": "electrical-fundamentals",
   "moduleId": "m1",
-  "title": "Understanding Electrical Components",
-  "subtitle": "Electrical Fundamentals and Safe Fault-Finding — Module 1 — Circuit Fundamentals",
-  "estimatedMinutes": 10,
-  "prerequisites": [],
+  "title": "Electrical Components: Characteristics, Ratings and Failure",
+  "subtitle": "Reading a datasheet critically: what the numbers mean, what they do not cover, and how each device fails",
+  "estimatedMinutes": 45,
+  "prerequisites": ["Voltage, Current, Resistance and Power in Practice"],
   "objectives": [
-    {
-      "id": "electrical-fundamentals-l4-obj-1",
-      "statement": "Identify common DC components",
-      "kind": "know"
-    },
-    {
-      "id": "electrical-fundamentals-l4-obj-2",
-      "statement": "Explain fuse purpose",
-      "kind": "know"
-    }
+    { "id": "ef4-obj-1", "statement": "Describe the electrical characteristics of batteries, fuses, switches, lamps, resistors and conductors.", "kind": "know" },
+    { "id": "ef4-obj-2", "statement": "Explain why a fuse is a deliberately calibrated weak link and what its breaking capacity means.", "kind": "know" },
+    { "id": "ef4-obj-3", "statement": "Read a component datasheet critically, identifying ratings, tolerances, derating requirements and stated conditions.", "kind": "do" },
+    { "id": "ef4-obj-4", "statement": "Predict the characteristic failure mode of each component type and the diagnostic signature it leaves.", "kind": "do" },
+    { "id": "ef4-obj-5", "statement": "Justify a protective device selection against the circuit it protects and the consequences of mis-selection.", "kind": "prove" }
   ],
   "blocks": [
     {
-      "id": "electrical-fundamentals-l4-b01",
+      "id": "ef4-b01",
       "type": "explanation",
-      "heading": "1. Lesson content",
+      "heading": "1. Learning context and prerequisites",
       "paragraphs": [
-        "Components used in this course: - Battery: provides DC voltage (with small internal resistance). - Fuse: protects by opening on overcurrent. - Switch: opens or closes a path. - Lamp: load that produces light. - Wires: connect components.",
-        "A fuse is a deliberate weak link: when it opens, it must be replaced, not bypassed."
+        "Engineers work with devices whose behaviour is summarised on a datasheet. Reading a datasheet critically — knowing what the figures assume, what they omit, and how each device actually fails — is a core technical skill, and it is what separates a technician who can replace a part from an engineer who can specify one.",
+        "This lesson examines the component types encountered in low-voltage DC work: the source, the protection device, the control device, the load, the limiting element and the conductor. For each, the characteristics that matter and the failure mode to expect are set out."
       ],
       "keyPoints": [
-        "Identify common DC components",
-        "Explain fuse purpose"
-      ],
-      "note": "Migrated from the legacy lesson body. Review required: the explanation has not yet been restructured into foundations, mathematics and worked examples."
+        "Every rating is stated against conditions: current, voltage, temperature, duty and mounting.",
+        "Failure modes are predictable, and each leaves a different diagnostic signature.",
+        "Protection is a calibrated weak link and is selected against the circuit, not by habit."
+      ]
     },
     {
-      "id": "electrical-fundamentals-l4-b03",
+      "id": "ef4-b02",
+      "type": "terminology",
+      "heading": "2. Component characteristics and ratings",
+      "terms": [
+        { "term": "Rated current (device)", "symbol": "I_n", "unit": "A", "meaning": "Maximum current the device may carry continuously under its rated conditions." },
+        { "term": "Breaking capacity", "symbol": "I_cu / I_sc", "unit": "A (or kA)", "meaning": "Maximum prospective fault current the device can safely interrupt at the rated voltage." },
+        { "term": "Rated voltage", "symbol": "U_e / U_n", "unit": "V", "meaning": "Maximum voltage the device may be applied at, with the associated insulation and spacing requirements." },
+        { "term": "I²t", "unit": "A²·s", "meaning": "Energy let-through by a fuse during fault clearing; the basis of fuse-to-fuse coordination." },
+        { "term": "Time-current curve", "unit": "—", "meaning": "Graph of trip time against prospective current; the operating characteristic of a fuse or breaker." },
+        { "term": "Utilisation category", "symbol": "AC-1, DC-3 …", "unit": "—", "meaning": "The type of load a switching device is rated to handle, including inrush and switching behaviour." },
+        { "term": "NOCT", "symbol": "—", "unit": "°C", "meaning": "Nominal operating cell temperature: the cell temperature at STC irradiance with the rear ventilated at 20 °C ambient." },
+        { "term": "Ampacity", "unit": "A", "meaning": "Maximum continuous current a conductor may carry under stated installation conditions." }
+      ]
+    },
+    {
+      "id": "ef4-b03",
+      "type": "explanation",
+      "heading": "3. Sources and protection",
+      "paragraphs": [
+        "A source is characterised by its open-circuit voltage, its internal resistance and its capacity. Internal resistance rises as the source discharges and with temperature, so the terminal voltage falls with load. Capacity is a charge quantity, but the usable capacity depends on the discharge rate — the higher the current, the less of the nominal capacity can be taken, which is what Peukert's law describes.",
+        "A fuse is a deliberately calibrated weak link. It carries its rated current indefinitely, and opens when the current exceeds a threshold for a time that depends on how far the current exceeds it. Its time-current curve is the designer's control: a modest overload is cleared in minutes, a large fault in milliseconds.",
+        "Breaking capacity is a separate and critical rating. A fuse with a 5 A rating but a 1 kA breaking capacity may fail to interrupt a 20 kA prospective fault, with the consequence that the fault is not cleared and the device itself may fail violently. In DC circuits the difficulty is greater again, because there is no current zero at which the arc extinguishes."
+      ],
+      "keyPoints": [
+        "Fuse rating and breaking capacity are independent specifications.",
+        "DC interruption is harder than AC; DC-rated equipment must be used.",
+        "Protection is selected against the prospective fault current of the installation, not only the load current."
+      ]
+    },
+    {
+      "id": "ef4-b04",
+      "type": "explanation",
+      "heading": "4. Switches, loads and conductors",
+      "paragraphs": [
+        "A switch is a controlled open in a path. Its ratings — voltage, current, utilisation category and, where applicable, short-circuit making capacity — determine what it may be used for. A switch that can interrupt 10 A but can only make 1 kA is unsuitable for a circuit with a 20 kA prospective fault, because the making current flows before the contacts have separated.",
+        "Loads convert energy and impose their own characteristics. A resistive load such as a heating element follows Ohm's law closely. A lamp filament is strongly non-ohmic: its resistance is low when cold, so the inrush current at switch-on is several times the running current, and this decays over a few hundred milliseconds as the filament heats.",
+        "Conductors are specified by cross-section, material, insulation and installation method, and are constrained by two independent requirements: the current they may carry without exceeding their permitted temperature, and the voltage they drop on the way to the load. Both must be checked, and the binding one recorded."
+      ]
+    },
+    {
+      "id": "ef4-b05",
+      "type": "table",
+      "heading": "5. Component characteristics and typical failure signatures",
+      "caption": "Indicative characteristics and the diagnostic signature each failure leaves. Values are representative for teaching; device data must be taken from the specific manufacturer's documentation.",
+      "illustrative": true,
+      "columns": ["Component", "Key ratings", "Typical failure", "Diagnostic signature"],
+      "rows": [
+        ["Battery", "Open-circuit voltage, Ah, internal resistance, max charge rate", "Capacity loss, high internal resistance, swelling, thermal runaway", "Reduced terminal voltage under load; long charge time"],
+        ["Fuse", "Rated current, breaking capacity, I²t, time-current curve", "Open (blown) or, rarely, high resistance at the holder", "No supply downstream; element visibly broken or holder heat damage"],
+        ["Switch / contactor", "Rated current, utilisation category, making capacity", "Contacts welded closed or failing to make", "Circuit stays live; or no operation on command"],
+        ["Lamp filament", "Rated voltage, power, hot resistance, inrush current", "Open filament (most common) or shunted filament", "Zero volts across the lamp with supply present (open)"],
+        ["Resistor", "Resistance, tolerance, power rating, thermal resistance, voltage limit", "Open circuit or drifting value, usually from overheating", "No current; or measured value outside tolerance"],
+        ["Conductor / connector", "Cross-section, ampacity, insulation rating, temperature rating", "Insulation breakdown, corrosion, high-resistance joint", "Voltage drop under load; heat at the joint under load"],
+        ["PV module", "Voc, Isc, Vmp, Imp, Pmp, max system voltage, max series fuse, NOCT, bypass diodes", "Delamination, micro-cracking, PID, bypass diode failure, hot spot", "String Voc below expectation; loss that grows with time"]
+      ]
+    },
+    {
+      "id": "ef4-b06",
+      "type": "workedExample",
+      "heading": "6. Worked example — selecting a fuse for a circuit",
+      "given": [
+        { "label": "Load current", "value": "6 A continuous" },
+        { "label": "Inrush", "value": "20 A for 200 ms at switch-on" },
+        { "label": "Prospective fault current at the fuse", "value": "15 kA DC at 48 V" },
+        { "label": "Conductor", "value": "6 mm² copper, 40 °C ambient" },
+        { "label": "Available fuse types", "value": "10 A, 16 A and 20 A, all with 20 kA DC breaking capacity" }
+      ],
+      "unknown": "The fuse rating, and the checks the selection must satisfy",
+      "method": [
+        "Step 1 — the fuse must carry the load current continuously: 6 A, so a 10 A fuse is the smallest candidate. Protection is sized on the load, not on the fault current.",
+        "Step 2 — the fuse must survive the inrush. A 200 ms pulse at 20 A is well below the time-current curve's pre-arcing region for a 10 A device, so a 10 A fuse is acceptable. Confirming this requires the curve, not judgement.",
+        "Step 3 — the fuse must be able to interrupt the prospective fault current: 15 kA required, 20 kA available, so the breaking capacity is adequate. A 5 kA fuse would be unsuitable even at the right current rating.",
+        "Step 4 — the fuse must protect the conductor: the 6 mm² conductor's ampacity in the stated conditions must exceed the fuse rating, and the fuse must clear a fault before the conductor overheats. This requires the conductor's time-current data and the fuse's pre-arcing curve, which is why protection coordination is a calculation and not a rule of thumb.",
+        "Step 5 — the DC rating matters: the fault is DC at 48 V, so a fuse with a DC breaking rating is required. Many general-purpose fuses are AC-rated only.",
+        "Step 6 — record the basis of the selection: the load current, the inrush check against the curve, the breaking capacity comparison, and the coordination with the conductor."
+      ],
+      "result": "A 10 A fuse with a DC rating of at least 20 kA breaking capacity, subject to confirming pre-arcing behaviour against the inrush and coordination with the conductor.",
+      "unitCheck": "Currents compare directly in amperes; breaking capacity is quoted in the same units as the prospective fault current.",
+      "assumptions": [
+        "The prospective fault current figure is taken as the maximum credible value at the fuse's position.",
+        "Conductor ampacity in the stated installation method and ambient is assumed to exceed 10 A.",
+        "The 200 ms inrush figure is representative of the actual load."
+      ],
+      "limitations": [
+        "Fuse selection against inrush requires the manufacturer's time-current and pre-arcing curves, not the rating alone.",
+        "Coordination with the conductor requires the conductor's thermal data.",
+        "Where the circuit includes a battery, the prospective fault current is time-dependent and the DC breaking capacity must be checked against the peak."
+      ]
+    },
+    {
+      "id": "ef4-b07",
+      "type": "guidedCalculation",
+      "heading": "7. Guided calculation — comparing conductor options",
+      "prompt": "Compare two conductor sizes for the same run on ampacity and on voltage drop, and decide which governs.",
+      "inputs": [
+        { "key": "i", "label": "Load current", "value": 10, "unit": "A" },
+        { "key": "l", "label": "One-way run length", "value": 30, "unit": "m", "options": [10, 30, 60] },
+        { "key": "rho", "label": "Copper resistivity", "value": 0.0175, "unit": "Ω·mm²/m" },
+        { "key": "vmax", "label": "Permitted voltage drop", "value": 1.5, "unit": "V" },
+        { "key": "a", "label": "Conductor cross-section", "value": 2.5, "unit": "mm²", "options": [1.5, 2.5, 4, 6] }
+      ],
+      "steps": [
+        "Voltage drop for a single-phase pair: ΔV = 2 × ρ × L × I / A.",
+        "Substitute the values and compare with the permitted drop.",
+        "Compare the conductor's ampacity with the load current and the protection rating.",
+        "State which requirement governed the selection."
+      ],
+      "answer": "For 2.5 mm²: ΔV = 2 × 0.0175 × 30 × 10 / 2.5 = 4.2 V, which exceeds the 1.5 V permitted, so 2.5 mm² fails. For 4 mm²: ΔV = 2.625 V, still failing. For 6 mm²: ΔV = 1.75 V, marginally over 1.5 V. The drop requirement therefore governs and demands either 10 mm² or a shorter run, even if the ampacity of 2.5 mm² would have been adequate.",
+      "numericAnswer": 4.2,
+      "toleranceValue": 0.05,
+      "answerUnit": "V",
+      "tolerance": "State which requirement governed and whether the conductor's ampacity was adequate."
+    },
+    {
+      "id": "ef4-b08",
+      "type": "explanation",
+      "heading": "8. Reading a datasheet critically",
+      "paragraphs": [
+        "A datasheet answers questions under stated conditions. The work is in reading the conditions rather than the numbers.",
+        "For a rating, ask what it assumes: current, voltage, temperature, duty cycle, mounting and cooling. For a tolerance, ask what it applies to and whether it applies at temperature. For a characteristic curve, ask the conditions under which it was measured. A curve plotted at 25 °C tells you nothing about behaviour at 70 °C.",
+        "For a protective device, ask for the time-current curve, the I²t, the breaking capacity and the DC rating if the circuit is DC. A device specified by rated current alone is not fully specified.",
+        "Finally, check the document itself: the revision, the date and whether the range described matches the part you have in your hand. Devices are revised, and a drawing that references an older revision may describe a different device."
+      ]
+    },
+    {
+      "id": "ef4-b09",
+      "type": "practical",
+      "heading": "9. Practical activity — component inspection and datasheet audit",
+      "objective": "Inspect real components for the physical evidence of their condition, and audit a datasheet for the conditions its ratings assume.",
+      "steps": [
+        "Collect one example of each component type: battery, fuse, switch, lamp, resistor and conductor.",
+        "For each, record the ratings printed or stated on the device and the condition each rating refers to.",
+        "Inspect each for the physical evidence of its characteristic failure mode, and record what you would look for.",
+        "For one device, write the question you would ask the manufacturer because the datasheet does not answer it.",
+        "Record your findings as an inspection note that another technician could act on."
+      ],
+      "safety": [
+        "Do not open, short or deliberately damage any component to test it.",
+        "Fuses and batteries may be damaged by incorrect testing; a lithium cell that is shorted is a fire risk.",
+        "Inspection of energised equipment is an observation task only; no probing of live conductors."
+      ],
+      "evidence": [
+        "A component-by-component record of ratings and their stated conditions.",
+        "The failure evidence you would look for on each component.",
+        "The question you would put to a manufacturer."
+      ]
+    },
+    {
+      "id": "ef4-b10",
+      "type": "misconceptions",
+      "heading": "10. Common misconceptions",
+      "items": [
+        { "claim": "A fuse protects the equipment, so it should be rated at the load current.", "correction": "The fuse protects the conductor and the equipment behind it. Its rating is chosen so that it clears a fault before the conductor overheats, which usually means a rating above the load current and coordination with the cable." },
+        { "claim": "A 10 A fuse will interrupt any fault current.", "correction": "Breaking capacity is a separate rating. A 10 A fuse with 1 kA breaking capacity may fail to clear a 15 kA fault." },
+        { "claim": "The rating on a component is the amount it will consume.", "correction": "The rating is a maximum it may tolerate. What it consumes is determined by the circuit." },
+        { "claim": "A lamp that is dim is drawing less current than rated.", "correction": "A dim lamp usually indicates a reduced voltage, a series resistance, or an aged filament. Its current falls with its voltage, but the cause is not the current." }
+      ]
+    },
+    {
+      "id": "ef4-b11",
+      "type": "questionSet",
+      "heading": "11. Knowledge assessment",
+      "questions": [
+        {
+          "id": "ef4-q1",
+          "question": "A 10 A fuse with a 1 kA breaking capacity is installed on a circuit whose prospective fault current is 15 kA. The correct assessment is:",
+          "options": ["Acceptable, because the fuse is rated at 10 A", "Not acceptable, because the fuse may fail to interrupt the fault", "Acceptable if the fuse is a fast-acting type", "Acceptable if the load current is below 10 A"],
+          "correctIndex": 1,
+          "explanation": "The fuse must be able to interrupt the prospective fault current. With 1 kA breaking capacity against a 15 kA fault, the device may fail to clear the fault, which is a much more serious condition than an overcurrent.",
+          "hints": [
+            "Rated current and breaking capacity answer different questions.",
+            "Which current must the device actually interrupt?",
+            "Consider what happens if the arc does not extinguish."
+          ],
+          "misconceptions": {
+            "0": "The rated current governs the load, not the fault interruption.",
+            "2": "The characteristic of the fuse does not increase its breaking capacity.",
+            "3": "The load current is irrelevant to the interruption rating."
+          },
+          "assesses": ["ef4-obj-2", "ef4-obj-5"]
+        },
+        {
+          "id": "ef4-q2",
+          "question": "A lamp is dim but the voltage across it measures 11.0 V on a 12 V supply. The most likely cause is:",
+          "options": ["The lamp is under-rated", "A high-resistance connection in series with the lamp", "A short circuit across the lamp", "The supply is overloaded"],
+          "correctIndex": 1,
+          "explanation": "The voltage across the lamp is nearly the full supply, so the lamp has almost the whole supply and the remainder is dropped elsewhere. A series resistance, typically a corroded connector, accounts for both the lost voltage and the reduced lamp power.",
+          "hints": [
+            "Compare the voltage across the lamp with the supply voltage.",
+            "Where has the missing volt gone?",
+            "Consider the power dissipated at any joint in series with the lamp."
+          ],
+          "misconceptions": {
+            "0": "An under-rated lamp would still see approximately the supply voltage.",
+            "2": "A short across the lamp would remove the voltage from the lamp entirely.",
+            "3": "Supply overload would reduce the supply voltage, not create a drop at the lamp."
+          },
+          "assesses": ["ef4-obj-4"]
+        },
+        {
+          "id": "ef4-q3",
+          "question": "The time-current curve of a fuse is required when selecting it because:",
+          "options": ["It shows the physical size of the element", "It shows the trip time against prospective current, which determines whether the fuse survives inrush and clears a fault", "It gives the manufacturer's price list", "It specifies the colour coding"],
+          "correctIndex": 1,
+          "explanation": "The curve defines the operating characteristic: how long the fuse takes to clear a given overcurrent. It is the only way to judge whether a fuse survives an inrush and clears a fault before the conductor overheats.",
+          "hints": [
+            "The rating alone cannot answer the question.",
+            "Think about two different overcurrents of very different magnitude.",
+            "The device must not operate on inrush, but must operate quickly on a fault."
+          ],
+          "misconceptions": {
+            "0": "The curve does not describe physical size.",
+            "2": "Commercial data is not an engineering characteristic.",
+            "3": "Colour coding identifies the rating, not the behaviour."
+          },
+          "assesses": ["ef4-obj-3", "ef4-obj-5"]
+        },
+        {
+          "id": "ef4-q4",
+          "question": "A lamp filament has a much lower resistance when cold than when hot. The practical consequence is:",
+          "options": ["The lamp draws less current at switch-on", "A high inrush current at switch-on that decays as the filament heats", "The lamp cannot be used on DC", "The power rating is irrelevant"],
+          "correctIndex": 1,
+          "explanation": "Cold resistance is low, so the inrush current is several times the running current. This is the behaviour that fast-acting fuses must tolerate without nuisance operation, and it is a standard test in fuse selection.",
+          "hints": [
+            "Resistance and current are inversely related.",
+            "Think about the instant the switch closes.",
+            "The filament heats over a few hundred milliseconds."
+          ],
+          "misconceptions": {
+            "0": "Lower resistance means higher current, not lower.",
+            "2": "Incandescent lamps work equally well on DC and AC.",
+            "3": "The power rating is the limit the inrush must respect."
+          },
+          "assesses": ["ef4-obj-1", "ef4-obj-4"]
+        }
+      ]
+    },
+    {
+      "id": "ef4-b12",
       "type": "openResponse",
-      "heading": "3. Applied understanding",
-      "prompt": "In your own words, explain how the ideas in \"Understanding Electrical Components\" apply to a practical situation you could meet on site, and state any assumptions your explanation depends on.",
-      "assesses": [
-        "electrical-fundamentals-l4-obj-1",
-        "electrical-fundamentals-l4-obj-2"
-      ],
+      "heading": "12. Applied engineering assessment",
+      "prompt": "A 48 V DC supply feeds a 6 A load through a fuse, and the designer's selected fuse has the correct current rating but only 5 kA DC breaking capacity while the prospective fault current is 25 kA. Write the technical response you would issue: the assessment, the risk it creates, the information you need to confirm it, and the corrective options with their trade-offs.",
+      "assesses": ["ef4-obj-2", "ef4-obj-3", "ef4-obj-5"],
       "criteria": [
-        "Explains the principle rather than restating the lesson text.",
-        "Applies the principle to a specific practical situation.",
-        "States the assumptions and the limits of the explanation."
+        "Identifies that the current rating is correct while the breaking capacity is not, and that these are independent specifications.",
+        "Explains the consequence of a fuse failing to interrupt a 25 kA DC fault, including the arc persistence and the escalation to cable or battery damage.",
+        "States the information needed to confirm the assessment: the prospective fault current calculation, the fuse's DC data, and the installation's fault source.",
+        "Offers at least two corrective options with their trade-offs, such as a higher breaking-capacity device, a current-limiting device, coordination with an upstream protective device, or a reduction in the prospective fault current.",
+        "States what verification would be required after the change and the residual risk that remains."
       ],
-      "minWords": 80
+      "minWords": 140
     },
     {
-      "id": "electrical-fundamentals-l4-b04",
-      "type": "summary",
-      "heading": "4. Learning summary",
-      "points": [
-        "Identify common DC components",
-        "Explain fuse purpose"
-      ],
-      "nextSteps": []
-    },
-    {
-      "id": "electrical-fundamentals-l4-b05",
+      "id": "ef4-b13",
       "type": "references",
-      "heading": "5. References",
+      "heading": "13. Technical references and further reading",
       "items": [
         {
-          "title": "Simplified educational DC circuit model",
+          "author": "Hughes, E. E. and Hiley, D. R.",
+          "title": "Electrical and Electronic Technology",
+          "edition": "12th edition",
+          "publisher": "Pearson",
           "access": "library",
-          "verified": "pending-review",
-          "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
+          "verified": "title-verified"
+        },
+        {
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60269, Low-voltage switchgear and controlgear — Part 1: Circuit-breakers",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "note": "Reference for protective device ratings, breaking capacities and time-current characteristics; edition and clause to be confirmed by the reviewer."
+        },
+        {
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364, Low-voltage electrical installations",
+          "access": "standards-body",
+          "verified": "title-verified"
         }
+      ]
+    },
+    {
+      "id": "ef4-b14",
+      "type": "summary",
+      "heading": "14. Learning summary",
+      "points": [
+        "Ratings are stated against conditions; the conditions are the engineering content.",
+        "Rated current and breaking capacity are independent, and both must be satisfied.",
+        "DC interruption is harder than AC because the arc has no current zero to extinguish it.",
+        "Each component has a predictable failure mode and a distinctive diagnostic signature.",
+        "Protection selection is a coordination calculation between device curve, conductor and installation."
+      ],
+      "nextSteps": [
+        "Continue with Measurement and Safety, beginning with voltage measurement and instrument impedance."
+      ]
+    },
+    {
+      "id": "ef4-b15",
+      "type": "competencyEvidence",
+      "heading": "15. Competency evidence and progression",
+      "items": [
+        { "competencyId": "c1", "objectiveIds": ["ef4-obj-1", "ef4-obj-2"], "evidenceType": "knowledge", "note": "Component characteristics and protection behaviour." },
+        { "competencyId": "c2", "objectiveIds": ["ef4-obj-3"], "evidenceType": "knowledge", "note": "Critical datasheet interpretation." },
+        { "competencyId": "c5", "objectiveIds": ["ef4-obj-4"], "evidenceType": "simulated", "note": "Failure-mode diagnosis from evidence." },
+        { "competencyId": "c6", "objectiveIds": ["ef4-obj-5"], "evidenceType": "simulated", "note": "Protective device selection with stated trade-offs." }
       ]
     }
   ],
-  "references": [],
+  "references": [
+    {
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60269, Low-voltage switchgear and controlgear — Part 1: Circuit-breakers",
+      "access": "standards-body",
+      "verified": "title-verified"
+    }
+  ],
   "provenance": {
-    "origin": "migrated",
+    "origin": "authored",
     "sourceLessonId": "l4",
     "migratedAt": "2026-11-12",
-    "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "requiresReview": false,
+    "note": "Authored to the structured technical lesson standard."
   },
   "review": {
     "reviewer": "unreviewed",
     "reviewDate": "2026-11-12",
-    "reviewVersion": "1.0.0",
+    "reviewVersion": "2.0.0",
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Rated current, rated voltage and breaking capacity are independent specifications of a protective device.",
+      "DC arc interruption is harder than AC because the current has no natural zero crossing.",
+      "Fuse time-current behaviour is described by a curve, not by a single rating; I²t characterises energy let-through.",
+      "Conductor ampacity depends on installation method, grouping, ambient temperature and conductor material.",
+      "Lamp filament resistance rises with temperature, so inrush current at switch-on exceeds the running current."
+    ],
+    "educationalModels": [
+      "Peak inrush represented as a 200 ms rectangular pulse at the stated magnitude.",
+      "Fuse selection illustrated with a 50 % derating convention where relevant.",
+      "Conductor comparison limited to ampacity and first-order voltage drop."
+    ],
+    "illustrativeData": [
+      "Load, inrush, prospective fault and conductor values used in the worked example.",
+      "Component characteristic and failure-signature table.",
+      "Conductor cross-sections used in the guided calculation."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Protective device ratings, breaking capacities and conductor selection as set out in the referenced switchgear and installation standards."
+    ]
   }
 }

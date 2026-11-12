@@ -1,121 +1,551 @@
 {
-  "id": "electrical-fundamentals-l5",
-  "courseId": "electrical-fundamentals",
-  "moduleId": "m2",
-  "title": "Introduction to Voltage Measurement",
-  "subtitle": "Electrical Fundamentals and Safe Fault-Finding — Module 2 — Measurement and Safety",
-  "estimatedMinutes": 15,
-  "prerequisites": [],
-  "objectives": [
-    {
-      "id": "electrical-fundamentals-l5-obj-1",
-      "statement": "Measure DC voltage correctly",
-      "kind": "know"
-    },
-    {
-      "id": "electrical-fundamentals-l5-obj-2",
-      "statement": "Understand meter loading",
-      "kind": "know"
-    }
-  ],
-  "blocks": [
-    {
-      "id": "electrical-fundamentals-l5-b01",
-      "type": "explanation",
-      "heading": "1. Lesson content",
-      "paragraphs": [
-        "A voltmeter measures potential difference between two points. Connect the red probe to the higher-potential point and black to the reference. The meter has finite input impedance (10 M ohm in this simulator), so it draws a small current.",
-        "Always check the meter mode and probe placement before measuring."
-      ],
-      "keyPoints": [
-        "Measure DC voltage correctly",
-        "Understand meter loading"
-      ],
-      "note": "Migrated from the legacy lesson body. Review required: the explanation has not yet been restructured into foundations, mathematics and worked examples."
-    },
-    {
-      "id": "electrical-fundamentals-l5-b02",
-      "type": "questionSet",
-      "heading": "2. Knowledge assessment",
-      "questions": [
-        {
-          "id": "kc3",
-          "question": "To measure battery voltage, where should the probes go?",
-          "options": [
-            "Both on the same terminal",
-            "Red on positive, black on negative",
-            "Across the lamp only",
-            "Across an open switch"
-          ],
-          "correctIndex": 1,
-          "explanation": "Voltage is measured between positive and negative terminals.",
-          "hints": [],
-          "misconceptions": {},
-          "assesses": [
-            "electrical-fundamentals-l5-obj-1"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "electrical-fundamentals-l5-b03",
-      "type": "openResponse",
-      "heading": "3. Applied understanding",
-      "prompt": "In your own words, explain how the ideas in \"Introduction to Voltage Measurement\" apply to a practical situation you could meet on site, and state any assumptions your explanation depends on.",
-      "assesses": [
-        "electrical-fundamentals-l5-obj-1",
-        "electrical-fundamentals-l5-obj-2"
-      ],
-      "criteria": [
-        "Explains the principle rather than restating the lesson text.",
-        "Applies the principle to a specific practical situation.",
-        "States the assumptions and the limits of the explanation."
-      ],
-      "minWords": 80
-    },
-    {
-      "id": "electrical-fundamentals-l5-b04",
-      "type": "summary",
-      "heading": "4. Learning summary",
-      "points": [
-        "Measure DC voltage correctly",
-        "Understand meter loading"
-      ],
-      "nextSteps": []
-    },
-    {
-      "id": "electrical-fundamentals-l5-b05",
-      "type": "references",
-      "heading": "5. References",
-      "items": [
-        {
-          "title": "Simplified educational DC circuit model",
-          "access": "library",
-          "verified": "pending-review",
-          "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
-        }
-      ]
-    }
-  ],
-  "references": [],
-  "provenance": {
-    "origin": "migrated",
-    "sourceLessonId": "l5",
-    "migratedAt": "2026-11-12",
-    "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
-  },
-  "review": {
-    "reviewer": "unreviewed",
-    "reviewDate": "2026-11-12",
-    "reviewVersion": "1.0.0",
-    "status": "unreviewed"
-  },
-  "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
-    "manufacturerData": [],
-    "engineeringRequirements": []
-  }
+    "id":  "electrical-fundamentals-l5",
+    "courseId":  "electrical-fundamentals",
+    "moduleId":  "m2",
+    "title":  "DC Voltage Measurement and Instrument Loading",
+    "subtitle":  "What a voltmeter actually does to the circuit it measures, and how to keep the measurement honest",
+    "estimatedMinutes":  45,
+    "prerequisites":  [
+                          "Electrical Components: Characteristics, Ratings and Failure"
+                      ],
+    "objectives":  [
+                       {
+                           "id":  "ef5-obj-1",
+                           "statement":  "Explain how a digital voltmeter measures DC voltage and why its input impedance matters.",
+                           "kind":  "know"
+                       },
+                       {
+                           "id":  "ef5-obj-2",
+                           "statement":  "Quantify the loading error introduced by a finite input impedance and identify when it becomes significant.",
+                           "kind":  "do"
+                       },
+                       {
+                           "id":  "ef5-obj-3",
+                           "statement":  "Apply probe placement, polarity and range selection correctly, and recognise invalid results.",
+                           "kind":  "do"
+                       },
+                       {
+                           "id":  "ef5-obj-4",
+                           "statement":  "Interpret instrument specifications for accuracy, resolution and measurement category, and state their limits.",
+                           "kind":  "do"
+                       },
+                       {
+                           "id":  "ef5-obj-5",
+                           "statement":  "Justify whether a proposed measurement will be accurate enough for the decision being made.",
+                           "kind":  "prove"
+                       }
+                   ],
+    "blocks":  [
+                   {
+                       "id":  "ef5-b01",
+                       "type":  "explanation",
+                       "heading":  "1. Learning context and prerequisites",
+                       "paragraphs":  [
+                                          "A voltmeter is not a passive observer. It is a circuit element that draws current to make a measurement, and that current can change what it reports. The engineering question is never \u0027can I measure this?\u0027 but \u0027will this measurement change the circuit, and by how much?\u0027",
+                                          "This lesson develops the mechanism of DC voltage measurement, the loading error that follows from it, the practical rules for correct probing, and the specification reading required to know whether a reading can be trusted."
+                                      ],
+                       "keyPoints":  [
+                                         "A voltmeter measures the voltage at its terminals, which is not necessarily the voltage of the circuit it was connected to.",
+                                         "10 MÎ© input impedance against a source of 1 MÎ© produces a 9 % error.",
+                                         "Resolution is not accuracy: a display can show four digits of a value that is only 3 % accurate."
+                                     ]
+                   },
+                   {
+                       "id":  "ef5-b02",
+                       "type":  "equation",
+                       "symbol":  "V_measured",
+                       "expression":  "V_measured = V_source Ã— R_m / (R_source + R_m)",
+                       "unit":  "V",
+                       "kind":  "relationship",
+                       "description":  "Voltage indicated by an instrument of input resistance R_m connected across a source of internal resistance R_source.",
+                       "assumptions":  [
+                                           "The source is a ThÃ©venin equivalent: a voltage with a series resistance.",
+                                           "The meter is a pure resistance (no reactive component at DC).",
+                                           "The source voltage does not change when the meter is connected â€” that is, the source is not a stiff supply with a low internal resistance.",
+                                           "Only one meter is connected; a second connection roughly halves the input resistance."
+                                       ]
+                   },
+                   {
+                       "id":  "ef5-b03",
+                       "type":  "explanation",
+                       "heading":  "2. How a digital voltmeter works",
+                       "paragraphs":  [
+                                          "A digital voltmeter converts an analogue input into a number. In the DC voltage range, a resistive divider attenuates the input to a known fraction, a high-gain amplifier buffers it, and an analogue-to-digital converter produces a number relative to a stable reference.",
+                                          "The divider sets the input impedance, which for a typical 10 MÎ© instrument is about 10 MÎ© in all voltage ranges. The amplifier draws negligible current, so the divider\u0027s resistance, and therefore the input impedance, is the figure that governs loading.",
+                                          "Because the input impedance is shared between the range resistors, the meter presents the same impedance regardless of the range selected. Two meters connected to the same point present roughly half the impedance of one, which matters when the source resistance is high."
+                                      ],
+                       "keyPoints":  [
+                                         "Input impedance is set by the range divider and is typically 10 MÎ©.",
+                                         "The measurement is a ratio to an internal reference, so reference stability sets accuracy.",
+                                         "Multiple probes share the impedance and load the source further."
+                                     ]
+                   },
+                   {
+                       "id":  "ef5-b04",
+                       "type":  "workedExample",
+                       "heading":  "4. Worked example â€” a loading error on a high-resistance source",
+                       "given":  [
+                                     {
+                                         "label":  "Source",
+                                         "value":  "5.0 V with 1.0 MÎ© internal resistance"
+                                     },
+                                     {
+                                         "label":  "Meter",
+                                         "value":  "10 MÎ© input impedance"
+                                     },
+                                     {
+                                         "label":  "Unloaded reading",
+                                         "value":  "5.00 V"
+                                     },
+                                     {
+                                         "label":  "Reading with the meter connected",
+                                         "value":  "4.55 V"
+                                     }
+                                 ],
+                       "unknown":  "The size of the error, whether the measurement is acceptable for a decision, and what instrument would be required",
+                       "method":  [
+                                      "Step 1 â€” predicted reading: V = 5.0 Ã— 10 / (1 + 10) = 4.545 V, which matches the observed 4.55 V and confirms the model.",
+                                      "Step 2 â€” error: the meter reads 4.55 V where the true open-circuit value is 5.00 V, an error of 0.45 V or 9.1 %. The error is always in the direction of a lower reading, because the meter can only reduce the voltage it measures.",
+                                      "Step 3 â€” is it acceptable? The answer depends on the decision. If the reading is used to confirm a supply is present, 4.55 V against a 5.0 V nominal is within the measurement band and the decision is safe. If the reading is used to compute a power or an energy total, a 9 % systematic error is not acceptable and must be corrected.",
+                                      "Step 4 â€” options. Use a higher-impedance instrument (100 MÎ© reduces the error to about 1 %); correct for the known source resistance; use an instrument with a high-impedance buffer at the measurement point; or measure across a lower-impedance point in the circuit where the meter does not load the source.",
+                                      "Step 5 â€” general rule: the error is small when R_m is at least ten times R_source. At 10 MÎ© against 1 MÎ© it is not, and the rule fails."
+                                  ],
+                       "result":  "Loading error 9.1 %, always reading low. Acceptable for a presence check, not for a power calculation. A 100 MÎ© instrument or a correction for the known source resistance would be required.",
+                       "unitCheck":  "The ratio R_m/(R_source + R_m) is dimensionless, so the measured voltage has the same unit as the source.",
+                       "assumptions":  [
+                                           "The source is adequately modelled by a ThÃ©venin equivalent over the measurement bandwidth.",
+                                           "The meter\u0027s stated input impedance applies to the range used.",
+                                           "No other instrument is connected to the same point."
+                                       ],
+                       "limitations":  [
+                                           "The model does not describe AC impedance effects or the meter\u0027s own noise.",
+                                           "A real source may have a nonlinear or current-limited characteristic, in which case the observed reading is the only reliable evidence."
+                                       ]
+                   },
+                   {
+                       "id":  "ef5-b05",
+                       "type":  "guidedCalculation",
+                       "heading":  "5. Guided calculation â€” maximum source resistance for a stated error",
+                       "prompt":  "Determine the highest source resistance that can be measured with a 10 MÎ© instrument while keeping the loading error below 5 %, then check what happens with a 100 MÎ© instrument.",
+                       "inputs":  [
+                                      {
+                                          "key":  "rm",
+                                          "label":  "Meter input impedance",
+                                          "value":  10,
+                                          "unit":  "MÎ©",
+                                          "options":  [
+                                                          1,
+                                                          10,
+                                                          100
+                                                      ]
+                                      },
+                                      {
+                                          "key":  "err",
+                                          "label":  "Permitted error fraction",
+                                          "value":  0.05,
+                                          "unit":  "(dimensionless)",
+                                          "options":  [
+                                                          0.01,
+                                                          0.05,
+                                                          0.1
+                                                      ]
+                                      },
+                                      {
+                                          "key":  "vs",
+                                          "label":  "Source voltage",
+                                          "value":  5,
+                                          "unit":  "V"
+                                      }
+                                  ],
+                       "steps":  [
+                                     "Loading error fraction e = R_source / (R_source + R_m).",
+                                     "Set e to the permitted value and solve for R_source: R_source = e Ã— R_m / (1 - e).",
+                                     "State the maximum source resistance for the 10 MÎ© instrument.",
+                                     "Repeat for the 100 MÎ© instrument and compare.",
+                                     "State the measurement error that would result if the source resistance were at the limit."
+                                 ],
+                       "answer":  "R_source(max) = 0.05 Ã— 10 MÎ© / 0.95 = 0.526 MÎ© for the 10 MÎ© meter, and 5.26 MÎ© for the 100 MÎ© meter. A source above 0.526 MÎ© cannot be measured to better than 5 % with a 10 MÎ© instrument.",
+                       "numericAnswer":  0.526,
+                       "toleranceValue":  0.01,
+                       "answerUnit":  "MÎ©",
+                       "tolerance":  "Check that the error fraction you use is the fractional error, not the percentage."
+                   },
+                   {
+                       "id":  "ef5-b06",
+                       "type":  "terminology",
+                       "heading":  "6. Specification terms",
+                       "terms":  [
+                                     {
+                                         "term":  "Input impedance",
+                                         "unit":  "Î© (usually MÎ©)",
+                                         "meaning":  "Resistance the instrument presents to the circuit being measured."
+                                     },
+                                     {
+                                         "term":  "Resolution / least significant digit",
+                                         "unit":  "counts",
+                                         "meaning":  "Smallest change the display can show; set by the ADC and the range."
+                                     },
+                                     {
+                                         "term":  "Accuracy",
+                                         "unit":  "% of reading + counts",
+                                         "meaning":  "Bound on the error of a reading, stated with its conditions."
+                                     },
+                                     {
+                                         "term":  "True RMS",
+                                         "unit":  "â€”",
+                                         "meaning":  "Measurement of the root-mean-square value of an arbitrary waveform rather than a scaled average."
+                                     },
+                                     {
+                                         "term":  "Measurement category (CAT)",
+                                         "unit":  "â€”",
+                                         "meaning":  "Transient withstand capability of the instrument and its leads at a given installation point."
+                                     },
+                                     {
+                                         "term":  "Maximum input",
+                                         "unit":  "V",
+                                         "meaning":  "Highest voltage the instrument may be connected to on that range or input."
+                                     }
+                                 ]
+                   },
+                   {
+                       "id":  "ef5-b07",
+                       "type":  "explanation",
+                       "heading":  "7. Practical rules for a valid measurement",
+                       "paragraphs":  [
+                                          "Confirm the mode before connecting: a voltage measurement on a resistance range or a current range can destroy the meter or the circuit.",
+                                          "Confirm the range and the maximum input for that range. A meter with a 10 A range does not imply a 10 A input on the millivolt range, and range sockets are frequently the limiting factor.",
+                                          "Check probe condition: damaged insulation or a cracked tip is a shock hazard and a measurement error at the same time.",
+                                          "Measure across the component of interest, not across the supply, and take into account any other instrument already connected.",
+                                          "Read the result critically: a reading that is exactly zero when a value is expected is more often a poor connection than a true zero."
+                                      ],
+                       "keyPoints":  [
+                                         "Mode, range and maximum input are checked before the probes touch the circuit.",
+                                         "Measure across the component, not the supply.",
+                                         "Zero readings are suspect before they are believed."
+                                     ]
+                   },
+                   {
+                       "id":  "ef5-b08",
+                       "type":  "explanation",
+                       "heading":  "8. Accuracy, resolution and what a reading actually means",
+                       "paragraphs":  [
+                                          "A display showing four digits does not mean four accurate digits. A specification such as \u0027Â±(0.5 % of reading + 2 counts)\u0027 states that the error is bounded by a percentage of the reading plus a fixed number of counts. On a 20 V range with a resolution of 0.001 V, that is Â±0.05 V plus 0.002 V at the lowest resolution setting.",
+                                          "The practical consequence is that a reading should be quoted with its uncertainty, and that a difference smaller than the uncertainty is not a result. This matters directly in diagnostics: a 0.2 V difference between two strings may be entirely within the measurement uncertainty of both readings.",
+                                          "A second limitation is the instrument\u0027s measurement category. CAT II, III and IV describe the transient energy the instrument and its leads can withstand at a given installation point. The category is a property of the meter-plus-leads as a system, and a meter rated CAT II must not be used at a distribution board."
+                                      ]
+                   },
+                   {
+                       "id":  "ef5-b09",
+                       "type":  "practical",
+                       "heading":  "9. Practical activity â€” measuring and estimating the loading error",
+                       "objective":  "Take a voltage measurement, estimate the loading error from the circuit\u0027s source resistance, and state whether the measurement supports the decision being made.",
+                       "steps":  [
+                                     "Measure the supply voltage of the laboratory circuit with no other instrument connected.",
+                                     "Connect a second measuring device to the same point and observe whether the first reading changes.",
+                                     "Estimate the source resistance of the measured node from the circuit data and predict the loading error.",
+                                     "Compare the prediction with the observation and explain any difference.",
+                                     "Write a one-line statement of whether the measurement is fit for the decision being made."
+                                 ],
+                       "safety":  [
+                                      "Low-voltage DC only.",
+                                      "Do not defeat a protection device to obtain a measurement.",
+                                      "Leads and probes must be in good condition; damaged probes are a shock hazard."
+                                  ],
+                       "evidence":  [
+                                        "Measured voltage with and without the second connection.",
+                                        "The predicted loading error and the observed change.",
+                                        "A statement of fitness for purpose."
+                                    ]
+                   },
+                   {
+                       "id":  "ef5-b10",
+                       "type":  "misconceptions",
+                       "heading":  "10. Common misconceptions",
+                       "items":  [
+                                     {
+                                         "claim":  "A voltmeter does not affect the circuit it measures.",
+                                         "correction":  "It draws current through its input impedance. Against a high-resistance source the effect is a systematic error that always reads low."
+                                     },
+                                     {
+                                         "claim":  "Four digits means an accurate reading.",
+                                         "correction":  "Resolution and accuracy are separate. Check the specification, and quote the reading with its uncertainty."
+                                     },
+                                     {
+                                         "claim":  "A 10 A socket means the meter will accept 10 A on any range.",
+                                         "correction":  "Range sockets and ranges have separate limits; the maximum input is stated per range and per socket."
+                                     },
+                                     {
+                                         "claim":  "A zero reading proves there is no voltage.",
+                                         "correction":  "A zero may mean an open circuit, a poor connection, a blown fuse or a measurement fault. Verify the instrument on a known source."
+                                     }
+                                 ]
+                   },
+                   {
+                       "id":  "ef5-b11",
+                       "type":  "questionSet",
+                       "heading":  "11. Knowledge assessment",
+                       "questions":  [
+                                         {
+                                             "id":  "ef5-q1",
+                                             "question":  "A 5 V source with 1 MÎ© internal resistance is measured with a 10 MÎ© instrument. The reading will be approximately:",
+                                             "options":  [
+                                                             "5.00 V",
+                                                             "4.55 V",
+                                                             "3.33 V",
+                                                             "1.00 V"
+                                                         ],
+                                             "correctIndex":  1,
+                                             "explanation":  "V = 5 Ã— 10/(1+10) = 4.545 V. The meter loads the source and the reading is always low.",
+                                             "hints":  [
+                                                           "The meter and the source resistance form a divider.",
+                                                           "The meter resistance is ten times the source resistance.",
+                                                           "10/11 of 5 V."
+                                                       ],
+                                             "misconceptions":  {
+                                                                    "0":  "That would be the unloaded value; the meter changes the circuit.",
+                                                                    "2":  "That corresponds to a divider with the resistances reversed.",
+                                                                    "3":  "That would be the current expressed in volts."
+                                                                },
+                                             "assesses":  [
+                                                              "ef5-obj-2"
+                                                          ]
+                                         },
+                                         {
+                                             "id":  "ef5-q2",
+                                             "question":  "Which instrument specification must be checked before measuring at a distribution board?",
+                                             "options":  [
+                                                             "Its display colour",
+                                                             "Its measurement category (CAT rating) together with the leads\u0027 rating",
+                                                             "Its battery type",
+                                                             "Whether it has a backlight"
+                                                         ],
+                                             "correctIndex":  1,
+                                             "explanation":  "The measurement category and the leads together define the transient withstand of the measuring system. A CAT II instrument must not be used at a distribution board, whatever its accuracy specification says.",
+                                             "hints":  [
+                                                           "The risk at a distribution board is not accuracy but energy.",
+                                                           "The rating is a property of the meter AND its leads.",
+                                                           "CAT I to CAT IV describes transient withstand."
+                                                       ],
+                                             "misconceptions":  {
+                                                                    "0":  "Display features have no safety significance.",
+                                                                    "2":  "The battery affects availability, not safety.",
+                                                                    "3":  "Backlighting is a usability feature only."
+                                                                },
+                                             "assesses":  [
+                                                              "ef5-obj-4",
+                                                              "ef5-obj-5"
+                                                          ]
+                                         },
+                                         {
+                                             "id":  "ef5-q3",
+                                             "question":  "A voltage measurement returns 0.000 V where a value is expected. The first action should be to:",
+                                             "options":  [
+                                                             "Replace the component",
+                                                             "Verify the instrument on a known source and check the connection",
+                                                             "Increase the range",
+                                                             "Replace the fuse"
+                                                         ],
+                                             "correctIndex":  1,
+                                             "explanation":  "A zero reading is more often a measurement or connection fault than a genuine zero. Verifying the instrument on a known source is the standard technique (prove the tester) and is required before any component is condemned.",
+                                             "hints":  [
+                                                           "Order your checks so that measurement faults are eliminated before components are replaced.",
+                                                           "The same discipline is used in proving dead.",
+                                                           "Test the tester, then test the circuit."
+                                                       ],
+                                             "misconceptions":  {
+                                                                    "0":  "Replacing a component on the first reading is unjustified and wastes time and spares.",
+                                                                    "2":  "Changing the range will not create a signal that is not there.",
+                                                                    "3":  "A fuse is part of the circuit being measured, not the first thing to change."
+                                                                },
+                                             "assesses":  [
+                                                              "ef5-obj-3",
+                                                              "ef5-obj-5"
+                                                          ]
+                                         },
+                                         {
+                                             "id":  "ef5-q4",
+                                             "question":  "The maximum source resistance that can be measured to within 5 % using a 10 MÎ© instrument is approximately:",
+                                             "options":  [
+                                                             "0.05 MÎ©",
+                                                             "0.53 MÎ©",
+                                                             "5.3 MÎ©",
+                                                             "53 MÎ©"
+                                                         ],
+                                             "correctIndex":  1,
+                                             "explanation":  "R_source(max) = e Ã— R_m / (1 - e) = 0.05 Ã— 10 / 0.95 = 0.53 MÎ©. Beyond this the loading error exceeds the permitted value.",
+                                             "hints":  [
+                                                           "Start from the loading error relationship.",
+                                                           "e = R_source / (R_source + R_m).",
+                                                           "Solve for R_source with e = 0.05."
+                                                       ],
+                                             "misconceptions":  {
+                                                                    "0":  "That is a factor of ten too small.",
+                                                                    "2":  "That is a factor of ten too large.",
+                                                                    "3":  "That is a factor of a hundred too large."
+                                                                },
+                                             "assesses":  [
+                                                              "ef5-obj-2"
+                                                          ]
+                                         },
+                                         {
+                                             "id":  "ef5-q0",
+                                             "question":  "A digital voltmeter measures DC voltage by:",
+                                             "options":  [
+                                                             "Comparing the input against an internal reference through a resistive divider and an analogue-to-digital converter",
+                                                             "Passing a known current through the circuit and measuring the voltage it produces",
+                                                             "Measuring the magnetic field produced by the current",
+                                                             "Balancing the input against an internal voltage source mechanically"
+                                                         ],
+                                             "correctIndex":  0,
+                                             "explanation":  "The input is attenuated by a resistive divider, buffered by a high-input-impedance amplifier and converted to a number relative to a stable internal reference. The divider sets the instrument\u0027s input impedance, which is why that impedance governs how much the measurement loads the circuit.",
+                                             "hints":  [
+                                                           "Think about what has to happen before a number can be displayed.",
+                                                           "The instrument must not disturb the circuit it measures.",
+                                                           "A resistive divider plus a converter is the standard arrangement."
+                                                       ],
+                                             "misconceptions":  {
+                                                                    "2":  "Digital voltmeters do not measure magnetic fields.",
+                                                                    "1":  "That describes a resistance test source, not a voltmeter.",
+                                                                    "3":  "Mechanical instruments exist, but the instrument in use is a digital one."
+                                                                },
+                                             "assesses":  [
+                                                              "ef5-obj-1"
+                                                          ]
+                                         }
+                                     ]
+                   },
+                   {
+                       "id":  "ef5-b12",
+                       "type":  "openResponse",
+                       "heading":  "12. Applied engineering assessment",
+                       "prompt":  "A colleague proposes verifying a 5 V reference from a source of 2.2 MÎ© output resistance with a standard 10 MÎ© multimeter, and will accept the reading if it is within 5 % of 5.00 V. Write a short technical response: assess the proposal, quantify the error, and state what measurement arrangement would make the verification defensible.",
+                       "assesses":  [
+                                        "ef5-obj-2",
+                                        "ef5-obj-4",
+                                        "ef5-obj-5"
+                                    ],
+                       "criteria":  [
+                                        "Calculates the expected reading and the loading error for a 10 MÎ© instrument on a 2.2 MÎ© source.",
+                                        "States whether the acceptance criterion (within 5 %) can be met, and why.",
+                                        "Explains that the loading error is systematic and always low, so a reading of 4.55 V could not be distinguished from a genuine low reference.",
+                                        "Proposes at least one defensible arrangement: a higher-impedance instrument, a buffered measurement, a correction for the known source resistance, or measuring at a lower-impedance point.",
+                                        "States the instrument uncertainty and category that would be appropriate for the verification, and how the result would be recorded."
+                                    ],
+                       "minWords":  120
+                   },
+                   {
+                       "id":  "ef5-b13",
+                       "type":  "references",
+                       "heading":  "13. Technical references and further reading",
+                       "items":  [
+                                     {
+                                         "author":  "Hughes, E. E. and Hiley, D. R.",
+                                         "title":  "Electrical and Electronic Technology",
+                                         "edition":  "12th edition",
+                                         "publisher":  "Pearson",
+                                         "access":  "library",
+                                         "verified":  "title-verified"
+                                     },
+                                     {
+                                         "author":  "International Electrotechnical Commission",
+                                         "title":  "IEC 61010-1, Safety requirements for electrical equipment for measurement, control and laboratory use â€” Part 1: General requirements",
+                                         "access":  "standards-body",
+                                         "verified":  "title-verified",
+                                         "note":  "Reference for measurement categories (CAT I to IV), transient withstand and marking of measuring equipment; edition and clause to be confirmed by the reviewer."
+                                     }
+                                 ]
+                   },
+                   {
+                       "id":  "ef5-b14",
+                       "type":  "summary",
+                       "heading":  "14. Learning summary",
+                       "points":  [
+                                      "A voltmeter is a circuit element: 10 MÎ© typical input impedance.",
+                                      "Loading error is systematic and always reads low; it becomes significant when the source resistance approaches the input impedance.",
+                                      "The rule of thumb is R_m at least ten times R_source â€” verify it rather than assuming it.",
+                                      "Resolution, accuracy and measurement category are separate specifications and all three constrain the conclusion.",
+                                      "Prove the tester before believing a reading, especially a zero."
+                                  ],
+                       "nextSteps":  [
+                                         "Continue with Continuity and Resistance Measurement, where the test-source method and its limitations are developed."
+                                     ]
+                   },
+                   {
+                       "id":  "ef5-b15",
+                       "type":  "competencyEvidence",
+                       "heading":  "15. Competency evidence and progression",
+                       "items":  [
+                                     {
+                                         "competencyId":  "c3",
+                                         "objectiveIds":  [
+                                                              "ef5-obj-1",
+                                                              "ef5-obj-3",
+                                                              "ef5-obj-4"
+                                                          ],
+                                         "evidenceType":  "knowledge",
+                                         "note":  "Instrument principles, probing practice and specification reading."
+                                     },
+                                     {
+                                         "competencyId":  "c2",
+                                         "objectiveIds":  [
+                                                              "ef5-obj-2"
+                                                          ],
+                                         "evidenceType":  "knowledge",
+                                         "note":  "Loading error calculation and its significance."
+                                     },
+                                     {
+                                         "competencyId":  "c5",
+                                         "objectiveIds":  [
+                                                              "ef5-obj-5"
+                                                          ],
+                                         "evidenceType":  "simulated",
+                                         "note":  "Fitness-for-purpose judgement of a proposed measurement."
+                                     }
+                                 ]
+                   }
+               ],
+    "references":  [
+                       {
+                           "author":  "International Electrotechnical Commission",
+                           "title":  "IEC 61010-1, Safety requirements for electrical equipment for measurement, control and laboratory use â€” Part 1: General requirements",
+                           "access":  "standards-body",
+                           "verified":  "title-verified"
+                       }
+                   ],
+    "provenance":  {
+                       "origin":  "authored",
+                       "sourceLessonId":  "l5",
+                       "migratedAt":  "2026-11-12",
+                       "requiresReview":  false,
+                       "note":  "Authored to the structured technical lesson standard."
+                   },
+    "review":  {
+                   "reviewer":  "unreviewed",
+                   "reviewDate":  "2026-11-12",
+                   "reviewVersion":  "2.0.0",
+                   "status":  "unreviewed"
+               },
+    "integrity":  {
+                      "establishedPrinciples":  [
+                                                    "A measuring instrument loads the circuit it measures through its input impedance.",
+                                                    "Voltage division between source and meter resistance determines the loading error, which is systematic and always reads low.",
+                                                    "Instrument accuracy is bounded by a percentage of reading plus a fixed count, with resolution and accuracy being independent.",
+                                                    "Measurement categories (CAT I to IV) define transient withstand for the instrument-and-leads system."
+                                                ],
+                      "educationalModels":  [
+                                                "ThÃ©venin source model used for the loading calculation.",
+                                                "Metres used as the unit of source resistance in the guided calculation.",
+                                                "A 10 % or 50 % derating rule applied to measurement uncertainty when judging fitness for purpose."
+                                            ],
+                      "illustrativeData":  [
+                                               "Source and meter impedances used in the worked example.",
+                                               "Permitted error fraction used in the guided calculation."
+                                           ],
+                      "manufacturerData":  [
+
+                                           ],
+                      "engineeringRequirements":  [
+                                                      "Measurement category marking and transient withstand requirements as set out in the referenced measurement equipment safety standard."
+                                                  ]
+                  }
 }

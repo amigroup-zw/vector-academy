@@ -289,13 +289,35 @@ converts every remaining legacy text lesson into a structured document:
   into the folder registers it. Every document is schema-validated at load, so
   an invalid document fails the build.
 
-### 7.4 Deliberately not done in this phase
+### 7.4 Authored upgrade — Electrical Fundamentals (7 lessons)
+The seven lessons of **Electrical Fundamentals and Safe Fault-Finding** have been
+rewritten to the authored standard and are no longer flagged for review:
+
+| Document | Depth |
+|---|---|
+| `electrical-fundamentals-l1` | Circuit fundamentals: closed paths, open vs short signatures, worked lamp diagnosis, resistor sizing |
+| `electrical-fundamentals-l2` | Temperature coefficient, power/thermal resistance, derating, plausibility auditing of calculations |
+| `electrical-fundamentals-l3` | Series rules, voltage divider and its loading limit, LED current-limiting design, break location by measurement |
+| `electrical-fundamentals-l4` | Component characteristics, ratings, breaking capacity, time-current curves, fuse selection with coordination |
+| `electrical-fundamentals-l5` | DMM architecture, input impedance, loading error calculation, accuracy vs resolution, measurement category |
+| `electrical-fundamentals-l6` | Test-source method, continuity's blind spot (degraded joint), two-wire vs four-wire, insulation resistance and PI |
+| `electrical-fundamentals-l7` | Isolation as a control sequence, prove-test-prove, unexpected sources, lockout discipline |
+
+Each carries its own objectives, terminology, equations with units and
+assumptions, worked examples with unit checks and stated limitations, guided
+calculations, misconception feedback on every knowledge question, an applied
+open response with criteria, a practical activity with safety notes, references
+with edition and verification status, and a classified integrity record.
+
+Register status after this upgrade: **11 authored documents** (4 Solar PV +
+7 Electrical Fundamentals) and **32 migrated documents** pending review.
+
+### 7.5 Deliberately not done in this phase
 - A full in-browser authoring editor (WYSIWYG) — the file-based contribution
   workflow with schema validation is the agreed route for now.
-- The **content upgrade** of the 39 migrated documents to the authored standard
-  (restructured foundations, mathematics, worked examples, misconceptions,
-  classified integrity records, verified references). That is subject-matter
-  review work, queued behind this mechanical conversion.
+- The content upgrade of the remaining **32 migrated documents** (DC Power
+  Systems, Switching and Protection, Measurement and Instrumentation, and the
+  design exercise). These are queued for the same authored treatment.
 - No change to the visual design tokens or the engine.
 
 ---

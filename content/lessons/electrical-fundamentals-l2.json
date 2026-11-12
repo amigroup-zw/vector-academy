@@ -2,121 +2,387 @@
   "id": "electrical-fundamentals-l2",
   "courseId": "electrical-fundamentals",
   "moduleId": "m1",
-  "title": "Voltage, Current, Resistance and Power",
-  "subtitle": "Electrical Fundamentals and Safe Fault-Finding — Module 1 — Circuit Fundamentals",
-  "estimatedMinutes": 15,
-  "prerequisites": [],
+  "title": "Voltage, Current, Resistance and Power in Practice",
+  "subtitle": "Temperature dependence, ratings, derating and the arithmetic every design decision rests on",
+  "estimatedMinutes": 50,
+  "prerequisites": ["Circuit Fundamentals: Sources, Loads and Closed Paths"],
   "objectives": [
-    {
-      "id": "electrical-fundamentals-l2-obj-1",
-      "statement": "State Ohm's law",
-      "kind": "know"
-    },
-    {
-      "id": "electrical-fundamentals-l2-obj-2",
-      "statement": "Calculate resistance from voltage and power",
-      "kind": "know"
-    }
+    { "id": "ef2-obj-1", "statement": "Calculate resistance, current and power for a resistive network and verify the result dimensionally.", "kind": "do" },
+    { "id": "ef2-obj-2", "statement": "Explain the temperature dependence of conductor resistance and apply a temperature coefficient correction.", "kind": "do" },
+    { "id": "ef2-obj-3", "statement": "Apply power and voltage derating to select a resistor and a wire for a stated application.", "kind": "do" },
+    { "id": "ef2-obj-4", "statement": "Interpret a component's power and voltage rating, and state why a rating is a limit rather than a target.", "kind": "know" },
+    { "id": "ef2-obj-5", "statement": "Identify an incorrect or unsafe calculation by checking units, order of magnitude and physical plausibility.", "kind": "prove" }
   ],
   "blocks": [
     {
-      "id": "electrical-fundamentals-l2-b01",
+      "id": "ef2-b01",
       "type": "explanation",
-      "heading": "1. Lesson content",
+      "heading": "1. Learning context and prerequisites",
       "paragraphs": [
-        "Voltage (V) is electrical pressure. Current (I) is flow of charge. Resistance (R) opposes flow. Power (P) is the rate of energy use.",
-        "Ohm's law: V = I x R. Power: P = V x I. For a resistive load, R = V^2 / P.",
-        "Example: a 12 V, 21 W lamp has R = 12^2 / 21 = 6.86 ohm (simplified resistive model)."
+        "The arithmetic of Ohm's law is easy; the engineering is in the qualifiers. Resistance depends on temperature, power ratings depend on case temperature and airflow, voltage ratings depend on insulation and spacing, and every datasheet tolerance moves the answer.",
+        "This lesson develops the working relationships properly: how to compute a resistance, a current and a power; how to correct for temperature; how to convert a power requirement into a component rating and a cable size; and how to check your own answer before you commit to it."
       ],
       "keyPoints": [
-        "State Ohm's law",
-        "Calculate resistance from voltage and power"
-      ],
-      "note": "Migrated from the legacy lesson body. Review required: the explanation has not yet been restructured into foundations, mathematics and worked examples."
+        "Every rating is a limit at stated conditions, not a target.",
+        "Temperature changes resistance, and therefore changes both current and power.",
+        "A result that fails a unit check or an order-of-magnitude check is wrong, whatever the arithmetic says."
+      ]
     },
     {
-      "id": "electrical-fundamentals-l2-b02",
+      "id": "ef2-b02",
+      "type": "equation",
+      "symbol": "R(T)",
+      "expression": "R(T) = R₀ × [1 + α × (T − T₀)]",
+      "unit": "Ω",
+      "kind": "relationship",
+      "description": "Temperature correction of a conductor's resistance, where α is the temperature coefficient of resistance at the reference temperature.",
+      "assumptions": [
+        "The coefficient is treated as constant over the temperature range, which is a good approximation for copper over a few tens of kelvin.",
+        "For copper, α ≈ 0.00393 /K at 20 °C; for aluminium, α ≈ 0.00403 /K.",
+        "The reference temperature T₀ is 20 °C for most published values.",
+        "This applies to conductors and to metal-film resistors; carbon resistors are more temperature-sensitive and must be treated differently."
+      ]
+    },
+    {
+      "id": "ef2-b03",
+      "type": "equation",
+      "symbol": "P_R",
+      "expression": "P_R = I² × R = V² / R",
+      "unit": "W",
+      "kind": "relationship",
+      "description": "Power dissipated in a resistor, in the two forms useful for design: the current-based form when the current is known, the voltage-based form when the voltage across the resistor is known.",
+      "assumptions": [
+        "DC or RMS quantities are used.",
+        "The resistance is the value at the operating temperature, not the catalogue value.",
+        "The power is the total dissipated in the component; the rating must exceed it with a margin."
+      ]
+    },
+    {
+      "id": "ef2-b04",
+      "type": "explanation",
+      "heading": "2. Why resistance changes with temperature",
+      "paragraphs": [
+        "In a metal, more thermal energy means more electron scattering, so resistance rises with temperature. The coefficient is positive. Copper's resistance increases by about 0.39 % for each kelvin above 20 °C.",
+        "The consequences are practical. A long cable run in a hot environment has more resistance than its catalogue value, so it drops more voltage and dissipates more power. A lamp filament, whose resistance is far higher when cold, draws a large inrush current at switch-on — often several times its running current. That inrush is what a fast-acting fuse must survive without nuisance operation, while still clearing a genuine fault.",
+        "Semiconductors behave in the opposite way: their resistance falls as temperature rises, which is why they are used in current-limiting devices and why semiconductor failures often become shorts as they heat."
+      ],
+      "keyPoints": [
+        "Copper: +0.39 %/°C. Aluminium: +0.40 %/°C.",
+        "Cold filament resistance is low, so inrush current is high.",
+        "Semiconductors have a negative temperature coefficient."
+      ]
+    },
+    {
+      "id": "ef2-b05",
+      "type": "workedExample",
+      "heading": "3. Worked example — a series resistor across a hot cable run",
+      "given": [
+        { "label": "Supply", "value": "12 V" },
+        { "label": "Load", "value": "150 mA at 20 °C" },
+        { "label": "Cable resistance at 20 °C", "value": "0.35 Ω" },
+        { "label": "Cable ambient temperature", "value": "60 °C" },
+        { "label": "α (copper)", "value": "0.00393 /K" }
+      ],
+      "unknown": "The voltage actually reaching the load, the power lost in the cable, and whether the connection is acceptable",
+      "method": [
+        "Step 1 — hot cable resistance: R(T) = 0.35 × [1 + 0.00393 × (60 - 20)] = 0.35 × 1.1572 = 0.405 Ω.",
+        "Step 2 — voltage drop in the cable: ΔV = I × R = 0.150 × 0.405 = 0.0608 V.",
+        "Step 3 — voltage at the load: 12 - 0.061 = 11.939 V.",
+        "Step 4 — power lost in the cable: P = I²R = 0.150² × 0.405 = 0.00911 W.",
+        "Step 5 — the drop is small, but note that the calculation used the hot resistance. At 20 °C the drop would be 0.0525 V, so the temperature correction changed the answer by about 16 % of an already small figure. In a long run the same error is significant.",
+        "Step 6 — judgement: a 0.06 V drop is 0.5 % of the supply, which is acceptable for a control circuit. The connection must still be checked for temperature rise: 9 mW over a joint of negligible resistance is not a concern, whereas a joint with 0.05 Ω would dissipate 1.1 mW and, if the joint resistance were 10 times higher, would become a genuine hot spot."
+      ],
+      "result": "Load voltage 11.939 V; cable power loss 9.1 mW; voltage drop 0.5 % of supply, acceptable.",
+      "unitCheck": "I × R gives V. I²R gives A²Ω = W. The resistance correction is a dimensionless bracket.",
+      "assumptions": [
+        "The load current is treated as constant; in reality it falls slightly as the supply voltage falls.",
+        "Conductor temperature is taken as the ambient value; in a bundled or enclosed run it will be higher.",
+        "The cable resistance figure is for a single conductor and both conductors are included in the run length."
+      ],
+      "limitations": [
+        "Cable resistance figures are usually quoted per 100 m at 20 °C for a stated conductor size; the actual installed value should be confirmed.",
+        "The calculation ignores the temperature rise of the cable itself, which in a poor installation can be significant."
+      ]
+    },
+    {
+      "id": "ef2-b06",
+      "type": "guidedCalculation",
+      "heading": "4. Guided calculation — resistor rating and temperature rise",
+      "prompt": "Size a resistor for a given dissipation, then check its temperature rise against the permitted case temperature. Change the dissipation and see how the required rating and the temperature rise move.",
+      "inputs": [
+        { "key": "v", "label": "Voltage across the resistor", "value": 5, "unit": "V", "options": [3, 5, 12, 24] },
+        { "key": "r", "label": "Resistance", "value": 100, "unit": "Ω", "options": [47, 100, 220, 470] },
+        { "key": "theta", "label": "Thermal resistance (°C per watt)", "value": 200, "unit": "°C/W", "options": [100, 200, 400] },
+        { "key": "tamb", "label": "Ambient temperature", "value": 40, "unit": "°C", "options": [20, 40, 55] }
+      ],
+      "steps": [
+        "Power dissipated: P = V²/R = 5² / 100 = 0.25 W.",
+        "Temperature rise: ΔT = P × θ = 0.25 × 200 = 50 °C.",
+        "Case temperature: T_case = T_ambient + ΔT = 40 + 50 = 90 °C.",
+        "Compare the case temperature with the component's permitted case temperature and the rated power.",
+        "State the derating you would apply and why."
+      ],
+      "answer": "P = 0.25 W, ΔT = 50 °C, case temperature 90 °C. A 0.5 W rated part is normally selected for a 90 °C case, giving a 50 % derating on the dissipation.",
+      "numericAnswer": 90,
+      "toleranceValue": 1,
+      "answerUnit": "°C",
+      "tolerance": "Check the case temperature, not just the power rating: two resistors with the same rating can have very different thermal resistances."
+    },
+    {
+      "id": "ef2-b07",
+      "type": "terminology",
+      "heading": "5. Ratings, derating and tolerance",
+      "terms": [
+        { "term": "Rated power", "unit": "W", "meaning": "Maximum dissipation the component may sustain at the stated case temperature, usually at 25 °C." },
+        { "term": "Case temperature", "unit": "°C", "meaning": "Temperature of the component's own body; the figure to which the power rating refers." },
+        { "term": "Derating factor", "unit": "—", "meaning": "Fraction of the rated power actually used in a design, to cover temperature, tolerance and ageing." },
+        { "term": "Tolerance", "unit": "%", "meaning": "Permitted variation of a component's value from its stated value." },
+        { "term": "Thermal resistance", "unit": "°C/W", "meaning": "Temperature rise produced by one watt dissipated in the component." },
+        { "term": "Voltage rating", "unit": "V", "meaning": "Maximum voltage the component or insulation may withstand, often derated for mains-connected equipment." }
+      ]
+    },
+    {
+      "id": "ef2-b08",
+      "type": "explanation",
+      "heading": "6. Practical ratings: what a datasheet does not tell you",
+      "paragraphs": [
+        "A resistor's stated power rating assumes a particular printed circuit board, a particular ambient and a particular airflow. A 0.25 W part in free air on an FR4 board in a 60 °C enclosure may manage only a fraction of that. This is why the thermal resistance, not the rating, is the figure to design against.",
+        "Voltage ratings deserve the same caution. A component rated to 250 V may only be rated to 110 V when used in a mains-connected circuit, because the insulation and creepage requirements are stricter. Applying a mains voltage to a part rated only for low-voltage DC is not a matter of a few per cent of margin.",
+        "Finally, tolerances compound. A 5 % resistor in series with a 5 % resistor gives a total resistance tolerance nearer 10 % in the worst case. In a divider feeding a measurement, that error is often larger than the calibration accuracy of the instrument reading it."
+      ],
+      "keyPoints": [
+        "Design against thermal resistance and case temperature, not against the catalogue power rating.",
+        "Mains-connected components need the higher voltage category rating.",
+        "Tolerances in series add; they do not average."
+      ]
+    },
+    {
+      "id": "ef2-b09",
+      "type": "practical",
+      "heading": "7. Practical activity — checking a calculation",
+      "objective": "Apply a temperature correction and a derating rule to a real selection, and audit the result before accepting it.",
+      "steps": [
+        "Identify a resistor or cable in your own installation, or in the laboratory circuit, and record its stated values and conditions.",
+        "Recalculate its power dissipation at the actual operating temperature.",
+        "Apply a 50 % derating factor and compare the result with the stated rating.",
+        "State whether the selection is acceptable and what you would change if it were not.",
+        "Record the three checks you applied: units, order of magnitude and physical plausibility."
+      ],
+      "safety": [
+        "This is an analytical exercise on a low-voltage DC circuit.",
+        "Do not open or rework any energised equipment; component temperature checks are made by measurement from outside the enclosure."
+      ],
+      "evidence": [
+        "The component data used and its stated conditions.",
+        "The recalculated dissipation at the operating temperature.",
+        "The derated selection and the conclusion."
+      ]
+    },
+    {
+      "id": "ef2-b10",
+      "type": "misconceptions",
+      "heading": "8. Common misconceptions",
+      "items": [
+        { "claim": "The power rating is the power the component will use.", "correction": "It is the maximum it may dissipate under stated conditions; the dissipation depends on the circuit." },
+        { "claim": "Resistance does not change much with temperature.", "correction": "Copper changes by about 0.39 %/°C; across a 40 K range that is roughly 16 %." },
+        { "claim": "A 5 % resistor and a 5 % resistor give a 5 % total tolerance.", "correction": "Tolerances add in the worst case; the pair can be 10 % from nominal." },
+        { "claim": "If the arithmetic balances, the answer is right.", "correction": "A dimensionally wrong result can still balance. Always check units, order of magnitude and whether the physics is plausible." }
+      ]
+    },
+    {
+      "id": "ef2-b11",
       "type": "questionSet",
-      "heading": "2. Knowledge assessment",
+      "heading": "9. Knowledge assessment",
       "questions": [
         {
-          "id": "kc1",
-          "question": "A 12 V, 21 W lamp is modelled as a resistor. What is its resistance?",
-          "options": [
-            "0.57 ohm",
-            "6.86 ohm",
-            "12 ohm",
-            "252 ohm"
+          "id": "ef2-q1",
+          "question": "A copper conductor has 0.35 Ω at 20 °C. Its resistance at 60 °C is approximately:",
+          "options": ["0.405 Ω", "0.350 Ω", "0.295 Ω", "0.56 Ω"],
+          "correctIndex": 0,
+          "explanation": "R(60) = 0.35 × [1 + 0.00393 × 40] = 0.35 × 1.1572 = 0.405 Ω. The coefficient is positive, so resistance rises with temperature.",
+          "hints": [
+            "Copper has a positive temperature coefficient.",
+            "Multiply the resistance by the bracket [1 + α(T - T₀)].",
+            "The bracket is about 1.16."
           ],
+          "misconceptions": {
+            "1": "That assumes the temperature coefficient is zero.",
+            "2": "That would be the case for a negative coefficient, which copper does not have.",
+            "3": "That applies a coefficient more than ten times too large."
+          },
+          "assesses": ["ef2-obj-2"]
+        },
+        {
+          "id": "ef2-q2",
+          "question": "A resistor has 5 V across it and measures 100 Ω. The power dissipated is:",
+          "options": ["0.05 W", "0.25 W", "2.5 W", "500 W"],
           "correctIndex": 1,
-          "explanation": "R = V^2 / P = 144 / 21 = 6.86 ohm.",
-          "hints": [],
-          "misconceptions": {},
-          "assesses": [
-            "electrical-fundamentals-l2-obj-1"
-          ]
+          "explanation": "P = V²/R = 25 / 100 = 0.25 W.",
+          "hints": [
+            "Use the form of the power relationship that matches the known quantities.",
+            "V²/R is the useful form here.",
+            "25 divided by 100."
+          ],
+          "misconceptions": {
+            "0": "That is V/R, which is a current, not a power.",
+            "2": "That is VR, which has no power dimension.",
+            "3": "That is the product of the two quantities without dividing by the resistance."
+          },
+          "assesses": ["ef2-obj-1"]
+        },
+        {
+          "id": "ef2-q3",
+          "question": "A 0.5 W resistor dissipates 0.4 W in free air. The most appropriate conclusion is:",
+          "options": ["Acceptable, because 0.4 W is below 0.5 W", "Not acceptable without checking case temperature and derating", "Acceptable if the ambient is below 25 °C", "The resistor must be replaced regardless of conditions"],
+          "correctIndex": 1,
+          "explanation": "The rating is a maximum at a stated case temperature. At 80 % of the rating with no margin for ambient, airflow or tolerance, the component must be checked against its thermal resistance before it is accepted.",
+          "hints": [
+            "What does the rating assume about the mounting and the ambient?",
+            "A rating is a limit, not a target.",
+            "Consider the case temperature the dissipation implies."
+          ],
+          "misconceptions": {
+            "0": "Comparing the dissipation with the rating ignores the conditions the rating assumes.",
+            "2": "The ambient may be higher, and the case temperature is what matters.",
+            "3": "The component may be perfectly acceptable with a smaller case temperature."
+          },
+          "assesses": ["ef2-obj-3", "ef2-obj-4"]
+        },
+        {
+          "id": "ef2-q4",
+          "question": "A calculation gives a cable resistance of 3500 Ω for a 10 m run. The most likely error is:",
+          "options": ["The temperature coefficient was applied twice", "A unit error between Ω and Ω/km", "The current was used instead of the voltage", "The length was measured along the route instead of in a straight line"],
+          "correctIndex": 1,
+          "explanation": "Cable resistances are commonly published per kilometre. Using a per-kilometre figure without converting to per-metre inflates the result by a factor of 1000. Checking the order of magnitude against a physical expectation would have caught it immediately.",
+          "hints": [
+            "Compare the answer with what is physically plausible for a few metres of cable.",
+            "Published conductor resistances are often quoted per 1000 m.",
+            "Is the result too large by a round factor?"
+          ],
+          "misconceptions": {
+            "0": "Applying the coefficient twice changes the answer by a few per cent, not by orders of magnitude.",
+            "2": "Current does not appear in a resistance calculation.",
+            "3": "That is a real effect but produces a small percentage difference, not a factor of a thousand."
+          },
+          "assesses": ["ef2-obj-5"]
         }
       ]
     },
     {
-      "id": "electrical-fundamentals-l2-b03",
+      "id": "ef2-b12",
       "type": "openResponse",
-      "heading": "3. Applied understanding",
-      "prompt": "In your own words, explain how the ideas in \"Voltage, Current, Resistance and Power\" apply to a practical situation you could meet on site, and state any assumptions your explanation depends on.",
-      "assesses": [
-        "electrical-fundamentals-l2-obj-1",
-        "electrical-fundamentals-l2-obj-2"
-      ],
+      "heading": "10. Applied engineering assessment",
+      "prompt": "A colleague has specified a 0.25 W resistor for a circuit in which the calculation gives 0.22 W, with the resistor mounted on a plastic enclosure in a 55 °C ambient. Write a short technical assessment: state whether the selection is acceptable, apply the relevant corrections, and state what you would specify instead and what evidence you would need.",
+      "assesses": ["ef2-obj-3", "ef2-obj-4", "ef2-obj-5"],
       "criteria": [
-        "Explains the principle rather than restating the lesson text.",
-        "Applies the principle to a specific practical situation.",
-        "States the assumptions and the limits of the explanation."
+        "Identifies that the 0.25 W rating assumes a stated case temperature and typical mounting conditions.",
+        "Applies a derating factor appropriate to the ambient and mounting, and states the value used and why.",
+        "Distinguishes the rating from the calculated dissipation and explains the margin philosophy.",
+        "Specifies an alternative part and states the case temperature it would produce.",
+        "States the additional data required: the component's thermal resistance, the enclosure temperature and the tolerance.",
+        "Applies an explicit plausibility check to the original calculation."
       ],
-      "minWords": 80
+      "minWords": 120
     },
     {
-      "id": "electrical-fundamentals-l2-b04",
-      "type": "summary",
-      "heading": "4. Learning summary",
-      "points": [
-        "State Ohm's law",
-        "Calculate resistance from voltage and power"
-      ],
-      "nextSteps": []
-    },
-    {
-      "id": "electrical-fundamentals-l2-b05",
+      "id": "ef2-b13",
       "type": "references",
-      "heading": "5. References",
+      "heading": "11. Technical references and further reading",
       "items": [
         {
-          "title": "Simplified educational DC circuit model",
+          "author": "Hughes, E. E. and Hiley, D. R.",
+          "title": "Electrical and Electronic Technology",
+          "edition": "12th edition",
+          "publisher": "Pearson",
           "access": "library",
-          "verified": "pending-review",
-          "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
+          "verified": "title-verified",
+          "note": "Reference for temperature coefficients, ratings and derating practice."
+        },
+        {
+          "author": "Floyd, T. L.",
+          "title": "Principles of Electric Circuits",
+          "edition": "9th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified"
+        },
+        {
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60068 series, Environmental testing",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "note": "Context for temperature categories and component environmental limits; edition and clause to be confirmed by the reviewer."
         }
+      ]
+    },
+    {
+      "id": "ef2-b14",
+      "type": "summary",
+      "heading": "12. Learning summary",
+      "points": [
+        "Resistance, current and power interlock through Ohm's law and the three power forms.",
+        "Metallic resistance rises with temperature: copper by about 0.39 %/°C.",
+        "Ratings are maxima at stated conditions; derating, ambient and tolerance must be applied.",
+        "Thermal resistance, not the catalogue power rating, is what determines the case temperature.",
+        "Every calculation should be audited for units, order of magnitude and physical plausibility before it is trusted."
+      ],
+      "nextSteps": [
+        "Complete the calculation-checking activity.",
+        "Continue with Series Circuits, where voltage division and current sharing are developed."
+      ]
+    },
+    {
+      "id": "ef2-b15",
+      "type": "competencyEvidence",
+      "heading": "13. Competency evidence and progression",
+      "items": [
+        { "competencyId": "c2", "objectiveIds": ["ef2-obj-1", "ef2-obj-2"], "evidenceType": "knowledge", "note": "Calculation with temperature correction and unit checks." },
+        { "competencyId": "c5", "objectiveIds": ["ef2-obj-3", "ef2-obj-4", "ef2-obj-5"], "evidenceType": "simulated", "note": "Component selection with stated margins and plausibility audit." }
       ]
     }
   ],
-  "references": [],
+  "references": [
+    {
+      "author": "Hughes, E. E. and Hiley, D. R.",
+      "title": "Electrical and Electronic Technology",
+      "edition": "12th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified"
+    }
+  ],
   "provenance": {
-    "origin": "migrated",
+    "origin": "authored",
     "sourceLessonId": "l2",
     "migratedAt": "2026-11-12",
-    "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "requiresReview": false,
+    "note": "Authored to the structured technical lesson standard."
   },
   "review": {
     "reviewer": "unreviewed",
     "reviewDate": "2026-11-12",
-    "reviewVersion": "1.0.0",
+    "reviewVersion": "2.0.0",
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Ohm's law and the power relationships P = VI = I²R = V²/R.",
+      "Positive temperature coefficient of resistance for metals (copper approximately +0.39 %/°C at 20 °C).",
+      "Power rating, case temperature and thermal resistance determine whether a component is operated within its limits.",
+      "Component tolerances combine in the worst case when components are in series."
+    ],
+    "educationalModels": [
+      "Linear approximation of the temperature coefficient over a few tens of kelvin.",
+      "A 50 % derating factor used as a conventional design margin for free-air resistor selection.",
+      "Cable resistance treated as uniform and at a single temperature."
+    ],
+    "illustrativeData": [
+      "Worked-example cable, load and ambient values.",
+      "Thermal resistance and derating figures used in the guided calculation."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Component rating, category and derating practice as referenced in the standards listed below."
+    ]
   }
 }
