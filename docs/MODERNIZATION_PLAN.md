@@ -174,3 +174,23 @@ Before starting Phase 1, confirm:
     and this plan.
 
 All gates green at end of each phase (tsc, build, test).
+
+## Phase 5 — Photovoltaic model and virtual laboratory (complete)
+- `engine/pv.ts`: single-diode PV model with datasheet-calibrated I0/Rs,
+  temperature scaling, I-V/P-V sweeps, MPP, series/parallel strings, partial
+  shading, bypass-diode behaviour, inverter DC-window check, NOCT cell
+  temperature. 20 validation tests (`tests/pv.test.ts`).
+- `src/views/labPv.ts`: virtual PV laboratory (route `#/lab-pv`) with live
+  curves, readouts, inverter check, design-check reasoning exercise, evidence
+  recording and export.
+
+## Phase 6 — Competency evidence model (complete)
+- Storage schema v2, DB v4: new `competencies` store.
+- Three independent evidence channels per competency: `knowledge` (lessons /
+  knowledge checks), `simulated` (scored attempts / lab exercises) and
+  `verified` (assessor-confirmed practical performance only).
+- Verified competence is **never** set by reading completion or quiz scores.
+- Instructor workspace gained competency verification (assessor name, note,
+  verify / pending / reject) with an auditable evidence trail.
+- Competency evidence is included in learner-data export/import.
+- Tests: `tests/competency.test.ts` (8 tests).

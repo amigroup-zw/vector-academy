@@ -16,7 +16,7 @@ import type { IDBPDatabase } from "idb";
 import type { AttemptRecord } from "../engine/types";
 
 const DB_NAME = "vector-learning";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 const STORE_ATTEMPTS = "attempts";
 const STORE_SESSIONS = "sessions";
@@ -24,10 +24,11 @@ const STORE_PROGRESS = "progress";
 const STORE_NOTES = "notes";
 const STORE_PREFERENCES = "preferences";
 const STORE_META = "meta";
+const STORE_COMPETENCIES = "competencies";
 
-const ALL_STORES = [STORE_ATTEMPTS, STORE_SESSIONS, STORE_PROGRESS, STORE_NOTES, STORE_PREFERENCES, STORE_META];
+const ALL_STORES = [STORE_ATTEMPTS, STORE_SESSIONS, STORE_PROGRESS, STORE_NOTES, STORE_PREFERENCES, STORE_META, STORE_COMPETENCIES];
 
-const CURRENT_SCHEMA_VERSION = 1;
+const CURRENT_SCHEMA_VERSION = 2;
 const EXPORT_FORMAT = "vector-export";
 const EXPORT_VERSION = 1;
 
@@ -66,6 +67,52 @@ export const MetaRecordSchema = z.object({
   value: z.unknown(),
 });
 
+// ---------------------------------------------------------------------------
+// Competency evidence model
+//
+// A competency has three INDEPENDENT evidence channels:
+//   knowledge   - theoretical understanding (lessons / knowledge checks)
+//   simulated   - performance demonstrated in a Vector simulation
+//   verified    - practical performance confirmed by an authorised assessor
+//
+// Reading completion or quiz scores NEVER populate the `verified` channel.
+// ---------------------------------------------------------------------------
+
+export const EvidenceTypeSchema = z.enum(["lesson", "knowledge_check", "attempt", "project", "instructor", "assessment"]);
+
+export const EvidenceRefSchema = z.object({
+  type: EvidenceTypeSchema,
+  ref: z.string(),
+  detail: z.string().default(""),
+  at: z.string().default(() => new Date().toISOString()),
+});
+
+export const EvidenceChannelSchema = z.object({
+  status: z.enum(["not_started", "in_progress", "demonstrated", "pending", "verified", "rejected"]),
+  evidence: z.array(EvidenceRefSchema).default([]),
+  updatedAt: z.string().optional(),
+});
+
+export const VerifiedChannelSchema = z.object({
+  status: z.enum(["not_assessed", "pending", "verified", "rejected"]),
+  assessor: z.string().optional(),
+  notes: z.string().optional(),
+  verifiedAt: z.string().optional(),
+  evidence: z.array(EvidenceRefSchema).default([]),
+});
+
+export const CompetencyRecordSchema = z.object({
+  competencyId: z.string().min(1),
+  knowledge: EvidenceChannelSchema,
+  simulated: EvidenceChannelSchema,
+  verified: VerifiedChannelSchema,
+});
+
+export type EvidenceRef = z.infer<typeof EvidenceRefSchema>;
+export type EvidenceChannel = z.infer<typeof EvidenceChannelSchema>;
+export type VerifiedChannel = z.infer<typeof VerifiedChannelSchema>;
+export type CompetencyRecord = z.infer<typeof CompetencyRecordSchema>;
+
 // Loose (passthrough) schemas for legacy/migrating records so we never reject
 // data we cannot fully validate. These are intentionally permissive.
 export const AttemptRecordSchema = z.object({ attemptId: z.string() }).passthrough();
@@ -82,6 +129,7 @@ export const ExportPayloadSchema = z.object({
     attempts: z.array(AttemptRecordSchema),
     sessions: z.array(LabSessionSchema),
     packages: z.array(z.unknown()).default([]),
+    competencies: z.array(CompetencyRecordSchema).default([]),
   }),
 });
 
@@ -112,6 +160,9 @@ async function openDb(): Promise<IDBPDatabase> {
         if (!db.objectStoreNames.contains(STORE_NOTES)) db.createObjectStore(STORE_NOTES, { keyPath: "id" });
         if (!db.objectStoreNames.contains(STORE_PREFERENCES)) db.createObjectStore(STORE_PREFERENCES, { keyPath: "id" });
         if (!db.objectStoreNames.contains(STORE_META)) db.createObjectStore(STORE_META, { keyPath: "key" });
+      }
+      if (oldVersion < 4) {
+        if (!db.objectStoreNames.contains(STORE_COMPETENCIES)) db.createObjectStore(STORE_COMPETENCIES, { keyPath: "competencyId" });
       }
     },
   });
@@ -266,13 +317,32 @@ async function migrateV0toV1(db: IDBPDatabase): Promise<string[]> {
   return issues;
 }
 
+// Migration v1 -> v2: introduce the competency evidence model.
+// Existing learners keep all prior evidence; a competency record is created
+// for every competency id supplied by the caller with empty channels.
+export async function migrateV1toV2(
+  db: IDBPDatabase,
+  competencyIds: string[],
+): Promise<void> {
+  for (const id of competencyIds) {
+    const existing = await db.get(STORE_COMPETENCIES, id);
+    if (existing) continue;
+    await db.put(STORE_COMPETENCIES, emptyCompetencyRecord(id));
+  }
+  await setSchemaVersion(db, CURRENT_SCHEMA_VERSION);
+}
+
 // Ordered migration runner.
-async function runMigrations(db: IDBPDatabase): Promise<void> {
+async function runMigrations(db: IDBPDatabase, competencyIds: string[]): Promise<void> {
   const current = await getSchemaVersion(db);
   if (current >= CURRENT_SCHEMA_VERSION) return;
   // v0 (or v2 without learner stores) -> v1
   if (current < 1) {
     await migrateV0toV1(db);
+  }
+  // v1 -> v2: competency evidence channels
+  if (current < 2) {
+    await migrateV1toV2(db, competencyIds);
   }
   // future migrations append here, gated by version checks
 }
@@ -281,9 +351,9 @@ async function runMigrations(db: IDBPDatabase): Promise<void> {
 // Public init
 // ---------------------------------------------------------------------------
 
-export async function initStorage(): Promise<void> {
+export async function initStorage(competencyIds: string[] = []): Promise<void> {
   const db = await openDb();
-  await runMigrations(db);
+  await runMigrations(db, competencyIds);
   // load caches
   const p = await db.get(STORE_PROGRESS, "progress");
   progressCache = p ? ProgressRecordSchema.parse(p) : defaultProgress();
@@ -425,6 +495,113 @@ export async function resetPreferences(): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
+// Competency evidence API
+// ---------------------------------------------------------------------------
+
+export function emptyCompetencyRecord(competencyId: string): CompetencyRecord {
+  return CompetencyRecordSchema.parse({
+    competencyId,
+    knowledge: { status: "not_started", evidence: [] },
+    simulated: { status: "not_started", evidence: [] },
+    verified: { status: "not_assessed", evidence: [] },
+  });
+}
+
+let competencyCache = new Map<string, CompetencyRecord>();
+
+export async function loadCompetencies(competencyIds: string[]): Promise<CompetencyRecord[]> {
+  const db = await openDb();
+  const out: CompetencyRecord[] = [];
+  for (const id of competencyIds) {
+    const rec = await db.get(STORE_COMPETENCIES, id);
+    const parsed = rec ? CompetencyRecordSchema.parse(rec) : emptyCompetencyRecord(id);
+    competencyCache.set(id, parsed);
+    out.push(parsed);
+  }
+  return out;
+}
+
+export function getCompetencyRecord(competencyId: string): CompetencyRecord {
+  return competencyCache.get(competencyId) ?? emptyCompetencyRecord(competencyId);
+}
+
+async function putCompetency(record: CompetencyRecord): Promise<void> {
+  competencyCache.set(record.competencyId, record);
+  try {
+    const db = await openDb();
+    await db.put(STORE_COMPETENCIES, record);
+  } catch (e) {
+    console.warn("competency persist failed", e);
+  }
+}
+
+/** Record theoretical evidence (lesson completion / knowledge check). */
+export async function recordKnowledgeEvidence(
+  competencyId: string,
+  ref: Omit<EvidenceRef, "at"> & { at?: string },
+): Promise<CompetencyRecord> {
+  const current = getCompetencyRecord(competencyId);
+  const evidence = [...current.knowledge.evidence, { ...ref, at: ref.at ?? new Date().toISOString() }];
+  const next = CompetencyRecordSchema.parse({
+    ...current,
+    knowledge: { status: "demonstrated", evidence, updatedAt: new Date().toISOString() },
+  });
+  await putCompetency(next);
+  return next;
+}
+
+/** Record simulated performance evidence (scored attempt / lab exercise). */
+export async function recordSimulatedEvidence(
+  competencyId: string,
+  ref: Omit<EvidenceRef, "at"> & { at?: string },
+): Promise<CompetencyRecord> {
+  const current = getCompetencyRecord(competencyId);
+  const evidence = [...current.simulated.evidence, { ...ref, at: ref.at ?? new Date().toISOString() }];
+  const next = CompetencyRecordSchema.parse({
+    ...current,
+    simulated: { status: "demonstrated", evidence, updatedAt: new Date().toISOString() },
+  });
+  await putCompetency(next);
+  return next;
+}
+
+/**
+ * Set the verified (physical practice) channel. This is an assessor action and
+ * is never triggered by reading completion, quiz scores or simulation scores.
+ */
+export async function setVerifiedStatus(
+  competencyId: string,
+  status: "not_assessed" | "pending" | "verified" | "rejected",
+  details: { assessor?: string; notes?: string } = {},
+): Promise<CompetencyRecord> {
+  const current = getCompetencyRecord(competencyId);
+  const evidence =
+    status === "verified"
+      ? [
+          ...current.verified.evidence,
+          {
+            type: "instructor" as const,
+            ref: competencyId,
+            detail: details.notes ?? "Practical performance verified by assessor.",
+            at: new Date().toISOString(),
+          },
+        ]
+      : current.verified.evidence;
+  const next = CompetencyRecordSchema.parse({
+    ...current,
+    verified: {
+      status,
+      assessor: details.assessor ?? current.verified.assessor,
+      notes: details.notes ?? current.verified.notes,
+      verifiedAt: status === "verified" ? new Date().toISOString() : current.verified.verifiedAt,
+      evidence,
+    },
+  });
+  await putCompetency(next);
+  return next;
+}
+
+// ---------------------------------------------------------------------------
 // Attempts & sessions (existing, unchanged behavior)
 // ---------------------------------------------------------------------------
 
@@ -485,6 +662,8 @@ export async function exportLearnerData(): Promise<ExportPayload> {
     packages = [];
   }
 
+  const competencyRecords = [...competencyCache.values()].map((c) => CompetencyRecordSchema.parse(c));
+
   const payload = {
     format: EXPORT_FORMAT,
     version: EXPORT_VERSION,
@@ -496,6 +675,7 @@ export async function exportLearnerData(): Promise<ExportPayload> {
       attempts: attempts.map((a) => AttemptRecordSchema.parse(a)),
       sessions: (sessions ?? []).map((s) => LabSessionSchema.parse(s)),
       packages,
+      competencies: competencyRecords,
     },
   };
   return ExportPayloadSchema.parse(payload);
@@ -551,6 +731,13 @@ export async function applyImport(payload: ExportPayload): Promise<void> {
   // sessions
   await db.clear(STORE_SESSIONS);
   for (const s of payload.data.sessions) await db.put(STORE_SESSIONS, s);
+  // competency evidence
+  await db.clear(STORE_COMPETENCIES);
+  for (const c of payload.data.competencies ?? []) {
+    const rec = CompetencyRecordSchema.parse(c);
+    await db.put(STORE_COMPETENCIES, rec);
+    competencyCache.set(rec.competencyId, rec);
+  }
   // packages (best-effort)
   if (payload.data.packages && payload.data.packages.length) {
     try {

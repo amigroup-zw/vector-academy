@@ -5,7 +5,7 @@ import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
 import { CourseSchema } from "../schemas/course";
 import type { Course } from "../schemas/course";
 import { courses as allCourses, primaryCourse } from "./data/program";
-import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport } from "./storage";
+import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport, loadCompetencies, getCompetencyRecord, recordKnowledgeEvidence, recordSimulatedEvidence, setVerifiedStatus, type CompetencyRecord } from "./storage";
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
 import { icon, type IconName } from "./ui/icons";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
@@ -355,6 +355,14 @@ function renderHome(): void {
   `;
 }
 
+function recordLessonEvidence(lessonId: string, detail: string): void {
+  for (const spec of engineeringCompetencies) {
+    if (spec.knowledgeRefs.includes(lessonId)) {
+      void recordKnowledgeEvidence(spec.id, { type: "lesson", ref: lessonId, detail });
+    }
+  }
+}
+
 function renderLearning(): void {
   const lessons = allLessons();
   const pct = lessons.length ? Math.round((progress.completedLessons.length / lessons.length) * 100) : 0;
@@ -614,7 +622,12 @@ function renderLesson(id: string): void {
   `;
 
   const mark = document.getElementById("markLessonComplete");
-  mark?.addEventListener("click", () => { markLessonComplete(lesson.id); showToast(`Marked ${lesson.title} complete`, "success"); route(); });
+  mark?.addEventListener("click", () => {
+    markLessonComplete(lesson.id);
+    recordLessonEvidence(lesson.id, `Lesson completed: ${lesson.title}`);
+    showToast(`Marked ${lesson.title} complete`, "success");
+    route();
+  });
 
   document.querySelectorAll("[data-kc-check]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -626,7 +639,11 @@ function renderLesson(id: string): void {
       if (!selected) { result && (result.textContent = "Select an answer.", result.className = "kc-result"); return; }
       const selectedCorrect = Number(selected.value) === correct;
       if (result) { result.innerHTML = `<p>${selectedCorrect ? "Correct." : "Incorrect."} ${explanation}</p>`; result.className = `kc-result ${selectedCorrect ? "kc-correct" : "kc-incorrect"}`; }
-      if (selectedCorrect) { markLessonComplete(lesson.id); route(); }
+      if (selectedCorrect) {
+        markLessonComplete(lesson.id);
+        recordLessonEvidence(lesson.id, `Knowledge check answered correctly: ${id}`);
+        route();
+      }
     });
   });
 }
@@ -706,20 +723,78 @@ async function renderAssessments(): Promise<void> {
   `;
 }
 
+function channelBadge(status: string): string {
+  switch (status) {
+    case "demonstrated": return badgeHtml("Demonstrated", "success");
+    case "verified": return badgeHtml("Verified", "success");
+    case "pending": return badgeHtml("Pending verification", "warning");
+    case "rejected": return badgeHtml("Rejected", "error");
+    case "in_progress": return badgeHtml("In progress", "info");
+    default: return badgeHtml("Not evidenced", "neutral");
+  }
+}
+
+function evidenceList(refs: { type: string; ref: string; detail: string; at: string }[], emptyText: string): string {
+  if (!refs.length) return `<p class="small muted">${emptyText}</p>`;
+  return `<ul class="clean">${refs.map((r) => `<li><span class="mono small">${r.type}</span> — ${r.detail || r.ref}<br /><span class="small muted">${formatDateTime(r.at)}</span></li>`).join("")}</ul>`;
+}
+
+function competencyHeadline(spec: typeof engineeringCompetencies[number], rec: CompetencyRecord): string {
+  if (rec.verified.status === "verified") return "Competency verified";
+  if (rec.verified.status === "pending") return "Awaiting assessor";
+  if (!spec.requiresVerifiedPerformance && rec.knowledge.status === "demonstrated" && rec.simulated.status === "demonstrated") {
+    return "Demonstrated from evidence";
+  }
+  if (rec.simulated.status === "demonstrated") return "Simulated performance only";
+  if (rec.knowledge.status === "demonstrated") return "Knowledge only";
+  return "Not evidenced";
+}
+
+function competencyTone(spec: typeof engineeringCompetencies[number], rec: CompetencyRecord): "success" | "warning" | "info" | "neutral" {
+  if (rec.verified.status === "verified") return "success";
+  if (rec.verified.status === "pending") return "warning";
+  if (!spec.requiresVerifiedPerformance && rec.knowledge.status === "demonstrated" && rec.simulated.status === "demonstrated") return "success";
+  if (rec.simulated.status === "demonstrated" || rec.knowledge.status === "demonstrated") return "info";
+  return "neutral";
+}
+
 async function renderCompetencies(): Promise<void> {
   const attempts = await listAttempts().catch(() => [] as any[]);
-  const demonstrated = attempts.some((a) => a.score && a.score.total >= 70);
+  const records = await loadCompetencies(engineeringCompetencies.map((c) => c.id));
   view.innerHTML = `
     <section class="page">
       <div class="page-header">
         <div>
           <span class="eyebrow">Competency profile</span>
           <h1 class="page-title">Competencies and evidence</h1>
-          <p class="page-sub">Knowledge, practical demonstration and safety judgement are tracked as separate evidence categories.</p>
+          <p class="page-sub">Knowledge, simulated performance and verified practical competence are tracked as independent evidence channels.</p>
         </div>
       </div>
-      <div class="grid grid-3">
-        ${engineeringCompetencies.map((c) => `<article class="card" id="competency-${c.id}"><div class="card-header"><div><h2 class="card-title">${c.name}</h2><p class="card-sub">${c.category}</p></div>${badgeHtml(demonstrated ? "Demonstrated" : "Not assessed", demonstrated ? "success" : "neutral")}</div><span class="badge">${c.status.replaceAll("_", " ")}</span></article>`).join("")}
+      ${alert({ tone: "info", title: "Competence is not awarded from reading or quiz scores", body: "Only an authorised assessor can set verified practical competence. Simulation scores evidence simulated performance only." })}
+      <div class="grid grid-2">
+        ${engineeringCompetencies.map((spec, i) => {
+          const rec = records[i] ?? getCompetencyRecord(spec.id);
+          return `<article class="card" id="competency-${spec.id}">
+            <div class="card-header">
+              <div><h2 class="card-title">${spec.name}</h2><p class="card-sub">${spec.category}${spec.requiresVerifiedPerformance ? " · supervised practical required" : ""}</p></div>
+              ${badgeHtml(competencyHeadline(spec, rec), competencyTone(spec, rec))}
+            </div>
+            <div class="stack">
+              <div>
+                <div class="row-between"><strong class="small">KNOW — theoretical understanding</strong>${channelBadge(rec.knowledge.status)}</div>
+                ${evidenceList(rec.knowledge.evidence, "No lesson or knowledge-check evidence recorded.")}
+              </div>
+              <div>
+                <div class="row-between"><strong class="small">DO — simulated performance</strong>${channelBadge(rec.simulated.status)}</div>
+                ${evidenceList(rec.simulated.evidence, "No simulated attempt recorded.")}
+              </div>
+              <div>
+                <div class="row-between"><strong class="small">PROVE — verified practical competence</strong>${channelBadge(rec.verified.status)}</div>
+                ${evidenceList(rec.verified.evidence, rec.verified.assessor ? `Assessor: ${rec.verified.assessor}${rec.verified.notes ? " — " + rec.verified.notes : ""}` : "No assessor verification recorded.")}
+              </div>
+            </div>
+          </article>`;
+        }).join("")}
       </div>
       <article class="card">
         <h2 class="card-title">Local assessment records</h2>
@@ -766,13 +841,14 @@ async function renderAttempt(id: string): Promise<void> {
 
 async function renderInstructor(): Promise<void> {
   const attempts = await listAttempts().catch(() => [] as any[]);
+  const records = await loadCompetencies(engineeringCompetencies.map((c) => c.id));
   view.innerHTML = `
     <section class="page">
       <div class="page-header">
         <div>
           <span class="eyebrow">Operations</span>
           <h1 class="page-title">Instructor workspace</h1>
-          <p class="page-sub">Local attempt review, safety evidence and model-path comparison for authorised teaching staff.</p>
+          <p class="page-sub">Local attempt review, competency verification and evidence import for authorised teaching staff.</p>
         </div>
       </div>
       <div class="grid grid-2">
@@ -786,6 +862,30 @@ async function renderInstructor(): Promise<void> {
           <p class="small muted">Exported attempt JSON is inspected locally. No learner data leaves the device.</p>
         </article>
       </div>
+      <article class="card">
+        <h2 class="card-title">Competency verification (assessor action)</h2>
+        <p class="small muted">Verification records supervised practical performance. It is never set automatically by quiz scores or simulation results.</p>
+        <label class="field"><span class="label">Assessor name</span><input class="input" id="assessorName" type="text" placeholder="Name of authorised assessor" /></label>
+        <div class="stack">
+          ${engineeringCompetencies.map((spec, i) => {
+            const rec = records[i] ?? getCompetencyRecord(spec.id);
+            const pre = rec.knowledge.status === "demonstrated" && rec.simulated.status === "demonstrated";
+            return `<article class="card" style="background:var(--surface-subtle)">
+              <div class="row-between">
+                <div><strong>${spec.name}</strong><p class="small muted">${spec.category} · knowledge ${rec.knowledge.status} · simulated ${rec.simulated.status}</p></div>
+                ${channelBadge(rec.verified.status)}
+              </div>
+              ${spec.requiresVerifiedPerformance && !pre ? `<p class="small muted" style="color:var(--warning)">Supervised practical verification requires prior knowledge and simulated evidence.</p>` : ""}
+              <label class="field"><span class="label">Verification note</span><input class="input" data-verify-note="${spec.id}" type="text" placeholder="What was observed and assessed" /></label>
+              <div class="row">
+                <button class="btn btn-sm" data-verify="${spec.id}" data-status="verified" type="button">Verify</button>
+                <button class="btn btn-secondary btn-sm" data-verify="${spec.id}" data-status="pending" type="button">Mark pending</button>
+                <button class="btn btn-secondary btn-sm" data-verify="${spec.id}" data-status="rejected" type="button">Reject</button>
+              </div>
+            </article>`;
+          }).join("")}
+        </div>
+      </article>
     </section>
   `;
   const input = document.getElementById("attemptImport") as HTMLInputElement;
@@ -794,6 +894,23 @@ async function renderInstructor(): Promise<void> {
     if (!file) return;
     const data = JSON.parse(await file.text());
     showToast(`Imported ${data.attemptId ?? "attempt"} for local review`, "info");
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-verify]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const competencyId = button.getAttribute("data-verify") || "";
+      const status = (button.getAttribute("data-status") || "pending") as "not_assessed" | "pending" | "verified" | "rejected";
+      const assessor = (document.getElementById("assessorName") as HTMLInputElement | null)?.value.trim() ?? "";
+      const noteField = document.querySelector(`[data-verify-note="${competencyId}"]`) as HTMLInputElement | null;
+      const notes = noteField?.value.trim() ?? "";
+      if (status === "verified" && !assessor) {
+        showToast("Enter the assessor name before verifying", "warning");
+        return;
+      }
+      await setVerifiedStatus(competencyId, status, { assessor: assessor || undefined, notes: notes || undefined });
+      showToast(status === "verified" ? "Competency verification recorded" : `Verification status set to ${status}`, status === "verified" ? "success" : "info");
+      renderInstructor();
+    });
   });
 }
 
@@ -1066,7 +1183,8 @@ async function main(): Promise<void> {
     }
   });
 
-  await initStorage();
+  await initStorage(engineeringCompetencies.map((c) => c.id));
+  await loadCompetencies(engineeringCompetencies.map((c) => c.id));
   loadProgressFromStore();
   document.addEventListener("click", handleGlobalClicks);
   await render();

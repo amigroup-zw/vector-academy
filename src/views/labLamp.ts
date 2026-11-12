@@ -7,7 +7,8 @@ import {
 } from "../../engine/multimeter";
 import { SafetyController } from "../../engine/safety";
 import { scoreAttempt } from "../../engine/assessment";
-import { saveAttempt, saveLabSession, getLabSession, deleteLabSession, markLabComplete } from "../storage";
+import { saveAttempt, saveLabSession, getLabSession, deleteLabSession, markLabComplete, recordSimulatedEvidence } from "../storage";
+import { engineeringCompetencies } from "../data/program";
 import { shouldResumeSession } from "../sessionPolicy";
 import type { Scenario, AttemptRecord, ActionEvent, MeasurementResult } from "../../engine/types";
 
@@ -449,6 +450,15 @@ export function renderLampLab(container: HTMLElement): void {
     logEvent("diagnosis_submitted", { componentId: compId, faultType, notes });
     attempt.score = scoreAttempt(scenario, attempt);
     renderScore();
+    for (const spec of engineeringCompetencies) {
+      if (spec.simulatedSources.includes(scenario.scenarioId)) {
+        void recordSimulatedEvidence(spec.id, {
+          type: "attempt",
+          ref: attempt.attemptId,
+          detail: `Diagnosis submitted in ${scenario.scenarioId} (score ${attempt.score.total}/${attempt.score.maxDiagnosis + attempt.score.maxMethod + attempt.score.maxSafety})`,
+        });
+      }
+    }
     saveAttempt(attempt).catch((e) => console.warn("save failed", e));
     persist();
   });

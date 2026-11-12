@@ -80,15 +80,39 @@ export interface Competency {
   name: string;
   category: "Circuit analysis" | "Measurement" | "Safety" | "Diagnosis" | "Repair";
   status: "not_started" | "in_progress" | "demonstrated" | "not_assessed";
+  /** Lessons whose completion provides theoretical evidence for this competency. */
+  knowledgeRefs: string[];
+  /** Scenarios whose scored attempts provide simulated evidence. */
+  simulatedSources: string[];
+  /** True when physical, supervised performance is required to verify it. */
+  requiresVerifiedPerformance: boolean;
 }
 
 export const engineeringCompetencies: Competency[] = [
-  { id: "c1", name: "Explain DC circuit topology", category: "Circuit analysis", status: "not_started" },
-  { id: "c2", name: "Apply Ohm's law and series analysis", category: "Circuit analysis", status: "not_started" },
-  { id: "c3", name: "Select and use DC voltage measurement technique", category: "Measurement", status: "not_started" },
-  { id: "c4", name: "Perform safe resistance/continuity testing", category: "Safety", status: "not_started" },
-  { id: "c5", name: "Diagnose an open electrical fault from evidence", category: "Diagnosis", status: "not_started" },
-  { id: "c6", name: "Repair and verify a simple DC circuit", category: "Repair", status: "not_started" },
+  {
+    id: "c1", name: "Explain DC circuit topology", category: "Circuit analysis", status: "not_started",
+    knowledgeRefs: ["l1", "l3"], simulatedSources: [], requiresVerifiedPerformance: false,
+  },
+  {
+    id: "c2", name: "Apply Ohm's law and series analysis", category: "Circuit analysis", status: "not_started",
+    knowledgeRefs: ["l2", "dc2-l1", "dc2-l2"], simulatedSources: [], requiresVerifiedPerformance: false,
+  },
+  {
+    id: "c3", name: "Select and use DC voltage measurement technique", category: "Measurement", status: "not_started",
+    knowledgeRefs: ["l5", "mi-l1", "mi-l2"], simulatedSources: ["lamp-12v-open-fuse"], requiresVerifiedPerformance: false,
+  },
+  {
+    id: "c4", name: "Perform safe resistance/continuity testing", category: "Safety", status: "not_started",
+    knowledgeRefs: ["l6", "l7", "sp-l4", "sp-l5"], simulatedSources: ["lamp-12v-open-fuse"], requiresVerifiedPerformance: true,
+  },
+  {
+    id: "c5", name: "Diagnose an open electrical fault from evidence", category: "Diagnosis", status: "not_started",
+    knowledgeRefs: ["l3", "l10"], simulatedSources: ["lamp-12v-open-fuse"], requiresVerifiedPerformance: false,
+  },
+  {
+    id: "c6", name: "Repair and verify a simple DC circuit", category: "Repair", status: "not_started",
+    knowledgeRefs: ["l8", "l9"], simulatedSources: ["lamp-12v-open-fuse"], requiresVerifiedPerformance: true,
+  },
 ];
 
 export interface TechnicalResource {
