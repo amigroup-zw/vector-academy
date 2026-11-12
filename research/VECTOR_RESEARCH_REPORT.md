@@ -39,7 +39,7 @@
 - **Gaps:** Verified curricula/outcomes for European VET frameworks, South African QCTO, Zimbabwean polytechnics/apprenticeships, mining/manufacturing maintenance training.
 
 ### F. Interactive learning and simulation
-- **Falstad Circuit Simulator**: verified browser/offline simulator; educational for circuit behavior visualization. Source commonly stated as GPL-2.0 in ecosystem, but exact repository license file should be confirmed before integration/redistribution (**partially verified**).
+- **Falstad Circuit Simulator**: verified browser/offline simulator; educational for circuit behavior visualization. **License confirmed:** GPL-2.0 in the `circuitjs1` repository (`COPYING.txt` and GitHub license badge); copyleft obligations apply to integration/redistribution.
 - **PhET Circuit Construction Kit**: verified platform; **licensing/version-dependent**. PhET historical licensing page states HTML simulations published prior to 2026-03-29 were under CC BY 4.0; newer versions/terms differ — per-simulation/version verification required.
 - **OpenPLC v3**: verified open-source PLC runtime (GPL-3.0) but repository marked **archived/EOL** (v4 successor exists) — useful reference for automation/control learning with status caveats.
 - **Gaps:** Evaluate Tinkercad Circuits terms, OpenPLC v4/current docs, and suitability for industrial fault diagnosis (most basic simulators are conceptual, not industrial-grade).

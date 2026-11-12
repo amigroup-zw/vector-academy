@@ -28,7 +28,7 @@
 - **Missing/insufficient (verified):** Detailed, verifiable competency outcomes and assessment requirements for City & Guilds pathways (beyond surface identification), South African QCTO qualification documents (official texts), Zimbabwean polytechnic/apprenticeship curricula, and mining/manufacturing maintenance training.
 
 ### F. Interactive learning and simulation
-- **Progress:** Verified licensing policy for PhET (historical CC BY 4.0 pre-2026-03-29; newer terms differ); Falstad ecosystem commonly GPL-2.0 (license file to confirm); OpenPLC v3 (GPL-3.0, archived/EOL) and v4 (GPL-3.0 editor / MIT runtime, dual-licensed); Tinkercad (Autodesk proprietary, cloud-only).
+- **Progress:** Verified licensing policy for PhET (historical CC BY 4.0 pre-2026-03-29; newer terms differ); **Falstad GPL-2.0 confirmed** in the `circuitjs1` repository (`COPYING.txt`); OpenPLC v3 (GPL-3.0, archived/EOL) and v4 (GPL-3.0 editor / MIT runtime, dual-licensed); Tinkercad (Autodesk proprietary, cloud-only).
 - **Missing:** Verified license/integration/offline suitability assessments for Tinkercad Circuits (full terms not extracted); evaluation of industrial fault-diagnosis suitability (beyond conceptual circuit sims); decision framework for integrate vs build.
 
 ## 2. Curriculum/module gaps (relative to the six-level model)

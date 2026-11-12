@@ -1,7 +1,7 @@
 # VECTOR Competitor / Landscape Analysis (Phase 1 — Initial)
 
-**Date:** 2026-11-12  
-**Status:** Partial (initial scan based on publicly accessible information). Pricing/capabilities require deeper verification per offering.
+**Date:** 2026-11-12 (verification pass updated)  
+**Status:** Partial. Kolibri offline capability and Falstad licensing verified; pricing and several platform capabilities remain unverified per offering.
 
 ## 1. Method
 - Reviewed public websites, course/catalog pages, and training descriptions for major providers identified in the mission.
@@ -17,7 +17,7 @@
 | **ABB / Eaton / Rockwell / Danfoss / WEG / Phoenix Contact / Omron** training & documentation ecosystems | Customers, integrators, technicians | Product documentation, application guides, webinars/training (varies) | Application notes/some tools; not a unified learner platform (**Unverified**) | Varies | Mostly online/docs (**Unverified**) | Authoritative equipment knowledge | Fragmented, proprietary, not a coherent learning pathway | Curate reference-mapped learning objects and scenarios across vendors (respecting licensing) |
 | **Fluke (education/safety)** (fluke.com learn) | Electricians, maintenance, test-tool users | Safety courses (e.g., Electrical Measurement Safety), articles, guides, webinars | Instrument-focused best practices; not full system simulators | Course completion certificates (where applicable) | Online (**Unverified**) | Strong measurement safety and practical tool guidance | Narrow scope (test instruments/safety), proprietary content | Embed measurement safety and evidence-based testing into fault-finding scenarios |
 | **Moodle** (platform) | Institutions/educators | LMS: courses, activities, quizzes, grading, user/admin management | Via plugins/LTI/embedded content; not native electrical simulation | Strong assessment/gradebook | Possible with specific deployments/packages (**needs validation**) | Widely adopted, extensible, admin workflows | Not designed for specialized simulation/scenario engines or offline-first technical labs | Use as delivery/admin shell; keep Vector scenario engine/content packages independent |
-| **Kolibri** (Learning Equality) | Low-connectivity/offline education contexts | Content channels, curated resources, coach tools | Depends on included HTML5/content; not a fault-finding engine | Quizzes/exercises supported | **Strong offline-first** design | Excellent for offline distribution and local access | Limited specialized technical simulation/competency workflows out of box | Package Vector labs/courses as offline-capable content/apps within Kolibri-compatible boundaries |
+| **Kolibri** (Learning Equality) | Low-connectivity/offline education contexts | Content channels, curated resources, coach tools; Kolibri Studio for curriculum alignment and custom channels | Depends on included HTML5/content; supports custom interactive apps; not a fault-finding engine | Quizzes/exercises with instant feedback; coach dashboards and reports | **Verified offline-first**: local classroom server, Android app for home study with sync back to server; free to use | Excellent offline distribution, 173+ languages, strong coach/admin tooling, CC BY 4.0 site content | General K-12/STEM focus; limited specialised technical simulation and industrial competency workflows out of box | Package Vector labs/courses as offline-capable content within Kolibri-compatible boundaries |
 | **Falstad / PhET / Tinkercad Circuits / OpenPLC** (tools/simulators) | Students, hobbyists, educators, some practitioners | Interactive circuit/logic/PLC experimentation | Real-time simulation/visualization; fidelity varies (conceptual to logic-level) | Typically none built-in | Varies (some offline/source available) | Accessible, hands-on exploration | Not complete curricula, limited industrial equipment realism, licensing/integration constraints | Use as complementary tools or references; build Vector-native scenario/assessment layer for industrial diagnostics |
 
 ## 3. Cross-cutting observations
@@ -36,3 +36,16 @@
 ## 5. Evidence gaps / next steps
 - Verify pricing, detailed syllabi, assessment rubrics, and offline capabilities for each competitor via official documentation/accounts where possible.
 - Expand analysis to vocational platforms, Moodle-based technical academies, and dedicated industrial simulation products (names/features to be verified).
+
+## 6. Verification log (2026-11-12)
+
+| Item | Result | Evidence |
+|---|---|---|
+| Kolibri offline capability | **Verified** | Learning Equality Kolibri page: offline-first, free to use, local classroom server, Android app for home study with sync, coach dashboards/reports, 173+ languages; site content CC BY 4.0 except where noted. |
+| Falstad CircuitJS licence | **Verified** | `sharpie7/circuitjs1` repository: GPL-2.0 (`COPYING.txt` and GitHub license badge). Copyleft obligations apply. |
+| Moodle offline capability | **Unverified** | `moodle.org` returned HTTP 403 to automated fetch; Moodle app offline behaviour still requires documentation review. |
+| Siemens SITRAIN detail/pricing | **Unverified** | Request timed out; row remains portal-level only. |
+| OpenPLC current site | **Unverified** | Transport error; register retains repository-level licensing/status notes. |
+| Schneider Electric University catalogue depth | **Unverified** | Not re-fetched this pass; row remains portal-level. |
+
+No pricing is stated as fact where it could not be verified. Commercial platform pricing should be captured from official quotes/catalogues before any comparison claim is published.

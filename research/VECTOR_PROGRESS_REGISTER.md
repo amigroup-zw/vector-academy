@@ -13,7 +13,7 @@
 | `VECTOR_CONTENT_LICENSING_REGISTER.xlsx` / CSV | **Completed at 100 entries; per-document verification ongoing** | 49 Category A (reusable with conditions), 16 Category B (reference/link/verify), 35 Category C (commercial/proprietary). Restricted items require link/reference treatment. |
 | `VECTOR_RESEARCH_REPORT.md` | **Completed (Phase 1 summary)** | Findings, categories, licensing implications, limitations. |
 | `VECTOR_SOURCE_GAPS.md` | **Completed (updated)** | Coverage gaps and priority actions aligned to 100 unique sources. |
-| `VECTOR_COMPETITOR_ANALYSIS.md` | **Partially completed** | Initial landscape; pricing/depth/offline features partly unverified. |
+| `VECTOR_COMPETITOR_ANALYSIS.md` | **Partially completed** | Kolibri offline capability and Falstad GPL-2.0 verified; pricing and several platform capabilities remain unverified. |
 | Phase 2 curriculum blueprint | **Completed (design baseline)** | `research/VECTOR_CURRICULUM_BLUEPRINT.md`; six levels, 42 modules, 338 proposed hours. |
 | Phase 2 learning pathways | **Completed (design baseline)** | `research/VECTOR_LEARNING_PATHWAYS.md`; five defined pathways plus custom/employer cohort. |
 | Phase 2 competency framework | **Completed (design baseline)** | `research/VECTOR_COMPETENCY_FRAMEWORK.md`; 50 competencies, P0–P5 proficiency, E1–E5 evidence, safety-critical restrictions. |
@@ -40,7 +40,7 @@
 |---|---|---|
 | Full IEC/BS/EN/SANS standard texts | **Blocked** | Paid/restricted; clause reproduction prohibited. Public overviews used for orientation only. |
 | Manufacturer document-level references and redistribution permissions | **Blocked/partial** | Portal-level references available; exact document numbers/terms largely restricted or unverified. |
-| Falstad `circuitjs1` exact repository LICENSE file | **Partially verified** | GPL-2.0 commonly stated; confirm the exact repository licence before integration. |
+| Falstad `circuitjs1` exact repository LICENSE file | **Verified** | GPL-2.0 confirmed in `circuitjs1` repository `COPYING.txt` and GitHub GPL-2.0 license badge; copyleft obligations apply if integrated/redistributed. |
 | ESF/HSE per-document reuse notices | **Open** | HSE site states OGL v3.0 except where stated; confirm each PDF notice. ESF terms to verify. |
 | PhET per-simulation/version terms | **Open** | Historical CC BY 4.0 applies only to qualifying versions; verify before packaging. |
 | Tinkercad full terms/offline suitability | **Open** | Autodesk proprietary/cloud-only; link/reference only unless terms allow otherwise. |
