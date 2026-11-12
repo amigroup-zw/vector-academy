@@ -29,114 +29,147 @@ export function renderLampLab(container: HTMLElement): void {
   let restoring = true;
 
   container.innerHTML = `
-    <section class="page">
-      <div class="page-header">
-        <div>
+    <section class="lab-page">
+      <header class="lab-toolbar">
+        <div class="lab-toolbar-left">
           <span class="eyebrow">Investigation workspace</span>
-          <h1 class="page-title">12 V DC Lamp — Fault-Finding Laboratory</h1>
-          <p class="page-sub">Inspect the circuit, follow the safety sequence, take measurements and submit an evidence-based diagnosis.</p>
+          <h1 class="lab-title">12 V DC Lamp — Open Fault</h1>
+          <p class="lab-subtitle">Scenario lamp-12v-open-fuse · interactive DC circuit · Vector engine</p>
         </div>
-        <div id="resumeNotice" class="note" style="display:none">
-          <span id="resumeText"></span>
-          <button class="action secondary btn-sm" id="startOver" style="margin-left:8px">Start over</button>
+        <div class="lab-toolbar-right">
+          <span id="resumeNotice" class="lab-resume" style="display:none">
+            <span id="resumeText"></span>
+            <button class="btn btn-ghost btn-sm" id="startOver" type="button">Start over</button>
+          </span>
+          <span class="badge badge-info mono">lamp-12v-open-fuse</span>
+          <span class="lab-save-status" id="saveStatus">Saved</span>
+          <a class="btn btn-ghost btn-sm" href="#/labs">Exit lab</a>
         </div>
+      </header>
+
+      <div id="symptom" class="status lab-symptom"></div>
+
+      <div class="lab-workspace">
+        <aside class="lab-rail">
+          <section class="lab-rail-section">
+            <h3 class="lab-rail-title">System structure</h3>
+            <ul class="lab-component-list">
+              <li class="lab-component-item"><span class="lab-comp-dot lab-comp-battery"></span>Battery · BAT · 12 V</li>
+              <li class="lab-component-item"><span class="lab-comp-dot lab-comp-fuse"></span>Fuse · FUSE · 5 A</li>
+              <li class="lab-component-item"><span class="lab-comp-dot lab-comp-switch"></span>Switch · SW</li>
+              <li class="lab-component-item"><span class="lab-comp-dot lab-comp-lamp"></span>Lamp · LAMP · 12 V / 21 W</li>
+            </ul>
+          </section>
+
+          <section class="lab-rail-section">
+            <h3 class="lab-rail-title">Safety sequence</h3>
+            <div id="safetyStatus" class="status"></div>
+            <div class="lab-safety-actions">
+              <button class="action" id="identifySupply">1. Identify Supply</button>
+              <button class="action" id="isolateSupply">2. Isolate Supply</button>
+              <button class="action" id="verifyIsolation">3. Verify Isolation</button>
+              <button class="action secondary" id="reenergise">Re-energise</button>
+            </div>
+          </section>
+
+          <section class="lab-rail-section">
+            <h3 class="lab-rail-title">Component actions</h3>
+            <div class="lab-component-actions">
+              <button class="action" id="toggleSwitch">Toggle Switch</button>
+              <button class="action" id="replaceFuse">Replace Fuse</button>
+              <button class="action secondary" id="inspectFuse">Inspect Fuse</button>
+            </div>
+          </section>
+        </aside>
+
+        <section class="lab-canvas-panel">
+          <div class="lab-canvas"><svg id="circuit" viewBox="0 0 640 260"></svg></div>
+          <div class="lab-canvas-footer">
+            <div class="row">
+              <span class="pill" id="pillSources">Sources</span>
+              <span class="pill" id="pillSwitch">Switch</span>
+              <span class="pill" id="pillFuse">Fuse</span>
+              <span class="pill" id="pillLamp">Lamp</span>
+            </div>
+            <div id="nodeVoltages" class="status"></div>
+          </div>
+        </section>
+
+        <aside class="lab-rail lab-rail-right">
+          <section class="lab-rail-section">
+            <h3 class="lab-rail-title">Multimeter</h3>
+            <div class="field">
+              <label class="label" for="meterMode">Mode</label>
+              <select id="meterMode" class="select">
+                <option value="voltage">DC Voltage</option>
+                <option value="resistance">Resistance</option>
+                <option value="continuity">Continuity</option>
+              </select>
+            </div>
+            <div class="cols">
+              <div class="field"><label class="label" for="redProbe">Red probe</label><select id="redProbe" class="select" style="width:100%"></select></div>
+              <div class="field"><label class="label" for="blackProbe">Black probe</label><select id="blackProbe" class="select" style="width:100%"></select></div>
+            </div>
+            <div class="row">
+              <button class="action" id="measure">Measure</button>
+              <button class="action secondary" id="measureAll">Measure all voltages</button>
+            </div>
+            <div id="meterDisplay" class="meter">---</div>
+            <div id="meterNote" class="note"></div>
+          </section>
+
+          <section class="lab-rail-section">
+            <h3 class="lab-rail-title">Diagnosis</h3>
+            <div class="cols">
+              <div class="field"><label class="label" for="diagComponent">Component</label><select id="diagComponent" class="select"></select></div>
+              <div class="field"><label class="label" for="diagFault">Fault type</label><select id="diagFault" class="select">
+                <option value="open">Open circuit</option>
+                <option value="short">Short circuit</option>
+                <option value="degraded">Degraded</option>
+              </select></div>
+            </div>
+            <div class="field"><label class="label" for="diagNotes">Evidence / reasoning</label><textarea id="diagNotes" class="textarea" rows="4" placeholder="Record measurements and reasoning that support your diagnosis."></textarea></div>
+            <div class="row"><button class="action" id="submitDiagnosis">Submit diagnosis</button></div>
+          </section>
+
+          <section class="lab-rail-section">
+            <h3 class="lab-rail-title">Score</h3>
+            <div id="score" class="status"></div>
+          </section>
+        </aside>
       </div>
 
-      <div class="lab-layout">
-        <article class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">System and schematic</h2>
-              <p class="card-sub">Scenario lamp-12v-open-fuse · interactive DC circuit</p>
-            </div>
-          </div>
-          <div id="symptom" class="status"></div>
-          <div class="lab-canvas"><svg id="circuit" viewBox="0 0 640 260"></svg></div>
+      <div class="lab-bottom-panel">
+        <div class="lab-bottom-tabs">
+          <button class="lab-tab active" data-tab="records">Records &amp; Export</button>
+          <button class="lab-tab" data-tab="log">Investigation Log</button>
+        </div>
+        <div class="lab-bottom-content" data-panel="records">
           <div class="row">
-            <span class="pill" id="pillSources">Sources</span>
-            <span class="pill" id="pillSwitch">Switch</span>
-            <span class="pill" id="pillFuse">Fuse</span>
-            <span class="pill" id="pillLamp">Lamp</span>
+            <button class="action" id="exportAttempt">Export Attempt JSON</button>
+            <button class="action secondary" id="showLog">Toggle Log</button>
           </div>
-          <h3 class="lab-section-title">Electrical state</h3>
-          <div id="nodeVoltages" class="status"></div>
-          <h3 class="lab-section-title">Safety sequence</h3>
-          <div id="safetyStatus" class="status"></div>
-          <div class="row">
-            <button class="action" id="identifySupply">1. Identify Supply</button>
-            <button class="action" id="isolateSupply">2. Isolate Supply</button>
-            <button class="action" id="verifyIsolation">3. Verify Isolation</button>
-            <button class="action secondary" id="reenergise">Re-energise</button>
-          </div>
-          <h3 class="lab-section-title">Component actions</h3>
-          <div class="row">
-            <button class="action" id="toggleSwitch">Toggle Switch</button>
-            <button class="action" id="replaceFuse">Replace Fuse</button>
-            <button class="action secondary" id="inspectFuse">Inspect Fuse</button>
-          </div>
-        </article>
-
-        <article class="card lab-section">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Measurement and diagnosis</h2>
-              <p class="card-sub">Multimeter, evidence and submission</p>
-            </div>
-          </div>
-          <h3 class="lab-section-title">Multimeter</h3>
-          <div class="field">
-            <label class="label" for="meterMode">Mode</label>
-            <select id="meterMode" class="select">
-              <option value="voltage">DC Voltage</option>
-              <option value="resistance">Resistance</option>
-              <option value="continuity">Continuity</option>
-            </select>
-          </div>
-          <div class="cols">
-            <div class="field"><label class="label" for="redProbe">Red probe</label><select id="redProbe" class="select" style="width:100%"></select></div>
-            <div class="field"><label class="label" for="blackProbe">Black probe</label><select id="blackProbe" class="select" style="width:100%"></select></div>
-          </div>
-          <div class="row">
-            <button class="action" id="measure">Measure</button>
-            <button class="action secondary" id="measureAll">Measure all voltages</button>
-          </div>
-          <div id="meterDisplay" class="meter">---</div>
-          <div id="meterNote" class="note"></div>
-
-          <h3 class="lab-section-title">Diagnosis</h3>
-          <div class="cols">
-            <div class="field"><label class="label" for="diagComponent">Component</label><select id="diagComponent" class="select"></select></div>
-            <div class="field"><label class="label" for="diagFault">Fault type</label><select id="diagFault" class="select">
-              <option value="open">Open circuit</option>
-              <option value="short">Short circuit</option>
-              <option value="degraded">Degraded</option>
-            </select></div>
-          </div>
-          <div class="field"><label class="label" for="diagNotes">Evidence / reasoning</label><textarea id="diagNotes" class="textarea" rows="4" placeholder="Record measurements and reasoning that support your diagnosis."></textarea></div>
-          <div class="row"><button class="action" id="submitDiagnosis">Submit diagnosis</button></div>
-
-          <h3 class="lab-section-title">Score</h3>
-          <div id="score" class="status"></div>
-        </article>
-
-        <article class="card lab-records">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Records and export</h2>
-              <p class="card-sub">Local attempt evidence, action log and JSON export</p>
-            </div>
-          </div>
-          <div class="row">
-            <button class="action" id="exportAttempt">Export attempt JSON</button>
-            <button class="action secondary" id="showLog">Toggle log</button>
-          </div>
-          <div id="log" class="log" style="display:none"></div>
-        </article>
+        </div>
+        <div class="lab-bottom-content" data-panel="log" style="display:none">
+          <div id="log" class="log"></div>
+        </div>
       </div>
     </section>
   `;
 
   const $ = (id: string) => container.querySelector("#" + id) as HTMLElement;
+
+  // Tab switching for bottom panel
+  container.querySelectorAll<HTMLButtonElement>(".lab-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      container.querySelectorAll(".lab-tab").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      const target = tab.getAttribute("data-tab");
+      container.querySelectorAll<HTMLElement>(".lab-bottom-content").forEach((p) => {
+        p.style.display = p.getAttribute("data-panel") === target ? "block" : "none";
+      });
+    });
+  });
 
   const SAFETY_ACTION_TYPES = new Set<ActionEvent["type"]>([
     "supply_identified", "supply_isolated", "isolation_verified",
@@ -228,7 +261,12 @@ export function renderLampLab(container: HTMLElement): void {
 
   function persist(): void {
     if (restoring) return;
+    const saveStatus = document.getElementById("saveStatus") as HTMLElement | null;
+    if (saveStatus) { saveStatus.textContent = "Saving…"; saveStatus.classList.add("is-saving"); }
     saveLabSession(snapshot()).catch((e) => console.warn("session save failed", e));
+    window.setTimeout(() => {
+      if (saveStatus) { saveStatus.textContent = "Saved"; saveStatus.classList.remove("is-saving"); }
+    }, 350);
   }
 
   function restoreSession(s: any): void {

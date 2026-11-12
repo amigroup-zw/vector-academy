@@ -265,8 +265,8 @@ function renderHome(): void {
         </div>
       </div>
 
-      <div class="grid grid-3">
-        <article class="card span-2 card-primary">
+      <div class="home-hero">
+        <article class="card card-primary home-continue">
           <div class="card-header">
             <div>
               <span class="eyebrow">Primary action</span>
@@ -508,8 +508,8 @@ function renderLesson(id: string): void {
           <a class="btn btn-secondary" href="#/learning">My learning</a>
         </div>
       </div>
-      <div class="grid grid-3">
-        <article class="card span-2">
+      <div class="lesson-layout">
+        <article class="card">
           <div class="article reading">
             <h2>Theory</h2>
             ${lesson.content.split("\n").filter((x) => x.trim()).map((x) => `<p>${x}</p>`).join("")}
@@ -528,7 +528,7 @@ function renderLesson(id: string): void {
               <div class="kc-result" data-kc-result="${kc.id}"></div>
             </div>`).join("")}
         </article>
-        <aside class="stack">
+        <aside class="lesson-rail">
           <article class="card">
             <h2 class="card-title">Lesson details</h2>
             <dl class="dl">
