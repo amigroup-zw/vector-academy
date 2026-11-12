@@ -47,15 +47,24 @@ export function scoreAttempt(scenario: Scenario, attempt: AttemptRecord): ScoreB
   if (method > w.method) method = w.method;
 
   // Safety (20)
-  const unsafeCount = events.filter((e) => e.type === "unsafe_measurement_attempt").length + (attempt.safetyEvents?.length ?? 0);
-  // dedupe: safetyEvents already may be subset; use max
-  const unsafe = Math.max(unsafeCount, attempt.safetyEvents?.length ?? 0);
-  let safety = w.safety;
+  // Safety evidence (identify/isolate/verify) is positive evidence, not a penalty.
+  // Only unsafe measurement attempts cost points. Full safety credit requires
+  // verified isolation, which is the scenario's stated learning outcome.
+  const unsafe = Math.max(
+    events.filter((e) => e.type === "unsafe_measurement_attempt").length,
+    (attempt.safetyEvents ?? []).filter((e) => e.type === "unsafe_measurement_attempt").length,
+  );
+  const identified = events.some((e) => e.type === "supply_identified");
+  const isolated = events.some((e) => e.type === "supply_isolated");
+  const isolationVerified = events.some((e) => e.type === "isolation_verified");
+  let safety = isolationVerified
+    ? w.safety
+    : Math.round(w.safety * (isolated ? 0.5 : identified ? 0.25 : 0));
   safety -= unsafe * 5;
   if (safety < 0) safety = 0;
   // require isolation verified for full safety; if resistance attempted without verification, additional penalty
   const resistanceWithoutSafety = attempt.measurements.some((m) => (m.mode === "resistance" || m.mode === "continuity") ) &&
-    !events.some((e) => e.type === "isolation_verified");
+    !isolationVerified;
   if (resistanceWithoutSafety) {
     safety = Math.min(safety, Math.round(w.safety * 0.3));
     notes.push("Resistance/continuity attempted without verified isolation.");

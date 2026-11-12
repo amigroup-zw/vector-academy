@@ -149,12 +149,42 @@ export function solveCircuit(circuit: RuntimeCircuit, opts: SolveOptions): Solve
   // ground supernode
   const groundRoot = uf.find(circuit.groundNode);
 
+  // A supernode is only solvable if it has a conductive path to ground.
+  // Nodes isolated by an open fuse/switch (for example the supply side of a
+  // blown fuse while the supply is isolated) would otherwise make the whole
+  // matrix singular and break unrelated measurements. Anchor every component
+  // reachable from ground, and treat unreachable components as 0 V.
+  const adjacency = new Map<string, Set<string>>();
+  const link = (a: string, b: string): void => {
+    const ra = uf.find(a);
+    const rb = uf.find(b);
+    if (!adjacency.has(ra)) adjacency.set(ra, new Set());
+    if (!adjacency.has(rb)) adjacency.set(rb, new Set());
+    if (ra !== rb) {
+      adjacency.get(ra)!.add(rb);
+      adjacency.get(rb)!.add(ra);
+    }
+  };
+  for (const res of resistors) link(res.a, res.b);
+  for (const vs of vsources) link(vs.a, vs.b);
+  const anchored = new Set<string>([groundRoot]);
+  const queue: string[] = [groundRoot];
+  while (queue.length > 0) {
+    const current = queue.pop()!;
+    for (const next of adjacency.get(current) ?? []) {
+      if (!anchored.has(next)) {
+        anchored.add(next);
+        queue.push(next);
+      }
+    }
+  }
+
   // collect unique non-ground supernode roots
   const allNodes = [...circuit.nodes, ...synthNodes];
   const roots = new Set<string>();
   for (const n of allNodes) {
     const r = uf.find(n);
-    if (r !== groundRoot) roots.add(r);
+    if (r !== groundRoot && anchored.has(r)) roots.add(r);
   }
   const rootList = Array.from(roots);
   const rootIndex = new Map<string, number>();

@@ -65,4 +65,23 @@ describe("multimeter", () => {
     const m = measureResistance(c, "n1", "n0");
     expect(m.overload).toBe(true);
   });
+
+  it("isolated supply-side node does not invalidate safe-isolation voltage measurements", () => {
+    // Supply isolated, fuse open: n1 is left floating. Measuring the lamp
+    // (n3 to ground) must still return a valid 0 V reading rather than a
+    // solver failure caused by the unrelated floating node.
+    const c = buildRuntimeCircuit({
+      id: "t", nodes: ["n0", "n1", "n2", "n3"], groundNode: "n0",
+      components: [
+        { id: "bat", type: "battery", label: "bat", nodes: ["n1", "n0"], params: { voltage: 12, internalResistance: 0.05 } },
+        { id: "fuse", type: "fuse", label: "fuse", nodes: ["n1", "n2"], params: { resistance: 0.1 }, initialState: { blown: true } },
+        { id: "sw", type: "switch", label: "sw", nodes: ["n2", "n3"], initialState: { closed: true } },
+        { id: "lamp", type: "lamp", label: "lamp", nodes: ["n3", "n0"], params: { nominalVoltage: 12, nominalPower: 21 } },
+      ],
+      testPoints: [{ id: "TP0", nodeId: "n0", label: "g" }, { id: "TP3", nodeId: "n3", label: "lamp" }],
+    });
+    const m = measureVoltageDC(c, "n3", "n0", false);
+    expect(m.valid).toBe(true);
+    expect(m.value).toBeCloseTo(0, 6);
+  });
 });

@@ -51,7 +51,7 @@ All items route to implemented views. Lesson and attempt detail are contextual r
 - **Manual**: Dev server and built app load locally; navigation and content render. Full airplane-mode end-to-end learner journey (including after browser restart/install in airplane mode) not executed as a verified test in this environment.
 
 ## 7. Automated test results
-- `npm test` → **exit 0**, 7 files, **30 tests passed** (solver, multimeter, safety, fault, assessment, scenario, session resume policy).
+- `npm test` → **exit 0**, 7 files, **33 tests passed** (solver, multimeter, safety, fault, assessment, scenario, session resume policy).
 - `npx tsc --noEmit` → **exit 0**.
 - `npm run build` → **exit 0**.
 

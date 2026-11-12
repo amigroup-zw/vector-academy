@@ -60,4 +60,24 @@ describe("assessment", () => {
     const sc = scoreAttempt(scenario, a);
     expect(sc.total).toBeLessThan(100);
   });
+
+  it("recorded safety evidence is not penalised", () => {
+    const a = baseAttempt();
+    for (const t of ["supply_identified", "supply_isolated", "isolation_verified"] as const) {
+      a.actionLog.push({ id: t, timestamp: new Date().toISOString(), type: t, payload: {} });
+      a.safetyEvents.push({ id: "s-" + t, timestamp: new Date().toISOString(), type: t, payload: {} });
+    }
+    a.diagnosis = { componentId: "fuse1", faultType: "open", notes: "x" };
+    const sc = scoreAttempt(scenario, a);
+    expect(sc.safety).toBe(20);
+  });
+
+  it("full safety credit requires verified isolation", () => {
+    const a = baseAttempt();
+    a.actionLog.push({ id: "i", timestamp: new Date().toISOString(), type: "supply_identified", payload: {} });
+    a.actionLog.push({ id: "s", timestamp: new Date().toISOString(), type: "supply_isolated", payload: {} });
+    a.diagnosis = { componentId: "fuse1", faultType: "open", notes: "x" };
+    const sc = scoreAttempt(scenario, a);
+    expect(sc.safety).toBe(10);
+  });
 });

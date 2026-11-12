@@ -104,11 +104,26 @@ export function renderLampLab(container: HTMLElement): void {
 
   const $ = (id: string) => container.querySelector("#" + id) as HTMLElement;
 
+  const SAFETY_ACTION_TYPES = new Set<ActionEvent["type"]>([
+    "supply_identified", "supply_isolated", "isolation_verified",
+    "unsafe_measurement_attempt",
+  ]);
   function logEvent(type: ActionEvent["type"], payload: Record<string, unknown> = {}): void {
     const ev: ActionEvent = { id: "ev-" + Math.random().toString(36).slice(2, 8), timestamp: new Date().toISOString(), type, payload };
     attempt.actionLog.push(ev);
-    if (type === "unsafe_measurement_attempt") attempt.safetyEvents.push(ev);
+    if (SAFETY_ACTION_TYPES.has(type)) syncSafetyEvents();
     renderLog();
+  }
+  // The safety controller is the source of truth for safety evidence. Mirror its
+  // events into the attempt so records and exports do not claim "Safety events: 0"
+  // after the learner actually identified, isolated and verified the supply.
+  function syncSafetyEvents(): void {
+    attempt.safetyEvents = safety.events.map((e, i) => ({
+      id: `safety-${i}-${e.type}`,
+      timestamp: e.timestamp,
+      type: (e.type === "unsafe_measurement" ? "unsafe_measurement_attempt" : e.type) as ActionEvent["type"],
+      payload: { ...(e.details ?? {}) },
+    }));
   }
   function tpNodeId(tpId: string): string {
     const tp = scenario.circuit.testPoints.find((t) => t.id === tpId);

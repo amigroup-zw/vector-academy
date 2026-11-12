@@ -6,7 +6,7 @@
 
 | Item | Status | Evidence / Notes |
 |---|---|---|
-| Existing project audit (VP-001/VP-002) | **Verified and completed** | Engine, PWA shell, course/lab prototype, schemas, 25 tests passing at audit time; preserved as foundation. |
+| Existing project audit (VP-001/VP-002) | **Verified and completed** | Engine, PWA shell, course/lab prototype, schemas, 33 tests passing at audit time; preserved as foundation. |
 | Initial execution plan | **Verified and completed** | `research/VECTOR_INITIAL_EXECUTION_PLAN.md` |
 | Phase 1 source discovery (broad, all categories) | **Completed at 100 unique sources (not exhaustive)** | Register deduplicated: exact/near-duplicate rows replaced with distinct verified sources (MIT 6.685/6.622/18.03, OpenStax Calculus, IEC 61010-1, IEC 61850, IEC 62443, WorkSafe NZ, ESCO, EQF). Status mix: 49 “Verified”, 15 “Verified (portal)”, remainder partial/qualified. |
 | `VECTOR_SOURCE_REGISTER.xlsx` / CSV | **Completed at 100 unique entries** | `research/VECTOR_SOURCE_REGISTER.xlsx`, `research/data/VECTOR_SOURCE_REGISTER.csv`; regenerated via `python research/build_registers.py`. |
@@ -30,8 +30,8 @@
 
 | Gap | Status | Notes |
 |---|---|---|
-| Formal airplane-mode end-to-end evidence/screenshots | **Open** | Requires a documented offline run (install, navigate, complete lab, export attempt) with evidence. |
-| Lab session resume across reload | **Implemented; verification pending** | `src/views/labLamp.ts` persists circuit, faults, safety state/events, attempt log/measurements and UI selections to IndexedDB; resume is gated by scenario version and in-progress status via `src/sessionPolicy.ts` (5 tests). End-to-end reload evidence still to capture. |
+| Formal airplane-mode end-to-end evidence/screenshots | **Completed (server-unreachable variant)** | `docs/evidence/airplane-mode-2026-11-12/README.md`: shell + lab + attempt history loaded with server down; SW controlled; 6 precache entries; no console errors. True OS airplane mode not toggled (limitation noted). |
+| Lab session resume across reload | **Implemented and verified** | `src/views/labLamp.ts` persists circuit, faults, safety state/events, attempt log/measurements and UI selections to IndexedDB; resume is gated by scenario version and in-progress status via `src/sessionPolicy.ts` (5 tests). End-to-end reload verified in `docs/evidence/airplane-mode-2026-11-12/README.md` (notice shown, state/score/notes restored). |
 | “Download” semantics | **Documented** | “Download” means install bundled content locally; no remote fetch at runtime. See `VECTOR_OFFLINE_ARCHITECTURE_SPEC.md` §6.1/§6.4. |
 | Learner-journey evidence | **Open** | Capture representative journeys for foundation and maintenance pathways. |
 

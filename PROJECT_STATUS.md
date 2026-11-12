@@ -9,7 +9,7 @@
 - **VP-002 foundation:** Application shell with persistent navigation and routing; course schema/content (`Electrical Fundamentals and Safe Fault-Finding`, 10 lessons); data-driven course library and learning paths; lesson player with knowledge checks; lab library/launcher integrating existing engine; assessments, competencies, attempt detail/review; instructor workspace (local JSON import, logs/measurements/safety/model-path comparison); progress persistence (localStorage) and attempts (IndexedDB); course package install/remove with SHA-256 integrity verification (local bundled package); lab session save/resume for the sample scenario, gated by scenario version.
 
 ## Tests
-- `npm test` → exit 0 (7 files, 30 tests)
+- `npm test` → exit 0 (7 files, 33 tests)
 - `npx tsc --noEmit` → exit 0
 - `npm run build` → exit 0 (PWA, 8 precache entries)
 
