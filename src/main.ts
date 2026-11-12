@@ -1,9 +1,9 @@
 import "./styles/vector.css";
 import { renderLampLab } from "./views/labLamp";
-import courseJson from "../content/courses/electrical-fundamentals.json";
 import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
 import { CourseSchema } from "../schemas/course";
 import type { Course } from "../schemas/course";
+import { courses as allCourses, primaryCourse } from "./data/program";
 import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport } from "./storage";
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
 import { icon, type IconName } from "./ui/icons";
@@ -12,7 +12,8 @@ import { engineeringCompetencies, labs, pathways } from "./data/program";
 
 const app = document.getElementById("app")!;
 const view = document.getElementById("view")!;
-const course = CourseSchema.parse(courseJson) as unknown as Course;
+const courses: Course[] = allCourses;
+const course: Course = primaryCourse;
 
 interface Progress { completedLessons: string[]; completedLabs: string[]; lastRoute: string; }
 let progress: Progress = { completedLessons: [], completedLabs: [], lastRoute: "#/home" };
@@ -25,12 +26,35 @@ function saveProgress(p: Progress): void {
   setProgress({ completedLessons: p.completedLessons, completedLabs: p.completedLabs, lastRoute: p.lastRoute });
 }
 
-function allLessons() { return course.modules.flatMap((m) => m.lessons); }
+function allLessons() { return courses.flatMap((c) => c.modules.flatMap((m) => m.lessons)); }
 function isLessonComplete(id: string): boolean { return progress.completedLessons.includes(id); }
 function markLessonComplete(id: string): void { if (!progress.completedLessons.includes(id)) progress.completedLessons.push(id); saveProgress(progress); }
-function courseCompleted(): boolean { return allLessons().every((l) => isLessonComplete(l.id)); }
+function courseCompleted(courseId?: string): boolean {
+  const target = courseId ? courses.find((c) => c.id === courseId) : null;
+  const lessons = target ? target.modules.flatMap((m) => m.lessons) : allLessons();
+  return lessons.length > 0 && lessons.every((l) => isLessonComplete(l.id));
+}
 function lessonById(id: string) { return allLessons().find((l) => l.id === id) ?? null; }
-function moduleById(moduleId: string) { return course.modules.find((m) => m.id === moduleId) ?? null; }
+function moduleById(moduleId: string) {
+  for (const c of courses) {
+    const m = c.modules.find((m) => m.id === moduleId);
+    if (m) return m;
+  }
+  return null;
+}
+function courseById(id: string): Course | null { return courses.find((c) => c.id === id) ?? null; }
+function courseForLesson(lessonId: string): Course | null {
+  for (const c of courses) {
+    if (c.modules.some((m) => m.lessons.some((l) => l.id === lessonId))) return c;
+  }
+  return null;
+}
+function courseForModule(moduleId: string): Course | null {
+  for (const c of courses) {
+    if (c.modules.some((m) => m.id === moduleId)) return c;
+  }
+  return null;
+}
 
 function setActiveNav(route: string): void {
   document.querySelectorAll<HTMLAnchorElement>("a[data-route]").forEach((b) => {
@@ -151,7 +175,7 @@ function renderSearchResults(query: string): void {
   const q = input.value.trim().toLowerCase();
   const all: Array<{ id: string; title: string; type: string; route: string; group: string }> = allLessons().map((l) => ({ id: l.id, title: l.title, type: l.type, route: `#/lesson?id=${l.id}`, group: "Lessons" }));
   all.push({ id: labs[0]?.id ?? "lamp", title: labs[0]?.title ?? "Practical lab", type: "lab", route: "#/lab?id=lamp-12v-open-fuse", group: "Practice" });
-  all.push({ id: "course", title: course.title, type: "course", route: "#/library", group: "Course" });
+  for (const c of courses) all.push({ id: c.id, title: c.title, type: "course", route: `#/course?id=${c.id}`, group: "Course" });
   const filtered = q ? all.filter((x) => `${x.title} ${x.group} ${x.type}`.toLowerCase().includes(q)) : all;
   if (!filtered.length) {
     results.innerHTML = `<div class="empty"><strong>No results</strong><p>Try a broader term such as “fuse”, “safety” or “measurement”.</p></div>`;
@@ -245,7 +269,7 @@ function renderHome(): void {
   const done = progress.completedLessons.length;
   const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
   const next = lessons.find((l) => !isLessonComplete(l.id)) ?? lessons[0];
-  const module = course.modules.find((m) => m.lessons.some((l) => l.id === next?.id)) ?? course.modules[0];
+  const module = (next ? courseForLesson(next.id)?.modules.find((m) => m.lessons.some((l) => l.id === next.id)) : null) ?? courses[0].modules[0];
   const nextIndex = next ? allLessons().findIndex((l) => l.id === next.id) : -1;
   const nextLab = labs[0];
   const completedLab = nextLab && progress.completedLabs.includes(nextLab.id);
@@ -286,7 +310,7 @@ function renderHome(): void {
         <article class="card">
           <div class="card-header"><div><h2 class="card-title">Learning objectives</h2><p class="card-sub">Current focus</p></div></div>
           <ul class="clean">
-            ${(next?.outcomes ?? course.outcomes).map((o) => `<li>${o}</li>`).join("")}
+            ${(next?.outcomes ?? courseForLesson(next?.id ?? "")?.outcomes ?? courses[0].outcomes).map((o) => `<li>${o}</li>`).join("")}
           </ul>
         </article>
       </div>
@@ -332,44 +356,52 @@ function renderLearning(): void {
         <div>
           <span class="eyebrow">Progress</span>
           <h1 class="page-title">My learning</h1>
-          <p class="page-sub">Track completed activities, module ownership and readiness for the practical assessment.</p>
+          <p class="page-sub">Track completed activities across all enrolled courses and modules.</p>
         </div>
         <a class="btn" href="#/paths">Open learning path</a>
       </div>
       <div class="grid grid-3">
         <article class="card span-2">
-          <div class="card-header"><div><h2 class="card-title">${course.title}</h2><p class="card-sub">${course.description}</p></div></div>
+          <div class="card-header"><div><h2 class="card-title">All courses</h2><p class="card-sub">${courses.length} courses · ${lessons.length} activities</p></div></div>
           ${progressBar(pct)}
-          <p class="small muted">${progress.completedLessons.length}/${lessons.length} activities complete · Estimated study time ${course.estimatedHours} h</p>
+          <p class="small muted">${progress.completedLessons.length}/${lessons.length} activities complete</p>
         </article>
         <article class="card">
-          <h2 class="card-title">Module status</h2>
+          <h2 class="card-title">Course status</h2>
           <div class="stack">
-            ${course.modules.map((m) => {
-              const moduleLessons = m.lessons;
-              const complete = moduleLessons.filter((l) => isLessonComplete(l.id)).length;
-              const status = complete === moduleLessons.length ? "success" : complete ? "warning" : "neutral";
-              return `<div class="row-between"><div><strong>${m.title}</strong><p class="small muted">${complete}/${moduleLessons.length} activities complete</p></div>${badgeHtml(status, status)}</div>`;
+            ${courses.map((c) => {
+              const cls = c.modules.flatMap((m) => m.lessons);
+              const complete = cls.filter((l) => isLessonComplete(l.id)).length;
+              const status = complete === cls.length ? "success" : complete ? "warning" : "neutral";
+              return `<div class="row-between"><div><strong>${c.title}</strong><p class="small muted">${complete}/${cls.length} activities complete</p></div>${badgeHtml(status === "success" ? "Complete" : status === "warning" ? "In progress" : "Available", status)}</div>`;
             }).join("")}
           </div>
         </article>
       </div>
-      <div class="grid grid-3">
-        ${course.modules.map((m) => `
-          <article class="card" id="module-${m.id}">
-            <div class="card-header"><div><h2 class="card-title">${m.title}</h2><p class="card-sub">${m.description}</p></div></div>
-            <div class="stack">
+      ${courses.map((c) => `
+        <article class="card">
+          <div class="card-header"><div><h2 class="card-title">${c.title}</h2><p class="card-sub">${c.description}</p></div><span class="badge badge-info">${c.difficulty}</span></div>
+          <div class="stack">
+            ${c.modules.map((m) => `
+              <div class="row-between" style="align-items:flex-start">
+                <div>
+                  <strong>${m.title}</strong>
+                  <p class="small muted">${m.lessons.filter((l) => isLessonComplete(l.id)).length}/${m.lessons.length} activities complete</p>
+                </div>
+                <a class="btn btn-sm btn-secondary" href="#/module?id=${m.id}">Open</a>
+              </div>
               ${m.lessons.map((l) => `
-                <div class="row-between" style="align-items:flex-start">
+                <div class="row-between" style="align-items:flex-start; padding-left:12px">
                   <div>
                     <a href="#/lesson?id=${l.id}"><strong>${l.title}</strong></a>
                     <p class="small muted">${l.type}${l.estimatedMinutes ? ` · ~${l.estimatedMinutes} min` : ""}</p>
                   </div>
                   ${isLessonComplete(l.id) ? badgeHtml("Complete", "success") : badgeHtml("Pending", "neutral")}
                 </div>`).join("")}
-            </div>
-          </article>`).join("")}
-      </div>
+            `).join("")}
+          </div>
+        </article>
+      `).join("")}
     </section>
   `;
 }
@@ -388,28 +420,33 @@ async function renderLibrary(): Promise<void> {
         <button class="btn" id="installCourse" type="button">Install local package</button>
       </div>
       <div class="grid grid-2">
-        <article class="card" id="courseCard">
-          <div class="card-header"><div><h2 class="card-title">${course.title}</h2><p class="card-sub">${course.description}</p></div><span data-nav-icon="book"></span></div>
-          <div class="row">
-            ${badgeHtml(course.difficulty, "info")}
-            <span class="badge">${course.estimatedHours} h</span>
-            <span class="badge">${course.modules.length} modules</span>
-          </div>
-          <div class="row-between"><span>Content progress</span><strong>${progress.completedLessons.length}/${allLessons().length}</strong></div>
-          ${progressBar((progress.completedLessons.length / allLessons().length) * 100)}
-          <div class="row">
-            <a class="btn" href="#/course?id=electrical-fundamentals">Open course overview</a>
-            <a class="btn btn-secondary" href="#/labs">Open practical lab</a>
-          </div>
-        </article>
-        <article class="card">
-          <h2 class="card-title">Offline package</h2>
-          <p class="muted">Local package metadata and content are stored in the browser database.</p>
-          <p class="technical">electrical-fundamentals@1.0.0</p>
-          <p class="small muted">${installed ? "Installed locally for offline shell." : "Not installed as a separate package; bundled course content is available."}</p>
-          <button class="btn btn-secondary" id="removeCourse" type="button">Remove package</button>
-        </article>
+        ${courses.map((c) => {
+          const cls = c.modules.flatMap((m) => m.lessons);
+          const done = cls.filter((l) => isLessonComplete(l.id)).length;
+          return `<article class="card">
+            <div class="card-header"><div><h2 class="card-title">${c.title}</h2><p class="card-sub">${c.description}</p></div><span data-nav-icon="book"></span></div>
+            <div class="row">
+              ${badgeHtml(c.difficulty, "info")}
+              <span class="badge">${c.estimatedHours} h</span>
+              <span class="badge">${c.modules.length} modules</span>
+              <span class="badge">${cls.length} activities</span>
+            </div>
+            <div class="row-between"><span>Content progress</span><strong>${done}/${cls.length}</strong></div>
+            ${progressBar(cls.length ? (done / cls.length) * 100 : 0)}
+            <div class="row">
+              <a class="btn" href="#/course?id=${c.id}">Open course overview</a>
+              ${c.id === "electrical-fundamentals" ? `<a class="btn btn-secondary" href="#/labs">Open practical lab</a>` : ""}
+            </div>
+          </article>`;
+        }).join("")}
       </div>
+      <article class="card">
+        <h2 class="card-title">Offline package</h2>
+        <p class="muted">Local package metadata and content are stored in the browser database.</p>
+        <p class="technical">electrical-fundamentals@1.0.0</p>
+        <p class="small muted">${installed ? "Installed locally for offline shell." : "Not installed as a separate package; bundled course content is available."}</p>
+        <button class="btn btn-secondary" id="removeCourse" type="button">Remove package</button>
+      </article>
     </section>
   `;
   const install = document.getElementById("installCourse");
@@ -445,12 +482,13 @@ function renderPaths(): void {
 
 function renderModule(id: string): void {
   const module = moduleById(id);
+  const c = courseForModule(id ?? "");
   if (!module) { view.innerHTML = `<div class="card">${alert({ tone: "warning", title: "Module not found" })}<a class="btn" href="#/learning">Back to learning</a></div>`; return; }
   view.innerHTML = `
     <section class="page">
       <div class="page-header">
-        <div><span class="eyebrow">Module</span><h1 class="page-title">${module.title}</h1><p class="page-sub">${module.description}</p></div>
-        <a class="btn" href="#/paths">Learning path</a>
+        <div><span class="eyebrow">${c ? c.title : "Module"}</span><h1 class="page-title">${module.title}</h1><p class="page-sub">${module.description}</p></div>
+        <a class="btn" href="#/learning">My learning</a>
       </div>
       <div class="grid grid-2">
         ${module.lessons.map((l) => `
@@ -466,24 +504,40 @@ function renderModule(id: string): void {
 
 function renderCourse(id: string): void {
   const courseId = id || "electrical-fundamentals";
+  const c = courseById(courseId) ?? courses[0];
   view.innerHTML = `
     <section class="page">
       <div class="page-header">
         <div>
           <span class="eyebrow">Course</span>
-          <h1 class="page-title">${course.title}</h1>
-          <p class="page-sub">${course.description}</p>
+          <h1 class="page-title">${c.title}</h1>
+          <p class="page-sub">${c.description}</p>
         </div>
         <div class="row">
           <a class="btn btn-secondary" href="#/library">Course library</a>
-          <a class="btn" href="#/lesson?id=l10">Final assessment</a>
+          <a class="btn" href="#/learning">My learning</a>
         </div>
       </div>
       <div class="grid grid-3">
-        <article class="card"><h2 class="card-title">Outcomes</h2><ul class="clean">${course.outcomes.map((o) => `<li>${o}</li>`).join("")}</ul></article>
-        <article class="card"><h2 class="card-title">Prerequisites</h2><p>${course.prerequisites.join(", ")}</p><h2 class="card-title" style="margin-top:8px">Technical references</h2><p class="muted">${course.technicalReferences.join(", ")}</p></article>
-        <article class="card"><h2 class="card-title">Review status</h2><p>Reviewer ${course.reviewer} · ${course.reviewDate} · v${course.reviewVersion}</p><p class="small muted">${course.limitationNotice}</p></article>
+        <article class="card"><h2 class="card-title">Outcomes</h2><ul class="clean">${c.outcomes.map((o) => `<li>${o}</li>`).join("")}</ul></article>
+        <article class="card"><h2 class="card-title">Prerequisites</h2><p>${c.prerequisites.join(", ")}</p><h2 class="card-title" style="margin-top:8px">Technical references</h2><p class="muted">${c.technicalReferences.join(", ")}</p></article>
+        <article class="card"><h2 class="card-title">Review status</h2><p>Reviewer ${c.reviewer} · ${c.reviewDate} · v${c.reviewVersion}</p><p class="small muted">${c.limitationNotice ?? ""}</p></article>
       </div>
+      <article class="card">
+        <h2 class="card-title">Modules</h2>
+        <div class="stack">
+          ${c.modules.map((m) => `
+            <div class="row-between" style="align-items:flex-start">
+              <div>
+                <strong>${m.title}</strong>
+                <p class="small muted">${m.description}</p>
+                <p class="small muted">${m.lessons.filter((l) => isLessonComplete(l.id)).length}/${m.lessons.length} activities complete</p>
+              </div>
+              <a class="btn btn-sm btn-secondary" href="#/module?id=${m.id}">Open module</a>
+            </div>
+          `).join("")}
+        </div>
+      </article>
     </section>
   `;
 }
@@ -491,7 +545,7 @@ function renderCourse(id: string): void {
 function renderLesson(id: string): void {
   const lesson = lessonById(id);
   if (!lesson) { view.innerHTML = `<div class="card">${alert({ tone: "warning", title: "Lesson not found", body: `No lesson with id ${id}.` })}<a class="btn" href="#/learning">Back to learning</a></div>`; return; }
-  const module = course.modules.find((m) => m.lessons.some((l) => l.id === lesson.id))!;
+  const module = courses.flatMap((c) => c.modules).find((m) => m.lessons.some((l) => l.id === lesson.id))!;
   const index = allLessons().findIndex((l) => l.id === lesson.id);
   const next = allLessons()[index + 1] ?? null;
   const checks = lesson.knowledgeChecks ?? [];
@@ -499,7 +553,7 @@ function renderLesson(id: string): void {
     <section class="page">
       <div class="page-header">
         <div>
-          <span class="eyebrow">${module.title}</span>
+          <span class="eyebrow">${courseForLesson(lesson.id)?.title ?? module.title}</span>
           <h1 class="page-title">${lesson.title}</h1>
           <p class="page-sub">${lesson.type.replaceAll("_", " ")} · ~${lesson.estimatedMinutes ?? 0} min · ${isLessonComplete(lesson.id) ? "Completed" : "In progress"}</p>
         </div>

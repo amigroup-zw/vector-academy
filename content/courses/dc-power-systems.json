@@ -1,0 +1,114 @@
+{
+  "id": "dc-power-systems",
+  "title": "DC Power Systems and Batteries",
+  "description": "Deepen DC circuit analysis with multiple sources, battery behaviour, internal resistance, series and parallel networks.",
+  "difficulty": "intermediate",
+  "outcomes": [
+    "Analyse series and parallel resistor networks",
+    "Explain battery internal resistance and terminal voltage",
+    "Calculate power dissipation in multi-component circuits",
+    "Predict the effect of adding or removing parallel branches",
+    "Apply Ohm's law to combined networks"
+  ],
+  "prerequisites": ["Electrical Fundamentals and Safe Fault-Finding (Module 1-2)"],
+  "estimatedHours": 5,
+  "modules": [
+    {
+      "id": "dc2-m1",
+      "title": "Module 1 — Series and Parallel Networks",
+      "description": "Combining resistances and analysing multi-branch circuits.",
+      "lessons": [
+        {
+          "id": "dc2-l1",
+          "title": "Series and Parallel Resistance",
+          "type": "lesson",
+          "content": "Resistors in series add directly: R_total = R1 + R2 + ... . Resistors in parallel combine reciprocally: 1/R_total = 1/R1 + 1/R2 + ... . Most real circuits mix both.\n\nA series path has one current; parallel branches share the same voltage.",
+          "outcomes": ["Calculate series resistance", "Calculate parallel resistance", "Identify mixed networks"],
+          "knowledgeChecks": [
+            {
+              "id": "dc2-kc1",
+              "question": "Two 10 ohm resistors in parallel have equivalent resistance:",
+              "options": ["20 ohm", "10 ohm", "5 ohm", "0.5 ohm"],
+              "correctIndex": 2,
+              "explanation": "1/R = 1/10 + 1/10 = 0.2, so R = 5 ohm."
+            }
+          ],
+          "estimatedMinutes": 15
+        },
+        {
+          "id": "dc2-l2",
+          "title": "Voltage and Current Division",
+          "type": "lesson",
+          "content": "In a series circuit, voltage divides in proportion to resistance. In a parallel circuit, current divides in proportion to conductance (inverse resistance).\n\nVoltage divider: V_out = V_in * R2 / (R1 + R2). Current divider: I_branch = I_total * R_other / (R_branch + R_other).",
+          "outcomes": ["Apply voltage divider", "Apply current divider"],
+          "knowledgeChecks": [
+            {
+              "id": "dc2-kc2",
+              "question": "A 12 V source feeds two series resistors 4 ohm and 8 ohm. Voltage across the 8 ohm resistor is:",
+              "options": ["4 V", "6 V", "8 V", "12 V"],
+              "correctIndex": 2,
+              "explanation": "V = 12 * 8/(4+8) = 8 V."
+            }
+          ],
+          "estimatedMinutes": 15
+        },
+        {
+          "id": "dc2-l3",
+          "title": "Mixed Network Analysis",
+          "type": "lesson",
+          "content": "To analyse a mixed network: reduce parallel groups to equivalents, then treat as series. Work from the load back to the source. Keep track of which nodes are shared.\n\nAlways verify by checking that total current equals sum of branch currents.",
+          "outcomes": ["Reduce mixed networks", "Verify by KCL"],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 20
+        }
+      ]
+    },
+    {
+      "id": "dc2-m2",
+      "title": "Module 2 — Batteries and Internal Resistance",
+      "description": "Real battery behaviour and multi-source circuits.",
+      "lessons": [
+        {
+          "id": "dc2-l4",
+          "title": "Battery Internal Resistance",
+          "type": "lesson",
+          "content": "A real battery has internal resistance r. Terminal voltage V_t = E - I*r under load, where E is emf. As load current rises, terminal voltage falls.\n\nA battery with high internal resistance cannot deliver high current without large voltage drop.",
+          "outcomes": ["Explain internal resistance", "Calculate terminal voltage under load"],
+          "knowledgeChecks": [
+            {
+              "id": "dc2-kc3",
+              "question": "A 12 V battery (r = 0.1 ohm) delivers 10 A. Terminal voltage is approximately:",
+              "options": ["12.0 V", "11.0 V", "10.0 V", "1.0 V"],
+              "correctIndex": 1,
+              "explanation": "V_t = 12 - 10*0.1 = 11.0 V."
+            }
+          ],
+          "estimatedMinutes": 15
+        },
+        {
+          "id": "dc2-l5",
+          "title": "Batteries in Series and Parallel",
+          "type": "lesson",
+          "content": "Batteries in series add voltages (same current). Batteries in parallel (matched) add capacity (same voltage). Mismatched batteries in parallel can circulate current and should be avoided.\n\nInternal resistance limits both configurations.",
+          "outcomes": ["Compare series vs parallel battery banks", "Identify mismatch hazards"],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 15
+        },
+        {
+          "id": "dc2-l6",
+          "title": "Multi-Source Circuits",
+          "type": "lesson",
+          "content": "Circuits with multiple voltage sources require superposition or nodal analysis. Each source contributes; the net current in a branch is the algebraic sum of contributions.\n\nIn this simulator, multiple batteries are solved simultaneously by the DC solver.",
+          "outcomes": ["Explain superposition concept", "Recognise multi-source analysis"],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 20
+        }
+      ]
+    }
+  ],
+  "reviewer": "unreviewed",
+  "reviewDate": "2026-11-12",
+  "reviewVersion": "1.0.0",
+  "technicalReferences": ["Simplified educational DC circuit model"],
+  "limitationNotice": "Educational content. Not a professional qualification."
+}
