@@ -31,14 +31,40 @@
               "question": "STC irradiance is:",
               "options": ["500 W/m²", "800 W/m²", "1000 W/m²", "1200 W/m²"],
               "correctIndex": 2,
-              "explanation": "STC: 1000 W/m², 25 °C, AM 1.5."
+              "explanation": "STC: 1000 W/m², 25 °C, AM 1.5.",
+              "hints": [
+                "STC is the reference condition under which every module datasheet value is quoted.",
+                "Think of clear midday summer conditions at sea level.",
+                "The value is a round number, and it is 1 kW per square metre."
+              ],
+              "misconceptions": {
+                "0": "500 W/m² is a typical mid-morning or overcast value, not the standard test condition.",
+                "1": "800 W/m² is a good real-world value on a bright, cool day, but not the reference condition.",
+                "3": "1200 W/m² exceeds the standard reference condition and would overstate output."
+              },
+              "reasoningPrompt": "Why must datasheet values always be quoted at a stated irradiance and temperature rather than as a single absolute figure?",
+              "reasoningCriteria": [
+                "States that irradiance and cell temperature are independent variables that set the operating point.",
+                "Explains that module output scales approximately linearly with irradiance.",
+                "Notes that Voc is logarithmic in irradiance while Isc is close to linear."
+              ]
             },
             {
               "id": "pv-kc2",
               "question": "Irradiance is:",
               "options": ["Energy over time", "Instantaneous power per area", "Module voltage", "Cell temperature"],
               "correctIndex": 1,
-              "explanation": "Irradiance is instantaneous power per unit area."
+              "explanation": "Irradiance is instantaneous power per unit area.",
+              "hints": [
+                "One of these is an energy quantity and one is a power quantity.",
+                "Insolation integrates irradiance over time.",
+                "The unit W/m² is a clue."
+              ],
+              "misconceptions": {
+                "0": "Energy over time is insolation (kWh/m²/day), a different quantity.",
+                "2": "Module voltage is a result of the operating point, not the input resource.",
+                "3": "Cell temperature is a consequence of irradiance, not the resource itself."
+              }
             }
           ],
           "estimatedMinutes": 20
@@ -55,7 +81,23 @@
               "question": "As cell temperature rises, Voc:",
               "options": ["Increases", "Decreases", "Stays constant", "Doubles"],
               "correctIndex": 1,
-              "explanation": "Voc decreases with temperature (~-0.3%/°C for Si)."
+              "explanation": "Voc decreases with temperature (~-0.29%/°C for Si).",
+              "hints": [
+                "Use the datasheet temperature coefficient for Voc.",
+                "The coefficient is negative.",
+                "Apply Voc(T) = Voc_STC × (1 + β/100 × (T - 25))."
+              ],
+              "misconceptions": {
+                "0": "Isc rises slightly with temperature, but Voc falls. Do not mix the two coefficients.",
+                "2": "Voc is temperature dependent by roughly -0.3 %/°C for silicon.",
+                "3": "A doubling would contradict the stated temperature coefficient."
+              },
+              "reasoningPrompt": "Why does a cold, bright morning produce the highest string voltage, and why is that a design risk?",
+              "reasoningCriteria": [
+                "Explains that Voc decreases with rising cell temperature.",
+                "Identifies the worst case as low temperature with full irradiance.",
+                "Links this to the inverter maximum DC input voltage limit."
+              ]
             },
             {
               "id": "pv-kc4",

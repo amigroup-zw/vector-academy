@@ -16,7 +16,7 @@ import type { IDBPDatabase } from "idb";
 import type { AttemptRecord } from "../engine/types";
 
 const DB_NAME = "vector-learning";
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 const STORE_ATTEMPTS = "attempts";
 const STORE_SESSIONS = "sessions";
@@ -25,10 +25,11 @@ const STORE_NOTES = "notes";
 const STORE_PREFERENCES = "preferences";
 const STORE_META = "meta";
 const STORE_COMPETENCIES = "competencies";
+const STORE_PROJECTS = "projects";
 
-const ALL_STORES = [STORE_ATTEMPTS, STORE_SESSIONS, STORE_PROGRESS, STORE_NOTES, STORE_PREFERENCES, STORE_META, STORE_COMPETENCIES];
+const ALL_STORES = [STORE_ATTEMPTS, STORE_SESSIONS, STORE_PROGRESS, STORE_NOTES, STORE_PREFERENCES, STORE_META, STORE_COMPETENCIES, STORE_PROJECTS];
 
-const CURRENT_SCHEMA_VERSION = 2;
+const CURRENT_SCHEMA_VERSION = 3;
 const EXPORT_FORMAT = "vector-export";
 const EXPORT_VERSION = 1;
 
@@ -113,6 +114,25 @@ export type EvidenceChannel = z.infer<typeof EvidenceChannelSchema>;
 export type VerifiedChannel = z.infer<typeof VerifiedChannelSchema>;
 export type CompetencyRecord = z.infer<typeof CompetencyRecordSchema>;
 
+// ---------------------------------------------------------------------------
+// Engineering project records (evidence capture for Projects A-F)
+// ---------------------------------------------------------------------------
+
+export const ProjectRecordSchema = z.object({
+  projectId: z.string().min(1),
+  status: z.enum(["not_started", "in_progress", "submitted"]).default("not_started"),
+  /** Task answers keyed by task id (engineering reasoning / calculations). */
+  answers: z.record(z.string()).default({}),
+  /** Self-assessment against the rubric criteria. */
+  selfAssessment: z.record(z.enum(["not_assessed", "met", "partially_met", "not_met"])).default({}),
+  /** Hints revealed by the learner, per task. */
+  hintsRevealed: z.record(z.number().int().nonnegative()).default({}),
+  updatedAt: z.string().default(() => new Date().toISOString()),
+  submittedAt: z.string().optional(),
+});
+
+export type ProjectRecord = z.infer<typeof ProjectRecordSchema>;
+
 // Loose (passthrough) schemas for legacy/migrating records so we never reject
 // data we cannot fully validate. These are intentionally permissive.
 export const AttemptRecordSchema = z.object({ attemptId: z.string() }).passthrough();
@@ -130,6 +150,7 @@ export const ExportPayloadSchema = z.object({
     sessions: z.array(LabSessionSchema),
     packages: z.array(z.unknown()).default([]),
     competencies: z.array(CompetencyRecordSchema).default([]),
+    projects: z.array(ProjectRecordSchema).default([]),
   }),
 });
 
@@ -163,6 +184,9 @@ async function openDb(): Promise<IDBPDatabase> {
       }
       if (oldVersion < 4) {
         if (!db.objectStoreNames.contains(STORE_COMPETENCIES)) db.createObjectStore(STORE_COMPETENCIES, { keyPath: "competencyId" });
+      }
+      if (oldVersion < 5) {
+        if (!db.objectStoreNames.contains(STORE_PROJECTS)) db.createObjectStore(STORE_PROJECTS, { keyPath: "projectId" });
       }
     },
   });
@@ -332,8 +356,25 @@ export async function migrateV1toV2(
   await setSchemaVersion(db, CURRENT_SCHEMA_VERSION);
 }
 
+// Migration v2 -> v3: engineering project evidence records.
+export async function migrateV2toV3(
+  db: IDBPDatabase,
+  projectIds: string[],
+): Promise<void> {
+  for (const id of projectIds) {
+    const existing = await db.get(STORE_PROJECTS, id);
+    if (existing) continue;
+    await db.put(STORE_PROJECTS, emptyProjectRecord(id));
+  }
+  await setSchemaVersion(db, CURRENT_SCHEMA_VERSION);
+}
+
 // Ordered migration runner.
-async function runMigrations(db: IDBPDatabase, competencyIds: string[]): Promise<void> {
+async function runMigrations(
+  db: IDBPDatabase,
+  competencyIds: string[],
+  projectIds: string[],
+): Promise<void> {
   const current = await getSchemaVersion(db);
   if (current >= CURRENT_SCHEMA_VERSION) return;
   // v0 (or v2 without learner stores) -> v1
@@ -344,6 +385,10 @@ async function runMigrations(db: IDBPDatabase, competencyIds: string[]): Promise
   if (current < 2) {
     await migrateV1toV2(db, competencyIds);
   }
+  // v2 -> v3: project evidence records
+  if (current < 3) {
+    await migrateV2toV3(db, projectIds);
+  }
   // future migrations append here, gated by version checks
 }
 
@@ -351,9 +396,9 @@ async function runMigrations(db: IDBPDatabase, competencyIds: string[]): Promise
 // Public init
 // ---------------------------------------------------------------------------
 
-export async function initStorage(competencyIds: string[] = []): Promise<void> {
+export async function initStorage(competencyIds: string[] = [], projectIds: string[] = []): Promise<void> {
   const db = await openDb();
-  await runMigrations(db, competencyIds);
+  await runMigrations(db, competencyIds, projectIds);
   // load caches
   const p = await db.get(STORE_PROGRESS, "progress");
   progressCache = p ? ProgressRecordSchema.parse(p) : defaultProgress();
@@ -602,6 +647,58 @@ export async function setVerifiedStatus(
 }
 
 // ---------------------------------------------------------------------------
+// Engineering project API
+// ---------------------------------------------------------------------------
+
+export function emptyProjectRecord(projectId: string): ProjectRecord {
+  return ProjectRecordSchema.parse({
+    projectId,
+    status: "not_started",
+    answers: {},
+    selfAssessment: {},
+    hintsRevealed: {},
+  });
+}
+
+let projectCache = new Map<string, ProjectRecord>();
+
+export async function loadProjects(projectIds: string[]): Promise<ProjectRecord[]> {
+  const db = await openDb();
+  const out: ProjectRecord[] = [];
+  for (const id of projectIds) {
+    const rec = await db.get(STORE_PROJECTS, id);
+    const parsed = rec ? ProjectRecordSchema.parse(rec) : emptyProjectRecord(id);
+    projectCache.set(id, parsed);
+    out.push(parsed);
+  }
+  return out;
+}
+
+export function getProjectRecord(projectId: string): ProjectRecord {
+  return projectCache.get(projectId) ?? emptyProjectRecord(projectId);
+}
+
+export async function saveProjectRecord(record: ProjectRecord): Promise<ProjectRecord> {
+  const parsed = ProjectRecordSchema.parse({ ...record, updatedAt: new Date().toISOString() });
+  projectCache.set(parsed.projectId, parsed);
+  try {
+    const db = await openDb();
+    await db.put(STORE_PROJECTS, parsed);
+  } catch (e) {
+    console.warn("project persist failed", e);
+  }
+  return parsed;
+}
+
+export async function resetProject(projectId: string): Promise<ProjectRecord> {
+  const rec = emptyProjectRecord(projectId);
+  projectCache.set(projectId, rec);
+  const db = await openDb();
+  await db.put(STORE_PROJECTS, rec);
+  return rec;
+}
+
+// ---------------------------------------------------------------------------
 // Attempts & sessions (existing, unchanged behavior)
 // ---------------------------------------------------------------------------
 
@@ -663,6 +760,7 @@ export async function exportLearnerData(): Promise<ExportPayload> {
   }
 
   const competencyRecords = [...competencyCache.values()].map((c) => CompetencyRecordSchema.parse(c));
+  const projectRecords = [...projectCache.values()].map((p) => ProjectRecordSchema.parse(p));
 
   const payload = {
     format: EXPORT_FORMAT,
@@ -676,6 +774,7 @@ export async function exportLearnerData(): Promise<ExportPayload> {
       sessions: (sessions ?? []).map((s) => LabSessionSchema.parse(s)),
       packages,
       competencies: competencyRecords,
+      projects: projectRecords,
     },
   };
   return ExportPayloadSchema.parse(payload);
@@ -737,6 +836,13 @@ export async function applyImport(payload: ExportPayload): Promise<void> {
     const rec = CompetencyRecordSchema.parse(c);
     await db.put(STORE_COMPETENCIES, rec);
     competencyCache.set(rec.competencyId, rec);
+  }
+  // project evidence
+  await db.clear(STORE_PROJECTS);
+  for (const p of payload.data.projects ?? []) {
+    const rec = ProjectRecordSchema.parse(p);
+    await db.put(STORE_PROJECTS, rec);
+    projectCache.set(rec.projectId, rec);
   }
   // packages (best-effort)
   if (payload.data.packages && payload.data.packages.length) {

@@ -6,6 +6,14 @@ export const KnowledgeCheckSchema = z.object({
   options: z.array(z.string()).min(2),
   correctIndex: z.number().int().nonnegative(),
   explanation: z.string(),
+  /** Progressive hints. Each hint teaches a concept; none reveals the answer outright. */
+  hints: z.array(z.string()).default([]),
+  /** Misconception taught when the corresponding option index is selected. */
+  misconceptions: z.record(z.string()).default({}),
+  /** Optional prompt requiring the learner to justify, not just select. */
+  reasoningPrompt: z.string().optional(),
+  /** Rubric for the reasoning response, shown after submission. */
+  reasoningCriteria: z.array(z.string()).default([]),
 });
 
 export const LessonSchema = z.object({

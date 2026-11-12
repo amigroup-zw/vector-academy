@@ -5,11 +5,12 @@ import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
 import { CourseSchema } from "../schemas/course";
 import type { Course } from "../schemas/course";
 import { courses as allCourses, primaryCourse } from "./data/program";
-import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport, loadCompetencies, getCompetencyRecord, recordKnowledgeEvidence, recordSimulatedEvidence, setVerifiedStatus, type CompetencyRecord } from "./storage";
+import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport, loadCompetencies, getCompetencyRecord, recordKnowledgeEvidence, recordSimulatedEvidence, setVerifiedStatus, loadProjects, getProjectRecord, saveProjectRecord, resetProject, type CompetencyRecord, type ProjectRecord } from "./storage";
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
 import { icon, type IconName } from "./ui/icons";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
 import { engineeringCompetencies, labs, virtualLabs, pathways } from "./data/program";
+import { engineeringProjects, projectById, type EngineeringProject } from "./data/projects";
 
 const app = document.getElementById("app")!;
 const view = document.getElementById("view")!;
@@ -252,6 +253,8 @@ function route(): void | Promise<void> {
   if (path === "#/labs") return renderLabs();
   if (path === "#/lab" || path.startsWith("#/lab/")) return renderLab(params.get("id") || "lamp-12v-open-fuse");
   if (path === "#/lab-pv") return renderLabPv();
+  if (path === "#/projects") return renderProjects();
+  if (path === "#/project") return renderProject(params.get("id") || "");
   if (path === "#/lesson") return renderLesson(params.get("id") || "");
   if (path === "#/module") return renderModule(params.get("id") || "");
   if (path === "#/course") return renderCourse(params.get("id") || "electrical-fundamentals");
@@ -360,6 +363,22 @@ function recordLessonEvidence(lessonId: string, detail: string): void {
     if (spec.knowledgeRefs.includes(lessonId)) {
       void recordKnowledgeEvidence(spec.id, { type: "lesson", ref: lessonId, detail });
     }
+  }
+}
+
+/**
+ * Project evidence is recorded against the simulated-performance channel of
+ * related competencies. It never populates verified practical competence.
+ */
+async function recordProjectEvidence(projectId: string, record: ProjectRecord): Promise<void> {
+  const project = projectById(projectId);
+  if (!project) return;
+  const answered = project.tasks.filter((t) => (record.answers[t.id] ?? "").trim().length > 0).length;
+  const detail = `Project ${project.code} (${project.title}) — ${answered}/${project.tasks.length} tasks evidenced`;
+  for (const spec of engineeringCompetencies) {
+    const related = project.relatedLessonIds.some((l) => spec.knowledgeRefs.includes(l));
+    if (!related) continue;
+    await recordSimulatedEvidence(spec.id, { type: "project", ref: project.id, detail });
   }
 }
 
@@ -590,12 +609,16 @@ function renderLesson(id: string): void {
             <div class="knowledge-check" data-kc="${kc.id}">
               <p><strong>${kc.question}</strong></p>
               <div class="options">
-                ${kc.options.map((opt, i) => `<label><input type="radio" name="${kc.id}" value="${i}" ${progress.completedLessons.includes(lesson.id) ? "" : ""}>${opt}</label>`).join("")}
+                ${kc.options.map((opt, i) => `<label><input type="radio" name="${kc.id}" value="${i}">${opt}</label>`).join("")}
               </div>
+              ${kc.reasoningPrompt ? `<div class="kc-reasoning"><p class="small"><strong>Reasoning required:</strong> ${kc.reasoningPrompt}</p><textarea class="textarea" data-kc-reason="${kc.id}" rows="3" placeholder="Explain your reasoning, state your assumptions and evaluate whether the result is plausible."></textarea></div>` : ""}
               <div class="row">
-                <button class="btn btn-sm" type="button" data-kc-check="${kc.id}" data-correct="${kc.correctIndex}" data-expl="${encodeURIComponent(kc.explanation)}">Check answer</button>
+                <button class="btn btn-sm" type="button" data-kc-check="${kc.id}">Check answer</button>
+                ${(kc.hints ?? []).length ? `<button class="btn btn-secondary btn-sm" type="button" data-kc-hint="${kc.id}">Show hint</button>` : ""}
               </div>
+              <div class="kc-hints" data-kc-hints="${kc.id}"></div>
               <div class="kc-result" data-kc-result="${kc.id}"></div>
+              ${(kc.reasoningCriteria ?? []).length ? `<div class="kc-criteria" data-kc-criteria="${kc.id}" style="display:none"><p class="small"><strong>Reasoning criteria:</strong></p><ul class="clean small">${kc.reasoningCriteria.map((c) => `<li>${c}</li>`).join("")}</ul></div>` : ""}
             </div>`).join("")}
         </article>
         <aside class="lesson-rail">
@@ -632,17 +655,82 @@ function renderLesson(id: string): void {
   document.querySelectorAll("[data-kc-check]").forEach((button) => {
     button.addEventListener("click", () => {
       const id = button.getAttribute("data-kc-check") || "";
+      const kc = checks.find((c) => c.id === id);
+      if (!kc) return;
       const result = document.querySelector(`.kc-result[data-kc-result="${id}"]`) as HTMLElement | null;
       const selected = document.querySelector(`input[name="${id}"]:checked`) as HTMLInputElement | null;
-      const explanation = decodeURIComponent(button.getAttribute("data-expl") || "");
-      const correct = Number(button.getAttribute("data-correct"));
-      if (!selected) { result && (result.textContent = "Select an answer.", result.className = "kc-result"); return; }
-      const selectedCorrect = Number(selected.value) === correct;
-      if (result) { result.innerHTML = `<p>${selectedCorrect ? "Correct." : "Incorrect."} ${explanation}</p>`; result.className = `kc-result ${selectedCorrect ? "kc-correct" : "kc-incorrect"}`; }
-      if (selectedCorrect) {
+      if (!selected) {
+        if (result) {
+          result.className = "kc-result";
+          result.innerHTML = "<p>Select an answer before checking. If you are unsure, use the hint — it will not give you the answer.</p>";
+        }
+        return;
+      }
+      const chosen = Number(selected.value);
+      const correct = kc.correctIndex;
+      const criteria = document.querySelector(`[data-kc-criteria="${id}"]`) as HTMLElement | null;
+
+      if (chosen === correct) {
+        if (result) {
+          result.className = "kc-result kc-correct";
+          result.innerHTML = `<p><strong>Correct.</strong> ${kc.explanation}</p>`;
+        }
+        if (criteria) criteria.style.display = "block";
         markLessonComplete(lesson.id);
         recordLessonEvidence(lesson.id, `Knowledge check answered correctly: ${id}`);
+        const reason = (document.querySelector(`[data-kc-reason="${id}"]`) as HTMLTextAreaElement | null)?.value.trim();
+        if (reason) {
+          recordLessonEvidence(lesson.id, `Reasoning recorded for ${id}: ${reason.slice(0, 180)}`);
+        }
+        showToast("Knowledge check passed", "success");
         route();
+        return;
+      }
+
+      // Incorrect: teach the misconception, offer a hint, and keep the question open.
+      const misconception = (kc.misconceptions ?? {})[String(chosen)];
+      const hintList = kc.hints ?? [];
+      const hintBox = document.querySelector(`[data-kc-hints="${id}"]`) as HTMLElement | null;
+      const revealed = hintBox ? hintBox.childElementCount : 0;
+      const nextHint = hintList[revealed];
+      if (result) {
+        result.className = "kc-result kc-incorrect";
+        result.innerHTML = `<p><strong>Not correct — keep working.</strong></p>` +
+          (misconception ? `<p><strong>The reasoning behind that option:</strong> ${misconception}</p>` : "") +
+          `<p>Re-read the governing relationship, state your assumptions, and check whether your result is plausible before answering again.</p>`;
+      }
+      if (nextHint && hintBox) {
+        const item = document.createElement("div");
+        item.className = "kc-hint";
+        item.innerHTML = `<strong>Hint ${revealed + 1}:</strong> ${nextHint}`;
+        hintBox.appendChild(item);
+      }
+      document.querySelectorAll<HTMLInputElement>(`input[name="${id}"]`).forEach((input) => {
+        input.checked = false;
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-kc-hint]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const id = button.getAttribute("data-kc-hint") || "";
+      const kc = checks.find((c) => c.id === id);
+      const hintBox = document.querySelector(`[data-kc-hints="${id}"]`) as HTMLElement | null;
+      if (!kc || !hintBox) return;
+      const hints = kc.hints ?? [];
+      const revealed = hintBox.childElementCount;
+      if (revealed >= hints.length) {
+        button.setAttribute("disabled", "true");
+        (button as HTMLButtonElement).textContent = "No further hints";
+        return;
+      }
+      const item = document.createElement("div");
+      item.className = "kc-hint";
+      item.innerHTML = `<strong>Hint ${revealed + 1}:</strong> ${hints[revealed]}`;
+      hintBox.appendChild(item);
+      if (revealed + 1 >= hints.length) {
+        (button as HTMLButtonElement).textContent = "No further hints";
+        (button as HTMLButtonElement).setAttribute("disabled", "true");
       }
     });
   });
@@ -659,6 +747,246 @@ function renderLabPv(): void {
   view.innerHTML = `<div id="labRoot"></div>`;
   const root = document.getElementById("labRoot");
   if (root) renderPvLab(root);
+}
+
+function projectReportMarkdown(project: EngineeringProject, record: ProjectRecord): string {
+  const lines: string[] = [];
+  lines.push(`# Project ${project.code} — ${project.title}`);
+  lines.push("");
+  lines.push(`**Level:** ${project.level}`);
+  lines.push(`**Generated:** ${new Date().toISOString()}`);
+  lines.push(`**Status:** ${record.status}`);
+  lines.push("");
+  lines.push("## Brief");
+  lines.push(project.brief);
+  lines.push("");
+  lines.push("## Context");
+  lines.push(project.context);
+  lines.push("");
+  lines.push("## Given data (illustrative)");
+  lines.push("| Item | Value |");
+  lines.push("|---|---|");
+  for (const d of project.data) lines.push(`| ${d.label} | ${d.value} |`);
+  lines.push("");
+  lines.push("## Task evidence");
+  for (const t of project.tasks) {
+    lines.push(`### ${t.title} (${t.evidenceType})`);
+    lines.push(`*Prompt:* ${t.prompt}`);
+    const answer = record.answers[t.id] ?? "";
+    lines.push(answer ? answer : "_No response recorded._");
+    lines.push("");
+  }
+  lines.push("## Self-assessment against rubric");
+  for (const r of project.rubric) {
+    const state = record.selfAssessment[r.id] ?? "not_assessed";
+    lines.push(`- **${r.title}** — ${r.description} → _${state.replaceAll("_", " ")}_`);
+  }
+  lines.push("");
+  lines.push("## Deliverables");
+  for (const d of project.deliverables) lines.push(`- ${d}`);
+  lines.push("");
+  lines.push("---");
+  lines.push("All data in this report is illustrative and locally recorded learner evidence. It is not a verified qualification record.");
+  return lines.join("\n");
+}
+
+async function renderProjects(): Promise<void> {
+  const records = await loadProjects(engineeringProjects.map((p) => p.id));
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Engineering projects</span>
+          <h1 class="page-title">Projects</h1>
+          <p class="page-sub">Progressive engineering work with structured evidence capture and technical reporting.</p>
+        </div>
+      </div>
+      <div class="grid grid-3">
+        ${engineeringProjects.map((p, i) => {
+          const rec = records[i];
+          const done = p.tasks.filter((t) => (rec?.answers[t.id] ?? "").trim().length > 0).length;
+          const status = rec?.status === "submitted" ? "Submitted" : done > 0 ? "In progress" : "Not started";
+          const tone = rec?.status === "submitted" ? "success" : done > 0 ? "warning" : "neutral";
+          return `<article class="card">
+            <div class="card-header">
+              <div><h2 class="card-title">Project ${p.code} — ${p.title}</h2><p class="card-sub">${p.level}</p></div>
+              ${badgeHtml(status, tone)}
+            </div>
+            <p class="muted">${p.brief}</p>
+            <p class="small muted">${done}/${p.tasks.length} tasks evidenced · ${p.deliverables.length} deliverables</p>
+            <div class="row"><a class="btn" href="#/project?id=${p.id}">Open project</a></div>
+          </article>`;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+async function renderProject(id: string): Promise<void> {
+  const project = projectById(id);
+  if (!project) {
+    view.innerHTML = `<div class="card">${alert({ tone: "warning", title: "Project not found" })}<a class="btn" href="#/projects">Back to projects</a></div>`;
+    return;
+  }
+  const record = getProjectRecord(project.id);
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Project ${project.code} · ${project.level}</span>
+          <h1 class="page-title">${project.title}</h1>
+          <p class="page-sub">${project.brief}</p>
+        </div>
+        <div class="row">
+          ${badgeHtml(record.status.replaceAll("_", " "), record.status === "submitted" ? "success" : record.status === "in_progress" ? "warning" : "neutral")}
+          <a class="btn btn-secondary" href="#/projects">All projects</a>
+        </div>
+      </div>
+      <div class="grid grid-3">
+        <div class="stack span-2">
+          <article class="card">
+            <h2 class="card-title">Engineering context</h2>
+            <p>${project.context}</p>
+            <table class="table">
+              <thead><tr><th>Given data</th><th>Value</th></tr></thead>
+              <tbody>${project.data.map((d) => `<tr><td>${d.label}</td><td class="mono">${d.value}</td></tr>`).join("")}</tbody>
+            </table>
+            <p class="small muted">All figures above are illustrative teaching data, not measured or manufacturer data.</p>
+          </article>
+
+          <article class="card">
+            <h2 class="card-title">Task evidence</h2>
+            <p class="small muted">Show your working, state your assumptions, and evaluate whether your results are plausible.</p>
+            <div class="stack">
+              ${project.tasks.map((t) => `
+                <section class="project-task" data-task="${t.id}">
+                  <div class="row-between">
+                    <div><strong>${t.title}</strong><p class="small muted">${t.prompt}</p></div>
+                    ${badgeHtml(t.evidenceType, "info")}
+                  </div>
+                  <div class="kc-hints" data-task-hints="${t.id}"></div>
+                  <div class="row"><button class="btn btn-secondary btn-sm" type="button" data-task-hint="${t.id}">Show guidance</button></div>
+                  <label class="field"><span class="label">Your engineering response</span>
+                    <textarea class="textarea" data-task-answer="${t.id}" rows="4" placeholder="Show the reasoning, the equation used, the numerical result with units, and any assumptions made.">${(record.answers[t.id] ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</textarea></label>
+                </section>`).join("")}
+            </div>
+          </article>
+        </div>
+
+        <aside class="stack">
+          <article class="card">
+            <h2 class="card-title">Self-assessment</h2>
+            <p class="small muted">Mark each criterion honestly. This is your own review, not an assessor judgement.</p>
+            <div class="stack">
+              ${project.rubric.map((r) => `
+                <div class="field">
+                  <span class="label">${r.title}</span>
+                  <p class="small muted">${r.description}</p>
+                  <select class="select" data-rubric="${r.id}">
+                    <option value="not_assessed" ${(record.selfAssessment[r.id] ?? "not_assessed") === "not_assessed" ? "selected" : ""}>Not assessed</option>
+                    <option value="met" ${record.selfAssessment[r.id] === "met" ? "selected" : ""}>Met</option>
+                    <option value="partially_met" ${record.selfAssessment[r.id] === "partially_met" ? "selected" : ""}>Partially met</option>
+                    <option value="not_met" ${record.selfAssessment[r.id] === "not_met" ? "selected" : ""}>Not met</option>
+                  </select>
+                </div>`).join("")}
+            </div>
+          </article>
+
+          <article class="card">
+            <h2 class="card-title">Deliverables</h2>
+            <ul class="clean small">${project.deliverables.map((d) => `<li>${d}</li>`).join("")}</ul>
+          </article>
+
+          <article class="card">
+            <h2 class="card-title">Submit and report</h2>
+            <p class="small muted">Submitting records your evidence locally and makes it available to the competency profile as project evidence. It does not award verified practical competence.</p>
+            <div class="row">
+              <button class="btn" id="projectSubmit" type="button">Submit project evidence</button>
+              <button class="btn btn-secondary" id="projectExport" type="button">Export report</button>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </section>
+  `;
+
+  const save = async () => {
+    const answers: Record<string, string> = {};
+    document.querySelectorAll<HTMLTextAreaElement>("[data-task-answer]").forEach((t) => {
+      answers[t.getAttribute("data-task-answer") || ""] = t.value;
+    });
+    const selfAssessment: Record<string, "not_assessed" | "met" | "partially_met" | "not_met"> = {};
+    document.querySelectorAll<HTMLSelectElement>("[data-rubric]").forEach((s) => {
+      const v = s.value;
+      if (v === "met" || v === "partially_met" || v === "not_met" || v === "not_assessed") {
+        selfAssessment[s.getAttribute("data-rubric") || ""] = v;
+      }
+    });
+    const hintsRevealed: Record<string, number> = {};
+    document.querySelectorAll<HTMLElement>("[data-task-hints]").forEach((h) => {
+      hintsRevealed[h.getAttribute("data-task-hints") || ""] = h.childElementCount;
+    });
+    const anyAnswer = Object.values(answers).some((a) => a.trim().length > 0);
+    const updated = await saveProjectRecord({
+      ...getProjectRecord(project.id),
+      answers,
+      selfAssessment,
+      hintsRevealed,
+      status: anyAnswer ? "in_progress" : "not_started",
+    });
+    return updated;
+  };
+
+  document.querySelectorAll<HTMLTextAreaElement>("[data-task-answer]").forEach((t) => {
+    t.addEventListener("input", () => { void save(); });
+  });
+  document.querySelectorAll<HTMLSelectElement>("[data-rubric]").forEach((s) => {
+    s.addEventListener("change", () => { void save(); });
+  });
+
+  document.querySelectorAll("[data-task-hint]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const taskId = button.getAttribute("data-task-hint") || "";
+      const task = project.tasks.find((t) => t.id === taskId);
+      const box = document.querySelector(`[data-task-hints="${taskId}"]`) as HTMLElement | null;
+      if (!task || !box) return;
+      const revealed = box.childElementCount;
+      if (revealed >= task.guidance.length) {
+        (button as HTMLButtonElement).textContent = "No further guidance";
+        (button as HTMLButtonElement).setAttribute("disabled", "true");
+        return;
+      }
+      const item = document.createElement("div");
+      item.className = "kc-hint";
+      item.innerHTML = `<strong>Guidance ${revealed + 1}:</strong> ${task.guidance[revealed]}`;
+      box.appendChild(item);
+      if (revealed + 1 >= task.guidance.length) {
+        (button as HTMLButtonElement).textContent = "No further guidance";
+        (button as HTMLButtonElement).setAttribute("disabled", "true");
+      }
+      void save();
+    });
+  });
+
+  document.getElementById("projectSubmit")?.addEventListener("click", async () => {
+    const updated = await save();
+    const submitted = await saveProjectRecord({ ...updated, status: "submitted", submittedAt: new Date().toISOString() });
+    await recordProjectEvidence(project.id, submitted);
+    showToast("Project evidence submitted", "success");
+    renderProject(project.id);
+  });
+
+  document.getElementById("projectExport")?.addEventListener("click", async () => {
+    const updated = await save();
+    const markdown = projectReportMarkdown(project, updated);
+    const blob = new Blob([markdown], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `vector-project-${project.code}-${project.id}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
 }
 
 function renderLabs(): void {
@@ -1183,8 +1511,9 @@ async function main(): Promise<void> {
     }
   });
 
-  await initStorage(engineeringCompetencies.map((c) => c.id));
+  await initStorage(engineeringCompetencies.map((c) => c.id), engineeringProjects.map((p) => p.id));
   await loadCompetencies(engineeringCompetencies.map((c) => c.id));
+  await loadProjects(engineeringProjects.map((p) => p.id));
   loadProgressFromStore();
   document.addEventListener("click", handleGlobalClicks);
   await render();
