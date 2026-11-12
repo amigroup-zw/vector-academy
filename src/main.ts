@@ -5,24 +5,33 @@ import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
 import { CourseSchema } from "../schemas/course";
 import type { Course } from "../schemas/course";
 import { courses as allCourses, primaryCourse } from "./data/program";
-import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport, loadCompetencies, getCompetencyRecord, recordKnowledgeEvidence, recordSimulatedEvidence, setVerifiedStatus, loadProjects, getProjectRecord, saveProjectRecord, resetProject, type CompetencyRecord, type ProjectRecord } from "./storage";
+import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport, loadCompetencies, getCompetencyRecord, recordKnowledgeEvidence, recordSimulatedEvidence, setVerifiedStatus, loadProjects, getProjectRecord, saveProjectRecord, resetProject, addDemonstratedObjectives, setLessonResponse, type CompetencyRecord, type ProjectRecord } from "./storage";
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
 import { icon, type IconName } from "./ui/icons";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
 import { engineeringCompetencies, labs, virtualLabs, pathways } from "./data/program";
 import { engineeringProjects, projectById, type EngineeringProject } from "./data/projects";
+import { lessonDocument, assessedObjectives, unassessedObjectives } from "./data/lessonContent";
+import { renderBlocks, activateLessonBlocks } from "./ui/lessonBlocks";
+import type { LessonContentDocument } from "../schemas/content";
 
 const app = document.getElementById("app")!;
 const view = document.getElementById("view")!;
 const courses: Course[] = allCourses;
 const course: Course = primaryCourse;
 
-interface Progress { completedLessons: string[]; completedLabs: string[]; lastRoute: string; }
-let progress: Progress = { completedLessons: [], completedLabs: [], lastRoute: "#/home" };
+interface Progress { completedLessons: string[]; completedLabs: string[]; lastRoute: string; demonstratedObjectives: string[]; responses: Record<string, string>; }
+let progress: Progress = { completedLessons: [], completedLabs: [], lastRoute: "#/home", demonstratedObjectives: [], responses: {} };
 
 function loadProgressFromStore(): void {
   const p = getProgress();
-  progress = { completedLessons: [...p.completedLessons], completedLabs: [...p.completedLabs], lastRoute: p.lastRoute || "#/home" };
+  progress = {
+    completedLessons: [...p.completedLessons],
+    completedLabs: [...p.completedLabs],
+    lastRoute: p.lastRoute || "#/home",
+    demonstratedObjectives: [...(p.demonstratedObjectives ?? [])],
+    responses: { ...(p.responses ?? {}) },
+  };
 }
 function saveProgress(p: Progress): void {
   setProgress({ completedLessons: p.completedLessons, completedLabs: p.completedLabs, lastRoute: p.lastRoute });
@@ -577,9 +586,106 @@ function renderCourse(id: string): void {
   `;
 }
 
+function renderStructuredLesson(lesson: { id: string; title: string; type: string; estimatedMinutes?: number }, doc: LessonContentDocument): void {
+  const course = courseById(doc.courseId);
+  const assessed = new Set(assessedObjectives(doc));
+  const unassessed = unassessedObjectives(doc);
+  const demonstrated = new Set(progress.demonstratedObjectives ?? []);
+
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">${course ? course.title : "Technical lesson"}</span>
+          <h1 class="page-title">${doc.title}</h1>
+          <p class="page-sub">${doc.subtitle ?? lesson.title}</p>
+        </div>
+        <div class="row">
+          ${badgeHtml(`${doc.estimatedMinutes} min`, "neutral")}
+          ${badgeHtml(doc.review.status === "approved" ? "Reviewed" : "Unreviewed", doc.review.status === "approved" ? "success" : "warning")}
+          <a class="btn btn-secondary" href="#/learning">My learning</a>
+        </div>
+      </div>
+
+      <div class="lesson-layout">
+        <article class="card lesson-body">
+          ${doc.prerequisites.length ? `<section class="lesson-section"><h2>Prerequisites</h2><ul class="key-points">${doc.prerequisites.map((p) => `<li>${p}</li>`).join("")}</ul></section>` : ""}
+          <section class="lesson-section">
+            <h2>Learning objectives</h2>
+            <ul class="objective-list">
+              ${doc.objectives.map((o) => `<li><span class="badge ${demonstrated.has(o.id) ? "badge-success" : "badge-neutral"}">${demonstrated.has(o.id) ? "Demonstrated" : o.kind.toUpperCase()}</span><span>${o.statement}</span><span class="mono small muted">${o.id}</span></li>`).join("")}
+            </ul>
+          </section>
+          ${renderBlocks(doc.blocks)}
+        </article>
+
+        <aside class="lesson-rail">
+          <article class="card">
+            <h2 class="card-title">Lesson details</h2>
+            <dl class="dl">
+              <div><dt>Duration</dt><dd>~${doc.estimatedMinutes} min</dd></div>
+              <div><dt>Blocks</dt><dd>${doc.blocks.length}</dd></div>
+              <div><dt>Objectives</dt><dd>${doc.objectives.length}</dd></div>
+              <div><dt>Assessed objectives</dt><dd>${assessed.size} of ${doc.objectives.length}</dd></div>
+              <div><dt>References</dt><dd>${doc.references.length + doc.blocks.filter((b) => b.type === "references").reduce((n, b) => n + (b.type === "references" ? b.items.length : 0), 0)}</dd></div>
+              <div><dt>Review status</dt><dd>${doc.review.reviewer} · ${doc.review.reviewDate ?? "—"} · v${doc.review.reviewVersion}</dd></div>
+            </dl>
+            ${unassessed.length ? `<p class="small" style="color:var(--warning)">Objectives without an assessment: ${unassessed.join(", ")}</p>` : `<p class="small" style="color:var(--success)">Every objective is demonstrated by at least one assessment.</p>`}
+            <div class="row">
+              <button class="btn ${isLessonComplete(lesson.id) ? "btn-secondary" : ""}" id="markLessonComplete" type="button">${isLessonComplete(lesson.id) ? "Completed" : "Mark complete"}</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <h2 class="card-title">Technical integrity record</h2>
+            ${renderIntegrityGroup("Established principles", doc.integrity.establishedPrinciples)}
+            ${renderIntegrityGroup("Simplified educational models", doc.integrity.educationalModels)}
+            ${renderIntegrityGroup("Illustrative data", doc.integrity.illustrativeData)}
+            ${renderIntegrityGroup("Manufacturer data", doc.integrity.manufacturerData)}
+            ${renderIntegrityGroup("Engineering requirements", doc.integrity.engineeringRequirements)}
+          </article>
+        </aside>
+      </div>
+    </section>
+  `;
+
+  document.getElementById("markLessonComplete")?.addEventListener("click", () => {
+    markLessonComplete(lesson.id);
+    recordLessonEvidence(lesson.id, `Structured lesson completed: ${doc.title}`);
+    showToast(`Marked ${doc.title} complete`, "success");
+    route();
+  });
+
+  const root = view;
+  activateLessonBlocks(root, doc, {
+    onObjectivesDemonstrated(ids, evidence) {
+      if (ids.length) {
+        addDemonstratedObjectives(ids);
+        recordLessonEvidence(lesson.id, evidence);
+        loadProgressFromStore();
+      }
+    },
+    onExperimentRecorded(_blockId, payload) {
+      recordLessonEvidence(lesson.id, `Experiment observation: ${JSON.stringify(payload).slice(0, 200)}`);
+      showToast("Observation recorded with your progress", "success");
+    },
+    onOpenResponseSaved(blockId, text) {
+      setLessonResponse(blockId, text);
+      loadProgressFromStore();
+    },
+  });
+}
+
+function renderIntegrityGroup(title: string, items: string[]): string {
+  if (!items.length) return "";
+  return `<p class="small" style="margin-top:8px"><strong>${title}</strong></p><ul class="small clean">${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+}
+
 function renderLesson(id: string): void {
   const lesson = lessonById(id);
   if (!lesson) { view.innerHTML = `<div class="card">${alert({ tone: "warning", title: "Lesson not found", body: `No lesson with id ${id}.` })}<a class="btn" href="#/learning">Back to learning</a></div>`; return; }
+  const doc = lesson.contentRef ? lessonDocument(lesson.contentRef) : null;
+  if (doc) { renderStructuredLesson(lesson, doc); return; }
   const module = courses.flatMap((c) => c.modules).find((m) => m.lessons.some((l) => l.id === lesson.id))!;
   const index = allLessons().findIndex((l) => l.id === lesson.id);
   const next = allLessons()[index + 1] ?? null;

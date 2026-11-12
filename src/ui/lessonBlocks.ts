@@ -1,0 +1,741 @@
+// src/ui/lessonBlocks.ts
+// Presentation layer for structured technical lesson content.
+//
+// Content is data (schemas/content.ts). This module renders blocks and wires
+// their interactions. It contains no course-specific content.
+
+import {
+  ILLUSTRATIVE_PV_MODULE,
+  calibrateModule,
+  operatingPointParams,
+  maximumPowerPoint,
+} from "../../engine/pv";
+import type { ContentBlock, LessonContentDocument } from "../../schemas/content";
+
+type DiagramBlock = Extract<ContentBlock, { type: "diagram" }>;
+type ExperimentBlock = Extract<ContentBlock, { type: "experiment" }>;
+type GuidedCalculationBlock = Extract<ContentBlock, { type: "guidedCalculation" }>;
+type QuestionSetBlock = Extract<ContentBlock, { type: "questionSet" }>;
+type OpenResponseBlock = Extract<ContentBlock, { type: "openResponse" }>;
+type ScenarioBlock = Extract<ContentBlock, { type: "scenario" }>;
+
+export interface LessonBlockHandlers {
+  /** Called when an assessment demonstrates one or more learning objectives. */
+  onObjectivesDemonstrated(objectiveIds: string[], evidence: string): void;
+  /** Called when a learner records experiment observations. */
+  onExperimentRecorded(blockId: string, payload: Record<string, unknown>): void;
+  /** Called when an open response is saved. */
+  onOpenResponseSaved(blockId: string, text: string): void;
+}
+
+export function escapeText(value: unknown): string {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+// ---------------------------------------------------------------------------
+// Diagrams
+// ---------------------------------------------------------------------------
+
+function diagramSvg(kind: string): string {
+  switch (kind) {
+    case "solar-spectrum":
+      return `
+        <svg viewBox="0 0 640 260" role="img" aria-label="Schematic of the solar spectrum and the silicon band gap">
+          <defs>
+            <linearGradient id="spec" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0%" stop-color="#3b1d5e" />
+              <stop offset="18%" stop-color="#2b4fb8" />
+              <stop offset="34%" stop-color="#2f9fd6" />
+              <stop offset="52%" stop-color="#3fbf7a" />
+              <stop offset="70%" stop-color="#e0c23c" />
+              <stop offset="86%" stop-color="#e07a2a" />
+              <stop offset="100%" stop-color="#a8322a" />
+            </linearGradient>
+          </defs>
+          <rect x="60" y="30" width="520" height="26" fill="url(#spec)" rx="4" />
+          <line x1="60" y1="56" x2="580" y2="56" stroke="var(--graphite-700)" stroke-width="1" />
+          <text x="60" y="76" fill="var(--slate-400)" font-size="11">shorter wavelength</text>
+          <text x="580" y="76" text-anchor="end" fill="var(--slate-400)" font-size="11">longer wavelength</text>
+          <line x1="300" y1="110" x2="300" y2="215" stroke="var(--signal-amber)" stroke-width="2" stroke-dasharray="5 4" />
+          <text x="300" y="232" text-anchor="middle" fill="var(--signal-amber)" font-size="12">silicon band gap cut-off (E ≥ 1.12 eV)</text>
+          <rect x="60" y="110" width="240" height="90" fill="rgba(0,166,199,0.10)" stroke="var(--cyan)" rx="4" />
+          <text x="180" y="150" text-anchor="middle" fill="#dbe6ee" font-size="12">usable band</text>
+          <text x="180" y="168" text-anchor="middle" fill="var(--slate-400)" font-size="11">photons above the gap</text>
+          <text x="180" y="184" text-anchor="middle" fill="var(--slate-400)" font-size="11">create electron–hole pairs</text>
+          <rect x="330" y="110" width="250" height="90" fill="rgba(242,169,0,0.08)" stroke="var(--signal-amber)" rx="4" />
+          <text x="455" y="150" text-anchor="middle" fill="#e8dcc0" font-size="12">long-wave tail</text>
+          <text x="455" y="168" text-anchor="middle" fill="var(--slate-400)" font-size="11">below the gap: reflected or</text>
+          <text x="455" y="184" text-anchor="middle" fill="var(--slate-400)" font-size="11">transmitted, no useful pair</text>
+        </svg>`;
+    case "atmospheric-attenuation":
+      return `
+        <svg viewBox="0 0 640 260" role="img" aria-label="Schematic of solar radiation passing through the atmosphere">
+          <circle cx="80" cy="130" r="42" fill="var(--signal-amber)" opacity="0.9" />
+          <text x="80" y="196" text-anchor="middle" fill="var(--slate-400)" font-size="12">Sun</text>
+          <path d="M40 70 Q 320 20 600 70 L 600 190 Q 320 240 40 190 Z" fill="rgba(0,166,199,0.08)" stroke="var(--cyan)" stroke-dasharray="4 4" />
+          <text x="320" y="34" text-anchor="middle" fill="var(--slate-400)" font-size="11">atmosphere</text>
+          <g stroke="var(--slate-400)" stroke-width="1.5">
+            <line x1="124" y1="108" x2="560" y2="96" />
+            <line x1="124" y1="122" x2="560" y2="118" />
+            <line x1="124" y1="136" x2="560" y2="140" />
+            <line x1="124" y1="150" x2="560" y2="160" />
+          </g>
+          <text x="330" y="88" fill="#dbe6ee" font-size="11">short wavelengths: Rayleigh scattering (blue sky)</text>
+          <text x="330" y="178" fill="#dbe6ee" font-size="11">longer wavelengths: water vapour and aerosol absorption</text>
+          <line x1="300" y1="215" x2="560" y2="215" stroke="var(--graphite-700)" stroke-width="3" />
+          <text x="430" y="236" text-anchor="middle" fill="var(--slate-400)" font-size="11">ground</text>
+        </svg>`;
+    case "solar-geometry":
+      return `
+        <svg viewBox="0 0 640 300" role="img" aria-label="Solar geometry on a tilted photovoltaic surface">
+          <line x1="60" y1="240" x2="600" y2="240" stroke="var(--graphite-700)" stroke-width="3" />
+          <text x="580" y="258" text-anchor="end" fill="var(--slate-400)" font-size="11">horizontal</text>
+          <g transform="rotate(-30 300 240)">
+            <line x1="120" y1="262" x2="480" y2="218" stroke="var(--cyan)" stroke-width="5" />
+          </g>
+          <text x="120" y="285" fill="var(--cyan)" font-size="12">module surface (tilt β)</text>
+          <circle cx="500" cy="70" r="28" fill="var(--signal-amber)" opacity="0.9" />
+          <text x="500" y="34" text-anchor="middle" fill="var(--slate-400)" font-size="11">Sun</text>
+          <g stroke="var(--signal-amber)" stroke-width="1.6">
+            <line x1="480" y1="88" x2="300" y2="196" />
+            <line x1="498" y1="96" x2="330" y2="192" />
+          </g>
+          <path d="M 250 240 A 60 60 0 0 0 268 190" fill="none" stroke="var(--slate-400)" stroke-width="1.5" />
+          <text x="196" y="222" fill="var(--slate-400)" font-size="12">α (altitude)</text>
+          <path d="M 300 240 L 300 196" stroke="var(--slate-400)" stroke-width="1.5" stroke-dasharray="4 3" />
+          <path d="M 300 196 A 34 34 0 0 0 282 217" fill="none" stroke="var(--cyan)" stroke-width="1.8" />
+          <text x="322" y="232" fill="var(--cyan)" font-size="12">θ (incidence)</text>
+          <path d="M 330 240 A 50 50 0 0 0 302 207" fill="none" stroke="var(--slate-400)" stroke-width="1.4" />
+          <text x="352" y="252" fill="var(--slate-400)" font-size="12">β (tilt)</text>
+          <text x="120" y="40" fill="var(--slate-400)" font-size="11">Sun rays: beam irradiance normal to the rays</text>
+          <text x="120" y="58" fill="var(--slate-400)" font-size="11">Surface irradiance = beam × cos θ + diffuse + reflected</text>
+        </svg>`;
+    case "pv-energy-chain":
+      return `
+        <svg viewBox="0 0 720 220" role="img" aria-label="Energy chain from incident irradiance to delivered AC energy">
+          ${[
+            ["G × A", "Incident power", "var(--signal-amber)"],
+            ["η", "Cell + module", "var(--cyan)"],
+            ["f_T", "Temperature", "var(--graphite-700)"],
+            ["f_m", "Soiling / mismatch", "var(--graphite-700)"],
+            ["η_inv", "Inverter", "var(--cyan)"],
+          ]
+            .map((box, i) => {
+              const x = 20 + i * 140;
+              return `<rect x="${x}" y="60" width="118" height="66" rx="6" fill="var(--surface-inset)" stroke="${box[2]}"/>
+                <text x="${x + 59}" y="88" text-anchor="middle" fill="${box[2]}" font-size="14" font-weight="600">${box[0]}</text>
+                <text x="${x + 59}" y="108" text-anchor="middle" fill="var(--slate-400)" font-size="10">${box[1]}</text>
+                ${i < 4 ? `<path d="M ${x + 118} 93 L ${x + 138} 93" stroke="var(--slate-600)" stroke-width="2" marker-end="none"/>` : ""}`;
+            })
+            .join("")}
+          <text x="360" y="26" text-anchor="middle" fill="#dbe6ee" font-size="12">Every box is a loss with its own physics</text>
+          <text x="360" y="168" text-anchor="middle" fill="var(--slate-400)" font-size="11">clipping, availability, grid constraints and temperature also bound the delivered energy</text>
+          <text x="360" y="192" text-anchor="middle" fill="var(--slate-400)" font-size="11">a defensible estimate states the loss schedule and the resource data source</text>
+        </svg>`;
+    case "irradiance-profile":
+      return `
+        <svg viewBox="0 0 640 240" role="img" aria-label="Daily irradiance profile showing the area under the curve equals daily irradiation">
+          <path d="M 60 200 C 150 190, 200 60, 320 50 C 440 60, 490 190, 580 200 L 580 200 L 60 200 Z" fill="rgba(0,166,199,0.12)" stroke="none" />
+          <path d="M 60 200 C 150 190, 200 60, 320 50 C 440 60, 490 190, 580 200" fill="none" stroke="var(--cyan)" stroke-width="2" />
+          <line x1="60" y1="200" x2="580" y2="200" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="60" y1="50" x2="60" y2="200" stroke="var(--graphite-700)" stroke-width="2" />
+          <text x="320" y="226" text-anchor="middle" fill="var(--slate-400)" font-size="11">time of day</text>
+          <text x="34" y="130" fill="var(--slate-400)" font-size="11">G (W/m²)</text>
+          <text x="330" y="92" fill="#dbe6ee" font-size="12">area under the curve = irradiation (Wh/m²)</text>
+          <text x="320" y="24" text-anchor="middle" fill="var(--slate-400)" font-size="11">A measured profile integrates to daily energy; a single peak value does not.</text>
+        </svg>`;
+    default:
+      return `<svg viewBox="0 0 640 200" role="img" aria-label="Diagram"><text x="320" y="100" text-anchor="middle" fill="var(--slate-400)" font-size="12">Diagram</text></svg>`;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Block renderers
+// ---------------------------------------------------------------------------
+
+function renderDiagram(block: DiagramBlock): string {
+  return `<figure class="lesson-figure">
+    <div class="lesson-figure-canvas">${diagramSvg(block.kind)}</div>
+    <figcaption><strong>${escapeText(block.caption)}</strong>${block.description ? `<span>${escapeText(block.description)}</span>` : ""}</figcaption>
+  </figure>`;
+}
+
+function renderExplanation(block: Extract<ContentBlock, { type: "explanation" }>): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    ${block.paragraphs.map((p) => `<p>${escapeText(p)}</p>`).join("")}
+    ${block.keyPoints.length ? `<ul class="key-points">${block.keyPoints.map((k) => `<li>${escapeText(k)}</li>`).join("")}</ul>` : ""}
+    ${block.note ? `<p class="lesson-note">${escapeText(block.note)}</p>` : ""}
+  </section>`;
+}
+
+function renderTerminology(block: Extract<ContentBlock, { type: "terminology" }>): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Term</th><th>Symbol</th><th>Unit</th><th>Meaning</th></tr></thead>
+      <tbody>${block.terms
+        .map((t) => `<tr><td><strong>${escapeText(t.term)}</strong></td><td class="mono">${escapeText(t.symbol ?? "—")}</td><td class="mono">${escapeText(t.unit ?? "—")}</td><td>${escapeText(t.meaning)}</td></tr>`)
+        .join("")}</tbody>
+    </table></div>
+  </section>`;
+}
+
+function renderEquation(block: Extract<ContentBlock, { type: "equation" }>): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="equation" data-kind="${block.kind}">
+      <span class="equation-symbol">${escapeText(block.symbol)}</span>
+      <span class="equation-expr">${escapeText(block.expression)}</span>
+      ${block.unit ? `<span class="equation-unit">[${escapeText(block.unit)}]</span>` : ""}
+    </div>
+    ${block.description ? `<p>${escapeText(block.description)}</p>` : ""}
+    ${block.assumptions.length ? `<div class="assumption-box"><p class="small"><strong>Assumptions</strong></p><ul class="small">${block.assumptions.map((a) => `<li>${escapeText(a)}</li>`).join("")}</ul></div>` : ""}
+  </section>`;
+}
+
+function renderWorkedExample(block: Extract<ContentBlock, { type: "workedExample" }>): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="worked-example">
+      <div class="we-given">
+        <p class="small"><strong>Given</strong></p>
+        <ul class="small">${block.given.map((g) => `<li><span class="mono">${escapeText(g.value)}</span> — ${escapeText(g.label)}</li>`).join("")}</ul>
+        <p class="small"><strong>Find</strong></p>
+        <p class="small">${escapeText(block.unknown)}</p>
+      </div>
+      <div class="we-method">
+        <p class="small"><strong>Method</strong></p>
+        <ol class="small">${block.method.map((m) => `<li>${escapeText(m)}</li>`).join("")}</ol>
+        ${block.result ? `<p class="we-result"><strong>Result:</strong> ${escapeText(block.result)}</p>` : ""}
+        ${block.unitCheck ? `<p class="small"><strong>Unit check:</strong> ${escapeText(block.unitCheck)}</p>` : ""}
+      </div>
+    </div>
+    ${block.assumptions.length ? `<div class="assumption-box"><p class="small"><strong>Assumptions</strong></p><ul class="small">${block.assumptions.map((a) => `<li>${escapeText(a)}</li>`).join("")}</ul></div>` : ""}
+    ${block.limitations.length ? `<div class="limitation-box"><p class="small"><strong>Limitations of this method</strong></p><ul class="small">${block.limitations.map((a) => `<li>${escapeText(a)}</li>`).join("")}</ul></div>` : ""}
+  </section>`;
+}
+
+function renderTable(block: Extract<ContentBlock, { type: "table" }>): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="table-wrap"><table class="table">
+      ${block.caption ? `<caption>${escapeText(block.caption)}</caption>` : ""}
+      <thead><tr>${block.columns.map((c) => `<th>${escapeText(c)}</th>`).join("")}</tr></thead>
+      <tbody>${block.rows.map((r) => `<tr>${r.map((c) => `<td>${escapeText(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table></div>
+    ${block.illustrative ? `<p class="lesson-note"><strong>Illustrative data</strong> — magnitudes for teaching, not measured values for any site.</p>` : ""}
+    ${block.source ? `<p class="small muted">${escapeText(block.source)}</p>` : ""}
+  </section>`;
+}
+
+function renderDatasheet(block: Extract<ContentBlock, { type: "datasheet" }>): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="datasheet">
+      <p class="datasheet-caption">${escapeText(block.caption)}</p>
+      <dl class="dl">
+        ${block.rows.map((r) => `<div><dt>${escapeText(r.label)}</dt><dd class="mono">${escapeText(r.value)}${r.note ? ` <span class="muted">${escapeText(r.note)}</span>` : ""}</dd></div>`).join("")}
+      </dl>
+      ${block.illustrative ? `<p class="lesson-note"><strong>Illustrative extract</strong> — not a manufacturer datasheet.</p>` : ""}
+      ${block.source ? `<p class="small muted">${escapeText(block.source)}</p>` : ""}
+      ${block.note ? `<p class="small muted">${escapeText(block.note)}</p>` : ""}
+    </div>
+  </section>`;
+}
+
+function renderExperiment(block: ExperimentBlock): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="experiment" data-experiment="${block.id}" data-kind="${block.kind}">
+      <p>${escapeText(block.prompt)}</p>
+      <ol class="small">${block.instructions.map((i) => `<li>${escapeText(i)}</li>`).join("")}</ol>
+      <div class="experiment-controls">
+        <label class="field"><span class="label">Irradiance <span class="mono" data-exp="irr">1000 W/m²</span></span>
+          <input class="pv-range" type="range" data-exp-input="irradiance" min="50" max="1200" step="10" value="1000" /></label>
+        <label class="field"><span class="label">Cell temperature <span class="mono" data-exp="temp">25 °C</span></span>
+          <input class="pv-range" type="range" data-exp-input="temperature" min="-10" max="85" step="1" value="25" /></label>
+      </div>
+      <div class="experiment-readouts">
+        <div class="exp-readout"><span class="small muted">Voc</span><strong class="mono" data-exp-out="voc">—</strong></div>
+        <div class="exp-readout"><span class="small muted">Isc</span><strong class="mono" data-exp-out="isc">—</strong></div>
+        <div class="exp-readout"><span class="small muted">Pmax</span><strong class="mono" data-exp-out="pmp">—</strong></div>
+        <div class="exp-readout"><span class="small muted">P / P(STC)</span><strong class="mono" data-exp-out="ratio">—</strong></div>
+      </div>
+      <p class="small"><strong>Explain what you observe:</strong></p>
+      <ul class="small observation-prompts">${block.observationPrompts.map((o) => `<li>${escapeText(o)}</li>`).join("")}</ul>
+      <textarea class="textarea" data-exp-notes="${block.id}" rows="3" placeholder="Record your observations: what changed, what proportion, and what explains it."></textarea>
+      <div class="row"><button class="action" data-exp-save="${block.id}" type="button">Record observation</button>
+      ${block.labId ? `<a class="action secondary" href="#/lab-pv">Open PV virtual laboratory</a>` : ""}</div>
+      <div class="kc-result" data-exp-result="${block.id}"></div>
+    </div>
+  </section>`;
+}
+
+function renderGuidedCalculation(block: GuidedCalculationBlock): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="guided-calculation" data-guided="${block.id}">
+      <p>${escapeText(block.prompt)}</p>
+      <div class="calc-inputs">
+        ${block.inputs
+          .map(
+            (i) => `<label class="field"><span class="label">${escapeText(i.label)} <span class="mono">${escapeText(i.unit)}</span></span>
+              <input class="input" type="number" step="any" data-calc-input="${escapeText(i.key)}" value="${i.value}" /></label>`,
+          )
+          .join("")}
+      </div>
+      <details class="calc-steps"><summary>Show the method</summary><ol class="small">${block.steps.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ol></details>
+      <label class="field"><span class="label">Your answer ${block.answerUnit ? `<span class="mono">${escapeText(block.answerUnit)}</span>` : ""}</span>
+        <input class="input" type="number" step="any" data-calc-answer="${block.id}" /></label>
+      <div class="row"><button class="action" data-calc-check="${block.id}" type="button">Check my answer</button></div>
+      <div class="kc-result" data-calc-result="${block.id}"></div>
+      <details class="calc-solution"><summary>Model answer and assumptions</summary><p class="small">${escapeText(block.answer)}</p>${block.tolerance ? `<p class="small muted">${escapeText(block.tolerance)}</p>` : ""}</details>
+    </div>
+  </section>`;
+}
+
+function renderQuestionSet(block: QuestionSetBlock): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="stack">
+      ${block.questions
+        .map(
+          (q) => `<div class="knowledge-check" data-kc="${escapeText(q.id)}" data-assesses="${escapeText(q.assesses.join(","))}">
+            <p><strong>${escapeText(q.question)}</strong></p>
+            <div class="options">
+              ${q.options.map((o, i) => `<label><input type="radio" name="${escapeText(q.id)}" value="${i}">${escapeText(o)}</label>`).join("")}
+            </div>
+            <div class="row">
+              <button class="btn btn-sm" type="button" data-kc-check="${escapeText(q.id)}">Check answer</button>
+              ${q.hints.length ? `<button class="btn btn-secondary btn-sm" type="button" data-kc-hint="${escapeText(q.id)}">Show hint</button>` : ""}
+            </div>
+            <div class="kc-hints" data-kc-hints="${escapeText(q.id)}"></div>
+            <div class="kc-result" data-kc-result="${escapeText(q.id)}"></div>
+          </div>`,
+        )
+        .join("")}
+    </div>
+  </section>`;
+}
+
+function renderOpenResponse(block: OpenResponseBlock): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="open-response" data-open="${block.id}" data-assesses="${escapeText(block.assesses.join(","))}">
+      <p>${escapeText(block.prompt)}</p>
+      <details class="calc-steps"><summary>What a strong answer covers</summary><ul class="small">${block.criteria.map((c) => `<li>${escapeText(c)}</li>`).join("")}</ul></details>
+      <textarea class="textarea" data-open-text="${block.id}" rows="8" placeholder="Write your technical response. Show your reasoning and state your assumptions."></textarea>
+      <div class="row"><button class="action" data-open-save="${block.id}" type="button">Save response</button></div>
+      <div class="kc-result" data-open-result="${block.id}"></div>
+    </div>
+  </section>`;
+}
+
+function renderScenario(block: ScenarioBlock): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="scenario" data-scenario="${block.id}">
+      <h3>${escapeText(block.title)}</h3>
+      <p>${escapeText(block.context)}</p>
+      ${block.data.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Given</th><th>Value</th></tr></thead><tbody>${block.data.map((d) => `<tr><td>${escapeText(d.label)}</td><td class="mono">${escapeText(d.value)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      <div class="stack">
+        ${block.tasks
+          .map(
+            (t) => `<div class="scenario-task" data-task="${escapeText(t.id)}" data-assesses="${escapeText(t.assesses.join(","))}">
+              <p><strong>${escapeText(t.prompt)}</strong></p>
+              <textarea class="textarea" data-scenario-answer="${escapeText(t.id)}" rows="4" placeholder="Your engineering response: reasoning, calculation, assumptions, conclusion."></textarea>
+              ${t.guidance.length ? `<details class="calc-steps"><summary>Show guidance</summary><ul class="small">${t.guidance.map((g) => `<li>${escapeText(g)}</li>`).join("")}</ul></details>` : ""}
+              <div class="row"><button class="action btn-sm" data-scenario-check="${escapeText(t.id)}" type="button">Check my response</button></div>
+              <div class="kc-result" data-scenario-result="${escapeText(t.id)}"></div>
+            </div>`,
+          )
+          .join("")}
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderPractical(block: Extract<ContentBlock, { type: "practical" }>): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="practical">
+      <p><strong>Objective:</strong> ${escapeText(block.objective)}</p>
+      <ol class="small">${block.steps.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ol>
+      ${block.safety.length ? `<div class="safety-box"><p class="small"><strong>Safety</strong></p><ul class="small">${block.safety.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ul></div>` : ""}
+      ${block.evidence.length ? `<div class="assumption-box"><p class="small"><strong>Evidence to record</strong></p><ul class="small">${block.evidence.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ul></div>` : ""}
+      ${block.labId ? `<div class="row"><a class="btn" href="#/lab-pv">Open the virtual laboratory</a></div>` : ""}
+    </div>
+  </section>`;
+}
+
+function renderMisconceptions(block: Extract<ContentBlock, { type: "misconceptions" }>): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="stack">
+      ${block.items
+        .map(
+          (m) => `<div class="misconception">
+            <p class="misconception-claim"><strong>Claim:</strong> ${escapeText(m.claim)}</p>
+            <p class="misconception-fix"><strong>Correction:</strong> ${escapeText(m.correction)}</p>
+          </div>`,
+        )
+        .join("")}
+    </div>
+  </section>`;
+}
+
+function renderReferences(block: Extract<ContentBlock, { type: "references" }>): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <ol class="reference-list">
+      ${block.items
+        .map(
+          (r) => `<li>
+            <span class="ref-main">${r.author ? `${escapeText(r.author)}. ` : ""}${escapeText(r.title)}${r.edition ? `, ${escapeText(r.edition)}` : ""}${r.publisher ? `. ${escapeText(r.publisher)}` : ""}${r.year ? `, ${escapeText(r.year)}` : ""}${r.identifier ? `. ${escapeText(r.identifier)}` : ""}</span>
+            <span class="ref-meta mono">${escapeText(r.access ?? "—")} · ${escapeText(r.verified)}${r.note ? ` · ${escapeText(r.note)}` : ""}</span>
+          </li>`,
+        )
+        .join("")}
+    </ol>
+  </section>`;
+}
+
+function renderRubric(block: Extract<ContentBlock, { type: "rubric" }>): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="table-wrap"><table class="table rubric-table">
+      <thead><tr><th>Criterion</th><th>Description</th><th>Levels</th></tr></thead>
+      <tbody>${block.criteria
+        .map(
+          (c) => `<tr>
+            <td><strong>${escapeText(c.title)}</strong></td>
+            <td>${escapeText(c.description)}</td>
+            <td>${c.levels.map((l) => `<div class="rubric-level"><span class="mono">${escapeText(l.level)}</span> — ${escapeText(l.descriptor)}</div>`).join("")}</td>
+          </tr>`,
+        )
+        .join("")}</tbody>
+    </table></div>
+  </section>`;
+}
+
+function renderSummary(block: Extract<ContentBlock, { type: "summary" }>): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <ul class="key-points">${block.points.map((p) => `<li>${escapeText(p)}</li>`).join("")}</ul>
+    ${block.nextSteps.length ? `<p class="small"><strong>Next</strong></p><ul class="small">${block.nextSteps.map((n) => `<li>${escapeText(n)}</li>`).join("")}</ul>` : ""}
+  </section>`;
+}
+
+function renderCompetencyEvidence(block: Extract<ContentBlock, { type: "competencyEvidence" }>): string {
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Competency</th><th>Objectives</th><th>Evidence type</th><th>Note</th></tr></thead>
+      <tbody>${block.items
+        .map(
+          (i) => `<tr>
+            <td class="mono">${escapeText(i.competencyId)}</td>
+            <td class="mono small">${escapeText(i.objectiveIds.join(", "))}</td>
+            <td>${escapeText(i.evidenceType)}</td>
+            <td class="small">${escapeText(i.note ?? "")}</td>
+          </tr>`,
+        )
+        .join("")}</tbody>
+    </table></div>
+  </section>`;
+}
+
+export function renderBlock(block: ContentBlock): string {
+  switch (block.type) {
+    case "explanation": return renderExplanation(block);
+    case "terminology": return renderTerminology(block);
+    case "equation": return renderEquation(block);
+    case "diagram": return renderDiagram(block);
+    case "workedExample": return renderWorkedExample(block);
+    case "table": return renderTable(block);
+    case "datasheet": return renderDatasheet(block);
+    case "experiment": return renderExperiment(block);
+    case "guidedCalculation": return renderGuidedCalculation(block);
+    case "questionSet": return renderQuestionSet(block);
+    case "openResponse": return renderOpenResponse(block);
+    case "scenario": return renderScenario(block);
+    case "practical": return renderPractical(block);
+    case "misconceptions": return renderMisconceptions(block);
+    case "references": return renderReferences(block);
+    case "rubric": return renderRubric(block);
+    case "summary": return renderSummary(block);
+    case "competencyEvidence": return renderCompetencyEvidence(block);
+    default: return "";
+  }
+}
+
+export function renderBlocks(blocks: ContentBlock[]): string {
+  return blocks.map(renderBlock).join("");
+}
+
+// ---------------------------------------------------------------------------
+// Interaction
+// ---------------------------------------------------------------------------
+
+const CAL = calibrateModule(ILLUSTRATIVE_PV_MODULE);
+
+/** Wire the interactive blocks inside a rendered lesson. */
+export function activateLessonBlocks(root: HTMLElement, doc: LessonContentDocument, handlers: LessonBlockHandlers): void {
+  // --- Experiments -----------------------------------------------------
+  root.querySelectorAll<HTMLElement>("[data-experiment]").forEach((container) => {
+    const irrInput = container.querySelector('[data-exp-input="irradiance"]') as HTMLInputElement | null;
+    const tempInput = container.querySelector('[data-exp-input="temperature"]') as HTMLInputElement | null;
+    const update = (): void => {
+      const irradiance = Number(irrInput?.value ?? 1000);
+      const temp = Number(tempInput?.value ?? 25);
+      const op = operatingPointParams(CAL, irradiance, temp);
+      const mpp = maximumPowerPoint(op);
+      const stc = maximumPowerPoint(operatingPointParams(CAL, 1000, 25));
+      const set = (key: string, text: string) => {
+        const el = container.querySelector(`[data-exp-out="${key}"]`);
+        if (el) el.textContent = text;
+      };
+      set("voc", `${op.voc.toFixed(2)} V`);
+      set("isc", `${op.isc.toFixed(2)} A`);
+      set("pmp", `${mpp.power.toFixed(0)} W`);
+      set("ratio", (mpp.power / stc.power).toFixed(3));
+      const irrLabel = container.querySelector('[data-exp="irr"]');
+      const tempLabel = container.querySelector('[data-exp="temp"]');
+      if (irrLabel) irrLabel.textContent = `${irradiance} W/m²`;
+      if (tempLabel) tempLabel.textContent = `${temp} °C`;
+    };
+    irrInput?.addEventListener("input", update);
+    tempInput?.addEventListener("input", update);
+    update();
+
+    container.querySelectorAll<HTMLButtonElement>("[data-exp-save]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const blockId = button.getAttribute("data-exp-save") || "";
+        const notes = container.querySelector(`[data-exp-notes="${blockId}"]`) as HTMLTextAreaElement | null;
+        const text = (notes?.value ?? "").trim();
+        const result = container.querySelector(`[data-exp-result="${blockId}"]`) as HTMLElement | null;
+        if (!text) {
+          if (result) {
+            result.className = "kc-result kc-incorrect";
+            result.innerHTML = "<p>Write your observation before recording it. Describe what changed and what explains it.</p>";
+          }
+          return;
+        }
+        const irradiance = Number(irrInput?.value ?? 1000);
+        const temp = Number(tempInput?.value ?? 25);
+        const op = operatingPointParams(CAL, irradiance, temp);
+        const mpp = maximumPowerPoint(op);
+        handlers.onExperimentRecorded(blockId, {
+          irradiance,
+          cellTemperatureC: temp,
+          voc: Number(op.voc.toFixed(2)),
+          isc: Number(op.isc.toFixed(2)),
+          pmax: Number(mpp.power.toFixed(1)),
+          observation: text,
+        });
+        if (result) {
+          result.className = "kc-result kc-correct";
+          result.innerHTML = "<p><strong>Observation recorded.</strong> It is stored with your progress and included in the evidence you export.</p>";
+        }
+      });
+    });
+  });
+
+  // --- Guided calculations ---------------------------------------------
+  root.querySelectorAll<HTMLElement>("[data-guided]").forEach((container) => {
+    const block = doc.blocks.find((b) => b.id === container.getAttribute("data-guided"));
+    if (!block || block.type !== "guidedCalculation") return;
+    container.querySelectorAll<HTMLButtonElement>("[data-calc-check]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const inputs: Record<string, number> = {};
+        container.querySelectorAll<HTMLInputElement>("[data-calc-input]").forEach((i) => {
+          inputs[i.getAttribute("data-calc-input") || ""] = Number(i.value);
+        });
+        const answerInput = container.querySelector(`[data-calc-answer="${block.id}"]`) as HTMLInputElement | null;
+        const result = container.querySelector(`[data-calc-result="${block.id}"]`) as HTMLElement | null;
+        const learner = Number(answerInput?.value ?? NaN);
+        if (!Number.isFinite(learner)) {
+          if (result) {
+            result.className = "kc-result";
+            result.innerHTML = "<p>Enter your numerical answer, with the unit, before checking.</p>";
+          }
+          return;
+        }
+        const expected = block.numericAnswer;
+        const tol = block.toleranceValue ?? 0;
+        // Recompute the reference answer from the learner's own inputs so that
+        // changing an input changes the value they must reach.
+        const G = inputs["G"];
+        const A = inputs["A"];
+        const eta = inputs["eta"];
+        const dT = inputs["dT"];
+        const inv = inputs["inv"];
+        const recomputed =
+          G !== undefined && A !== undefined && eta !== undefined && dT !== undefined && inv !== undefined
+            ? G * A * eta * (1 - 0.0035 * dT) * inv
+            : undefined;
+        const reference = recomputed ?? expected;
+        if (reference === undefined) {
+          if (result) {
+            result.className = "kc-result";
+            result.innerHTML = "<p>This calculation has no automatic reference value. Use the method above and compare your result with the model answer.</p>";
+          }
+          return;
+        }
+        const ok = Math.abs(learner - reference) <= Math.max(tol, Math.abs(reference) * 0.01);
+        if (result) {
+          result.className = `kc-result ${ok ? "kc-correct" : "kc-incorrect"}`;
+          result.innerHTML = ok
+            ? `<p><strong>Correct.</strong> Your answer matches the model. Check each intermediate step carries the unit watts.</p>`
+            : `<p><strong>Not matching yet.</strong> Work through the steps in order and check the unit at each line. The model answer is hidden below the method until you have tried.</p>`;
+        }
+      });
+    });
+  });
+
+  // --- Question sets ---------------------------------------------------
+  root.querySelectorAll<HTMLElement>("[data-kc]").forEach((check) => {
+    const id = check.getAttribute("data-kc") || "";
+    const assesses = (check.getAttribute("data-assesses") || "").split(",").filter(Boolean);
+    const question = findQuestion(doc, id);
+    if (!question) return;
+
+    check.querySelectorAll<HTMLButtonElement>("[data-kc-hint]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const box = check.querySelector(`[data-kc-hints="${id}"]`) as HTMLElement | null;
+        if (!box) return;
+        const revealed = box.childElementCount;
+        if (revealed >= question.hints.length) {
+          button.textContent = "No further hints";
+          button.setAttribute("disabled", "true");
+          return;
+        }
+        const item = document.createElement("div");
+        item.className = "kc-hint";
+        item.innerHTML = `<strong>Hint ${revealed + 1}:</strong> ${escapeText(question.hints[revealed])}`;
+        box.appendChild(item);
+        if (revealed + 1 >= question.hints.length) {
+          button.textContent = "No further hints";
+          button.setAttribute("disabled", "true");
+        }
+      });
+    });
+
+    check.querySelectorAll<HTMLButtonElement>("[data-kc-check]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const result = check.querySelector(`[data-kc-result="${id}"]`) as HTMLElement | null;
+        const selected = check.querySelector(`input[name="${id}"]:checked`) as HTMLInputElement | null;
+        if (!selected) {
+          if (result) {
+            result.className = "kc-result";
+            result.innerHTML = "<p>Select an answer first. If you are unsure, use the hint — it will not give you the answer.</p>";
+          }
+          return;
+        }
+        const chosen = Number(selected.value);
+        if (chosen === question.correctIndex) {
+          if (result) {
+            result.className = "kc-result kc-correct";
+            result.innerHTML = `<p><strong>Correct.</strong> ${escapeText(question.explanation)}</p>`;
+          }
+          handlers.onObjectivesDemonstrated(assesses, `Knowledge check answered correctly: ${id}`);
+          return;
+        }
+        const misconception = question.misconceptions[String(chosen)];
+        const hintBox = check.querySelector(`[data-kc-hints="${id}"]`) as HTMLElement | null;
+        const revealed = hintBox ? hintBox.childElementCount : 0;
+        const nextHint = question.hints[revealed];
+        if (result) {
+          result.className = "kc-result kc-incorrect";
+          result.innerHTML =
+            `<p><strong>Not correct — keep working.</strong></p>` +
+            (misconception ? `<p><strong>The reasoning behind that option:</strong> ${escapeText(misconception)}</p>` : "") +
+            "<p>Re-read the governing relationship, state your assumptions, and check whether your result is plausible before answering again.</p>";
+        }
+        if (nextHint && hintBox) {
+          const item = document.createElement("div");
+          item.className = "kc-hint";
+          item.innerHTML = `<strong>Hint ${revealed + 1}:</strong> ${escapeText(nextHint)}`;
+          hintBox.appendChild(item);
+        }
+        check.querySelectorAll<HTMLInputElement>(`input[name="${id}"]`).forEach((i) => {
+          i.checked = false;
+        });
+      });
+    });
+  });
+
+  // --- Open responses --------------------------------------------------
+  root.querySelectorAll<HTMLElement>("[data-open]").forEach((container) => {
+    const blockId = container.getAttribute("data-open") || "";
+    const assesses = (container.getAttribute("data-assesses") || "").split(",").filter(Boolean);
+    const block = doc.blocks.find((b) => b.id === blockId);
+    if (!block || block.type !== "openResponse") return;
+    container.querySelectorAll<HTMLButtonElement>("[data-open-save]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const field = container.querySelector(`[data-open-text="${blockId}"]`) as HTMLTextAreaElement | null;
+        const result = container.querySelector(`[data-open-result="${blockId}"]`) as HTMLElement | null;
+        const text = (field?.value ?? "").trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        const minWords = block.minWords ?? 0;
+        if (!text || (minWords > 0 && words < minWords)) {
+          if (result) {
+            result.className = "kc-result kc-incorrect";
+            result.innerHTML = `<p>Your response is ${words} word${words === 1 ? "" : "s"}. A complete applied answer here needs at least ${minWords} words — but length is not the point: address each point in the criteria.</p>`;
+          }
+          return;
+        }
+        handlers.onOpenResponseSaved(blockId, text);
+        handlers.onObjectivesDemonstrated(assesses, `Applied response recorded (${words} words): ${blockId}`);
+        if (result) {
+          result.className = "kc-result kc-correct";
+          result.innerHTML = `<p><strong>Response recorded.</strong> It is stored with your progress and counts as knowledge evidence — not as verified practical competence. Review it against the criteria above and improve it if needed.</p>`;
+        }
+      });
+    });
+  });
+
+  // --- Scenario tasks --------------------------------------------------
+  root.querySelectorAll<HTMLElement>("[data-scenario]").forEach((container) => {
+    const block = doc.blocks.find((b) => b.id === container.getAttribute("data-scenario"));
+    if (!block || block.type !== "scenario") return;
+    container.querySelectorAll<HTMLButtonElement>("[data-scenario-check]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const taskId = button.getAttribute("data-scenario-check") || "";
+        const task = block.tasks.find((t) => t.id === taskId);
+        const taskEl = container.querySelector(`[data-task="${taskId}"]`);
+        const assesses = (taskEl?.getAttribute("data-assesses") || "").split(",").filter(Boolean);
+        const field = container.querySelector(`[data-scenario-answer="${taskId}"]`) as HTMLTextAreaElement | null;
+        const result = container.querySelector(`[data-scenario-result="${taskId}"]`) as HTMLElement | null;
+        const text = (field?.value ?? "").trim();
+        if (!text) {
+          if (result) {
+            result.className = "kc-result";
+            result.innerHTML = "<p>Write your response first. Show the reasoning, not only the conclusion — that is what is being assessed.</p>";
+          }
+          return;
+        }
+        handlers.onObjectivesDemonstrated(assesses, `Scenario response recorded: ${taskId}`);
+        if (result) {
+          result.className = "kc-result kc-correct";
+          result.innerHTML = `<p><strong>Response recorded for:</strong> ${escapeText(task?.prompt ?? "")}</p><p class="small muted">Your reasoning has been stored as evidence. Re-read the guidance and the criteria for the applied assessment before finalising your conclusion.</p>`;
+        }
+      });
+    });
+  });
+}
+
+function findQuestion(doc: LessonContentDocument, id: string) {
+  for (const block of doc.blocks) {
+    if (block.type === "questionSet") {
+      const q = block.questions.find((x) => x.id === id);
+      if (q) return q;
+    }
+  }
+  return null;
+}

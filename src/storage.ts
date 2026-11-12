@@ -41,6 +41,10 @@ export const ProgressSchema = z.object({
   completedLessons: z.array(z.string()).default([]),
   completedLabs: z.array(z.string()).default([]),
   lastRoute: z.string().default("#/home"),
+  /** Learning objective ids demonstrated by assessments in structured lessons. */
+  demonstratedObjectives: z.array(z.string()).default([]),
+  /** Learner responses to open-response and scenario blocks, keyed by block id. */
+  responses: z.record(z.string()).default({}),
 });
 
 export const ProgressRecordSchema = z.object({
@@ -48,6 +52,8 @@ export const ProgressRecordSchema = z.object({
   completedLessons: z.array(z.string()).default([]),
   completedLabs: z.array(z.string()).default([]),
   lastRoute: z.string().default("#/home"),
+  demonstratedObjectives: z.array(z.string()).default([]),
+  responses: z.record(z.string()).default({}),
   updatedAt: z.string().default(() => new Date().toISOString()),
 });
 
@@ -154,7 +160,8 @@ export const ExportPayloadSchema = z.object({
   }),
 });
 
-export type Progress = z.infer<typeof ProgressSchema>;
+export type Progress = z.input<typeof ProgressSchema>;
+export type ProgressData = z.output<typeof ProgressSchema>;
 export type ProgressRecord = z.infer<typeof ProgressRecordSchema>;
 export type NoteRecord = z.infer<typeof NoteRecordSchema>;
 export type PreferencesRecord = z.infer<typeof PreferencesRecordSchema>;
@@ -412,11 +419,13 @@ export async function initStorage(competencyIds: string[] = [], projectIds: stri
 // Progress API
 // ---------------------------------------------------------------------------
 
-export function getProgress(): Progress {
+export function getProgress(): ProgressData {
   return {
     completedLessons: [...progressCache.completedLessons],
     completedLabs: [...progressCache.completedLabs],
     lastRoute: progressCache.lastRoute,
+    demonstratedObjectives: [...progressCache.demonstratedObjectives],
+    responses: { ...progressCache.responses },
   };
 }
 
@@ -426,6 +435,8 @@ export function setProgress(p: Progress): void {
     completedLessons: p.completedLessons ?? [],
     completedLabs: p.completedLabs ?? [],
     lastRoute: p.lastRoute ?? "#/home",
+    demonstratedObjectives: p.demonstratedObjectives ?? [],
+    responses: p.responses ?? {},
     updatedAt: new Date().toISOString(),
   });
   progressCache = rec;
@@ -437,6 +448,21 @@ export function setProgress(p: Progress): void {
       console.warn("progress persist failed", e);
     }
   })();
+}
+
+/** Record learning objectives demonstrated by a completed assessment. */
+export function addDemonstratedObjectives(ids: string[]): void {
+  if (!ids.length) return;
+  const current = getProgress();
+  const set = new Set(current.demonstratedObjectives);
+  for (const id of ids) set.add(id);
+  setProgress({ ...current, demonstratedObjectives: [...set] });
+}
+
+/** Store a learner's response to an open-response or scenario block. */
+export function setLessonResponse(blockId: string, text: string): void {
+  const current = getProgress();
+  setProgress({ ...current, responses: { ...current.responses, [blockId]: text } });
 }
 
 export function markLessonComplete(id: string): void {

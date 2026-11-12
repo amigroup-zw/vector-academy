@@ -1,0 +1,325 @@
+// schemas/content.ts
+// Structured technical content blocks for Vector lessons.
+//
+// Design goals:
+//   - Content is DATA, not markup. Presentation lives in src/ui/lessonBlocks.ts.
+//   - Every quantitative claim, equation, reference and assessment is typed and
+//     therefore reviewable/validatable.
+//   - Assessments declare which learning objectives they demonstrate
+//     (`assesses: string[]`), so objective coverage can be machine-checked.
+//
+// Integrity rules encoded here:
+//   - Tables/datasheets carry an optional `source` and `illustrative` flag.
+//   - References carry edition/year/access/verification fields.
+//   - Rubrics carry explicit performance levels.
+
+import { z } from "zod";
+
+export const BlockIdSchema = z.string().min(1);
+export const ObjectiveIdSchema = z.string().min(1);
+
+const base = { id: BlockIdSchema };
+
+export const ExplanationBlockSchema = z.object({
+  ...base,
+  type: z.literal("explanation"),
+  heading: z.string().optional(),
+  paragraphs: z.array(z.string()).min(1),
+  keyPoints: z.array(z.string()).default([]),
+  note: z.string().optional(),
+});
+
+export const TerminologyBlockSchema = z.object({
+  ...base,
+  type: z.literal("terminology"),
+  heading: z.string().optional(),
+  terms: z.array(
+    z.object({
+      term: z.string().min(1),
+      symbol: z.string().optional(),
+      unit: z.string().optional(),
+      meaning: z.string().min(1),
+    }),
+  ).min(1),
+});
+
+export const EquationBlockSchema = z.object({
+  ...base,
+  type: z.literal("equation"),
+  heading: z.string().optional(),
+  symbol: z.string().min(1),
+  expression: z.string().min(1),
+  unit: z.string().optional(),
+  description: z.string().optional(),
+  assumptions: z.array(z.string()).default([]),
+  kind: z.enum(["definition", "relationship", "derivation", "approximation"]).default("relationship"),
+});
+
+export const DiagramKindSchema = z.enum([
+  "solar-geometry",
+  "solar-spectrum",
+  "atmospheric-attenuation",
+  "pv-energy-chain",
+  "irradiance-profile",
+]);
+
+export const DiagramBlockSchema = z.object({
+  ...base,
+  type: z.literal("diagram"),
+  heading: z.string().optional(),
+  kind: DiagramKindSchema,
+  caption: z.string().min(1),
+  description: z.string().optional(),
+});
+
+export const WorkedExampleBlockSchema = z.object({
+  ...base,
+  type: z.literal("workedExample"),
+  heading: z.string().optional(),
+  given: z.array(z.object({ label: z.string(), value: z.string() })).min(1),
+  unknown: z.string().min(1),
+  method: z.array(z.string()).min(1),
+  result: z.string().min(1),
+  unitCheck: z.string().optional(),
+  assumptions: z.array(z.string()).default([]),
+  limitations: z.array(z.string()).default([]),
+});
+
+export const TechnicalTableBlockSchema = z.object({
+  ...base,
+  type: z.literal("table"),
+  heading: z.string().optional(),
+  caption: z.string().optional(),
+  columns: z.array(z.string()).min(1),
+  rows: z.array(z.array(z.string())).min(1),
+  source: z.string().optional(),
+  illustrative: z.boolean().default(false),
+});
+
+export const DatasheetBlockSchema = z.object({
+  ...base,
+  type: z.literal("datasheet"),
+  heading: z.string().optional(),
+  caption: z.string().min(1),
+  rows: z.array(z.object({ label: z.string(), value: z.string(), note: z.string().optional() })).min(1),
+  source: z.string().optional(),
+  illustrative: z.boolean().default(true),
+  note: z.string().optional(),
+});
+
+export const ExperimentBlockSchema = z.object({
+  ...base,
+  type: z.literal("experiment"),
+  heading: z.string().optional(),
+  kind: z.enum(["irradiance-output"]).default("irradiance-output"),
+  prompt: z.string().min(1),
+  instructions: z.array(z.string()).min(1),
+  observationPrompts: z.array(z.string()).default([]),
+  labId: z.string().optional(),
+});
+
+export const GuidedCalculationBlockSchema = z.object({
+  ...base,
+  type: z.literal("guidedCalculation"),
+  heading: z.string().optional(),
+  prompt: z.string().min(1),
+  inputs: z.array(
+    z.object({
+      key: z.string(),
+      label: z.string(),
+      value: z.number(),
+      unit: z.string(),
+      options: z.array(z.number()).optional(),
+    }),
+  ).min(1),
+  steps: z.array(z.string()).min(1),
+  answer: z.string().min(1),
+  /** Numeric answer for the default input set, used for automated checking. */
+  numericAnswer: z.number().optional(),
+  toleranceValue: z.number().optional(),
+  answerUnit: z.string().optional(),
+  tolerance: z.string().optional(),
+});
+
+export const QuestionSetBlockSchema = z.object({
+  ...base,
+  type: z.literal("questionSet"),
+  heading: z.string().optional(),
+  questions: z.array(
+    z.object({
+      id: z.string().min(1),
+      question: z.string().min(1),
+      options: z.array(z.string()).min(2),
+      correctIndex: z.number().int().nonnegative(),
+      explanation: z.string().min(1),
+      hints: z.array(z.string()).default([]),
+      misconceptions: z.record(z.string()).default({}),
+      assesses: z.array(ObjectiveIdSchema).default([]),
+    }),
+  ).min(1),
+});
+
+export const OpenResponseBlockSchema = z.object({
+  ...base,
+  type: z.literal("openResponse"),
+  heading: z.string().optional(),
+  prompt: z.string().min(1),
+  assesses: z.array(ObjectiveIdSchema).min(1),
+  criteria: z.array(z.string()).min(1),
+  minWords: z.number().int().nonnegative().optional(),
+});
+
+export const ScenarioBlockSchema = z.object({
+  ...base,
+  type: z.literal("scenario"),
+  heading: z.string().optional(),
+  title: z.string().min(1),
+  context: z.string().min(1),
+  data: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+  tasks: z.array(
+    z.object({
+      id: z.string().min(1),
+      prompt: z.string().min(1),
+      assesses: z.array(ObjectiveIdSchema).default([]),
+      guidance: z.array(z.string()).default([]),
+    }),
+  ).min(1),
+});
+
+export const PracticalBlockSchema = z.object({
+  ...base,
+  type: z.literal("practical"),
+  heading: z.string().optional(),
+  objective: z.string().min(1),
+  steps: z.array(z.string()).min(1),
+  safety: z.array(z.string()).default([]),
+  evidence: z.array(z.string()).default([]),
+  labId: z.string().optional(),
+});
+
+export const MisconceptionsBlockSchema = z.object({
+  ...base,
+  type: z.literal("misconceptions"),
+  heading: z.string().optional(),
+  items: z.array(z.object({ claim: z.string().min(1), correction: z.string().min(1) })).min(1),
+});
+
+export const ReferenceItemSchema = z.object({
+  author: z.string().optional(),
+  title: z.string().min(1),
+  edition: z.string().optional(),
+  publisher: z.string().optional(),
+  year: z.string().optional(),
+  identifier: z.string().optional(),
+  access: z.enum(["publisher", "open", "library", "manufacturer", "standards-body"]).optional(),
+  verified: z.enum(["title-verified", "full-text-verified", "pending-review"]).default("pending-review"),
+  note: z.string().optional(),
+});
+
+export const ReferencesBlockSchema = z.object({
+  ...base,
+  type: z.literal("references"),
+  heading: z.string().optional(),
+  items: z.array(ReferenceItemSchema).min(1),
+});
+
+export const RubricBlockSchema = z.object({
+  ...base,
+  type: z.literal("rubric"),
+  heading: z.string().optional(),
+  criteria: z.array(
+    z.object({
+      id: z.string().min(1),
+      title: z.string().min(1),
+      description: z.string().min(1),
+      levels: z.array(z.object({ level: z.string(), descriptor: z.string() })).min(2),
+    }),
+  ).min(1),
+});
+
+export const SummaryBlockSchema = z.object({
+  ...base,
+  type: z.literal("summary"),
+  heading: z.string().optional(),
+  points: z.array(z.string()).min(1),
+  nextSteps: z.array(z.string()).default([]),
+});
+
+export const CompetencyEvidenceBlockSchema = z.object({
+  ...base,
+  type: z.literal("competencyEvidence"),
+  heading: z.string().optional(),
+  items: z.array(
+    z.object({
+      competencyId: z.string().min(1),
+      objectiveIds: z.array(ObjectiveIdSchema).min(1),
+      evidenceType: z.enum(["knowledge", "simulated", "verified"]),
+      note: z.string().optional(),
+    }),
+  ).min(1),
+});
+
+export const ContentBlockSchema = z.discriminatedUnion("type", [
+  ExplanationBlockSchema,
+  TerminologyBlockSchema,
+  EquationBlockSchema,
+  DiagramBlockSchema,
+  WorkedExampleBlockSchema,
+  TechnicalTableBlockSchema,
+  DatasheetBlockSchema,
+  ExperimentBlockSchema,
+  GuidedCalculationBlockSchema,
+  QuestionSetBlockSchema,
+  OpenResponseBlockSchema,
+  ScenarioBlockSchema,
+  PracticalBlockSchema,
+  MisconceptionsBlockSchema,
+  ReferencesBlockSchema,
+  RubricBlockSchema,
+  SummaryBlockSchema,
+  CompetencyEvidenceBlockSchema,
+]);
+
+export type ContentBlock = z.infer<typeof ContentBlockSchema>;
+export type ContentBlockType = ContentBlock["type"];
+
+export const LessonObjectiveSchema = z.object({
+  id: ObjectiveIdSchema,
+  statement: z.string().min(1),
+  kind: z.enum(["know", "do", "prove"]).default("know"),
+});
+
+export const LessonContentDocumentSchema = z.object({
+  id: z.string().min(1),
+  courseId: z.string().min(1),
+  moduleId: z.string().min(1),
+  title: z.string().min(1),
+  subtitle: z.string().optional(),
+  estimatedMinutes: z.number().int().nonnegative(),
+  prerequisites: z.array(z.string()).default([]),
+  objectives: z.array(LessonObjectiveSchema).min(1),
+  blocks: z.array(ContentBlockSchema).min(1),
+  references: z.array(ReferenceItemSchema).default([]),
+  review: z.object({
+    reviewer: z.string().default("unreviewed"),
+    reviewDate: z.string().optional(),
+    reviewVersion: z.string().default("1.0.0"),
+    status: z.enum(["unreviewed", "in-review", "approved"]).default("unreviewed"),
+  }),
+  integrity: z.object({
+    /** Claims that are established scientific/engineering principles. */
+    establishedPrinciples: z.array(z.string()).default([]),
+    /** Simplified educational models used in the lesson. */
+    educationalModels: z.array(z.string()).default([]),
+    /** Illustrative data used in examples (never presented as measured). */
+    illustrativeData: z.array(z.string()).default([]),
+    /** Manufacturer-specific data (only where a real datasheet is referenced). */
+    manufacturerData: z.array(z.string()).default([]),
+    /** Requirements/thresholds quoted from standards or regulation. */
+    engineeringRequirements: z.array(z.string()).default([]),
+  }),
+});
+
+export type LessonContentDocument = z.infer<typeof LessonContentDocumentSchema>;
+export type LessonObjective = z.infer<typeof LessonObjectiveSchema>;
+export type ReferenceItem = z.infer<typeof ReferenceItemSchema>;

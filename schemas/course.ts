@@ -20,7 +20,10 @@ export const LessonSchema = z.object({
   id: z.string(),
   title: z.string(),
   type: z.enum(["lesson", "knowledge_check", "lab", "assessment"]),
-  content: z.string(), // markdown-ish text
+  /** Legacy plain-text body. Optional when the lesson uses structured content blocks. */
+  content: z.string().default(""),
+  /** Key of a structured lesson content document in content/lessons/. */
+  contentRef: z.string().optional(),
   outcomes: z.array(z.string()).default([]),
   knowledgeChecks: z.array(KnowledgeCheckSchema).default([]),
   labId: z.string().optional(),

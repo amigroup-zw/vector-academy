@@ -10,6 +10,8 @@ import {
   getNotes,
   setNote,
   deleteNote,
+  addDemonstratedObjectives,
+  setLessonResponse,
   getPreferences,
   setPreference,
   resetProgress,
@@ -64,7 +66,7 @@ describe("storage - migration v0 (localStorage) -> v1", () => {
 
     await initStorage();
 
-    expect(getProgress()).toEqual({ completedLessons: ["l1", "l2"], completedLabs: ["lamp-12v-open-fuse"], lastRoute: "#/learning" });
+    expect(getProgress()).toMatchObject({ completedLessons: ["l1", "l2"], completedLabs: ["lamp-12v-open-fuse"], lastRoute: "#/learning" });
     expect(getNotes()).toEqual({ "electrical-fundamentals": { text: "note text", updatedAt: "2026-01-01T00:00:00.000Z" } });
     expect(getPreferences()).toEqual({ theme: "dark", level: "beginner" });
 
@@ -146,7 +148,7 @@ describe("storage - basic CRUD", () => {
     // re-open db handle cache by re-init
     __resetDbHandle();
     await initStorage();
-    expect(getProgress()).toEqual({ completedLessons: ["a", "b"], completedLabs: ["lab1"], lastRoute: "#/paths" });
+    expect(getProgress()).toMatchObject({ completedLessons: ["a", "b"], completedLabs: ["lab1"], lastRoute: "#/paths" });
   });
 
   it("notes set/delete", async () => {
@@ -155,6 +157,18 @@ describe("storage - basic CRUD", () => {
     expect(getNotes()["k1"].text).toBe("hello");
     deleteNote("k1");
     expect(getNotes()["k1"]).toBeUndefined();
+  });
+
+  it("demonstrated objectives and learner responses persist", async () => {
+    await initStorage();
+    addDemonstratedObjectives(["irr-obj-1", "irr-obj-4"]);
+    addDemonstratedObjectives(["irr-obj-4"]);
+    setLessonResponse("irr-b28", "A complete technical response.");
+    __resetDbHandle();
+    await initStorage();
+    const p = getProgress();
+    expect(p.demonstratedObjectives).toEqual(["irr-obj-1", "irr-obj-4"]);
+    expect(p.responses["irr-b28"]).toContain("complete technical response");
   });
 
   it("preferences set", async () => {
@@ -214,7 +228,7 @@ describe("storage - export/import round trip", () => {
     // import
     await applyImport(v.payload);
     await initStorage();
-    expect(getProgress()).toEqual({ completedLessons: ["l1"], completedLabs: ["lab1"], lastRoute: "#/learning" });
+    expect(getProgress()).toMatchObject({ completedLessons: ["l1"], completedLabs: ["lab1"], lastRoute: "#/learning" });
     expect(getNotes()["n1"].text).toBe("annot");
     expect(getPreferences().level).toBe("advanced");
     const attempts = await listAttempts();

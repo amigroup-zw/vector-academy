@@ -1,0 +1,835 @@
+{
+  "id": "solar-irradiance-and-insolation",
+  "courseId": "solar-pv-pilot",
+  "moduleId": "pv-pilot-m1",
+  "title": "Solar Irradiance and Insolation",
+  "subtitle": "Resource physics, measurement, geometry and the engineering limits of simple output estimates",
+  "estimatedMinutes": 75,
+  "prerequisites": [
+    "Electrical Fundamentals and Safe Fault-Finding (Modules 1-2)",
+    "Basic algebra, percentages and unit conversion",
+    "Ability to read a technical datasheet"
+  ],
+  "objectives": [
+    { "id": "irr-obj-1", "statement": "Distinguish irradiance (W/m²) from irradiation / insolation (Wh/m² or kWh/m² over a stated period), and state the dimensional relationship between them.", "kind": "know" },
+    { "id": "irr-obj-2", "statement": "Explain the origin of the solar spectrum and relate photon energy to the semiconductor band gap of a PV cell.", "kind": "know" },
+    { "id": "irr-obj-3", "statement": "Explain how atmospheric attenuation and cloud cover reduce ground-level irradiance.", "kind": "know" },
+    { "id": "irr-obj-4", "statement": "Calculate incident solar power on a surface and estimate electrical output using an explicit efficiency, stating the assumptions involved.", "kind": "do" },
+    { "id": "irr-obj-5", "statement": "Estimate daily irradiation from a measured irradiance profile and express it as peak sun hours.", "kind": "do" },
+    { "id": "irr-obj-6", "statement": "Relate solar altitude, azimuth and surface tilt to the angle of incidence, and explain cosine losses.", "kind": "do" },
+    { "id": "irr-obj-7", "statement": "Quantify the effect of partial shading on a series string and explain why the loss can exceed the shaded fraction.", "kind": "do" },
+    { "id": "irr-obj-8", "statement": "Evaluate the limitations of a linear irradiance-to-output approximation, including temperature, clipping, spectral and inverter effects, and justify a more defensible estimate.", "kind": "prove" }
+  ],
+  "blocks": [
+    {
+      "id": "irr-b01",
+      "type": "explanation",
+      "heading": "1. Learning context and prerequisites",
+      "paragraphs": [
+        "Every photovoltaic performance claim — from a supplier's datasheet to a monthly bill — ultimately traces back to one measured quantity: how much solar energy arrives at the surface of the module. Get that quantity right, or the rest is arithmetic on sand.",
+        "This lesson establishes the physical meaning of that quantity, the units used to describe it, how it is measured, how it changes with time, season, geometry and obstruction, and how engineers convert it into an estimate of electrical output. It deliberately separates two things that are very often confused: how much energy arrives (irradiance and irradiation) and how much of it becomes electricity (conversion efficiency, temperature and system losses).",
+        "You are expected to be comfortable with basic algebra, percentages and unit conversion, and to be able to read a technical datasheet. No prior study of optics or semiconductor physics is assumed; the physics is developed here from first principles at the level needed to make correct engineering decisions."
+      ],
+      "keyPoints": [
+        "Irradiance is instantaneous power per unit area; irradiation is energy per unit area over time.",
+        "Every output estimate is a chain of assumptions; knowing the chain is the engineering skill.",
+        "A simplified model is acceptable only when its assumptions and error bounds are stated."
+      ]
+    },
+    {
+      "id": "irr-b02",
+      "type": "terminology",
+      "heading": "2. Terminology, symbols and units",
+      "terms": [
+        { "term": "Irradiance", "symbol": "G", "unit": "W/m²", "meaning": "Instantaneous solar power received per unit area on a specified surface. Measured by a pyranometer or a reference cell." },
+        { "term": "Irradiation", "symbol": "H", "unit": "Wh/m² (or kWh/m²)", "meaning": "Solar energy received per unit area over a stated period. Obtained by integrating irradiance over time." },
+        { "term": "Insolation / peak sun hours", "symbol": "PSH", "unit": "h (or kWh/m²/day)", "meaning": "The irradiation expressed as the equivalent number of hours at 1000 W/m². 4.2 kWh/m²/day = 4.2 peak sun hours." },
+        { "term": "Direct normal irradiance", "symbol": "DNI", "unit": "W/m²", "meaning": "Irradiance received perpendicular to the sun's rays, excluding diffuse and ground-reflected components." },
+        { "term": "Global horizontal irradiance", "symbol": "GHI", "unit": "W/m²", "meaning": "Total irradiance on a horizontal surface: direct plus diffuse plus ground-reflected." },
+        { "term": "Plane of array", "symbol": "POA", "unit": "W/m²", "meaning": "Total irradiance on the actual module surface, including reflected components and any soiling losses." },
+        { "term": "Standard Test Conditions", "symbol": "STC", "unit": "—", "meaning": "The reference conditions at which a module's rated power is quoted: 1000 W/m² irradiance, 25 °C cell temperature, AM 1.5 spectrum." },
+        { "term": "Air mass", "symbol": "AM", "unit": "—", "meaning": "Relative length of the atmospheric path through which radiation travels, relative to the mass directly overhead. AM 1.0 at the zenith." },
+        { "term": "Solar altitude", "symbol": "α", "unit": "degrees", "meaning": "Angle of the sun above the horizon." },
+        { "term": "Solar azimuth", "symbol": "γs", "unit": "degrees", "meaning": "Compass bearing of the sun, measured clockwise from north." },
+        { "term": "Tilt", "symbol": "β", "unit": "degrees", "meaning": "Angle of the module surface away from horizontal, towards the equator." },
+        { "term": "Azimuth", "symbol": "γ", "unit": "degrees", "meaning": "Compass bearing the module faces. 180° is due south in the northern hemisphere." },
+        { "term": "Angle of incidence", "symbol": "θ", "unit": "degrees", "meaning": "Angle between the sun's rays and the module surface normal. Cosine of this angle scales the received irradiance." },
+        { "term": "Albedo", "symbol": "ρ", "unit": "—", "meaning": "Fraction of ground-reflected irradiance a surface receives; snow is high, asphalt low." }
+      ]
+    },
+    {
+      "id": "irr-b03",
+      "type": "explanation",
+      "heading": "3. Solar radiation and the solar spectrum",
+      "paragraphs": [
+        "The Sun is a hot body radiating across the electromagnetic spectrum. In 1862, Kirchhoff's black-body analysis described the spectrum of a perfect emitter as a continuous distribution whose spectral power density depends only on temperature; in 1900, Planck showed that energy is emitted in discrete quanta with energy E = hν, where h is the Planck constant and ν the frequency. Einstein later established that these quanta — photons — are the carriers of electromagnetic energy.",
+        "The Sun's surface temperature of roughly 5800 K places the peak of its emission in the visible region, so the radiation reaching Earth is mostly visible light with meaningful infrared and ultraviolet content. For photovoltaics this matters: a silicon cell has a band gap of about 1.12 eV, so a photon of energy below that gap cannot generate a useful electron-hole pair and is largely reflected or transmitted. A large share of the infrared spectrum is therefore rejected by a silicon cell. The remainder is converted with an efficiency set by the cell's semiconductor physics, not by the resource.",
+        "Cloud cover changes the spectral balance as well as the intensity: cloud droplets scatter short wavelengths more efficiently than long ones, so the diffuse light under a thin cloud is relatively blue-rich. Silicon modules respond to this with a slightly higher current than they would under a clear spectrum of the same total irradiance — a small 'blue sky' effect of a few per cent, useful to know but not to rely on."
+      ],
+      "keyPoints": [
+        "Photon energy E = hν; a photon below the band gap of the cell cannot create a useful pair.",
+        "Only the fraction of the spectrum the cell can use is available for conversion.",
+        "Clouds reduce intensity and shift the spectral balance towards diffuse, blue-rich light."
+      ]
+    },
+    {
+      "id": "irr-b04",
+      "type": "diagram",
+      "kind": "solar-spectrum",
+      "heading": "4. The incident spectrum and the silicon response",
+      "caption": "Schematic representation of the solar spectrum reaching the surface, the silicon cell's band-gap cut-off and the portion available for conversion. Shown qualitatively; band positions are not to scale.",
+      "description": "The band-gap cut-off removes the infrared portion from the usable range. The usable band is narrower than the total spectrum, which is one reason module efficiencies are far below unity."
+    },
+    {
+      "id": "irr-b05",
+      "type": "explanation",
+      "heading": "5. Irradiance: what the quantity physically means",
+      "paragraphs": [
+        "Irradiance G is the radiant power arriving at a surface per unit area, expressed in watts per square metre. It is a rate, not a quantity: at any instant it says how fast energy is being delivered. Two surfaces of different size under the same sun receive different powers but identical irradiance.",
+        "The value that matters for a PV installation is the irradiance in the plane of the array (POA), because that is the surface the module actually presents to the sun. Horizontal irradiance (GHI) is what most public datasets report, and converting between them requires the geometry developed later in this lesson, plus a decomposition into direct, diffuse and reflected components.",
+        "Measured irradiance is never a single 'the irradiance' value. It varies with cloud, haze, aerosols, season and time of day. A competent engineer describes a resource with a time series and a probability distribution, not with a peak value."
+      ]
+    },
+    {
+      "id": "irr-b06",
+      "type": "equation",
+      "heading": "6. Core relationships",
+      "symbol": "P_incident",
+      "expression": "P_incident = G × A",
+      "unit": "W",
+      "kind": "definition",
+      "description": "Total solar power falling on a surface of area A receiving irradiance G. This is the energy available to the module before any conversion loss.",
+      "assumptions": [
+        "G is the irradiance in the plane of the surface (POA), not horizontal.",
+        "A is the active (glass) area of the module, excluding frame and mounting gaps.",
+        "The surface is assumed flat over its extent, with a single incidence angle."
+      ]
+    },
+    {
+      "id": "irr-b07",
+      "type": "equation",
+      "symbol": "H",
+      "expression": "H = ∫ G(t) dt   (over the stated period)",
+      "unit": "Wh/m²",
+      "kind": "definition",
+      "description": "Irradiation is the time integral of irradiance. Over a day, H is the energy received per unit area; expressed in kWh/m² it is commonly quoted as peak sun hours by dividing by 1 kW/m².",
+      "assumptions": [
+        "The integration period must always be stated (hourly, daily, monthly, annual).",
+        "Numerical integration of a sampled profile assumes the profile is piecewise representative of the intervals between samples."
+      ]
+    },
+    {
+      "id": "irr-b08",
+      "type": "explanation",
+      "heading": "7. Atmospheric effects",
+      "paragraphs": [
+        "Between the Sun and the ground, radiation is scattered and absorbed. Rayleigh scattering — caused by gas molecules much smaller than the wavelength — removes more short-wavelength radiation and is responsible for the blue sky; it also explains why the sun reddens at low altitude. Mie scattering, caused by particles comparable to or larger than the wavelength (dust, water droplets, aerosols), is much less wavelength-selective and is the dominant loss in hazy or polluted conditions.",
+        "Absorption by water vapour, ozone and other gases removes specific absorption bands. The result is that ground-level irradiance is lower than the top-of-atmosphere value and spectrally modified. The quantity used to express this is the air mass: the ratio of the actual atmospheric path length to the path length when the sun is directly overhead.",
+        "Practical consequence: an annual irradiance figure from a regional satellite dataset is a spatial average that says nothing about local haze, local pollution or local cloud statistics. Site-specific resource assessment with ground measurements remains the only defensible basis for a final design decision."
+      ]
+    },
+    {
+      "id": "irr-b09",
+      "type": "diagram",
+      "kind": "atmospheric-attenuation",
+      "heading": "8. Selective attenuation through the atmosphere",
+      "caption": "Schematic of the atmosphere with the principal loss mechanisms marked. Illustrative: the relative magnitudes depend strongly on aerosol and water-vapour content.",
+      "description": "Short-wavelength radiation is removed preferentially by Rayleigh scattering; longer wavelengths are removed by water-vapour and other absorption bands; particles remove broadband energy by Mie scattering."
+    },
+    {
+      "id": "irr-b10",
+      "type": "table",
+      "heading": "9. Indicative ground-level irradiance by sky condition",
+      "caption": "Representative values on a clear-sky basis for discussion and estimation. These are illustrative magnitudes, not measured data for any specific site.",
+      "illustrative": true,
+      "columns": ["Condition", "Typical POA irradiance (W/m²)", "Dominant loss mechanism", "Effect on array output"],
+      "rows": [
+        ["Clear summer midday", "850 - 1000", "Atmospheric path length", "Near rated output"],
+        ["Clear winter midday", "500 - 750", "Longer path, lower sun angle", "Reduced; cosine loss dominates"],
+        ["Hazy summer midday", "550 - 750", "Mie scattering by aerosols", "Broadband loss"],
+        ["Thin cloud", "200 - 500", "Scattering + cloud absorption", "Severe; diffuse spectrum"],
+        ["Overcast", "50 - 200", "Cloud absorption", "Very low; inverter may clip"]
+      ],
+      "source": "Illustrative magnitudes compiled for teaching; site-specific values must be measured or taken from a validated site model."
+    },
+    {
+      "id": "irr-b10b",
+      "type": "datasheet",
+      "heading": "10. Module datasheet extract (illustrative)",
+      "caption": "Extract from the datasheet of the illustrative Vector module used throughout this lesson and in the PV virtual laboratory.",
+      "illustrative": true,
+      "note": "This extract is teaching data produced for Vector. It is not a manufacturer datasheet and must not be used for procurement or design.",
+      "rows": [
+        { "label": "Cell technology", "value": "Monocrystalline silicon, 60 cells" },
+        { "label": "Voc (STC)", "value": "41.0 V" },
+        { "label": "Isc (STC)", "value": "9.5 A" },
+        { "label": "Vmp (STC)", "value": "34.0 V" },
+        { "label": "Imp (STC)", "value": "9.0 A" },
+        { "label": "Pmp (STC)", "value": "306 W" },
+        { "label": "Active area", "value": "1.72 m²" },
+        { "label": "Implied efficiency at STC", "value": "17.8 % (calculated: 306 W ÷ (1000 W/m² × 1.72 m²))" },
+        { "label": "Temperature coefficient β (Voc)", "value": "-0.29 %/°C" },
+        { "label": "Temperature coefficient α (Isc)", "value": "+0.05 %/°C" },
+        { "label": "Power temperature coefficient", "value": "-0.35 %/°C" },
+        { "label": "NOCT", "value": "45 °C" },
+        { "label": "Bypass diodes", "value": "3 per module (one per parallel cell group)" }
+      ]
+    },
+    {
+      "id": "irr-b11",
+      "type": "equation",
+      "symbol": "P_electrical",
+      "expression": "P_electrical ≈ G × A × η",
+      "unit": "W",
+      "kind": "approximation",
+      "description": "Idealised estimate of module DC output from the incident power and a constant conversion efficiency. This is an estimation shortcut, not a model of a PV device.",
+      "assumptions": [
+        "η is held constant at its STC value regardless of irradiance, temperature or spectrum.",
+        "Cell temperature equals the reference temperature of 25 °C.",
+        "The module operates at its maximum power point.",
+        "No shading, mismatch, soiling or reflection losses are present.",
+        "The irradiance is measured in the plane of the array."
+      ]
+    },
+    {
+      "id": "irr-b12",
+      "type": "workedExample",
+      "heading": "10. Worked example A — interrogating a statement that sounds right",
+      "given": [
+        { "label": "Statement under review", "value": "\"A 1 kW array at 1000 W/m² produces 1 kW; at 500 W/m² it produces approximately 0.5 kW.\"" },
+        { "label": "Implicit meaning of 1 kW", "value": "Rated DC power at STC (1000 W/m², 25 °C cell, AM 1.5)" }
+      ],
+      "unknown": "Under what conditions is the statement valid, and by how much can reality depart from it?",
+      "method": [
+        "Identify the assumption set: constant efficiency, reference cell temperature, MPP operation, no losses of any kind, and irradiance measured in the array plane.",
+        "Separate the physical reasons the relationship is only approximately linear: open-circuit voltage rises only logarithmically with irradiance, so power does not scale exactly in proportion.",
+        "Quantify the temperature effect: silicon module power falls by roughly 0.35 %/°C above 25 °C (coefficient varies by manufacturer).",
+        "Quantify the non-ideal losses: soiling, mismatch, wiring, and inverter conversion efficiency of the order of 95-98 %.",
+        "Identify the regimes where the approximation fails badly: heavy cloud (diffuse light, low voltage, inverter clipping), partial shading, and low-irradiance operation where fill factor falls.",
+        "State a defensible restatement of the statement for use in an estimate."
+      ],
+      "result": "The statement is a useful first-order sanity check under near-STC conditions, and a poor basis for an energy yield estimate. A defensible restatement is: P_dc ≈ P_STC × (G/1000) × f_T × f_loss, where f_T is the temperature derate and f_loss accounts for soiling, mismatch, shading and wiring, with the inverter efficiency applied separately to obtain AC output.",
+      "unitCheck": "The ratio (G/1000) is dimensionless because G is expressed in W/m² against the 1000 W/m² reference; multiplying by a rated power in W keeps the result in W.",
+      "assumptions": [
+        "Illustrative power coefficient of -0.35 %/°C used for the temperature derate."
+      ],
+      "limitations": [
+        "Real modules are rated at a tolerance band, so 'the 1 kW array' is itself a range.",
+        "Inverter clipping at low irradiance can produce output well below the linear estimate.",
+        "Degradation over the array's life reduces output below the nameplate assumption."
+      ]
+    },
+    {
+      "id": "irr-b13",
+      "type": "workedExample",
+      "heading": "11. Worked example B — a defensible estimate from area and efficiency",
+      "given": [
+        { "label": "Module active area A", "value": "1.72 m²" },
+        { "label": "Module rated power Pmp (STC)", "value": "306 W" },
+        { "label": "STC irradiance", "value": "1000 W/m²" },
+        { "label": "Site irradiance in the array plane", "value": "620 W/m²" },
+        { "label": "Cell temperature", "value": "52 °C" },
+        { "label": "Module power coefficient", "value": "-0.35 %/°C" },
+        { "label": "Inverter efficiency", "value": "96 %" }
+      ],
+      "unknown": "Expected DC output per module and expected AC output per module under these conditions",
+      "method": [
+        "Step 1 — incident power: P_incident = G × A = 620 W/m² × 1.72 m² = 1066.4 W.",
+        "Step 2 — implied STC efficiency: η = Pmp / (1000 × A) = 306 W / (1000 W/m² × 1.72 m²) = 0.178 = 17.8 %.",
+        "Step 3 — ideal DC output: P_dc,ideal = G × A × η = 1066.4 W × 0.178 = 189.8 W.",
+        "Step 4 — temperature derate: ΔT = 52 - 25 = 27 °C, so f_T = 1 + (-0.0035)(27) = 0.9055 and P_dc = 189.8 W × 0.9055 = 171.9 W.",
+        "Step 5 — AC output: P_ac = 171.9 W × 0.96 = 165.0 W.",
+        "Step 6 — compare with the naive statement from Example A: 306 W × (620/1000) = 189.7 W, which overstates the realistic AC output by about 15 %."
+      ],
+      "result": "Expected output is approximately 172 W DC and 165 W AC per module, against a naive linear estimate of about 190 W — the naive estimate is roughly 15 % high once cell temperature and inverter efficiency are included.",
+      "unitCheck": "W/m² × m² = W; multiplying by a dimensionless efficiency keeps the result in W. The derate factor is dimensionless. The final product is W, and dividing by 1000 would give kW.",
+      "assumptions": [
+        "Module area, rated power, power coefficient and inverter efficiency are illustrative values for this exercise, not manufacturer data.",
+        "Efficiency is treated as constant at its STC value, which understates output slightly at reduced irradiance and overstates it at high temperature.",
+        "MPP tracking is assumed; a fixed-voltage string inverter at low irradiance would produce less."
+      ],
+      "limitations": [
+        "η is not constant: fill factor falls at low irradiance, so the ideal step overstates output further at low G.",
+        "Spectral effects are ignored; a blue-rich spectrum can raise current by a few per cent.",
+        "Soiling, mismatch and cabling losses are excluded; add them explicitly in a real estimate."
+      ]
+    },
+    {
+      "id": "irr-b14",
+      "type": "guidedCalculation",
+      "heading": "12. Guided calculation — build your own estimate",
+      "prompt": "Using the model in Example B, compute the expected AC output per module for your own chosen conditions. Change the inputs and check that your units remain consistent at every step.",
+      "inputs": [
+        { "key": "G", "label": "Irradiance in the array plane", "value": 500, "unit": "W/m²", "options": [200, 350, 500, 750, 1000] },
+        { "key": "A", "label": "Module active area", "value": 1.72, "unit": "m²" },
+        { "key": "eta", "label": "Module efficiency", "value": 0.178, "unit": "(dimensionless)" },
+        { "key": "dT", "label": "Cell temperature rise above 25 °C", "value": 20, "unit": "°C", "options": [0, 10, 20, 35, 50] },
+        { "key": "inv", "label": "Inverter efficiency", "value": 0.96, "unit": "(dimensionless)" }
+      ],
+      "steps": [
+        "P_incident = G × A  (W/m² × m² = W)",
+        "P_dc,ideal = P_incident × η  (W × dimensionless = W)",
+        "f_T = 1 - 0.0035 × ΔT  (dimensionless derate)",
+        "P_dc = P_dc,ideal × f_T  (W)",
+        "P_ac = P_dc × η_inv  (W)"
+      ],
+      "answer": "P_ac = G × A × η × (1 - 0.0035 × ΔT) × η_inv. With the default inputs: 500 × 1.72 × 0.178 × 0.93 × 0.96 = 136.7 W.",
+      "numericAnswer": 136.7,
+      "toleranceValue": 1.5,
+      "answerUnit": "W",
+      "tolerance": "Check your answer to within 1.5 W and confirm that every intermediate result carries the unit watts."
+    },
+    {
+      "id": "irr-b15",
+      "type": "experiment",
+      "kind": "irradiance-output",
+      "heading": "13. Interactive exploration — irradiance, temperature and output",
+      "prompt": "Change the irradiance and cell temperature and observe what happens to the maximum power point of a modelled module. Your task is not to find a number but to explain the shape of the behaviour.",
+      "instructions": [
+        "Open the PV virtual laboratory (PV Module and String Characterisation).",
+        "Set the irradiance slider to 1000 W/m² and note the maximum power point, then reduce it in steps to 800, 600, 400 and 200 W/m², recording the power each time.",
+        "Hold irradiance at 600 W/m² and increase the ambient temperature in steps, recording the power at each step.",
+        "Record the ratio P(G)/P(1000) at each irradiance and compare it with the simple linear expectation.",
+        "Record configuration evidence in the laboratory so the results are stored with your progress."
+      ],
+      "observationPrompts": [
+        "Is the power exactly proportional to irradiance? Quantify the departure.",
+        "Which parameter, irradiance or temperature, has the larger effect per unit change at 600 W/m², and why?",
+        "At what point does the behaviour depart most strongly from a linear model, and what physical effect is responsible?",
+        "What does this tell you about using a simple irradiance scaling to forecast yield?"
+      ],
+      "labId": "pv-lab"
+    },
+    {
+      "id": "irr-b16",
+      "type": "explanation",
+      "heading": "14. Solar geometry and seasonal variation",
+      "paragraphs": [
+        "The Sun's position in the sky is determined by the Earth's rotation and its 23.45° axial tilt. Two coordinates describe it: the solar altitude α (angle above the horizon) and the solar azimuth γs (compass bearing). The angle of incidence on a horizontal surface is the complement of the altitude, so a horizontal surface receives a fraction sin α of the beam irradiance normal to the sun's rays.",
+        "Seasonal variation enters through the solar declination δ, the angle between the Sun's rays and the Earth's equatorial plane, which cycles between about +23.45° at the northern summer solstice and -23.45° at the winter solstice. Declination can be estimated from the day number with the widely used Cooper relation.",
+        "The other half of the geometry is the surface: tilt β and azimuth γ. A surface facing away from the sun's average position collects less energy; a surface facing the equator collects more. The engineering consequence is that a fixed tilt close to the site latitude is a strong default for an annual-yield objective, and that any departure from it must be justified against the load profile rather than by rule of thumb."
+      ]
+    },
+    {
+      "id": "irr-b17",
+      "type": "diagram",
+      "kind": "solar-geometry",
+      "heading": "15. Solar geometry on a tilted surface",
+      "caption": "Principal angles for a tilted photovoltaic surface: solar altitude α, solar azimuth γs, surface tilt β, surface azimuth γ, zenith angle θz and the angle of incidence θ on the module surface.",
+      "description": "The angle of incidence combines the sun's position and the surface orientation. The irradiance received by the surface is the beam component multiplied by cos θ, with the diffuse component arriving from the whole sky hemisphere."
+    },
+    {
+      "id": "irr-b18",
+      "type": "equation",
+      "symbol": "δ (declination)",
+      "expression": "δ = 23.45° × sin[ (360/365) × (284 + n) ]",
+      "unit": "degrees",
+      "kind": "approximation",
+      "description": "Cooper's empirical relation estimating solar declination from the day number n (1 = 1 January). Accurate to better than about 1° for most days, which is adequate for preliminary design and not adequate for final yield modelling.",
+      "assumptions": [
+        "Applies to the northern hemisphere; the southern hemisphere requires the sign convention to be adjusted.",
+        "Ignores the eccentricity of Earth's orbit and the varying solar distance."
+      ]
+    },
+    {
+      "id": "irr-b19",
+      "type": "equation",
+      "symbol": "cos θ",
+      "expression": "cos θ = cos θz + sin θz × sin β × (γs - γ)",
+      "unit": "—",
+      "kind": "relationship",
+      "description": "Angle of incidence on a tilted surface, with θz the zenith angle (90° - α), β the surface tilt and γs - γ the relative azimuth between the sun and the surface normal.",
+      "assumptions": [
+        "Applies to the beam (direct) component of the irradiance.",
+        "Surface is planar and of unlimited extent, so there is no horizon shading beyond the beam geometry.",
+        "Standard solar-geometry convention with azimuths measured clockwise from north."
+      ]
+    },
+    {
+      "id": "irr-b20",
+      "type": "workedExample",
+      "heading": "16. Worked example C — daily irradiation and the meaning of peak sun hours",
+      "given": [
+        { "label": "Hourly mean POA irradiance, 06:00 to 20:00", "value": "90, 300, 560, 790, 900, 820, 580, 250 W/m²" },
+        { "label": "Sampling interval", "value": "1 hour" },
+        { "label": "Number of daylight hours in the profile", "value": "8" }
+      ],
+      "unknown": "Daily irradiation in kWh/m²/day, and the equivalent peak sun hours",
+      "method": [
+        "Treat each reading as the mean over its hour (state this assumption explicitly).",
+        "Sum the hourly energies: Σ(Gi × 1 h) = (90 + 300 + 560 + 790 + 900 + 820 + 580 + 250) Wh/m² = 4290 Wh/m².",
+        "Convert: 4290 Wh/m² = 4.29 kWh/m²/day.",
+        "Express as peak sun hours: PSH = 4.29 kWh/m²/day ÷ 1 kW/m² = 4.29 h of equivalent full-sun.",
+        "State the limitation: an 8-hour profile with a single reading per hour under-represents the peak; a trapezoidal integration between hourly readings would give a slightly different (generally higher) total, and the real profile is a continuous curve."
+      ],
+      "result": "Daily irradiation is 4.29 kWh/m²/day, equivalent to 4.29 peak sun hours. Note that PSH is a convenience for comparison between sites; it is not a physical duration of sunshine.",
+      "unitCheck": "(W/m²) × (h) = Wh/m²; dividing by 1000 gives kWh/m²; dividing by 1 kW/m² gives hours.",
+      "assumptions": [
+        "The profile is illustrative and represents one clear day, not a monthly average.",
+        "Hourly readings are treated as hourly means, not instantaneous values."
+      ],
+      "limitations": [
+        "Cloud variability means the daily figure is a single realisation, not an expectation.",
+        "Monthly and annual figures require a time series and a loss-adjusted yield calculation, not a single day."
+      ]
+    },
+    {
+      "id": "irr-b21",
+      "type": "explanation",
+      "heading": "17. Shading and the limits of the linear model",
+      "paragraphs": [
+        "Shading is the failure mode that most often invalidates a simple irradiance-to-output estimate, because the relationship is not linear and is not even continuous in the way a naive expectation assumes.",
+        "In a series string, all modules carry the same current. If one module is partially shaded, it can no longer supply the current the unshaded modules push into it. Without bypass diodes the string current collapses to the shaded module's current, so the entire string loses far more than the shaded fraction: shading 10 % of one module in a ten-module string can cost more than half the string output.",
+        "Bypass diodes change this. Typically each module contains three bypass diodes, one per parallel group of cells. When the current demanded by the unshaded modules exceeds what a shaded group can supply, the diodes conduct and shunt that group, sacrificing the group's voltage so that the remaining modules can operate. The string then loses the shaded module's share of the voltage — for a ten-module string with one module bypassed, roughly 10 % of the voltage and therefore of the power — rather than collapsing.",
+        "The engineering lesson is that the loss depends on topology, on the shaded fraction, on which module is shaded, and on whether bypass diodes are fitted and healthy. It cannot be estimated from the shaded area alone, which is why a shading assessment must be performed on the array geometry itself."
+      ]
+    },
+    {
+      "id": "irr-b22",
+      "type": "scenario",
+      "heading": "18. Engineering scenario — a shaded rooftop",
+      "title": "Rooftop array with a parapet shadow",
+      "context": "A 12-module array is installed on a flat roof with a 1.2 m parapet on the south edge. On the winter solstice the shadow from the parapet falls across the bottom row of two modules for two hours before midday. The modules are wired as two strings of six in parallel. The design brief asks for a defensible estimate of the energy loss and a recommendation.",
+      "data": [
+        { "label": "Module rating", "value": "306 W (illustrative)" },
+        { "label": "String configuration", "value": "2 strings × 6 modules in series" },
+        { "label": "Shadowed modules", "value": "2 of 12, on the same string" },
+        { "label": "Shadow extent", "value": "Approximately 40 % of each shadowed module, for 2 h" },
+        { "label": "Daily irradiation on the array plane", "value": "2.1 kWh/m²/day (illustrative winter day)" }
+      ],
+      "tasks": [
+        {
+          "id": "irr-s1",
+          "prompt": "Using the current-sharing behaviour of a series string, estimate the effect on that string while the shadow is present, and state whether the parallel string is affected.",
+          "assesses": ["irr-obj-7"],
+          "guidance": [
+            "All modules in a series string carry the same current.",
+            "A 40 % shaded module supplies far less current than its unshaded neighbours.",
+            "The parallel string has its own current path and is not limited by the shaded string."
+          ]
+        },
+        {
+          "id": "irr-s2",
+          "prompt": "Explain the difference in behaviour if the modules have bypass diodes, and quantify the resulting loss in the shaded string.",
+          "assesses": ["irr-obj-7", "irr-obj-8"],
+          "guidance": [
+            "Compare the two limits: current-limited without bypass, voltage-limited with bypass.",
+            "With one of six modules bypassed, the string voltage falls by roughly one sixth.",
+            "State the conditions under which the bypass diode does not conduct."
+          ]
+        },
+        {
+          "id": "irr-s3",
+          "prompt": "Estimate the daily energy loss, stating every assumption you make, and state the additional data you would need to justify the estimate.",
+          "assesses": ["irr-obj-4", "irr-obj-8"],
+          "guidance": [
+            "Estimate the energy that would have been produced in the shadowed window and the fraction lost.",
+            "Distinguish a loss of instantaneous power from a loss of daily energy.",
+            "Useful additional data: a measured irradiance profile for the site, the shadow geometry by hour, and the orientation of both strings."
+          ]
+        },
+        {
+          "id": "irr-s4",
+          "prompt": "Recommend an action. Compare at least two options and justify your choice against the whole-system objective, not just the shading loss.",
+          "assesses": ["irr-obj-8"],
+          "guidance": [
+            "Consider re-grouping the modules so the shadow falls across strings rather than within one.",
+            "Consider whether the 2-hour morning loss matters against the load profile.",
+            "Consider that module-level power electronics would change the problem entirely."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "irr-b23",
+      "type": "diagram",
+      "kind": "pv-energy-chain",
+      "heading": "19. From resource to delivered energy",
+      "caption": "The chain from incident irradiance to delivered AC energy. Each arrow is a loss with its own physics; an estimate that skips a box is an estimate that cannot be defended.",
+      "description": "Incident power is reduced by reflection, soiling, spectral mismatch and shading, then converted by the cell, then by the module, then by DC cabling and the inverter, and finally limited by availability, temperature and grid constraints."
+    },
+    {
+      "id": "irr-b24",
+      "type": "explanation",
+      "heading": "20. Real-world applications",
+      "paragraphs": [
+        "Resource assessment drives the first commercial decisions: how many modules fit the available roof, what the annual yield will be, and therefore what the system is worth. An investor will not fund a yield model that does not state its resource data source, its assumptions and its uncertainty.",
+        "Tilt and azimuth decisions are load-driven. A household with daytime consumption prefers an orientation that peaks with the load; a site with a flat tariff prefers maximum annual production; a site with a battery prefers production that fills the battery before the evening peak. The same resource produces three different optimal designs.",
+        "Operationally, irradiance is the input to every performance ratio calculation and the basis of the performance-ratio method itself: measured energy divided by expected energy. A falling performance ratio with an unchanged resource indicates a system problem, not a weather problem — which is why a good monitoring system logs irradiance alongside production."
+      ]
+    },
+    {
+      "id": "irr-b25",
+      "type": "practical",
+      "heading": "21. Practical activity — irradiance and output investigation",
+      "objective": "Collect and interpret evidence relating measured or modelled irradiance to array output, and justify the relationship you observe.",
+      "steps": [
+        "Open the PV virtual laboratory and record the module's maximum power point at STC conditions.",
+        "Repeat at 75 %, 50 % and 25 % of STC irradiance, holding cell temperature constant.",
+        "Repeat at 600 W/m² with cell temperature raised by 20 °C and 40 °C.",
+        "Record configuration evidence in the laboratory for each point.",
+        "Plot power against irradiance from your recorded data and annotate where the relationship departs from proportionality.",
+        "Write a short statement of the relationship you measured, the assumptions it depends on, and the largest source of uncertainty."
+      ],
+      "safety": [
+        "This activity is a simulation and involves no live electrical work.",
+        "If the activity is repeated on real equipment, it must follow the safe isolation and proving-dead sequence taught earlier in the programme, and the array must never be energised while probes are applied to DC conductors."
+      ],
+      "evidence": [
+        "A table of irradiance, cell temperature and maximum power point values.",
+        "A recorded statement of the observed relationship and its assumptions.",
+        "Configuration evidence exported from the laboratory."
+      ],
+      "labId": "pv-lab"
+    },
+    {
+      "id": "irr-b26",
+      "type": "misconceptions",
+      "heading": "22. Common misconceptions",
+      "items": [
+        { "claim": "Irradiance and insolation are two names for the same thing.", "correction": "Irradiance is a rate in W/m²; irradiation (insolation) is the energy in Wh/m² over a stated period. Confusing them makes every energy calculation dimensionally wrong." },
+        { "claim": "A module's output halves when the irradiance halves.", "correction": "Approximately true only near the reference condition and at constant temperature. Open-circuit voltage rises logarithmically with irradiance, and cell temperature normally rises with irradiance, so the true relationship deviates by several per cent or more." },
+        { "claim": "Rated module power is the power the module produces in the field.", "correction": "Rated power is the STC reference value at 1000 W/m², 25 °C cell temperature and AM 1.5. Field output depends on irradiance, cell temperature and the operating point." },
+        { "claim": "Shading 10 % of the array costs 10 % of the output.", "correction": "In a series string without bypass diodes, a partially shaded module can collapse the string current and cost far more than the shaded fraction." },
+        { "claim": "Peak sun hours is a measure of sunshine duration.", "correction": "PSH is an energy quantity expressed as equivalent hours at 1000 W/m². A day can have 4.2 peak sun hours with no single hour of full sun." },
+        { "claim": "The angle of incidence only matters for the beam component.", "correction": "The cosine factor applies to the beam component; the diffuse component arrives from the whole sky hemisphere and is also increased by the reflection of ground radiation from a tilted surface." }
+      ]
+    },
+    {
+      "id": "irr-b27",
+      "type": "questionSet",
+      "heading": "23. Knowledge assessment",
+      "questions": [
+        {
+          "id": "irr-q0",
+          "question": "A large part of the solar spectrum cannot be converted by a silicon PV cell. The physical reason is:",
+          "options": ["Photons below the cell's band gap (about 1.12 eV) cannot create an electron–hole pair", "Blue photons are too faint to be absorbed", "Silicon reflects all short-wavelength light", "The cell only operates at 25 °C"],
+          "correctIndex": 0,
+          "explanation": "Photon energy is E = hν. A silicon cell's band gap of about 1.12 eV sets the minimum usable photon energy; longer-wavelength photons are transmitted or reflected rather than converted.",
+          "hints": [
+            "Start from the photon energy relation E = hν.",
+            "Consider what happens when a photon's energy is below the energy needed to free an electron across the junction.",
+            "Infrared photons have lower energy per photon than blue photons."
+          ],
+          "misconceptions": {
+            "1": "Photon brightness is not the issue — a single photon carries a fixed quantum of energy set by its wavelength.",
+            "2": "Silicon does absorb short wavelengths; the unusable part of the spectrum is the long-wavelength tail.",
+            "3": "Temperature affects the operating point, not the fundamental band-gap limit on usable wavelengths."
+          },
+          "assesses": ["irr-obj-2"]
+        },
+        {
+          "id": "irr-q0b",
+          "question": "An industrial site records markedly lower irradiance than a coastal site at the same latitude. The most likely physical cause is:",
+          "options": ["A larger air mass because of latitude", "Greater aerosol (Mie) loading and water-vapour absorption along the path", "A higher solar constant at the industrial site", "A lower ground albedo at the industrial site"],
+          "correctIndex": 1,
+          "explanation": "Air mass is set by the sun's altitude, which is the same at both sites at the same time. The difference is the atmospheric content: aerosols scatter broadly and water vapour absorbs in specific bands, both of which reduce the beam and diffuse components reaching the surface.",
+          "hints": [
+            "Both sites are at the same latitude, so the solar geometry is comparable.",
+            "Think about what is different about the air above an industrial site.",
+            "Mie scattering by particles and water-vapour absorption both reduce the energy delivered."
+          ],
+          "misconceptions": {
+            "0": "Air mass depends on the sun's altitude, not on latitude alone; the two sites experience the same air mass at the same time.",
+            "2": "The solar constant is the extraterrestrial irradiance and is identical for both sites.",
+            "3": "Albedo affects the reflected component reaching a tilted surface, not the total resource delivered."
+          },
+          "assesses": ["irr-obj-3"]
+        },
+        {
+          "id": "irr-q1",
+          "question": "A module receives 750 W/m² in the plane of its surface. The module active area is 1.72 m². The incident power is approximately:",
+          "options": ["750 W", "1290 W", "436 W", "1290 W/m²"],
+          "correctIndex": 1,
+          "explanation": "P_incident = G × A = 750 W/m² × 1.72 m² = 1290 W.",
+          "hints": [
+            "Which relationship combines an irradiance with an area?",
+            "Multiply the two values and check that the units reduce to watts.",
+            "750 W/m² is a rate per unit area; the area is 1.72 m²."
+          ],
+          "misconceptions": {
+            "0": "That is the irradiance expressed as power — the area has not been applied.",
+            "2": "That is the incident power divided by the area; the correct direction is to multiply.",
+            "3": "Watts per square metre is a rate, not a power; the answer must be in watts."
+          },
+          "assesses": ["irr-obj-1", "irr-obj-4"]
+        },
+        {
+          "id": "irr-q2",
+          "question": "A site records 4.2 kWh/m²/day of irradiation on the array plane. The equivalent peak sun hours are:",
+          "options": ["0.24 h", "4.2 h", "42 h", "4200 h"],
+          "correctIndex": 1,
+          "explanation": "PSH = 4.2 kWh/m²/day ÷ 1 kW/m² = 4.2 equivalent full-sun hours.",
+          "hints": [
+            "Peak sun hours express energy as equivalent time at 1000 W/m².",
+            "Divide the energy per unit area by the reference power per unit area.",
+            "The unit must be hours."
+          ],
+          "misconceptions": {
+            "0": "That is the reciprocal; the division was applied the wrong way round.",
+            "2": "This is a factor-of-ten error in the unit conversion.",
+            "3": "The units have been left as energy per area without converting to equivalent hours."
+          },
+          "assesses": ["irr-obj-1", "irr-obj-5"]
+        },
+        {
+          "id": "irr-q3",
+          "question": "At a solar altitude of 30°, a horizontal surface receives approximately what fraction of the beam irradiance normal to the sun's rays?",
+          "options": ["30 %", "50 %", "70 %", "87 %"],
+          "correctIndex": 1,
+          "explanation": "For a horizontal surface, cos θz = cos(90° - α) = sin α = sin 30° = 0.5.",
+          "hints": [
+            "The zenith angle is the complement of the altitude.",
+            "The cosine factor is cos θz.",
+            "sin 30° = 0.5."
+          ],
+          "misconceptions": {
+            "0": "That uses the altitude directly instead of the cosine of the zenith angle.",
+            "2": "That is cos 30°, which would apply to a surface normal to the beam, not a horizontal one.",
+            "3": "That is sin 60°, the complementary error."
+          },
+          "assesses": ["irr-obj-6"]
+        },
+        {
+          "id": "irr-q4",
+          "question": "One module in a six-module series string is 50 % shaded and the modules have no bypass diodes. The string's current is:",
+          "options": ["Unaffected, because only that module is shaded", "Halved, because that module supplies half its normal current", "Unchanged, because the other modules push current through", "Zero, because a shorted path exists"],
+          "correctIndex": 1,
+          "explanation": "A series string carries one current. The shaded module cannot supply the current its neighbours demand, so the whole string current falls to the shaded module's capability — here roughly half — and the string power falls far more than 50 %.",
+          "hints": [
+            "What is the defining property of a series connection?",
+            "Which component limits the current available to the whole string?",
+            "The unshaded modules cannot force current through a shaded module that cannot supply it."
+          ],
+          "misconceptions": {
+            "0": "This ignores the current-sharing constraint of a series string.",
+            "2": "The unshaded modules cannot force a higher current through a module that cannot supply it without bypassing or damaging it.",
+            "3": "A short would be a fault condition, not the effect of shading."
+          },
+          "assesses": ["irr-obj-7"]
+        },
+        {
+          "id": "irr-q5",
+          "question": "A silicon module's rated power is quoted at 25 °C cell temperature. In real operation on a hot summer day the cell is typically 30 K above the rated temperature. The effect on output is:",
+          "options": ["An increase, because higher temperature means more energy", "No effect, because rated power is a fixed number", "A reduction, because module power has a negative temperature coefficient", "A reduction of about 30 %"],
+          "correctIndex": 2,
+          "explanation": "Module power has a negative temperature coefficient of roughly -0.35 %/°C for crystalline silicon, so 30 K above rating costs about 10 % of the output — a derate, not a proportional 30 % loss.",
+          "hints": [
+            "Datasheets include a power temperature coefficient — what sign is it?",
+            "Multiply the coefficient by the temperature difference.",
+            "-0.35 %/°C × 30 K ≈ -10 %."
+          ],
+          "misconceptions": {
+            "0": "The temperature coefficient of module power is negative, not positive.",
+            "1": "Rated power is a reference condition, not a constant.",
+            "3": "The loss is proportional to the temperature coefficient, not to the temperature difference itself."
+          },
+          "assesses": ["irr-obj-4", "irr-obj-8"]
+        }
+      ]
+    },
+    {
+      "id": "irr-b28",
+      "type": "openResponse",
+      "heading": "24. Applied engineering assessment",
+      "prompt": "A colleague proposes forecasting this site's annual yield as: rated DC power multiplied by peak sun hours from the satellite resource map, with a 0.8 performance ratio. Write a short technical assessment of that proposal. State what is defensible, what is missing, what assumptions the 0.8 hides, and what evidence you would require before accepting the forecast. Support your reasoning with the relationships developed in this lesson.",
+      "assesses": ["irr-obj-4", "irr-obj-6", "irr-obj-8"],
+      "criteria": [
+        "Distinguishes energy (irradiation, kWh/m²) from power (rated DC, kW) and shows the multiplication is dimensionally coherent.",
+        "Identifies that a performance ratio is an aggregate that hides specific losses and must be justified rather than assumed.",
+        "Names the specific omitted effects: tilt and orientation losses, temperature derate, soiling, mismatch, shading, inverter efficiency, clipping, spectral and availability.",
+        "Identifies the resource-data limitation of a satellite-derived map: spatial averaging, no local haze or cloud statistics, and no shading assessment.",
+        "Proposes specific additional evidence: a measured or validated site irradiance time series, a shading study on the array geometry, a temperature model, and a loss schedule.",
+        "States how the forecast's uncertainty would be quantified and communicated."
+      ],
+      "minWords": 150
+    },
+    {
+      "id": "irr-b29",
+      "type": "rubric",
+      "heading": "25. Applied assessment rubric",
+      "criteria": [
+        {
+          "id": "irr-r1",
+          "title": "Physical and dimensional correctness",
+          "description": "Uses the correct relationships between irradiance, area, efficiency and energy.",
+          "levels": [
+            { "level": "Met", "descriptor": "Correct relationships throughout, units consistent, no dimensionally invalid steps." },
+            { "level": "Partially met", "descriptor": "Core relationship correct but a unit or assumption is mishandled." },
+            { "level": "Not met", "descriptor": "Conflates power and energy, or applies a relationship to the wrong quantity." }
+          ]
+        },
+        {
+          "id": "irr-r2",
+          "title": "Treatment of assumptions and limits",
+          "description": "Identifies the assumptions behind the simplified model and their effect.",
+          "levels": [
+            { "level": "Met", "descriptor": "Names the specific assumptions, quantifies at least one, and states where the model breaks down." },
+            { "level": "Partially met", "descriptor": "Acknowledges approximation in general terms without identifying specific effects." },
+            { "level": "Not met", "descriptor": "Treats the simplified model as exact." }
+          ]
+        },
+        {
+          "id": "irr-r3",
+          "title": "Engineering judgement and justification",
+          "description": "Proposes proportionate, defensible further work.",
+          "levels": [
+            { "level": "Met", "descriptor": "Proposes specific, proportionate evidence and explains what each would settle." },
+            { "level": "Partially met", "descriptor": "Proposes further work that is generic or disproportionate." },
+            { "level": "Not met", "descriptor": "No further evidence proposed, or proposes work without linking it to the risk." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "irr-b30",
+      "type": "references",
+      "heading": "26. Technical references and further reading",
+      "items": [
+        {
+          "author": "Duffie, S. M. and Beckman, W. A.",
+          "title": "Solar Engineering of Thermal Processes",
+          "edition": "4th edition",
+          "publisher": "John Wiley & Sons",
+          "year": "2013",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Standard university reference for solar geometry, atmospheric attenuation and measurement. Section and page references must be confirmed by the technical reviewer before publication."
+        },
+        {
+          "author": "Kalogirou, S.",
+          "title": "Solar Energy Engineering: Processes and Systems",
+          "publisher": "Academic Press (Elsevier)",
+          "year": "2009",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Comprehensive treatment of PV system design and performance modelling."
+        },
+        {
+          "author": "World Meteorological Organization",
+          "title": "Guide to Instruments and Methods of Observation: Measurement and Data Retrieval (WMO-No. 8)",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "note": "Reference for the measurement of solar radiation with pyranometers and pyrheliometers."
+        },
+        {
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60904-1, Photovoltaic devices — Part 1: Measurement of photovoltaic current-voltage characteristics",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "note": "Defines the measurement conditions under which module ratings are determined (reference test conditions)."
+        },
+        {
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60904-5, Photovoltaic devices — Part 5: Measurement of cell temperature",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "note": "Reference for junction-temperature determination, relevant to temperature derating."
+        },
+        {
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 61730-1, Photovoltaic (PV) modules — Part 1: Design and type approval",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "note": "Reference for module design, including partial shading and bypass diode requirements."
+        },
+        {
+          "author": "European Commission Joint Research Centre",
+          "title": "PVGIS — photovoltaic geographical information system",
+          "access": "open",
+          "verified": "title-verified",
+          "note": "Free online resource for PV resource assessment and system sizing; the underlying models and their uncertainty should be reviewed before use."
+        },
+        {
+          "author": "World Bank Group / ESMAP",
+          "title": "Global Solar Atlas",
+          "access": "open",
+          "verified": "title-verified",
+          "note": "Free high-resolution solar resource maps; note that spatial averaging hides local haze, cloud and shading effects."
+        },
+        {
+          "author": "National Renewable Energy Laboratory",
+          "title": "Best Practices in Photovoltaic System Operations and Maintenance",
+          "edition": "2nd edition",
+          "access": "open",
+          "verified": "title-verified",
+          "note": "Reference for performance monitoring, performance ratio and fault detection in operating PV systems."
+        }
+      ]
+    },
+    {
+      "id": "irr-b31",
+      "type": "summary",
+      "heading": "27. Learning summary",
+      "points": [
+        "Irradiance is instantaneous power per unit area (W/m²); irradiation is energy per unit area over a stated period (Wh/m²); peak sun hours express the latter as equivalent full-sun hours.",
+        "The incident power on a surface is G × A; the electrical output is approximately G × A × η, and that expression is an idealised estimate with a specific, statable assumption set.",
+        "Atmospheric attenuation and cloud reduce the resource and change its spectrum; the air mass expresses the path length responsible.",
+        "Solar geometry (altitude, azimuth, declination) and surface orientation (tilt, azimuth) determine the angle of incidence and therefore the cosine loss.",
+        "Shading breaks the linear model, and in a series string the loss can far exceed the shaded fraction unless bypass diodes are fitted.",
+        "Temperature, clipping, spectral effects, soiling, mismatch and inverter efficiency all separate real output from the simple estimate; an honest estimate states them."
+      ],
+      "nextSteps": [
+        "Complete the interactive irradiance experiment and record the relationship you observe.",
+        "Attempt the applied engineering assessment on the forecast proposal.",
+        "Continue with Photovoltaic Conversion, which develops the device physics that underlies the efficiency used here."
+      ]
+    },
+    {
+      "id": "irr-b32",
+      "type": "competencyEvidence",
+      "heading": "28. Competency evidence and progression",
+      "items": [
+        { "competencyId": "c2", "objectiveIds": ["irr-obj-4", "irr-obj-5", "irr-obj-6"], "evidenceType": "knowledge", "note": "Calculation and analysis of DC power and energy relationships." },
+        { "competencyId": "c1", "objectiveIds": ["irr-obj-1", "irr-obj-3"], "evidenceType": "knowledge", "note": "Explanation of resource terminology and system behaviour." },
+        { "competencyId": "c3", "objectiveIds": ["irr-obj-4", "irr-obj-5"], "evidenceType": "simulated", "note": "Irradiance and output investigation in the PV virtual laboratory." },
+        { "competencyId": "c5", "objectiveIds": ["irr-obj-7", "irr-obj-8"], "evidenceType": "simulated", "note": "Shading analysis and justified conclusions in the applied scenario." },
+        { "competencyId": "c6", "objectiveIds": ["irr-obj-8"], "evidenceType": "verified", "note": "Supervised site assessment and resource verification — not awarded from this lesson alone." }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "Duffie, S. M. and Beckman, W. A.",
+      "title": "Solar Engineering of Thermal Processes",
+      "edition": "4th edition",
+      "publisher": "John Wiley & Sons",
+      "year": "2013",
+      "access": "library",
+      "verified": "title-verified"
+    }
+  ],
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Photon energy E = hν and the photon description of electromagnetic radiation (Planck, Einstein).",
+      "Kirchhoff's black-body description of emission spectra as a function of temperature.",
+      "Rayleigh and Mie scattering as the mechanisms of selective and broadband atmospheric attenuation.",
+      "Conserve nature of PV conversion: only photons above the cell band gap can generate useful electron-hole pairs.",
+      "Geometric cosine relationship between beam irradiance and the angle of incidence."
+    ],
+    "educationalModels": [
+      "Linear proportionality of module output to irradiance (P ≈ P_STC × G/1000) with constant efficiency.",
+      "Cooper's empirical declination relation (accuracy about 1° or better for preliminary design).",
+      "NOCT-based cell temperature estimation used in the PV laboratory.",
+      "Trapezoidal or rectangular integration of a sampled hourly irradiance profile.",
+      "Single-diode module model with datasheet-calibrated I0 and Rs used in the PV virtual laboratory."
+    ],
+    "illustrativeData": [
+      "Module active area 1.72 m², rated power 306 W, efficiency 17.8 % and power coefficient -0.35 %/°C.",
+      "Ground-level irradiance bands by sky condition.",
+      "Hourly irradiance profile used in the daily irradiation worked example.",
+      "Rooftop scenario data including shadow extent and daily irradiation."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Reference test conditions used for module rating (irradiance 1000 W/m², cell temperature 25 °C, AM 1.5 spectrum) as defined by the photovoltaic device measurement standards referenced below.",
+      "Partial shading of series-connected modules and the role of bypass diodes as covered by module design and type approval standards referenced below."
+    ]
+  }
+}
