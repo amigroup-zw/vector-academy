@@ -1,0 +1,388 @@
+{
+  "id": "network-analysis-dc-phase2-l6",
+  "courseId": "network-analysis-dc-phase2",
+  "moduleId": "na-m3",
+  "title": "Diode Characteristics and Resistance",
+  "subtitle": "From 05 - Non-linear elements .pdf (lab handout) - validated with flags",
+  "estimatedMinutes": 35,
+  "prerequisites": [
+    "network-analysis-dc-phase2-l4"
+  ],
+  "objectives": [
+    {
+      "id": "na-l6-obj1",
+      "statement": "Explain non-linear elements vs linear elements.",
+      "kind": "know"
+    },
+    {
+      "id": "na-l6-obj2",
+      "statement": "Describe diode I-V characteristics.",
+      "kind": "know"
+    },
+    {
+      "id": "na-l6-obj3",
+      "statement": "Distinguish static and dynamic resistance.",
+      "kind": "do"
+    },
+    {
+      "id": "na-l6-obj4",
+      "statement": "Calculate resistance from measured points (with awareness of uncertainty).",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "na-l6-b1",
+      "type": "explanation",
+      "heading": "Source provenance and validation status",
+      "paragraphs": [
+        "Derived from '05 - Non-linear elements .pdf' (university lab handout).",
+        "Equations marked for review - not all symbols confirmed from plain-text extraction. Uncertainties are explicitly flagged per Vector Phase 2 requirements.",
+        "Figures extracted and preserved; detailed classification pending review."
+      ],
+      "keyPoints": [
+        "Source-traceable",
+        "Uncertainties flagged",
+        "No fabricated content"
+      ]
+    },
+    {
+      "id": "na-l6-b2",
+      "type": "explanation",
+      "heading": "Non-linear elements",
+      "paragraphs": [
+        "Non-linear elements do not have linear V-I relationship. Diode is a common example. Linear elements (resistors, ideal capacitors/inductors in some cases) follow superposition.",
+        "Source: Lab handout states objectives and theory."
+      ],
+      "keyPoints": [
+        "Diode is non-linear",
+        "Superposition applies to linear only"
+      ]
+    },
+    {
+      "id": "na-l6-b3",
+      "type": "equation",
+      "symbol": "Shockley (REQUIRES REVIEW)",
+      "expression": "I_D = I_S (exp(U_D/(m U_T)) - 1)",
+      "unit": "A",
+      "kind": "relationship",
+      "description": "Diode equation as extracted from source. Symbols/convention require human verification against original PDF.",
+      "assumptions": [
+        "Extraction-based - UNVERIFIED",
+        "Review required before treating as confirmed"
+      ]
+    },
+    {
+      "id": "na-l6-b4",
+      "type": "equation",
+      "symbol": "Static resistance",
+      "expression": "R_s = V_D / I_D",
+      "unit": "Ω",
+      "kind": "definition",
+      "description": "DC resistance at operating point (point-dependent).",
+      "assumptions": [
+        "Defined at specific operating point"
+      ]
+    },
+    {
+      "id": "na-l6-b5",
+      "type": "equation",
+      "symbol": "Dynamic resistance",
+      "expression": "r_d = ΔV_D / ΔI_D",
+      "unit": "Ω",
+      "kind": "definition",
+      "description": "AC/small-signal resistance (slope of tangent).",
+      "assumptions": [
+        "Small signal",
+        "Defined around operating point"
+      ]
+    },
+    {
+      "id": "na-l6-b6",
+      "type": "workedExample",
+      "heading": "Worked example: Static resistance calculation",
+      "given": [
+        {
+          "label": "V_D",
+          "value": "0.7 V"
+        },
+        {
+          "label": "I_D",
+          "value": "10 mA"
+        }
+      ],
+      "unknown": "Static resistance",
+      "method": [
+        "R_s = V_D/I_D = 0.7 / 0.01 = 70 Ω"
+      ],
+      "result": "70 Ω",
+      "unitCheck": "V/A = Ω",
+      "assumptions": [
+        "At this operating point"
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l6-qs1",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "na-l6-q1",
+          "question": "A component is linear if:",
+          "options": [
+            "It obeys superposition, so its output is the sum of the outputs due to each input separately",
+            "Its resistance is constant",
+            "Its current-voltage graph is a straight line through the origin",
+            "It contains no semiconductor junctions"
+          ],
+          "correctIndex": 0,
+          "explanation": "The defining property of a linear element is that it obeys the principle of superposition. Resistors, air-core inductors and capacitors are linear; diodes, transistors and saturated magnetic components are not.",
+          "hints": [
+            "Think about the principle that lets you analyse one source at a time.",
+            "Superposition is the test for linearity."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "A constant resistance is a property of an ohmic resistor, which is one example of a linear element rather than the definition.",
+            "2": "A straight line through the origin describes an ohmic resistor but not every linear element.",
+            "3": "Semiconductors can be used in a linear region; the presence of a junction does not define linearity."
+          },
+          "assesses": [
+            "na-l6-obj1"
+          ]
+        },
+        {
+          "id": "na-l6-q2",
+          "question": "The reverse characteristic of a junction diode, up to breakdown, is best described by:",
+          "options": [
+            "A very small reverse leakage current that depends on temperature",
+            "A constant reverse current equal to the forward current",
+            "Zero current at any reverse voltage",
+            "A linear increase of current with reverse voltage"
+          ],
+          "correctIndex": 0,
+          "explanation": "A reverse-biased diode carries a small leakage current that roughly doubles for every 10 degrees C rise in junction temperature. Beyond the breakdown voltage the current rises steeply.",
+          "hints": [
+            "Consider what a real, non-ideal diode does when reverse biased.",
+            "Leakage is small but it is not zero, and it is temperature dependent."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "The reverse current is many orders of magnitude smaller than the forward current, not equal to it.",
+            "2": "Zero current is an idealisation; real diodes leak, and the leakage grows with temperature.",
+            "3": "The reverse characteristic is flat, not linear, up to breakdown."
+          },
+          "assesses": [
+            "na-l6-obj2"
+          ]
+        },
+        {
+          "id": "na-l6-q3",
+          "question": "Static resistance differs from dynamic resistance because:",
+          "options": [
+            "Static resistance is U_D / I_D at the operating point, while dynamic resistance is the local slope of the characteristic",
+            "Static resistance applies to AC and dynamic resistance applies to DC",
+            "They are two names for the same quantity",
+            "Dynamic resistance applies only to resistors"
+          ],
+          "correctIndex": 0,
+          "explanation": "R_ST = U_D / I_D is a large-signal ratio at the operating point. r_d = |dU_D / dI_D| is the small-signal slope at that point. For a resistor the two coincide; for a diode they do not.",
+          "hints": [
+            "One is a ratio of totals; the other is a rate of change.",
+            "Which definition uses a derivative?"
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "The definitions are the other way round: static is the DC ratio and dynamic is the small-signal slope.",
+            "2": "They are different quantities that coincide only for a linear element.",
+            "3": "Dynamic resistance is a property of a non-linear element, not only of resistors."
+          },
+          "assesses": [
+            "na-l6-obj3"
+          ]
+        },
+        {
+          "id": "na-l6-q4",
+          "question": "A diode point is given as U_D = 0.65 V at I_D = 4.6 mA, and a neighbouring point is U_D = 0.66 V at I_D = 5.2 mA. The dynamic resistance between the points is approximately:",
+          "options": [
+            "16.7 ohm",
+            "141 ohm",
+            "6.6 ohm",
+            "1410 ohm"
+          ],
+          "correctIndex": 0,
+          "explanation": "r_d = |dU_D / dI_D| = |0.66 - 0.65| / |5.2 - 4.6| mA = 0.01 V / 0.0006 A = 16.7 ohm. The static resistance at the first point is 0.65 / 0.0046 = 141 ohm, which is much larger.",
+          "hints": [
+            "Use the change in voltage divided by the change in current.",
+            "Convert 0.6 mA to amperes before dividing."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "141 ohm is the static resistance at the first point, not the dynamic resistance between the points.",
+            "2": "6.6 ohm results from a factor-of-ten error in the unit conversion.",
+            "3": "1410 ohm is a factor-of-ten error in the other direction."
+          },
+          "assesses": [
+            "na-l6-obj4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l6-s1",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Key concepts covered",
+        "Apply to problems"
+      ],
+      "nextSteps": [
+        "Continue to Lesson 7: the guided laboratory investigation."
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l6-r1",
+      "type": "references",
+      "heading": "References",
+      "items": [
+        {
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "05 - Non-linear elements .pdf",
+          "identifier": "DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Subject: electronics."
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l6-m1",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Current is used up",
+          "correction": "Charge is conserved"
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l6-p1",
+      "type": "practical",
+      "objective": "Practice application",
+      "steps": [
+        "Apply method",
+        "Verify units"
+      ],
+      "safety": []
+    },
+    {
+      "id": "network-analysis-dc-phase2-l6-or1",
+      "type": "openResponse",
+      "heading": "Reflection",
+      "prompt": "Explain why units and assumptions matter in circuit analysis.",
+      "assesses": [
+        "na-l6-obj1"
+      ],
+      "criteria": [
+        "Uses correct terminology",
+        "References units/assumptions"
+      ],
+      "minWords": 20
+    },
+    {
+      "id": "network-analysis-dc-phase2-l6-ce1",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "na-l6-obj1",
+            "na-l6-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Worked calculations with correct units, stated assumptions and a unit check."
+        },
+        {
+          "competencyId": "C1.6",
+          "objectiveIds": [
+            "na-l6-obj3",
+            "na-l6-obj4"
+          ],
+          "evidenceType": "simulated",
+          "note": "Guided laboratory investigation comparing theoretical and measured results."
+        }
+      ]
+    }
+  ],
+  "assessment": {
+    "objectives": [
+      "na-l6-obj1",
+      "na-l6-obj2",
+      "na-l6-obj3",
+      "na-l6-obj4"
+    ],
+    "passThreshold": 0.7
+  },
+  "references": [
+    {
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "05 - Non-linear elements .pdf",
+      "identifier": "DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Subject: electronics."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "vector-phase2-pilot",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Derived from university Electronics materials (Electronics_L1/L2, lab guides) with validation and provenance. Lesson network-analysis-dc-phase2-l6."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Ohm's law for ohmic elements",
+      "KCL and KVL (conservation laws)",
+      "Superposition for linear circuits",
+      "Thevenin/Norton theorems"
+    ],
+    "educationalModels": [
+      "Resistors modeled as linear elements",
+      "Sources ideal unless stated"
+    ],
+    "illustrativeData": [
+      "Values chosen for educational clarity"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Follow safe practice in laboratory work"
+    ]
+  }
+}

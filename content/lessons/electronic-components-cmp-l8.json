@@ -1,0 +1,331 @@
+{
+  "id": "electronic-components-cmp-l8",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m3",
+  "title": "Field-Effect Transistors and MOSFETs",
+  "subtitle": "A voltage-controlled device, and the different ways it can be made",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "cmp-l7 The bipolar junction transistor"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l8-obj1",
+      "statement": "Explain the voltage-controlled principle of a field-effect transistor.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l8-obj2",
+      "statement": "Distinguish depletion-mode and enhancement-mode operation.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l8-obj3",
+      "statement": "Compare the input impedance of a FET and a bipolar transistor and state the practical consequence.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Control by electric field rather than by current",
+      "paragraphs": [
+        "A field-effect transistor is a three-terminal device in which the current between source and drain is controlled by an electric field applied at the gate. Because the gate is insulated from the channel in the insulated-gate devices, essentially no current flows into the gate, so the input impedance is extremely high. The controlling input is therefore a voltage rather than a current, which is the essential difference from a bipolar transistor.",
+        "Field-effect transistors fall into two broad families. In a junction field-effect transistor the gate forms a P-N junction with the channel, so the gate must not be forward biased; reverse biasing the junction widens a depletion region and pinches the channel. In the insulated-gate devices the gate is separated from the channel by a thin oxide layer, and the presence or absence of an inversion channel determines the mode. A depletion-mode device already has a channel at zero gate voltage and needs a reverse gate bias to reduce the current; an enhancement-mode device has no channel at zero gate voltage and needs a forward gate bias to create one.",
+        "The metal-oxide-semiconductor field-effect transistor is the dominant digital switch in almost all integrated circuits. Its gate is insulated by a very thin oxide layer, so it draws negligible gate current and dissipates very little power in the gate. Its structure also allows a very small device to be fabricated with high reliability, which is what makes large-scale integration possible. The trade-offs against a bipolar junction transistor are a lower transconductance for a given current, a higher output resistance, and greater sensitivity to static electricity during handling."
+      ],
+      "keyPoints": [
+        "A FET is voltage controlled and draws negligible gate current.",
+        "Depletion-mode devices conduct at zero gate bias; enhancement-mode devices do not.",
+        "The insulated gate gives a very high input impedance but requires careful handling against electrostatic discharge."
+      ],
+      "note": "MOSFET gate oxide damage is irreversible and is a common cause of field failure in power switching devices.",
+      "id": "electronic-components-cmp-l8-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Gate",
+          "symbol": "G",
+          "unit": "-",
+          "meaning": "Control terminal of a field-effect transistor."
+        },
+        {
+          "term": "Source",
+          "symbol": "S",
+          "unit": "-",
+          "meaning": "Terminal from which carriers enter the channel."
+        },
+        {
+          "term": "Drain",
+          "symbol": "D",
+          "unit": "-",
+          "meaning": "Terminal at which carriers leave the channel."
+        },
+        {
+          "term": "Threshold voltage",
+          "symbol": "V_GS(th)",
+          "unit": "V",
+          "meaning": "Gate-source voltage at which the channel begins to conduct."
+        },
+        {
+          "term": "Transconductance",
+          "symbol": "g_m",
+          "unit": "S",
+          "meaning": "Ratio of drain current change to gate voltage change."
+        }
+      ],
+      "id": "electronic-components-cmp-l8-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Field-effect transistor drain current relation",
+      "symbol": "I_D",
+      "expression": "I_D = K * (V_GS - V_GS(th))^2   for V_GS > V_GS(th)",
+      "unit": "A",
+      "description": "Square-law drain-current relation of an enhancement-mode MOSFET in the saturation region, with K a device constant.",
+      "kind": "relationship",
+      "assumptions": [
+        "The device is in saturation, so V_DS is at or above the saturation value V_GS - V_GS(th).",
+        "Channel-length modulation and body effect are neglected."
+      ],
+      "id": "electronic-components-cmp-l8-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Setting a drain current from a gate voltage",
+      "given": [
+        {
+          "label": "Device constant",
+          "value": "K = 0.5 mA/V2"
+        },
+        {
+          "label": "Threshold voltage",
+          "value": "V_GS(th) = 2 V"
+        },
+        {
+          "label": "Gate-source voltage",
+          "value": "V_GS = 4 V"
+        }
+      ],
+      "unknown": "Drain current in the saturation region",
+      "method": [
+        "Compute the overdrive: V_GS - V_GS(th) = 4 - 2 = 2 V.",
+        "Apply the relation: I_D = 0.5 mA/V2 * (2 V)^2 = 0.5 * 4 mA.",
+        "Check the saturation condition: V_DS must be at least V_GS - V_GS(th) = 2 V."
+      ],
+      "result": "I_D = 2 mA",
+      "unitCheck": "A/V2 * V2 = A. The unit reduces to amperes.",
+      "assumptions": [
+        "The device is in saturation and is operating in its rated region."
+      ],
+      "limitations": [
+        "Real devices deviate from the square law, particularly at low currents and near threshold."
+      ],
+      "id": "electronic-components-cmp-l8-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A MOSFET gate draws current because the gate must be charged.",
+          "correction": "The gate is insulated by an oxide layer, so gate current is essentially leakage only. Charging the gate capacitance transfers charge but over a negligible time and with negligible energy."
+        },
+        {
+          "claim": "All FETs need a positive gate voltage to conduct.",
+          "correction": "Depletion-mode devices conduct at zero gate bias and need reverse bias to turn off. Enhancement-mode devices need positive gate bias to turn on."
+        },
+        {
+          "claim": "A MOSFET is immune to electrostatic discharge because the gate is insulated.",
+          "correction": "The thin gate oxide is exactly what makes it vulnerable. Static discharge can punch through the oxide and permanently damage the device."
+        }
+      ],
+      "id": "electronic-components-cmp-l8-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l8-q1",
+          "question": "The main practical advantage of a field-effect transistor over a bipolar transistor for signal coupling is:",
+          "options": [
+            "Higher output resistance",
+            "Very high input impedance, so negligible loading of the preceding stage",
+            "Lower threshold voltage",
+            "Ability to handle higher currents"
+          ],
+          "correctIndex": 1,
+          "explanation": "The insulated gate draws negligible current, so a FET loads the driving circuit very little. Output resistance and current handling are not inherently better.",
+          "hints": [
+            "Think about what happens to the preceding stage when it drives the control terminal.",
+            "Compare the base current a bipolar transistor needs with the gate current a FET needs."
+          ],
+          "misconceptions": {
+            "0": "Output resistance is not the defining difference for signal coupling.",
+            "2": "Threshold voltage is a device parameter, not a coupling advantage.",
+            "3": "Current handling is generally better in bipolar power transistors."
+          },
+          "assesses": [
+            "cmp-l8-obj3",
+            "cmp-l8-obj1"
+          ]
+        },
+        {
+          "id": "cmp-l8-q2",
+          "question": "An enhancement-mode MOSFET with V_GS(th) = 2 V has a gate-source voltage of 1.5 V. The drain current is:",
+          "options": [
+            "Zero, because the device is below threshold",
+            "The full saturation value",
+            "Half the saturation value",
+            "Unpredictable without knowing K"
+          ],
+          "correctIndex": 0,
+          "explanation": "Below threshold there is no inversion channel, so the device is in cut-off and the drain current is zero apart from leakage.",
+          "hints": [
+            "Compare V_GS with V_GS(th).",
+            "Enhancement-mode devices conduct only above threshold."
+          ],
+          "misconceptions": {
+            "1": "The saturation value applies only when the device is above threshold and in saturation.",
+            "2": "The square law applies above threshold, not below it.",
+            "3": "K is needed only for the current above threshold."
+          },
+          "assesses": [
+            "cmp-l8-obj2"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l8-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A field-effect transistor has failed in service and the device is marked as damaged. Explain why a MOSFET is more vulnerable to electrostatic discharge than a bipolar transistor, and describe good handling practice for a MOSFET that has been removed from a circuit.",
+      "assesses": [
+        "cmp-l8-obj1",
+        "cmp-l8-obj3"
+      ],
+      "criteria": [
+        "Explains that the gate oxide is extremely thin and that a static discharge can break it down permanently.",
+        "Contrasts this with a bipolar transistor, whose base-emitter junction is a robust P-N junction.",
+        "Describes handling practice such as using an anti-static wrist strap, working on an anti-static mat, avoiding dry conditions, and handling by the package body rather than the leads.",
+        "Describes the storage and transport practice for loose devices, such as conductive bags or conductive foam.",
+        "Mentions that a failed MOSFET in the field should be investigated for a possible electrostatic or surge cause rather than simply replaced."
+      ],
+      "minWords": 80,
+      "id": "electronic-components-cmp-l8-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A FET is voltage controlled and draws negligible gate current.",
+        "Depletion mode conducts at zero bias; enhancement mode needs gate bias above threshold.",
+        "The MOSFET's thin gate oxide gives high input impedance but demands electrostatic discipline."
+      ],
+      "nextSteps": [
+        "Continue to Module 3, Lesson 3: thyristors, diacs and triacs.",
+        "Review input impedance when you design a sensor interface."
+      ],
+      "id": "electronic-components-cmp-l8-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.4",
+          "objectiveIds": [
+            "cmp-l8-obj1",
+            "cmp-l8-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained the voltage-controlled principle and the two conduction modes."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "cmp-l8-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained a device failure mechanism and the handling that prevents it."
+        }
+      ],
+      "id": "electronic-components-cmp-l8-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "6 FET.pdf",
+          "identifier": "DOC-A0C639F59695 (sha256 a0c639f59695d0ca...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "FET lecture: junction field-effect transistor structure, channel and pinch-off behaviour, and the voltage-controlled principle."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "7 8 MOFET.pdf",
+          "identifier": "DOC-3A4CDFB7C94A (sha256 3a4cdfb7c94a3d34...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "MOSFET lecture: insulated-gate structure, enhancement and depletion modes, and the limitations of the gate oxide."
+        }
+      ],
+      "id": "electronic-components-cmp-l8-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "6 FET.pdf",
+      "identifier": "DOC-A0C639F59695 (sha256 a0c639f59695d0ca...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "FET lecture: junction field-effect transistor structure, channel and pinch-off behaviour, and the voltage-controlled principle."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "7 8 MOFET.pdf",
+      "identifier": "DOC-3A4CDFB7C94A (sha256 3a4cdfb7c94a3d34...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "MOSFET lecture: insulated-gate structure, enhancement and depletion modes, and the limitations of the gate oxide."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l8",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Voltage-controlled conduction in a field-effect device",
+      "Depletion and enhancement mode conduction",
+      "Square-law saturation relation for an enhancement MOSFET"
+    ],
+    "educationalModels": [
+      "Square-law device model with no channel-length modulation",
+      "No body effect"
+    ],
+    "illustrativeData": [
+      "The K = 0.5 mA/V2, V_GS(th) = 2 V example"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

@@ -1,0 +1,325 @@
+{
+  "id": "electronic-components-cmp-l9",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m3",
+  "title": "Thyristors, Diodes and Triacs",
+  "subtitle": "Devices that latch, and what that means for control and protection",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "cmp-l8 Field-effect transistors and MOSFETs"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l9-obj1",
+      "statement": "Explain how a thyristor turns on and stays on once triggered.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l9-obj2",
+      "statement": "Compare the functions of a diac, an SCR and a triac.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l9-obj3",
+      "statement": "Explain the role of a thyristor in an AC power controller.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Latching conduction and phase control",
+      "paragraphs": [
+        "A thyristor is a four-layer device that conducts in only one direction and, once triggered, latches on until the current through it falls below a holding value. For an SCR this typically happens once per half cycle, because the current naturally passes through zero at every voltage reversal. This latching behaviour is what distinguishes a thyristor from an ordinary diode and what makes it useful for power control.",
+        "Three devices form the family used most often in industrial work. A diode alternating current device, or diac, conducts in both directions once its breakover voltage is exceeded and is used as the triggering element for a triac. A silicon controlled rectifier conducts in one direction only and is triggered by a gate pulse. A triac conducts in both directions and is triggered by a gate pulse, and is the device normally used to control the power delivered to a load from an AC supply.",
+        "In a phase-control circuit the thyristor is triggered at a controllable angle after each zero crossing, and it then conducts for the remainder of the half cycle. The fraction of the cycle during which the load sees the supply determines the power delivered. Firing earlier in the cycle delivers more power; firing later delivers less. Because switching takes place at a controlled phase rather than at the zero crossing, the load current contains harmonics, and the device and the supply see reactive and distorted current. This is a standard, controllable and reasonably efficient method of power control, but it is not free of cost in terms of power quality."
+      ],
+      "keyPoints": [
+        "A thyristor latches on when triggered and turns off when its current falls below the holding current.",
+        "A diac triggers a triac; an SCR conducts in one direction; a triac conducts in both.",
+        "Phase control sets the power by the firing angle, at the cost of harmonic current."
+      ],
+      "note": "Thyristors and their trigger circuits are covered by the VECTOR 'Electronic Technology' lecture series on construction and components.",
+      "id": "electronic-components-cmp-l9-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Firing angle",
+          "symbol": "alpha",
+          "unit": "degrees",
+          "meaning": "Angle into the half cycle at which the thyristor is triggered."
+        },
+        {
+          "term": "Holding current",
+          "symbol": "I_H",
+          "unit": "A",
+          "meaning": "Current below which a latched thyristor turns off."
+        },
+        {
+          "term": "Breakover voltage",
+          "symbol": "V_BO",
+          "unit": "V",
+          "meaning": "Voltage at which a diac begins to conduct."
+        },
+        {
+          "term": "On-state current",
+          "symbol": "I_T",
+          "unit": "A",
+          "meaning": "Current a thyristor can conduct in the on state."
+        }
+      ],
+      "id": "electronic-components-cmp-l9-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "RMS load voltage in a phase-control circuit",
+      "symbol": "V_out,rms",
+      "expression": "V_out,rms = V_s * sqrt( (1/(2*pi)) * integral over alpha to pi of sin^2(theta) dtheta ) = V_s * sqrt( (pi - alpha + sin(2*alpha)/2) / (2*pi) )",
+      "unit": "V",
+      "description": "RMS voltage across a resistive load in a half-wave phase-controlled circuit, where alpha is the firing angle in radians and V_s is the supply RMS voltage.",
+      "kind": "relationship",
+      "assumptions": [
+        "The load is resistive, so current is in phase with voltage.",
+        "The thyristor conducts from the firing angle to the end of the half cycle.",
+        "The supply is sinusoidal."
+      ],
+      "id": "electronic-components-cmp-l9-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Power delivered at different firing angles",
+      "given": [
+        {
+          "label": "Supply RMS voltage",
+          "value": "230 V"
+        },
+        {
+          "label": "Heater resistance",
+          "value": "23 ohm"
+        }
+      ],
+      "unknown": "Load power for a firing angle of 0 degrees and of 90 degrees",
+      "method": [
+        "For alpha = 0 the thyristor conducts for the whole half cycle, so the load receives the full supply: V_out,rms = 230 V.",
+        "Load power: P = V^2 / R = 230^2 / 23 = 2300 W.",
+        "For alpha = 90 degrees = pi/2: sin(2*alpha) = sin(pi) = 0, so the factor is (pi - pi/2) / (2*pi) = 0.25.",
+        "V_out,rms = 230 * sqrt(0.25) = 115 V, and P = 115^2 / 23 = 575 W."
+      ],
+      "result": "P = 2300 W at 0 degrees and 575 W at 90 degrees",
+      "unitCheck": "V^2 / ohm = W. The power falls to a quarter because the RMS voltage falls to a half.",
+      "assumptions": [
+        "The load is purely resistive.",
+        "The thyristor conducts fully once triggered and does not block in the on state."
+      ],
+      "limitations": [
+        "For an inductive load the conduction extends beyond the firing angle, so this calculation does not apply directly."
+      ],
+      "id": "electronic-components-cmp-l9-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A triac can be turned off by a gate pulse, like a transistor.",
+          "correction": "A triac cannot be gated off. It turns off when its current falls below the holding current, which in an AC circuit happens at the zero crossing."
+        },
+        {
+          "claim": "Phase control is the most efficient way to vary AC power.",
+          "correction": "It is simple and controllable but it produces harmonic current and poor power factor. A variable-speed drive or a variable transformer is used where power quality matters."
+        },
+        {
+          "claim": "An SCR can conduct in both directions of the AC cycle.",
+          "correction": "An SCR conducts in one direction only. A triac is the bidirectional device."
+        }
+      ],
+      "id": "electronic-components-cmp-l9-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l9-q1",
+          "question": "A thyristor is triggered but the load current fails to fall below the holding current. The device will:",
+          "options": [
+            "Turn off at the next zero crossing",
+            "Remain latched on",
+            "Overheat within a few milliseconds",
+            "Block the reverse half cycle"
+          ],
+          "correctIndex": 1,
+          "explanation": "A thyristor turns off only when its current falls below the holding current. If that never happens it stays latched on.",
+          "hints": [
+            "Consider what removes charge from the thyristor.",
+            "The latching is released by the current, not by the gate."
+          ],
+          "misconceptions": {
+            "0": "Turn-off requires the current to fall below the holding value, which has not happened.",
+            "2": "Heating is a possible consequence but is not the defining behaviour.",
+            "3": "The reverse blocking is a separate property of the device."
+          },
+          "assesses": [
+            "cmp-l9-obj1"
+          ]
+        },
+        {
+          "id": "cmp-l9-q2",
+          "question": "Which device conducts in both directions of an AC cycle and is triggered by a gate pulse?",
+          "options": [
+            "Silicon controlled rectifier",
+            "Diode alternating current device",
+            "Triac",
+            "Zener diode"
+          ],
+          "correctIndex": 2,
+          "explanation": "The triac conducts in both directions and is gate triggered. An SCR conducts in one direction only and a diac is the bidirectional trigger element.",
+          "hints": [
+            "There are three devices in the family: a trigger device, a unidirectional controlled device and a bidirectional controlled device.",
+            "Bidirectional means it conducts in both half cycles."
+          ],
+          "misconceptions": {
+            "0": "An SCR is the unidirectional member of the family.",
+            "1": "A diac is bidirectional but is not gate triggered; it is the trigger element for the triac.",
+            "3": "A zener diode is a two-terminal breakdown device and is not used for phase control."
+          },
+          "assesses": [
+            "cmp-l9-obj2"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l9-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A 230 V heater is controlled from a triac phase controller. Explain why the current drawn from the supply is not sinusoidal, what the consequences are for the supply and for nearby equipment, and what alternative you would recommend if the load were large and the supply shared with sensitive equipment.",
+      "assesses": [
+        "cmp-l9-obj3",
+        "cmp-l9-obj2"
+      ],
+      "criteria": [
+        "Explains that phase control chops each half cycle, so the current contains harmonics and the waveform is distorted.",
+        "Explains the consequences: reduced power factor, additional heating in the supply cabling, possible interference with other loads and a need for suitable protective devices.",
+        "Identifies the triac as the bidirectional controlled device and the diac as its trigger element.",
+        "Recommends an alternative such as a variable-frequency drive, a soft starter, a variable transformer or a switching power regulator, with the reason.",
+        "Notes that the device must be rated for the load current and for the resulting surge, and that the heat dissipated in the triac must be removed."
+      ],
+      "minWords": 90,
+      "id": "electronic-components-cmp-l9-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A thyristor latches on when triggered and turns off below the holding current.",
+        "A diac triggers a triac; an SCR is unidirectional; a triac is bidirectional.",
+        "Phase control sets the power by the firing angle, at the cost of harmonic current and poor power factor."
+      ],
+      "nextSteps": [
+        "Continue to Module 4: the operational amplifier as a signal interface.",
+        "Review power quality before recommending phase control for a large load."
+      ],
+      "id": "electronic-components-cmp-l9-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.6",
+          "objectiveIds": [
+            "cmp-l9-obj1",
+            "cmp-l9-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained the switching devices and the conditions under which each conducts."
+        },
+        {
+          "competencyId": "C2.6",
+          "objectiveIds": [
+            "cmp-l9-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Evaluated a power-control arrangement including its effect on power quality and proposed an alternative."
+        }
+      ],
+      "id": "electronic-components-cmp-l9-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "10 tyrystor trak diak.pdf",
+          "identifier": "DOC-3D942FD97E64 (sha256 3d942fd97e64e721...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Thyristor, triac and diac lecture: device construction, triggering and conduction behaviour."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for thyristor and phase-control circuits."
+        }
+      ],
+      "id": "electronic-components-cmp-l9-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "10 tyrystor trak diak.pdf",
+      "identifier": "DOC-3D942FD97E64 (sha256 3d942fd97e64e721...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Thyristor, triac and diac lecture: device construction, triggering and conduction behaviour."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for thyristor and phase-control circuits."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l9",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Latching conduction and holding current in a thyristor",
+      "Phase-control conduction angle",
+      "Harmonic current produced by phase control"
+    ],
+    "educationalModels": [
+      "Resistive load in phase control",
+      "Ideal thyristor that conducts fully once fired"
+    ],
+    "illustrativeData": [
+      "The 230 V, 23 ohm heater example"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

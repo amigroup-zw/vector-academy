@@ -1,655 +1,670 @@
 {
-    "id":  "electrical-fundamentals-l1",
-    "courseId":  "electrical-fundamentals",
-    "moduleId":  "m1",
-    "title":  "Circuit Fundamentals: Sources, Loads and Closed Paths",
-    "subtitle":  "The physical quantities that describe a circuit, and the conditions under which power is actually delivered",
-    "estimatedMinutes":  45,
-    "prerequisites":  [
-                          "Basic algebra, percentages and unit conversion"
-                      ],
-    "objectives":  [
-                       {
-                           "id":  "ef1-obj-1",
-                           "statement":  "Define voltage, current and resistance physically and state the units and dimensions of each.",
-                           "kind":  "know"
-                       },
-                       {
-                           "id":  "ef1-obj-2",
-                           "statement":  "State Ohm\u0027s law and apply it to a simple series circuit, checking units and plausibility.",
-                           "kind":  "do"
-                       },
-                       {
-                           "id":  "ef1-obj-3",
-                           "statement":  "Distinguish power from energy and compute both for a given load and operating point.",
-                           "kind":  "do"
-                       },
-                       {
-                           "id":  "ef1-obj-4",
-                           "statement":  "Explain why an open or short circuit produces a characteristic failure mode, and identify which.",
-                           "kind":  "know"
-                       },
-                       {
-                           "id":  "ef1-obj-5",
-                           "statement":  "Choose a resistor rating (resistance and power) for a given application with a stated margin.",
-                           "kind":  "prove"
-                       }
-                   ],
-    "blocks":  [
-                   {
-                       "id":  "ef1-b01",
-                       "type":  "explanation",
-                       "heading":  "1. Learning context and prerequisites",
-                       "paragraphs":  [
-                                          "Every technical decision in electrical work â€” from choosing a cable to judging a safety case â€” rests on three quantities: voltage, current and resistance. The purpose of this lesson is not to memorise them but to establish the physical meaning of each, the relationship between them, and the consequences of getting them wrong.",
-                                          "The central idea is that current flows only around a complete loop. A source, a load and a conducting path are all necessary; remove any one of them and the circuit stops working. Most first-time faults are not exotic: they are a missing connection, a broken conductor, or a protection device that has done its job.",
-                                          "You are assumed to be comfortable with basic algebra and unit conversion. No prior electrical experience is assumed."
-                                      ],
-                       "keyPoints":  [
-                                         "Voltage drives, current flows, resistance opposes â€” and all three are interdependent.",
-                                         "A circuit must be a closed loop for current to flow.",
-                                         "Power is the rate of energy conversion; energy is what the customer pays for."
-                                     ]
-                   },
-                   {
-                       "id":  "ef1-b02",
-                       "type":  "terminology",
-                       "heading":  "2. Terminology, symbols and units",
-                       "terms":  [
-                                     {
-                                         "term":  "Voltage",
-                                         "symbol":  "V (or U)",
-                                         "unit":  "volt (V) = joule per coulomb",
-                                         "meaning":  "Potential difference: the energy transferred per unit charge between two points."
-                                     },
-                                     {
-                                         "term":  "Current",
-                                         "symbol":  "I",
-                                         "unit":  "ampere (A) = coulomb per second",
-                                         "meaning":  "Rate of flow of electric charge."
-                                     },
-                                     {
-                                         "term":  "Resistance",
-                                         "symbol":  "R",
-                                         "unit":  "ohm (Î©) = volt per ampere",
-                                         "meaning":  "Opposition to current flow, converting electrical energy to heat."
-                                     },
-                                     {
-                                         "term":  "Power",
-                                         "symbol":  "P",
-                                         "unit":  "watt (W) = joule per second",
-                                         "meaning":  "Rate of energy transfer or conversion."
-                                     },
-                                     {
-                                         "term":  "Energy",
-                                         "symbol":  "E",
-                                         "unit":  "watt-hour (Wh), kilowatt-hour (kWh)",
-                                         "meaning":  "The quantity actually consumed; the basis of billing."
-                                     },
-                                     {
-                                         "term":  "EMF",
-                                         "symbol":  "E",
-                                         "unit":  "volt (V)",
-                                         "meaning":  "The open-circuit voltage of a source, before the internal resistance causes a drop."
-                                     },
-                                     {
-                                         "term":  "Internal resistance",
-                                         "symbol":  "r",
-                                         "unit":  "ohm (Î©)",
-                                         "meaning":  "Resistance inside a source, causing terminal voltage to fall under load."
-                                     },
-                                     {
-                                         "term":  "Continuity",
-                                         "unit":  "â€”",
-                                         "meaning":  "The presence of a low-resistance conducting path."
-                                     }
-                                 ]
-                   },
-                   {
-                       "id":  "ef1-b03",
-                       "type":  "explanation",
-                       "heading":  "3. The physical meaning of the three quantities",
-                       "paragraphs":  [
-                                          "Voltage is a measure of the difference in electrical potential between two points. It is best understood as the energy given to each unit of charge as it moves through a potential difference: V = E/Q, with E in joules and Q in coulombs. A volt is therefore a joule per coulomb.",
-                                          "Current measures how much charge moves per second: I = Q/t. One ampere is one coulomb per second. Current is a flow rate and requires a complete path.",
-                                          "Resistance describes how strongly a conductor opposes that flow. For an ohmic conductor at a fixed temperature, current is proportional to the voltage across it and inversely proportional to its resistance â€” Ohm\u0027s law. The proportionality is the definition of an ohmic conductor; real components are only approximately ohmic, and the deviation matters in lamp filaments, diodes and semiconductors."
-                                      ],
-                       "keyPoints":  [
-                                         "Dimensions matter: V = J/C, A = C/s, Î© = V/A.",
-                                         "Ohm\u0027s law describes a linear, temperature-dependent relationship, not a universal law of nature.",
-                                         "A voltmeter measures potential difference; an ammeter measures flow and must be inserted in series."
-                                     ]
-                   },
-                   {
-                       "id":  "ef1-b04",
-                       "type":  "equation",
-                       "symbol":  "V",
-                       "expression":  "V = I Ã— R",
-                       "unit":  "V",
-                       "kind":  "definition",
-                       "description":  "Ohm\u0027s law relating potential difference, current and resistance for an ohmic conductor.",
-                       "assumptions":  [
-                                           "The component is ohmic over the range considered.",
-                                           "Temperature is fixed: resistance of a metal conductor changes by roughly 0.4 %/Â°C for copper.",
-                                           "The measurement is at the component\u0027s terminals, not at the source, so cable and connection drops are excluded."
-                                       ]
-                   },
-                   {
-                       "id":  "ef1-b05",
-                       "type":  "equation",
-                       "symbol":  "P",
-                       "expression":  "P = V Ã— I   (and equivalently P = IÂ²R = VÂ²/R)",
-                       "unit":  "W",
-                       "kind":  "relationship",
-                       "description":  "Electrical power in a component, with the algebraic forms appropriate to the quantities that are known.",
-                       "assumptions":  [
-                                           "DC or RMS values are used, so the same relationships apply to AC.",
-                                           "The power is the total in the component; a real conductor also dissipates some power in its own resistance.",
-                                           "Sign conventions: power absorbed by a load is positive; power delivered by a source is negative under the passive sign convention."
-                                       ]
-                   },
-                   {
-                       "id":  "ef1-b06",
-                       "type":  "explanation",
-                       "heading":  "4. Closed paths and the two characteristic failures",
-                       "paragraphs":  [
-                                          "Current requires an unbroken conducting path back to the source. An open circuit â€” a broken conductor, an open switch, a blown fuse â€” removes that path. The symptom is that nothing operates, and the electrical signature is that no current flows while the full source voltage appears across the break.",
-                                          "A short circuit â€” a conducting path of negligible resistance bypassing the intended load â€” produces the opposite signature: very high current, very low voltage across the load, and rapid heating at the fault. This is why protection exists: a fuse or breaker is deliberately the weakest link in the circuit, and it is designed to fail predictably rather than the wiring.",
-                                          "Distinguishing the two is the first diagnostic skill in electrical work: measure the voltage across the suspect device and the voltage across the supply. Voltage present across a device that is not working indicates an open circuit in that device\u0027s path; full supply voltage with no load voltage and a hot or failed protection indicates a short."
-                                      ],
-                       "keyPoints":  [
-                                         "Open circuit: no current, full voltage across the break.",
-                                         "Short circuit: excessive current, collapsed voltage, heat at the fault.",
-                                         "Protection is a deliberate weak link and is never bypassed."
-                                     ]
-                   },
-                   {
-                       "id":  "ef1-b07",
-                       "type":  "workedExample",
-                       "heading":  "5. Worked example â€” a lamp that will not light",
-                       "given":  [
-                                     {
-                                         "label":  "Supply",
-                                         "value":  "12 V battery, internal resistance 0.05 Î©"
-                                     },
-                                     {
-                                         "label":  "Lamp",
-                                         "value":  "12 V, 21 W (modelled as a resistor)"
-                                     },
-                                     {
-                                         "label":  "Switch",
-                                         "value":  "closed"
-                                     },
-                                     {
-                                         "label":  "Measured lamp voltage",
-                                         "value":  "0.0 V"
-                                     },
-                                     {
-                                         "label":  "Measured supply voltage",
-                                         "value":  "12.0 V"
-                                     }
-                                 ],
-                       "unknown":  "The most likely fault and the evidence that would confirm it",
-                       "method":  [
-                                      "Step 1 â€” the lamp is modelled as a resistor: R = VÂ²/P = 12Â² / 21 = 6.857 Î©.",
-                                      "Step 2 â€” expected operating current: I = V/R = 12 / 6.857 = 1.75 A.",
-                                      "Step 3 â€” expected power: P = V Ã— I = 12 Ã— 1.75 = 21 W (as rated).",
-                                      "Step 4 â€” the measurement: the supply shows its full 12.0 V while the lamp shows 0.0 V. A full supply voltage with zero voltage across the load means there is no current flowing, so the fault is an OPEN circuit in the lamp\u0027s path, not a short.",
-                                      "Step 5 â€” where is it? The open may be at the switch, at the lamp\u0027s connection, or within the lamp filament. The next measurement must discriminate: measure the voltage across the switch. If the switch shows 12 V, the open is downstream of the switch; if it shows 0 V, the open is at or before the switch.",
-                                      "Step 6 â€” expected reading after the fault is found: once continuity is restored, the lamp should read approximately 11.94 V with a current of about 1.75 A, the small difference being the source\u0027s internal resistance."
-                                  ],
-                       "result":  "The signature is an open circuit in the lamp path (switch, connection or filament), located by measuring the voltage across the switch to split the circuit in two.",
-                       "unitCheck":  "R = VÂ²/P gives (VÂ²)/(VÂ·A) = V/A = Î©. I = V/R gives V/Î© = A. The product VÂ·I gives W, consistent with the rated 21 W.",
-                       "assumptions":  [
-                                           "The lamp is modelled as a pure resistor, which is a simplification: a real filament\u0027s resistance rises with temperature, so the inrush current is much higher than the running current.",
-                                           "The battery is modelled with a fixed internal resistance of 0.05 Î©.",
-                                           "Measurements are taken with an instrument of sufficiently high input impedance to avoid loading the circuit."
-                                       ],
-                       "limitations":  [
-                                           "The filament model does not capture the cold-resistance inrush current, which matters for fuse selection.",
-                                           "A partially degraded filament may still show a measurable voltage while failing to reach rated power.",
-                                           "Corroded connectors can present high resistance rather than a clean open, producing a dim lamp rather than a dark one."
-                                       ]
-                   },
-                   {
-                       "id":  "ef1-b08",
-                       "type":  "guidedCalculation",
-                       "heading":  "6. Guided calculation â€” sizing a series resistor",
-                       "prompt":  "A 12 V supply drives a component rated 0.25 W that requires 15 mA. Calculate the series resistance, the power dissipated in it, and the closest standard value. Change the current and check that your power figure rises as expected.",
-                       "inputs":  [
-                                      {
-                                          "key":  "vs",
-                                          "label":  "Supply voltage",
-                                          "value":  12,
-                                          "unit":  "V"
-                                      },
-                                      {
-                                          "key":  "i",
-                                          "label":  "Load current",
-                                          "value":  0.015,
-                                          "unit":  "A",
-                                          "options":  [
-                                                          0.005,
-                                                          0.015,
-                                                          0.05,
-                                                          0.1
-                                                      ]
-                                      },
-                                      {
-                                          "key":  "vload",
-                                          "label":  "Load voltage",
-                                          "value":  3.6,
-                                          "unit":  "V"
-                                      },
-                                      {
-                                          "key":  "pderate",
-                                          "label":  "Resistor derating factor",
-                                          "value":  0.5,
-                                          "unit":  "(dimensionless)"
-                                      }
-                                  ],
-                       "steps":  [
-                                     "Resistor voltage: V_R = V_supply - V_load = 12 - 3.6 = 8.4 V.",
-                                     "Resistance: R = V_R / I = 8.4 / 0.015 = 560 Î©.",
-                                     "Power in the resistor: P = V_R Ã— I = 8.4 Ã— 0.015 = 0.126 W.",
-                                     "Apply the derating factor: the rated power must be at least 0.126 / 0.5 = 0.252 W, so a 0.5 W part is chosen.",
-                                     "Nearest standard value: 560 Î© is an E24 value, so no rounding is needed."
-                                 ],
-                       "answer":  "R = 560 Î©, P = 0.126 W, derated rating 0.252 W, so a 560 Î© 0.5 W resistor is specified.",
-                       "numericAnswer":  560,
-                       "toleranceValue":  1,
-                       "answerUnit":  "Î©",
-                       "tolerance":  "State the voltage across the resistor before dividing by the current, and check that the power figure is consistent with VÂ²/R."
-                   },
-                   {
-                       "id":  "ef1-b09",
-                       "type":  "table",
-                       "heading":  "7. Working ranges and typical behaviour",
-                       "caption":  "Indicative magnitudes for the quantities used in this lesson. Values are representative for teaching and must be taken from the specific component data in real work.",
-                       "illustrative":  true,
-                       "columns":  [
-                                       "Quantity",
-                                       "Symbol",
-                                       "Typical range in low-voltage DC work",
-                                       "Unit"
-                                   ],
-                       "rows":  [
-                                    [
-                                        "Small signal / logic level",
-                                        "V",
-                                        "1.8 - 5",
-                                        "V"
-                                    ],
-                                    [
-                                        "Control and lamp circuits",
-                                        "V",
-                                        "12 - 48",
-                                        "V"
-                                    ],
-                                    [
-                                        "Mains single phase (illustrative)",
-                                        "V",
-                                        "230 (230 V systems use a different regime and are outside this course)",
-                                        "V"
-                                    ],
-                                    [
-                                        "Telephone and instrumentation",
-                                        "I",
-                                        "0.1 mA - 50 mA",
-                                        "A"
-                                    ],
-                                    [
-                                        "Lamp and small motor circuits",
-                                        "I",
-                                        "0.1 - 10",
-                                        "A"
-                                    ],
-                                    [
-                                        "Signal and logic",
-                                        "R",
-                                        "100 Î© - 100 kÎ©",
-                                        "Î©"
-                                    ],
-                                    [
-                                        "Heater and load elements",
-                                        "R",
-                                        "1 Î© - 100 Î©",
-                                        "Î©"
-                                    ],
-                                    [
-                                        "Battery capacity",
-                                        "E",
-                                        "1 - 100 Wh for portable equipment",
-                                        "Wh"
-                                    ]
-                                ]
-                   },
-                   {
-                       "id":  "ef1-b10",
-                       "type":  "practical",
-                       "heading":  "8. Practical activity â€” proving the open-circuit signature",
-                       "objective":  "Confirm the electrical signature of an open circuit by measurement, and practise splitting a circuit with a voltage test rather than by assumption.",
-                       "steps":  [
-                                     "Build the 12 V lamp circuit from the worked example with the switch in the closed position.",
-                                     "Measure the supply voltage and the lamp voltage, and record both.",
-                                     "Measure the voltage across the switch and use it to locate the open.",
-                                     "Restore continuity and re-measure to confirm the expected operating point.",
-                                     "Record each measurement with the expected value beside it and state why the measurement discriminates between the two candidate faults."
-                                 ],
-                       "safety":  [
-                                      "This activity uses a low-voltage DC circuit only.",
-                                      "Even at 12 V the current available from a large battery can exceed the safe touch current and can start a fire; use a fused supply and the correct protective conductor.",
-                                      "Never probe across a live mains circuit. Real measurement practice requires the safe isolation sequence taught later in this module."
-                                  ],
-                       "evidence":  [
-                                        "A table of measured and expected values for supply, switch and lamp.",
-                                        "A statement of the signature that identified the fault as open rather than short.",
-                                        "The reasoning for the order in which the measurements were taken."
-                                    ]
-                   },
-                   {
-                       "id":  "ef1-b11",
-                       "type":  "misconceptions",
-                       "heading":  "9. Common misconceptions",
-                       "items":  [
-                                     {
-                                         "claim":  "Current is used up by the components it passes through.",
-                                         "correction":  "Current is the same everywhere in a series circuit. Voltage is used up. Energy is what is consumed and converted."
-                                     },
-                                     {
-                                         "claim":  "A component rated 0.25 W can be supplied with 0.25 W indefinitely.",
-                                         "correction":  "Rating is a maximum at a stated case temperature. In practice the derating factor must be applied and the ambient temperature considered."
-                                     },
-                                     {
-                                         "claim":  "Ohm\u0027s law applies to every component.",
-                                         "correction":  "It applies to ohmic components at fixed temperature. A lamp filament, a diode and a PV cell are all strongly non-ohmic."
-                                     },
-                                     {
-                                         "claim":  "If the supply voltage is correct, the circuit is working.",
-                                         "correction":  "A full supply voltage can be present across an open circuit. Always measure across the load."
-                                     }
-                                 ]
-                   },
-                   {
-                       "id":  "ef1-b12",
-                       "type":  "questionSet",
-                       "heading":  "10. Knowledge assessment",
-                       "questions":  [
-                                         {
-                                             "id":  "ef1-q1",
-                                             "question":  "A 12 V source drives a 6.857 Î© lamp. The current is approximately:",
-                                             "options":  [
-                                                             "0.57 A",
-                                                             "1.75 A",
-                                                             "12 A",
-                                                             "82 A"
-                                                         ],
-                                             "correctIndex":  1,
-                                             "explanation":  "I = V/R = 12 / 6.857 = 1.75 A.",
-                                             "hints":  [
-                                                           "Use Ohm\u0027s law with the voltage across the component.",
-                                                           "Divide 12 by 6.857.",
-                                                           "The answer should be of the order of a couple of amps for a lamp."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "0":  "That is the conductance in siemens, not the current in amperes.",
-                                                                    "2":  "That would require a near-zero resistance.",
-                                                                    "3":  "That is the power in watts divided by something else."
-                                                                },
-                                             "assesses":  [
-                                                              "ef1-obj-2"
-                                                          ]
-                                         },
-                                         {
-                                             "id":  "ef1-q2",
-                                             "question":  "A 12 V, 21 W lamp is modelled as a resistor. Its resistance is approximately:",
-                                             "options":  [
-                                                             "0.57 Î©",
-                                                             "1.75 Î©",
-                                                             "6.86 Î©",
-                                                             "12.6 Î©"
-                                                         ],
-                                             "correctIndex":  2,
-                                             "explanation":  "R = VÂ²/P = 144 / 21 = 6.86 Î©.",
-                                             "hints":  [
-                                                           "Choose the form of Ohm\u0027s law that uses the quantities you have.",
-                                                           "R = VÂ²/P.",
-                                                           "144 divided by 21 is about 6.9."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "0":  "That is the reciprocal of the correct value.",
-                                                                    "1":  "That is the current, not the resistance.",
-                                                                    "3":  "That is close to the rated voltage and has no dimensional basis here."
-                                                                },
-                                             "assesses":  [
-                                                              "ef1-obj-2"
-                                                          ]
-                                         },
-                                         {
-                                             "id":  "ef1-q3",
-                                             "question":  "The supply reads 12.0 V and the lamp reads 0.0 V. The most likely fault is:",
-                                             "options":  [
-                                                             "A short circuit across the lamp",
-                                                             "An open circuit in the lamp path",
-                                                             "The battery is flat",
-                                                             "The lamp is over-rated"
-                                                         ],
-                                             "correctIndex":  1,
-                                             "explanation":  "Full supply voltage with zero voltage across the load means no current is flowing, so the fault is an open circuit. A short circuit would collapse the supply voltage and generate heat at the fault.",
-                                             "hints":  [
-                                                           "Ask what the current is doing.",
-                                                           "Voltage across a load with no current means the load is not connected.",
-                                                           "Compare the signature of an open circuit with that of a short circuit."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "0":  "A short would collapse the voltage and heat the fault.",
-                                                                    "2":  "A flat battery would show a reduced supply voltage, not a full one.",
-                                                                    "3":  "The lamp rating does not determine whether current flows."
-                                                                },
-                                             "assesses":  [
-                                                              "ef1-obj-4"
-                                                          ]
-                                         },
-                                         {
-                                             "id":  "ef1-q4",
-                                             "question":  "A resistor dissipating 0.126 W is required in free air. A sensible specification is:",
-                                             "options":  [
-                                                             "0.25 W",
-                                                             "0.5 W, allowing for derating",
-                                                             "0.1 W, because the power is known",
-                                                             "0.25 W, because the rating is a maximum"
-                                                         ],
-                                             "correctIndex":  1,
-                                             "explanation":  "Ratings are maxima at a stated case temperature. A 50 % derating factor gives 0.252 W required, so a 0.5 W part is selected.",
-                                             "hints":  [
-                                                           "A component rating is a maximum, not a target.",
-                                                           "Consider ambient temperature and the margin a designer normally holds.",
-                                                           "0.126 W divided by a derating factor of 0.5 gives 0.252 W."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "0":  "That leaves no margin at all above the calculated dissipation.",
-                                                                    "2":  "That rating is below the calculated dissipation and would overheat.",
-                                                                    "3":  "Selecting the rating equal to the calculation ignores temperature and tolerance."
-                                                                },
-                                             "assesses":  [
-                                                              "ef1-obj-5",
-                                                              "ef1-obj-3"
-                                                          ]
-                                         },
-                                         {
-                                             "id":  "ef1-q0",
-                                             "question":  "Which pair of quantity and unit is correct?",
-                                             "options":  [
-                                                             "Voltage measured in amperes",
-                                                             "Current measured in volts",
-                                                             "Resistance measured in ohms",
-                                                             "Power measured in joules"
-                                                         ],
-                                             "correctIndex":  2,
-                                             "explanation":  "Resistance is measured in ohms, defined as volts per ampere. Voltage is measured in volts (joules per coulomb), current in amperes (coulombs per second) and power in watts (joules per second) — note that joules alone is an energy, not a power.",
-                                             "hints":  [
-                                                           "Work from the dimensional definitions: V = J/C, A = C/s, ohm = V/A.",
-                                                           "An ohm is a volt per ampere.",
-                                                           "Power is watts; the unit of energy is joules."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "3":  "Joules are a unit of energy; power is measured in watts.",
-                                                                    "1":  "Volts are the unit of voltage and of potential difference.",
-                                                                    "0":  "Amperes are the unit of current, not of voltage."
-                                                                },
-                                             "assesses":  [
-                                                              "ef1-obj-1"
-                                                          ]
-                                         }
-                                     ]
-                   },
-                   {
-                       "id":  "ef1-b13",
-                       "type":  "openResponse",
-                       "heading":  "11. Applied engineering assessment",
-                       "prompt":  "A 12 V lamp circuit works when the switch is closed but the lamp is dim, and the supply voltage reads 11.4 V instead of 12.0 V. Explain what the measurements indicate, what additional evidence you would collect, and how you would distinguish a high-resistance connection from a degraded lamp. Support your answer with the relationships developed in this lesson.",
-                       "assesses":  [
-                                        "ef1-obj-3",
-                                        "ef1-obj-4",
-                                        "ef1-obj-5"
-                                    ],
-                       "criteria":  [
-                                        "Uses the measured supply voltage to compute the current that must be flowing and compares it with the expected operating current.",
-                                        "Identifies that a dim lamp with a depressed supply voltage points to excess series resistance rather than an open circuit.",
-                                        "Proposes discriminating measurements: measure the voltage across each connection in turn, compare connector temperature rise under load, and measure the lamp\u0027s resistance in isolation.",
-                                        "States that a high-resistance connection shows a voltage drop across the joint while a degraded lamp shows a correct supply voltage with reduced lamp voltage.",
-                                        "Explains the safety implication of a high-resistance connection: continued operation causes heating and a potential fire risk.",
-                                        "Recommends the correct repair for each case and states how it would be verified."
-                                    ],
-                       "minWords":  130
-                   },
-                   {
-                       "id":  "ef1-b14",
-                       "type":  "references",
-                       "heading":  "12. Technical references and further reading",
-                       "items":  [
-                                     {
-                                         "author":  "Hughes, E. E. and Hiley, D. R.",
-                                         "title":  "Electrical and Electronic Technology",
-                                         "edition":  "12th edition",
-                                         "publisher":  "Pearson",
-                                         "access":  "library",
-                                         "verified":  "title-verified",
-                                         "note":  "Standard foundation text for circuit theory, units and component behaviour."
-                                     },
-                                     {
-                                         "author":  "Floyd, T. L.",
-                                         "title":  "Principles of Electric Circuits",
-                                         "edition":  "9th edition",
-                                         "publisher":  "Pearson",
-                                         "access":  "library",
-                                         "verified":  "title-verified",
-                                         "note":  "Worked examples on Ohm\u0027s law, power, series and parallel circuits and component ratings."
-                                     },
-                                     {
-                                         "author":  "International Electrotechnical Commission",
-                                         "title":  "IEC 60068 series, Environmental testing",
-                                         "access":  "standards-body",
-                                         "verified":  "title-verified",
-                                         "note":  "Reference context for temperature derating and component environmental limits; edition and clause to be confirmed by the reviewer."
-                                     }
-                                 ]
-                   },
-                   {
-                       "id":  "ef1-b15",
-                       "type":  "summary",
-                       "heading":  "13. Learning summary",
-                       "points":  [
-                                      "Voltage is energy per charge, current is charge per second, resistance is volts per ampere.",
-                                      "Ohm\u0027s law and the three power forms are the working relationships of this discipline.",
-                                      "Current flows only in a closed loop; an open circuit removes the path, a short circuit removes the load.",
-                                      "The measured signature â€” voltage across the load â€” is the first diagnostic step, and it separates open from short faults.",
-                                      "Component ratings are maxima: derating, ambient temperature and tolerance must be applied in any design decision."
-                                  ],
-                       "nextSteps":  [
-                                         "Complete the open-circuit signature activity.",
-                                         "Continue with Voltage, Current, Resistance and Power, where the temperature dependence of resistance and power ratings are developed."
-                                     ]
-                   },
-                   {
-                       "id":  "ef1-b16",
-                       "type":  "competencyEvidence",
-                       "heading":  "14. Competency evidence and progression",
-                       "items":  [
-                                     {
-                                         "competencyId":  "c1",
-                                         "objectiveIds":  [
-                                                              "ef1-obj-1",
-                                                              "ef1-obj-4"
-                                                          ],
-                                         "evidenceType":  "knowledge",
-                                         "note":  "Explanation of circuit fundamentals and system behaviour."
-                                     },
-                                     {
-                                         "competencyId":  "c2",
-                                         "objectiveIds":  [
-                                                              "ef1-obj-2",
-                                                              "ef1-obj-3"
-                                                          ],
-                                         "evidenceType":  "knowledge",
-                                         "note":  "Application of Ohm\u0027s law and power relationships with unit checks."
-                                     },
-                                     {
-                                         "competencyId":  "c5",
-                                         "objectiveIds":  [
-                                                              "ef1-obj-5"
-                                                          ],
-                                         "evidenceType":  "simulated",
-                                         "note":  "Component and circuit specification with stated margins."
-                                     }
-                                 ]
-                   }
-               ],
-    "references":  [
-                       {
-                           "author":  "Hughes, E. E. and Hiley, D. R.",
-                           "title":  "Electrical and Electronic Technology",
-                           "edition":  "12th edition",
-                           "publisher":  "Pearson",
-                           "access":  "library",
-                           "verified":  "title-verified"
-                       }
-                   ],
-    "provenance":  {
-                       "origin":  "authored",
-                       "sourceLessonId":  "l1",
-                       "migratedAt":  "2026-11-12",
-                       "requiresReview":  false,
-                       "note":  "Authored to the structured technical lesson standard."
-                   },
-    "review":  {
-                   "reviewer":  "unreviewed",
-                   "reviewDate":  "2026-11-12",
-                   "reviewVersion":  "2.0.0",
-                   "status":  "unreviewed"
-               },
-    "integrity":  {
-                      "establishedPrinciples":  [
-                                                    "Charge conservation: current is the same at every point of a series path.",
-                                                    "Energy conservation: power is converted, not created; source power equals sum of dissipated power in a steady-state circuit.",
-                                                    "Ohm\u0027s law for ohmic conductors at fixed temperature.",
-                                                    "Power relationships P = VI = IÂ²R = VÂ²/R and the dimensional identities V = J/C, A = C/s, Î© = V/A.",
-                                                    "Metallic conductors have a positive temperature coefficient of resistance (copper approximately +0.4 %/Â°C)."
-                                                ],
-                      "educationalModels":  [
-                                                "Lamp modelled as a fixed resistance equal to VÂ²/P at its rated point, ignoring the temperature-dependent filament resistance.",
-                                                "Battery modelled as an ideal voltage source in series with a fixed internal resistance.",
-                                                "Component ratings quoted as absolute maxima at a stated case temperature, with a conventional 50 % derating factor used for the design example."
-                                            ],
-                      "illustrativeData":  [
-                                               "Illustrative module, lamp and resistor values used throughout the worked examples.",
-                                               "Working-range table in section 7."
-                                           ],
-                      "manufacturerData":  [
-
-                                           ],
-                      "engineeringRequirements":  [
-                                                      "Component ratings and derating practice as referenced in the environmental and component standards listed below."
-                                                  ]
-                  }
+  "id": "electrical-fundamentals-l1",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m1",
+  "title": "Circuit Fundamentals: Sources, Loads and Closed Paths",
+  "subtitle": "The physical quantities that describe a circuit, and the conditions under which power is actually delivered",
+  "estimatedMinutes": 45,
+  "prerequisites": [
+    "Basic algebra, percentages and unit conversion"
+  ],
+  "objectives": [
+    {
+      "id": "ef1-obj-1",
+      "statement": "Define voltage, current and resistance physically and state the units and dimensions of each.",
+      "kind": "know"
+    },
+    {
+      "id": "ef1-obj-2",
+      "statement": "State Ohm's law and apply it to a simple series circuit, checking units and plausibility.",
+      "kind": "do"
+    },
+    {
+      "id": "ef1-obj-3",
+      "statement": "Distinguish power from energy and compute both for a given load and operating point.",
+      "kind": "do"
+    },
+    {
+      "id": "ef1-obj-4",
+      "statement": "Explain why an open or short circuit produces a characteristic failure mode, and identify which.",
+      "kind": "know"
+    },
+    {
+      "id": "ef1-obj-5",
+      "statement": "Choose a resistor rating (resistance and power) for a given application with a stated margin.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef1-b01",
+      "type": "explanation",
+      "heading": "1. Learning context and prerequisites",
+      "paragraphs": [
+        "Every technical decision in electrical work — from choosing a cable to judging a safety case — rests on three quantities: voltage, current and resistance. The purpose of this lesson is not to memorise them but to establish the physical meaning of each, the relationship between them, and the consequences of getting them wrong.",
+        "The central idea is that current flows only around a complete loop. A source, a load and a conducting path are all necessary; remove any one of them and the circuit stops working. Most first-time faults are not exotic: they are a missing connection, a broken conductor, or a protection device that has done its job.",
+        "You are assumed to be comfortable with basic algebra and unit conversion. No prior electrical experience is assumed."
+      ],
+      "keyPoints": [
+        "Voltage drives, current flows, resistance opposes — and all three are interdependent.",
+        "A circuit must be a closed loop for current to flow.",
+        "Power is the rate of energy conversion; energy is what the customer pays for."
+      ]
+    },
+    {
+      "id": "ef1-b02",
+      "type": "terminology",
+      "heading": "2. Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Voltage",
+          "symbol": "V (or U)",
+          "unit": "volt (V) = joule per coulomb",
+          "meaning": "Potential difference: the energy transferred per unit charge between two points."
+        },
+        {
+          "term": "Current",
+          "symbol": "I",
+          "unit": "ampere (A) = coulomb per second",
+          "meaning": "Rate of flow of electric charge."
+        },
+        {
+          "term": "Resistance",
+          "symbol": "R",
+          "unit": "ohm (Ω) = volt per ampere",
+          "meaning": "Opposition to current flow, converting electrical energy to heat."
+        },
+        {
+          "term": "Power",
+          "symbol": "P",
+          "unit": "watt (W) = joule per second",
+          "meaning": "Rate of energy transfer or conversion."
+        },
+        {
+          "term": "Energy",
+          "symbol": "E",
+          "unit": "watt-hour (Wh), kilowatt-hour (kWh)",
+          "meaning": "The quantity actually consumed; the basis of billing."
+        },
+        {
+          "term": "EMF",
+          "symbol": "E",
+          "unit": "volt (V)",
+          "meaning": "The open-circuit voltage of a source, before the internal resistance causes a drop."
+        },
+        {
+          "term": "Internal resistance",
+          "symbol": "r",
+          "unit": "ohm (Ω)",
+          "meaning": "Resistance inside a source, causing terminal voltage to fall under load."
+        },
+        {
+          "term": "Continuity",
+          "unit": "—",
+          "meaning": "The presence of a low-resistance conducting path."
+        }
+      ]
+    },
+    {
+      "id": "ef1-b03",
+      "type": "explanation",
+      "heading": "3. The physical meaning of the three quantities",
+      "paragraphs": [
+        "Voltage is a measure of the difference in electrical potential between two points. It is best understood as the energy given to each unit of charge as it moves through a potential difference: V = E/Q, with E in joules and Q in coulombs. A volt is therefore a joule per coulomb.",
+        "Current measures how much charge moves per second: I = Q/t. One ampere is one coulomb per second. Current is a flow rate and requires a complete path.",
+        "Resistance describes how strongly a conductor opposes that flow. For an ohmic conductor at a fixed temperature, current is proportional to the voltage across it and inversely proportional to its resistance — Ohm's law. The proportionality is the definition of an ohmic conductor; real components are only approximately ohmic, and the deviation matters in lamp filaments, diodes and semiconductors."
+      ],
+      "keyPoints": [
+        "Dimensions matter: V = J/C, A = C/s, Ω = V/A.",
+        "Ohm's law describes a linear, temperature-dependent relationship, not a universal law of nature.",
+        "A voltmeter measures potential difference; an ammeter measures flow and must be inserted in series."
+      ]
+    },
+    {
+      "id": "ef1-b04",
+      "type": "equation",
+      "symbol": "V",
+      "expression": "V = I × R",
+      "unit": "V",
+      "kind": "definition",
+      "description": "Ohm's law relating potential difference, current and resistance for an ohmic conductor.",
+      "assumptions": [
+        "The component is ohmic over the range considered.",
+        "Temperature is fixed: resistance of a metal conductor changes by roughly 0.4 %/°C for copper.",
+        "The measurement is at the component's terminals, not at the source, so cable and connection drops are excluded."
+      ]
+    },
+    {
+      "id": "ef1-b05",
+      "type": "equation",
+      "symbol": "P",
+      "expression": "P = V × I   (and equivalently P = I²R = V²/R)",
+      "unit": "W",
+      "kind": "relationship",
+      "description": "Electrical power in a component, with the algebraic forms appropriate to the quantities that are known.",
+      "assumptions": [
+        "DC or RMS values are used, so the same relationships apply to AC.",
+        "The power is the total in the component; a real conductor also dissipates some power in its own resistance.",
+        "Sign conventions: power absorbed by a load is positive; power delivered by a source is negative under the passive sign convention."
+      ]
+    },
+    {
+      "id": "ef1-b06",
+      "type": "explanation",
+      "heading": "4. Closed paths and the two characteristic failures",
+      "paragraphs": [
+        "Current requires an unbroken conducting path back to the source. An open circuit — a broken conductor, an open switch, a blown fuse — removes that path. The symptom is that nothing operates, and the electrical signature is that no current flows while the full source voltage appears across the break.",
+        "A short circuit — a conducting path of negligible resistance bypassing the intended load — produces the opposite signature: very high current, very low voltage across the load, and rapid heating at the fault. This is why protection exists: a fuse or breaker is deliberately the weakest link in the circuit, and it is designed to fail predictably rather than the wiring.",
+        "Distinguishing the two is the first diagnostic skill in electrical work: measure the voltage across the suspect device and the voltage across the supply. Voltage present across a device that is not working indicates an open circuit in that device's path; full supply voltage with no load voltage and a hot or failed protection indicates a short."
+      ],
+      "keyPoints": [
+        "Open circuit: no current, full voltage across the break.",
+        "Short circuit: excessive current, collapsed voltage, heat at the fault.",
+        "Protection is a deliberate weak link and is never bypassed."
+      ]
+    },
+    {
+      "id": "ef1-b07",
+      "type": "workedExample",
+      "heading": "5. Worked example — a lamp that will not light",
+      "given": [
+        {
+          "label": "Supply",
+          "value": "12 V battery, internal resistance 0.05 Ω"
+        },
+        {
+          "label": "Lamp",
+          "value": "12 V, 21 W (modelled as a resistor)"
+        },
+        {
+          "label": "Switch",
+          "value": "closed"
+        },
+        {
+          "label": "Measured lamp voltage",
+          "value": "0.0 V"
+        },
+        {
+          "label": "Measured supply voltage",
+          "value": "12.0 V"
+        }
+      ],
+      "unknown": "The most likely fault and the evidence that would confirm it",
+      "method": [
+        "Step 1 — the lamp is modelled as a resistor: R = V²/P = 12² / 21 = 6.857 Ω.",
+        "Step 2 — expected operating current: I = V/R = 12 / 6.857 = 1.75 A.",
+        "Step 3 — expected power: P = V × I = 12 × 1.75 = 21 W (as rated).",
+        "Step 4 — the measurement: the supply shows its full 12.0 V while the lamp shows 0.0 V. A full supply voltage with zero voltage across the load means there is no current flowing, so the fault is an OPEN circuit in the lamp's path, not a short.",
+        "Step 5 — where is it? The open may be at the switch, at the lamp's connection, or within the lamp filament. The next measurement must discriminate: measure the voltage across the switch. If the switch shows 12 V, the open is downstream of the switch; if it shows 0 V, the open is at or before the switch.",
+        "Step 6 — expected reading after the fault is found: once continuity is restored, the lamp should read approximately 11.94 V with a current of about 1.75 A, the small difference being the source's internal resistance."
+      ],
+      "result": "The signature is an open circuit in the lamp path (switch, connection or filament), located by measuring the voltage across the switch to split the circuit in two.",
+      "unitCheck": "R = V²/P gives (V²)/(V·A) = V/A = Ω. I = V/R gives V/Ω = A. The product V·I gives W, consistent with the rated 21 W.",
+      "assumptions": [
+        "The lamp is modelled as a pure resistor, which is a simplification: a real filament's resistance rises with temperature, so the inrush current is much higher than the running current.",
+        "The battery is modelled with a fixed internal resistance of 0.05 Ω.",
+        "Measurements are taken with an instrument of sufficiently high input impedance to avoid loading the circuit."
+      ],
+      "limitations": [
+        "The filament model does not capture the cold-resistance inrush current, which matters for fuse selection.",
+        "A partially degraded filament may still show a measurable voltage while failing to reach rated power.",
+        "Corroded connectors can present high resistance rather than a clean open, producing a dim lamp rather than a dark one."
+      ]
+    },
+    {
+      "id": "ef1-b08",
+      "type": "guidedCalculation",
+      "heading": "6. Guided calculation — sizing a series resistor",
+      "prompt": "A 12 V supply drives a component rated 0.25 W that requires 15 mA. Calculate the series resistance, the power dissipated in it, and the closest standard value. Change the current and check that your power figure rises as expected.",
+      "inputs": [
+        {
+          "key": "vs",
+          "label": "Supply voltage",
+          "value": 12,
+          "unit": "V"
+        },
+        {
+          "key": "i",
+          "label": "Load current",
+          "value": 0.015,
+          "unit": "A",
+          "options": [
+            0.005,
+            0.015,
+            0.05,
+            0.1
+          ]
+        },
+        {
+          "key": "vload",
+          "label": "Load voltage",
+          "value": 3.6,
+          "unit": "V"
+        },
+        {
+          "key": "pderate",
+          "label": "Resistor derating factor",
+          "value": 0.5,
+          "unit": "(dimensionless)"
+        }
+      ],
+      "steps": [
+        "Resistor voltage: V_R = V_supply - V_load = 12 - 3.6 = 8.4 V.",
+        "Resistance: R = V_R / I = 8.4 / 0.015 = 560 Ω.",
+        "Power in the resistor: P = V_R × I = 8.4 × 0.015 = 0.126 W.",
+        "Apply the derating factor: the rated power must be at least 0.126 / 0.5 = 0.252 W, so a 0.5 W part is chosen.",
+        "Nearest standard value: 560 Ω is an E24 value, so no rounding is needed."
+      ],
+      "answer": "R = 560 Ω, P = 0.126 W, derated rating 0.252 W, so a 560 Ω 0.5 W resistor is specified.",
+      "numericAnswer": 560,
+      "toleranceValue": 1,
+      "answerUnit": "Ω",
+      "tolerance": "State the voltage across the resistor before dividing by the current, and check that the power figure is consistent with V²/R.",
+      "recompute": "(vs - vload) / i"
+    },
+    {
+      "id": "ef1-b09",
+      "type": "table",
+      "heading": "7. Working ranges and typical behaviour",
+      "caption": "Indicative magnitudes for the quantities used in this lesson. Values are representative for teaching and must be taken from the specific component data in real work.",
+      "illustrative": true,
+      "columns": [
+        "Quantity",
+        "Symbol",
+        "Typical range in low-voltage DC work",
+        "Unit"
+      ],
+      "rows": [
+        [
+          "Small signal / logic level",
+          "V",
+          "1.8 - 5",
+          "V"
+        ],
+        [
+          "Control and lamp circuits",
+          "V",
+          "12 - 48",
+          "V"
+        ],
+        [
+          "Mains single phase (illustrative)",
+          "V",
+          "230 (230 V systems use a different regime and are outside this course)",
+          "V"
+        ],
+        [
+          "Telephone and instrumentation",
+          "I",
+          "0.1 mA - 50 mA",
+          "A"
+        ],
+        [
+          "Lamp and small motor circuits",
+          "I",
+          "0.1 - 10",
+          "A"
+        ],
+        [
+          "Signal and logic",
+          "R",
+          "100 Ω - 100 kΩ",
+          "Ω"
+        ],
+        [
+          "Heater and load elements",
+          "R",
+          "1 Ω - 100 Ω",
+          "Ω"
+        ],
+        [
+          "Battery capacity",
+          "E",
+          "1 - 100 Wh for portable equipment",
+          "Wh"
+        ]
+      ]
+    },
+    {
+      "id": "ef1-b10",
+      "type": "practical",
+      "heading": "8. Practical activity — proving the open-circuit signature",
+      "objective": "Confirm the electrical signature of an open circuit by measurement, and practise splitting a circuit with a voltage test rather than by assumption.",
+      "steps": [
+        "Build the 12 V lamp circuit from the worked example with the switch in the closed position.",
+        "Measure the supply voltage and the lamp voltage, and record both.",
+        "Measure the voltage across the switch and use it to locate the open.",
+        "Restore continuity and re-measure to confirm the expected operating point.",
+        "Record each measurement with the expected value beside it and state why the measurement discriminates between the two candidate faults."
+      ],
+      "safety": [
+        "This activity uses a low-voltage DC circuit only.",
+        "Even at 12 V the current available from a large battery can exceed the safe touch current and can start a fire; use a fused supply and the correct protective conductor.",
+        "Never probe across a live mains circuit. Real measurement practice requires the safe isolation sequence taught later in this module."
+      ],
+      "evidence": [
+        "A table of measured and expected values for supply, switch and lamp.",
+        "A statement of the signature that identified the fault as open rather than short.",
+        "The reasoning for the order in which the measurements were taken."
+      ]
+    },
+    {
+      "id": "ef1-b11",
+      "type": "misconceptions",
+      "heading": "9. Common misconceptions",
+      "items": [
+        {
+          "claim": "Current is used up by the components it passes through.",
+          "correction": "Current is the same everywhere in a series circuit. Voltage is used up. Energy is what is consumed and converted."
+        },
+        {
+          "claim": "A component rated 0.25 W can be supplied with 0.25 W indefinitely.",
+          "correction": "Rating is a maximum at a stated case temperature. In practice the derating factor must be applied and the ambient temperature considered."
+        },
+        {
+          "claim": "Ohm's law applies to every component.",
+          "correction": "It applies to ohmic components at fixed temperature. A lamp filament, a diode and a PV cell are all strongly non-ohmic."
+        },
+        {
+          "claim": "If the supply voltage is correct, the circuit is working.",
+          "correction": "A full supply voltage can be present across an open circuit. Always measure across the load."
+        }
+      ]
+    },
+    {
+      "id": "ef1-b12",
+      "type": "questionSet",
+      "heading": "10. Knowledge assessment",
+      "questions": [
+        {
+          "id": "ef1-q1",
+          "question": "A 12 V source drives a 6.857 Ω lamp. The current is approximately:",
+          "options": [
+            "0.57 A",
+            "1.75 A",
+            "12 A",
+            "82 A"
+          ],
+          "correctIndex": 1,
+          "explanation": "I = V/R = 12 / 6.857 = 1.75 A.",
+          "hints": [
+            "Use Ohm's law with the voltage across the component.",
+            "Divide 12 by 6.857.",
+            "The answer should be of the order of a couple of amps for a lamp."
+          ],
+          "misconceptions": {
+            "0": "That is the conductance in siemens, not the current in amperes.",
+            "2": "That would require a near-zero resistance.",
+            "3": "That is the power in watts divided by something else."
+          },
+          "assesses": [
+            "ef1-obj-2"
+          ]
+        },
+        {
+          "id": "ef1-q2",
+          "question": "A 12 V, 21 W lamp is modelled as a resistor. Its resistance is approximately:",
+          "options": [
+            "0.57 Ω",
+            "1.75 Ω",
+            "6.86 Ω",
+            "12.6 Ω"
+          ],
+          "correctIndex": 2,
+          "explanation": "R = V²/P = 144 / 21 = 6.86 Ω.",
+          "hints": [
+            "Choose the form of Ohm's law that uses the quantities you have.",
+            "R = V²/P.",
+            "144 divided by 21 is about 6.9."
+          ],
+          "misconceptions": {
+            "0": "That is the reciprocal of the correct value.",
+            "1": "That is the current, not the resistance.",
+            "3": "That is close to the rated voltage and has no dimensional basis here."
+          },
+          "assesses": [
+            "ef1-obj-2"
+          ]
+        },
+        {
+          "id": "ef1-q3",
+          "question": "The supply reads 12.0 V and the lamp reads 0.0 V. The most likely fault is:",
+          "options": [
+            "A short circuit across the lamp",
+            "An open circuit in the lamp path",
+            "The battery is flat",
+            "The lamp is over-rated"
+          ],
+          "correctIndex": 1,
+          "explanation": "Full supply voltage with zero voltage across the load means no current is flowing, so the fault is an open circuit. A short circuit would collapse the supply voltage and generate heat at the fault.",
+          "hints": [
+            "Ask what the current is doing.",
+            "Voltage across a load with no current means the load is not connected.",
+            "Compare the signature of an open circuit with that of a short circuit."
+          ],
+          "misconceptions": {
+            "0": "A short would collapse the voltage and heat the fault.",
+            "2": "A flat battery would show a reduced supply voltage, not a full one.",
+            "3": "The lamp rating does not determine whether current flows."
+          },
+          "assesses": [
+            "ef1-obj-4"
+          ]
+        },
+        {
+          "id": "ef1-q4",
+          "question": "A resistor dissipating 0.126 W is required in free air. A sensible specification is:",
+          "options": [
+            "0.25 W",
+            "0.5 W, allowing for derating",
+            "0.1 W, because the power is known",
+            "0.25 W, because the rating is a maximum"
+          ],
+          "correctIndex": 1,
+          "explanation": "Ratings are maxima at a stated case temperature. A 50 % derating factor gives 0.252 W required, so a 0.5 W part is selected.",
+          "hints": [
+            "A component rating is a maximum, not a target.",
+            "Consider ambient temperature and the margin a designer normally holds.",
+            "0.126 W divided by a derating factor of 0.5 gives 0.252 W."
+          ],
+          "misconceptions": {
+            "0": "That leaves no margin at all above the calculated dissipation.",
+            "2": "That rating is below the calculated dissipation and would overheat.",
+            "3": "Selecting the rating equal to the calculation ignores temperature and tolerance."
+          },
+          "assesses": [
+            "ef1-obj-5",
+            "ef1-obj-3"
+          ]
+        },
+        {
+          "id": "ef1-q0",
+          "question": "Which pair of quantity and unit is correct?",
+          "options": [
+            "Voltage measured in amperes",
+            "Current measured in volts",
+            "Resistance measured in ohms",
+            "Power measured in joules"
+          ],
+          "correctIndex": 2,
+          "explanation": "Resistance is measured in ohms, defined as volts per ampere. Voltage is measured in volts (joules per coulomb), current in amperes (coulombs per second) and power in watts (joules per second) — note that joules alone is an energy, not a power.",
+          "hints": [
+            "Work from the dimensional definitions: V = J/C, A = C/s, ohm = V/A.",
+            "An ohm is a volt per ampere.",
+            "Power is watts; the unit of energy is joules."
+          ],
+          "misconceptions": {
+            "0": "Amperes are the unit of current, not of voltage.",
+            "1": "Volts are the unit of voltage and of potential difference.",
+            "3": "Joules are a unit of energy; power is measured in watts."
+          },
+          "assesses": [
+            "ef1-obj-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef1-b13",
+      "type": "openResponse",
+      "heading": "11. Applied engineering assessment",
+      "prompt": "A 12 V lamp circuit works when the switch is closed but the lamp is dim, and the supply voltage reads 11.4 V instead of 12.0 V. Explain what the measurements indicate, what additional evidence you would collect, and how you would distinguish a high-resistance connection from a degraded lamp. Support your answer with the relationships developed in this lesson.",
+      "assesses": [
+        "ef1-obj-3",
+        "ef1-obj-4",
+        "ef1-obj-5"
+      ],
+      "criteria": [
+        "Uses the measured supply voltage to compute the current that must be flowing and compares it with the expected operating current.",
+        "Identifies that a dim lamp with a depressed supply voltage points to excess series resistance rather than an open circuit.",
+        "Proposes discriminating measurements: measure the voltage across each connection in turn, compare connector temperature rise under load, and measure the lamp's resistance in isolation.",
+        "States that a high-resistance connection shows a voltage drop across the joint while a degraded lamp shows a correct supply voltage with reduced lamp voltage.",
+        "Explains the safety implication of a high-resistance connection: continued operation causes heating and a potential fire risk.",
+        "Recommends the correct repair for each case and states how it would be verified."
+      ],
+      "minWords": 130
+    },
+    {
+      "id": "ef1-b14",
+      "type": "references",
+      "heading": "12. Technical references and further reading",
+      "items": [
+        {
+          "author": "Hughes, E. E. and Hiley, D. R.",
+          "title": "Electrical and Electronic Technology",
+          "edition": "12th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Standard foundation text for circuit theory, units and component behaviour."
+        },
+        {
+          "author": "Floyd, T. L.",
+          "title": "Principles of Electric Circuits",
+          "edition": "9th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Worked examples on Ohm's law, power, series and parallel circuits and component ratings."
+        },
+        {
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60068 series, Environmental testing",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "note": "Reference context for temperature derating and component environmental limits; edition and clause to be confirmed by the reviewer."
+        }
+      ]
+    },
+    {
+      "id": "ef1-b15",
+      "type": "summary",
+      "heading": "13. Learning summary",
+      "points": [
+        "Voltage is energy per charge, current is charge per second, resistance is volts per ampere.",
+        "Ohm's law and the three power forms are the working relationships of this discipline.",
+        "Current flows only in a closed loop; an open circuit removes the path, a short circuit removes the load.",
+        "The measured signature — voltage across the load — is the first diagnostic step, and it separates open from short faults.",
+        "Component ratings are maxima: derating, ambient temperature and tolerance must be applied in any design decision."
+      ],
+      "nextSteps": [
+        "Complete the open-circuit signature activity.",
+        "Continue with Voltage, Current, Resistance and Power, where the temperature dependence of resistance and power ratings are developed."
+      ]
+    },
+    {
+      "id": "ef1-b16",
+      "type": "competencyEvidence",
+      "heading": "14. Competency evidence and progression",
+      "items": [
+        {
+          "competencyId": "c1",
+          "objectiveIds": [
+            "ef1-obj-1",
+            "ef1-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explanation of circuit fundamentals and system behaviour."
+        },
+        {
+          "competencyId": "c2",
+          "objectiveIds": [
+            "ef1-obj-2",
+            "ef1-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Application of Ohm's law and power relationships with unit checks."
+        },
+        {
+          "competencyId": "c5",
+          "objectiveIds": [
+            "ef1-obj-5"
+          ],
+          "evidenceType": "simulated",
+          "note": "Component and circuit specification with stated margins."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "Hughes, E. E. and Hiley, D. R.",
+      "title": "Electrical and Electronic Technology",
+      "edition": "12th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified"
+    },
+    {
+      "author": "Floyd, T. L.",
+      "title": "Principles of Electric Circuits",
+      "edition": "9th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Worked examples on Ohm's law, power, series and parallel circuits and component ratings."
+    },
+    {
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60068 series, Environmental testing",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "note": "Reference context for temperature derating and component environmental limits; edition and clause to be confirmed by the reviewer."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "l1",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored to the structured technical lesson standard."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Charge conservation: current is the same at every point of a series path.",
+      "Energy conservation: power is converted, not created; source power equals sum of dissipated power in a steady-state circuit.",
+      "Ohm's law for ohmic conductors at fixed temperature.",
+      "Power relationships P = VI = I²R = V²/R and the dimensional identities V = J/C, A = C/s, Ω = V/A.",
+      "Metallic conductors have a positive temperature coefficient of resistance (copper approximately +0.4 %/°C)."
+    ],
+    "educationalModels": [
+      "Lamp modelled as a fixed resistance equal to V²/P at its rated point, ignoring the temperature-dependent filament resistance.",
+      "Battery modelled as an ideal voltage source in series with a fixed internal resistance.",
+      "Component ratings quoted as absolute maxima at a stated case temperature, with a conventional 50 % derating factor used for the design example."
+    ],
+    "illustrativeData": [
+      "Illustrative module, lamp and resistor values used throughout the worked examples.",
+      "Working-range table in section 7."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Component ratings and derating practice as referenced in the environmental and component standards listed below."
+    ]
+  }
 }

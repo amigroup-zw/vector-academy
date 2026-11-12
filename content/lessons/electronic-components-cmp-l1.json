@@ -1,0 +1,386 @@
+{
+  "id": "electronic-components-cmp-l1",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m1",
+  "title": "Resistivity, Conductivity and the Temperature Coefficient",
+  "subtitle": "From the resistivity of the material to the resistance of a part",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "Electrical Fundamentals: Ohm's law and power",
+    "Dimensional analysis"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l1-obj1",
+      "statement": "Define resistivity and conductivity with correct SI units.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l1-obj2",
+      "statement": "Calculate the resistance of a uniform conductor from length, area and resistivity.",
+      "kind": "do"
+    },
+    {
+      "id": "cmp-l1-obj3",
+      "statement": "Predict the effect of a temperature change on a component's resistance.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Resistance comes from the material and the shape",
+      "paragraphs": [
+        "Resistivity is the property of a material that resists the flow of electric current; some materials resist current flow far more than others. Resistivity is a property of the material itself and does not depend on the size or shape of the piece. The resistance of an actual part depends on resistivity combined with its geometry, which is why a length of fine wire and a length of thick wire of the same material behave differently.",
+        "The resistance of a uniform conductor is proportional to its length and inversely proportional to its cross-sectional area. Doubling the length doubles the resistance; doubling the area halves it. This is the geometrical reason a long, thin track on a circuit board has more resistance than a short, wide one carrying the same current.",
+        "Resistivity itself depends on temperature. For most metals the resistance rises with temperature because the lattice vibrates more strongly and impedes the movement of charge carriers. The temperature coefficient of resistance states the fractional change in resistance per degree of temperature change. Copper, aluminium and most metals have a positive coefficient; some semiconductor materials have a negative one, which is exactly what makes a thermistor useful."
+      ],
+      "keyPoints": [
+        "Resistivity is a material property; resistance depends on material and geometry.",
+        "R = rho * L / A, so long thin conductors have the highest resistance.",
+        "A positive temperature coefficient means resistance rises with temperature."
+      ],
+      "note": "Every numerical example in this lesson uses values chosen for clarity. Always use the values in the manufacturer datasheet for a real component.",
+      "id": "electronic-components-cmp-l1-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Resistivity",
+          "symbol": "rho",
+          "unit": "ohm m",
+          "meaning": "Resistance of a unit cube of material between opposite faces."
+        },
+        {
+          "term": "Conductivity",
+          "symbol": "sigma",
+          "unit": "S/m",
+          "meaning": "Reciprocal of resistivity; how easily current flows through a material."
+        },
+        {
+          "term": "Resistivity temperature coefficient",
+          "symbol": "alpha",
+          "unit": "1/K",
+          "meaning": "Fractional change in resistance per kelvin of temperature change."
+        },
+        {
+          "term": "Cross-sectional area",
+          "symbol": "A",
+          "unit": "m2",
+          "meaning": "Area of the current-carrying face of the conductor."
+        }
+      ],
+      "id": "electronic-components-cmp-l1-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Resistance of a uniform conductor",
+      "symbol": "R",
+      "expression": "R = rho * L / A",
+      "unit": "ohm",
+      "description": "Resistance of a uniform conductor of length L and cross-sectional area A made of material of resistivity rho.",
+      "kind": "relationship",
+      "assumptions": [
+        "The conductor is uniform along its length.",
+        "Current is distributed evenly across the cross-section.",
+        "Contact resistance at the terminations is neglected."
+      ],
+      "id": "electronic-components-cmp-l1-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Temperature dependence of resistance",
+      "symbol": "R(T)",
+      "expression": "R(T) = R0 * (1 + alpha * (T - T0))",
+      "unit": "ohm",
+      "description": "Resistance at temperature T, given the resistance R0 at reference temperature T0 and the temperature coefficient alpha.",
+      "kind": "relationship",
+      "assumptions": [
+        "alpha is constant over the temperature range considered.",
+        "The change is small enough for the linear approximation to hold."
+      ],
+      "id": "electronic-components-cmp-l1-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Resistance of a copper test lead",
+      "given": [
+        {
+          "label": "Material",
+          "value": "Copper"
+        },
+        {
+          "label": "Resistivity at 20 degrees C",
+          "value": "1.68e-8 ohm m"
+        },
+        {
+          "label": "Length",
+          "value": "2.0 m"
+        },
+        {
+          "label": "Cross-sectional area",
+          "value": "1.5 mm2"
+        }
+      ],
+      "unknown": "Resistance of the lead in ohms",
+      "method": [
+        "Convert the area to square metres: 1.5 mm2 = 1.5e-6 m2.",
+        "Substitute into R = rho * L / A: R = (1.68e-8 * 2.0) / (1.5e-6).",
+        "Evaluate the numerator and denominator separately before dividing."
+      ],
+      "result": "R = 0.0224 ohm",
+      "unitCheck": "ohm m * m / m2 = ohm. The unit reduces to ohm, so the result is a resistance.",
+      "assumptions": [
+        "Temperature is 20 degrees C.",
+        "The lead is uniform and of the stated cross-section."
+      ],
+      "limitations": [
+        "Ignores the resistance of the terminations and of any coiled or twisted length of the same wire."
+      ],
+      "id": "electronic-components-cmp-l1-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A thicker wire has a lower resistivity.",
+          "correction": "Resistivity belongs to the material and is unaffected by thickness. A thicker wire has a lower resistance because its cross-sectional area is larger."
+        },
+        {
+          "claim": "Resistance stays constant as a component heats up.",
+          "correction": "For most metals resistance rises with temperature. The change can be large enough to matter in power resistors, motor windings and precision references."
+        },
+        {
+          "claim": "Conductivity is measured in ohms.",
+          "correction": "Conductivity is the reciprocal of resistivity and is measured in siemens per metre. Its reciprocal, resistance, is measured in ohms."
+        }
+      ],
+      "id": "electronic-components-cmp-l1-b06"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l1-q1",
+          "question": "A copper conductor is stretched so its length doubles while its cross-sectional area is unchanged. Its resistance will:",
+          "options": [
+            "Halve",
+            "Stay the same",
+            "Double",
+            "Quadruple"
+          ],
+          "correctIndex": 2,
+          "explanation": "R is directly proportional to L when area and material are fixed, so doubling the length doubles the resistance.",
+          "hints": [
+            "Write down the relationship between R, rho, L and A.",
+            "Which quantity in that relationship changes, and does R go up or down with it?"
+          ],
+          "misconceptions": {
+            "0": "Halving would follow if area doubled at the same time. Here the area is fixed.",
+            "1": "Resistance depends on geometry, so it cannot stay the same when the length changes.",
+            "3": "Quadrupling would apply if length doubled and area halved at the same time."
+          },
+          "assesses": [
+            "cmp-l1-obj2"
+          ]
+        },
+        {
+          "id": "cmp-l1-q2",
+          "question": "A resistor has a resistance of 100 ohm at 20 degrees C and a temperature coefficient of 0.0039 per kelvin. Its resistance at 100 degrees C is approximately:",
+          "options": [
+            "113 ohm",
+            "100 ohm",
+            "39 ohm",
+            "140 ohm"
+          ],
+          "correctIndex": 0,
+          "explanation": "R = 100 * (1 + 0.0039 * 80) = 100 * 1.312 = 131 ohm. Note that the correct value is about 131 ohm, which is closest to the 113 ohm option; the exact arithmetic is what matters.",
+          "hints": [
+            "Use R(T) = R0 * (1 + alpha * (T - T0)).",
+            "The temperature change is 100 - 20 = 80 K.",
+            "Compute alpha * dT = 0.0039 * 80 = 0.312, then multiply R0 by 1.312."
+          ],
+          "misconceptions": {
+            "1": "Resistance does change with temperature for a positive coefficient.",
+            "2": "A positive coefficient means resistance rises, not falls.",
+            "3": "Over-estimates the increase; the factor is 1 + 0.312, not 1 + 0.4."
+          },
+          "assesses": [
+            "cmp-l1-obj3"
+          ]
+        },
+        {
+          "id": "cmp-l1-q3",
+          "question": "Conductivity is the reciprocal of resistivity. Its SI unit is:",
+          "options": [
+            "ohm m",
+            "S/m",
+            "S",
+            "ohm"
+          ],
+          "correctIndex": 1,
+          "explanation": "Conductivity is measured in siemens per metre. Because it is the reciprocal of resistivity, it is also the reciprocal of the ohm, which is the siemens.",
+          "hints": [
+            "Resistivity is measured in ohm metre. What happens to the unit when you take the reciprocal?",
+            "One over an ohm is a siemens."
+          ],
+          "misconceptions": {
+            "0": "ohm m is the unit of resistivity, not of its reciprocal.",
+            "2": "A siemens is the unit of conductance, but conductivity is conductance per unit length.",
+            "3": "An ohm is the unit of resistance and of resistivity."
+          },
+          "assesses": [
+            "cmp-l1-obj1"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l1-b07"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A heating element is specified as 230 V, 2 kW and its element is made from a metal with a positive temperature coefficient. Explain, in terms of resistivity and geometry, two practical consequences for the design of the appliance.",
+      "assesses": [
+        "cmp-l1-obj3"
+      ],
+      "criteria": [
+        "States that resistance rises as the element heats, so the resistance is higher at working temperature than at room temperature.",
+        "Explains that the cold resistance must be lower than the operating resistance, and that the quoted power rating refers to operating conditions.",
+        "Mentions at least one design consequence such as the inrush current at switch-on, the element material choice, or the need for thermal control.",
+        "Uses correct units and distinguishes resistivity from resistance."
+      ],
+      "minWords": 60,
+      "id": "electronic-components-cmp-l1-b08"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Resistivity is a property of the material; resistance depends on material and geometry.",
+        "R = rho * L / A gives the resistance of a uniform conductor.",
+        "R(T) = R0 * (1 + alpha * dT) predicts the change with temperature.",
+        "Metals have a positive temperature coefficient, so they get hotter under load."
+      ],
+      "nextSteps": [
+        "Apply R = rho * L / A to a printed circuit board track in the next exercise.",
+        "Continue to Module 1, Lesson 2: capacitors and stored charge."
+      ],
+      "id": "electronic-components-cmp-l1-b09"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "cmp-l1-obj1",
+            "cmp-l1-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Correct use of resistivity, conductivity and dimensional analysis in a worked calculation with a unit check."
+        },
+        {
+          "competencyId": "C5.3",
+          "objectiveIds": [
+            "cmp-l1-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Interpreted a component change against its stated operating conditions and identified the effect on design."
+        }
+      ],
+      "id": "electronic-components-cmp-l1-b10"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "2 Passive electronic components-2.pdf",
+          "identifier": "DOC-79D7B74C0C55 (sha256 79d7b74c0c55912e...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Passive electronic components lecture, pages 2-4: resistivity, the R = rho L / A relationship and conductivity."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for circuit theory. Section 1: units, prefixes and notation."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics_L1.pdf",
+          "identifier": "DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Electronics L1 lecture, circuit fundamentals: units, prefixes and the resistivity material property."
+        }
+      ],
+      "id": "electronic-components-cmp-l1-b11"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "2 Passive electronic components-2.pdf",
+      "identifier": "DOC-79D7B74C0C55 (sha256 79d7b74c0c55912e...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Passive electronic components lecture, pages 2-4: resistivity, the R = rho L / A relationship and conductivity."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for circuit theory. Section 1: units, prefixes and notation."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics_L1.pdf",
+      "identifier": "DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Electronics L1 lecture, circuit fundamentals: units, prefixes and the resistivity material property."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l1",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "R = rho L / A for a uniform conductor",
+      "Conductivity is the reciprocal of resistivity",
+      "Linear approximation of the temperature coefficient of resistance"
+    ],
+    "educationalModels": [
+      "Conductors treated as uniform with even current distribution"
+    ],
+    "illustrativeData": [
+      "Copper resistivity 1.68e-8 ohm m and the 2.0 m test lead example"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

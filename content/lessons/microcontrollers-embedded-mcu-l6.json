@@ -1,0 +1,363 @@
+{
+  "id": "microcontrollers-embedded-mcu-l6",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m2",
+  "title": "Hardware Description Languages and the Design Flow",
+  "subtitle": "Describing hardware so that it can be simulated, synthesised and verified",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "mcu-l5 Finite state machines"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l6-obj1",
+      "statement": "Explain the purpose and structure of a hardware description language.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l6-obj2",
+      "statement": "Describe the design flow from specification to programming.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l6-obj3",
+      "statement": "Explain the limits of simulation as a verification method.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Describing hardware rather than instructions",
+      "paragraphs": [
+        "A hardware description language describes a circuit. It looks like a programming language, which is why it is regularly misread, but the semantics are different in a way that matters: the statements describe concurrent, continuous hardware behaviour rather than a sequence of instructions. Two processes written side by side in an HDL are not steps one after the other; they are blocks of logic that exist at the same time. A signal described as a wire is a conductor, and a signal described as a register is a storage element updated on a clock edge.",
+        "The design flow follows the engineering process. First the specification, then the architecture: what blocks exist, how they are connected and what the clocking is. Then the RTL description, in which each module is written with a clear interface, a defined reset behaviour and defined behaviour for unconstrained inputs. Then functional simulation against a test bench, which checks that the design does what the specification says. Then synthesis, which turns the description into gates, and timing analysis, which checks that the gates meet the clock period. Then place and route, and finally the programming file.",
+        "Simulation alone does not prove a design correct, and the reason is structural rather than a matter of care. A simulation applies the inputs it is given and observes the outputs it can model. It cannot show that the design is correct for inputs nobody thought to apply, and it cannot fully model analogue behaviour such as metastability, contention on a bus, or the timing of a real clock network. The source lecture treats hardware description across seven of its ten sessions, which is a measure of how much of the engineering effort in this field is in describing and verifying rather than in the arithmetic of the circuit."
+      ],
+      "keyPoints": [
+        "An HDL describes concurrent hardware, not sequential instructions.",
+        "The flow is specification, architecture, RTL, simulation, synthesis, timing, implementation.",
+        "Simulation proves the design behaves as specified for the cases that were simulated, and nothing more."
+      ],
+      "note": "Hardware description is treated in lectures 7 to 10 of the source series, the largest block of lectures in the course.",
+      "id": "microcontrollers-embedded-mcu-l6-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "RTL",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Register transfer level: the structural description of the design between specification and gates."
+        },
+        {
+          "term": "Test bench",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The simulation environment that applies stimuli and checks responses."
+        },
+        {
+          "term": "Synthesis",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The translation of an RTL description into a gate-level netlist."
+        },
+        {
+          "term": "Constrained timing analysis",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Checking the design against the clock period and the timing constraints."
+        },
+        {
+          "term": "Metastability",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An unstable state of a flip-flop caused by an asynchronous input change near a clock edge."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l6-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Timing margin",
+      "symbol": "t_slack",
+      "expression": "t_slack = t_period - (t_cq + t_comb + t_su) - t_skew",
+      "unit": "s",
+      "description": "Slack on a clock path: the time by which the data arrives before it must be stable.",
+      "kind": "relationship",
+      "assumptions": [
+        "The clock period is the required cycle time.",
+        "The path is the slowest path in the design.",
+        "Hold time is satisfied and the skew is the worst case for this path."
+      ],
+      "id": "microcontrollers-embedded-mcu-l6-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Checking a path against the clock period",
+      "given": [
+        {
+          "label": "Clock period",
+          "value": "20 ns"
+        },
+        {
+          "label": "Flip-flop clock-to-Q",
+          "value": "3 ns"
+        },
+        {
+          "label": "Combinational delay",
+          "value": "9 ns"
+        },
+        {
+          "label": "Setup time",
+          "value": "2 ns"
+        },
+        {
+          "label": "Clock skew on the path",
+          "value": "1 ns"
+        }
+      ],
+      "unknown": "Whether the path meets the clock period",
+      "method": [
+        "Total delay: 3 + 9 = 12 ns from the launching edge to the data arriving.",
+        "Required time: the data must be stable 2 ns before the next edge, so it must arrive by 20 - 2 = 18 ns.",
+        "Subtract the skew: the effective arrival requirement is 18 - 1 = 17 ns.",
+        "Margin: 17 - 12 = 5 ns."
+      ],
+      "result": "Slack is 5 ns; the path meets the 20 ns clock period",
+      "unitCheck": "All quantities are times in nanoseconds and the slack has the same unit, which is the correct dimension for a margin.",
+      "assumptions": [
+        "The quoted delays are for the actual device and the worst-case operating conditions."
+      ],
+      "limitations": [
+        "Only one path was analysed. The design meets the clock period only if every path does, and the slowest path sets the limit."
+      ],
+      "id": "microcontrollers-embedded-mcu-l6-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A hardware description language is a programming language for the processor.",
+          "correction": "It describes a circuit, and its statements are concurrent by default. Writing it as if it were sequential code is the classic error."
+        },
+        {
+          "claim": "If the simulation passes, the design is correct.",
+          "correction": "Simulation shows the design behaves as specified for the stimuli applied. It cannot prove the design is correct for unstimulated cases or in the presence of real analogue effects."
+        },
+        {
+          "claim": "Synthesis checks the design against the specification.",
+          "correction": "Synthesis translates the description into gates. Checking against the specification is verification, which happens before and independently of it."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l6-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l6-q1",
+          "question": "Two processes written side by side in a hardware description language are:",
+          "options": [
+            "Executed one after the other",
+            "Concurrent blocks of logic that exist at the same time",
+            "Executed in a random order",
+            "A syntax error"
+          ],
+          "correctIndex": 1,
+          "explanation": "Hardware description is concurrent. Side-by-side processes describe circuits that operate simultaneously.",
+          "hints": [
+            "Think about the physical circuit, not a processor."
+          ],
+          "misconceptions": {
+            "0": "That is how software behaves; hardware behaves differently.",
+            "2": "The order is not random; it is concurrent.",
+            "3": "It is perfectly valid and is the normal way to write hardware."
+          },
+          "assesses": [
+            "mcu-l6-obj1"
+          ]
+        },
+        {
+          "id": "mcu-l6-q2",
+          "question": "In the design flow, synthesis is the stage that:",
+          "options": [
+            "Checks the design against the specification",
+            "Translates the RTL description into a gate-level netlist",
+            "Applies test stimuli to the design",
+            "Places the gates on the die"
+          ],
+          "correctIndex": 1,
+          "explanation": "Synthesis turns the RTL description into gates. Simulation checks behaviour; place and route arranges the gates physically.",
+          "hints": [
+            "What does synthesis produce?"
+          ],
+          "misconceptions": {
+            "0": "That is verification, which happens in simulation.",
+            "2": "That is functional simulation.",
+            "3": "That is place and route."
+          },
+          "assesses": [
+            "mcu-l6-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l6-q3",
+          "question": "Which of these can a simulation of a synchronous design NOT demonstrate?",
+          "options": [
+            "The output for a given set of applied inputs",
+            "The behaviour of the design when an asynchronous input changes exactly at a clock edge",
+            "The response to a reset assertion during the clock cycle",
+            "The state reached after a given sequence of inputs"
+          ],
+          "correctIndex": 1,
+          "explanation": "Metastability is an analogue effect of a real flip-flop. A simulation either models it with an approximation or ignores it, so it cannot demonstrate the behaviour.",
+          "hints": [
+            "Think about what is a physical effect of a real device rather than a logical one."
+          ],
+          "misconceptions": {
+            "0": "That is exactly what a functional simulation is for.",
+            "2": "Reset behaviour is modelled in a test bench.",
+            "3": "State sequences are exactly what a test bench exercises."
+          },
+          "assesses": [
+            "mcu-l6-obj3"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l6-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A colleague claims that a design is complete because its simulation passed every test in the test bench. Write a short engineering assessment of that claim, listing what the simulation does establish, what it does not, and what additional evidence a release would need.",
+      "assesses": [
+        "mcu-l6-obj3",
+        "mcu-l6-obj2"
+      ],
+      "criteria": [
+        "States what simulation does establish: the design produces the specified outputs for the stimuli that were applied.",
+        "States what it does not: behaviour for unstimulated cases, analogue effects such as metastability and contention, and timing closure.",
+        "Identifies the missing stages: constrained timing analysis over every path, a review of the reset and unconstrained-input behaviour, and consideration of metastability in the design of any asynchronous input.",
+        "Identifies additional evidence a release would need, such as hardware-in-the-loop testing, a review of the test coverage, and a documented verification plan.",
+        "Is written as a professional engineering assessment rather than as an attack on the colleague, and states the practical conclusion about what may and may not be claimed."
+      ],
+      "minWords": 100,
+      "id": "microcontrollers-embedded-mcu-l6-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "An HDL describes concurrent hardware, and its statements are not steps.",
+        "The flow is specification, architecture, RTL, simulation, synthesis, timing analysis, implementation.",
+        "Simulation is evidence for the cases tested, not proof of the design."
+      ],
+      "nextSteps": [
+        "Continue to Module 3, Lesson 7: how digital integrated circuits are classified and built.",
+        "Write a verification plan for a design you have described."
+      ],
+      "id": "microcontrollers-embedded-mcu-l6-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C7.2",
+          "objectiveIds": [
+            "mcu-l6-obj1",
+            "mcu-l6-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Described the design flow and placed each stage correctly."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": [
+            "mcu-l6-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Wrote an engineering assessment that distinguishes what the evidence supports from what it does not."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l6-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "ITM_7_10_HDL.pdf",
+          "identifier": "DOC-814E6846FEA9 (sha256 814e6846fea98bd2...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Introduction to Microcontrollers, lectures 7-10: hardware description languages and the design method."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Digital Fundamentals with VHDL Exercises",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for VHDL and the design flow."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l6-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "ITM_7_10_HDL.pdf",
+      "identifier": "DOC-814E6846FEA9 (sha256 814e6846fea98bd2...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Introduction to Microcontrollers, lectures 7-10: hardware description languages and the design method."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Digital Fundamentals with VHDL Exercises",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for VHDL and the design flow."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l6",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Concurrent semantics of hardware description",
+      "Stages of the RTL design flow",
+      "Timing margin and slack"
+    ],
+    "educationalModels": [
+      "Single-path timing analysis",
+      "Ideal zero-delay model in simulation"
+    ],
+    "illustrativeData": [
+      "The 20 ns clock path example"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

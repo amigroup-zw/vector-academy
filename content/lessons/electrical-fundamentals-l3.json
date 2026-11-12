@@ -1,17 +1,40 @@
 {
   "id": "electrical-fundamentals-l3",
   "courseId": "electrical-fundamentals",
-  "moduleId": "m1",
+  "moduleId": "ef-m1",
   "title": "Series Circuits: Current, Voltage Division and Design",
   "subtitle": "Where the current is the same, where the voltage is not, and how to size the components that go with it",
   "estimatedMinutes": 45,
-  "prerequisites": ["Circuit Fundamentals: Sources, Loads and Closed Paths", "Voltage, Current, Resistance and Power in Practice"],
+  "prerequisites": [
+    "Circuit Fundamentals: Sources, Loads and Closed Paths",
+    "Voltage, Current, Resistance and Power in Practice"
+  ],
   "objectives": [
-    { "id": "ef3-obj-1", "statement": "State the series-circuit rules for current, voltage and resistance and apply them with unit checks.", "kind": "do" },
-    { "id": "ef3-obj-2", "statement": "Apply the voltage divider relationship and recognise where it does not apply.", "kind": "do" },
-    { "id": "ef3-obj-3", "statement": "Design a series current-limiting element for a known load, including power rating and tolerance.", "kind": "do" },
-    { "id": "ef3-obj-4", "statement": "Explain how an open circuit anywhere in a series path stops every component in it, and how that is used deliberately.", "kind": "know" },
-    { "id": "ef3-obj-5", "statement": "Justify a component selection against the failure consequences if the selection is wrong.", "kind": "prove" }
+    {
+      "id": "ef3-obj-1",
+      "statement": "State the series-circuit rules for current, voltage and resistance and apply them with unit checks.",
+      "kind": "do"
+    },
+    {
+      "id": "ef3-obj-2",
+      "statement": "Apply the voltage divider relationship and recognise where it does not apply.",
+      "kind": "do"
+    },
+    {
+      "id": "ef3-obj-3",
+      "statement": "Design a series current-limiting element for a known load, including power rating and tolerance.",
+      "kind": "do"
+    },
+    {
+      "id": "ef3-obj-4",
+      "statement": "Explain how an open circuit anywhere in a series path stops every component in it, and how that is used deliberately.",
+      "kind": "know"
+    },
+    {
+      "id": "ef3-obj-5",
+      "statement": "Justify a component selection against the failure consequences if the selection is wrong.",
+      "kind": "prove"
+    }
   ],
   "blocks": [
     {
@@ -71,11 +94,26 @@
       "type": "workedExample",
       "heading": "3. Worked example — current limiting for an LED",
       "given": [
-        { "label": "Supply", "value": "12 V" },
-        { "label": "LED forward voltage", "value": "2.0 V" },
-        { "label": "LED nominal current", "value": "20 mA" },
-        { "label": "Resistor E24 values", "value": "±5 %" },
-        { "label": "Ambient / mounting", "value": "free air, 40 °C" }
+        {
+          "label": "Supply",
+          "value": "12 V"
+        },
+        {
+          "label": "LED forward voltage",
+          "value": "2.0 V"
+        },
+        {
+          "label": "LED nominal current",
+          "value": "20 mA"
+        },
+        {
+          "label": "Resistor E24 values",
+          "value": "±5 %"
+        },
+        {
+          "label": "Ambient / mounting",
+          "value": "free air, 40 °C"
+        }
       ],
       "unknown": "The series resistance, the closest standard value, the power dissipated in it, and the resulting current in the worst case",
       "method": [
@@ -106,10 +144,35 @@
       "heading": "4. Guided calculation — divider design with a load",
       "prompt": "Design a divider that gives 5.0 V from a 12 V supply, then check what happens when a 10 kΩ load is connected to the tap.",
       "inputs": [
-        { "key": "vs", "label": "Supply voltage", "value": 12, "unit": "V" },
-        { "key": "vout", "label": "Required output voltage", "value": 5, "unit": "V" },
-        { "key": "rl", "label": "Load resistance", "value": 10000, "unit": "Ω", "options": [1000, 10000, 100000] },
-        { "key": "rlo", "label": "Lower divider resistor", "value": 10000, "unit": "Ω" }
+        {
+          "key": "vs",
+          "label": "Supply voltage",
+          "value": 12,
+          "unit": "V"
+        },
+        {
+          "key": "vout",
+          "label": "Required output voltage",
+          "value": 5,
+          "unit": "V"
+        },
+        {
+          "key": "rl",
+          "label": "Load resistance",
+          "value": 10000,
+          "unit": "Ω",
+          "options": [
+            1000,
+            10000,
+            100000
+          ]
+        },
+        {
+          "key": "rlo",
+          "label": "Lower divider resistor",
+          "value": 10000,
+          "unit": "Ω"
+        }
       ],
       "steps": [
         "Unloaded divider ratio: R_upper / R_lower = (V_supply - V_out) / V_out = 7 / 5, so with R_lower = 10 kΩ, R_upper = 14 kΩ (use the nearest standard value, 15 kΩ).",
@@ -121,19 +184,45 @@
       "numericAnswer": 3.75,
       "toleranceValue": 0.05,
       "answerUnit": "V",
-      "tolerance": "State the design rule that follows from the loaded result, and check your divider ratio before the load is connected."
+      "tolerance": "State the design rule that follows from the loaded result, and check your divider ratio before the load is connected.",
+      "recompute": "vs * ((rlo * rl) / (rlo + rl)) / ((rlo * (vs - vout) / vout) + ((rlo * rl) / (rlo + rl)))"
     },
     {
       "id": "ef3-b07",
       "type": "terminology",
       "heading": "5. Terminology",
       "terms": [
-        { "term": "Series connection", "unit": "—", "meaning": "Components connected so that the same current flows through all of them." },
-        { "term": "Voltage divider", "unit": "—", "meaning": "A series chain used to obtain a fraction of the supply voltage at a tap." },
-        { "term": "Current limiting resistor", "unit": "—", "meaning": "A series element chosen so that the load current stays within its rating." },
-        { "term": "Forward voltage", "symbol": "Vf", "unit": "V", "meaning": "Voltage across a diode at its rated forward current." },
-        { "term": "Inrush current", "unit": "A", "meaning": "Peak current at switch-on, set by the cold resistance of the load and by any capacitance." },
-        { "term": "Open circuit in a series path", "unit": "—", "meaning": "An interruption anywhere in the path that stops current in every element of that path." }
+        {
+          "term": "Series connection",
+          "unit": "—",
+          "meaning": "Components connected so that the same current flows through all of them."
+        },
+        {
+          "term": "Voltage divider",
+          "unit": "—",
+          "meaning": "A series chain used to obtain a fraction of the supply voltage at a tap."
+        },
+        {
+          "term": "Current limiting resistor",
+          "unit": "—",
+          "meaning": "A series element chosen so that the load current stays within its rating."
+        },
+        {
+          "term": "Forward voltage",
+          "symbol": "Vf",
+          "unit": "V",
+          "meaning": "Voltage across a diode at its rated forward current."
+        },
+        {
+          "term": "Inrush current",
+          "unit": "A",
+          "meaning": "Peak current at switch-on, set by the cold resistance of the load and by any capacitance."
+        },
+        {
+          "term": "Open circuit in a series path",
+          "unit": "—",
+          "meaning": "An interruption anywhere in the path that stops current in every element of that path."
+        }
       ]
     },
     {
@@ -173,10 +262,22 @@
       "type": "misconceptions",
       "heading": "8. Common misconceptions",
       "items": [
-        { "claim": "Each component in a series circuit takes 'a share' of the voltage according to its power rating.", "correction": "Voltage divides in proportion to resistance, not to power rating." },
-        { "claim": "The voltage divider always gives the calculated output.", "correction": "Only unloaded, or with a load at least ten times the divider resistance." },
-        { "claim": "A high-resistance connection in a series circuit has no effect because the same current flows.", "correction": "The current is the same but the voltage drop across the bad joint is proportional to its resistance, and the power it dissipates is what causes the failure." },
-        { "claim": "An open circuit in one module of a string only stops that module.", "correction": "In a series string the whole string stops. Bypass diodes exist precisely to limit that consequence." }
+        {
+          "claim": "Each component in a series circuit takes 'a share' of the voltage according to its power rating.",
+          "correction": "Voltage divides in proportion to resistance, not to power rating."
+        },
+        {
+          "claim": "The voltage divider always gives the calculated output.",
+          "correction": "Only unloaded, or with a load at least ten times the divider resistance."
+        },
+        {
+          "claim": "A high-resistance connection in a series circuit has no effect because the same current flows.",
+          "correction": "The current is the same but the voltage drop across the bad joint is proportional to its resistance, and the power it dissipates is what causes the failure."
+        },
+        {
+          "claim": "An open circuit in one module of a string only stops that module.",
+          "correction": "In a series string the whole string stops. Bypass diodes exist precisely to limit that consequence."
+        }
       ]
     },
     {
@@ -187,7 +288,12 @@
         {
           "id": "ef3-q1",
           "question": "In a series circuit the current is:",
-          "options": ["Different in each component, depending on its resistance", "The same in every component", "Zero in the component with the highest resistance", "Equal only if all resistances are equal"],
+          "options": [
+            "Different in each component, depending on its resistance",
+            "The same in every component",
+            "Zero in the component with the highest resistance",
+            "Equal only if all resistances are equal"
+          ],
           "correctIndex": 1,
           "explanation": "There is only one path for the current, so charge conservation requires the same current everywhere in that path, whatever the resistances are.",
           "hints": [
@@ -200,12 +306,20 @@
             "2": "The current is the same everywhere, so it cannot be zero in one element only.",
             "3": "Equality of resistance is irrelevant to the current being common."
           },
-          "assesses": ["ef3-obj-1", "ef3-obj-4"]
+          "assesses": [
+            "ef3-obj-1",
+            "ef3-obj-4"
+          ]
         },
         {
           "id": "ef3-q2",
           "question": "A 12 V supply feeds a series chain of 4 kΩ and 8 kΩ. The voltage across the 8 kΩ resistor is:",
-          "options": ["4 V", "6 V", "8 V", "12 V"],
+          "options": [
+            "4 V",
+            "6 V",
+            "8 V",
+            "12 V"
+          ],
           "correctIndex": 2,
           "explanation": "V = 12 × 8 / (4 + 8) = 8 V.",
           "hints": [
@@ -218,12 +332,19 @@
             "1": "That would be the case for equal resistors.",
             "3": "The full supply appears across the chain, not across one element."
           },
-          "assesses": ["ef3-obj-2"]
+          "assesses": [
+            "ef3-obj-2"
+          ]
         },
         {
           "id": "ef3-q3",
           "question": "A 5 V load needs 20 mA from a 12 V supply through a series resistor. The ideal resistor value is:",
-          "options": ["250 Ω", "350 Ω", "600 Ω", "2.4 kΩ"],
+          "options": [
+            "250 Ω",
+            "350 Ω",
+            "600 Ω",
+            "2.4 kΩ"
+          ],
           "correctIndex": 1,
           "explanation": "The resistor must drop 12 - 5 = 7 V at 20 mA, so R = 7 / 0.020 = 350 Ω.",
           "hints": [
@@ -236,12 +357,19 @@
             "2": "That would be the resistance for the full supply voltage.",
             "3": "That corresponds to a much smaller current."
           },
-          "assesses": ["ef3-obj-3"]
+          "assesses": [
+            "ef3-obj-3"
+          ]
         },
         {
           "id": "ef3-q4",
           "question": "A 10 kΩ / 10 kΩ divider from 12 V gives 6.0 V unloaded, but 4.0 V with a 10 kΩ load connected. The correct explanation is:",
-          "options": ["The load has damaged the divider", "The load forms a parallel branch, so the divider no longer holds", "The supply voltage has sagged", "The meter loading is at fault"],
+          "options": [
+            "The load has damaged the divider",
+            "The load forms a parallel branch, so the divider no longer holds",
+            "The supply voltage has sagged",
+            "The meter loading is at fault"
+          ],
           "correctIndex": 1,
           "explanation": "The load is in parallel with the lower divider resistor, reducing it from 10 kΩ to 5 kΩ and changing the ratio. The divider relationship only holds when the tap is unloaded.",
           "hints": [
@@ -254,7 +382,10 @@
             "2": "A sag would affect both the loaded and unloaded readings.",
             "3": "Meter loading is small and would not cause a 2 V shift."
           },
-          "assesses": ["ef3-obj-2", "ef3-obj-5"]
+          "assesses": [
+            "ef3-obj-2",
+            "ef3-obj-5"
+          ]
         }
       ]
     },
@@ -263,7 +394,10 @@
       "type": "openResponse",
       "heading": "10. Applied engineering assessment",
       "prompt": "A series string of ten modules is fitted to an inverter and the string produces nothing at all. The modules have been checked individually and each one is sound. Explain, in engineering terms, what a single interruption in that string would do to the output, what measurements you would take to locate it, and what design change would reduce the consequence of the same fault occurring again.",
-      "assesses": ["ef3-obj-4", "ef3-obj-5"],
+      "assesses": [
+        "ef3-obj-4",
+        "ef3-obj-5"
+      ],
       "criteria": [
         "Explains that a series string carries one current, so a single open circuit removes the entire string's output.",
         "Describes a measurement sequence — unloaded string Voc, string current, per-module Voc — and states what each discriminates.",
@@ -314,9 +448,32 @@
       "type": "competencyEvidence",
       "heading": "13. Competency evidence and progression",
       "items": [
-        { "competencyId": "c1", "objectiveIds": ["ef3-obj-1", "ef3-obj-4"], "evidenceType": "knowledge", "note": "Explanation of series behaviour and its consequences." },
-        { "competencyId": "c2", "objectiveIds": ["ef3-obj-2", "ef3-obj-3"], "evidenceType": "knowledge", "note": "Divider and current-limiting calculations with tolerance analysis." },
-        { "competencyId": "c6", "objectiveIds": ["ef3-obj-5"], "evidenceType": "simulated", "note": "Design justification against failure consequences." }
+        {
+          "competencyId": "c1",
+          "objectiveIds": [
+            "ef3-obj-1",
+            "ef3-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explanation of series behaviour and its consequences."
+        },
+        {
+          "competencyId": "c2",
+          "objectiveIds": [
+            "ef3-obj-2",
+            "ef3-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Divider and current-limiting calculations with tolerance analysis."
+        },
+        {
+          "competencyId": "c6",
+          "objectiveIds": [
+            "ef3-obj-5"
+          ],
+          "evidenceType": "simulated",
+          "note": "Design justification against failure consequences."
+        }
       ]
     }
   ],
@@ -328,13 +485,20 @@
       "publisher": "Pearson",
       "access": "library",
       "verified": "title-verified"
+    },
+    {
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 61730-1, Photovoltaic (PV) modules — Part 1: Design and type approval",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "note": "Reference for series connection, bypass diode function and maximum system voltage."
     }
   ],
   "provenance": {
     "origin": "authored",
     "sourceLessonId": "l3",
     "migratedAt": "2026-11-12",
-    "requiresReview": false,
+    "requiresReview": true,
     "note": "Authored to the structured technical lesson standard."
   },
   "review": {

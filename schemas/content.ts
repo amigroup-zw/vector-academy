@@ -139,6 +139,14 @@ export const GuidedCalculationBlockSchema = z.object({
   toleranceValue: z.number().optional(),
   answerUnit: z.string().optional(),
   tolerance: z.string().optional(),
+  /**
+   * Optional arithmetic expression, in terms of the input keys, that the
+   * reference answer obeys. When present the platform recomputes the expected
+   * value from the learner's own inputs, so changing an input changes the
+   * value they must reach. Only digits, letters, spaces, brackets and the
+   * four arithmetic operators are permitted.
+   */
+  recompute: z.string().optional(),
 });
 
 export const QuestionSetBlockSchema = z.object({

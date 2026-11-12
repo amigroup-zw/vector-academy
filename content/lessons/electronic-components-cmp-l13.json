@@ -1,0 +1,441 @@
+{
+  "id": "electronic-components-cmp-l13",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m5",
+  "title": "Guided Laboratory: Diode Characteristics and Resistance",
+  "subtitle": "Analyse a measured diode characteristic and account for the difference between theory and result",
+  "estimatedMinutes": 60,
+  "prerequisites": [
+    "cmp-l5 Diode characteristics",
+    "cmp-l6 Static and dynamic resistance"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l13-obj1",
+      "statement": "Calculate static and dynamic resistance from a measured characteristic.",
+      "kind": "do"
+    },
+    {
+      "id": "cmp-l13-obj2",
+      "statement": "Quantify the percentage difference between theoretical and measured results.",
+      "kind": "do"
+    },
+    {
+      "id": "cmp-l13-obj3",
+      "statement": "Justify the observed differences using device and measurement physics.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "What this investigation is, and what it is not",
+      "paragraphs": [
+        "This lesson follows the structure of the Vector Phase 2 non-linear elements laboratory, which measures the current-voltage characteristic of a 1N4148 switching diode and then determines its static and dynamic resistance. The laboratory handout specifies a 0 to 20 V DC source, a known-value sense resistor and an indirect method of measuring diode current, and requires at least twenty characteristic points.",
+        "The Vector Engine simulator available in this platform solves linear DC resistive circuits. It cannot represent a diode, an alternating signal or a transient. The data used in this lesson is therefore taken from the reference measurement set of the laboratory, and the task is one of analysis: calculating static and dynamic resistance, comparing the result with theory, and accounting for the difference.",
+        "That distinction matters and is stated rather than hidden. Analysing a measured characteristic, stating the assumptions and quantifying the error is the part of laboratory work that a technician does at the desk. Carrying out the measurement on real equipment, and being competent to do so, requires supervised physical work and is not evidenced by this lesson."
+      ],
+      "keyPoints": [
+        "The data set is a reference measurement set, not a simulated measurement.",
+        "The task is analysis: static resistance, dynamic resistance and error quantification.",
+        "Physical measurement competence requires supervised bench work."
+      ],
+      "note": "The laboratory handout requires at least twenty characteristic points, a preparation time of two to six hours, and uses a 1N4148 switching diode with a DC source of 0 to 20 V.",
+      "id": "electronic-components-cmp-l13-b01"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Static and dynamic resistance from the reference data",
+      "given": [
+        {
+          "label": "Point A",
+          "value": "0.60 V, 1.20 mA"
+        },
+        {
+          "label": "Point B",
+          "value": "0.65 V, 4.60 mA"
+        },
+        {
+          "label": "Point C",
+          "value": "0.70 V, 17.0 mA"
+        }
+      ],
+      "unknown": "Static resistance at each point and the dynamic resistance between A and C",
+      "method": [
+        "Static at A: 0.60 / 1.20e-3 = 500 ohm.",
+        "Static at B: 0.65 / 4.60e-3 = 141 ohm.",
+        "Static at C: 0.70 / 17.0e-3 = 41 ohm.",
+        "Dynamic between A and C: |0.70 - 0.60| / |17.0 - 1.20| mA = 0.10 / 0.0158 = 6.3 ohm."
+      ],
+      "result": "R_ST: 500, 141 and 41 ohm; r_d about 6.3 ohm",
+      "unitCheck": "V / A gives ohm; the slope calculation also reduces to V/A.",
+      "assumptions": [
+        "The two-point slope is a reasonable estimate of the local derivative across that interval."
+      ],
+      "limitations": [
+        "A full twenty-point characteristic would give a much better local slope estimate near any chosen operating point."
+      ],
+      "id": "electronic-components-cmp-l13-b03"
+    },
+    {
+      "type": "scenario",
+      "heading": "Laboratory report task",
+      "title": "Diode characteristic analysis",
+      "context": "The reference measurement set below was taken from a 1N4148 switching diode biased from a 0 to 20 V DC source with a known-value sense resistor, using the indirect current measurement method described in the laboratory handout.",
+      "data": [
+        {
+          "label": "Device",
+          "value": "1N4148 switching diode"
+        },
+        {
+          "label": "Supply",
+          "value": "0 to 20 V DC, current limited"
+        },
+        {
+          "label": "Sense resistor",
+          "value": "1 kohm"
+        },
+        {
+          "label": "Ambient temperature",
+          "value": "295 K"
+        },
+        {
+          "label": "Reference point A",
+          "value": "U_D = 0.60 V, I_D = 1.20 mA"
+        },
+        {
+          "label": "Reference point B",
+          "value": "U_D = 0.65 V, I_D = 4.60 mA"
+        },
+        {
+          "label": "Reference point C",
+          "value": "U_D = 0.70 V, I_D = 17.0 mA"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "cmp-l13-t1",
+          "prompt": "Calculate the static resistance at each of the three reference points and tabulate your results with units.",
+          "assesses": [
+            "cmp-l13-obj1"
+          ],
+          "guidance": [
+            "Use R_ST = U_D / I_D at each point.",
+            "Convert the currents from milliamps to amperes before dividing.",
+            "Expect the static resistance to fall from point A to point C; that fall is itself evidence of non-linearity."
+          ]
+        },
+        {
+          "id": "cmp-l13-t2",
+          "prompt": "Estimate the dynamic resistance between points A and C, and explain why this is much smaller than the static resistance.",
+          "assesses": [
+            "cmp-l13-obj1",
+            "cmp-l13-obj3"
+          ],
+          "guidance": [
+            "Use r_d = |dU_D / dI_D| evaluated between the two outer points.",
+            "Compare the result with the static resistance at point B.",
+            "The explanation is that the characteristic is exponential, so the slope near the operating point is far smaller than the ratio of the total voltage to the total current."
+          ]
+        },
+        {
+          "id": "cmp-l13-t3",
+          "prompt": "Using the Shockley equation with I_S = 1e-12 A and m = 1, calculate the theoretical diode voltage at I_D = 4.6 mA and compare it with the measured 0.65 V.",
+          "assesses": [
+            "cmp-l13-obj2",
+            "cmp-l13-obj3"
+          ],
+          "guidance": [
+            "Rearrange the Shockley equation: U_D = m * V_T * ln(I_D / I_S + 1), with V_T = kT/q = 25.85 mV at 295 K.",
+            "Compute the logarithm carefully: ln(4.6e-3 / 1e-12 + 1) is of the order of 22.",
+            "Then state the percentage difference and list at least two reasons why the theoretical and measured values differ."
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l13-b02"
+    },
+    {
+      "type": "practical",
+      "heading": "Practical task and safety",
+      "objective": "Produce a laboratory report that states the device, the measurement method, the calculated results and a justified comparison with theory.",
+      "steps": [
+        "Restate the device, the source range and the sense resistor value from the laboratory handout.",
+        "Tabulate the three reference points and calculate the static resistance at each.",
+        "Calculate the dynamic resistance from the slope between the outer points.",
+        "Calculate the theoretical forward voltage at the middle current from the Shockley equation.",
+        "State the percentage difference between the theoretical and measured forward voltage.",
+        "List the sources of the difference and explain which are device properties and which are measurement limitations."
+      ],
+      "safety": [
+        "Any bench measurement of this circuit requires the source to be current limited to no more than 20 mA so that the diode cannot be destroyed by a forward-bias fault.",
+        "The 1N4148 has a maximum reverse voltage of 100 V; the 20 V source is well inside this, but the reverse condition must still be verified before the supply is connected.",
+        "Disconnect the supply before changing the circuit configuration, and never work on the circuit while it is energised.",
+        "Discharge the reservoir capacitance before handling the board; the laboratory uses a 0 to 20 V source with no large capacitor, but the general rule applies to any supply in the vicinity."
+      ],
+      "evidence": [
+        "A table of the three reference points with the calculated static resistance and units.",
+        "The dynamic resistance calculation with the points used.",
+        "The Shockley-equation calculation with the value of V_T used and the temperature it corresponds to.",
+        "The percentage difference and a list of at least three contributing causes.",
+        "A statement of the limitations of this analysis compared with physical measurement."
+      ],
+      "id": "electronic-components-cmp-l13-b04"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l13-q1",
+          "question": "The static resistance calculated from the reference data falls from 500 ohm to 41 ohm as the current increases. This shows that the diode is:",
+          "options": [
+            "Linear, so the resistance is constant",
+            "Non-linear, and its static resistance falls with forward bias",
+            "Faulty, because a healthy diode has constant resistance",
+            "Reverse biased at the higher currents"
+          ],
+          "correctIndex": 1,
+          "explanation": "A constant ratio of voltage to current would indicate a linear device. The falling ratio is the signature of the exponential forward characteristic.",
+          "hints": [
+            "Compare the shape of the characteristic with a straight line through the origin.",
+            "A linear element has the same resistance at every point."
+          ],
+          "misconceptions": {
+            "0": "A linear device would give a constant ratio.",
+            "2": "The falling ratio is the expected behaviour of a diode, not a fault.",
+            "3": "The currents are all forward and increasing."
+          },
+          "assesses": [
+            "cmp-l13-obj1"
+          ]
+        },
+        {
+          "id": "cmp-l13-q2",
+          "question": "The theoretical forward voltage from the Shockley equation differs from the measured value. The most important thing to do next is:",
+          "options": [
+            "Declare the measurement invalid",
+            "Quantify the difference and identify its likely causes",
+            "Increase the supply voltage and repeat",
+            "Replace the diode"
+          ],
+          "correctIndex": 1,
+          "explanation": "A discrepancy is information. Quantifying it and reasoning about its causes is exactly the analysis the laboratory is designed to develop.",
+          "hints": [
+            "Think about what the laboratory report is asking you to demonstrate.",
+            "The handout asks for a comparison of theoretical and experimental results."
+          ],
+          "misconceptions": {
+            "0": "The difference may be entirely expected and is the point of the exercise.",
+            "2": "Changing the supply would change the operating point and obscure the comparison.",
+            "3": "There is no evidence that the device is faulty."
+          },
+          "assesses": [
+            "cmp-l13-obj2",
+            "cmp-l13-obj3"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l13-b05"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Report task",
+      "prompt": "Write the conclusion section of the laboratory report. State the calculated static and dynamic resistance, the difference between the theoretical and measured forward voltage, and at least three causes of that difference, distinguishing device properties from measurement limitations.",
+      "assesses": [
+        "cmp-l13-obj2",
+        "cmp-l13-obj3"
+      ],
+      "criteria": [
+        "States the static resistance values with units and shows that they fall with increasing current.",
+        "States the dynamic resistance and explains why it is much smaller than the static resistance.",
+        "Quantifies the difference between the theoretical and the measured forward voltage as a percentage.",
+        "Identifies at least three causes, for example the ideality factor m differing from 1, series resistance of the device and the sense resistor, junction temperature differing from the assumed value, the finite accuracy of the measurement, and the indirect current measurement method.",
+        "Distinguishes causes inherent to the device from causes inherent to the measurement arrangement.",
+        "States the limitations of a desk analysis compared with supervised physical measurement."
+      ],
+      "minWords": 100,
+      "id": "electronic-components-cmp-l13-b06"
+    },
+    {
+      "type": "rubric",
+      "heading": "Marking criteria for the laboratory report",
+      "criteria": [
+        {
+          "id": "cmp-l13-r1",
+          "title": "Method and data handling",
+          "description": "Correct use of the reference data, correct units and correct substitution into the governing equations.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "All three static resistances, the dynamic resistance and the Shockley calculation are correct, with units shown and the temperature used for V_T stated."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "The calculations are correct with at most one significant error, and units are shown throughout."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "More than one significant error, or units are absent or inconsistent, or an equation is misapplied."
+            }
+          ]
+        },
+        {
+          "id": "cmp-l13-r2",
+          "title": "Critical comparison",
+          "description": "Quality of the comparison between the theoretical and the measured result and the reasoning behind the causes.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "The difference is quantified, at least four causes are given, and each is correctly attributed to either the device or the measurement arrangement, with a clear explanation of the direction of each effect."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "The difference is quantified and at least three relevant causes are given with reasonable justification."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "The difference is not quantified, or fewer than two causes are given, or the causes are generic and not specific to this measurement."
+            }
+          ]
+        },
+        {
+          "id": "cmp-l13-r3",
+          "title": "Professional practice and honesty",
+          "description": "Whether the report distinguishes simulated or desk analysis from physical measurement and states the limits of the evidence.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "The report states clearly that the data is a reference set, does not claim physical measurement, and identifies what supervised bench work would be needed to evidence practical competence."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "The report does not claim physical measurement and states at least one limitation."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "The report claims physical measurement or omits the limitation entirely."
+            }
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l13-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Static resistance falls sharply with forward bias; dynamic resistance is much smaller.",
+        "The Shockley calculation and the measured value differ, and the difference is the result of the experiment.",
+        "Physical measurement competence is not evidenced by this analysis."
+      ],
+      "nextSteps": [
+        "Attempt the Module 6 assessment.",
+        "Repeat this analysis for a second device from the same batch and compare the spread."
+      ],
+      "id": "electronic-components-cmp-l13-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C5.3",
+          "objectiveIds": [
+            "cmp-l13-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculated static and dynamic resistance from measured data with units and a unit check."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "cmp-l13-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Reasoned from device and measurement physics about the cause of a discrepancy."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": [
+            "cmp-l13-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Produced a report section that quantifies a discrepancy and justifies conclusions."
+        }
+      ],
+      "id": "electronic-components-cmp-l13-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "05 - Non-linear elements .pdf",
+          "identifier": "DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Non-linear elements laboratory handout: objectives, theory, components and instrumentation, preparation, tasks 5.1 to 5.3, readings and the five report problems."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics Laboratory.pdf",
+          "identifier": "DOC-169FE0480D71 (sha256 169fe0480d71fe67...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Electronics laboratory, non-linear elements section: definitions of static and dynamic resistance for DC and AC respectively."
+        }
+      ],
+      "id": "electronic-components-cmp-l13-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "05 - Non-linear elements .pdf",
+      "identifier": "DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Non-linear elements laboratory handout: objectives, theory, components and instrumentation, preparation, tasks 5.1 to 5.3, readings and the five report problems."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics Laboratory.pdf",
+      "identifier": "DOC-169FE0480D71 (sha256 169fe0480d71fe67...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Electronics laboratory, non-linear elements section: definitions of static and dynamic resistance for DC and AC respectively."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l13",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Shockley equation",
+      "Static and dynamic resistance definitions",
+      "Percentage difference between theoretical and measured results"
+    ],
+    "educationalModels": [
+      "Reference measurement set from a 1N4148 laboratory, analysed at the desk",
+      "Ideal Shockley model with m = 1 for the theoretical comparison"
+    ],
+    "illustrativeData": [
+      "The three reference points and the 1 kohm sense resistor are the laboratory reference data, not fresh measurements"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Maximum reverse voltage of the device stated in the handout must be respected when the experiment is carried out on the bench"
+    ]
+  }
+}

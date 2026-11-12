@@ -1,0 +1,323 @@
+{
+  "id": "network-analysis-dc-phase2-l5",
+  "courseId": "network-analysis-dc-phase2",
+  "moduleId": "na-m2",
+  "title": "Mesh and Nodal Analysis (Introduction)",
+  "subtitle": "Systematic circuit analysis from Electronics_L2",
+  "estimatedMinutes": 40,
+  "prerequisites": [
+    "network-analysis-dc-phase2-l4"
+  ],
+  "objectives": [
+    {
+      "id": "na-l5-obj1",
+      "statement": "Identify meshes and assign mesh currents.",
+      "kind": "know"
+    },
+    {
+      "id": "na-l5-obj2",
+      "statement": "Set up and solve simple mesh equations.",
+      "kind": "do"
+    },
+    {
+      "id": "na-l5-obj3",
+      "statement": "Identify nodes and apply nodal analysis basics.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "na-l5-b1",
+      "type": "explanation",
+      "heading": "Source provenance",
+      "paragraphs": [
+        "Derived from Electronics_L2. Basic introduction."
+      ],
+      "keyPoints": [
+        "Source-traceable"
+      ]
+    },
+    {
+      "id": "na-l5-b2",
+      "type": "explanation",
+      "heading": "Mesh analysis",
+      "paragraphs": [
+        "Assign mesh currents, apply KVL to each mesh, solve system of equations. Works well for planar circuits."
+      ],
+      "keyPoints": [
+        "KVL-based",
+        "Mesh currents"
+      ]
+    },
+    {
+      "id": "na-l5-b3",
+      "type": "explanation",
+      "heading": "Nodal analysis",
+      "paragraphs": [
+        "Choose reference node, assign node voltages, apply KCL at each node. Works well with voltage sources transformed."
+      ],
+      "keyPoints": [
+        "KCL-based",
+        "Node voltages"
+      ]
+    },
+    {
+      "id": "na-l5-b4",
+      "type": "workedExample",
+      "heading": "Worked example: Two-mesh concept",
+      "given": [
+        {
+          "label": "Two loops",
+          "value": "Resistive network"
+        }
+      ],
+      "unknown": "Approach",
+      "method": [
+        "Define mesh currents I1,I2",
+        "Write KVL for mesh 1 and mesh 2",
+        "Solve equations"
+      ],
+      "result": "Systematic solution",
+      "unitCheck": "Consistent",
+      "assumptions": [
+        "Linear resistors"
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l5-qs1",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "na-l5-q1",
+          "question": "A planar circuit with three independent loops has how many mesh currents?",
+          "options": [
+            "3",
+            "2",
+            "4",
+            "1"
+          ],
+          "correctIndex": 0,
+          "explanation": "Mesh analysis assigns one current to each independent mesh. Three independent loops means three mesh currents.",
+          "hints": [
+            "One mesh current is assigned per independent loop.",
+            "The number of mesh currents equals the number of independent meshes."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "Two is the count for a circuit with two independent loops.",
+            "2": "Four would be the count if the circuit had four independent loops.",
+            "3": "One is the count for a single-loop circuit."
+          },
+          "assesses": [
+            "na-l5-obj1"
+          ]
+        },
+        {
+          "id": "na-l5-q2",
+          "question": "A single mesh contains a 12 V source and a total resistance of 4 ohm. The mesh current is:",
+          "options": [
+            "3 A",
+            "48 A",
+            "0.33 A",
+            "12 A"
+          ],
+          "correctIndex": 0,
+          "explanation": "KVL for the single mesh gives I = 12 V / 4 ohm = 3 A.",
+          "hints": [
+            "Apply KVL around the mesh and solve for the current.",
+            "I = V / R_total = 12 / 4 = 3 A."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "48 A comes from multiplying instead of dividing.",
+            "2": "0.33 A comes from dividing 4 by 12.",
+            "3": "12 A ignores the resistance entirely."
+          },
+          "assesses": [
+            "na-l5-obj2"
+          ]
+        },
+        {
+          "id": "na-l5-q3",
+          "question": "In nodal analysis, the reference node is the node chosen as:",
+          "options": [
+            "0 V potential",
+            "The highest potential",
+            "The node with the most branches",
+            "The source positive terminal"
+          ],
+          "correctIndex": 0,
+          "explanation": "Nodal analysis takes one node as the reference and assigns it 0 V. Every other node voltage is then measured relative to it, which reduces the number of simultaneous equations by one.",
+          "hints": [
+            "Nodal analysis is stated in terms of node voltages relative to a chosen reference.",
+            "What potential is assigned to the reference node?"
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "The reference node can be any node, but its potential is set to zero by definition.",
+            "2": "The number of branches at a node does not determine the reference.",
+            "3": "The source positive terminal is often a convenient choice, but it is not the definition."
+          },
+          "assesses": [
+            "na-l5-obj3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l5-s1",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Key concepts covered",
+        "Apply to problems"
+      ],
+      "nextSteps": [
+        "Continue to Module 3: Diode Characteristics and Resistance."
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l5-r1",
+      "type": "references",
+      "heading": "References",
+      "items": [
+        {
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics_L2.pdf",
+          "identifier": "DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Subject: electronics."
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l5-m1",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Current is used up",
+          "correction": "Charge is conserved"
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l5-p1",
+      "type": "practical",
+      "objective": "Practice application",
+      "steps": [
+        "Apply method",
+        "Verify units"
+      ],
+      "safety": []
+    },
+    {
+      "id": "network-analysis-dc-phase2-l5-or1",
+      "type": "openResponse",
+      "heading": "Reflection",
+      "prompt": "Explain why units and assumptions matter in circuit analysis.",
+      "assesses": [
+        "na-l5-obj1"
+      ],
+      "criteria": [
+        "Uses correct terminology",
+        "References units/assumptions"
+      ],
+      "minWords": 20
+    },
+    {
+      "id": "network-analysis-dc-phase2-l5-ce1",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "na-l5-obj1",
+            "na-l5-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Worked calculations with correct units, stated assumptions and a unit check."
+        },
+        {
+          "competencyId": "C1.6",
+          "objectiveIds": [
+            "na-l5-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Guided laboratory investigation comparing theoretical and measured results."
+        }
+      ]
+    }
+  ],
+  "assessment": {
+    "objectives": [
+      "na-l5-obj1",
+      "na-l5-obj2",
+      "na-l5-obj3"
+    ],
+    "passThreshold": 0.7
+  },
+  "references": [
+    {
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics_L2.pdf",
+      "identifier": "DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Subject: electronics."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "vector-phase2-pilot",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Derived from university Electronics materials (Electronics_L1/L2, lab guides) with validation and provenance. Lesson network-analysis-dc-phase2-l5."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Ohm's law for ohmic elements",
+      "KCL and KVL (conservation laws)",
+      "Superposition for linear circuits",
+      "Thevenin/Norton theorems"
+    ],
+    "educationalModels": [
+      "Resistors modeled as linear elements",
+      "Sources ideal unless stated"
+    ],
+    "illustrativeData": [
+      "Values chosen for educational clarity"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Follow safe practice in laboratory work"
+    ]
+  }
+}

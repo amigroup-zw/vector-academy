@@ -14,6 +14,7 @@ import { openDB } from "idb";
 import { z } from "zod";
 import type { IDBPDatabase } from "idb";
 import type { AttemptRecord } from "../engine/types";
+import { migrateCompetencyId, migrateIdList, migrateLessonId } from "./data/legacyIds";
 
 const DB_NAME = "vector-learning";
 const DB_VERSION = 8;
@@ -52,7 +53,7 @@ const STORE_KEY_PATHS: Record<string, string> = {
   [STORE_REVIEWS]: "docId",
 };
 
-const CURRENT_SCHEMA_VERSION = 4;
+const CURRENT_SCHEMA_VERSION = 5;
 const EXPORT_FORMAT = "vector-export";
 const EXPORT_VERSION = 1;
 
@@ -386,6 +387,44 @@ export async function migrateV2toV3(
   await setSchemaVersion(db, CURRENT_SCHEMA_VERSION);
 }
 
+// Migration v4 -> v5: canonical identifiers.
+//
+// Module and lesson identifiers were made globally unique when the Phase 2
+// pilot course was published, and competency identifiers were replaced with
+// the canonical VECTOR competency framework identifiers. Learner evidence is
+// carried across under the new identifiers; nothing is discarded.
+export async function migrateV4toV5(db: IDBPDatabase): Promise<void> {
+  const progress = await db.get(STORE_PROGRESS, "progress");
+  if (progress) {
+    const responses: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(progress.responses ?? {})) {
+      responses[migrateLessonId(key)] = value;
+    }
+    const rec = ProgressRecordSchema.parse({
+      ...progress,
+      completedLessons: migrateIdList(progress.completedLessons ?? [], migrateLessonId),
+      responses,
+    });
+    await db.put(STORE_PROGRESS, rec);
+  }
+
+  // Competency records are keyed by competency id and carry the id in the
+  // record itself, so both the key and the field are rewritten.
+  const competencyKeys = await db.getAllKeys(STORE_COMPETENCIES);
+  for (const key of competencyKeys) {
+    if (typeof key !== "string") continue;
+    const record = await db.get(STORE_COMPETENCIES, key);
+    if (!record) continue;
+    const nextId = migrateCompetencyId(key);
+    if (nextId === key) continue;
+    const migrated = CompetencyRecordSchema.parse({ ...record, competencyId: nextId });
+    await db.put(STORE_COMPETENCIES, migrated);
+    await db.delete(STORE_COMPETENCIES, key);
+  }
+
+  await setSchemaVersion(db, CURRENT_SCHEMA_VERSION);
+}
+
 // Ordered migration runner.
 async function runMigrations(
   db: IDBPDatabase,
@@ -405,6 +444,10 @@ async function runMigrations(
   // v2 -> v3: project evidence records
   if (current < 3) {
     await migrateV2toV3(db, projectIds);
+  }
+  // v4 -> v5: canonical lesson and competency identifiers
+  if (current < 5) {
+    await migrateV4toV5(db);
   }
   // future migrations append here, gated by version checks
 }

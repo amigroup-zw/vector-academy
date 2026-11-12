@@ -1,0 +1,485 @@
+{
+  "id": "microcontrollers-embedded-mcu-l13",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m4",
+  "title": "Practical Investigation: Designing and Testing an Embedded Controller",
+  "subtitle": "Take a written requirement through to a verified design, and state what you cannot claim",
+  "estimatedMinutes": 60,
+  "prerequisites": [
+    "mcu-l11 Low power design",
+    "mcu-l12 The ARM architecture"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l13-obj1",
+      "statement": "Derive measurable requirements and budgets from a written brief.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l13-obj2",
+      "statement": "Produce a power budget and a timing budget for a proposed design.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l13-obj3",
+      "statement": "Plan verification evidence and state honestly what it does and does not establish.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "What this investigation is, and what it is not",
+      "paragraphs": [
+        "This investigation follows the structure that the Vector source material applies to laboratory work: prepare the theory first, construct the circuit, calculate the expected result, measure, compare the measurement with the theory, investigate a deviation, document, and finally apply the principle to an unfamiliar problem. The embedded equivalent of that sequence is to derive the requirements, budget the power and the timing, build the design, verify it against the requirements, investigate anything that does not match, document the evidence, and transfer the method to a new requirement.",
+        "The work here is a design and analysis exercise carried out at the desk. The Vector Engine simulator available in this platform solves linear DC resistive circuits; it cannot simulate a microcontroller, its firmware or its timing. The task is therefore to produce the design documents that a real project would require before any hardware is built: the requirements, the budgets, the verification plan and the report.",
+        "That distinction is stated rather than hidden, because it is the point of the exercise. Producing a defensible budget and verification plan is real engineering work that a technician does at a desk. Building and validating the hardware is a different activity that requires physical equipment and supervised practice, and nothing in this lesson evidences it."
+      ],
+      "keyPoints": [
+        "The sequence is prepare, construct, calculate, measure, compare, investigate, document, transfer.",
+        "This is a desk-based design and analysis exercise, not a hardware build.",
+        "The deliverable is the set of documents a real project needs before hardware is committed."
+      ],
+      "note": "The laboratory transformation plan in the VECTOR documentation sets out the eleven steps this follows, and states that simulated performance is not demonstrated physical laboratory competence.",
+      "id": "microcontrollers-embedded-mcu-l13-b01"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Power budget for the field sensor node",
+      "given": [
+        {
+          "label": "Active current",
+          "value": "12 mA"
+        },
+        {
+          "label": "Sleep current",
+          "value": "8 uA"
+        },
+        {
+          "label": "Active time",
+          "value": "120 ms per 60 s"
+        },
+        {
+          "label": "Cell capacity",
+          "value": "2400 mAh"
+        }
+      ],
+      "unknown": "Average current and the resulting service life",
+      "method": [
+        "Duty cycle: d = 0.12 / 60 = 0.002.",
+        "Average current: I = 0.002 x 12 mA + 0.998 x 8 uA = 24 uA + 7.98 uA = 31.98 uA.",
+        "Life at the nominal capacity: t = 2,400,000 uAh / 31.98 uA = 75,047 hours.",
+        "Convert to years: 75,047 / 8766 = 8.6 years, before any temperature derating or self-discharge."
+      ],
+      "result": "Average current 32.0 uA; nominal service life about 8.6 years",
+      "unitCheck": "Capacity divided by current gives hours, and 75,047 hours is 8.6 years.",
+      "assumptions": [
+        "The cell delivers its full nominal capacity.",
+        "Self-discharge is ignored."
+      ],
+      "limitations": [
+        "At -20 degrees C a lithium cell may deliver well under half its nominal capacity, and self-discharge over two years is significant. The design margin therefore has to be assessed against the worst-case cell, not the nominal figure."
+      ],
+      "id": "microcontrollers-embedded-mcu-l13-b03"
+    },
+    {
+      "type": "scenario",
+      "heading": "Design brief",
+      "title": "Battery-powered field sensor node",
+      "context": "A client requires a battery-powered node that samples a temperature sensor every minute, transmits the reading by a short radio burst, and must operate for two years on a single lithium cell. The node is mounted on an outdoor pole and the ambient temperature ranges from -20 to +50 degrees C.",
+      "data": [
+        {
+          "label": "Sampling interval",
+          "value": "60 s"
+        },
+        {
+          "label": "Active time per cycle",
+          "value": "120 ms"
+        },
+        {
+          "label": "Active current",
+          "value": "12 mA"
+        },
+        {
+          "label": "Sleep current",
+          "value": "8 uA"
+        },
+        {
+          "label": "Cell capacity",
+          "value": "2400 mAh at 25 degrees C"
+        },
+        {
+          "label": "Ambient range",
+          "value": "-20 to +50 degrees C"
+        },
+        {
+          "label": "Required service life",
+          "value": "2 years"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "mcu-l13-t1",
+          "prompt": "Produce a power budget for the node and determine whether the cell can deliver the required two-year service life.",
+          "assesses": [
+            "mcu-l13-obj2"
+          ],
+          "guidance": [
+            "Compute the duty cycle: 120 ms in every 60 s.",
+            "Compute the average current from the active and sleep currents.",
+            "Compute the life from the capacity and the average current, and compare with 2 years.",
+            "Then state the effect of the temperature range on the cell capacity and repeat the calculation with a derated capacity."
+          ]
+        },
+        {
+          "id": "mcu-l13-t2",
+          "prompt": "Write the requirements for the node that the design must satisfy, in a form that can be tested.",
+          "assesses": [
+            "mcu-l13-obj1"
+          ],
+          "guidance": [
+            "Each requirement should have a number, a measurable value and a stated condition.",
+            "Include the sampling interval, the transmission, the service life and the temperature range.",
+            "Include a requirement that every unused pin is in a defined state, and say why.",
+            "State how each requirement will be verified."
+          ]
+        },
+        {
+          "id": "mcu-l13-t3",
+          "prompt": "Write a verification plan and state precisely what the evidence it produces does and does not establish.",
+          "assesses": [
+            "mcu-l13-obj3"
+          ],
+          "guidance": [
+            "List the tests, what each measures and what value is acceptable.",
+            "Include a test of the current consumption in each state, and a test across the temperature range.",
+            "State what simulation and desk analysis can establish, and what they cannot.",
+            "State what additional evidence would be needed before any claim about the built product."
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l13-b02"
+    },
+    {
+      "type": "practical",
+      "heading": "Practical task and safety",
+      "objective": "Produce the design package for the node: requirements, budgets, verification plan and a report that states the limits of the evidence.",
+      "steps": [
+        "Derive the requirements from the brief, with a measurable value and a verification method for each.",
+        "Produce the power budget: duty cycle, average current, expected life and the effect of temperature.",
+        "Produce the timing budget: the tasks in a cycle, the time each may take and the margin against the 120 ms window.",
+        "Write the verification plan, naming the instrument, the measurement and the acceptance value for each test.",
+        "Write the report, including what the analysis establishes and what it does not.",
+        "State the transfer problem: apply the same method to a node that samples every second instead of every minute, and identify what changes."
+      ],
+      "safety": [
+        "No part of this exercise involves energised equipment; it is a design and analysis exercise carried out at the desk.",
+        "If any part of it is later carried out on hardware, the low-voltage battery supply must be current limited and the work performed with the node powered from a bench supply with a current limit set.",
+        "The node is intended for outdoor use, and any eventual build must meet the applicable requirements for an outdoor enclosure and for a radio transmitter in the intended jurisdiction. Those requirements are outside the scope of this exercise and must be established before any product is deployed.",
+        "Lithium cells are a fire risk if damaged, shorted or overcharged. Any cell selection must be appropriate for the deployment and handled accordingly."
+      ],
+      "evidence": [
+        "A requirements table with a measurable value, a test method and an acceptance criterion for each requirement.",
+        "The power budget with the duty cycle, the average current and the service-life calculation.",
+        "The temperature derating applied and the resulting margin.",
+        "The timing budget with the margin against the 120 ms cycle window.",
+        "The verification plan naming the instrument, the measurement and the acceptance value.",
+        "A statement of the limits of the evidence and of the additional work needed before any claim about the built product."
+      ],
+      "id": "microcontrollers-embedded-mcu-l13-b04"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l13-q1",
+          "question": "A good requirement for a low-power design is:",
+          "options": [
+            "The design should use as little power as possible",
+            "The average current in the sleep state shall be below 15 uA at 25 degrees C, verified by current measurement over 60 s with the node in the specified state",
+            "The battery should be as large as possible",
+            "The firmware should be efficient"
+          ],
+          "correctIndex": 1,
+          "explanation": "A requirement needs a measurable value, a stated condition and a method of verification. The other three are aspirations, not requirements.",
+          "hints": [
+            "Ask whether each statement could be tested and judged pass or fail."
+          ],
+          "misconceptions": {
+            "0": "As little power as possible has no value and no way to judge compliance.",
+            "2": "A larger battery is a design decision, not a testable requirement on the node.",
+            "3": "Efficiency is a means, not a measurable requirement."
+          },
+          "assesses": [
+            "mcu-l13-obj1"
+          ]
+        },
+        {
+          "id": "mcu-l13-q2",
+          "question": "The design budget in this exercise gives a service life of about 8.6 years at the nominal cell capacity. The most important next step is to:",
+          "options": [
+            "Conclude the requirement is met",
+            "Repeat the calculation with the cell capacity derated for the worst-case temperature and with self-discharge included",
+            "Increase the sampling rate",
+            "Choose a 32-bit processor"
+          ],
+          "correctIndex": 1,
+          "explanation": "The nominal figure is an upper bound. At -20 degrees C a lithium cell may deliver well under half its capacity, so the margin must be assessed against the worst case.",
+          "hints": [
+            "The requirement is two years, but the calculation used the best-case capacity."
+          ],
+          "misconceptions": {
+            "0": "The nominal calculation ignores the worst case, which is the condition that matters.",
+            "2": "Increasing the sampling rate makes the power budget worse, not better.",
+            "3": "Processor width does not address the cell capacity derating."
+          },
+          "assesses": [
+            "mcu-l13-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l13-q3",
+          "question": "A design that passes every test in a desk-based analysis has demonstrated:",
+          "options": [
+            "That the product is correct and safe to deploy",
+            "That the analysis is internally consistent and the requirements are met by the design as modelled",
+            "That the firmware has no bugs",
+            "Nothing of value"
+          ],
+          "correctIndex": 1,
+          "explanation": "A desk analysis demonstrates that the design as modelled meets the requirements. It says nothing about the built product, the firmware or the real environment.",
+          "hints": [
+            "Distinguish the model from the thing that will be built."
+          ],
+          "misconceptions": {
+            "0": "That claim needs hardware validation and, for a radio product, regulatory assessment.",
+            "1": "That is exactly what it demonstrates, and its value is in finding design errors before hardware is committed.",
+            "2": "Firmware correctness is not demonstrated by a power budget.",
+            "3": "A consistent analysis is valuable even though it is not the final evidence."
+          },
+          "assesses": [
+            "mcu-l13-obj3"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l13-b05"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Report task",
+      "prompt": "Write the conclusion of the design report for the field sensor node. State the requirements, the power budget with the temperature derating, the verification plan, and precisely what the work has and has not established.",
+      "assesses": [
+        "mcu-l13-obj3",
+        "mcu-l13-obj1",
+        "mcu-l13-obj2"
+      ],
+      "criteria": [
+        "States the requirements with their measurable values and verification methods.",
+        "States the power budget: duty cycle, average current and the calculated life.",
+        "Applies the temperature derating and includes self-discharge, and states the resulting margin against the two-year requirement.",
+        "Summarises the verification plan with the instrument, the measurement and the acceptance value for each test.",
+        "States plainly that the work is a desk-based design analysis and has not demonstrated the built product, the firmware or the deployment environment.",
+        "Identifies the additional evidence required: hardware build, firmware validation, hardware-in-the-loop testing, environmental testing and regulatory assessment for a radio product.",
+        "States the transfer finding: how the same method applies to a one-second sampling node and which figures change."
+      ],
+      "minWords": 120,
+      "id": "microcontrollers-embedded-mcu-l13-b06"
+    },
+    {
+      "type": "rubric",
+      "heading": "Marking criteria for the design package",
+      "criteria": [
+        {
+          "id": "mcu-l13-r1",
+          "title": "Requirements",
+          "description": "Whether the requirements are measurable, testable and complete.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "Every requirement has a number, a measurable value, a stated condition and a verification method, and the set covers power, timing, environment and pin state."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "Most requirements are measurable with a verification method, and the set covers the principal functions."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "Requirements are aspirations without values, or the set omits the power and environment requirements."
+            }
+          ]
+        },
+        {
+          "id": "mcu-l13-r2",
+          "title": "Budgets",
+          "description": "Accuracy and completeness of the power and timing budgets.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "Duty cycle, average current and life are correct, temperature derating and self-discharge are included, and the margin against the requirement is stated."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "The budget is correct at nominal capacity and the margin is stated, but the derating is not fully developed."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "The budget contains a significant arithmetic or method error, or no margin is stated."
+            }
+          ]
+        },
+        {
+          "id": "mcu-l13-r3",
+          "title": "Honesty about the evidence",
+          "description": "Whether the report distinguishes the analysis from physical validation.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "The report states that this is a desk analysis, names what it establishes, names what it does not, and lists the additional evidence required before any deployment claim."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "The report states that the work is analysis only and lists at least three items of further evidence."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "The report claims the design is validated or deployable, or omits the limitation entirely."
+            }
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l13-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A design package is requirements, budgets, a verification plan and a report.",
+        "The nominal calculation is an upper bound; derating and self-discharge must be included.",
+        "A desk analysis demonstrates the design as modelled, and nothing about the built product."
+      ],
+      "nextSteps": [
+        "Attempt the Module 5 assessment.",
+        "Apply the same method to a design you are working on."
+      ],
+      "id": "microcontrollers-embedded-mcu-l13-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C7.1",
+          "objectiveIds": [
+            "mcu-l13-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Derived testable requirements from a written brief."
+        },
+        {
+          "competencyId": "C2.6",
+          "objectiveIds": [
+            "mcu-l13-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Produced a power budget with derating and stated the margin."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": [
+            "mcu-l13-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Planned verification evidence and communicated the limits of the analysis honestly."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l13-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "embedded_merged_lec.pdf",
+          "identifier": "DOC-FC8A12CD6858 (sha256 fc8a12cd6858c831...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Embedded systems lecture compilation: embedded system design practice and the structure of an embedded application."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "MCUs_11_Low_Power.pdf",
+          "identifier": "DOC-8A0AF46F139D (sha256 8a0af46f139d6f02...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Microcontrollers, lecture 11: power consumption in microcontroller systems and the design measures that reduce it."
+        },
+        {
+          "verified": "title-verified",
+          "author": "VECTOR documentation",
+          "title": "VECTOR laboratory transformation plan",
+          "access": "library",
+          "note": "The eleven-step laboratory sequence and the distinction between simulated performance and demonstrated physical competence."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l13-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "embedded_merged_lec.pdf",
+      "identifier": "DOC-FC8A12CD6858 (sha256 fc8a12cd6858c831...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Embedded systems lecture compilation: embedded system design practice and the structure of an embedded application."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "MCUs_11_Low_Power.pdf",
+      "identifier": "DOC-8A0AF46F139D (sha256 8a0af46f139d6f02...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Microcontrollers, lecture 11: power consumption in microcontroller systems and the design measures that reduce it."
+    },
+    {
+      "verified": "title-verified",
+      "author": "VECTOR documentation",
+      "title": "VECTOR laboratory transformation plan",
+      "access": "library",
+      "note": "The eleven-step laboratory sequence and the distinction between simulated performance and demonstrated physical competence."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l13",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Duty-cycled average current",
+      "Capacity derating for temperature",
+      "Requirement measurability"
+    ],
+    "educationalModels": [
+      "Constant active and sleep currents",
+      "Nominal cell capacity before derating"
+    ],
+    "illustrativeData": [
+      "The node figures are the brief's own values, chosen for the exercise"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Outdoor deployment and any radio transmission are subject to jurisdictional and regulatory requirements that this exercise does not address"
+    ]
+  }
+}

@@ -1,0 +1,447 @@
+{
+  "id": "electronic-components-cmp-l12",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m4",
+  "title": "Power Supplies, Regulation and Sensors",
+  "subtitle": "From mains to rail, and from a physical quantity to an electrical signal",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "cmp-l11 Op-Amp configurations",
+    "cmp-l3 Inductors and transformers"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l12-obj1",
+      "statement": "Describe the transformer, rectifier, filter and regulator stages of a linear supply.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l12-obj2",
+      "statement": "Explain the difference between an unregulated and a regulated supply and the effect of load variation.",
+      "kind": "do"
+    },
+    {
+      "id": "cmp-l12-obj3",
+      "statement": "Classify common sensors and describe how their outputs are interfaced.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Producing a rail and measuring the world",
+      "paragraphs": [
+        "A linear power supply converts an AC input into a stabilised DC output in four stages. The transformer steps the voltage down and provides galvanic isolation. The rectifier converts the alternating waveform into a pulsating unidirectional one, using a bridge of diodes. The smoothing capacitor and the reservoir capacitor reduce the ripple by storing charge between the peaks of the rectified waveform. The regulator then holds the output at a constant voltage despite changes in the load and despite the ripple that remains.",
+        "The distinction between an unregulated supply, which is a transformer, rectifier and reservoir, and a regulated supply is the distinction that matters in practice. An unregulated supply's output voltage depends on the load current and on the line voltage, and it carries ripple at the mains frequency and its harmonics. A regulator rejects both effects, and it also provides a defined output impedance and a defined behaviour when the input falls or the output is shorted. The cost is the dissipation in the regulator, which is the difference between the input and output voltages multiplied by the load current.",
+        "Sensors convert a physical quantity into an electrical signal, and they are divided into passive and active types. A passive sensor does not generate its own signal and usually needs external excitation, for example a resistive temperature sensor whose resistance changes with temperature. An active sensor generates a signal without external excitation, for example a thermocouple or a photovoltaic cell. The signal may be a resistance, a voltage, a current or a frequency. In industrial work the 4 to 20 mA current loop is the standard analogue interface because the signal is defined in current, so it is unaffected by the resistance of the connecting cable and drops in voltage as the cable length increases while the measurement stays correct."
+      ],
+      "id": "electronic-components-cmp-l12-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Ripple",
+          "symbol": "-",
+          "unit": "V",
+          "meaning": "The residual AC component on the output of a DC supply."
+        },
+        {
+          "term": "Load regulation",
+          "symbol": "-",
+          "unit": "%",
+          "meaning": "Change in output voltage as the load current changes."
+        },
+        {
+          "term": "Line regulation",
+          "symbol": "-",
+          "unit": "%",
+          "meaning": "Change in output voltage as the input voltage changes."
+        },
+        {
+          "term": "Active sensor",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A sensor that generates its own output signal."
+        },
+        {
+          "term": "Passive sensor",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A sensor that requires external excitation and modulates it."
+        }
+      ],
+      "id": "electronic-components-cmp-l12-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Approximate ripple voltage of a reservoir supply",
+      "symbol": "V_r",
+      "expression": "V_r = I_load / (f * C)",
+      "unit": "V",
+      "description": "Peak-to-peak ripple voltage of a capacitor-input supply, where I_load is the load current, f the rectifier frequency and C the reservoir capacitance.",
+      "kind": "relationship",
+      "assumptions": [
+        "The discharge is approximately linear over the ripple period.",
+        "The ripple is small compared with the DC output.",
+        "The rectifier conducts in peaks only, so f is the rectified frequency, twice the line frequency for a full-wave bridge."
+      ],
+      "id": "electronic-components-cmp-l12-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Regulator dissipation",
+      "symbol": "P_reg",
+      "expression": "P_reg = (V_in - V_out) * I_load",
+      "unit": "W",
+      "description": "Power dissipated in a linear regulator.",
+      "kind": "relationship",
+      "assumptions": [
+        "The regulator is operating in its linear region and is not in thermal shutdown."
+      ],
+      "id": "electronic-components-cmp-l12-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Ripple, load regulation and regulator dissipation",
+      "given": [
+        {
+          "label": "Line frequency",
+          "value": "50 Hz"
+        },
+        {
+          "label": "Rectifier",
+          "value": "Full-wave bridge"
+        },
+        {
+          "label": "Reservoir capacitor",
+          "value": "4700 uF"
+        },
+        {
+          "label": "Load current",
+          "value": "1 A"
+        },
+        {
+          "label": "Raw DC input to the regulator",
+          "value": "18 V"
+        },
+        {
+          "label": "Regulated output",
+          "value": "12 V"
+        }
+      ],
+      "unknown": "Ripple voltage, regulator dissipation and the minimum acceptable reservoir for a 0.5 V ripple target",
+      "method": [
+        "Rectified frequency f = 2 * 50 = 100 Hz.",
+        "Ripple: V_r = I / (f * C) = 1 / (100 * 4700e-6) = 2.13 V peak to peak.",
+        "Regulator dissipation: P_reg = (18 - 12) * 1 = 6 W.",
+        "For a 0.5 V ripple: C = I / (f * V_r) = 1 / (100 * 0.5) = 0.02 F = 20000 uF."
+      ],
+      "result": "Ripple 2.13 V p-p; regulator dissipation 6 W; reservoir of 20000 uF needed for a 0.5 V ripple",
+      "unitCheck": "A / (Hz * F) = V. The dissipation is V * A = W.",
+      "assumptions": [
+        "The load is constant at 1 A.",
+        "The reservoir discharges linearly between peaks."
+      ],
+      "limitations": [
+        "The real discharge is exponential and the rectifier conducts in a short burst, so the calculated ripple is optimistic; a correction factor of about 1.2 is normally applied."
+      ],
+      "id": "electronic-components-cmp-l12-b05"
+    },
+    {
+      "type": "table",
+      "heading": "Common sensor classes",
+      "caption": "A working classification for industrial instrumentation. The interface column is the key practical difference.",
+      "columns": [
+        "Quantity",
+        "Typical passive example",
+        "Typical active example",
+        "Common interface"
+      ],
+      "rows": [
+        [
+          "Temperature",
+          "Platinum resistance sensor",
+          "Thermocouple",
+          "4-20 mA or resistance"
+        ],
+        [
+          "Pressure",
+          "Strain gauge on a diaphragm",
+          "Piezoelectric sensor",
+          "4-20 mA or voltage"
+        ],
+        [
+          "Position",
+          "Potentiometer",
+          "Linear encoder, LVDT",
+          "Voltage or pulse"
+        ],
+        [
+          "Flow",
+          "Turbine with resistive pickup",
+          "Ultrasonic flow meter",
+          "4-20 mA or pulse"
+        ],
+        [
+          "Light",
+          "Photoresistor, photodiode in reverse bias",
+          "Photovoltaic cell",
+          "Current or voltage"
+        ],
+        [
+          "Level",
+          "Float switch",
+          "Ultrasonic or capacitive probe",
+          "Switch or 4-20 mA"
+        ]
+      ],
+      "source": "VECTOR source library: Sensors-1.pdf (DOC-68FDB16D58F6) and Flow sensors.pdf (DOC-5581F0BCC99B)",
+      "illustrative": true,
+      "id": "electronic-components-cmp-l12-b06"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A rectified and filtered supply is a stable DC supply.",
+          "correction": "It is unregulated. Its output changes with load current and with the mains voltage, and it carries ripple. Regulation is a separate stage."
+        },
+        {
+          "claim": "A 4 to 20 mA sensor signal is more accurate than a 0 to 10 V signal because the current range is smaller.",
+          "correction": "The accuracy comes from the signal being defined in current, so cable resistance and drop do not affect the measurement, and the 4 mA lower limit allows the presence of the loop and the wiring to be checked."
+        },
+        {
+          "claim": "A passive sensor produces a signal without any power.",
+          "correction": "A passive sensor modulates an excitation that must be supplied from elsewhere. It cannot be used without that excitation."
+        }
+      ],
+      "id": "electronic-components-cmp-l12-b07"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l12-q1",
+          "question": "A linear regulator has an 18 V input, a 12 V output and a 1 A load. The power dissipated in the regulator is:",
+          "options": [
+            "6 W",
+            "12 W",
+            "18 W",
+            "1 W"
+          ],
+          "correctIndex": 0,
+          "explanation": "P_reg = (V_in - V_out) * I = (18 - 12) * 1 = 6 W.",
+          "hints": [
+            "The regulator drops the difference between input and output.",
+            "Power is voltage times current."
+          ],
+          "misconceptions": {
+            "1": "12 W is the power delivered to the load, not the loss in the regulator.",
+            "2": "18 W is close to the total input power, not the loss.",
+            "3": "The dissipated power must be in watts; 1 W is the current expressed in the wrong unit."
+          },
+          "assesses": [
+            "cmp-l12-obj2"
+          ]
+        },
+        {
+          "id": "cmp-l12-q2",
+          "question": "A 4 to 20 mA two-wire sensor is connected over 500 m of cable. The measured current at the receiver:",
+          "options": [
+            "Is less than the transmitted current because of the cable resistance",
+            "Is unchanged, because the current is set by the sensor",
+            "Is zero because the cable is too long",
+            "Depends only on the supply voltage"
+          ],
+          "correctIndex": 1,
+          "explanation": "The sensor sets the loop current and the same current flows through the whole loop. The cable resistance causes a voltage drop, not a current error, provided the supply voltage is sufficient.",
+          "hints": [
+            "In a series loop the same current flows everywhere.",
+            "Cable resistance changes the voltage available at the sensor, not the current."
+          ],
+          "misconceptions": {
+            "0": "That would be true of a voltage signal, where the drop is an error.",
+            "2": "The loop current is set by the sensor regardless of the cable length.",
+            "3": "Supply voltage affects whether the sensor can maintain the current, not the measurement principle."
+          },
+          "assesses": [
+            "cmp-l12-obj3"
+          ]
+        },
+        {
+          "id": "cmp-l12-q3",
+          "question": "The purpose of the smoothing capacitor in a linear supply is to:",
+          "options": [
+            "Provide galvanic isolation",
+            "Store charge so that the load current is supplied between the peaks of the rectified waveform",
+            "Set the output voltage precisely",
+            "Protect against overcurrent"
+          ],
+          "correctIndex": 1,
+          "explanation": "Isolation is the transformer's job, regulation sets the output voltage, and protection is a separate function. The reservoir capacitor stores charge to reduce ripple.",
+          "hints": [
+            "Think about what happens between the peaks of the rectified waveform.",
+            "The load keeps drawing current when the rectifier is not conducting."
+          ],
+          "misconceptions": {
+            "0": "Galvanic isolation comes from the transformer.",
+            "2": "Precise output voltage is the regulator's job.",
+            "3": "Overcurrent protection is a separate function."
+          },
+          "assesses": [
+            "cmp-l12-obj1"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l12-b08"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A 12 V supply feeding a control cabinet draws 3 A from an 18 V unregulated rail. Describe the thermal and reliability consequences of the linear regulation arrangement, and propose one alternative arrangement and the condition under which the alternative would be preferable.",
+      "assesses": [
+        "cmp-l12-obj1",
+        "cmp-l12-obj2"
+      ],
+      "criteria": [
+        "Calculates the regulator dissipation as (18 - 12) * 3 = 18 W and recognises that this is significant heat.",
+        "Explains the consequences: a large heatsink, reduced efficiency of about 67 percent, raised cabinet temperature and reduced component life.",
+        "Explains that electrolytic reservoir capacitors and nearby components will age faster in the hotter cabinet.",
+        "Proposes a switching supply or a distributed low-voltage supply as an alternative.",
+        "States the condition under which the alternative is preferable, for example a large power gap between input and output or a constrained cabinet, and notes that a switching supply introduces its own considerations such as conducted and radiated emissions."
+      ],
+      "minWords": 90,
+      "id": "electronic-components-cmp-l12-b09"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A linear supply is transformer, rectifier, reservoir and regulator in that order.",
+        "Regulation removes the load and line dependence and the ripple; the cost is dissipation of (V_in - V_out) * I.",
+        "Sensors are passive or active, and the 4 to 20 mA interface is immune to cable drop."
+      ],
+      "nextSteps": [
+        "Attempt the Module 5 practical: analysing diode measurements.",
+        "Review the sensor table before specifying an instrumentation interface."
+      ],
+      "id": "electronic-components-cmp-l12-b10"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.4",
+          "objectiveIds": [
+            "cmp-l12-obj1",
+            "cmp-l12-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculated ripple and regulator dissipation and evaluated the design consequences."
+        },
+        {
+          "competencyId": "C2.7",
+          "objectiveIds": [
+            "cmp-l12-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Classified sensors by excitation and signal type and explained the advantage of the current-loop interface."
+        }
+      ],
+      "id": "electronic-components-cmp-l12-b11"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "16 power supply.pdf",
+          "identifier": "DOC-0EC9A3D89F46 (sha256 0ec9a3d89f46b0cf...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Power supply lecture: supply stages, rectification, smoothing and regulation."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Sensors-1.pdf",
+          "identifier": "DOC-68FDB16D58F6 (sha256 68fdb16d58f6c4d1...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Sensors lecture: sensor categories, excitation and output signal types."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Flow sensors.pdf",
+          "identifier": "DOC-5581F0BCC99B (sha256 5581f0bcc99b7879...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Flow sensors lecture: passive and active flow measurement principles and their interfaces."
+        }
+      ],
+      "id": "electronic-components-cmp-l12-b12"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "16 power supply.pdf",
+      "identifier": "DOC-0EC9A3D89F46 (sha256 0ec9a3d89f46b0cf...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Power supply lecture: supply stages, rectification, smoothing and regulation."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Sensors-1.pdf",
+      "identifier": "DOC-68FDB16D58F6 (sha256 68fdb16d58f6c4d1...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Sensors lecture: sensor categories, excitation and output signal types."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Flow sensors.pdf",
+      "identifier": "DOC-5581F0BCC99B (sha256 5581f0bcc99b7879...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Flow sensors lecture: passive and active flow measurement principles and their interfaces."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l12",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Four stages of a linear power supply",
+      "Reservoir ripple relation V_r = I/(f C)",
+      "Regulator dissipation",
+      "Current-loop insensitivity to cable resistance"
+    ],
+    "educationalModels": [
+      "Linear discharge of the reservoir capacitor between peaks",
+      "Full-wave bridge giving a rectified frequency of twice the line frequency"
+    ],
+    "illustrativeData": [
+      "The 4700 uF / 1 A / 50 Hz supply example",
+      "The sensor classification table is a working summary, not an exhaustive catalogue"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

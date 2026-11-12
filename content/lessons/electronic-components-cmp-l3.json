@@ -1,0 +1,345 @@
+{
+  "id": "electronic-components-cmp-l3",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m1",
+  "title": "Inductors, Transformers and Magnetic Coupling",
+  "subtitle": "How a changing current creates a voltage, and how a transformer uses it",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "cmp-l2 Capacitors and charge storage"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l3-obj1",
+      "statement": "Explain how a changing current in a coil produces an induced voltage.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l3-obj2",
+      "statement": "State the relationship between inductance, flux linkage and current.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l3-obj3",
+      "statement": "Apply the turns ratio to predict transformer voltages and currents.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "A coil that opposes a change in current",
+      "paragraphs": [
+        "An inductor is a passive component consisting of a coil of wire designed to exploit the relationship between magnetism and the electric current passing through the coil. According to Faraday's law, any change in the magnetic flux linking a coil produces an induced voltage across it. The magnitude of that voltage is proportional to the rate of change of current, so the coil produces a voltage that opposes the change that caused it.",
+        "The basic unit of inductance is the henry, named after Joseph Henry. One henry is one weber per ampere: an inductance of 1 H presents an induced voltage of 1 V when the current through it changes at 1 A per second. The self-inductance of a coil depends on the number of turns, the cross-sectional area, the permeability of the core material and the length of the coil.",
+        "Two coils wound on a common core form a transformer. A changing current in the primary winding produces a changing flux in the core, which links the secondary winding and induces a voltage there. The ratio of the primary to secondary voltages equals the ratio of their turns, and, for an ideal transformer, the ratio of secondary to primary currents is the inverse. Transformers are therefore the basis of isolation, of voltage step-up and step-down, and of inter-stage impedance matching."
+      ],
+      "keyPoints": [
+        "v = L di/dt: the induced voltage opposes the change in current.",
+        "The henry is defined through flux linkage: one weber per ampere.",
+        "For an ideal transformer, Vp/Vs = Np/Ns and Ip/Is = Ns/Np."
+      ],
+      "note": "Real transformers have losses, leakage flux and a limited frequency range; the ideal relationships are teaching models.",
+      "id": "electronic-components-cmp-l3-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Inductance",
+          "symbol": "L",
+          "unit": "H",
+          "meaning": "Property of a coil that opposes a change in current through it."
+        },
+        {
+          "term": "Magnetic flux",
+          "symbol": "Phi",
+          "unit": "Wb (weber)",
+          "meaning": "Total magnetic flux passing through a magnetic circuit."
+        },
+        {
+          "term": "Turns",
+          "symbol": "N",
+          "unit": "-",
+          "meaning": "Number of turns in a winding."
+        },
+        {
+          "term": "Mutual inductance",
+          "symbol": "M",
+          "unit": "H",
+          "meaning": "Flux linkage in one coil produced by current in another."
+        }
+      ],
+      "id": "electronic-components-cmp-l3-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Self-induced voltage",
+      "symbol": "v",
+      "expression": "v = L * di/dt",
+      "unit": "V",
+      "description": "Voltage induced across a coil of inductance L when the current through it changes at a rate di/dt.",
+      "kind": "relationship",
+      "assumptions": [
+        "The inductance L is constant over the interval considered.",
+        "Any hysteresis and eddy-current losses in the core are neglected."
+      ],
+      "id": "electronic-components-cmp-l3-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Transformer turns ratio",
+      "symbol": "N_p / N_s",
+      "expression": "V_p / V_s = N_p / N_s   and   I_p / I_s = N_s / N_p",
+      "unit": "-",
+      "description": "Voltage and current relationships of an ideal transformer.",
+      "kind": "relationship",
+      "assumptions": [
+        "The transformer is ideal: no losses, no leakage flux and no magnetising current."
+      ],
+      "id": "electronic-components-cmp-l3-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Step-down transformer ratios",
+      "given": [
+        {
+          "label": "Primary turns",
+          "value": "1000"
+        },
+        {
+          "label": "Secondary turns",
+          "value": "100"
+        },
+        {
+          "label": "Primary voltage",
+          "value": "230 V"
+        },
+        {
+          "label": "Secondary current",
+          "value": "2 A"
+        }
+      ],
+      "unknown": "Secondary voltage and primary current",
+      "method": [
+        "Turns ratio n = Np/Ns = 1000/100 = 10.",
+        "Secondary voltage: Vs = Vp / n = 230 / 10 = 23 V.",
+        "Apparent power is conserved in an ideal transformer: Vp * Ip = Vs * Is.",
+        "Primary current: Ip = (Vs * Is) / Vp = (23 * 2) / 230 = 0.2 A."
+      ],
+      "result": "Vs = 23 V, Ip = 0.2 A",
+      "unitCheck": "V * A = VA on both sides, so the apparent power is unchanged. The current ratio is the inverse of the turns ratio.",
+      "assumptions": [
+        "The transformer is ideal and is operating within its rated load."
+      ],
+      "limitations": [
+        "Real transformers draw a magnetising current and lose some power, so the secondary voltage is slightly lower than calculated at light load."
+      ],
+      "id": "electronic-components-cmp-l3-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A transformer only works on DC because it needs a magnetic field.",
+          "correction": "A transformer needs a changing flux to induce a voltage. Steady DC produces a constant flux, no induced voltage and a saturating core."
+        },
+        {
+          "claim": "A step-down transformer increases the current available.",
+          "correction": "A step-down transformer reduces the voltage and increases the current, but the apparent power stays the same. The current increase is paid for by a proportional voltage reduction."
+        },
+        {
+          "claim": "The henry is a unit of voltage.",
+          "correction": "The henry is the unit of inductance, defined as one weber of flux linkage per ampere of current."
+        }
+      ],
+      "id": "electronic-components-cmp-l3-b06"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l3-q1",
+          "question": "The current through a 10 mH inductor is increasing at 200 A/s. The induced voltage across the coil is:",
+          "options": [
+            "0.5 V",
+            "2 V",
+            "2000 V",
+            "5 V"
+          ],
+          "correctIndex": 1,
+          "explanation": "v = L di/dt = 0.010 H * 200 A/s = 2 V.",
+          "hints": [
+            "Use v = L di/dt and convert millihenry to henry.",
+            "10 mH = 0.010 H."
+          ],
+          "misconceptions": {
+            "0": "0.5 V would result from dividing instead of multiplying.",
+            "2": "The inductance must be converted to henry before multiplying; 10 * 200 is not the answer.",
+            "3": "This inverts the relationship between the induced voltage and the rate of change."
+          },
+          "assesses": [
+            "cmp-l3-obj1",
+            "cmp-l3-obj2"
+          ]
+        },
+        {
+          "id": "cmp-l3-q2",
+          "question": "An ideal transformer has 500 primary turns and 100 secondary turns and is fed with 240 V. The secondary voltage is:",
+          "options": [
+            "48 V",
+            "1200 V",
+            "240 V",
+            "24 V"
+          ],
+          "correctIndex": 0,
+          "explanation": "n = 500/100 = 5, so Vs = 240/5 = 48 V.",
+          "hints": [
+            "The turns ratio is the voltage ratio.",
+            "Divide the primary voltage by the ratio of primary to secondary turns."
+          ],
+          "misconceptions": {
+            "1": "1200 V would be the result for a step-up winding, not a step-down one.",
+            "2": "The secondary voltage changes with the turns ratio; it is not simply copied.",
+            "3": "48 V is the correct value; 24 V would need twice as many secondary turns."
+          },
+          "assesses": [
+            "cmp-l3-obj3"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l3-b07"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A control panel transformer is specified as 230 V to 24 V, 10 VA. Explain what happens if it is connected to 12 V DC instead of 230 V AC, and what fault you would expect to find when the panel is inspected.",
+      "assesses": [
+        "cmp-l3-obj1",
+        "cmp-l3-obj3"
+      ],
+      "criteria": [
+        "Explains that DC produces no changing flux, so no secondary voltage is induced apart from a brief transient at connection.",
+        "Explains that the primary current is limited only by the DC resistance of the primary winding, giving a high inrush current.",
+        "Predicts that the primary winding will overheat or the fuse will operate, and connects this to the resulting lack of 24 V supply.",
+        "Identifies the likely fault as a failed power supply or an open primary rather than a downstream fault.",
+        "States that the diagnosis must be made with the circuit safely isolated."
+      ],
+      "minWords": 70,
+      "id": "electronic-components-cmp-l3-b08"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A changing current in a coil induces a voltage that opposes the change: v = L di/dt.",
+        "Inductance is measured in henry, defined through flux linkage per ampere.",
+        "A transformer works on changing flux only, and follows the turns ratio for voltage and current."
+      ],
+      "nextSteps": [
+        "Continue to Module 2: the P-N junction and the diode.",
+        "Revisit transformer ratios when you select a supply for a load."
+      ],
+      "id": "electronic-components-cmp-l3-b09"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.4",
+          "objectiveIds": [
+            "cmp-l3-obj1",
+            "cmp-l3-obj2",
+            "cmp-l3-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained transformer principles and applied the turns ratio to a power-supply calculation."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "cmp-l3-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Predicted the likely fault from first principles rather than by pattern matching."
+        }
+      ],
+      "id": "electronic-components-cmp-l3-b10"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "2 Passive electronic components-2.pdf",
+          "identifier": "DOC-79D7B74C0C55 (sha256 79d7b74c0c55912e...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Passive electronic components lecture, pages 12-14: inductor construction, Faraday's law and the henry."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for mutual inductance and transformers."
+        }
+      ],
+      "id": "electronic-components-cmp-l3-b11"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "2 Passive electronic components-2.pdf",
+      "identifier": "DOC-79D7B74C0C55 (sha256 79d7b74c0c55912e...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Passive electronic components lecture, pages 12-14: inductor construction, Faraday's law and the henry."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for mutual inductance and transformers."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l3",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Faraday's law of induction",
+      "v = L di/dt",
+      "Ideal transformer turns ratio"
+    ],
+    "educationalModels": [
+      "Ideal transformer with no losses, leakage flux or magnetising current"
+    ],
+    "illustrativeData": [
+      "The 1000:100 turns, 230 V to 23 V transformer example"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

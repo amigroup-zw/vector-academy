@@ -1,0 +1,365 @@
+{
+  "id": "electronic-components-cmp-l7",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m3",
+  "title": "The Bipolar Junction Transistor",
+  "subtitle": "Construction, operating regions and the relationships that bind them together",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "cmp-l6 Static and dynamic resistance",
+    "cmp-l4 The P-N junction"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l7-obj1",
+      "statement": "Describe the construction, doping and terminals of a bipolar junction transistor.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l7-obj2",
+      "statement": "State the active, saturation and cut-off regions and the purpose of each.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l7-obj3",
+      "statement": "Apply the emitter, collector and base current relationships to a stated bias condition.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "A small signal controlling a large one",
+      "paragraphs": [
+        "The name transistor combines two words, transfer and varistor, which describe its mode of operation: a small signal applied at one terminal controls a much larger current between the other two. A bipolar junction transistor consists of two P-N junctions with a common terminal, and its three terminals are labelled emitter, base and collector. The word bipolar refers to the fact that both electrons and holes take part in the transport.",
+        "The construction is deliberately asymmetric. The emitter is more heavily doped than the base, so far more electrons are injected into the base than holes are injected into the emitter, and the base is made very thin so that most of those electrons travel through it and reach the collector. The result is a device whose collector current is controlled by a comparatively small base current, and whose behaviour can be described with the exponential relation I_C = I_S (exp(V_BE / V_T) - 1), with V_T = kT/q = 26 mV at room temperature.",
+        "The transistor has three operating regions. In the active region it operates as an amplifier, where the collector current is controlled by the base-emitter voltage and the output can swing freely. In saturation the transistor is fully on and behaves as a closed switch; in cut-off it is fully off and behaves as an open switch. The current relationships are fixed by construction: I_E = I_C + I_B, the common-base current gain alpha_R is beta_R divided by beta_R plus one, and the common-emitter current gain beta_F is the ratio of collector current to base current in the forward direction."
+      ],
+      "keyPoints": [
+        "Terminals are emitter, base and collector; the base is thin and the emitter is heavily doped.",
+        "Active region amplifies; saturation and cut-off make it a switch.",
+        "I_E = I_C + I_B, alpha_F = beta_F / (beta_F + 1), I_C = beta_F * I_B in the active region."
+      ],
+      "note": "The source material gives alpha_F as beta_F divided by beta_F plus one, with a typical value of 0.95 to 0.99, and beta_F as the ratio of collector current to base current for forward operation.",
+      "id": "electronic-components-cmp-l7-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Base-emitter voltage",
+          "symbol": "V_BE",
+          "unit": "V",
+          "meaning": "Voltage across the base-emitter junction."
+        },
+        {
+          "term": "Collector-emitter voltage",
+          "symbol": "V_CE",
+          "unit": "V",
+          "meaning": "Voltage across the collector-emitter terminals."
+        },
+        {
+          "term": "Common-emitter current gain",
+          "symbol": "beta_F",
+          "unit": "-",
+          "meaning": "Ratio of collector current to base current in forward operation."
+        },
+        {
+          "term": "Common-base current gain",
+          "symbol": "alpha_R",
+          "unit": "-",
+          "meaning": "Ratio of collector current to emitter current in the reverse direction."
+        }
+      ],
+      "id": "electronic-components-cmp-l7-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Collector current in the active region",
+      "symbol": "I_C",
+      "expression": "I_C = I_S * (exp(V_BE / V_T) - 1)",
+      "unit": "A",
+      "description": "Collector current of a bipolar transistor in the forward-active region.",
+      "kind": "relationship",
+      "assumptions": [
+        "The base-emitter junction is forward biased and the collector-base junction is reverse biased.",
+        "Early effect, base resistance and temperature effects are neglected."
+      ],
+      "id": "electronic-components-cmp-l7-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Current relationships",
+      "symbol": "I_E",
+      "expression": "I_E = I_C + I_B,   alpha_F = beta_F / (beta_F + 1),   I_C = beta_F * I_B",
+      "unit": "-",
+      "description": "Kirchhoff's current law at the device terminals and the two current gain definitions.",
+      "kind": "definition",
+      "assumptions": [
+        "The relations for I_C = beta_F I_B apply only in the active region."
+      ],
+      "id": "electronic-components-cmp-l7-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Base drive required for a target collector current",
+      "given": [
+        {
+          "label": "Required collector current",
+          "value": "5 mA"
+        },
+        {
+          "label": "Common-emitter current gain",
+          "value": "beta_F = 100"
+        },
+        {
+          "label": "Common-base current gain",
+          "value": "alpha_F = 0.99"
+        }
+      ],
+      "unknown": "Base current, emitter current and the emitter dissipation",
+      "method": [
+        "Base current: I_B = I_C / beta_F = 5 mA / 100 = 50 uA.",
+        "Emitter current: I_E = I_C + I_B = 5 mA + 0.05 mA = 5.05 mA.",
+        "Check with the gain relation: alpha_F = 100 / 101 = 0.990, consistent with the stated value of 0.99."
+      ],
+      "result": "I_B = 50 uA, I_E = 5.05 mA",
+      "unitCheck": "Amperes throughout; the emitter current must exceed the collector current by exactly the base current.",
+      "assumptions": [
+        "The transistor is biased in the active region.",
+        "beta_F is the value at the intended operating current, not the datasheet minimum."
+      ],
+      "limitations": [
+        "beta_F varies widely with temperature, current and the individual device, so design must tolerate the spread."
+      ],
+      "id": "electronic-components-cmp-l7-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "The base current is what the transistor delivers to the collector.",
+          "correction": "The base current is the control input. The collector current is the output, and it is many times larger."
+        },
+        {
+          "claim": "A transistor is either on or off, with nothing in between.",
+          "correction": "The active region between cut-off and saturation is where amplification happens. It is the reason a transistor can be used as an amplifier and not only as a switch."
+        },
+        {
+          "claim": "The collector-emitter junction is forward biased when the transistor is amplifying.",
+          "correction": "In the active region the base-emitter junction is forward biased and the collector-base junction is reverse biased."
+        }
+      ],
+      "id": "electronic-components-cmp-l7-b06"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l7-q1",
+          "question": "A bipolar transistor has beta_F = 200 and a base current of 20 uA while in the active region. The collector current is:",
+          "options": [
+            "20 uA",
+            "4 mA",
+            "100 uA",
+            "0.1 uA"
+          ],
+          "correctIndex": 1,
+          "explanation": "I_C = beta_F * I_B = 200 * 20 uA = 4000 uA = 4 mA.",
+          "hints": [
+            "In the active region the collector current is beta times the base current.",
+            "Multiply 200 by 20 and convert microamps to milliamps."
+          ],
+          "misconceptions": {
+            "0": "The collector current is far larger than the base current; that is the whole point of the device.",
+            "2": "That would be the case if beta were 5.",
+            "3": "The relationship is I_C = beta * I_B, so the current increases, not decreases."
+          },
+          "assesses": [
+            "cmp-l7-obj3"
+          ]
+        },
+        {
+          "id": "cmp-l7-q2",
+          "question": "A bipolar transistor is to be used as a switch that is fully on. The correct operating region is:",
+          "options": [
+            "Active",
+            "Saturation",
+            "Cut-off",
+            "Reverse active"
+          ],
+          "correctIndex": 1,
+          "explanation": "A fully on switch operates in saturation, where both junctions are forward biased and the collector-emitter voltage is close to its saturation value.",
+          "hints": [
+            "There are three named regions: active, saturation and cut-off.",
+            "Which region means fully on?"
+          ],
+          "misconceptions": {
+            "0": "The active region is for amplification, where the device is not fully on.",
+            "2": "Cut-off is fully off.",
+            "3": "Reverse active is a minor mode that is not used for switching."
+          },
+          "assesses": [
+            "cmp-l7-obj2"
+          ]
+        },
+        {
+          "id": "cmp-l7-q3",
+          "question": "In a bipolar junction transistor, the base is made very thin so that:",
+          "options": [
+            "It can carry more current",
+            "Most injected carriers pass through it to the collector",
+            "It dissipates less heat",
+            "The collector voltage can be higher"
+          ],
+          "correctIndex": 1,
+          "explanation": "A thin base, with a heavily doped emitter, lets most of the injected electrons pass through the base and be collected, which gives a high current gain.",
+          "hints": [
+            "Consider what happens to the carriers injected into the base.",
+            "A thin base means less opportunity for recombination."
+          ],
+          "misconceptions": {
+            "0": "Base current is small by design; base thickness is not about carrying current.",
+            "2": "Heat dissipation is set by the collector, not the base.",
+            "3": "Collector voltage handling is a breakdown and avalanche rating matter."
+          },
+          "assesses": [
+            "cmp-l7-obj1"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l7-b07"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A designer assumes a transistor with beta_F = 200 but the production batch has beta_F varying from 50 to 300. Describe the consequences for the base drive circuit and the collector load, and explain how you would design so the circuit works for the whole spread.",
+      "assesses": [
+        "cmp-l7-obj3",
+        "cmp-l7-obj2"
+      ],
+      "criteria": [
+        "Explains that the base current required for a given collector current varies by a factor of six across the spread.",
+        "Explains that with a fixed base drive the collector current varies with beta, so the transistor may be driven into saturation at the high-beta end.",
+        "Explains that at the low-beta end the transistor may not reach the required collector current at all.",
+        "Proposes a design response such as a base bias network that provides adequate base current at the minimum beta, or emitter or collector feedback to stabilise the operating point.",
+        "Identifies the safe operating area and the need to check dissipation at the maximum collector current."
+      ],
+      "minWords": 90,
+      "id": "electronic-components-cmp-l7-b08"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A BJT is two P-N junctions with a thin base and a heavily doped emitter.",
+        "Active region amplifies; saturation and cut-off make it a switch.",
+        "I_E = I_C + I_B, I_C = beta_F I_B, alpha_F = beta_F / (beta_F + 1)."
+      ],
+      "nextSteps": [
+        "Continue to Module 3, Lesson 2: field-effect transistors and MOSFETs.",
+        "Apply the current relationships when you check a transistor drive circuit."
+      ],
+      "id": "electronic-components-cmp-l7-b09"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.4",
+          "objectiveIds": [
+            "cmp-l7-obj1",
+            "cmp-l7-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained construction, operating regions and the purpose of each region."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "cmp-l7-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied the device current relationships with a consistency check against the alpha relation."
+        }
+      ],
+      "id": "electronic-components-cmp-l7-b10"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "6 Bipolar transistor.pdf",
+          "identifier": "DOC-A7D9AB900644 (sha256 a7d9ab900644ebbd...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Bipolar transistor lecture, pages 3, 9, 10 and 13: terminals, the three operating regions, emitter and base construction, and the current-gain relations."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for bipolar transistor biasing and small-signal operation."
+        }
+      ],
+      "id": "electronic-components-cmp-l7-b11"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "6 Bipolar transistor.pdf",
+      "identifier": "DOC-A7D9AB900644 (sha256 a7d9ab900644ebbd...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Bipolar transistor lecture, pages 3, 9, 10 and 13: terminals, the three operating regions, emitter and base construction, and the current-gain relations."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for bipolar transistor biasing and small-signal operation."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l7",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Bipolar transistor current relationships",
+      "Forward-active and reverse-active current gain definitions",
+      "Junction diffusion and the exponential collector-current relation"
+    ],
+    "educationalModels": [
+      "Constant beta at the operating point",
+      "Room temperature of 295 K for the 26 mV thermal voltage"
+    ],
+    "illustrativeData": [
+      "beta_F = 100 and alpha_F = 0.99 in the worked example"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

@@ -1,0 +1,360 @@
+{
+  "id": "microcontrollers-embedded-mcu-l11",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m4",
+  "title": "Low Power Design",
+  "subtitle": "Power domains, sleep modes, brown-out and the discipline of pinning down every pin",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "mcu-l10 Microcontroller families and device selection"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l11-obj1",
+      "statement": "Identify the blocks that consume power in a microcontroller system.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l11-obj2",
+      "statement": "Explain how power domains and sleep modes reduce consumption and what is preserved.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l11-obj3",
+      "statement": "Explain brown-out detection and what the system should do when the supply falls.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Where the current goes, and how to take it away",
+      "paragraphs": [
+        "Power consumption in a microcontroller system comes from several blocks, and the source lists them: digital logic such as the microcontroller or an FPGA, signal conditioning with operational amplifiers, radio-frequency circuitry such as power amplifiers, human-machine interface units such as displays, and the power supply itself, with the question of whether it is linear. The designer's first task is therefore to know where the current goes before deciding how to reduce it.",
+        "The second task is to reduce the current that is drawn. The source notes that incorrect use of the input and output pins is a common cause of excess current, and that as long as a digital input is pulled to the supply or to ground there is no stray capacitance on the bus. Beyond that, the microcontroller itself offers controls. Power domains are used to enable or disable parts of the device so that they draw no current while unused. Sleep modes place the core in a low-power state while the system continues to operate; the source describes a mode in which the device spends hundreds of milliseconds drawing 300 uA, and a mode where system operation continues while the code is not actively executing.",
+        "What is preserved on wake-up depends on the mode, and this must be designed for rather than discovered. In the shallowest backup mode only the backup domain is powered, and waking from backup is similar to a device reset with some state retained. The source states the difference precisely: in one mode the internal SRAM and register contents are preserved, while in another the SRAM and register contents are lost except for the real-time clock registers. Supply monitoring completes the picture: there are usually a couple of brown-out reset thresholds, and the power-fail detector monitors the supply so that the system can be warned before the supply collapses. Temperature is also often overlooked in low-power work, because a cold cell and a warm cell behave differently and the energy budget changes with it."
+      ],
+      "keyPoints": [
+        "Power comes from the digital logic, the signal conditioning, the radio-frequency circuits, the interface and the supply.",
+        "Pin configuration, power domains and sleep modes are the three main levers.",
+        "What survives a sleep is mode-specific and must be designed for: SRAM and registers may be preserved, or lost apart from the real-time clock."
+      ],
+      "note": "The energy budget must include the temperature: the capacity of a cell falls when it is cold.",
+      "id": "microcontrollers-embedded-mcu-l11-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Power domain",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A group of circuits that can be enabled or disabled independently."
+        },
+        {
+          "term": "Brown-out reset",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A reset triggered when the supply falls below a threshold."
+        },
+        {
+          "term": "Power-fail detector",
+          "symbol": "PVD",
+          "unit": "-",
+          "meaning": "A comparator that warns the system before the supply collapses."
+        },
+        {
+          "term": "Backup domain",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The always-powered group of circuits that retains the real-time clock and a small amount of state."
+        },
+        {
+          "term": "Duty cycle",
+          "symbol": "d",
+          "unit": "-",
+          "meaning": "The fraction of the time the system is in its active state."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l11-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Average current of a duty-cycled system",
+      "symbol": "I_avg",
+      "expression": "I_avg = d * I_active + (1 - d) * I_sleep",
+      "unit": "A",
+      "description": "Average current of a system that is active for a duty cycle d.",
+      "kind": "relationship",
+      "assumptions": [
+        "The active and sleep currents are constant.",
+        "Transitions between the two states are short compared with the periods.",
+        "Any peripheral current is included in I_active or I_sleep as appropriate."
+      ],
+      "id": "microcontrollers-embedded-mcu-l11-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Battery life of a duty-cycled node",
+      "given": [
+        {
+          "label": "Active current",
+          "value": "5 mA"
+        },
+        {
+          "label": "Sleep current",
+          "value": "10 uA"
+        },
+        {
+          "label": "Duty cycle",
+          "value": "0.1 %"
+        },
+        {
+          "label": "Battery capacity",
+          "value": "2000 mAh"
+        }
+      ],
+      "unknown": "Expected battery life",
+      "method": [
+        "Average current: I = 0.001 x 5 mA + 0.999 x 10 uA = 5 uA + 9.99 uA = 14.99 uA.",
+        "Capacity in microamp-hours: 2000 mAh = 2,000,000 uAh.",
+        "Life: t = 2,000,000 uAh / 14.99 uA = 133,422 hours.",
+        "Convert to years: 133,422 / 8766 = 15.2 years."
+      ],
+      "result": "About 133,000 hours, roughly 15 years, before allowing for self-discharge and temperature",
+      "unitCheck": "Capacity divided by current gives hours; 2,000,000 uAh / 14.99 uA = 133,422 h.",
+      "assumptions": [
+        "The duty cycle is 0.1 %, that is one second in a thousand.",
+        "The battery self-discharge is ignored."
+      ],
+      "limitations": [
+        "Real battery life is dominated by self-discharge and by the effect of temperature, so the calculated figure is an upper bound."
+      ],
+      "id": "microcontrollers-embedded-mcu-l11-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Putting the processor into a sleep mode is enough to make a design low power.",
+          "correction": "The processor is often a small part of the budget. Peripherals, the interface, the supply and the pin configuration all contribute, and all must be addressed."
+        },
+        {
+          "claim": "A brown-out reset is a fault that should be avoided.",
+          "correction": "It is a protection feature. The supply is out of specification, and the correct behaviour is a safe, deterministic reset rather than unpredictable operation."
+        },
+        {
+          "claim": "Sleep current is the same in every sleep mode.",
+          "correction": "Each mode preserves a different set of state. A deeper mode generally draws less and retains less, and the design must match the mode to what must survive."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l11-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l11-q1",
+          "question": "In the deepest sleep mode, the internal SRAM and register contents are:",
+          "options": [
+            "Always preserved",
+            "Preserved except for the real-time clock registers",
+            "Always lost",
+            "Stored in flash"
+          ],
+          "correctIndex": 1,
+          "explanation": "In the deepest mode only the backup domain is powered, so the SRAM and the general registers are lost but the real-time clock registers are retained.",
+          "hints": [
+            "Consider which domain remains powered."
+          ],
+          "misconceptions": {
+            "0": "Preservation depends on the mode; in the deepest mode it is not.",
+            "2": "In a shallower mode the SRAM and registers are preserved.",
+            "3": "The contents are not written to flash on sleep."
+          },
+          "assesses": [
+            "mcu-l11-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l11-q2",
+          "question": "The purpose of a power-fail detector is to:",
+          "options": [
+            "Warn the system before the supply collapses so it can shut down safely",
+            "Increase the supply voltage",
+            "Measure the temperature of the device",
+            "Select a faster clock"
+          ],
+          "correctIndex": 0,
+          "explanation": "The power-fail detector monitors the supply and gives the system warning before the supply fails, so it can save state and shut down in an orderly way.",
+          "hints": [
+            "Think about what happens if the supply disappears without warning."
+          ],
+          "misconceptions": {
+            "1": "A detector observes the supply; it does not raise it.",
+            "2": "Temperature monitoring is a separate function.",
+            "3": "Clock selection is unrelated to supply monitoring."
+          },
+          "assesses": [
+            "mcu-l11-obj3"
+          ]
+        },
+        {
+          "id": "mcu-l11-q3",
+          "question": "A system sleeps at 10 uA and wakes for 1 ms every second to run at 5 mA. The average current is approximately:",
+          "options": [
+            "10 uA",
+            "15 uA",
+            "500 uA",
+            "5 mA"
+          ],
+          "correctIndex": 1,
+          "explanation": "Duty cycle is 0.001. I = 0.001 x 5000 uA + 0.999 x 10 uA = 5 + 9.99 = 14.99 uA, about 15 uA.",
+          "hints": [
+            "Compute the duty cycle first: 1 ms in 1000 ms."
+          ],
+          "misconceptions": {
+            "0": "That ignores the active current entirely.",
+            "2": "500 uA would be the result of doubling the sleep current.",
+            "3": "That is the active current, not the average."
+          },
+          "assesses": [
+            "mcu-l11-obj1"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l11-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A solar-powered sensor node must survive a week with no sunlight at all, in winter, at temperatures that may fall below freezing. Explain how the requirements affect the power budget, the choice of sleep mode and the battery, and identify what the calculation in this lesson does not capture.",
+      "assesses": [
+        "mcu-l11-obj2",
+        "mcu-l11-obj3"
+      ],
+      "criteria": [
+        "Identifies that seven days of darkness with no charging requires the average current to be low enough that the battery capacity divided by that current exceeds 168 hours.",
+        "Explains the choice of sleep mode against what must be preserved, and states that a deeper mode that loses SRAM means the node must either save state or re-initialise on wake-up.",
+        "Explains the effect of cold on battery capacity, and that the calculation based on the nominal capacity overstates the available energy in winter.",
+        "Identifies that the calculation in this lesson excludes battery self-discharge, which over a week of darkness is significant, and the loss of capacity with temperature.",
+        "Proposes the mitigation: a larger battery with a low self-discharge chemistry, a larger solar panel for the recharge margin, and a design that treats the worst-case winter capacity rather than the nominal figure."
+      ],
+      "minWords": 100,
+      "id": "microcontrollers-embedded-mcu-l11-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Power comes from logic, signal conditioning, radio-frequency circuits, the interface and the supply.",
+        "Pin configuration, power domains and sleep modes are the main levers; what survives a sleep is mode-specific.",
+        "Brown-out and power-fail detection let the system respond to a falling supply deterministically."
+      ],
+      "nextSteps": [
+        "Continue to Module 4, Lesson 12: the ARM architecture and Cortex-M.",
+        "Write the power budget for a node you have designed."
+      ],
+      "id": "microcontrollers-embedded-mcu-l11-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.6",
+          "objectiveIds": [
+            "mcu-l11-obj1",
+            "mcu-l11-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculated an average current for a duty-cycled design and selected a sleep mode against what must be preserved."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "mcu-l11-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained the purpose of supply monitoring and the safe response to a falling supply."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l11-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "MCUs_11_Low_Power.pdf",
+          "identifier": "DOC-8A0AF46F139D (sha256 8a0af46f139d6f02...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Microcontrollers, lecture 11: power control in microcontroller systems, power domains, sleep modes, backup domain retention, brown-out thresholds and the power-fail detector."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "ES_combined_2nd_part.pdf",
+          "identifier": "DOC-2C0F36F6502D (sha256 2c0f36f6502d0815...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Embedded systems lecture compilation: embedded power management and system-level design practice."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l11-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "MCUs_11_Low_Power.pdf",
+      "identifier": "DOC-8A0AF46F139D (sha256 8a0af46f139d6f02...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Microcontrollers, lecture 11: power control in microcontroller systems, power domains, sleep modes, backup domain retention, brown-out thresholds and the power-fail detector."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "ES_combined_2nd_part.pdf",
+      "identifier": "DOC-2C0F36F6502D (sha256 2c0f36f6502d0815...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Embedded systems lecture compilation: embedded power management and system-level design practice."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l11",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Duty-cycled average current",
+      "Power domains and sleep modes",
+      "Brown-out reset and power-fail detection"
+    ],
+    "educationalModels": [
+      "Constant active and sleep currents",
+      "Nominal battery capacity without self-discharge"
+    ],
+    "illustrativeData": [
+      "The battery-life example uses a nominal capacity and ignores self-discharge"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Battery selection must account for the temperature range and the discharge rate of the chemistry used"
+    ]
+  }
+}

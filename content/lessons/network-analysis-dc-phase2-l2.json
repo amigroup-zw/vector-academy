@@ -1,0 +1,347 @@
+{
+  "id": "network-analysis-dc-phase2-l2",
+  "courseId": "network-analysis-dc-phase2",
+  "moduleId": "na-m1",
+  "title": "Series and Parallel Circuits",
+  "subtitle": "Simplification and analysis (from Electronics_L1/L2)",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "network-analysis-dc-phase2-l1"
+  ],
+  "objectives": [
+    {
+      "id": "na-l2-obj1",
+      "statement": "Calculate equivalent resistance of series combinations.",
+      "kind": "do"
+    },
+    {
+      "id": "na-l2-obj2",
+      "statement": "Calculate equivalent resistance of parallel combinations.",
+      "kind": "do"
+    },
+    {
+      "id": "na-l2-obj3",
+      "statement": "Analyze mixed series-parallel circuits.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "na-l2-b1",
+      "type": "explanation",
+      "heading": "Source provenance",
+      "paragraphs": [
+        "Derived from Electronics_L1/L2. Original circuit analysis methods preserved."
+      ],
+      "keyPoints": [
+        "Source-traceable"
+      ]
+    },
+    {
+      "id": "na-l2-b2",
+      "type": "equation",
+      "symbol": "Series",
+      "expression": "R_T = R_1 + R_2 + ... + R_n",
+      "unit": "Ω",
+      "kind": "relationship",
+      "description": "Same current through series elements.",
+      "assumptions": [
+        "Series connection"
+      ]
+    },
+    {
+      "id": "na-l2-b3",
+      "type": "equation",
+      "symbol": "Parallel",
+      "expression": "1/R_T = 1/R_1 + 1/R_2 + ... + 1/R_n",
+      "unit": "Ω",
+      "kind": "relationship",
+      "description": "Same voltage across parallel elements.",
+      "assumptions": [
+        "Parallel connection"
+      ]
+    },
+    {
+      "id": "na-l2-b4",
+      "type": "workedExample",
+      "heading": "Worked example: Series resistors",
+      "given": [
+        {
+          "label": "R1",
+          "value": "10 Ω"
+        },
+        {
+          "label": "R2",
+          "value": "20 Ω"
+        },
+        {
+          "label": "V",
+          "value": "30 V"
+        }
+      ],
+      "unknown": "Total resistance and current",
+      "method": [
+        "R_T = 10+20 = 30 Ω",
+        "I = V/R_T = 30/30 = 1 A"
+      ],
+      "result": "R_T = 30 Ω, I = 1 A",
+      "unitCheck": "Correct",
+      "assumptions": [
+        "Series"
+      ]
+    },
+    {
+      "id": "na-l2-b5",
+      "type": "questionSet",
+      "heading": "Check",
+      "questions": [
+        {
+          "id": "na-l2-q1",
+          "type": "multipleChoice",
+          "options": [
+            "20 Ω",
+            "5 Ω",
+            "10 Ω",
+            "100 Ω"
+          ],
+          "correctIndex": 1,
+          "explanation": "1/R = 0.1+0.1=0.2, R=5 Ω.",
+          "assesses": [
+            "na-l2-obj2"
+          ],
+          "question": "Two 10 Ω in parallel equivalent resistance:",
+          "hints": [
+            "Two equal resistors in parallel have an equivalent resistance that is less than either resistor.",
+            "For two equal resistors R in parallel the equivalent is R/2."
+          ],
+          "misconceptions": {
+            "0": "Parallel combinations reduce the resistance; that is the point of connecting resistors in parallel.",
+            "1": "5 ohm is the series combination. The equivalent of two 10 ohm resistors in parallel is half of one of them.",
+            "2": "20 ohm is the series combination of two 10 ohm resistors.",
+            "3": "A parallel combination of two 10 ohm resistors gives 5 ohm, not 20 ohm."
+          }
+        },
+        {
+          "id": "na-l2-q2",
+          "question": "Three resistors of 6 ohm, 12 ohm and 24 ohm are connected in series. The total resistance is:",
+          "options": [
+            "14 ohm",
+            "42 ohm",
+            "6 ohm",
+            "8 ohm"
+          ],
+          "correctIndex": 1,
+          "explanation": "Series resistances add: 6 + 12 + 24 = 42 ohm.",
+          "hints": [
+            "In a series connection the same current flows through every resistor, so the voltage drops add.",
+            "The equivalent resistance of a series string is the plain sum of the resistances."
+          ],
+          "misconceptions": {
+            "0": "14 ohm is the parallel combination of the same three resistors.",
+            "1": "42 ohm is correct: 6 + 12 + 24 = 42.",
+            "2": "6 ohm is one of the resistors, not the combination.",
+            "3": "8 ohm does not follow from any combination rule for these values."
+          },
+          "assesses": [
+            "na-l2-obj1"
+          ]
+        },
+        {
+          "id": "na-l2-q4",
+          "question": "A 12 ohm resistor and a 6 ohm resistor are in parallel across a 12 V source. The current drawn from the source is:",
+          "options": [
+            "3 A",
+            "1 A",
+            "2 A",
+            "0.5 A"
+          ],
+          "correctIndex": 0,
+          "explanation": "Equivalent resistance = (12 x 6) / (12 + 6) = 72 / 18 = 4 ohm. I = 12 / 4 = 3 A. Equivalently, the branch currents are 12/12 = 1 A and 12/6 = 2 A, totalling 3 A.",
+          "hints": [
+            "Find the parallel equivalent, or add the two branch currents - both give the same answer.",
+            "R_eq = (R1 x R2) / (R1 + R2) = 72/18 = 4 ohm, then I = 12/4 = 3 A."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "1 A is the current in the 12 ohm branch alone.",
+            "2": "2 A is the current in the 6 ohm branch alone; the source supplies both branches.",
+            "3": "0.5 A would be the current if the resistors were in series (12 / 24)."
+          },
+          "assesses": [
+            "na-l2-obj3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l2-s1",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Key concepts covered",
+        "Apply to problems"
+      ],
+      "nextSteps": [
+        "Continue to Module 2: Kirchhoff's Laws and Divider Rules."
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l2-r1",
+      "type": "references",
+      "heading": "References",
+      "items": [
+        {
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics_L1.pdf",
+          "identifier": "DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Subject: electronics."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics_L2.pdf",
+          "identifier": "DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Subject: electronics."
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l2-m1",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Current is used up",
+          "correction": "Charge is conserved"
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l2-p1",
+      "type": "practical",
+      "objective": "Practice application",
+      "steps": [
+        "Apply method",
+        "Verify units"
+      ],
+      "safety": []
+    },
+    {
+      "id": "network-analysis-dc-phase2-l2-or1",
+      "type": "openResponse",
+      "heading": "Reflection",
+      "prompt": "Explain why units and assumptions matter in circuit analysis.",
+      "assesses": [
+        "na-l2-obj1"
+      ],
+      "criteria": [
+        "Uses correct terminology",
+        "References units/assumptions"
+      ],
+      "minWords": 20
+    },
+    {
+      "id": "network-analysis-dc-phase2-l2-ce1",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "na-l2-obj1",
+            "na-l2-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Worked calculations with correct units, stated assumptions and a unit check."
+        },
+        {
+          "competencyId": "C1.6",
+          "objectiveIds": [
+            "na-l2-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Guided laboratory investigation comparing theoretical and measured results."
+        }
+      ]
+    }
+  ],
+  "assessment": {
+    "objectives": [
+      "na-l2-obj1",
+      "na-l2-obj2",
+      "na-l2-obj3"
+    ],
+    "passThreshold": 0.7
+  },
+  "references": [
+    {
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics_L1.pdf",
+      "identifier": "DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Subject: electronics."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics_L2.pdf",
+      "identifier": "DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Subject: electronics."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "vector-phase2-pilot",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Derived from university Electronics materials (Electronics_L1/L2, lab guides) with validation and provenance. Lesson network-analysis-dc-phase2-l2."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Ohm's law for ohmic elements",
+      "KCL and KVL (conservation laws)",
+      "Superposition for linear circuits",
+      "Thevenin/Norton theorems"
+    ],
+    "educationalModels": [
+      "Resistors modeled as linear elements",
+      "Sources ideal unless stated"
+    ],
+    "illustrativeData": [
+      "Values chosen for educational clarity"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Follow safe practice in laboratory work"
+    ]
+  }
+}

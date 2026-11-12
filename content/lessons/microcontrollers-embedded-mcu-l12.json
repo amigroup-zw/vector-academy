@@ -1,0 +1,349 @@
+{
+  "id": "microcontrollers-embedded-mcu-l12",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m4",
+  "title": "The ARM Architecture and Cortex-M",
+  "subtitle": "A 32-bit reduced instruction set, and why it became the default",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "mcu-l6 Hardware description and the design flow"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l12-obj1",
+      "statement": "Explain the reduced instruction set principle and the ARM family.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l12-obj2",
+      "statement": "Explain how the ARM and Thumb instruction sets relate.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l12-obj3",
+      "statement": "Describe the ARM register model and the privileged modes.",
+      "kind": "know"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "One instruction set, many cores, and a smaller alternative",
+      "paragraphs": [
+        "ARM is a 32-bit reduced instruction set architecture. The principle is that a small, regular set of instructions keeps the hardware simple enough to decode in one cycle, which is what allows the clock frequency to be raised and the power consumption to be kept low. The source places ARM in a market context, moving from a 16-bit world to a 32-bit one and looking at the range of microcontroller families, and notes that the ARM family is built around Cortex-M cores.",
+        "The instruction set itself comes in two forms. The ARM list is a set of 32-bit long commands. The Thumb list is a set of 16-bit long commands, and it is a subset of the ARM instruction set. Because Thumb instructions are shorter, more of them fit in the same program memory and the instruction fetch is quicker, which is why most Cortex-M devices execute Thumb code and why ARM introduced Thumb-2, which allows 32-bit instructions to be mixed in where a shorter encoding would not do the job.",
+        "The register model is conventional and is worth knowing precisely. The ARM architecture defines sixteen general-purpose registers, conventionally numbered R0 to R15, and R13 is usually the stack pointer by convention while R14 is sometimes used as the link register, which holds the return address during a branch with link. The processor operates in modes, and all modes except user are privileged modes used by the operating system and the interrupt handlers. The same source also notes that the ARM architecture descends from the 6502 processor, which gives some useful historical perspective on why the register model looks the way it does."
+      ],
+      "keyPoints": [
+        "A reduced instruction set keeps decoding simple, which supports higher clock rates and lower power.",
+        "Thumb is a 16-bit subset of the 32-bit ARM set; Cortex-M devices normally execute Thumb code.",
+        "R0 to R15 are the general registers; R13 is the stack pointer by convention and R14 the link register; only the user mode is unprivileged."
+      ],
+      "note": "The Cortex-M profile restricts the architecture, and the privilege model is simpler than that of a full desktop processor.",
+      "id": "microcontrollers-embedded-mcu-l12-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "RISC",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Reduced instruction set computer: a small, regular instruction set decoded in few cycles."
+        },
+        {
+          "term": "Cortex-M",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The ARM profile aimed at microcontroller applications."
+        },
+        {
+          "term": "Thumb",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The 16-bit subset of the ARM instruction set."
+        },
+        {
+          "term": "Link register",
+          "symbol": "R14",
+          "unit": "-",
+          "meaning": "The register that normally holds the return address during a branch with link."
+        },
+        {
+          "term": "Stack pointer",
+          "symbol": "R13",
+          "unit": "-",
+          "meaning": "The register that holds the address of the top of the stack, by convention."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l12-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Memory footprint of a straight-line program",
+      "symbol": "S",
+      "expression": "S = N_ARM * 4 + N_Thumb * 2   bytes",
+      "unit": "B",
+      "description": "The program memory occupied by a mix of 32-bit ARM instructions and 16-bit Thumb instructions.",
+      "kind": "relationship",
+      "assumptions": [
+        "Every ARM instruction occupies four bytes and every Thumb instruction two.",
+        "The instructions are stored consecutively with no padding."
+      ],
+      "id": "microcontrollers-embedded-mcu-l12-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Program memory footprint of two builds",
+      "given": [
+        {
+          "label": "Program A",
+          "value": "1000 ARM instructions, 500 Thumb instructions"
+        },
+        {
+          "label": "Program B",
+          "value": "1500 Thumb instructions"
+        }
+      ],
+      "unknown": "The memory footprint of each",
+      "method": [
+        "Program A: 1000 x 4 = 4000 bytes of ARM, plus 500 x 2 = 1000 bytes of Thumb, so 5000 bytes.",
+        "Program B: 1500 x 2 = 3000 bytes.",
+        "Difference: 5000 - 3000 = 2000 bytes.",
+        "Ratio: 5000 / 3000 = 1.67, so program A occupies about 67 % more memory than program B."
+      ],
+      "result": "Program A occupies 5000 bytes and program B 3000 bytes, a difference of 2000 bytes",
+      "unitCheck": "Instructions times bytes per instruction gives bytes.",
+      "assumptions": [
+        "Instruction counts are for the same program compiled twice.",
+        "No alignment padding or literal pools are counted."
+      ],
+      "limitations": [
+        "A real build includes literal pools, veneers and alignment, so the real difference is smaller than this estimate."
+      ],
+      "id": "microcontrollers-embedded-mcu-l12-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A reduced instruction set means fewer instructions overall, so the processor can do less.",
+          "correction": "Reduced instruction set refers to the complexity of each instruction, not the total capability. More instructions are executed per task."
+        },
+        {
+          "claim": "Thumb is a different processor.",
+          "correction": "Thumb is an encoding of a subset of the same ARM instruction set. The same processor executes both."
+        },
+        {
+          "claim": "All the ARM processor modes are privileged.",
+          "correction": "All modes except user mode are privileged. User mode is the unprivileged mode in which ordinary application code runs."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l12-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l12-q1",
+          "question": "The main benefit of a reduced instruction set is that:",
+          "options": [
+            "Each instruction performs more, so less code is needed",
+            "Instructions are simple enough to decode quickly, supporting higher clock rates and lower power",
+            "The program memory requirement is halved",
+            "No assembler is needed"
+          ],
+          "correctIndex": 1,
+          "explanation": "Simple, regular instructions decode in one cycle, which is what allows the clock to be raised and the power to be reduced.",
+          "hints": [
+            "Think about the hardware, not the software."
+          ],
+          "misconceptions": {
+            "0": "That is the opposite of the reduced instruction set principle; each instruction does less.",
+            "2": "Instruction size is a separate question; Thumb is the 16-bit encoding.",
+            "3": "An assembler is still needed."
+          },
+          "assesses": [
+            "mcu-l12-obj1"
+          ]
+        },
+        {
+          "id": "mcu-l12-q2",
+          "question": "The Thumb instruction set is:",
+          "options": [
+            "A completely separate architecture",
+            "A 16-bit subset of the ARM instruction set",
+            "The instruction set of the 6502 processor",
+            "An assembler directive"
+          ],
+          "correctIndex": 1,
+          "explanation": "Thumb is a 16-bit encoding of a subset of the ARM instruction set, which lets more instructions fit in the same program memory.",
+          "hints": [
+            "Consider the length of the instructions in each list."
+          ],
+          "misconceptions": {
+            "0": "The same processor executes both sets.",
+            "2": "The 6502 is an ancestor of the architecture, not the Thumb set.",
+            "3": "It is an instruction set, not a directive."
+          },
+          "assesses": [
+            "mcu-l12-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l12-q3",
+          "question": "In the ARM register model, R13 is conventionally used as:",
+          "options": [
+            "The link register",
+            "The stack pointer",
+            "The program counter",
+            "The general purpose flag"
+          ],
+          "correctIndex": 1,
+          "explanation": "R13 is the stack pointer by convention and R14 is the link register, which holds the return address during a branch with link.",
+          "hints": [
+            "There are two special conventional uses, R13 and R14."
+          ],
+          "misconceptions": {
+            "0": "The link register is R14.",
+            "2": "R15 is the program counter.",
+            "3": "There is no general purpose flag register; the flags are a separate register."
+          },
+          "assesses": [
+            "mcu-l12-obj3"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l12-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A design has a 64 KiB program memory and the compiler produces a mixed build of ARM and Thumb code. Explain how the instruction mix affects whether the program fits, and state what you would do to establish the real figure.",
+      "assesses": [
+        "mcu-l12-obj2",
+        "mcu-l12-obj1"
+      ],
+      "criteria": [
+        "Explains that ARM instructions occupy four bytes and Thumb instructions two, so the instruction mix determines the footprint.",
+        "Calculates the footprint from the two instruction counts and compares it with the available memory.",
+        "Identifies what the simple calculation omits: literal pools, veneers, alignment padding and the vector table.",
+        "States that the authoritative figure comes from the linker map file produced by the actual build, and that the estimate is for comparison only.",
+        "Proposes the options if the program does not fit: compile more of it as Thumb, reduce the code size, or fit more program memory."
+      ],
+      "minWords": 80,
+      "id": "microcontrollers-embedded-mcu-l12-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A reduced instruction set keeps decoding simple, supporting higher clock rates and lower power.",
+        "Thumb is a 16-bit subset of the ARM set; Cortex-M devices normally execute Thumb code.",
+        "R13 is the stack pointer and R14 the link register by convention; all modes except user are privileged."
+      ],
+      "nextSteps": [
+        "Continue to Module 4, Lesson 13: the supervised practical investigation.",
+        "Read the linker map of a build you have produced."
+      ],
+      "id": "microcontrollers-embedded-mcu-l12-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C7.1",
+          "objectiveIds": [
+            "mcu-l12-obj1",
+            "mcu-l12-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained the architecture and the register and privilege model."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "mcu-l12-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculated the memory footprint of an instruction mix."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l12-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "MCUs_13_14_ARM_Introduction.pdf",
+          "identifier": "DOC-91BD1578403A (sha256 91bd1578403a4b5a...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Microcontrollers, lectures 13-14: the ARM family, Cortex-M cores, the ARM and Thumb instruction lists, the register model and the processor modes."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "embedded_merged_lec.pdf",
+          "identifier": "DOC-FC8A12CD6858 (sha256 fc8a12cd6858c831...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Embedded systems lecture compilation: the processor in the embedded context."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l12-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "MCUs_13_14_ARM_Introduction.pdf",
+      "identifier": "DOC-91BD1578403A (sha256 91bd1578403a4b5a...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Microcontrollers, lectures 13-14: the ARM family, Cortex-M cores, the ARM and Thumb instruction lists, the register model and the processor modes."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "embedded_merged_lec.pdf",
+      "identifier": "DOC-FC8A12CD6858 (sha256 fc8a12cd6858c831...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Embedded systems lecture compilation: the processor in the embedded context."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l12",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Reduced instruction set principle",
+      "Thumb as a 16-bit subset of the ARM set",
+      "ARM register conventions and privilege modes"
+    ],
+    "educationalModels": [
+      "Straight-line program with no literal pools or veneers",
+      "Four-byte and two-byte instruction encodings"
+    ],
+    "illustrativeData": [
+      "The footprint example is an estimate for comparison only"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

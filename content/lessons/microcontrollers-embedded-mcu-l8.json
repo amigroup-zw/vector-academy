@@ -1,0 +1,401 @@
+{
+  "id": "microcontrollers-embedded-mcu-l8",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m3",
+  "title": "Memory Organisation and Error Checking",
+  "subtitle": "Where the program lives, and how the system notices when it is wrong",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "mcu-l7 Digital integrated circuits"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l8-obj1",
+      "statement": "Distinguish the kinds of memory in a microcontroller system and their characteristics.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l8-obj2",
+      "statement": "Explain how parity and checksums detect and correct errors.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l8-obj3",
+      "statement": "Calculate the probability of undetected error for a given protection scheme.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Memory, and the fact that it can be wrong",
+      "paragraphs": [
+        "A microcontroller needs several kinds of memory. Program memory holds the instructions and is normally non-volatile, so the program survives a power cycle; the source notes that binary memories are far more popular than the alternatives for this reason. Data memory holds the working variables and is normally volatile, so it is lost when the supply is removed, and is normally built from SRAM. External memory extends the system when the on-chip memory is insufficient, and the source distinguishes volatile external memory, where the data is protected for more than a short period, from the non-volatile alternatives used for storage.",
+        "Memory operations have timing characteristics that matter. A read is typically fast, but in some memory types the read is destructive and must be followed by an internal write-back. A write cycle typically takes a few microseconds, and it is common to poll a status pin to know when a write has completed. These are the reasons a memory controller exists at all: the processor cannot simply issue commands to memory and expect them to take effect immediately.",
+        "Because a memory cell can hold only one bit, a single upset in a cell silently corrupts data. Error-checking is the device or algorithm used to detect such corruption. Parity adds one bit to a group of data bits: a 0 for even parity and 1 for odd parity. Parity is sufficient to catch all single-bit errors in the group. The source quantifies this: in an 8-bit pattern with 7 data bits and one parity bit, the probability of an error is about 8 x 10^-6, while the probability of a double error, which parity would fail to detect, is about 3 x 10^-11. A checksum is a larger derived datum computed from the data. It is the same idea as parity but with more bits in the sum, and the result is constrained to be zero when the data is correct."
+      ],
+      "keyPoints": [
+        "Program memory is normally non-volatile; data memory is normally volatile SRAM.",
+        "Some memories have destructive reads, and writes take microseconds, so status polling matters.",
+        "Parity catches every single-bit error in a group but not every double-bit error."
+      ],
+      "note": "The probability figures quoted are the source material's own worked figures for an 8-bit protected pattern.",
+      "id": "microcontrollers-embedded-mcu-l8-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Parity bit",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One extra bit that makes the number of ones in the group even or odd."
+        },
+        {
+          "term": "Checksum",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A derived datum whose value is constrained when the data is correct."
+        },
+        {
+          "term": "Volatile memory",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Memory that loses its contents when the supply is removed."
+        },
+        {
+          "term": "Destructive read",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A read that alters the stored value and requires a write-back."
+        },
+        {
+          "term": "Error-correcting code",
+          "symbol": "ECC",
+          "unit": "-",
+          "meaning": "A code that both detects and can correct errors, at the cost of extra bits."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l8-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Even parity bit",
+      "symbol": "p",
+      "expression": "p = (b_1 XOR b_2 XOR ... XOR b_n)",
+      "unit": "-",
+      "description": "The parity bit that makes the total number of ones in the group even.",
+      "kind": "definition",
+      "assumptions": [
+        "Single-bit errors are the failure mode being protected against."
+      ],
+      "id": "microcontrollers-embedded-mcu-l8-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Parity on an 8-bit pattern",
+      "given": [
+        {
+          "label": "Data bits",
+          "value": "10110010"
+        },
+        {
+          "label": "Number of ones in the data",
+          "value": "4"
+        },
+        {
+          "label": "Error probability per bit",
+          "value": "1e-6"
+        }
+      ],
+      "unknown": "The parity bit and the probability of an undetected error",
+      "method": [
+        "Even parity requires an even total number of ones.",
+        "The data already contains 4 ones, which is even, so the parity bit is 0.",
+        "The protected pattern is 8 bits: 7 data and 1 parity, so the probability of any error in the pattern is 8 x 1e-6 = 8e-6.",
+        "A double error is the case parity cannot detect: its probability is roughly C(8,2) x 1e-12 = 28e-12, about 3e-11."
+      ],
+      "result": "Parity bit = 0; probability of any error 8e-6; probability of an undetected double error about 3e-11",
+      "unitCheck": "Probabilities are dimensionless and less than one, as they should be.",
+      "assumptions": [
+        "Bit errors are independent and equally likely, which is the model the source uses."
+      ],
+      "limitations": [
+        "The independence assumption does not hold for bursts, where a single event corrupts several adjacent bits, and parity is then much weaker."
+      ],
+      "id": "microcontrollers-embedded-mcu-l8-b04"
+    },
+    {
+      "type": "table",
+      "heading": "Memory characteristics",
+      "caption": "How the kinds of memory differ. The distinctions drive the design of every embedded system.",
+      "columns": [
+        "Property",
+        "Program memory",
+        "Data memory (SRAM)",
+        "External storage"
+      ],
+      "rows": [
+        [
+          "Volatility",
+          "Non-volatile",
+          "Volatile",
+          "Non-volatile"
+        ],
+        [
+          "Typical technology",
+          "Flash or mask ROM",
+          "Static RAM",
+          "Flash, SD, EEPROM"
+        ],
+        [
+          "Access time",
+          "Slow to write, fast to read",
+          "Fast",
+          "Slow"
+        ],
+        [
+          "Typical use",
+          "Instructions",
+          "Variables, stack, buffers",
+          "Logs, data, parameters"
+        ],
+        [
+          "Write behaviour",
+          "Slow, often needs status polling",
+          "Fast",
+          "Very slow, block oriented"
+        ]
+      ],
+      "source": "VECTOR source library: ITM_11_Memories.pdf (DOC-515B29D7AC4C)",
+      "illustrative": true,
+      "id": "microcontrollers-embedded-mcu-l8-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Parity detects any corrupted memory.",
+          "correction": "Parity detects any odd number of bit errors in the group, so it catches every single-bit error but misses a double error."
+        },
+        {
+          "claim": "Flash memory can be rewritten as often as RAM.",
+          "correction": "Flash writes are much slower and wear out after a finite number of cycles, so write-heavy data does not belong in flash."
+        },
+        {
+          "claim": "Error-correcting code is always better than parity.",
+          "correction": "Error-correcting codes cost extra bits and logic. Parity is cheaper and is often sufficient when the error rate is low and the consequence of a miss is acceptable."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l8-b06"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l8-q1",
+          "question": "Which memory is normally used to hold the working variables of a running program?",
+          "options": [
+            "Program flash",
+            "Static RAM",
+            "Mask ROM",
+            "EEPROM"
+          ],
+          "correctIndex": 1,
+          "explanation": "Data memory is volatile SRAM: fast to read and write, and it holds the variables, the stack and the buffers.",
+          "hints": [
+            "Consider which memory must be fast and does not need to survive a power cycle."
+          ],
+          "misconceptions": {
+            "0": "Program flash is non-volatile and holds the instructions, not the working variables.",
+            "2": "Mask ROM cannot be rewritten and holds fixed code.",
+            "3": "EEPROM is non-volatile and is used for small persistent parameters."
+          },
+          "assesses": [
+            "mcu-l8-obj1"
+          ]
+        },
+        {
+          "id": "mcu-l8-q2",
+          "question": "Parity on a group of bits will always detect:",
+          "options": [
+            "A double-bit error",
+            "A single-bit error",
+            "Any burst error",
+            "A timing error"
+          ],
+          "correctIndex": 1,
+          "explanation": "Parity detects any odd number of bit errors in the group, so every single-bit error is caught. A double error gives even parity and is missed.",
+          "hints": [
+            "Consider what a double error does to the parity of the group."
+          ],
+          "misconceptions": {
+            "0": "A double error preserves the parity and is therefore undetected.",
+            "2": "A burst can contain an even or odd number of errors, so parity may miss it.",
+            "3": "Parity says nothing about timing."
+          },
+          "assesses": [
+            "mcu-l8-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l8-q3",
+          "question": "A group of 7 data bits is protected with one parity bit. If the probability of a bit error is 1e-6, the probability of any error in the 8-bit pattern is approximately:",
+          "options": [
+            "1e-6",
+            "7e-6",
+            "8e-6",
+            "64e-6"
+          ],
+          "correctIndex": 2,
+          "explanation": "8 bits are exposed, so the probability of at least one error is about 8 x 1e-6 = 8e-6.",
+          "hints": [
+            "Count how many bits are exposed to the error."
+          ],
+          "misconceptions": {
+            "0": "That ignores the seven data bits and the parity bit.",
+            "1": "Seven data bits would give 7e-6, but the parity bit is exposed too.",
+            "3": "64e-6 would assume the errors were independent and summed rather than treated as one event in eight bits."
+          },
+          "assesses": [
+            "mcu-l8-obj3"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l8-b07"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A controller stores a safety-critical setpoint in flash and reads it every cycle. The consequence of a corrupted read is a machine overtravel. Recommend a protection scheme and justify it against the alternatives.",
+      "assesses": [
+        "mcu-l8-obj2",
+        "mcu-l8-obj3"
+      ],
+      "criteria": [
+        "Recommends a scheme with more than parity, such as a checksum with a CRC, or an error-correcting code, and states why parity alone is insufficient for this consequence.",
+        "Explains that parity catches single-bit errors but a double-bit error would pass the check and the corrupted value would be used.",
+        "Considers the alternative of storing the value in a protected or redundant form, such as two copies with a comparison, or storing it in a memory with its own protection.",
+        "Explains what the system does when the check fails, which must be defined: refuse the setpoint, fall back to a safe value and raise an alarm, rather than silently using a corrupted value.",
+        "States the cost of the scheme in code space, memory space and processing time, and the resulting effect on the update rate."
+      ],
+      "minWords": 90,
+      "id": "microcontrollers-embedded-mcu-l8-b08"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Program memory is normally non-volatile; data memory is normally volatile SRAM.",
+        "Parity catches every single-bit error but misses a double error; checksums and error-correcting codes cost more for more protection.",
+        "The consequence of an undetected error determines how much protection is warranted."
+      ],
+      "nextSteps": [
+        "Continue to Module 3, Lesson 9: the microcontroller itself.",
+        "Decide the protection scheme for a value you store."
+      ],
+      "id": "microcontrollers-embedded-mcu-l8-b09"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "mcu-l8-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculated an error probability with the assumptions stated."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "mcu-l8-obj1",
+            "mcu-l8-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Selected a protection scheme against a stated consequence and justified the choice."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l8-b10"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "ITM_11_Memories.pdf",
+          "identifier": "DOC-515B29D7AC4C (sha256 515b29d7ac4c1157...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Introduction to Microcontrollers, lecture 11: memories, error correction and detection codes, parity, checksums, and the read and write characteristics of memory types."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Digital Fundamentals with VHDL Exercises",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for error detection and correction codes."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l8-b11"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "ITM_11_Memories.pdf",
+      "identifier": "DOC-515B29D7AC4C (sha256 515b29d7ac4c1157...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Introduction to Microcontrollers, lecture 11: memories, error correction and detection codes, parity, checksums, and the read and write characteristics of memory types."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Digital Fundamentals with VHDL Exercises",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for error detection and correction codes."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l8",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Volatile and non-volatile memory",
+      "Parity as a single-bit error detector",
+      "Checksum construction",
+      "Error-correcting codes"
+    ],
+    "educationalModels": [
+      "Independent, equally likely bit errors",
+      "One error per read assumed in the probability figures"
+    ],
+    "illustrativeData": [
+      "The memory characteristics table is a teaching summary",
+      "The probability figures are the source material's worked values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

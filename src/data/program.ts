@@ -3,10 +3,21 @@ import course2Json from "../../content/courses/dc-power-systems.json";
 import course3Json from "../../content/courses/switching-protection.json";
 import course4Json from "../../content/courses/measurement-instrumentation.json";
 import course5Json from "../../content/courses/solar-pv-pilot.json";
+import course6Json from "../../content/courses/network-analysis-dc-phase2.json";
+import course7Json from "../../content/courses/electronic-components.json";
+import subjectRegisterJson from "../../content/subjects/vector-subjects.json";
 import { CourseSchema } from "../../schemas/course";
 import type { Course } from "../../schemas/course";
 
-export const courseJsons = [course1Json, course2Json, course3Json, course4Json, course5Json];
+export const courseJsons = [
+  course1Json,
+  course2Json,
+  course3Json,
+  course4Json,
+  course5Json,
+  course6Json,
+  course7Json,
+];
 
 export const courses: Course[] = courseJsons.map((c) => CourseSchema.parse(c) as unknown as Course);
 
@@ -15,70 +26,173 @@ export const primaryCourse: Course = courses[0];
 // Backwards-compatible single-course alias used by existing code paths.
 export const course: Course = primaryCourse;
 
+/* ---------------------------------------------------------------------------
+ * VECTOR subject register
+ *
+ * The register describes every subject in the VECTOR source library: how much
+ * material each holds, which documents have been extracted, and whether the
+ * platform teaches it. It is the map of the whole programme, including the
+ * parts that are mapped but not yet authored.
+ * ------------------------------------------------------------------------- */
+
+export interface VectorSubject {
+  id: string;
+  title: string;
+  sourceFolder: string;
+  documents: number;
+  pages: number;
+  laboratoryHandouts: number;
+  assessmentDocuments: number;
+  lectureDocuments: number;
+  extractedDocuments: number;
+  documentsWithDiagrams: number;
+  documentsWithEquations: number;
+  status: "authored" | "partially-authored" | "mapped";
+  courseId: string | null;
+  note: string;
+}
+
+export interface VectorSubjectRegister {
+  generatedAt: string;
+  source: string;
+  method: string;
+  totals: {
+    subjects: number;
+    documents: number;
+    pages: number;
+    extractedDocuments: number;
+    authoredSubjects: number;
+    mappedSubjects: number;
+  };
+  subjects: VectorSubject[];
+}
+
+export const subjectRegister = subjectRegisterJson as unknown as VectorSubjectRegister;
+
+/* ---------------------------------------------------------------------------
+ * Learning pathways
+ *
+ * A pathway stage is a coherent block of work. Every module in the
+ * programme belongs to exactly one stage, so the path from the first lesson
+ * to the final assessment covers the whole catalogue with no gaps.
+ * ------------------------------------------------------------------------- */
+
 export interface PathwayStage {
   id: string;
   title: string;
   description: string;
   moduleIds: string[];
   courseId: string;
+  /** The VECTOR curriculum level this stage sits at. */
+  level: number;
 }
 
 export const pathways: PathwayStage[] = [
   {
-    id: "foundations",
-    title: "Stage 1 — Foundations of DC Systems",
-    description: "Circuit theory, component behaviour and fundamental measurement concepts.",
-    moduleIds: ["m1"],
+    id: "stage-1-foundations",
+    title: "Stage 1 — Circuit Foundations",
+    description: "Quantities, Ohm's law, series and parallel circuits, and the analysis methods built on them.",
+    moduleIds: ["ef-m1", "na-m1"],
     courseId: "electrical-fundamentals",
+    level: 1,
   },
   {
-    id: "measurement-safety",
-    title: "Stage 2 — Measurement and Safe Fault-Finding",
+    id: "stage-2-network-laws",
+    title: "Stage 2 — Network Laws and Theorems",
+    description: "Kirchhoff's laws, divider rules, superposition, Thevenin and Norton, and mesh and nodal analysis.",
+    moduleIds: ["na-m2"],
+    courseId: "network-analysis-dc-phase2",
+    level: 1,
+  },
+  {
+    id: "stage-3-measurement-safety",
+    title: "Stage 3 — Measurement and Safe Fault-Finding",
     description: "Instrument technique, isolation discipline and diagnostic reasoning.",
-    moduleIds: ["m2"],
+    moduleIds: ["ef-m2"],
     courseId: "electrical-fundamentals",
+    level: 1,
   },
   {
-    id: "practical-faults",
-    title: "Stage 3 — Practical Investigation",
+    id: "stage-4-practical-faults",
+    title: "Stage 4 — Practical Investigation",
     description: "Integrated diagnosis, repair and competency evidence.",
-    moduleIds: ["m3"],
+    moduleIds: ["ef-m3"],
     courseId: "electrical-fundamentals",
+    level: 1,
   },
   {
-    id: "dc-power",
-    title: "Stage 4 — DC Power Systems",
-    description: "Series/parallel networks, batteries and internal resistance.",
-    moduleIds: ["dc2-m1", "dc2-m2"],
+    id: "stage-5-dc-power",
+    title: "Stage 5 — DC Power Systems",
+    description: "Kirchhoff analysis, Thevenin and Norton equivalents, batteries, banks and DC distribution.",
+    moduleIds: ["dc2-m1", "dc2-m2", "dc2-m3", "dc2-m4"],
     courseId: "dc-power-systems",
+    level: 2,
   },
   {
-    id: "switching-protection",
-    title: "Stage 5 — Switching and Protection",
-    description: "Switches, fuses, breakers and safe isolation.",
-    moduleIds: ["sp-m1", "sp-m2"],
+    id: "stage-6-switching-protection",
+    title: "Stage 6 — Switching, Protection and Safe Isolation",
+    description: "Switches, fuses, breakers, prospective fault current, isolation, proving dead and lockout.",
+    moduleIds: ["sp-m1", "sp-m2", "sp-m3"],
     courseId: "switching-protection",
+    level: 3,
   },
   {
-    id: "measurement",
-    title: "Stage 6 — Measurement and Instrumentation",
-    description: "Multimeter technique and safe measurement practice.",
-    moduleIds: ["mi-m1", "mi-m2"],
+    id: "stage-7-measurement",
+    title: "Stage 7 — Measurement and Instrumentation",
+    description: "Multimeter technique, safe measurement practice, interpretation and calibration awareness.",
+    moduleIds: ["mi-m1", "mi-m2", "mi-m3"],
     courseId: "measurement-instrumentation",
+    level: 2,
   },
   {
-    id: "solar-pv-pilot",
-    title: "Stage 7 — Solar PV Engineering (Pilot)",
-    description: "Pilot module: solar energy science, PV conversion, module characteristics, string design and DC fault-finding.",
+    id: "stage-8-components",
+    title: "Stage 8 — Electronic Components and Semiconductor Devices",
+    description: "Passive components, the P-N junction, diodes, active devices, op-amps, power supplies and sensors.",
+    moduleIds: ["cmp-m1", "cmp-m2", "cmp-m3", "cmp-m4", "cmp-m5", "cmp-m6"],
+    courseId: "electronic-components",
+    level: 2,
+  },
+  {
+    id: "stage-9-nonlinear-lab",
+    title: "Stage 9 — Non-Linear Elements Laboratory",
+    description: "Diode characteristics, static and dynamic resistance, and the comparison of theory with measurement.",
+    moduleIds: ["na-m3", "na-m4"],
+    courseId: "network-analysis-dc-phase2",
+    level: 1,
+  },
+  {
+    id: "stage-10-solar-pv",
+    title: "Stage 10 — Solar PV Engineering",
+    description: "Solar energy science, PV conversion, module characteristics, string design and DC fault-finding.",
     moduleIds: ["pv-pilot-m1", "pv-pilot-m2", "pv-pilot-m3"],
     courseId: "solar-pv-pilot",
+    level: 2,
   },
 ];
 
+/* ---------------------------------------------------------------------------
+ * Competencies
+ *
+ * Identifiers are the canonical VECTOR competency framework identifiers
+ * (research/VECTOR_COMPETENCY_FRAMEWORK.md), so a competency recorded in the
+ * platform can be traced directly to the Phase 1 design baseline.
+ * ------------------------------------------------------------------------- */
+
+export type CompetencyDomain =
+  | "Electrical science & analysis"
+  | "Components & equipment"
+  | "Safety, risk & compliance"
+  | "Installation & distribution"
+  | "Measurement & instrumentation"
+  | "Fault diagnosis & repair"
+  | "Control, automation & digital"
+  | "Professional practice";
+
 export interface Competency {
+  /** Canonical VECTOR competency identifier, for example "C1.1". */
   id: string;
   name: string;
-  category: "Circuit analysis" | "Measurement" | "Safety" | "Diagnosis" | "Repair";
+  domain: CompetencyDomain;
   status: "not_started" | "in_progress" | "demonstrated" | "not_assessed";
   /** Lessons whose completion provides theoretical evidence for this competency. */
   knowledgeRefs: string[];
@@ -90,30 +204,241 @@ export interface Competency {
 
 export const engineeringCompetencies: Competency[] = [
   {
-    id: "c1", name: "Explain DC circuit topology", category: "Circuit analysis", status: "not_started",
-    knowledgeRefs: ["l1", "l3"], simulatedSources: [], requiresVerifiedPerformance: false,
+    id: "C1.1",
+    name: "Explain voltage, current, resistance, power and energy, and apply Ohm's law and the power equations to DC circuits.",
+    domain: "Electrical science & analysis",
+    status: "not_started",
+    knowledgeRefs: ["ef-l2", "ef-l3", "na-l1", "dc2-l1", "cmp-l1"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
   },
   {
-    id: "c2", name: "Apply Ohm's law and series analysis", category: "Circuit analysis", status: "not_started",
-    knowledgeRefs: ["l2", "dc2-l1", "dc2-l2"], simulatedSources: [], requiresVerifiedPerformance: false,
+    id: "C1.2",
+    name: "Analyse series, parallel and series-parallel DC circuits, including equivalent resistance and division of voltage, current and power.",
+    domain: "Electrical science & analysis",
+    status: "not_started",
+    knowledgeRefs: ["ef-l3", "ef-l4", "na-l2", "dc2-l2"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
   },
   {
-    id: "c3", name: "Select and use DC voltage measurement technique", category: "Measurement", status: "not_started",
-    knowledgeRefs: ["l5", "mi-l1", "mi-l2"], simulatedSources: ["lamp-12v-open-fuse"], requiresVerifiedPerformance: false,
+    id: "C1.4",
+    name: "Apply electrical mathematics — units, transposition, ratios, graphs and trigonometry — to circuit and measurement problems.",
+    domain: "Electrical science & analysis",
+    status: "not_started",
+    knowledgeRefs: ["na-l4", "cmp-l1", "cmp-l2", "cmp-l6"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
   },
   {
-    id: "c4", name: "Perform safe resistance/continuity testing", category: "Safety", status: "not_started",
-    knowledgeRefs: ["l6", "l7", "sp-l4", "sp-l5"], simulatedSources: ["lamp-12v-open-fuse"], requiresVerifiedPerformance: true,
+    id: "C2.3",
+    name: "Explain fuses, MCBs, MCCBs and RCDs, and the principles of overcurrent, short-circuit and earth-fault protection.",
+    domain: "Components & equipment",
+    status: "not_started",
+    knowledgeRefs: ["sp-l3", "sp-l4", "sp-l5"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: true,
   },
   {
-    id: "c5", name: "Diagnose an open electrical fault from evidence", category: "Diagnosis", status: "not_started",
-    knowledgeRefs: ["l3", "l10"], simulatedSources: ["lamp-12v-open-fuse"], requiresVerifiedPerformance: false,
+    id: "C2.4",
+    name: "Explain transformer and power-supply principles, ratings, isolation and common failure modes.",
+    domain: "Components & equipment",
+    status: "not_started",
+    knowledgeRefs: ["cmp-l3", "cmp-l12", "sp-l6"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
   },
   {
-    id: "c6", name: "Repair and verify a simple DC circuit", category: "Repair", status: "not_started",
-    knowledgeRefs: ["l8", "l9"], simulatedSources: ["lamp-12v-open-fuse"], requiresVerifiedPerformance: true,
+    id: "C2.6",
+    name: "Explain power-electronics control stages, control methods, parameters and common fault modes.",
+    domain: "Components & equipment",
+    status: "not_started",
+    knowledgeRefs: ["cmp-l9"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C2.7",
+    name: "Explain discrete and analogue sensors, signal types and basic signal-loop behaviour, and select an appropriate interface.",
+    domain: "Components & equipment",
+    status: "not_started",
+    knowledgeRefs: ["cmp-l10", "cmp-l11", "cmp-l12", "mi-l7", "mi-l8", "mi-l9"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C3.1",
+    name: "Identify electrical hazards, assess likelihood and severity, and select controls using the hierarchy of control.",
+    domain: "Safety, risk & compliance",
+    status: "not_started",
+    knowledgeRefs: ["sp-l7"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C3.2",
+    name: "Perform a safe isolation and lockout/tagout sequence and verify absence of voltage using a prove-test-prove method.",
+    domain: "Safety, risk & compliance",
+    status: "not_started",
+    knowledgeRefs: ["ef-l7", "sp-l8", "sp-l9"],
+    simulatedSources: ["lamp-12v-open-fuse"],
+    requiresVerifiedPerformance: true,
+  },
+  {
+    id: "C3.3",
+    name: "Select, inspect and use test equipment safely, including voltage category, lead ratings and instrument condition.",
+    domain: "Safety, risk & compliance",
+    status: "not_started",
+    knowledgeRefs: ["mi-l1", "mi-l2", "sp-l10"],
+    simulatedSources: ["lamp-12v-open-fuse"],
+    requiresVerifiedPerformance: true,
+  },
+  {
+    id: "C3.4",
+    name: "Select appropriate PPE, describe arc-flash risk controls and follow emergency response principles.",
+    domain: "Safety, risk & compliance",
+    status: "not_started",
+    knowledgeRefs: ["sp-l8"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: true,
+  },
+  {
+    id: "C3.5",
+    name: "Distinguish binding legal duties from official guidance and standards in a selected jurisdiction, and locate the applicable requirement.",
+    domain: "Safety, risk & compliance",
+    status: "not_started",
+    knowledgeRefs: ["sp-l7", "sp-l9"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C3.6",
+    name: "Apply inspection and testing principles for portable and transportable electrical equipment.",
+    domain: "Safety, risk & compliance",
+    status: "not_started",
+    knowledgeRefs: ["sp-l10"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: true,
+  },
+  {
+    id: "C4.1",
+    name: "Select wiring systems and cable sizes using installation conditions, derating and voltage-drop considerations.",
+    domain: "Installation & distribution",
+    status: "not_started",
+    knowledgeRefs: ["dc2-l10", "dc2-l11", "dc2-l12"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C5.1",
+    name: "Select an appropriate instrument, function and range for a measurement task.",
+    domain: "Measurement & instrumentation",
+    status: "not_started",
+    knowledgeRefs: ["mi-l1", "mi-l2", "mi-l3"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C5.2",
+    name: "Measure voltage, current, resistance and continuity correctly, with safe probe placement.",
+    domain: "Measurement & instrumentation",
+    status: "not_started",
+    knowledgeRefs: ["ef-l5", "ef-l6", "mi-l4", "mi-l5"],
+    simulatedSources: ["lamp-12v-open-fuse"],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C5.3",
+    name: "Interpret measurement results, accounting for loading, lead resistance, range and basic uncertainty.",
+    domain: "Measurement & instrumentation",
+    status: "not_started",
+    knowledgeRefs: ["ef-l5", "mi-l6", "cmp-l13"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C5.4",
+    name: "Use signal tracing, clamp or current measurement and test-point selection to localise faults.",
+    domain: "Measurement & instrumentation",
+    status: "not_started",
+    knowledgeRefs: ["mi-l7", "mi-l8"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C5.5",
+    name: "Explain calibration, verification, instrument limitations and the difference between calibration and adjustment.",
+    domain: "Measurement & instrumentation",
+    status: "not_started",
+    knowledgeRefs: ["mi-l9"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C6.1",
+    name: "Apply a systematic fault-finding method: gather symptoms, form hypotheses, select tests, record evidence and conclude.",
+    domain: "Fault diagnosis & repair",
+    status: "not_started",
+    knowledgeRefs: ["ef-l8", "ef-l9", "dc2-l8", "pv-pilot-l3"],
+    simulatedSources: ["lamp-12v-open-fuse"],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C6.2",
+    name: "Diagnose open-circuit, short-circuit and earth-fault conditions using measurement evidence.",
+    domain: "Fault diagnosis & repair",
+    status: "not_started",
+    knowledgeRefs: ["ef-l10", "dc2-l9", "cmp-l6"],
+    simulatedSources: ["lamp-12v-open-fuse"],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C6.5",
+    name: "Diagnose intermittent and multiple-fault conditions using structured evidence and repeat testing.",
+    domain: "Fault diagnosis & repair",
+    status: "not_started",
+    knowledgeRefs: ["pv-pilot-l3"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C6.6",
+    name: "Perform a repair or replacement, retest the system and verify restoration of function.",
+    domain: "Fault diagnosis & repair",
+    status: "not_started",
+    knowledgeRefs: ["ef-l8", "ef-l9"],
+    simulatedSources: ["lamp-12v-open-fuse"],
+    requiresVerifiedPerformance: true,
+  },
+  {
+    id: "C6.8",
+    name: "Apply safe isolation and risk control throughout diagnosis, repair and verification.",
+    domain: "Fault diagnosis & repair",
+    status: "not_started",
+    knowledgeRefs: ["ef-l7", "sp-l8", "dc2-l12"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: true,
+  },
+  {
+    id: "C8.2",
+    name: "Communicate technical findings clearly in writing and verbally to technical and non-technical audiences.",
+    domain: "Professional practice",
+    status: "not_started",
+    knowledgeRefs: ["cmp-l13", "na-l8"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
   },
 ];
+
+/** The competency ids addressed by each course, for cross-checking coverage. */
+export function courseCompetencyIds(courseId: string): string[] {
+  const course = courses.find((c) => c.id === courseId);
+  return course ? course.vector.competencyIds : [];
+}
+
+/* ---------------------------------------------------------------------------
+ * Technical resources
+ * ------------------------------------------------------------------------- */
 
 export interface TechnicalResource {
   id: string;
@@ -125,9 +450,46 @@ export interface TechnicalResource {
 }
 
 export const technicalResources: TechnicalResource[] = [
-  { id: "r1", title: "DC circuit fundamentals", type: "Reference", source: "Vector Course Content", detail: "Voltage, current, resistance and power relationships.", updated: "2026-11-12" },
-  { id: "r2", title: "Multimeter safe-use procedure", type: "Standard", source: "Vector Safety Curriculum", detail: "Voltage before isolation; isolation before resistance/continuity.", updated: "2026-11-12" },
-  { id: "r3", title: "Fuse protection principles", type: "Specification", source: "Vector Scenario Library", detail: "Open-fuse symptom, expected observations and repair path.", updated: "2026-11-12" },
+  {
+    id: "r1",
+    title: "DC circuit fundamentals",
+    type: "Reference",
+    source: "Vector Course Content",
+    detail: "Voltage, current, resistance and power relationships.",
+    updated: "2026-11-12",
+  },
+  {
+    id: "r2",
+    title: "Multimeter safe-use procedure",
+    type: "Standard",
+    source: "Vector Safety Curriculum",
+    detail: "Voltage before isolation; isolation before resistance/continuity.",
+    updated: "2026-11-12",
+  },
+  {
+    id: "r3",
+    title: "Fuse protection principles",
+    type: "Specification",
+    source: "Vector Scenario Library",
+    detail: "Open-fuse symptom, expected observations and repair path.",
+    updated: "2026-11-12",
+  },
+  {
+    id: "r4",
+    title: "VECTOR curriculum blueprint and competency framework",
+    type: "Reference",
+    source: "research/VECTOR_CURRICULUM_BLUEPRINT.md, research/VECTOR_COMPETENCY_FRAMEWORK.md",
+    detail: "Level architecture, strands, module map, competency statements and evidence levels.",
+    updated: "2026-11-12",
+  },
+  {
+    id: "r5",
+    title: "VECTOR source library register",
+    type: "Specification",
+    source: "content/subjects/vector-subjects.json",
+    detail: "Every subject in the source library with document, page and extraction counts.",
+    updated: "2026-11-12",
+  },
 ];
 
 export const labs = [

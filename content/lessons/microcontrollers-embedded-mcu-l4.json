@@ -1,0 +1,353 @@
+{
+  "id": "microcontrollers-embedded-mcu-l4",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m2",
+  "title": "Latches, Flip-Flops and Multivibrators",
+  "subtitle": "The two states, and the circuits that hold them",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "mcu-l3 Combinational logic"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l4-obj1",
+      "statement": "Explain the operation of a latch and a flip-flop and state the difference between them.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l4-obj2",
+      "statement": "Describe the bistable multivibrator and the monostable and astable multivibrators.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l4-obj3",
+      "statement": "State the setup and hold timing constraints of a flip-flop.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Circuits with two stable states",
+      "paragraphs": [
+        "A multivibrator is a circuit with two or more stable states. In the bistable multivibrator both states are stable, and the circuit holds whichever state it was last put into until an external signal changes it. It is the fundamental element of memory: one bit of storage is one bistable multivibrator. Its internal states are realised in practice by flip-flops.",
+        "The monostable multivibrator has one stable state and one quasi-stable state: an input trigger moves it into the quasi-stable state and it returns to the stable state after a set time determined by a resistor and a capacitor. It is therefore a one-shot, or a pulse stretcher of defined width. The astable multivibrator has no stable state and free-runs, producing a continuous oscillation; it is a clock source. The source lecture makes exactly this division and notes that the free-running oscillator has no stable state to be disturbed by.",
+        "A latch is level sensitive: its output follows the data input whenever the enable is active. A flip-flop is edge triggered: it captures the data input only at the active edge of the clock. That single difference is what separates asynchronous and synchronous design, and it is what makes a flip-flop safe to use in a circuit with many flip-flops, because all of them change on the same edge and therefore do not race. The flip-flop's inputs are not free of timing requirements: the data must be stable for a setup time before the active edge and for a hold time after it. Violating either produces an unpredictable state, and no amount of correct logic elsewhere will save the circuit."
+      ],
+      "keyPoints": [
+        "Bistable holds its state, monostable returns to one state, astable free-runs.",
+        "A latch is level sensitive; a flip-flop is edge triggered. Edge triggering removes the race between flip-flops.",
+        "Setup and hold times are constraints on the data, not on the clock."
+      ],
+      "note": "The source lecture covers latches and flip-flops, multivibrators, sequential circuits and the difference between asynchronous and synchronous sequential logic.",
+      "id": "microcontrollers-embedded-mcu-l4-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Latch",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Level-sensitive storage element."
+        },
+        {
+          "term": "Flip-flop",
+          "symbol": "FF",
+          "unit": "-",
+          "meaning": "Edge-triggered storage element."
+        },
+        {
+          "term": "Setup time",
+          "symbol": "t_su",
+          "unit": "s",
+          "meaning": "Minimum time the data must be stable before the active clock edge."
+        },
+        {
+          "term": "Hold time",
+          "symbol": "t_h",
+          "unit": "s",
+          "meaning": "Minimum time the data must remain stable after the active clock edge."
+        },
+        {
+          "term": "Clock skew",
+          "symbol": "-",
+          "unit": "s",
+          "meaning": "Difference in arrival time of the clock at different flip-flops."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l4-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Maximum clock frequency",
+      "symbol": "f_max",
+      "expression": "f_max = 1 / (t_cp + t_cd + t_su)",
+      "unit": "Hz",
+      "description": "Highest clock frequency a synchronous circuit built from a given flip-flop can sustain, where t_cp is the clock-to-output delay, t_cd is the combinational delay and t_su is the setup time.",
+      "kind": "relationship",
+      "assumptions": [
+        "Hold time is satisfied.",
+        "Clock skew is negligible.",
+        "The delays quoted are for the actual device and operating conditions."
+      ],
+      "id": "microcontrollers-embedded-mcu-l4-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Maximum clock frequency of a counter",
+      "given": [
+        {
+          "label": "Clock-to-output delay",
+          "value": "t_cp = 8 ns"
+        },
+        {
+          "label": "Combinational delay",
+          "value": "t_cd = 5 ns"
+        },
+        {
+          "label": "Setup time",
+          "value": "t_su = 2 ns"
+        }
+      ],
+      "unknown": "Maximum clock frequency",
+      "method": [
+        "Total cycle time: t = t_cp + t_cd + t_su = 8 + 5 + 2 = 15 ns.",
+        "Frequency: f_max = 1 / 15 ns = 66.7 MHz.",
+        "Check the arithmetic: 1 / 15e-9 = 6.667e7 Hz."
+      ],
+      "result": "f_max = 66.7 MHz",
+      "unitCheck": "s to Hz: 1/15e-9 s gives 6.67e7 Hz, which is 66.7 MHz.",
+      "assumptions": [
+        "Hold time is satisfied and clock skew is negligible."
+      ],
+      "limitations": [
+        "This is a limit for one path. The slowest path in the whole design sets the frequency, and real designs also carry a timing margin."
+      ],
+      "id": "microcontrollers-embedded-mcu-l4-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A latch and a flip-flop are the same thing with different names.",
+          "correction": "A latch is level sensitive and a flip-flop is edge triggered. That difference determines whether a design is synchronous."
+        },
+        {
+          "claim": "As long as the data is correct at the clock edge the flip-flop will capture it.",
+          "correction": "The data must be stable for the setup time before the edge and the hold time after it. A value that is merely correct 'at' the edge can still be captured wrongly."
+        },
+        {
+          "claim": "Clock skew only matters for very fast circuits.",
+          "correction": "Skew eats directly into the timing margin of every path, so on a fast design it is often the reason the timing analysis fails."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l4-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l4-q1",
+          "question": "A circuit that oscillates continuously with no stable state is a:",
+          "options": [
+            "Bistable multivibrator",
+            "Monostable multivibrator",
+            "Astable multivibrator",
+            "Latch"
+          ],
+          "correctIndex": 2,
+          "explanation": "The astable multivibrator has no stable state and free-runs, which makes it a clock source.",
+          "hints": [
+            "There are three types, distinguished by how many stable states they have."
+          ],
+          "misconceptions": {
+            "0": "The bistable holds one of two stable states and does not oscillate on its own.",
+            "1": "The monostable returns to its stable state after a defined time.",
+            "3": "A latch stores one bit and holds it."
+          },
+          "assesses": [
+            "mcu-l4-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l4-q2",
+          "question": "The difference between a latch and a flip-flop is that:",
+          "options": [
+            "A flip-flop is faster",
+            "A latch is level sensitive while a flip-flop is edge triggered",
+            "A latch uses more transistors",
+            "A flip-flop needs a clock"
+          ],
+          "correctIndex": 1,
+          "explanation": "A latch follows its data input whenever the enable is active; a flip-flop captures only at the active clock edge.",
+          "hints": [
+            "Consider what happens between clock edges."
+          ],
+          "misconceptions": {
+            "0": "Speed is a device characteristic, not the defining difference.",
+            "2": "Transistor count depends on the implementation and is not the definition.",
+            "3": "A latch has an enable rather than a clock; some latches do have a clock."
+          },
+          "assesses": [
+            "mcu-l4-obj1"
+          ]
+        },
+        {
+          "id": "mcu-l4-q3",
+          "question": "A flip-flop has a setup time of 3 ns and a hold time of 1 ns. The data must be stable:",
+          "options": [
+            "Only before the clock edge",
+            "Only after the clock edge",
+            "From 3 ns before the edge until 1 ns after it",
+            "At exactly the clock edge"
+          ],
+          "correctIndex": 2,
+          "explanation": "The data must be stable for the setup time before the active edge and remain stable for the hold time after it.",
+          "hints": [
+            "Setup is before, hold is after. What interval does that cover?"
+          ],
+          "misconceptions": {
+            "0": "The hold time after the edge also has to be satisfied.",
+            "1": "The setup time before the edge also has to be satisfied.",
+            "3": "A value that is valid only at the edge violates both constraints."
+          },
+          "assesses": [
+            "mcu-l4-obj3"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l4-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A counting circuit built from flip-flops intermittently counts two steps instead of one when the clock rate is raised. Explain the likely cause in terms of setup time, hold time and clock skew, and describe what you would measure to confirm it.",
+      "assesses": [
+        "mcu-l4-obj3"
+      ],
+      "criteria": [
+        "Explains that at a higher clock rate the data path delay approaches the setup time, so the flip-flop captures a value that has not settled.",
+        "Explains that clock skew can independently break the setup or hold requirement even when the logic delays are within budget.",
+        "States that the symptom of a two-step count is consistent with one stage missing an edge and another stage seeing an extra or late transition.",
+        "Describes the measurements: an oscilloscope on the clock and on the stage outputs, and a timing analysis of the longest path.",
+        "Proposes the remedies: insert a pipeline stage, use a faster device, reduce loading, or correct the clock distribution, and states that the fix must be verified by re-running the timing analysis."
+      ],
+      "minWords": 90,
+      "id": "microcontrollers-embedded-mcu-l4-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Bistable holds, monostable times, astable free-runs.",
+        "A latch is level sensitive; a flip-flop is edge triggered and therefore synchronous.",
+        "Setup and hold times, and clock skew, bound the clock frequency of any synchronous design."
+      ],
+      "nextSteps": [
+        "Continue to Module 2, Lesson 5: finite state machines and timing.",
+        "Calculate the timing margin of a design you have built."
+      ],
+      "id": "microcontrollers-embedded-mcu-l4-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "mcu-l4-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied timing constraints to calculate a maximum clock frequency."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "mcu-l4-obj1",
+            "mcu-l4-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Distinguished storage element types and their behaviours."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l4-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "ITM_5_6_Seq_logic.pdf",
+          "identifier": "DOC-1BC044A29127 (sha256 1bc044a29127df26...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Introduction to Microcontrollers, lectures 5-6: latches and flip-flops, multivibrators, timing in sequential logic and the asynchronous and synchronous distinction."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Digital Fundamentals with VHDL Exercises",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for flip-flop timing constraints."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l4-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "ITM_5_6_Seq_logic.pdf",
+      "identifier": "DOC-1BC044A29127 (sha256 1bc044a29127df26...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Introduction to Microcontrollers, lectures 5-6: latches and flip-flops, multivibrators, timing in sequential logic and the asynchronous and synchronous distinction."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Digital Fundamentals with VHDL Exercises",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for flip-flop timing constraints."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l4",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Multivibrator classification by stable states",
+      "Level sensitivity versus edge triggering",
+      "Setup and hold timing constraints"
+    ],
+    "educationalModels": [
+      "Single-path timing analysis with zero clock skew",
+      "Quasi-stable monostable duration set by an R and C"
+    ],
+    "illustrativeData": [
+      "The 8 ns, 5 ns and 2 ns timing example"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "id": "microcontrollers-embedded-mcu-l5",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m2",
+  "title": "Finite State Machines and Timing",
+  "subtitle": "Describing a system as states, transitions and timing",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "mcu-l4 Latches and flip-flops"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l5-obj1",
+      "statement": "Construct a state diagram from a written specification.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l5-obj2",
+      "statement": "Distinguish Moore and Mealy machines and state the consequence for the outputs.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l5-obj3",
+      "statement": "Explain why synchronous sequential logic is preferred in a microcontroller design.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "States, transitions and outputs",
+      "paragraphs": [
+        "A finite state machine is the standard way to describe a sequential system. It has a finite set of states, a set of inputs and a set of outputs. At any moment the machine is in exactly one state. On each clock edge it moves to a state determined by the current state and the inputs, and it produces outputs determined by the current state and the inputs. The source lecture treats finite state machines as a first-class topic alongside latches, multivibrators and timing, which is the right order: the state machine is the design, and the flip-flops and combinational logic are its implementation.",
+        "The distinction between a Moore machine and a Mealy machine is where the outputs come from. In a Moore machine the output depends only on the current state, so the output changes only after a clock edge. In a Mealy machine the output depends on the current state and on the inputs, so the output can change between clock edges as soon as an input changes. Moore machines are simpler to reason about and their outputs are glitch-free by construction; Mealy machines can produce fewer states and can respond sooner, at the cost of outputs that must be handled carefully.",
+        "Sequential circuits that are not synchronous are built around an unstructured feedback loop whose behaviour depends on the delay through the loop. Synchronous logic is constructed primarily from a predesigned, simple, repetitive pattern: flip-flops that change on a common clock edge, separated by combinational next-state logic. The source lecture makes this contrast explicitly. In practice the choice is not really open for a microcontroller design, because the processor is a synchronous machine and mixing asynchronous logic into it is where metastability and unexplained failures come from."
+      ],
+      "keyPoints": [
+        "A state machine is described by its states, its transitions and its outputs.",
+        "Moore outputs depend on the state only; Mealy outputs depend on the state and the inputs.",
+        "Synchronous logic uses a common clock edge so that every state change happens at a known instant."
+      ],
+      "note": "Metastability is covered later in this course with the ARM architecture and low-power design.",
+      "id": "microcontrollers-embedded-mcu-l5-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "State",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A distinguishable condition of the system that determines its future behaviour."
+        },
+        {
+          "term": "Moore machine",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A machine whose outputs depend only on the current state."
+        },
+        {
+          "term": "Mealy machine",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A machine whose outputs depend on the current state and the inputs."
+        },
+        {
+          "term": "Next-state logic",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The combinational logic that determines the next state from the present state and the inputs."
+        },
+        {
+          "term": "Metastability",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An unstable state of a flip-flop caused by an asynchronous input change near a clock edge."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l5-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "State transition",
+      "symbol": "S(t+1)",
+      "expression": "S(t+1) = f(S(t), X(t))",
+      "unit": "-",
+      "description": "Next state as a function of the present state and the present inputs, with y(t) = g(S(t), X(t)) for a Mealy machine and y(t) = g(S(t)) for a Moore machine.",
+      "kind": "relationship",
+      "assumptions": [
+        "The machine is synchronous, so the transition happens only on the active clock edge."
+      ],
+      "id": "microcontrollers-embedded-mcu-l5-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "A turnstile: Moore or Mealy?",
+      "given": [
+        {
+          "label": "Specification",
+          "value": "An access controller grants entry on a valid request and locks after a timed period"
+        },
+        {
+          "label": "States",
+          "value": "Locked, Granted"
+        }
+      ],
+      "unknown": "Whether the design should be a Moore or a Mealy machine",
+      "method": [
+        "Ask whether the output can change between clock edges.",
+        "The lock output must not change in response to an input that arrives just after an edge, because the lock has to be stable for the whole period the door is open.",
+        "Decide the output from the state alone: Locked -> lock asserted, Granted -> lock released.",
+        "The transition Granted -> Locked is then taken on a timer, driven by the state."
+      ],
+      "result": "A Moore machine: the outputs depend only on the state, so the lock cannot glitch between edges",
+      "unitCheck": "The outputs are Boolean functions of the state bits, so they are unambiguous.",
+      "assumptions": [
+        "The timer is implemented as a counter, so the transition is itself driven by the clock."
+      ],
+      "limitations": [
+        "A Moore machine needs one more state than the equivalent Mealy machine, which costs one more flip-flop."
+      ],
+      "id": "microcontrollers-embedded-mcu-l5-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A state machine can change state at any time.",
+          "correction": "In a synchronous machine the state changes only on the active clock edge. That is what makes the behaviour predictable and analysable."
+        },
+        {
+          "claim": "Mealy machines are always better because they respond sooner.",
+          "correction": "Mealy machines respond sooner but their outputs can change between clock edges and are harder to keep glitch-free."
+        },
+        {
+          "claim": "Asynchronous logic is faster and therefore preferable.",
+          "correction": "Asynchronous logic is not reliably faster, and its behaviour depends on component delays. In a microcontroller design it is a source of unpredictable failures."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l5-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l5-q1",
+          "question": "In a Moore machine, the outputs depend on:",
+          "options": [
+            "The current state and the inputs",
+            "The current state only",
+            "The inputs only",
+            "The clock frequency"
+          ],
+          "correctIndex": 1,
+          "explanation": "A Moore machine's output is a function of the state alone, so it changes only when the state changes.",
+          "hints": [
+            "Compare with the definition of a Mealy machine."
+          ],
+          "misconceptions": {
+            "0": "That is the definition of a Mealy machine.",
+            "2": "That describes combinational logic, not a state machine's outputs.",
+            "3": "The clock frequency affects timing, not the logical dependency."
+          },
+          "assesses": [
+            "mcu-l5-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l5-q2",
+          "question": "The principal advantage of synchronous sequential logic in a microcontroller design is that:",
+          "options": [
+            "It uses fewer flip-flops",
+            "Every state change occurs at a known instant, so the design can be analysed and debugged",
+            "It runs at a higher clock frequency",
+            "It needs no clock distribution"
+          ],
+          "correctIndex": 1,
+          "explanation": "A common clock edge means every state change happens at a defined time, which is what makes timing analysis and debugging tractable.",
+          "hints": [
+            "Think about what a designer needs in order to reason about the machine."
+          ],
+          "misconceptions": {
+            "0": "The number of flip-flops is set by the number of states, not by synchronism.",
+            "2": "Synchronous design constrains the frequency rather than raising it.",
+            "3": "A common clock still has to be distributed to every flip-flop."
+          },
+          "assesses": [
+            "mcu-l5-obj3"
+          ]
+        },
+        {
+          "id": "mcu-l5-q3",
+          "question": "A vending machine accepts a coin, then dispenses and returns to idle. Its state diagram has:",
+          "options": [
+            "One state",
+            "Two states",
+            "Three states",
+            "It cannot be described as a state machine"
+          ],
+          "correctIndex": 2,
+          "explanation": "There are three states: idle, coin received and dispensing. The number of states is the number of distinguishable conditions of the machine.",
+          "hints": [
+            "Count the distinguishable conditions, not the actions."
+          ],
+          "misconceptions": {
+            "0": "There are several distinguishable conditions, not one.",
+            "1": "The dispensing condition is distinct from both idle and coin received.",
+            "3": "A vending machine is a standard example of a finite state machine."
+          },
+          "assesses": [
+            "mcu-l5-obj1"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l5-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A controller drives a safety interlock through a Mealy machine, and the interlock signal has been observed to pulse for a few nanoseconds when the request input changes. Explain the cause and describe two different corrections, one in the logic and one in the system.",
+      "assesses": [
+        "mcu-l5-obj2",
+        "mcu-l5-obj3"
+      ],
+      "criteria": [
+        "Explains that a Mealy output depends on the inputs as well as the state, so it changes when the input changes, between clock edges.",
+        "Explains that the interlock is therefore not stable between edges, and that any real actuator or relay has enough bandwidth to respond to a nanosecond pulse even though the logic considers it too short to matter.",
+        "Proposes the logic correction: move the output to depend on the state alone, making it a Moore machine with one extra state.",
+        "Proposes the system correction: latch or filter the interlock so that the actuator only sees a signal that has been stable for a defined time.",
+        "States the safety consequence and the need to re-verify the corrected interlock function, since a change to the logic can change the failure behaviour."
+      ],
+      "minWords": 90,
+      "id": "microcontrollers-embedded-mcu-l5-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A state machine has states, transitions and outputs.",
+        "Moore outputs depend on the state only; Mealy outputs depend on the state and the inputs.",
+        "Synchronous logic confines every state change to a known clock edge."
+      ],
+      "nextSteps": [
+        "Continue to Module 2, Lesson 6: hardware description languages and the design flow.",
+        "Draw the state diagram for a controller you have designed."
+      ],
+      "id": "microcontrollers-embedded-mcu-l5-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C7.2",
+          "objectiveIds": [
+            "mcu-l5-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Derived a state diagram from a written specification."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "mcu-l5-obj2",
+            "mcu-l5-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Diagnosed a transient output symptom and proposed two independent corrections."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l5-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "ITM_5_6_Seq_logic.pdf",
+          "identifier": "DOC-1BC044A29127 (sha256 1bc044a29127df26...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Introduction to Microcontrollers, lectures 5-6: finite state machines, timing in sequential logic, and the synchronous and asynchronous distinction."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l5-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "ITM_5_6_Seq_logic.pdf",
+      "identifier": "DOC-1BC044A29127 (sha256 1bc044a29127df26...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Introduction to Microcontrollers, lectures 5-6: finite state machines, timing in sequential logic, and the synchronous and asynchronous distinction."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l5",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "State transition and output functions",
+      "Moore and Mealy machine definitions",
+      "Synchronous design and its analysability"
+    ],
+    "educationalModels": [
+      "Single-clock synchronous state machine",
+      "Turnstile controller as an illustrative example"
+    ],
+    "illustrativeData": [
+      "The turnstile and vending machine examples are illustrative"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

@@ -1,0 +1,343 @@
+{
+  "id": "microcontrollers-embedded-mcu-l10",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m3",
+  "title": "Microcontroller Families and Device Selection",
+  "subtitle": "Choosing between 8-bit, 16-bit and 32-bit, and why it matters",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "mcu-l9 The microcontroller"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l10-obj1",
+      "statement": "Compare the three main microcontroller word lengths on the criteria that matter.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l10-obj2",
+      "statement": "Identify the selection criteria for a given application.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l10-obj3",
+      "statement": "Explain why a wider word length is not automatically the better choice.",
+      "kind": "know"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Matching the device to the problem",
+      "paragraphs": [
+        "Microcontrollers come in families defined mainly by the width of the data path. An 8-bit device processes a byte at a time and is the cheapest and lowest powered. A 16-bit device, such as the MSP430 which the source describes as designed specifically for low-power applications, handles more at once and often has a faster interrupt response. A 32-bit device, which is what the ARM family provides, addresses a far larger memory space and supports richer peripherals and faster arithmetic. The source presents this as a market view, which is the right framing: the choice is made against a price, an availability and a set of requirements.",
+        "Selection starts from the requirements rather than from the fashionable device. The list that matters is: the arithmetic and memory the algorithm needs, the number and type of peripherals the interfaces need, the power budget and the operating temperature range, the supply voltage and the pin count the board allows, the toolchain and the ecosystem that the team can support, and the cost and availability over the product's lifetime. A product that must last ten years in the field needs a part that will still be available, and that constraint often removes the cheapest candidate.",
+        "A wider word length is not automatically the better choice. A 32-bit device carries more memory, more peripherals and more cost, and it usually draws more current, whether at run time or because its larger memory and more capable clocking take more effort to place into a low-power state. For a simple battery-powered sensor that wakes once a minute, an 8-bit or 16-bit part with good low-power support is very often the better engineering answer. The correct comparison is not the specification of the widest part available but the total system cost and energy of the narrowest part that meets the requirements."
+      ],
+      "keyPoints": [
+        "8-bit, 16-bit and 32-bit families trade capability against cost, power and memory.",
+        "Select against requirements: algorithm, peripherals, power, temperature, supply, pin count, toolchain, lifetime availability and cost.",
+        "The narrowest part that meets the requirements is usually the right answer."
+      ],
+      "note": "The market view lecture and the ARM introduction both treat the choice as a system decision rather than a headline comparison.",
+      "id": "microcontrollers-embedded-mcu-l10-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Word length",
+          "symbol": "-",
+          "unit": "bit",
+          "meaning": "The width of the data path, and therefore the natural size of an integer operation."
+        },
+        {
+          "term": "Ecosystem",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The combination of tools, libraries, examples and community support around a family."
+        },
+        {
+          "term": "Peripheral",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A block on the chip that performs a specific interface or timing function."
+        },
+        {
+          "term": "Availability",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Whether the part will remain in production for the lifetime of the product."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l10-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Energy per operation",
+      "symbol": "E_op",
+      "expression": "E_op = V_supply * I_active * t_op",
+      "unit": "J",
+      "description": "Energy consumed by one active operation, which is what determines battery life in a duty-cycled design.",
+      "kind": "relationship",
+      "assumptions": [
+        "The supply voltage and the active current are constant over the operation.",
+        "The idle energy between operations is accounted for separately."
+      ],
+      "id": "microcontrollers-embedded-mcu-l10-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Comparing the battery life of two sensor nodes",
+      "given": [
+        {
+          "label": "Node A: 8-bit part",
+          "value": "3.0 V, 900 uA active, 15 uA idle, wakes once a minute for 100 ms"
+        },
+        {
+          "label": "Node B: 32-bit part",
+          "value": "3.0 V, 3 mA active, 300 uA idle, wakes once a minute for 100 ms"
+        }
+      ],
+      "unknown": "Average current of each node",
+      "method": [
+        "Active duty cycle: 100 ms in every 60 s, so d = 0.1/60 = 0.00167.",
+        "Node A: I = 900 uA x 0.00167 + 15 uA x (1 - 0.00167) = 1.5 uA + 14.97 uA = 16.5 uA.",
+        "Node B: I = 3000 uA x 0.00167 + 300 uA x 0.00167 no: 300 uA x 0.99833 = 299.5 uA, plus 5.0 uA active = 304.5 uA.",
+        "Ratio: 304.5 / 16.5, so node A draws about 18 times less."
+      ],
+      "result": "Node A averages 16.5 uA; node B averages 304.5 uA, about 18 times more",
+      "unitCheck": "Amperes in, microamps out; the duty cycle is dimensionless.",
+      "assumptions": [
+        "Both nodes perform the same measurement to the same accuracy.",
+        "The idle current dominates for node B, so the active current matters little."
+      ],
+      "limitations": [
+        "The comparison ignores the cost of the different parts and the battery's self-discharge, which matters over a long deployment."
+      ],
+      "id": "microcontrollers-embedded-mcu-l10-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A 32-bit microcontroller is always the better choice.",
+          "correction": "It is more capable and more expensive and usually draws more current. It is the right choice only when the requirements need it."
+        },
+        {
+          "claim": "The main selection criterion is the clock frequency.",
+          "correction": "Clock frequency is one of several. Memory, peripherals, power, toolchain, availability and cost often decide the outcome."
+        },
+        {
+          "claim": "A device with more peripherals is automatically easier to use.",
+          "correction": "More peripherals cost power and area, and every one of them has to be configured and checked."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l10-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l10-q1",
+          "question": "A battery-powered node that wakes once a minute to take one reading is best served by:",
+          "options": [
+            "The most capable available microcontroller, because it is more future-proof",
+            "The narrowest part that meets the requirements, with good low-power support",
+            "A device with the highest clock frequency",
+            "A device with the most peripherals"
+          ],
+          "correctIndex": 1,
+          "explanation": "Idle current dominates in a duty-cycled design, so the part with the best low-power behaviour is usually the right answer, provided it meets the requirements.",
+          "hints": [
+            "Think about which current dominates in a design that sleeps most of the time."
+          ],
+          "misconceptions": {
+            "0": "Capability the design does not need costs power, area and money.",
+            "2": "Clock frequency matters little for a single measurement a minute.",
+            "3": "Unneeded peripherals consume power whether used or not."
+          },
+          "assesses": [
+            "mcu-l10-obj3"
+          ]
+        },
+        {
+          "id": "mcu-l10-q2",
+          "question": "Which of these is a legitimate device selection criterion for a product that must remain in the field for ten years?",
+          "options": [
+            "Only the clock frequency",
+            "Production availability over the product lifetime",
+            "The colour of the package",
+            "The compiler's licence"
+          ],
+          "correctIndex": 1,
+          "explanation": "A part that is discontinued cannot be manufactured, serviced or replaced, so lifetime availability is a hard requirement.",
+          "hints": [
+            "Think about what happens to the product in year eight."
+          ],
+          "misconceptions": {
+            "0": "Clock frequency is one criterion among many.",
+            "2": "Package colour has no engineering significance.",
+            "3": "The toolchain cost is real but it is not what stops the product being manufactured."
+          },
+          "assesses": [
+            "mcu-l10-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l10-q3",
+          "question": "A 16-bit device is compared with a 32-bit device. The 16-bit device is likely to have:",
+          "options": [
+            "A larger address space",
+            "Lower power consumption for the same task",
+            "More peripherals",
+            "Faster arithmetic in every case"
+          ],
+          "correctIndex": 1,
+          "explanation": "A narrower part typically has less memory and fewer peripherals to power, so it usually draws less for the same task.",
+          "hints": [
+            "Think about what has to be powered on a wider part."
+          ],
+          "misconceptions": {
+            "0": "A wider part has the larger address space.",
+            "2": "Peripheral count is a family decision, not a consequence of word length.",
+            "3": "Faster arithmetic depends on the implementation and the clock, not only the width."
+          },
+          "assesses": [
+            "mcu-l10-obj1"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l10-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A team proposes replacing an 8-bit microcontroller with a 32-bit part because the application 'will need more in future'. Write an engineering assessment of that proposal.",
+      "assesses": [
+        "mcu-l10-obj2",
+        "mcu-l10-obj3"
+      ],
+      "criteria": [
+        "Acknowledges that the extra capability may be genuinely needed and sets out the condition under which it would be.",
+        "Identifies the costs: the part cost, the board area, the power budget, and the toolchain and training implications.",
+        "Explains the argument for the narrowest part that meets the requirements, and that a decision made on an unquantified future need is not engineering.",
+        "Proposes the practical alternative: define the requirements with margin, confirm the 8-bit part meets them with headroom, and design the software so that it can be ported if the requirement changes.",
+        "States the measurement that would settle the question, such as the measured performance and memory margin of the existing part."
+      ],
+      "minWords": 90,
+      "id": "microcontrollers-embedded-mcu-l10-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Word length trades capability against cost, power and memory.",
+        "Select against requirements: algorithm, peripherals, power, environment, toolchain, availability and cost.",
+        "The narrowest part that meets the requirements with margin is usually right."
+      ],
+      "nextSteps": [
+        "Continue to Module 4, Lesson 11: low-power design.",
+        "Write the requirement list for a device you are choosing."
+      ],
+      "id": "microcontrollers-embedded-mcu-l10-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C7.1",
+          "objectiveIds": [
+            "mcu-l10-obj1",
+            "mcu-l10-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Compared device families against the criteria that decide a real selection."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": [
+            "mcu-l10-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Produced an engineering assessment of a proposal against a stated principle."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l10-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "MCUs_10_Market_View.pdf",
+          "identifier": "DOC-4D9FDD88D8E1 (sha256 4d9fdd88d8e10f36...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Microcontrollers, lecture 10: market view on 16-bit and 32-bit microcontrollers."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "ITM_13_14_MCUs.pdf",
+          "identifier": "DOC-D61329D651DB (sha256 d61329d651dbcf31...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Introduction to Microcontrollers, lectures 13-14: the microcontroller families and their characteristics."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l10-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "MCUs_10_Market_View.pdf",
+      "identifier": "DOC-4D9FDD88D8E1 (sha256 4d9fdd88d8e10f36...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Microcontrollers, lecture 10: market view on 16-bit and 32-bit microcontrollers."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "ITM_13_14_MCUs.pdf",
+      "identifier": "DOC-D61329D651DB (sha256 d61329d651dbcf31...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Introduction to Microcontrollers, lectures 13-14: the microcontroller families and their characteristics."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l10",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Word length and address space",
+      "Idle versus active current in a duty-cycled design",
+      "Lifetime availability as a selection constraint"
+    ],
+    "educationalModels": [
+      "Constant-voltage, constant-current duty-cycled model",
+      "Identical measurement task for both nodes"
+    ],
+    "illustrativeData": [
+      "The two sensor node figures are illustrative teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

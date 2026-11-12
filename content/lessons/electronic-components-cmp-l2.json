@@ -1,0 +1,378 @@
+{
+  "id": "electronic-components-cmp-l2",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m1",
+  "title": "Capacitors: Charge Storage and the Charging Transient",
+  "subtitle": "How a capacitor stores charge, and what happens when voltage is applied to it",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "cmp-l1 Resistivity and dimensional analysis"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l2-obj1",
+      "statement": "Define capacitance and relate charge, voltage and capacitance with correct units.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l2-obj2",
+      "statement": "Calculate the capacitance of a parallel-plate capacitor from its geometry and dielectric.",
+      "kind": "do"
+    },
+    {
+      "id": "cmp-l2-obj3",
+      "statement": "Explain why current flows while a capacitor charges and not once it is charged.",
+      "kind": "know"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Storing charge on two plates",
+      "paragraphs": [
+        "A capacitor is a passive device that stores an electrical charge on its plates. The capacitance of a capacitor is its ability to store charge, and it is defined as the charge stored per unit of applied voltage. The unit of capacitance is the farad, named after Michael Faraday: a capacitance of one farad stores one coulomb of charge when one volt is applied across it.",
+        "For a parallel-plate capacitor the capacitance depends on the area of the plates, the separation between them, and the permittivity of the material between the plates. Bringing the plates closer increases the capacitance, using a larger plate area increases it, and using a dielectric with a higher permittivity increases it. This is why a multilayer ceramic capacitor can be physically very small and still have a relatively high capacitance.",
+        "When a voltage is applied to a capacitor, electrons flow onto one plate and are removed from the other. This movement of charge is the charging current, and it continues only while the voltage across the plates differs from the applied voltage. Once the capacitor voltage equals the applied voltage the charging current stops. A capacitor therefore passes current while it is being charged and blocks steady direct current once charged, which makes it a useful element for coupling, filtering and timing."
+      ],
+      "keyPoints": [
+        "q = C * u; one farad stores one coulomb at one volt.",
+        "C = epsilon0 * epsilonr * A / d for a parallel-plate capacitor.",
+        "Charging current flows only while the capacitor voltage is changing."
+      ],
+      "note": "Energy stored in a capacitor is derived from the source of the charge, not from the capacitor alone.",
+      "id": "electronic-components-cmp-l2-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Capacitance",
+          "symbol": "C",
+          "unit": "F",
+          "meaning": "Charge stored per unit voltage applied."
+        },
+        {
+          "term": "Charge",
+          "symbol": "q",
+          "unit": "C (coulomb)",
+          "meaning": "Quantity of electric charge stored on a plate."
+        },
+        {
+          "term": "Permittivity",
+          "symbol": "epsilon",
+          "unit": "F/m",
+          "meaning": "Property of the material between the plates that sets the capacitance."
+        },
+        {
+          "term": "Dielectric",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Insulating material between the plates; also sets the working voltage rating."
+        }
+      ],
+      "id": "electronic-components-cmp-l2-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Charge and capacitance",
+      "symbol": "q",
+      "expression": "q = C * u",
+      "unit": "C (coulomb)",
+      "description": "Charge stored on a capacitor of capacitance C with a voltage u across it.",
+      "kind": "definition",
+      "assumptions": [
+        "The capacitor is ideal and the voltage is applied slowly enough that losses are negligible."
+      ],
+      "id": "electronic-components-cmp-l2-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Capacitance of a parallel-plate capacitor",
+      "symbol": "C",
+      "expression": "C = epsilon0 * epsilonr * A / d",
+      "unit": "F",
+      "description": "Capacitance of a parallel-plate capacitor with plate area A, plate separation d and dielectric of relative permittivity epsilonr. epsilon0 = 8.854e-12 F/m.",
+      "kind": "relationship",
+      "assumptions": [
+        "The plates are large compared with the separation, so edge effects are negligible.",
+        "The dielectric is linear and homogeneous."
+      ],
+      "id": "electronic-components-cmp-l2-b04"
+    },
+    {
+      "type": "equation",
+      "heading": "Energy stored in a capacitor",
+      "symbol": "E",
+      "expression": "E = 1/2 * C * u^2",
+      "unit": "J",
+      "description": "Energy stored in a capacitor at voltage u.",
+      "kind": "relationship",
+      "assumptions": [
+        "Voltage is applied from zero; the result depends on the final voltage, not on how it was reached."
+      ],
+      "id": "electronic-components-cmp-l2-b05"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Capacitance of a parallel-plate capacitor",
+      "given": [
+        {
+          "label": "Plate area",
+          "value": "200 mm2"
+        },
+        {
+          "label": "Separation",
+          "value": "0.5 mm"
+        },
+        {
+          "label": "Dielectric",
+          "value": "Air, epsilonr = 1.0006 (treated as 1)"
+        }
+      ],
+      "unknown": "Capacitance in picofarads",
+      "method": [
+        "Convert the area: 200 mm2 = 200e-6 m2 = 2.0e-4 m2.",
+        "Convert the separation: 0.5 mm = 0.5e-3 m.",
+        "Apply C = epsilon0 * epsilonr * A / d with epsilon0 = 8.854e-12 F/m.",
+        "Evaluate: C = 8.854e-12 * 1 * 2.0e-4 / 0.5e-3 = 3.54e-12 F."
+      ],
+      "result": "C = 3.54 pF",
+      "unitCheck": "F/m * m2 / m = F. The result converts to picofarads by multiplying by 1e12.",
+      "assumptions": [
+        "Air is treated as a vacuum because epsilonr differs from 1 by less than 0.1 percent."
+      ],
+      "limitations": [
+        "A real capacitor is a package of a dielectric and electrodes and will not match this ideal formula closely."
+      ],
+      "id": "electronic-components-cmp-l2-b06"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A capacitor stores current.",
+          "correction": "A capacitor stores charge and energy. Current flows into and out of a capacitor while its voltage changes; it does not store current."
+        },
+        {
+          "claim": "A capacitor blocks DC, so it can never pass direct current.",
+          "correction": "A capacitor blocks steady direct current once charged, but it passes current during charging and discharging. It also passes alternating current continuously."
+        },
+        {
+          "claim": "The dielectric only affects how much charge a capacitor holds.",
+          "correction": "The dielectric also determines the working voltage rating, the leakage current and the dielectric absorption behaviour."
+        }
+      ],
+      "id": "electronic-components-cmp-l2-b07"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l2-q1",
+          "question": "A 10 uF capacitor is charged to 12 V and then disconnected from the source. The charge remaining on it is:",
+          "options": [
+            "120 uC",
+            "1.2 uC",
+            "12 mC",
+            "0.83 uC"
+          ],
+          "correctIndex": 0,
+          "explanation": "q = C * u = 10e-6 F * 12 V = 120e-6 C = 120 uC.",
+          "hints": [
+            "Use the definition of capacitance: charge equals capacitance times voltage.",
+            "Convert 10 uF to farads before multiplying: 10 uF = 10e-6 F."
+          ],
+          "misconceptions": {
+            "1": "You have misplaced the decimal point: 10e-6 * 12 = 120e-6, not 1.2e-6.",
+            "2": "10 uF at 12 V gives 120 uC, which is 0.12 mC, not 12 mC.",
+            "3": "That value would come from dividing instead of multiplying."
+          },
+          "assesses": [
+            "cmp-l2-obj1"
+          ]
+        },
+        {
+          "id": "cmp-l2-q2",
+          "question": "The plate separation of a parallel-plate capacitor is halved while everything else is unchanged. Its capacitance:",
+          "options": [
+            "Halves",
+            "Stays the same",
+            "Doubles",
+            "Becomes four times larger"
+          ],
+          "correctIndex": 2,
+          "explanation": "C is inversely proportional to the separation d, so halving d doubles the capacitance.",
+          "hints": [
+            "Look at which quantity d appears in and whether it is in the numerator or the denominator.",
+            "C = epsilon0 * epsilonr * A / d."
+          ],
+          "misconceptions": {
+            "0": "Halving would be correct if capacitance were proportional to d.",
+            "1": "The separation is the only quantity that changed and it does affect the result.",
+            "3": "A factor of four would follow if the area halved as well."
+          },
+          "assesses": [
+            "cmp-l2-obj2"
+          ]
+        },
+        {
+          "id": "cmp-l2-q3",
+          "question": "A capacitor connected across a steady 12 V supply is measured with a current clamp. After the charging transient has passed, the current reading is:",
+          "options": [
+            "12 A",
+            "A short pulse that has decayed to zero",
+            "A constant 1 A",
+            "Zero because the supply is disconnected"
+          ],
+          "correctIndex": 1,
+          "explanation": "Charging current flows only while the capacitor voltage changes. Once the capacitor is charged to the supply voltage, steady-state current is zero apart from a small leakage current.",
+          "hints": [
+            "Think about what makes current flow into the capacitor.",
+            "Current flows while the charge on the plates is changing."
+          ],
+          "misconceptions": {
+            "0": "Current is measured in amperes and is a flow rate, not a voltage.",
+            "2": "A constant current would mean charge keeps arriving, which would keep raising the voltage.",
+            "3": "The supply is connected; the current decays because the capacitor voltage reaches the supply voltage."
+          },
+          "assesses": [
+            "cmp-l2-obj3"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l2-b08"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A technician suspects a capacitor in a 24 V control circuit is faulty. Describe how you would use the charging behaviour of a capacitor, together with a multimeter, to obtain evidence that the component is faulty, and state the safety limits on this test.",
+      "assesses": [
+        "cmp-l2-obj3",
+        "cmp-l2-obj1"
+      ],
+      "criteria": [
+        "Describes a test that depends on the capacitor charging, such as measuring the voltage across it during and after connection to a known supply or discharging it through a known resistance.",
+        "Explains what a healthy component would show and how a faulty one would differ, for example a shorted, open or leaky capacitor.",
+        "States that the circuit must first be made safe, with the supply isolated and verified dead before a resistance or discharge test.",
+        "Keeps the applied test voltage below the component's working voltage rating.",
+        "Distinguishes a simulated or bench test from evidence of competence on a live installation."
+      ],
+      "minWords": 70,
+      "id": "electronic-components-cmp-l2-b09"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Capacitance is charge per unit voltage; the farad is the SI unit.",
+        "C = epsilon0 * epsilonr * A / d for a parallel-plate capacitor.",
+        "Current flows while the capacitor voltage changes, not while it is steady.",
+        "Stored energy is E = 1/2 C u^2."
+      ],
+      "nextSteps": [
+        "Continue to Module 1, Lesson 3: inductors, transformers and magnetic coupling.",
+        "Revisit the charging transient when you design a filter or timing circuit."
+      ],
+      "id": "electronic-components-cmp-l2-b10"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "cmp-l2-obj1",
+            "cmp-l2-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied the definition of capacitance and the parallel-plate formula with a unit check."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "cmp-l2-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Proposed an evidence-based test that distinguishes a healthy capacitor from a shorted, open or leaky one."
+        }
+      ],
+      "id": "electronic-components-cmp-l2-b11"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "2 Passive electronic components-2.pdf",
+          "identifier": "DOC-79D7B74C0C55 (sha256 79d7b74c0c55912e...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Passive electronic components lecture, pages 5-11: capacitor construction, parallel-plate formula, charging current and the farad."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for capacitors, RC circuits and energy storage."
+        }
+      ],
+      "id": "electronic-components-cmp-l2-b12"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "2 Passive electronic components-2.pdf",
+      "identifier": "DOC-79D7B74C0C55 (sha256 79d7b74c0c55912e...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Passive electronic components lecture, pages 5-11: capacitor construction, parallel-plate formula, charging current and the farad."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for capacitors, RC circuits and energy storage."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l2",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "q = C u",
+      "C = epsilon0 epsilonr A / d",
+      "E = 1/2 C u^2"
+    ],
+    "educationalModels": [
+      "Ideal parallel-plate capacitor with no fringe effects",
+      "Air treated as a vacuum dielectric"
+    ],
+    "illustrativeData": [
+      "The 200 mm2 / 0.5 mm parallel-plate example"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

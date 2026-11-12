@@ -1,0 +1,426 @@
+{
+  "id": "electronic-components-cmp-l5",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m2",
+  "title": "Diode Forward and Reverse Characteristics",
+  "subtitle": "The Shockley equation and what the datasheet curves actually tell you",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "cmp-l4 The P-N junction"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l5-obj1",
+      "statement": "State the Shockley equation with a definition for every variable.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l5-obj2",
+      "statement": "Interpret the forward and reverse regions of a diode characteristic.",
+      "kind": "do"
+    },
+    {
+      "id": "cmp-l5-obj3",
+      "statement": "Distinguish the junction capacitance terms and explain what each depends on.",
+      "kind": "know"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "The diode equation and the datasheet parameters",
+      "paragraphs": [
+        "The forward current of a junction diode is described by the Shockley equation, I_D = I_S (exp(U_D / (m V_T)) - 1), where I_S is the saturation or reverse current, U_D the voltage across the diode, m the ideality or correction factor that accounts for the deviation of the real junction from the simplified theory, and V_T the thermal voltage. The exponential dependence is the single most important feature of the device: a small change in forward voltage produces a very large change in current.",
+        "In reverse bias the diode current is limited to the saturation current until the reverse voltage reaches the breakdown voltage, which the source material defines as the largest reverse voltage that can be applied without causing an exponential increase in the leakage current. Beyond breakdown the current rises steeply and the diode must be current-limited or it will be destroyed. The reverse characteristic is therefore normally described by the reverse current I_R and the breakdown voltage rather than by a curve.",
+        "A junction diode also has capacitance, and the source identifies two kinds. Transition capacitance C_T, also called depletion or barrier capacitance, is the change of charge with voltage across the depletion region and is given by C_T = epsilon A / W, where W is the depletion width; because forward bias narrows W, the transition capacitance rises with forward bias. Diffusion capacitance C_D is the change of stored minority carrier charge with voltage and is of the order of nanofarads to microfarads. Together these determine how fast a diode can switch."
+      ],
+      "keyPoints": [
+        "I_D = I_S (exp(U_D / (m V_T)) - 1): the exponential forward characteristic.",
+        "Breakdown voltage is the limit of the usable reverse range; the current must be limited.",
+        "C_T = epsilon A / W depends on depletion width; C_D depends on stored minority charge."
+      ],
+      "note": "The diode laboratory in Module 5 uses a 1N4148 switching diode and a 0 to 20 V source with a known-value sense resistor to measure current indirectly.",
+      "id": "electronic-components-cmp-l5-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Saturation current",
+          "symbol": "I_S",
+          "unit": "A",
+          "meaning": "Theoretical reverse current in the Shockley equation."
+        },
+        {
+          "term": "Ideality factor",
+          "symbol": "m",
+          "unit": "-",
+          "meaning": "Correction factor for the deviation of the real junction from ideal theory; typically about 1 to 2."
+        },
+        {
+          "term": "Breakdown voltage",
+          "symbol": "V_BR",
+          "unit": "V",
+          "meaning": "Largest reverse voltage before leakage current rises exponentially."
+        },
+        {
+          "term": "Transition capacitance",
+          "symbol": "C_T",
+          "unit": "F",
+          "meaning": "Depletion-region capacitance, C_T = epsilon A / W."
+        },
+        {
+          "term": "Diffusion capacitance",
+          "symbol": "C_D",
+          "unit": "F",
+          "meaning": "Capacitance associated with stored minority carriers."
+        }
+      ],
+      "id": "electronic-components-cmp-l5-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Shockley diode equation",
+      "symbol": "I_D",
+      "expression": "I_D = I_S * (exp(U_D / (m * V_T)) - 1)",
+      "unit": "A",
+      "description": "Forward current of a junction diode. I_S is the saturation current, U_D the diode voltage, m the ideality factor and V_T the thermal voltage.",
+      "kind": "relationship",
+      "assumptions": [
+        "The junction is at a uniform temperature.",
+        "The diode is in the forward operating region, not in breakdown.",
+        "Series resistance and leakage paths are neglected."
+      ],
+      "id": "electronic-components-cmp-l5-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Transition capacitance",
+      "symbol": "C_T",
+      "expression": "C_T = epsilon * A / W",
+      "unit": "F",
+      "description": "Transition capacitance of a junction, with epsilon the permittivity of the semiconductor, A the area of the p-type and n-type regions and W the width of the depletion region.",
+      "kind": "relationship",
+      "assumptions": [
+        "The depletion edge is abrupt.",
+        "No stray capacitance from the package or leads is included."
+      ],
+      "id": "electronic-components-cmp-l5-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Forward current of a silicon diode",
+      "given": [
+        {
+          "label": "Saturation current",
+          "value": "1e-12 A"
+        },
+        {
+          "label": "Diode voltage",
+          "value": "0.6 V"
+        },
+        {
+          "label": "Thermal voltage at 300 K",
+          "value": "25.85 mV"
+        },
+        {
+          "label": "Ideality factor",
+          "value": "1"
+        }
+      ],
+      "unknown": "Forward current",
+      "method": [
+        "Compute the exponent: U_D / (m V_T) = 0.6 / 0.02585 = 23.21.",
+        "Evaluate exp(23.21) = 1.19e10.",
+        "Multiply by I_S: 1e-12 * (1.19e10 - 1) = 0.0119 A."
+      ],
+      "result": "I_D is approximately 11.9 mA",
+      "unitCheck": "A multiplied by the exponential factor is still amperes.",
+      "assumptions": [
+        "The diode is at 300 K.",
+        "Series resistance is neglected, which in a real circuit reduces the actual current."
+      ],
+      "limitations": [
+        "The result is extremely sensitive to V_T and to m; a 10 mV change in the assumed diode voltage changes the current by a factor of about 1.5."
+      ],
+      "id": "electronic-components-cmp-l5-b05"
+    },
+    {
+      "type": "table",
+      "heading": "Typical diode parameters",
+      "caption": "Order-of-magnitude values for a general-purpose silicon switching diode. Real devices vary; always use the datasheet for the part in hand.",
+      "columns": [
+        "Parameter",
+        "Symbol",
+        "Typical range",
+        "Comment"
+      ],
+      "rows": [
+        [
+          "Forward voltage at 10 mA",
+          "U_F",
+          "0.6 - 0.8 V",
+          "Silicon; falls as current rises"
+        ],
+        [
+          "Saturation current",
+          "I_S",
+          "1e-14 - 1e-9 A",
+          "Strongly temperature dependent"
+        ],
+        [
+          "Reverse leakage current",
+          "I_R",
+          "nA - uA at rated voltage",
+          "Doubles roughly every 10 degrees C"
+        ],
+        [
+          "Breakdown voltage",
+          "V_BR",
+          "20 - 1000 V",
+          "Device specific; must not be exceeded"
+        ],
+        [
+          "Transition capacitance",
+          "C_T",
+          "1 - 50 pF",
+          "Falls as reverse bias increases"
+        ],
+        [
+          "Diffusion capacitance",
+          "C_D",
+          "nF - uF",
+          "Dominates when forward biased"
+        ]
+      ],
+      "source": "VECTOR source library: PN diodes-3.pdf (DOC-6B84F8297FED)",
+      "illustrative": true,
+      "id": "electronic-components-cmp-l5-b06"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A diode has a fixed 0.7 V drop.",
+          "correction": "The forward voltage depends on current, temperature and device. A fixed 0.7 V is a rough design approximation, accurate to perhaps a tenth of a volt, not a property of the diode."
+        },
+        {
+          "claim": "Diode current is limited by the diode itself, so a reverse-biased diode cannot be destroyed.",
+          "correction": "In reverse breakdown the current is limited only by the external circuit. Without current limiting the device will be destroyed."
+        },
+        {
+          "claim": "Junction capacitance only affects high-frequency circuits.",
+          "correction": "Any capacitance affects the transient behaviour of a circuit. In switching circuits the charge and discharge times through the junction capacitance set the switching speed."
+        }
+      ],
+      "id": "electronic-components-cmp-l5-b07"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l5-q1",
+          "question": "A diode is reverse biased at 5 V and the datasheet states a reverse leakage current of 200 nA. The current through the diode is:",
+          "options": [
+            "Zero",
+            "200 nA",
+            "Dependent on the forward voltage",
+            "Undefined because the diode is reverse biased"
+          ],
+          "correctIndex": 1,
+          "explanation": "A reverse-biased diode carries the reverse leakage current until breakdown. Here that is 200 nA.",
+          "hints": [
+            "Look at the reverse characteristic: is the current exactly zero?",
+            "The datasheet parameter is there because the current is not zero."
+          ],
+          "misconceptions": {
+            "0": "Reverse bias reduces the current to a very small value, not to zero.",
+            "2": "The forward voltage does not apply while the diode is reverse biased.",
+            "3": "The behaviour is well defined and is given in the datasheet."
+          },
+          "assesses": [
+            "cmp-l5-obj2"
+          ]
+        },
+        {
+          "id": "cmp-l5-q2",
+          "question": "The transition capacitance of a junction diode decreases when reverse bias is increased because:",
+          "options": [
+            "The depletion region widens, so W increases",
+            "The depletion region narrows, so W decreases",
+            "The permittivity of the silicon changes",
+            "The diode area decreases"
+          ],
+          "correctIndex": 0,
+          "explanation": "C_T = epsilon A / W. Reverse bias widens the depletion region, so W increases and the capacitance falls.",
+          "hints": [
+            "Write down C_T = epsilon A / W.",
+            "Which of epsilon, A and W changes when the bias changes, and in which direction?"
+          ],
+          "misconceptions": {
+            "1": "Forward bias narrows the depletion region; reverse bias widens it.",
+            "2": "Permittivity is a material property and does not change with bias.",
+            "3": "The junction area is fixed when the device is manufactured."
+          },
+          "assesses": [
+            "cmp-l5-obj3"
+          ]
+        },
+        {
+          "id": "cmp-l5-q3",
+          "question": "Which set of variables appears in the Shockley equation I_D = I_S (exp(U_D / (m V_T)) - 1)?",
+          "options": [
+            "I_S, U_D, m and V_T",
+            "I_S, R, m and V_T",
+            "U_D, W, A and epsilon",
+            "I_S, U_D, N and L"
+          ],
+          "correctIndex": 0,
+          "explanation": "The Shockley equation uses the saturation current I_S, the diode voltage U_D, the ideality factor m and the thermal voltage V_T.",
+          "hints": [
+            "Recall the laboratory handout, which labels each term of the equation.",
+            "There are four terms: a current, a voltage, a dimensionless factor and the thermal voltage."
+          ],
+          "misconceptions": {
+            "1": "Resistance does not appear in the diode equation.",
+            "2": "Those are the variables of the transition capacitance formula.",
+            "3": "N and L belong to the transformer and inductor relations."
+          },
+          "assesses": [
+            "cmp-l5-obj1"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l5-b08"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A 24 V supply feeds a diode that is rated at 50 V breakdown, with no series resistor. Explain what will happen, and describe a circuit change that would make the arrangement safe. Then explain how the junction capacitance of the diode affects the transient when the supply is switched on.",
+      "assesses": [
+        "cmp-l5-obj2",
+        "cmp-l5-obj3"
+      ],
+      "criteria": [
+        "Identifies that the diode enters breakdown and that the current is limited only by the source impedance.",
+        "Explains that the diode will be destroyed unless the current is limited, and that the fault is a short-circuit fault.",
+        "Proposes a series current-limiting resistor, and states the resistance and power rating basis for the choice.",
+        "Explains that the junction capacitance must charge before the diode can change state, which sets a turn-on transient.",
+        "Distinguishes the ideal-diode analysis from the real behaviour with stored charge and finite switching speed."
+      ],
+      "minWords": 80,
+      "id": "electronic-components-cmp-l5-b09"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "I_D = I_S (exp(U_D / (m V_T)) - 1) describes the forward region.",
+        "Reverse current is the leakage current until breakdown voltage is reached.",
+        "C_T = epsilon A / W and C_D both grow with forward bias and set switching speed."
+      ],
+      "nextSteps": [
+        "Continue to Module 2, Lesson 3: static and dynamic resistance.",
+        "Read the diode laboratory handout before the Module 5 practical."
+      ],
+      "id": "electronic-components-cmp-l5-b10"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.4",
+          "objectiveIds": [
+            "cmp-l5-obj1",
+            "cmp-l5-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied the Shockley equation and interpreted both regions of a diode characteristic."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "cmp-l5-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Predicted the consequence of an uncurrent-limited reverse bias and proposed a safe correction."
+        }
+      ],
+      "id": "electronic-components-cmp-l5-b11"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "PN diodes-3.pdf",
+          "identifier": "DOC-6B84F8297FED (sha256 6b84f8297fedae84...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "PN diodes lecture, pages 10-17: reverse parameters and breakdown voltage, forward-bias behaviour, and the transition and diffusion capacitance relations."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "05 - Non-linear elements .pdf",
+          "identifier": "DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Non-linear elements laboratory handout, pages 1-3: the Shockley equation with variable definitions and the diode under test."
+        }
+      ],
+      "id": "electronic-components-cmp-l5-b12"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "PN diodes-3.pdf",
+      "identifier": "DOC-6B84F8297FED (sha256 6b84f8297fedae84...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "PN diodes lecture, pages 10-17: reverse parameters and breakdown voltage, forward-bias behaviour, and the transition and diffusion capacitance relations."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "05 - Non-linear elements .pdf",
+      "identifier": "DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Non-linear elements laboratory handout, pages 1-3: the Shockley equation with variable definitions and the diode under test."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l5",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Shockley diode equation",
+      "Breakdown behaviour of a junction diode",
+      "Transition and diffusion capacitance"
+    ],
+    "educationalModels": [
+      "Ideal junction with no series resistance",
+      "Uniform temperature at the junction"
+    ],
+    "illustrativeData": [
+      "The typical-parameter table is illustrative and is not a substitute for a datasheet"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

@@ -1,0 +1,356 @@
+{
+  "id": "electronic-components-cmp-l6",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m2",
+  "title": "Static and Dynamic Resistance",
+  "subtitle": "Two resistances, two very different answers",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "cmp-l5 Diode characteristics"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l6-obj1",
+      "statement": "Define static resistance and calculate it from a DC operating point.",
+      "kind": "do"
+    },
+    {
+      "id": "cmp-l6-obj2",
+      "statement": "Define dynamic resistance and calculate it from the slope of the characteristic.",
+      "kind": "do"
+    },
+    {
+      "id": "cmp-l6-obj3",
+      "statement": "Justify which resistance value is appropriate for a given circuit analysis.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Why a diode has two resistances",
+      "paragraphs": [
+        "Static resistance, also called DC resistance, is the resistance of a diode when a DC supply is applied and the diode settles at a single operating point. It is the ratio of the total voltage across the device to the total current through it, R_ST = U_D / I_D. Because a diode has a highly non-linear characteristic, the static resistance depends entirely on where the device happens to be sitting on the curve.",
+        "Dynamic resistance, also called AC resistance, is the resistance of the diode when a small alternating signal is superimposed on the DC bias. It is the slope of the forward characteristic at the operating point, r_d = |dU_D / dI_D|, evaluated as the limit dU -> 0. It is the correct value to use when analysing small-signal behaviour around an operating point.",
+        "The two values are usually very different and the difference is large. The laboratory handout makes this explicit: for a resistor, static and dynamic resistance are the same, because a resistor has a linear characteristic and its slope equals its value. For a diode the characteristic is exponential, so the slope at a typical operating point is far smaller than the ratio of the total voltage to the total current. Using the static resistance where the dynamic resistance belongs will give a badly wrong answer for anything that depends on the small-signal gain."
+      ],
+      "keyPoints": [
+        "R_ST = U_D / I_D is a large-signal DC quantity set by the operating point.",
+        "r_d = |dU_D / dI_D| is the small-signal slope at that point.",
+        "For a resistor the two are equal; for a diode they are not."
+      ],
+      "note": "The diode laboratory measures both: the static resistance from each DC point and the dynamic resistance from an AC measurement at 10 kHz.",
+      "id": "electronic-components-cmp-l6-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Static resistance",
+          "symbol": "R_ST",
+          "unit": "ohm",
+          "meaning": "DC resistance, U_D divided by I_D at the operating point."
+        },
+        {
+          "term": "Dynamic resistance",
+          "symbol": "r_d",
+          "unit": "ohm",
+          "meaning": "AC or small-signal resistance, the slope of the characteristic at the operating point."
+        },
+        {
+          "term": "Operating point",
+          "symbol": "Q",
+          "unit": "-",
+          "meaning": "The combination of diode voltage and current at which the device is biased."
+        }
+      ],
+      "id": "electronic-components-cmp-l6-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Static resistance",
+      "symbol": "R_ST",
+      "expression": "R_ST = U_D / I_D",
+      "unit": "ohm",
+      "description": "Static (DC) resistance of a diode at its operating point.",
+      "kind": "definition",
+      "assumptions": [
+        "The diode is at a steady DC operating point."
+      ],
+      "id": "electronic-components-cmp-l6-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Dynamic resistance",
+      "symbol": "r_d",
+      "expression": "r_d = |dU_D / dI_D|, with dU_D -> 0",
+      "unit": "ohm",
+      "description": "Dynamic (AC) resistance of a diode, the magnitude of the slope of the forward characteristic at the operating point.",
+      "kind": "definition",
+      "assumptions": [
+        "The change is small compared with the DC bias.",
+        "The characteristic is locally linear over the interval considered."
+      ],
+      "id": "electronic-components-cmp-l6-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Static and dynamic resistance of the same diode",
+      "given": [
+        {
+          "label": "Operating point",
+          "value": "U_D = 0.7 V, I_D = 10 mA"
+        },
+        {
+          "label": "Point A on the curve",
+          "value": "U_D = 0.69 V, I_D = 9.0 mA"
+        },
+        {
+          "label": "Point B on the curve",
+          "value": "U_D = 0.71 V, I_D = 11.2 mA"
+        }
+      ],
+      "unknown": "Static resistance and dynamic resistance",
+      "method": [
+        "Static resistance: R_ST = U_D / I_D = 0.7 / 0.010 = 70 ohm.",
+        "Dynamic resistance from the slope: r_d = |dU_D / dI_D| = |0.71 - 0.69| / |11.2 - 9.0| mA.",
+        "Compute the denominator: 2.2 mA = 0.0022 A.",
+        "r_d = 0.02 / 0.0022 = 9.1 ohm."
+      ],
+      "result": "R_ST = 70 ohm, r_d = 9.1 ohm",
+      "unitCheck": "V / A = ohm for both calculations.",
+      "assumptions": [
+        "The two points are close enough to the operating point that the local slope is representative."
+      ],
+      "limitations": [
+        "With only two points the slope is approximate; a multi-point fit or a small-signal measurement is more accurate."
+      ],
+      "id": "electronic-components-cmp-l6-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A diode has one resistance.",
+          "correction": "It has two: a large-signal static resistance and a small-signal dynamic resistance, and they are usually far apart."
+        },
+        {
+          "claim": "The dynamic resistance of a diode is the same as the resistance of the forward-biased diode measured with a multimeter in ohms mode.",
+          "correction": "A multimeter applies a small test current and reports a resistance at that point, which is close to the dynamic resistance, not the static resistance at the circuit's operating point."
+        },
+        {
+          "claim": "Because the dynamic resistance is small, the diode behaves like a good conductor.",
+          "correction": "A small dynamic resistance only applies to small changes about the bias point. The absolute forward voltage is still around 0.6 to 0.7 V."
+        }
+      ],
+      "id": "electronic-components-cmp-l6-b06"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l6-q1",
+          "question": "A diode has a forward characteristic passing through the point (0.7 V, 10 mA). Its static resistance at that point is:",
+          "options": [
+            "14 ohm",
+            "70 ohm",
+            "7 ohm",
+            "2.9 ohm"
+          ],
+          "correctIndex": 1,
+          "explanation": "R_ST = U_D / I_D = 0.7 / 0.010 = 70 ohm.",
+          "hints": [
+            "Static resistance is the total voltage divided by the total current.",
+            "Convert 10 mA to amperes before dividing."
+          ],
+          "misconceptions": {
+            "0": "14 ohm comes from dividing current by voltage instead of voltage by current.",
+            "2": "The decimal point has been misplaced in the current.",
+            "3": "This would be the result of dividing 0.7 V by 0.24 A."
+          },
+          "assesses": [
+            "cmp-l6-obj1"
+          ]
+        },
+        {
+          "id": "cmp-l6-q2",
+          "question": "The characteristic near the operating point rises by 20 mV when the current rises by 2 mA. The dynamic resistance is approximately:",
+          "options": [
+            "10 ohm",
+            "0.1 ohm",
+            "1 ohm",
+            "100 ohm"
+          ],
+          "correctIndex": 0,
+          "explanation": "r_d = 20 mV / 2 mA = 0.020 V / 0.002 A = 10 ohm.",
+          "hints": [
+            "Dynamic resistance is the slope: change in voltage divided by change in current.",
+            "Use consistent units: 20 mV and 2 mA give 10 ohm directly."
+          ],
+          "misconceptions": {
+            "1": "This inverts the ratio.",
+            "2": "There is a factor of ten error; check the unit conversion.",
+            "3": "This is the static resistance for this change, not the slope."
+          },
+          "assesses": [
+            "cmp-l6-obj2"
+          ]
+        },
+        {
+          "id": "cmp-l6-q3",
+          "question": "When designing a small-signal amplifier around a biased diode, the resistance to use in the gain calculation is:",
+          "options": [
+            "The static resistance R_ST",
+            "The dynamic resistance r_d",
+            "The reverse breakdown voltage",
+            "The junction capacitance in farads"
+          ],
+          "correctIndex": 1,
+          "explanation": "Small-signal behaviour about a bias point is governed by the slope of the characteristic, which is the dynamic resistance.",
+          "hints": [
+            "Small-signal analysis works with changes about an operating point.",
+            "The relevant quantity is the local slope of the forward characteristic."
+          ],
+          "misconceptions": {
+            "0": "The static resistance is the large-signal DC ratio and will give a badly wrong gain.",
+            "2": "Breakdown voltage is a reverse rating and is irrelevant here.",
+            "3": "Capacitance matters at high frequency but is not the resistance in a gain calculation."
+          },
+          "assesses": [
+            "cmp-l6-obj3"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l6-b07"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A design places a diode biased at 5 mA in a circuit where a small 10 mV signal is superimposed. Explain which diode resistance governs the response to the small signal and which governs the DC design, and describe what would happen to the small-signal gain if the static resistance were used by mistake.",
+      "assesses": [
+        "cmp-l6-obj1",
+        "cmp-l6-obj2",
+        "cmp-l6-obj3"
+      ],
+      "criteria": [
+        "States that the dynamic resistance governs the small-signal response.",
+        "States that the static resistance governs the DC bias design and the voltage drop.",
+        "Quantifies or at least qualitatively explains that the dynamic resistance is much smaller than the static resistance for a diode.",
+        "Explains that using the static resistance would understate the gain and give a wrong design.",
+        "Notes that for a resistor the two coincide, which is why the distinction is easy to miss."
+      ],
+      "minWords": 70,
+      "id": "electronic-components-cmp-l6-b08"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "R_ST = U_D / I_D is the large-signal DC resistance at the operating point.",
+        "r_d = |dU_D / dI_D| is the small-signal slope at the operating point.",
+        "For a diode the dynamic resistance is typically many times smaller than the static resistance."
+      ],
+      "nextSteps": [
+        "Continue to Module 3: active devices, beginning with the bipolar transistor.",
+        "Use the two resistances in the Module 5 laboratory analysis."
+      ],
+      "id": "electronic-components-cmp-l6-b09"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "cmp-l6-obj1",
+            "cmp-l6-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculated both resistances from a stated characteristic and interpreted the difference."
+        },
+        {
+          "competencyId": "C5.3",
+          "objectiveIds": [
+            "cmp-l6-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Selected the appropriate model parameter for a given analysis and justified the choice."
+        }
+      ],
+      "id": "electronic-components-cmp-l6-b10"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "05 - Non-linear elements .pdf",
+          "identifier": "DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Non-linear elements laboratory handout, pages 1 and 3: static resistance R_ST = U_D / I_D, dynamic resistance r_d = |dU_D / dI_D|, and the statement that for a resistor the two are the same."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics Laboratory.pdf",
+          "identifier": "DOC-169FE0480D71 (sha256 169fe0480d71fe67...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Electronics laboratory, non-linear elements section: definitions of static and dynamic resistance for DC and AC respectively."
+        }
+      ],
+      "id": "electronic-components-cmp-l6-b11"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "05 - Non-linear elements .pdf",
+      "identifier": "DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Non-linear elements laboratory handout, pages 1 and 3: static resistance R_ST = U_D / I_D, dynamic resistance r_d = |dU_D / dI_D|, and the statement that for a resistor the two are the same."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics Laboratory.pdf",
+      "identifier": "DOC-169FE0480D71 (sha256 169fe0480d71fe67...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Electronics laboratory, non-linear elements section: definitions of static and dynamic resistance for DC and AC respectively."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l6",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Static resistance as a DC ratio",
+      "Dynamic resistance as the local slope of the characteristic"
+    ],
+    "educationalModels": [
+      "Two-point slope approximation of the local derivative",
+      "Ideal exponential diode characteristic"
+    ],
+    "illustrativeData": [
+      "The 0.7 V / 10 mA operating point and the two neighbouring curve points"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

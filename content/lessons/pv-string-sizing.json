@@ -1,681 +1,712 @@
 {
-    "id":  "pv-string-sizing",
-    "courseId":  "solar-pv-pilot",
-    "moduleId":  "pv-pilot-m2",
-    "title":  "String Sizing and Inverter Compatibility",
-    "subtitle":  "Designing a series/parallel configuration that stays inside the inverter window in every condition",
-    "estimatedMinutes":  65,
-    "prerequisites":  [
-                          "Solar Irradiance and Insolation (irradiance, temperature coefficients, geometry)",
-                          "Photovoltaic Conversion (module characteristics and temperature response)"
-                      ],
-    "objectives":  [
-                       {
-                           "id":  "pvs-obj-1",
-                           "statement":  "Calculate the voltage and current of a series/parallel configuration from module ratings and string counts.",
-                           "kind":  "do"
-                       },
-                       {
-                           "id":  "pvs-obj-2",
-                           "statement":  "Apply temperature-adjusted open-circuit voltage to find the maximum safe number of modules in series.",
-                           "kind":  "do"
-                       },
-                       {
-                           "id":  "pvs-obj-3",
-                           "statement":  "Check the minimum MPPT voltage constraint at the highest expected cell temperature.",
-                           "kind":  "do"
-                       },
-                       {
-                           "id":  "pvs-obj-4",
-                           "statement":  "Select DC cable cross-section for ampacity and voltage drop, and state the standard that governs the installation.",
-                           "kind":  "do"
-                       },
-                       {
-                           "id":  "pvs-obj-5",
-                           "statement":  "Justify a configuration against competing constraints, stating which constraint dominated the decision and what was traded away.",
-                           "kind":  "prove"
-                       }
-                   ],
-    "blocks":  [
-                   {
-                       "id":  "pvs-b01",
-                       "type":  "explanation",
-                       "heading":  "1. Learning context and prerequisites",
-                       "paragraphs":  [
-                                          "String sizing is where module physics becomes a commercial decision. A string that is too long will exceed the inverter\u0027s maximum input voltage on a cold morning, and the inverter will refuse to start or, worse, be damaged. A string that is too short will never reach the inverter\u0027s minimum MPPT voltage on a hot afternoon, and the system will lose output for the best hours of the day.",
-                                          "The two limits move in opposite directions with temperature, which is why a single check at standard test conditions is not merely incomplete â€” it is wrong. This lesson develops the calculation properly, then applies it to a realistic specification, including the cable sizing and protection decisions that follow from it."
-                                      ],
-                       "keyPoints":  [
-                                         "Cold sets the maximum string voltage; heat sets the minimum string voltage.",
-                                         "Both limits must be checked with the inverter\u0027s actual window, not a nominal rating.",
-                                         "String count is a trade between voltage headroom, current, cable cost, shading exposure and future expansion."
-                                     ]
-                   },
-                   {
-                       "id":  "pvs-b02",
-                       "type":  "terminology",
-                       "heading":  "2. Terminology, symbols and units",
-                       "terms":  [
-                                     {
-                                         "term":  "String",
-                                         "unit":  "â€”",
-                                         "meaning":  "Modules connected in series, presenting a single DC voltage to the inverter."
-                                     },
-                                     {
-                                         "term":  "Array",
-                                         "unit":  "â€”",
-                                         "meaning":  "All strings of an installation, connected in parallel to a common inverter input."
-                                     },
-                                     {
-                                         "term":  "Voc (cold)",
-                                         "unit":  "V",
-                                         "meaning":  "String open-circuit voltage at the lowest expected cell temperature â€” the highest voltage the inverter will see."
-                                     },
-                                     {
-                                         "term":  "Vmp (hot)",
-                                         "unit":  "V",
-                                         "meaning":  "String maximum power voltage at the highest expected cell temperature â€” the lowest voltage the inverter must track."
-                                     },
-                                     {
-                                         "term":  "MPPT window",
-                                         "unit":  "V",
-                                         "meaning":  "Range of DC input voltages over which the inverter can track the maximum power point."
-                                     },
-                                     {
-                                         "term":  "Maximum DC input voltage",
-                                         "unit":  "V",
-                                         "meaning":  "Absolute voltage the inverter input will tolerate, usually with a safety margin applied by the manufacturer."
-                                     },
-                                     {
-                                         "term":  "String fuse",
-                                         "unit":  "A",
-                                         "meaning":  "Series fuse protecting a string against the reverse current a faulty parallel string could feed into it."
-                                     },
-                                     {
-                                         "term":  "Voltage drop",
-                                         "unit":  "V or %",
-                                         "meaning":  "Voltage lost between the module and the inverter through the DC cable."
-                                     },
-                                     {
-                                         "term":  "Ampacity",
-                                         "unit":  "A",
-                                         "meaning":  "Maximum continuous current a conductor may carry under the stated installation conditions."
-                                     }
-                                 ]
-                   },
-                   {
-                       "id":  "pvs-b03",
-                       "type":  "equation",
-                       "symbol":  "Voc,string(cold)",
-                       "expression":  "Voc,string = N Ã— Voc,mod Ã— (1 + Î²/100 Ã— (Tmin âˆ’ 25))",
-                       "unit":  "V",
-                       "kind":  "relationship",
-                       "description":  "Worst-case (lowest temperature) open-circuit voltage of a string of N modules, using the module\u0027s Voc temperature coefficient Î² in %/Â°C.",
-                       "assumptions":  [
-                                           "All modules in the string share the same temperature and the same coefficient.",
-                                           "Tmin is the expected minimum cell temperature, not the minimum ambient temperature â€” cell temperature can fall below ambient under clear cold conditions with no wind.",
-                                           "Voc,mod is the module\u0027s rated value at 25 Â°C.",
-                                           "No allowance is made for manufacturing tolerance, which the designer must add."
-                                       ]
-                   },
-                   {
-                       "id":  "pvs-b04",
-                       "type":  "equation",
-                       "symbol":  "Vmp,string(hot)",
-                       "expression":  "Vmp,string = N Ã— Vmp,mod Ã— (1 + Î²/100 Ã— (Tmax âˆ’ 25))",
-                       "unit":  "V",
-                       "kind":  "relationship",
-                       "description":  "Lowest operating voltage of the string, at the highest expected cell temperature. This is the value that must remain above the inverter\u0027s minimum MPPT voltage.",
-                       "assumptions":  [
-                                           "Cell temperature is estimated, not measured; the estimate must use the module\u0027s NOCT and the local wind and irradiance conditions.",
-                                           "Operating voltage at maximum power, not open-circuit voltage.",
-                                           "The inverter must be able to track over the whole range of temperatures the site experiences, not only the annual average."
-                                       ]
-                   },
-                   {
-                       "id":  "pvs-b05",
-                       "type":  "explanation",
-                       "heading":  "3. Why the two limits move in opposite directions",
-                       "paragraphs":  [
-                                          "Voltage falls as temperature rises. A string therefore presents its highest voltage on a cold, clear morning â€” typically shortly after sunrise on a winter day, when cell temperature is well below ambient â€” and its lowest voltage on a hot afternoon at high irradiance.",
-                                          "The inverter has two limits: an absolute maximum DC input voltage which must never be exceeded, and a minimum MPPT voltage below which it cannot track and therefore cannot deliver the power it is capable of.",
-                                          "Consequently the window for the number of modules in series is bounded at both ends: Nmax from the cold open-circuit condition, and Nmin from the hot maximum-power condition. If the feasible range is empty, no purely series configuration will work, and the designer must change the topology or the equipment."
-                                      ]
-                   },
-                   {
-                       "id":  "pvs-b06",
-                       "type":  "table",
-                       "heading":  "4. Design data for the worked example",
-                       "caption":  "Illustrative specification used throughout this lesson. Module and inverter data are teaching values, not manufacturer data.",
-                       "illustrative":  true,
-                       "columns":  [
-                                       "Parameter",
-                                       "Value"
-                                   ],
-                       "rows":  [
-                                    [
-                                        "Module rated Voc (25 Â°C)",
-                                        "41.0 V"
-                                    ],
-                                    [
-                                        "Module rated Vmp (25 Â°C)",
-                                        "34.0 V"
-                                    ],
-                                    [
-                                        "Module rated Isc / Imp",
-                                        "9.5 A / 9.0 A"
-                                    ],
-                                    [
-                                        "Module Î² (Voc)",
-                                        "-0.29 %/Â°C"
-                                    ],
-                                    [
-                                        "Module maximum series fuse",
-                                        "20 A"
-                                    ],
-                                    [
-                                        "Module NOCT",
-                                        "45 Â°C"
-                                    ],
-                                    [
-                                        "Inverter maximum DC input voltage",
-                                        "600 V"
-                                    ],
-                                    [
-                                        "Inverter MPPT window",
-                                        "200 - 550 V"
-                                    ],
-                                    [
-                                        "Inverter maximum DC input current",
-                                        "18 A"
-                                    ],
-                                    [
-                                        "Inverter maximum DC input power",
-                                        "10 kW"
-                                    ],
-                                    [
-                                        "Site minimum ambient",
-                                        "-12 Â°C"
-                                    ],
-                                    [
-                                        "Site maximum ambient",
-                                        "38 Â°C"
-                                    ],
-                                    [
-                                        "Site maximum wind",
-                                        "1.5 m/s (low)"
-                                    ],
-                                    [
-                                        "Target array size",
-                                        "10 kWp"
-                                    ]
-                                ]
-                   },
-                   {
-                       "id":  "pvs-b07",
-                       "type":  "workedExample",
-                       "heading":  "5. Worked example â€” sizing the string",
-                       "given":  [
-                                     {
-                                         "label":  "Specification",
-                                         "value":  "section 4 table (illustrative)"
-                                     },
-                                     {
-                                         "label":  "Target array",
-                                         "value":  "10 kWp"
-                                     }
-                                 ],
-                       "unknown":  "Number of modules in series, number of parallel strings, and the resulting operating window",
-                       "method":  [
-                                      "Step 1 â€” module count: 10 000 W Ã· 306 W = 32.7, so 33 modules are required.",
-                                      "Step 2 â€” maximum cell temperature estimate: T_cell = T_amb + (NOCT - 20) Ã— (G/800) Ã— (1/wind factor). With NOCT 45 Â°C, G = 800 W/mÂ², ambient 38 Â°C and a low wind speed: T_cell â‰ˆ 38 + (45 - 20) Ã— 1.0 Ã— 1.0 â‰ˆ 63 Â°C.",
-                                      "Step 3 â€” cold open-circuit limit: Voc per module at -12 Â°C = 41.0 Ã— (1 + (-0.0029) Ã— (-37)) = 41.0 Ã— 1.1073 = 45.40 V. With the manufacturer\u0027s tolerance, design for at least 46 V. Nmax = floor(600 / 46) = 13 modules.",
-                                      "Step 4 â€” hot maximum-power limit: Vmp per module at 63 Â°C = 34.0 Ã— (1 + (-0.0029) Ã— 38) = 34.0 Ã— 0.8898 = 30.25 V. Nmin = ceil(200 / 30.25) = 7 modules.",
-                                      "Step 5 â€” feasible range: 7 â‰¤ N â‰¤ 13 modules per string.",
-                                      "Step 6 â€” configurations: 33 modules can be arranged as 11 Ã— 3 strings (N = 11) or as 12 Ã— 3 with one module removed (not acceptable) or 11 Ã— 2 plus 11 spare (see judgement). With N = 11: string Voc at -12 Â°C = 11 Ã— 46 = 506 V, inside the 600 V limit; string Vmp at 63 Â°C = 11 Ã— 30.25 = 333 V, inside the 200-550 V MPPT window.",
-                                      "Step 7 â€” current and power: string current â‰ˆ 9.0 A at STC; three parallel strings give about 27 A total, which exceeds the 18 A inverter input limit. Two parallel strings of 16 and 17 modules cannot be balanced, so the configuration must change: use 22 modules as 2 strings of 11 (6.7 kWp) and accept the 10 kWp target as unmet with this inverter, or select an inverter with a higher input current and a 1000 V maximum.",
-                                      "Step 8 â€” conclusion for this inverter: 2 strings Ã— 11 modules = 22 modules, 6.7 kWp, string Voc 506 V cold, string Vmp 333 V hot, string current 9 A, total current 18 A at the inverter limit."
-                                  ],
-                       "result":  "With a 600 V / 18 A inverter, the feasible configuration is 2 strings Ã— 11 modules (6.7 kWp), or 3 strings Ã— 11 modules only if the inverter input current is increased. The 10 kWp target is not achievable with this inverter; the specification and the equipment must be reconciled rather than the design stretched to fit.",
-                       "unitCheck":  "Multiplying a per-module voltage by a module count gives volts; current multiplied by the number of parallel strings gives amperes at the inverter.",
-                       "assumptions":  [
-                                           "Cell temperature estimate uses a simplified NOCT relation; a site-specific model would be used for a final design.",
-                                           "Cold design uses a 1 V per module manufacturing tolerance allowance on Voc.",
-                                           "Wind speed is taken at the low end of the site range, which gives the highest cell temperature and therefore the lowest Vmp.",
-                                           "All module and inverter data are illustrative."
-                                       ],
-                       "limitations":  [
-                                           "The estimate ignores the inverter\u0027s behaviour between the MPPT window limits, where output falls away.",
-                                           "It ignores partial shading and mismatch in the string, which can require more strings and more MPPT channels.",
-                                           "It ignores the additional constraints imposed by cable voltage drop and by the DC isolator and fuse ratings."
-                                       ]
-                   },
-                   {
-                       "id":  "pvs-b08",
-                       "type":  "guidedCalculation",
-                       "heading":  "6. Guided calculation â€” check a configuration",
-                       "prompt":  "Check the configuration you are given against the inverter limits. Change the number of modules per string and the ambient minimum to see when the design becomes non-compliant.",
-                       "inputs":  [
-                                      {
-                                          "key":  "N",
-                                          "label":  "Modules per string",
-                                          "value":  11,
-                                          "unit":  "modules",
-                                          "options":  [
-                                                          7,
-                                                          9,
-                                                          11,
-                                                          13,
-                                                          15
-                                                      ]
-                                      },
-                                      {
-                                          "key":  "vocMod",
-                                          "label":  "Module Voc at 25 Â°C",
-                                          "value":  41.0,
-                                          "unit":  "V"
-                                      },
-                                      {
-                                          "key":  "beta",
-                                          "label":  "Voc temperature coefficient",
-                                          "value":  -0.29,
-                                          "unit":  "%/Â°C"
-                                      },
-                                      {
-                                          "key":  "tmin",
-                                          "label":  "Minimum ambient temperature",
-                                          "value":  -12,
-                                          "unit":  "Â°C",
-                                          "options":  [
-                                                          -20,
-                                                          -12,
-                                                          -5,
-                                                          0
-                                                      ]
-                                      },
-                                      {
-                                          "key":  "vmax",
-                                          "label":  "Inverter maximum DC voltage",
-                                          "value":  600,
-                                          "unit":  "V"
-                                      }
-                                  ],
-                       "steps":  [
-                                     "Voc per module at the minimum temperature: Voc(Tmin) = Voc,25 Ã— (1 + Î²/100 Ã— (Tmin âˆ’ 25)).",
-                                     "String open-circuit voltage: Voc,string = N Ã— Voc(Tmin).",
-                                     "Compare Voc,string with the inverter maximum (allowing a tolerance margin on the module).",
-                                     "If Voc,string exceeds the limit, reduce N and repeat."
-                                 ],
-                       "answer":  "Voc,string = N Ã— 41.0 Ã— (1 + (-0.0029) Ã— (Tmin âˆ’ 25)). For N = 11 and Tmin = -12 Â°C this is 11 Ã— 45.40 = 499.4 V, which is within the 600 V limit. For N = 13 it is 590.2 V â€” within the limit but with no tolerance margin, so 13 modules is only acceptable if the manufacturer\u0027s maximum Voc is confirmed; for N = 15 it is 681 V and the configuration fails.",
-                       "numericAnswer":  499.4,
-                       "toleranceValue":  1.0,
-                       "answerUnit":  "V",
-                       "tolerance":  "State the temperature you used for the cold case and explain why cell temperature may be lower than ambient."
-                   },
-                   {
-                       "id":  "pvs-b09",
-                       "type":  "explanation",
-                       "heading":  "7. DC cable sizing",
-                       "paragraphs":  [
-                                          "DC conductors are sized for two independent requirements: the current they must carry continuously, and the voltage they must not drop on the way to the inverter. Both must be checked, and the binding one recorded.",
-                                          "For ampacity, the conductor is selected against the installation method, conductor material, grouping, ambient temperature and any reference to the string fuse rating. In practice, PV DC strings are frequently limited by the module\u0027s maximum series fuse rating (15 A or 20 A) rather than by cable ampacity, because the fuse must protect the modules before the cable overheats.",
-                                          "For voltage drop, the loss is proportional to current and inversely proportional to cross-sectional area: Î”V = 2Â·ÏÂ·LÂ·I/A for a single-phase pair (two conductors), where Ï is the resistivity of the conductor material and L is the one-way run. The design limit is usually a percentage of the string voltage at the worst condition, commonly 1 % for the string circuit and 3 % for the array circuit in standard practice.",
-                                          "Both calculations assume steady-state current. In practice the string current is the current at maximum power, which is lower than Isc, so the voltage-drop calculation is slightly conservative."
-                                      ]
-                   },
-                   {
-                       "id":  "pvs-b10",
-                       "type":  "equation",
-                       "symbol":  "Î”V",
-                       "expression":  "Î”V = 2 Â· Ï Â· L Â· I / A",
-                       "unit":  "V",
-                       "kind":  "relationship",
-                       "description":  "Voltage drop across a DC pair of conductors of length L carrying current I, with conductor cross-section A and resistivity Ï.",
-                       "assumptions":  [
-                                           "Copper conductor, Ï â‰ˆ 0.0175 Î©Â·mmÂ²/m at 20 Â°C; conductor temperature correction is applied for hot rooftop installations.",
-                                           "Both the outgoing and return conductors are included (factor 2).",
-                                           "Current is the maximum power-point current of the string, not the short-circuit current.",
-                                           "Cable resistance at operating temperature is used, not the 20 Â°C value."
-                                       ]
-                   },
-                   {
-                       "id":  "pvs-b11",
-                       "type":  "explanation",
-                       "heading":  "8. Protection and isolation in the DC circuit",
-                       "paragraphs":  [
-                                          "A series string fuse protects a string against the reverse current that a faulty parallel string could push into it when one string\u0027s output collapses. It is chosen with reference to the module\u0027s maximum series fuse rating and the anticipated reverse current, and it is fitted in each string, not in the array.",
-                                          "DC arcing is harder to interrupt than AC because there is no current zero at which the arc extinguishes. DC-rated isolators, fuses and any interconnection device must therefore have a DC breaking rating appropriate to the maximum prospective fault current, which for a battery-backed array can be very high.",
-                                          "The array requires a means of isolation for safe maintenance, clearly marked, with the switching arranged so that the array cannot be energised while work is in progress. Lockout and tagout arrangements are covered separately in the protection and safety material."
-                                      ]
-                   },
-                   {
-                       "id":  "pvs-b12",
-                       "type":  "practical",
-                       "heading":  "9. Practical activity â€” sizing and checking a string in the laboratory",
-                       "objective":  "Verify a string configuration against an inverter window using measured or modelled module characteristics, and record the limiting condition.",
-                       "steps":  [
-                                     "Open the PV virtual laboratory and set up a string of six modules in series.",
-                                     "Record string Voc at -10 Â°C ambient and compare it with the module count multiplied by the cold-adjusted Voc.",
-                                     "Increase the ambient temperature until the string maximum power voltage approaches the lower MPPT bound of 200 V and record the cell temperature at that point.",
-                                     "Investigate partial shading of one module with and without bypass diodes, recording string power in each case.",
-                                     "Write a short design note stating the number of modules per string you would specify, the limiting condition, and the margin you would hold back."
-                                 ],
-                       "safety":  [
-                                      "This activity is a simulation and involves no live electrical work.",
-                                      "On real equipment, string voltage checks are taken with the string isolated and the inverter disconnected, using a meter rated for the maximum system voltage."
-                                  ],
-                       "evidence":  [
-                                        "String Voc at low temperature and the calculated comparison.",
-                                        "The cell temperature at which string Vmp reaches the lower MPPT bound.",
-                                        "String power with and without bypass diodes under the same shading.",
-                                        "A design note with the limiting condition stated."
-                                    ],
-                       "labId":  "pv-lab"
-                   },
-                   {
-                       "id":  "pvs-b13",
-                       "type":  "misconceptions",
-                       "heading":  "10. Common misconceptions",
-                       "items":  [
-                                     {
-                                         "claim":  "String sizing is checked at 1000 W/mÂ² and 25 Â°C.",
-                                         "correction":  "That condition gives the rated voltage, not the worst case. The cold open-circuit condition sets the maximum and the hot maximum-power condition sets the minimum."
-                                     },
-                                     {
-                                         "claim":  "More modules per string always means more energy.",
-                                         "correction":  "A longer string that exceeds the inverter limit produces nothing, and a string with less shading exposure may outperform a longer one."
-                                     },
-                                     {
-                                         "claim":  "Cell temperature is the same as ambient temperature.",
-                                         "correction":  "Under full sun a cell can be 25-40 K above ambient. Sizing that uses ambient temperature underestimates the hot case and overestimates the cold case."
-                                     },
-                                     {
-                                         "claim":  "Cable sizing only needs to handle the current.",
-                                         "correction":  "Voltage drop can become the binding constraint on long runs, and it is worse in cold weather when conductor resistance is lower but the string voltage is not."
-                                     }
-                                 ]
-                   },
-                   {
-                       "id":  "pvs-b14",
-                       "type":  "questionSet",
-                       "heading":  "11. Knowledge assessment",
-                       "questions":  [
-                                         {
-                                             "id":  "pvs-q1",
-                                             "question":  "A module has Voc 41.0 V and Î² = -0.29 %/Â°C. At -20 Â°C its Voc is approximately:",
-                                             "options":  [
-                                                             "36.8 V",
-                                                             "41.0 V",
-                                                             "45.4 V",
-                                                             "48.6 V"
-                                                         ],
-                                             "correctIndex":  2,
-                                             "explanation":  "Voc(-20) = 41.0 Ã— (1 + (-0.0029) Ã— (-45)) = 41.0 Ã— 1.1305 = 46.4 V, approximately 45-46 V depending on rounding of the coefficient. The key point is that it rises well above the rated value.",
-                                             "hints":  [
-                                                           "Apply Voc(T) = Voc,25 Ã— (1 + Î²/100 Ã— (T - 25)).",
-                                                           "The temperature difference is -45 K, and the coefficient is negative, so the factor is greater than 1.",
-                                                           "41.0 Ã— 1.13 â‰ˆ 46 V."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "0":  "A negative coefficient with a negative temperature difference gives an increase, not a decrease.",
-                                                                    "1":  "The rated value applies at 25 Â°C only.",
-                                                                    "3":  "The increase is about 13 %, not 18 %."
-                                                                },
-                                             "assesses":  [
-                                                              "pvs-obj-2"
-                                                          ]
-                                         },
-                                         {
-                                             "id":  "pvs-q2",
-                                             "question":  "The number of modules in series is limited at both ends. The upper limit is set by:",
-                                             "options":  [
-                                                             "The maximum DC input voltage of the inverter",
-                                                             "The maximum DC input current of the inverter",
-                                                             "The maximum string fuse rating",
-                                                             "The module\u0027s rated power"
-                                                         ],
-                                             "correctIndex":  0,
-                                             "explanation":  "The cold open-circuit voltage must never exceed the inverter\u0027s maximum DC input voltage. Current is limited by the parallel string count; the fuse rating limits each string\u0027s reverse current; rated power sets the array size.",
-                                             "hints":  [
-                                                           "Think about which inverter limit could be exceeded by adding one more module.",
-                                                           "Which condition produces the highest string voltage?",
-                                                           "It is the cold-morning open-circuit case."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "1":  "Current is set by how many strings are connected in parallel, not by the series count.",
-                                                                    "2":  "The fuse rating limits reverse current into a faulty string; it does not limit the series count.",
-                                                                    "3":  "Rated power determines how many modules are needed in total."
-                                                                },
-                                             "assesses":  [
-                                                              "pvs-obj-2",
-                                                              "pvs-obj-3"
-                                                          ]
-                                         },
-                                         {
-                                             "id":  "pvs-q3",
-                                             "question":  "Why must the cold open-circuit condition be checked in addition to the hot maximum-power condition?",
-                                             "options":  [
-                                                             "Because cold reduces Voc",
-                                                             "Because the inverter\u0027s maximum DC input voltage can be exceeded on a cold clear morning",
-                                                             "Because bypass diodes conduct only when cold",
-                                                             "Because cable resistance falls in the cold"
-                                                         ],
-                                             "correctIndex":  1,
-                                             "explanation":  "Cold raises Voc, so the highest voltage the inverter sees occurs on a cold clear morning and must remain below its maximum DC input rating. Hot conditions raise the risk of falling below the MPPT window instead.",
-                                             "hints":  [
-                                                           "Two separate inverter limits are being checked.",
-                                                           "Which condition produces the highest string voltage?",
-                                                           "Exceeding the maximum input voltage can damage the inverter."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "0":  "Cold increases Voc.",
-                                                                    "2":  "Bypass diode conduction depends on shading, not on temperature.",
-                                                                    "3":  "Cable resistance falls in the cold, which reduces drop â€” it does not create a new limit."
-                                                                },
-                                             "assesses":  [
-                                                              "pvs-obj-2",
-                                                              "pvs-obj-3"
-                                                          ]
-                                         },
-                                         {
-                                             "id":  "pvs-q4",
-                                             "question":  "A 40 m run of 10 mmÂ² copper carries 9 A at 45 Â°C. Using Ï = 0.0175 Î©Â·mmÂ²/m, the approximate voltage drop is:",
-                                             "options":  [
-                                                             "1.26 V",
-                                                             "0.63 V",
-                                                             "6.3 V",
-                                                             "15.8 V"
-                                                         ],
-                                             "correctIndex":  0,
-                                             "explanation":  "Î”V = 2 Ã— 0.0175 Ã— 40 Ã— 9 / 10 = 1.26 V (ignoring the temperature correction of the conductor resistance).",
-                                             "hints":  [
-                                                           "Include both conductors: the factor 2 in the formula.",
-                                                           "Multiply in order: Ï Ã— L Ã— I, then divide by A.",
-                                                           "2 Ã— 0.0175 Ã— 40 Ã— 9 = 12.6; divide by 10 mmÂ² to get volts."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "1":  "That omits the return conductor.",
-                                                                    "2":  "That is the result of omitting the factor 2 and the division by area is wrong.",
-                                                                    "3":  "That is an order of magnitude too large."
-                                                                },
-                                             "assesses":  [
-                                                              "pvs-obj-4"
-                                                          ]
-                                         },
-                                         {
-                                             "id":  "pvs-q0",
-                                             "question":  "A string of six modules (Isc 9.5 A each) is connected as three parallel strings. The array short-circuit current is approximately:",
-                                             "options":  [
-                                                             "9.5 A",
-                                                             "19.0 A",
-                                                             "28.5 A",
-                                                             "57.0 A"
-                                                         ],
-                                             "correctIndex":  2,
-                                             "explanation":  "Series connection adds voltage and leaves the current unchanged at 9.5 A per string; three strings in parallel share the same voltage and add their currents: 3 x 9.5 = 28.5 A. This is the current the inverter input must tolerate and the current the string fuses and cable must be sized for.",
-                                             "hints":  [
-                                                           "Separate the two connections: what does series do to current, and what does parallel do?",
-                                                           "Each string still carries the module current of 9.5 A.",
-                                                           "Three strings in parallel give three times that current."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "3":  "That assumes the series connection also multiplied the current.",
-                                                                    "1":  "That would be the case for two parallel strings.",
-                                                                    "0":  "That is the current of one string before the strings are connected in parallel."
-                                                                },
-                                             "assesses":  [
-                                                              "pvs-obj-1"
-                                                          ]
-                                         }
-                                     ]
-                   },
-                   {
-                       "id":  "pvs-b15",
-                       "type":  "openResponse",
-                       "heading":  "12. Applied engineering assessment",
-                       "prompt":  "You have designed a string of 12 modules for a 600 V inverter and calculated a cold open-circuit voltage of 545 V, which is inside the limit. The manufacturer has since revised the module\u0027s Voc tolerance to +5 %. Write a technical response: state whether the design remains compliant, show your reasoning, state what you would check next, and describe the options if it is not.",
-                       "assesses":  [
-                                        "pvs-obj-2",
-                                        "pvs-obj-5"
-                                    ],
-                       "criteria":  [
-                                        "Recomputes the cold open-circuit voltage including the revised tolerance and compares it with the inverter limit.",
-                                        "Distinguishes a limit that must never be exceeded from a limit that may be exceeded briefly.",
-                                        "States the margin that must be held and justifies it in terms of the uncertainty in cell temperature at the coldest moment.",
-                                        "Proposes proportionate options: reduce the string length, use a higher-voltage inverter, use module-level power electronics, or accept a monitored shutdown.",
-                                        "Identifies the check that would confirm the revised figure: the module\u0027s maximum Voc over its tolerance band at the specified temperature.",
-                                        "States the consequences of getting this wrong: inverter damage, downtime and the contractual position."
-                                    ],
-                       "minWords":  130
-                   },
-                   {
-                       "id":  "pvs-b16",
-                       "type":  "references",
-                       "heading":  "13. Technical references and further reading",
-                       "items":  [
-                                     {
-                                         "author":  "International Electrotechnical Commission",
-                                         "title":  "IEC 60364, Low-voltage electrical installations",
-                                         "access":  "standards-body",
-                                         "verified":  "title-verified",
-                                         "note":  "General requirements for LV installations including the selection and protection of conductors. Edition and clause references must be confirmed by the technical reviewer."
-                                     },
-                                     {
-                                         "author":  "International Electrotechnical Commission",
-                                         "title":  "IEC 61730-1, Photovoltaic (PV) modules â€” Part 1: Design and type approval",
-                                         "access":  "standards-body",
-                                         "verified":  "title-verified",
-                                         "note":  "Reference for module maximum system voltage and series fuse requirements used in string design."
-                                     },
-                                     {
-                                         "author":  "Kalogirou, S.",
-                                         "title":  "Solar Energy Engineering: Processes and Systems",
-                                         "publisher":  "Academic Press (Elsevier)",
-                                         "year":  "2009",
-                                         "access":  "library",
-                                         "verified":  "title-verified"
-                                     },
-                                     {
-                                         "author":  "Duffie, S. M. and Beckman, W. A.",
-                                         "title":  "Solar Engineering of Thermal Processes",
-                                         "edition":  "4th edition",
-                                         "publisher":  "John Wiley \u0026 Sons",
-                                         "year":  "2013",
-                                         "access":  "library",
-                                         "verified":  "title-verified",
-                                         "note":  "Reference for cell temperature estimation methods including the NOCT relationship."
-                                     }
-                                 ]
-                   },
-                   {
-                       "id":  "pvs-b17",
-                       "type":  "summary",
-                       "heading":  "14. Learning summary",
-                       "points":  [
-                                      "A series string presents a voltage; parallel strings present a current; both must be checked against the inverter.",
-                                      "The maximum series count comes from the cold open-circuit condition; the minimum from the hot maximum-power condition.",
-                                      "Cell temperature, not ambient temperature, is the input to both checks.",
-                                      "Module and inverter tolerances must be carried into the design, not assumed away.",
-                                      "Cable sizing has two independent constraints: ampacity and voltage drop.",
-                                      "A specification that cannot be met with the available equipment must be reconciled with the client, not met by stretching a design limit."
-                                  ],
-                       "nextSteps":  [
-                                         "Complete the string sizing laboratory activity and record the limiting condition.",
-                                         "Continue with Array Faults and Diagnostics."
-                                     ]
-                   },
-                   {
-                       "id":  "pvs-b18",
-                       "type":  "competencyEvidence",
-                       "heading":  "15. Competency evidence and progression",
-                       "items":  [
-                                     {
-                                         "competencyId":  "c2",
-                                         "objectiveIds":  [
-                                                              "pvs-obj-1",
-                                                              "pvs-obj-2",
-                                                              "pvs-obj-3",
-                                                              "pvs-obj-4"
-                                                          ],
-                                         "evidenceType":  "knowledge",
-                                         "note":  "Quantitative design calculations with stated assumptions and tolerances."
-                                     },
-                                     {
-                                         "competencyId":  "c3",
-                                         "objectiveIds":  [
-                                                              "pvs-obj-2"
-                                                          ],
-                                         "evidenceType":  "simulated",
-                                         "note":  "Verification of string voltage limits in the PV virtual laboratory."
-                                     },
-                                     {
-                                         "competencyId":  "c5",
-                                         "objectiveIds":  [
-                                                              "pvs-obj-5"
-                                                          ],
-                                         "evidenceType":  "simulated",
-                                         "note":  "Justification of a configuration against competing constraints."
-                                     }
-                                 ]
-                   }
-               ],
-    "references":  [
-                       {
-                           "author":  "International Electrotechnical Commission",
-                           "title":  "IEC 61730-1, Photovoltaic (PV) modules â€” Part 1: Design and type approval",
-                           "access":  "standards-body",
-                           "verified":  "title-verified"
-                       }
-                   ],
-    "review":  {
-                   "reviewer":  "unreviewed",
-                   "reviewDate":  "2026-11-12",
-                   "reviewVersion":  "1.0.0",
-                   "status":  "unreviewed"
-               },
-    "integrity":  {
-                      "establishedPrinciples":  [
-                                                    "Series connection adds voltage and shares current; parallel connection adds current and shares voltage.",
-                                                    "Module open-circuit voltage decreases with temperature at the datasheet coefficient.",
-                                                    "Voltage drop in a DC pair scales with current, length and resistivity, and inversely with conductor cross-section.",
-                                                    "A string fuse must protect the modules against the reverse current a faulty parallel string can deliver."
-                                                ],
-                      "educationalModels":  [
-                                                "Linear temperature coefficient applied to Voc and Vmp for a first-order design check.",
-                                                "Simplified NOCT relationship used to estimate cell temperature from ambient, irradiance and wind.",
-                                                "Voltage-drop calculation at maximum power current without a conductor temperature correction."
-                                            ],
-                      "illustrativeData":  [
-                                               "Module ratings, temperature coefficients, NOCT and inverter window values in section 4.",
-                                               "Site temperature, wind and target array size.",
-                                               "Worked-example module counts and resulting voltages."
-                                           ],
-                      "manufacturerData":  [
-
-                                           ],
-                      "engineeringRequirements":  [
-                                                      "Installation requirements for conductor selection and protection as set out in the referenced low-voltage installation and PV module standards.",
-                                                      "Module maximum system voltage and series fuse requirements as set out in the referenced PV module design standard."
-                                                  ]
-                  }
+  "id": "pv-string-sizing",
+  "courseId": "solar-pv-pilot",
+  "moduleId": "pv-pilot-m2",
+  "title": "String Sizing and Inverter Compatibility",
+  "subtitle": "Designing a series/parallel configuration that stays inside the inverter window in every condition",
+  "estimatedMinutes": 65,
+  "prerequisites": [
+    "Solar Irradiance and Insolation (irradiance, temperature coefficients, geometry)",
+    "Photovoltaic Conversion (module characteristics and temperature response)"
+  ],
+  "objectives": [
+    {
+      "id": "pvs-obj-1",
+      "statement": "Calculate the voltage and current of a series/parallel configuration from module ratings and string counts.",
+      "kind": "do"
+    },
+    {
+      "id": "pvs-obj-2",
+      "statement": "Apply temperature-adjusted open-circuit voltage to find the maximum safe number of modules in series.",
+      "kind": "do"
+    },
+    {
+      "id": "pvs-obj-3",
+      "statement": "Check the minimum MPPT voltage constraint at the highest expected cell temperature.",
+      "kind": "do"
+    },
+    {
+      "id": "pvs-obj-4",
+      "statement": "Select DC cable cross-section for ampacity and voltage drop, and state the standard that governs the installation.",
+      "kind": "do"
+    },
+    {
+      "id": "pvs-obj-5",
+      "statement": "Justify a configuration against competing constraints, stating which constraint dominated the decision and what was traded away.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvs-b01",
+      "type": "explanation",
+      "heading": "1. Learning context and prerequisites",
+      "paragraphs": [
+        "String sizing is where module physics becomes a commercial decision. A string that is too long will exceed the inverter's maximum input voltage on a cold morning, and the inverter will refuse to start or, worse, be damaged. A string that is too short will never reach the inverter's minimum MPPT voltage on a hot afternoon, and the system will lose output for the best hours of the day.",
+        "The two limits move in opposite directions with temperature, which is why a single check at standard test conditions is not merely incomplete — it is wrong. This lesson develops the calculation properly, then applies it to a realistic specification, including the cable sizing and protection decisions that follow from it."
+      ],
+      "keyPoints": [
+        "Cold sets the maximum string voltage; heat sets the minimum string voltage.",
+        "Both limits must be checked with the inverter's actual window, not a nominal rating.",
+        "String count is a trade between voltage headroom, current, cable cost, shading exposure and future expansion."
+      ]
+    },
+    {
+      "id": "pvs-b02",
+      "type": "terminology",
+      "heading": "2. Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "String",
+          "unit": "—",
+          "meaning": "Modules connected in series, presenting a single DC voltage to the inverter."
+        },
+        {
+          "term": "Array",
+          "unit": "—",
+          "meaning": "All strings of an installation, connected in parallel to a common inverter input."
+        },
+        {
+          "term": "Voc (cold)",
+          "unit": "V",
+          "meaning": "String open-circuit voltage at the lowest expected cell temperature — the highest voltage the inverter will see."
+        },
+        {
+          "term": "Vmp (hot)",
+          "unit": "V",
+          "meaning": "String maximum power voltage at the highest expected cell temperature — the lowest voltage the inverter must track."
+        },
+        {
+          "term": "MPPT window",
+          "unit": "V",
+          "meaning": "Range of DC input voltages over which the inverter can track the maximum power point."
+        },
+        {
+          "term": "Maximum DC input voltage",
+          "unit": "V",
+          "meaning": "Absolute voltage the inverter input will tolerate, usually with a safety margin applied by the manufacturer."
+        },
+        {
+          "term": "String fuse",
+          "unit": "A",
+          "meaning": "Series fuse protecting a string against the reverse current a faulty parallel string could feed into it."
+        },
+        {
+          "term": "Voltage drop",
+          "unit": "V or %",
+          "meaning": "Voltage lost between the module and the inverter through the DC cable."
+        },
+        {
+          "term": "Ampacity",
+          "unit": "A",
+          "meaning": "Maximum continuous current a conductor may carry under the stated installation conditions."
+        }
+      ]
+    },
+    {
+      "id": "pvs-b03",
+      "type": "equation",
+      "symbol": "Voc,string(cold)",
+      "expression": "Voc,string = N × Voc,mod × (1 + β/100 × (Tmin − 25))",
+      "unit": "V",
+      "kind": "relationship",
+      "description": "Worst-case (lowest temperature) open-circuit voltage of a string of N modules, using the module's Voc temperature coefficient β in %/°C.",
+      "assumptions": [
+        "All modules in the string share the same temperature and the same coefficient.",
+        "Tmin is the expected minimum cell temperature, not the minimum ambient temperature — cell temperature can fall below ambient under clear cold conditions with no wind.",
+        "Voc,mod is the module's rated value at 25 °C.",
+        "No allowance is made for manufacturing tolerance, which the designer must add."
+      ]
+    },
+    {
+      "id": "pvs-b04",
+      "type": "equation",
+      "symbol": "Vmp,string(hot)",
+      "expression": "Vmp,string = N × Vmp,mod × (1 + β/100 × (Tmax − 25))",
+      "unit": "V",
+      "kind": "relationship",
+      "description": "Lowest operating voltage of the string, at the highest expected cell temperature. This is the value that must remain above the inverter's minimum MPPT voltage.",
+      "assumptions": [
+        "Cell temperature is estimated, not measured; the estimate must use the module's NOCT and the local wind and irradiance conditions.",
+        "Operating voltage at maximum power, not open-circuit voltage.",
+        "The inverter must be able to track over the whole range of temperatures the site experiences, not only the annual average."
+      ]
+    },
+    {
+      "id": "pvs-b05",
+      "type": "explanation",
+      "heading": "3. Why the two limits move in opposite directions",
+      "paragraphs": [
+        "Voltage falls as temperature rises. A string therefore presents its highest voltage on a cold, clear morning — typically shortly after sunrise on a winter day, when cell temperature is well below ambient — and its lowest voltage on a hot afternoon at high irradiance.",
+        "The inverter has two limits: an absolute maximum DC input voltage which must never be exceeded, and a minimum MPPT voltage below which it cannot track and therefore cannot deliver the power it is capable of.",
+        "Consequently the window for the number of modules in series is bounded at both ends: Nmax from the cold open-circuit condition, and Nmin from the hot maximum-power condition. If the feasible range is empty, no purely series configuration will work, and the designer must change the topology or the equipment."
+      ]
+    },
+    {
+      "id": "pvs-b06",
+      "type": "table",
+      "heading": "4. Design data for the worked example",
+      "caption": "Illustrative specification used throughout this lesson. Module and inverter data are teaching values, not manufacturer data.",
+      "illustrative": true,
+      "columns": [
+        "Parameter",
+        "Value"
+      ],
+      "rows": [
+        [
+          "Module rated Voc (25 °C)",
+          "41.0 V"
+        ],
+        [
+          "Module rated Vmp (25 °C)",
+          "34.0 V"
+        ],
+        [
+          "Module rated Isc / Imp",
+          "9.5 A / 9.0 A"
+        ],
+        [
+          "Module β (Voc)",
+          "-0.29 %/°C"
+        ],
+        [
+          "Module maximum series fuse",
+          "20 A"
+        ],
+        [
+          "Module NOCT",
+          "45 °C"
+        ],
+        [
+          "Inverter maximum DC input voltage",
+          "600 V"
+        ],
+        [
+          "Inverter MPPT window",
+          "200 - 550 V"
+        ],
+        [
+          "Inverter maximum DC input current",
+          "18 A"
+        ],
+        [
+          "Inverter maximum DC input power",
+          "10 kW"
+        ],
+        [
+          "Site minimum ambient",
+          "-12 °C"
+        ],
+        [
+          "Site maximum ambient",
+          "38 °C"
+        ],
+        [
+          "Site maximum wind",
+          "1.5 m/s (low)"
+        ],
+        [
+          "Target array size",
+          "10 kWp"
+        ]
+      ]
+    },
+    {
+      "id": "pvs-b07",
+      "type": "workedExample",
+      "heading": "5. Worked example — sizing the string",
+      "given": [
+        {
+          "label": "Specification",
+          "value": "section 4 table (illustrative)"
+        },
+        {
+          "label": "Target array",
+          "value": "10 kWp"
+        }
+      ],
+      "unknown": "Number of modules in series, number of parallel strings, and the resulting operating window",
+      "method": [
+        "Step 1 — module count: 10 000 W ÷ 306 W = 32.7, so 33 modules are required.",
+        "Step 2 — maximum cell temperature estimate: T_cell = T_amb + (NOCT - 20) × (G/800) × (1/wind factor). With NOCT 45 °C, G = 800 W/m², ambient 38 °C and a low wind speed: T_cell ≈ 38 + (45 - 20) × 1.0 × 1.0 ≈ 63 °C.",
+        "Step 3 — cold open-circuit limit: Voc per module at -12 °C = 41.0 × (1 + (-0.0029) × (-37)) = 41.0 × 1.1073 = 45.40 V. With the manufacturer's tolerance, design for at least 46 V. Nmax = floor(600 / 46) = 13 modules.",
+        "Step 4 — hot maximum-power limit: Vmp per module at 63 °C = 34.0 × (1 + (-0.0029) × 38) = 34.0 × 0.8898 = 30.25 V. Nmin = ceil(200 / 30.25) = 7 modules.",
+        "Step 5 — feasible range: 7 ≤ N ≤ 13 modules per string.",
+        "Step 6 — configurations: 33 modules can be arranged as 11 × 3 strings (N = 11) or as 12 × 3 with one module removed (not acceptable) or 11 × 2 plus 11 spare (see judgement). With N = 11: string Voc at -12 °C = 11 × 46 = 506 V, inside the 600 V limit; string Vmp at 63 °C = 11 × 30.25 = 333 V, inside the 200-550 V MPPT window.",
+        "Step 7 — current and power: string current ≈ 9.0 A at STC; three parallel strings give about 27 A total, which exceeds the 18 A inverter input limit. Two parallel strings of 16 and 17 modules cannot be balanced, so the configuration must change: use 22 modules as 2 strings of 11 (6.7 kWp) and accept the 10 kWp target as unmet with this inverter, or select an inverter with a higher input current and a 1000 V maximum.",
+        "Step 8 — conclusion for this inverter: 2 strings × 11 modules = 22 modules, 6.7 kWp, string Voc 506 V cold, string Vmp 333 V hot, string current 9 A, total current 18 A at the inverter limit."
+      ],
+      "result": "With a 600 V / 18 A inverter, the feasible configuration is 2 strings × 11 modules (6.7 kWp), or 3 strings × 11 modules only if the inverter input current is increased. The 10 kWp target is not achievable with this inverter; the specification and the equipment must be reconciled rather than the design stretched to fit.",
+      "unitCheck": "Multiplying a per-module voltage by a module count gives volts; current multiplied by the number of parallel strings gives amperes at the inverter.",
+      "assumptions": [
+        "Cell temperature estimate uses a simplified NOCT relation; a site-specific model would be used for a final design.",
+        "Cold design uses a 1 V per module manufacturing tolerance allowance on Voc.",
+        "Wind speed is taken at the low end of the site range, which gives the highest cell temperature and therefore the lowest Vmp.",
+        "All module and inverter data are illustrative."
+      ],
+      "limitations": [
+        "The estimate ignores the inverter's behaviour between the MPPT window limits, where output falls away.",
+        "It ignores partial shading and mismatch in the string, which can require more strings and more MPPT channels.",
+        "It ignores the additional constraints imposed by cable voltage drop and by the DC isolator and fuse ratings."
+      ]
+    },
+    {
+      "id": "pvs-b08",
+      "type": "guidedCalculation",
+      "heading": "6. Guided calculation — check a configuration",
+      "prompt": "Check the configuration you are given against the inverter limits. Change the number of modules per string and the ambient minimum to see when the design becomes non-compliant.",
+      "inputs": [
+        {
+          "key": "N",
+          "label": "Modules per string",
+          "value": 11,
+          "unit": "modules",
+          "options": [
+            7,
+            9,
+            11,
+            13,
+            15
+          ]
+        },
+        {
+          "key": "vocMod",
+          "label": "Module Voc at 25 °C",
+          "value": 41,
+          "unit": "V"
+        },
+        {
+          "key": "beta",
+          "label": "Voc temperature coefficient",
+          "value": -0.29,
+          "unit": "%/°C"
+        },
+        {
+          "key": "tmin",
+          "label": "Minimum ambient temperature",
+          "value": -12,
+          "unit": "°C",
+          "options": [
+            -20,
+            -12,
+            -5,
+            0
+          ]
+        },
+        {
+          "key": "vmax",
+          "label": "Inverter maximum DC voltage",
+          "value": 600,
+          "unit": "V"
+        }
+      ],
+      "steps": [
+        "Voc per module at the minimum temperature: Voc(Tmin) = Voc,25 × (1 + β/100 × (Tmin − 25)).",
+        "String open-circuit voltage: Voc,string = N × Voc(Tmin).",
+        "Compare Voc,string with the inverter maximum (allowing a tolerance margin on the module).",
+        "If Voc,string exceeds the limit, reduce N and repeat."
+      ],
+      "answer": "Voc,string = N × 41.0 × (1 + (-0.0029) × (Tmin − 25)). For N = 11 and Tmin = -12 °C this is 11 × 45.40 = 499.4 V, which is within the 600 V limit. For N = 13 it is 590.2 V — within the limit but with no tolerance margin, so 13 modules is only acceptable if the manufacturer's maximum Voc is confirmed; for N = 15 it is 681 V and the configuration fails.",
+      "numericAnswer": 499.4,
+      "toleranceValue": 1,
+      "answerUnit": "V",
+      "tolerance": "State the temperature you used for the cold case and explain why cell temperature may be lower than ambient.",
+      "recompute": "N * vocMod * (1 + (beta / 100) * (tmin - 25))"
+    },
+    {
+      "id": "pvs-b09",
+      "type": "explanation",
+      "heading": "7. DC cable sizing",
+      "paragraphs": [
+        "DC conductors are sized for two independent requirements: the current they must carry continuously, and the voltage they must not drop on the way to the inverter. Both must be checked, and the binding one recorded.",
+        "For ampacity, the conductor is selected against the installation method, conductor material, grouping, ambient temperature and any reference to the string fuse rating. In practice, PV DC strings are frequently limited by the module's maximum series fuse rating (15 A or 20 A) rather than by cable ampacity, because the fuse must protect the modules before the cable overheats.",
+        "For voltage drop, the loss is proportional to current and inversely proportional to cross-sectional area: ΔV = 2·ρ·L·I/A for a single-phase pair (two conductors), where ρ is the resistivity of the conductor material and L is the one-way run. The design limit is usually a percentage of the string voltage at the worst condition, commonly 1 % for the string circuit and 3 % for the array circuit in standard practice.",
+        "Both calculations assume steady-state current. In practice the string current is the current at maximum power, which is lower than Isc, so the voltage-drop calculation is slightly conservative."
+      ]
+    },
+    {
+      "id": "pvs-b10",
+      "type": "equation",
+      "symbol": "μV",
+      "expression": "ΔV = 2 · ρ · L · I / A",
+      "unit": "V",
+      "kind": "relationship",
+      "description": "Voltage drop across a DC pair of conductors of length L carrying current I, with conductor cross-section A and resistivity ρ.",
+      "assumptions": [
+        "Copper conductor, ρ ≈ 0.0175 Ω·mm²/m at 20 °C; conductor temperature correction is applied for hot rooftop installations.",
+        "Both the outgoing and return conductors are included (factor 2).",
+        "Current is the maximum power-point current of the string, not the short-circuit current.",
+        "Cable resistance at operating temperature is used, not the 20 °C value."
+      ]
+    },
+    {
+      "id": "pvs-b11",
+      "type": "explanation",
+      "heading": "8. Protection and isolation in the DC circuit",
+      "paragraphs": [
+        "A series string fuse protects a string against the reverse current that a faulty parallel string could push into it when one string's output collapses. It is chosen with reference to the module's maximum series fuse rating and the anticipated reverse current, and it is fitted in each string, not in the array.",
+        "DC arcing is harder to interrupt than AC because there is no current zero at which the arc extinguishes. DC-rated isolators, fuses and any interconnection device must therefore have a DC breaking rating appropriate to the maximum prospective fault current, which for a battery-backed array can be very high.",
+        "The array requires a means of isolation for safe maintenance, clearly marked, with the switching arranged so that the array cannot be energised while work is in progress. Lockout and tagout arrangements are covered separately in the protection and safety material."
+      ]
+    },
+    {
+      "id": "pvs-b12",
+      "type": "practical",
+      "heading": "9. Practical activity — sizing and checking a string in the laboratory",
+      "objective": "Verify a string configuration against an inverter window using measured or modelled module characteristics, and record the limiting condition.",
+      "steps": [
+        "Open the PV virtual laboratory and set up a string of six modules in series.",
+        "Record string Voc at -10 °C ambient and compare it with the module count multiplied by the cold-adjusted Voc.",
+        "Increase the ambient temperature until the string maximum power voltage approaches the lower MPPT bound of 200 V and record the cell temperature at that point.",
+        "Investigate partial shading of one module with and without bypass diodes, recording string power in each case.",
+        "Write a short design note stating the number of modules per string you would specify, the limiting condition, and the margin you would hold back."
+      ],
+      "safety": [
+        "This activity is a simulation and involves no live electrical work.",
+        "On real equipment, string voltage checks are taken with the string isolated and the inverter disconnected, using a meter rated for the maximum system voltage."
+      ],
+      "evidence": [
+        "String Voc at low temperature and the calculated comparison.",
+        "The cell temperature at which string Vmp reaches the lower MPPT bound.",
+        "String power with and without bypass diodes under the same shading.",
+        "A design note with the limiting condition stated."
+      ],
+      "labId": "pv-lab"
+    },
+    {
+      "id": "pvs-b13",
+      "type": "misconceptions",
+      "heading": "10. Common misconceptions",
+      "items": [
+        {
+          "claim": "String sizing is checked at 1000 W/m² and 25 °C.",
+          "correction": "That condition gives the rated voltage, not the worst case. The cold open-circuit condition sets the maximum and the hot maximum-power condition sets the minimum."
+        },
+        {
+          "claim": "More modules per string always means more energy.",
+          "correction": "A longer string that exceeds the inverter limit produces nothing, and a string with less shading exposure may outperform a longer one."
+        },
+        {
+          "claim": "Cell temperature is the same as ambient temperature.",
+          "correction": "Under full sun a cell can be 25-40 K above ambient. Sizing that uses ambient temperature underestimates the hot case and overestimates the cold case."
+        },
+        {
+          "claim": "Cable sizing only needs to handle the current.",
+          "correction": "Voltage drop can become the binding constraint on long runs, and it is worse in cold weather when conductor resistance is lower but the string voltage is not."
+        }
+      ]
+    },
+    {
+      "id": "pvs-b14",
+      "type": "questionSet",
+      "heading": "11. Knowledge assessment",
+      "questions": [
+        {
+          "id": "pvs-q1",
+          "question": "A module has Voc 41.0 V and β = -0.29 %/°C. At -20 °C its Voc is approximately:",
+          "options": [
+            "36.8 V",
+            "41.0 V",
+            "45.4 V",
+            "48.6 V"
+          ],
+          "correctIndex": 2,
+          "explanation": "Voc(-20) = 41.0 × (1 + (-0.0029) × (-45)) = 41.0 × 1.1305 = 46.4 V, approximately 45-46 V depending on rounding of the coefficient. The key point is that it rises well above the rated value.",
+          "hints": [
+            "Apply Voc(T) = Voc,25 × (1 + β/100 × (T - 25)).",
+            "The temperature difference is -45 K, and the coefficient is negative, so the factor is greater than 1.",
+            "41.0 × 1.13 ≈ 46 V."
+          ],
+          "misconceptions": {
+            "0": "A negative coefficient with a negative temperature difference gives an increase, not a decrease.",
+            "1": "The rated value applies at 25 °C only.",
+            "3": "The increase is about 13 %, not 18 %."
+          },
+          "assesses": [
+            "pvs-obj-2"
+          ]
+        },
+        {
+          "id": "pvs-q2",
+          "question": "The number of modules in series is limited at both ends. The upper limit is set by:",
+          "options": [
+            "The maximum DC input voltage of the inverter",
+            "The maximum DC input current of the inverter",
+            "The maximum string fuse rating",
+            "The module's rated power"
+          ],
+          "correctIndex": 0,
+          "explanation": "The cold open-circuit voltage must never exceed the inverter's maximum DC input voltage. Current is limited by the parallel string count; the fuse rating limits each string's reverse current; rated power sets the array size.",
+          "hints": [
+            "Think about which inverter limit could be exceeded by adding one more module.",
+            "Which condition produces the highest string voltage?",
+            "It is the cold-morning open-circuit case."
+          ],
+          "misconceptions": {
+            "1": "Current is set by how many strings are connected in parallel, not by the series count.",
+            "2": "The fuse rating limits reverse current into a faulty string; it does not limit the series count.",
+            "3": "Rated power determines how many modules are needed in total."
+          },
+          "assesses": [
+            "pvs-obj-2",
+            "pvs-obj-3"
+          ]
+        },
+        {
+          "id": "pvs-q3",
+          "question": "Why must the cold open-circuit condition be checked in addition to the hot maximum-power condition?",
+          "options": [
+            "Because cold reduces Voc",
+            "Because the inverter's maximum DC input voltage can be exceeded on a cold clear morning",
+            "Because bypass diodes conduct only when cold",
+            "Because cable resistance falls in the cold"
+          ],
+          "correctIndex": 1,
+          "explanation": "Cold raises Voc, so the highest voltage the inverter sees occurs on a cold clear morning and must remain below its maximum DC input rating. Hot conditions raise the risk of falling below the MPPT window instead.",
+          "hints": [
+            "Two separate inverter limits are being checked.",
+            "Which condition produces the highest string voltage?",
+            "Exceeding the maximum input voltage can damage the inverter."
+          ],
+          "misconceptions": {
+            "0": "Cold increases Voc.",
+            "2": "Bypass diode conduction depends on shading, not on temperature.",
+            "3": "Cable resistance falls in the cold, which reduces drop — it does not create a new limit."
+          },
+          "assesses": [
+            "pvs-obj-2",
+            "pvs-obj-3"
+          ]
+        },
+        {
+          "id": "pvs-q4",
+          "question": "A 40 m run of 10 mm² copper carries 9 A at 45 °C. Using ρ = 0.0175 Ω·mm²/m, the approximate voltage drop is:",
+          "options": [
+            "1.26 V",
+            "0.63 V",
+            "6.3 V",
+            "15.8 V"
+          ],
+          "correctIndex": 0,
+          "explanation": "ΔV = 2 × 0.0175 × 40 × 9 / 10 = 1.26 V (ignoring the temperature correction of the conductor resistance).",
+          "hints": [
+            "Include both conductors: the factor 2 in the formula.",
+            "Multiply in order: ρ × L × I, then divide by A.",
+            "2 × 0.0175 × 40 × 9 = 12.6; divide by 10 mm² to get volts."
+          ],
+          "misconceptions": {
+            "1": "That omits the return conductor.",
+            "2": "That is the result of omitting the factor 2 and the division by area is wrong.",
+            "3": "That is an order of magnitude too large."
+          },
+          "assesses": [
+            "pvs-obj-4"
+          ]
+        },
+        {
+          "id": "pvs-q0",
+          "question": "A string of six modules (Isc 9.5 A each) is connected as three parallel strings. The array short-circuit current is approximately:",
+          "options": [
+            "9.5 A",
+            "19.0 A",
+            "28.5 A",
+            "57.0 A"
+          ],
+          "correctIndex": 2,
+          "explanation": "Series connection adds voltage and leaves the current unchanged at 9.5 A per string; three strings in parallel share the same voltage and add their currents: 3 x 9.5 = 28.5 A. This is the current the inverter input must tolerate and the current the string fuses and cable must be sized for.",
+          "hints": [
+            "Separate the two connections: what does series do to current, and what does parallel do?",
+            "Each string still carries the module current of 9.5 A.",
+            "Three strings in parallel give three times that current."
+          ],
+          "misconceptions": {
+            "0": "That is the current of one string before the strings are connected in parallel.",
+            "1": "That would be the case for two parallel strings.",
+            "3": "That assumes the series connection also multiplied the current."
+          },
+          "assesses": [
+            "pvs-obj-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pvs-b15",
+      "type": "openResponse",
+      "heading": "12. Applied engineering assessment",
+      "prompt": "You have designed a string of 12 modules for a 600 V inverter and calculated a cold open-circuit voltage of 545 V, which is inside the limit. The manufacturer has since revised the module's Voc tolerance to +5 %. Write a technical response: state whether the design remains compliant, show your reasoning, state what you would check next, and describe the options if it is not.",
+      "assesses": [
+        "pvs-obj-2",
+        "pvs-obj-5"
+      ],
+      "criteria": [
+        "Recomputes the cold open-circuit voltage including the revised tolerance and compares it with the inverter limit.",
+        "Distinguishes a limit that must never be exceeded from a limit that may be exceeded briefly.",
+        "States the margin that must be held and justifies it in terms of the uncertainty in cell temperature at the coldest moment.",
+        "Proposes proportionate options: reduce the string length, use a higher-voltage inverter, use module-level power electronics, or accept a monitored shutdown.",
+        "Identifies the check that would confirm the revised figure: the module's maximum Voc over its tolerance band at the specified temperature.",
+        "States the consequences of getting this wrong: inverter damage, downtime and the contractual position."
+      ],
+      "minWords": 130
+    },
+    {
+      "id": "pvs-b16",
+      "type": "references",
+      "heading": "13. Technical references and further reading",
+      "items": [
+        {
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364, Low-voltage electrical installations",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "note": "General requirements for LV installations including the selection and protection of conductors. Edition and clause references must be confirmed by the technical reviewer."
+        },
+        {
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 61730-1, Photovoltaic (PV) modules — Part 1: Design and type approval",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "note": "Reference for module maximum system voltage and series fuse requirements used in string design."
+        },
+        {
+          "author": "Kalogirou, S.",
+          "title": "Solar Energy Engineering: Processes and Systems",
+          "publisher": "Academic Press (Elsevier)",
+          "year": "2009",
+          "access": "library",
+          "verified": "title-verified"
+        },
+        {
+          "author": "Duffie, S. M. and Beckman, W. A.",
+          "title": "Solar Engineering of Thermal Processes",
+          "edition": "4th edition",
+          "publisher": "John Wiley & Sons",
+          "year": "2013",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Reference for cell temperature estimation methods including the NOCT relationship."
+        }
+      ]
+    },
+    {
+      "id": "pvs-b17",
+      "type": "summary",
+      "heading": "14. Learning summary",
+      "points": [
+        "A series string presents a voltage; parallel strings present a current; both must be checked against the inverter.",
+        "The maximum series count comes from the cold open-circuit condition; the minimum from the hot maximum-power condition.",
+        "Cell temperature, not ambient temperature, is the input to both checks.",
+        "Module and inverter tolerances must be carried into the design, not assumed away.",
+        "Cable sizing has two independent constraints: ampacity and voltage drop.",
+        "A specification that cannot be met with the available equipment must be reconciled with the client, not met by stretching a design limit."
+      ],
+      "nextSteps": [
+        "Complete the string sizing laboratory activity and record the limiting condition.",
+        "Continue with Array Faults and Diagnostics."
+      ]
+    },
+    {
+      "id": "pvs-b18",
+      "type": "competencyEvidence",
+      "heading": "15. Competency evidence and progression",
+      "items": [
+        {
+          "competencyId": "c2",
+          "objectiveIds": [
+            "pvs-obj-1",
+            "pvs-obj-2",
+            "pvs-obj-3",
+            "pvs-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Quantitative design calculations with stated assumptions and tolerances."
+        },
+        {
+          "competencyId": "c3",
+          "objectiveIds": [
+            "pvs-obj-2"
+          ],
+          "evidenceType": "simulated",
+          "note": "Verification of string voltage limits in the PV virtual laboratory."
+        },
+        {
+          "competencyId": "c5",
+          "objectiveIds": [
+            "pvs-obj-5"
+          ],
+          "evidenceType": "simulated",
+          "note": "Justification of a configuration against competing constraints."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 61730-1, Photovoltaic (PV) modules — Part 1: Design and type approval",
+      "access": "standards-body",
+      "verified": "title-verified"
+    },
+    {
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60364, Low-voltage electrical installations",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "note": "General requirements for LV installations including the selection and protection of conductors. Edition and clause references must be confirmed by the technical reviewer."
+    },
+    {
+      "author": "Kalogirou, S.",
+      "title": "Solar Energy Engineering: Processes and Systems",
+      "publisher": "Academic Press (Elsevier)",
+      "year": "2009",
+      "access": "library",
+      "verified": "title-verified"
+    },
+    {
+      "author": "Duffie, S. M. and Beckman, W. A.",
+      "title": "Solar Engineering of Thermal Processes",
+      "edition": "4th edition",
+      "publisher": "John Wiley & Sons",
+      "year": "2013",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Reference for cell temperature estimation methods including the NOCT relationship."
+    }
+  ],
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Series connection adds voltage and shares current; parallel connection adds current and shares voltage.",
+      "Module open-circuit voltage decreases with temperature at the datasheet coefficient.",
+      "Voltage drop in a DC pair scales with current, length and resistivity, and inversely with conductor cross-section.",
+      "A string fuse must protect the modules against the reverse current a faulty parallel string can deliver."
+    ],
+    "educationalModels": [
+      "Linear temperature coefficient applied to Voc and Vmp for a first-order design check.",
+      "Simplified NOCT relationship used to estimate cell temperature from ambient, irradiance and wind.",
+      "Voltage-drop calculation at maximum power current without a conductor temperature correction."
+    ],
+    "illustrativeData": [
+      "Module ratings, temperature coefficients, NOCT and inverter window values in section 4.",
+      "Site temperature, wind and target array size.",
+      "Worked-example module counts and resulting voltages."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Installation requirements for conductor selection and protection as set out in the referenced low-voltage installation and PV module standards.",
+      "Module maximum system voltage and series fuse requirements as set out in the referenced PV module design standard."
+    ]
+  },
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "pv-string-sizing",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the Solar PV pilot course from the Vector Phase 1 curriculum blueprint and the Electronic of Renewable Energy Sources lectures in the VECTOR source library. Awaiting subject-matter review before release."
+  }
 }

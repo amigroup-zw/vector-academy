@@ -11,6 +11,19 @@ import {
   maximumPowerPoint,
 } from "../../engine/pv";
 import type { ContentBlock, LessonContentDocument } from "../../schemas/content";
+import { virtualLabs } from "../data/program";
+
+/**
+ * Resolves a laboratory identifier to the route that opens it.
+ *
+ * A block that names a laboratory must link to that laboratory. Linking every
+ * block to the photovoltaic lab regardless of the identifier sends the learner
+ * to the wrong place.
+ */
+export function labHref(labId: string): string {
+  const virtual = virtualLabs.find((l) => l.id === labId);
+  return virtual ? virtual.route : `#/lab?id=${labId}`;
+}
 
 type DiagramBlock = Extract<ContentBlock, { type: "diagram" }>;
 type ExperimentBlock = Extract<ContentBlock, { type: "experiment" }>;
@@ -270,7 +283,7 @@ function renderExperiment(block: ExperimentBlock): string {
       <ul class="small observation-prompts">${block.observationPrompts.map((o) => `<li>${escapeText(o)}</li>`).join("")}</ul>
       <textarea class="textarea" data-exp-notes="${block.id}" rows="3" placeholder="Record your observations: what changed, what proportion, and what explains it."></textarea>
       <div class="row"><button class="action" data-exp-save="${block.id}" type="button">Record observation</button>
-      ${block.labId ? `<a class="action secondary" href="#/lab-pv">Open PV virtual laboratory</a>` : ""}</div>
+      ${block.labId ? `<a class="action secondary" href="${labHref(block.labId)}">Open the virtual laboratory</a>` : ""}</div>
       <div class="kc-result" data-exp-result="${block.id}"></div>
     </div>
   </section>`;
@@ -368,7 +381,7 @@ function renderPractical(block: Extract<ContentBlock, { type: "practical" }>): s
       <ol class="small">${block.steps.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ol>
       ${block.safety.length ? `<div class="safety-box"><p class="small"><strong>Safety</strong></p><ul class="small">${block.safety.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ul></div>` : ""}
       ${block.evidence.length ? `<div class="assumption-box"><p class="small"><strong>Evidence to record</strong></p><ul class="small">${block.evidence.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ul></div>` : ""}
-      ${block.labId ? `<div class="row"><a class="btn" href="#/lab-pv">Open the virtual laboratory</a></div>` : ""}
+      ${block.labId ? `<div class="row"><a class="btn" href="${labHref(block.labId)}">Open the virtual laboratory</a></div>` : ""}
     </div>
   </section>`;
 }
@@ -484,6 +497,40 @@ export function renderBlocks(blocks: ContentBlock[]): string {
 
 const CAL = calibrateModule(ILLUSTRATIVE_PV_MODULE);
 
+/**
+ * Evaluates the reference expression of a guided calculation against the
+ * learner's own inputs.
+ *
+ * The expression is content, not user input, but it is still restricted to a
+ * numeric arithmetic grammar and evaluated with no scope other than the input
+ * values themselves, so nothing outside the calculation can be reached.
+ */
+const RECOMPUTE_ALLOWED = /^[0-9A-Za-z_+\-*/().\s]*$/;
+
+export function recomputeReference(
+  block: Extract<ContentBlock, { type: "guidedCalculation" }>,
+  inputs: Record<string, number>,
+): number | undefined {
+  if (!block.recompute) return undefined;
+  if (!RECOMPUTE_ALLOWED.test(block.recompute)) return undefined;
+
+  const names = block.inputs.map((i) => i.key);
+  for (const name of names) {
+    if (!new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(block.recompute)) continue;
+    const value = inputs[name];
+    if (value === undefined || !Number.isFinite(value)) return undefined;
+  }
+
+  try {
+    // eslint-disable-next-line no-new-func
+    const fn = new Function(...names, `"use strict"; return (${block.recompute});`);
+    const result = fn(...names.map((n) => inputs[n] ?? 0));
+    return typeof result === "number" && Number.isFinite(result) ? result : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Wire the interactive blocks inside a rendered lesson. */
 export function activateLessonBlocks(root: HTMLElement, doc: LessonContentDocument, handlers: LessonBlockHandlers): void {
   // --- Experiments -----------------------------------------------------
@@ -569,16 +616,10 @@ export function activateLessonBlocks(root: HTMLElement, doc: LessonContentDocume
         const expected = block.numericAnswer;
         const tol = block.toleranceValue ?? 0;
         // Recompute the reference answer from the learner's own inputs so that
-        // changing an input changes the value they must reach.
-        const G = inputs["G"];
-        const A = inputs["A"];
-        const eta = inputs["eta"];
-        const dT = inputs["dT"];
-        const inv = inputs["inv"];
-        const recomputed =
-          G !== undefined && A !== undefined && eta !== undefined && dT !== undefined && inv !== undefined
-            ? G * A * eta * (1 - 0.0035 * dT) * inv
-            : undefined;
+        // changing an input changes the value they must reach. The expression
+        // is authored in the content and is restricted to arithmetic over the
+        // input keys, so it is evaluated in a numeric-only scope.
+        const recomputed = recomputeReference(block, inputs);
         const reference = recomputed ?? expected;
         if (reference === undefined) {
           if (result) {

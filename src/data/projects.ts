@@ -196,7 +196,7 @@ export const engineeringProjects: EngineeringProject[] = [
       { id: "r4", title: "Engineering judgement", description: "The final recommendation names the dominant criterion and its consequence." },
     ],
     deliverables: ["Array configuration drawing (series/parallel layout)", "Calculation sheet with worst-case checks"],
-    relatedLessonIds: ["pv-pilot-l4", "pv-pilot-l5"],
+    relatedLessonIds: ["pv-pilot-l2", "pv-pilot-l4"],
   },
   {
     id: "project-c-offgrid",
@@ -451,7 +451,7 @@ export const engineeringProjects: EngineeringProject[] = [
       { id: "r3", title: "Defensible conclusion", description: "The diagnosis is tied to evidence, states its limits and has a verification plan." },
     ],
     deliverables: ["Fault investigation report", "Test sequence with safety controls", "Repair and verification record"],
-    relatedLessonIds: ["l7", "l10", "sp-l4"],
+    relatedLessonIds: ["ef-l7", "ef-l10", "sp-l4"],
   },
 ];
 

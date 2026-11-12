@@ -1,0 +1,385 @@
+{
+  "id": "network-analysis-dc-phase2-l3",
+  "courseId": "network-analysis-dc-phase2",
+  "moduleId": "na-m2",
+  "title": "Kirchhoff's Laws and Divider Rules",
+  "subtitle": "From Electronics_L2 and lab guide",
+  "estimatedMinutes": 40,
+  "prerequisites": [
+    "network-analysis-dc-phase2-l2"
+  ],
+  "objectives": [
+    {
+      "id": "na-l3-obj1",
+      "statement": "Apply Kirchhoff's Current Law (KCL).",
+      "kind": "do"
+    },
+    {
+      "id": "na-l3-obj2",
+      "statement": "Apply Kirchhoff's Voltage Law (KVL).",
+      "kind": "do"
+    },
+    {
+      "id": "na-l3-obj3",
+      "statement": "Apply Voltage Divider Rule (VDR).",
+      "kind": "do"
+    },
+    {
+      "id": "na-l3-obj4",
+      "statement": "Apply Current Divider Rule (CDR).",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "na-l3-b1",
+      "type": "explanation",
+      "heading": "Source provenance",
+      "paragraphs": [
+        "Derived from Electronics_L2 (Network Theorems) and Electronics Laboratory guide. Methods validated."
+      ],
+      "keyPoints": [
+        "Source-traceable"
+      ]
+    },
+    {
+      "id": "na-l3-b2",
+      "type": "explanation",
+      "heading": "Kirchhoff's Current Law",
+      "paragraphs": [
+        "Sum of currents entering a node equals sum leaving (conservation of charge)."
+      ],
+      "keyPoints": [
+        "∑I_in = ∑I_out"
+      ]
+    },
+    {
+      "id": "na-l3-b3",
+      "type": "explanation",
+      "heading": "Kirchhoff's Voltage Law",
+      "paragraphs": [
+        "Sum of voltages around a closed loop equals zero (conservation of energy)."
+      ],
+      "keyPoints": [
+        "∑V = 0"
+      ]
+    },
+    {
+      "id": "na-l3-b4",
+      "type": "equation",
+      "symbol": "VDR",
+      "expression": "V_2 = V_T × (R_2 / (R_1 + R_2))",
+      "unit": "V",
+      "kind": "relationship",
+      "description": "Voltage across R2 in series voltage divider.",
+      "assumptions": [
+        "Series circuit",
+        "No load current change"
+      ]
+    },
+    {
+      "id": "na-l3-b5",
+      "type": "equation",
+      "symbol": "CDR",
+      "expression": "I_1 = I_T × (R_2 / (R_1 + R_2))",
+      "unit": "A",
+      "kind": "relationship",
+      "description": "Current through R1 in parallel divider (inversely proportional).",
+      "assumptions": [
+        "Two resistors in parallel"
+      ]
+    },
+    {
+      "id": "na-l3-b6",
+      "type": "workedExample",
+      "heading": "Worked example: Voltage divider",
+      "given": [
+        {
+          "label": "V_T",
+          "value": "12 V"
+        },
+        {
+          "label": "R1",
+          "value": "4 kΩ"
+        },
+        {
+          "label": "R2",
+          "value": "8 kΩ"
+        }
+      ],
+      "unknown": "V across R2",
+      "method": [
+        "V_R2 = 12 × (8/(4+8)) = 12 × (8/12) = 8 V",
+        "Verify: V_R1 = 4 V, sum = 12 V"
+      ],
+      "result": "8 V",
+      "unitCheck": "Correct",
+      "assumptions": [
+        "No load"
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l3-qs1",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "na-l3-q1",
+          "question": "At a node, 4 A flows in, and 1.5 A and 2.5 A flow out. The KCL residual is:",
+          "options": [
+            "0 A",
+            "4 A",
+            "-4 A",
+            "8 A"
+          ],
+          "correctIndex": 0,
+          "explanation": "Sum in = 4 A; sum out = 1.5 + 2.5 = 4 A; residual = 4 - 4 = 0 A.",
+          "hints": [
+            "KCL requires the algebraic sum of the currents at the node to be zero.",
+            "Add the outgoing currents first: 1.5 + 2.5 = 4 A, then compare with the incoming 4 A."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "4 A is the incoming current, not the residual. The residual is the difference.",
+            "2": "The residual is the sum of the outgoing currents subtracted from the incoming current, which is zero.",
+            "3": "8 A is the total of all three currents; KCL concerns the balance, not the total."
+          },
+          "assesses": [
+            "na-l3-obj1"
+          ]
+        },
+        {
+          "id": "na-l3-q2",
+          "question": "Around a loop containing a 12 V source and voltage drops of 5 V and 7 V, the KVL residual is:",
+          "options": [
+            "0 V",
+            "12 V",
+            "-12 V",
+            "2 V"
+          ],
+          "correctIndex": 0,
+          "explanation": "12 - 5 - 7 = 0 V, so the loop is consistent.",
+          "hints": [
+            "KVL requires the algebraic sum of the voltages around the loop to be zero.",
+            "Subtract the drops from the source: 12 - 5 - 7."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "12 V is the source alone; the residual must include the drops as well.",
+            "2": "The sign convention gives zero; a negative residual would mean an arithmetic error.",
+            "3": "2 V comes from adding the drops and subtracting from nothing useful."
+          },
+          "assesses": [
+            "na-l3-obj2"
+          ]
+        },
+        {
+          "id": "na-l3-q3",
+          "question": "A 12 V source drives a series chain of 3 kohm and 6 kohm. The voltage across the 6 kohm resistor is:",
+          "options": [
+            "8 V",
+            "4 V",
+            "6 V",
+            "12 V"
+          ],
+          "correctIndex": 0,
+          "explanation": "Total resistance = 9 kohm. Current = 12 / 9k = 1.333 mA. Voltage across 6 kohm = 1.333 mA x 6 kohm = 8 V. Equivalently, V = 12 x 6/(3+6) = 8 V.",
+          "hints": [
+            "Use the voltage divider rule with the resistor of interest in the numerator.",
+            "V_out = V_in x R2 / (R1 + R2) = 12 x 6 / 9."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "4 V is the drop across the 3 kohm resistor.",
+            "2": "6 V would be the drop if the two resistors were equal.",
+            "3": "12 V is the full source voltage, which would require no current to flow."
+          },
+          "assesses": [
+            "na-l3-obj3"
+          ]
+        },
+        {
+          "id": "na-l3-q4",
+          "question": "Two 4 kohm resistors in parallel are connected across a 12 V source. The current in one branch is:",
+          "options": [
+            "3 mA",
+            "1.5 mA",
+            "6 mA",
+            "12 mA"
+          ],
+          "correctIndex": 0,
+          "explanation": "Each branch has the full 12 V across it, so the branch current is 12 / 4k = 3 mA. The source current is 6 mA in total.",
+          "hints": [
+            "In a parallel circuit each branch sees the full source voltage.",
+            "I_branch = V / R_branch = 12 / 4000 = 3 mA."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "1.5 mA would be the current if the source voltage were shared between the branches.",
+            "2": "6 mA is the total source current, not the branch current.",
+            "3": "12 mA would be the current in a 1 kohm branch."
+          },
+          "assesses": [
+            "na-l3-obj4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l3-s1",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Key concepts covered",
+        "Apply to problems"
+      ],
+      "nextSteps": [
+        "Continue to Lesson 4: Superposition, Thevenin and Norton."
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l3-r1",
+      "type": "references",
+      "heading": "References",
+      "items": [
+        {
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics_L2.pdf",
+          "identifier": "DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Subject: electronics."
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l3-m1",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Current is used up",
+          "correction": "Charge is conserved"
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l3-p1",
+      "type": "practical",
+      "objective": "Practice application",
+      "steps": [
+        "Apply method",
+        "Verify units"
+      ],
+      "safety": []
+    },
+    {
+      "id": "network-analysis-dc-phase2-l3-or1",
+      "type": "openResponse",
+      "heading": "Reflection",
+      "prompt": "Explain why units and assumptions matter in circuit analysis.",
+      "assesses": [
+        "na-l3-obj1"
+      ],
+      "criteria": [
+        "Uses correct terminology",
+        "References units/assumptions"
+      ],
+      "minWords": 20
+    },
+    {
+      "id": "network-analysis-dc-phase2-l3-ce1",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "na-l3-obj1",
+            "na-l3-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Worked calculations with correct units, stated assumptions and a unit check."
+        },
+        {
+          "competencyId": "C1.6",
+          "objectiveIds": [
+            "na-l3-obj3",
+            "na-l3-obj4"
+          ],
+          "evidenceType": "simulated",
+          "note": "Guided laboratory investigation comparing theoretical and measured results."
+        }
+      ]
+    }
+  ],
+  "assessment": {
+    "objectives": [
+      "na-l3-obj1",
+      "na-l3-obj2",
+      "na-l3-obj3",
+      "na-l3-obj4"
+    ],
+    "passThreshold": 0.7
+  },
+  "references": [
+    {
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics_L2.pdf",
+      "identifier": "DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Subject: electronics."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "vector-phase2-pilot",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Derived from university Electronics materials (Electronics_L1/L2, lab guides) with validation and provenance. Lesson network-analysis-dc-phase2-l3."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Ohm's law for ohmic elements",
+      "KCL and KVL (conservation laws)",
+      "Superposition for linear circuits",
+      "Thevenin/Norton theorems"
+    ],
+    "educationalModels": [
+      "Resistors modeled as linear elements",
+      "Sources ideal unless stated"
+    ],
+    "illustrativeData": [
+      "Values chosen for educational clarity"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Follow safe practice in laboratory work"
+    ]
+  }
+}

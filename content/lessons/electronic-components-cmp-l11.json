@@ -1,0 +1,423 @@
+{
+  "id": "electronic-components-cmp-l11",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m4",
+  "title": "Op-Amp Configurations and Practical Limitations",
+  "subtitle": "Inverting, non-inverting, summing, following, integrating and differentiating",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "cmp-l10 The operational amplifier"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l11-obj1",
+      "statement": "Derive the closed-loop gain of an inverting and a non-inverting amplifier.",
+      "kind": "do"
+    },
+    {
+      "id": "cmp-l11-obj2",
+      "statement": "Explain what each of the standard configurations is used for.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l11-obj3",
+      "statement": "State the practical limitations of a real op-amp and their effect on a circuit.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Six configurations and what they are for",
+      "paragraphs": [
+        "The inverting configuration applies the input signal to the inverting terminal through a resistor and returns a fraction of the output through the feedback resistor. Its closed-loop gain is -R_f / R_1, the sign is negative, and the output is referred to the non-inverting terminal rather than to ground. The non-inverting configuration applies the signal to the non-inverting terminal, and its gain is 1 + R_f / R_1, which is positive and always greater than one.",
+        "Three further configurations turn the amplifier into a building block. The summing amplifier has several inputs each connected through a resistor to the inverting terminal, and the output is the weighted sum of the inputs; it is the basis of mixing and of audio and control summing. The voltage follower, or unity gain buffer, has its output fed straight back to the inverting input with a gain of exactly one, and it is used to isolate a source from a load when the source cannot supply the current the load needs. The transresistance amplifier converts input current into output voltage.",
+        "Two configurations place a reactive element in the feedback path and make the amplifier an integrator or a differentiator. An integrator with a capacitor in the feedback path produces an output proportional to the integral of the input voltage; a differentiator with a capacitor in series with the input produces an output proportional to the rate of change of the input. Real circuits always add a resistor in series with the differentiating capacitor, and a resistor in parallel with the integrating capacitor, to limit the gain at high and low frequency respectively. Practically, the op-amp behaviour is bounded by finite open-loop gain, input offset voltage, input bias current, limited output swing, limited output current, slew rate and the gain-bandwidth product."
+      ],
+      "keyPoints": [
+        "Inverting gain is -R_f/R_1; non-inverting gain is 1 + R_f/R_1.",
+        "A follower isolates a source from a load; a summing amplifier combines weighted inputs.",
+        "Real op-amps are limited by swing, offset, bias current, slew rate and bandwidth."
+      ],
+      "note": "The source lecture covers the inverting, non-inverting, summing, transresistance, differential, instrumentation, integrator and differentiator configurations.",
+      "id": "electronic-components-cmp-l11-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Closed-loop gain",
+          "symbol": "A_cl",
+          "unit": "-",
+          "meaning": "Gain of a circuit with negative feedback applied."
+        },
+        {
+          "term": "Input offset voltage",
+          "symbol": "V_os",
+          "unit": "V",
+          "meaning": "Input voltage that would be needed to make the output zero; non-zero in a real device."
+        },
+        {
+          "term": "Slew rate",
+          "symbol": "SR",
+          "unit": "V/us",
+          "meaning": "Maximum rate of change of output voltage."
+        },
+        {
+          "term": "Gain-bandwidth product",
+          "symbol": "GBW",
+          "unit": "Hz",
+          "meaning": "Open-loop gain multiplied by the open-loop bandwidth."
+        }
+      ],
+      "id": "electronic-components-cmp-l11-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Closed-loop gain of the non-inverting amplifier",
+      "symbol": "A_cl",
+      "expression": "A_cl = 1 + R_f / R_1",
+      "unit": "-",
+      "description": "Closed-loop voltage gain of a non-inverting amplifier.",
+      "kind": "relationship",
+      "assumptions": [
+        "The open-loop gain is large enough for the virtual short to hold.",
+        "The amplifier is not limited by output swing or bandwidth."
+      ],
+      "id": "electronic-components-cmp-l11-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Closed-loop gain of the inverting amplifier",
+      "symbol": "A_cl",
+      "expression": "A_cl = -R_f / R_1",
+      "unit": "-",
+      "description": "Closed-loop voltage gain of an inverting amplifier.",
+      "kind": "relationship",
+      "assumptions": [
+        "The open-loop gain is large enough for the virtual short to hold.",
+        "The non-inverting input is at the reference potential, usually ground."
+      ],
+      "id": "electronic-components-cmp-l11-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Summing amplifier output",
+      "given": [
+        {
+          "label": "Input 1",
+          "value": "1 V through 10 kohm"
+        },
+        {
+          "label": "Input 2",
+          "value": "2 V through 20 kohm"
+        },
+        {
+          "label": "Input 3",
+          "value": "3 V through 30 kohm"
+        },
+        {
+          "label": "Feedback resistor",
+          "value": "10 kohm"
+        }
+      ],
+      "unknown": "Output voltage",
+      "method": [
+        "Each input contributes an output of -R_f * V_in / R_in.",
+        "Input 1: -10k * 1/10k = -1 V.",
+        "Input 2: -10k * 2/20k = -1 V.",
+        "Input 3: -10k * 3/30k = -1 V.",
+        "Sum: -1 + -1 + -1 = -3 V."
+      ],
+      "result": "V_out = -3 V",
+      "unitCheck": "ohm * V / ohm = V for each contribution; the sum is also in volts.",
+      "assumptions": [
+        "The amplifier is not saturated; a -3 V output needs a supply that allows it."
+      ],
+      "limitations": [
+        "The result assumes the source resistances are negligible compared with the input resistors, so that the summing is accurate."
+      ],
+      "id": "electronic-components-cmp-l11-b05"
+    },
+    {
+      "type": "table",
+      "heading": "Configuration summary",
+      "caption": "Standard operational-amplifier configurations and their defining property.",
+      "columns": [
+        "Configuration",
+        "Closed-loop gain",
+        "Key property",
+        "Typical use"
+      ],
+      "rows": [
+        [
+          "Inverting",
+          "-R_f / R_1",
+          "Output referenced to the non-inverting terminal",
+          "General amplification, signal inverting"
+        ],
+        [
+          "Non-inverting",
+          "1 + R_f / R_1",
+          "Gain always greater than one",
+          "Amplification without inversion"
+        ],
+        [
+          "Summing",
+          "-R_f * sum(V_in/R_in)",
+          "Weighted linear combination",
+          "Mixing, audio summing"
+        ],
+        [
+          "Voltage follower",
+          "1",
+          "Very high input and low output impedance",
+          "Buffering and isolation"
+        ],
+        [
+          "Integrator",
+          "-1/(R*C)",
+          "Output proportional to the integral of the input",
+          "Ramps, filters, oscillators"
+        ],
+        [
+          "Differentiator",
+          "-R*C",
+          "Output proportional to the rate of change",
+          "Edge detection, waveform shaping"
+        ]
+      ],
+      "source": "VECTOR source library: 12 Oamp-1.pdf (DOC-7EF34C35CD2A)",
+      "illustrative": false,
+      "id": "electronic-components-cmp-l11-b06"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A non-inverting amplifier can have a gain below one.",
+          "correction": "Its gain is 1 + R_f/R_1, so it is always at least one. For gain below one the inverting configuration is used."
+        },
+        {
+          "claim": "An op-amp output can supply unlimited current.",
+          "correction": "Real op-amps have a limited output current, typically a few tens of milliamps, and will fold back or limit rather than deliver an unlimited load."
+        },
+        {
+          "claim": "A differentiator circuit is stable at all frequencies.",
+          "correction": "A bare differentiator has a gain that rises without limit with frequency, so it amplifies noise. A series resistor is always added to limit it."
+        }
+      ],
+      "id": "electronic-components-cmp-l11-b07"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l11-q1",
+          "question": "A non-inverting amplifier has R_f = 22 kohm and R_1 = 2 kohm. Its closed-loop gain is:",
+          "options": [
+            "11",
+            "12",
+            "-11",
+            "0.5"
+          ],
+          "correctIndex": 1,
+          "explanation": "A_cl = 1 + 22/2 = 1 + 11 = 12.",
+          "hints": [
+            "The non-inverting gain formula has a 1 added to the ratio.",
+            "R_f / R_1 = 22/2 = 11, then add 1."
+          ],
+          "misconceptions": {
+            "0": "11 is R_f/R_1 without the added 1.",
+            "2": "The negative sign belongs to the inverting configuration.",
+            "3": "A non-inverting amplifier cannot have a gain below one."
+          },
+          "assesses": [
+            "cmp-l11-obj1"
+          ]
+        },
+        {
+          "id": "cmp-l11-q2",
+          "question": "A voltage follower is most often used to:",
+          "options": [
+            "Provide a gain of exactly one while isolating a sensitive source from a heavy load",
+            "Generate a ramp voltage",
+            "Rectify a waveform",
+            "Convert a current into a voltage"
+          ],
+          "correctIndex": 0,
+          "explanation": "A follower has unity gain but a very high input impedance and low output impedance, so it isolates the source from the load.",
+          "hints": [
+            "Consider what happens when a low-impedance source is connected directly to a load.",
+            "The follower reproduces the input voltage but supplies the load current itself."
+          ],
+          "misconceptions": {
+            "1": "A ramp requires an integrator with a capacitor in the feedback path.",
+            "2": "Rectification requires diodes, not an op-amp.",
+            "3": "Current-to-voltage conversion is the transresistance configuration."
+          },
+          "assesses": [
+            "cmp-l11-obj2"
+          ]
+        },
+        {
+          "id": "cmp-l11-q3",
+          "question": "A triangle wave is applied to an op-amp differentiator. The output is:",
+          "options": [
+            "A square wave",
+            "A ramp",
+            "A constant level",
+            "A sine wave of the same frequency"
+          ],
+          "correctIndex": 0,
+          "explanation": "A differentiator produces a constant output while the input ramps, so a triangle wave gives a square wave.",
+          "hints": [
+            "The output of a differentiator is proportional to the rate of change of the input.",
+            "A triangle wave has a constant slope except at its corners."
+          ],
+          "misconceptions": {
+            "1": "A ramp is the integral of a square wave, not the derivative of a triangle.",
+            "2": "The output changes as the input changes; it is not constant.",
+            "3": "Differentiation of a triangle does not give a sine wave."
+          },
+          "assesses": [
+            "cmp-l11-obj2",
+            "cmp-l11-obj3"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l11-b08"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "An integrator circuit built from an op-amp is intended to produce a ramp from a constant input, but the output saturates almost immediately. Explain at least three possible causes, and describe how you would isolate each one with measurements.",
+      "assesses": [
+        "cmp-l11-obj3",
+        "cmp-l11-obj2"
+      ],
+      "criteria": [
+        "Identifies at least three causes, for example insufficient supply rail headroom, input offset voltage integrated over time, the practical integrating capacitor and resistor values, or a leaky capacitor.",
+        "Explains that a constant input with any offset produces a constantly ramping output, which eventually reaches the swing limit.",
+        "Describes measurements that distinguish the causes, such as measuring the output over time to see the ramp rate, checking the supply voltage, checking the offset at the input with the amplifier configured as a follower, and measuring the capacitor voltage.",
+        "Explains that a practical integrator includes a resistor in parallel with the capacitor to limit the low-frequency gain and prevent drift.",
+        "States that the amplifier must be verified before the circuit is blamed."
+      ],
+      "minWords": 90,
+      "id": "electronic-components-cmp-l11-b09"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Inverting gain is -R_f/R_1; non-inverting gain is 1 + R_f/R_1.",
+        "Followers isolate, summing amplifiers combine, integrators and differentiators shape waveforms.",
+        "Swing, offset, bias current, slew rate and bandwidth bound the real behaviour."
+      ],
+      "nextSteps": [
+        "Continue to Module 4, Lesson 3: power supplies and sensors.",
+        "Apply the configuration table when you design a signal interface."
+      ],
+      "id": "electronic-components-cmp-l11-b10"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.7",
+          "objectiveIds": [
+            "cmp-l11-obj1",
+            "cmp-l11-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Derived closed-loop gains and selected configurations for stated purposes."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "cmp-l11-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Produced and prioritised a set of hypotheses for a saturation fault and the measurements that distinguish them."
+        }
+      ],
+      "id": "electronic-components-cmp-l11-b11"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "12 Oamp-1.pdf",
+          "identifier": "DOC-7EF34C35CD2A (sha256 7ef34c35cd2ac57c...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Operational amplifier lecture, pages 6-26: inverting, non-inverting, summing, transresistance, voltage follower, differential, instrumentation, integrator and differentiator configurations."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for amplifier configurations and practical limitations."
+        }
+      ],
+      "id": "electronic-components-cmp-l11-b12"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "12 Oamp-1.pdf",
+      "identifier": "DOC-7EF34C35CD2A (sha256 7ef34c35cd2ac57c...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Operational amplifier lecture, pages 6-26: inverting, non-inverting, summing, transresistance, voltage follower, differential, instrumentation, integrator and differentiator configurations."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for amplifier configurations and practical limitations."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l11",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Closed-loop gain of the inverting and non-inverting configurations",
+      "Virtual short and virtual open under negative feedback",
+      "Effect of slew rate and gain-bandwidth product"
+    ],
+    "educationalModels": [
+      "Ideal op-amp with infinite open-loop gain",
+      "Negligible source resistance in the summing example"
+    ],
+    "illustrativeData": [
+      "The summing-amplifier example and the configuration summary table"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

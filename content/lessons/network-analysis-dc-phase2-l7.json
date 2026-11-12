@@ -1,0 +1,469 @@
+{
+  "id": "network-analysis-dc-phase2-l7",
+  "courseId": "network-analysis-dc-phase2",
+  "moduleId": "na-m3",
+  "title": "Guided Laboratory: DC Circuit Analysis",
+  "subtitle": "Theory → experiment → measurement → comparison (from Electronics Laboratory guide)",
+  "estimatedMinutes": 45,
+  "prerequisites": [
+    "network-analysis-dc-phase2-l3",
+    "network-analysis-dc-phase2-l4"
+  ],
+  "objectives": [
+    {
+      "id": "na-l7-obj1",
+      "statement": "Prepare theoretically before measurements.",
+      "kind": "know"
+    },
+    {
+      "id": "na-l7-obj2",
+      "statement": "Set up and measure voltage divider circuit.",
+      "kind": "do"
+    },
+    {
+      "id": "na-l7-obj3",
+      "statement": "Record measurements systematically.",
+      "kind": "do"
+    },
+    {
+      "id": "na-l7-obj4",
+      "statement": "Compare theoretical and measured results.",
+      "kind": "do"
+    },
+    {
+      "id": "na-l7-obj5",
+      "statement": "Discuss errors and uncertainty.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "na-l7-b1",
+      "type": "explanation",
+      "heading": "Source provenance",
+      "paragraphs": [
+        "Based on Electronics Laboratory guide (entry tests answers) and lab procedures. Aligned with L1/L2 content.",
+        "Simulated values are clearly labeled as SIMULATED. No fabricated 'real' measurements presented as measured data."
+      ],
+      "keyPoints": [
+        "Source-traceable",
+        "Simulation labeled",
+        "Theory-practice linked"
+      ]
+    },
+    {
+      "id": "na-l7-b2",
+      "type": "explanation",
+      "heading": "Theoretical preparation",
+      "paragraphs": [
+        "Before measuring, calculate expected values. Use voltage divider: V_out = V_in * R2/(R1+R2).",
+        "Identify what to measure, expected ranges, and potential sources of error."
+      ],
+      "keyPoints": [
+        "Calculate first",
+        "Predict then measure"
+      ]
+    },
+    {
+      "id": "na-l7-b3",
+      "type": "table",
+      "heading": "Measurement plan (voltage divider)",
+      "caption": "Record simulated/learner values",
+      "columns": [
+        "Component/Point",
+        "Value",
+        "Units",
+        "Notes"
+      ],
+      "rows": [
+        [
+          "V_in",
+          "12.0",
+          "V",
+          "Source"
+        ],
+        [
+          "R1",
+          "1.0",
+          "kΩ",
+          "Chosen value"
+        ],
+        [
+          "R2",
+          "2.0",
+          "kΩ",
+          "Chosen value"
+        ],
+        [
+          "V_out (calculated)",
+          "___",
+          "V",
+          "Theory"
+        ],
+        [
+          "V_out (measured/simulated)",
+          "___",
+          "V",
+          "Record"
+        ],
+        [
+          "% difference",
+          "___",
+          "%",
+          "|theory-meas|/theory*100"
+        ]
+      ],
+      "source": "Electronics Laboratory guide",
+      "illustrative": false
+    },
+    {
+      "id": "na-l7-b4",
+      "type": "guidedCalculation",
+      "heading": "Guided calculation: Predict V_out",
+      "prompt": "Calculate expected output voltage for voltage divider.",
+      "inputs": [
+        {
+          "key": "vin",
+          "label": "Input voltage",
+          "value": 12,
+          "unit": "V"
+        },
+        {
+          "key": "r1",
+          "label": "R1",
+          "value": 1000,
+          "unit": "Ω"
+        },
+        {
+          "key": "r2",
+          "label": "R2",
+          "value": 2000,
+          "unit": "Ω"
+        }
+      ],
+      "steps": [
+        "V_out = V_in * R2/(R1+R2)",
+        "Compute denominator",
+        "Compute ratio",
+        "Calculate result"
+      ],
+      "answer": "8 V",
+      "numericAnswer": 8,
+      "toleranceValue": 0.01,
+      "answerUnit": "V",
+      "tolerance": "1%",
+      "recompute": "vin * r2 / (r1 + r2)"
+    },
+    {
+      "id": "na-l7-b5",
+      "type": "experiment",
+      "heading": "Interactive investigation (simulation)",
+      "kind": "irradiance-output",
+      "prompt": "Investigate voltage divider behavior. Note: This is a SIMULATED experiment for learning; physical lab competence requires hands-on practice.",
+      "instructions": [
+        "Set component values (R1, R2, V_in)",
+        "Calculate expected V_out before observing",
+        "Observe simulated V_out",
+        "Record values in table",
+        "Compare theory vs simulation",
+        "Consider tolerances and assumptions"
+      ],
+      "observationPrompts": [
+        "Does measured/simulated value match prediction?",
+        "What are possible sources of difference?",
+        "How does changing R2 affect V_out?"
+      ],
+      "labId": "voltage-divider-phase2"
+    },
+    {
+      "id": "network-analysis-dc-phase2-l7-qs1",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "na-l7-q1",
+          "question": "Before measuring, a good laboratory plan states:",
+          "options": [
+            "The expected result, the assumptions and the measurement method",
+            "Only which instrument to use",
+            "The conclusion to be written in the report",
+            "The names of the people in the group"
+          ],
+          "correctIndex": 0,
+          "explanation": "A plan states the hypothesis and expected result, the assumptions the result depends on, and the method that will test it. Recording the expectation before measuring is what makes a later comparison meaningful.",
+          "hints": [
+            "Think about what makes a later comparison between theory and measurement meaningful.",
+            "The expectation must be written down before the measurement, not after."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "The instrument is one part of the method, but the plan must also state what is being tested and under what assumptions.",
+            "2": "Writing the conclusion first would defeat the purpose of the investigation.",
+            "3": "The people in the group are recorded in the report, not in the plan."
+          },
+          "assesses": [
+            "na-l7-obj1"
+          ]
+        },
+        {
+          "id": "na-l7-q2",
+          "question": "A 12 V source feeds a 2 kohm and a 1 kohm resistor in series. The voltage across the 1 kohm resistor should be:",
+          "options": [
+            "4 V",
+            "8 V",
+            "6 V",
+            "12 V"
+          ],
+          "correctIndex": 0,
+          "explanation": "Total resistance is 3 kohm, so the current is 4 mA and the drop across the 1 kohm resistor is 4 V. The voltage divider rule gives the same answer: 12 x 1 / 3 = 4 V.",
+          "hints": [
+            "Use the voltage divider rule.",
+            "V = 12 x 1 kohm / 3 kohm."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "8 V is the drop across the 2 kohm resistor.",
+            "2": "6 V would be the drop if the two resistors were equal.",
+            "3": "12 V is the supply voltage, which would require no current."
+          },
+          "assesses": [
+            "na-l7-obj2"
+          ]
+        },
+        {
+          "id": "na-l7-q3",
+          "question": "A measured voltage divider gives 3.8 V across the 1 kohm resistor where 4.0 V was predicted. The percentage difference is:",
+          "options": [
+            "5 %",
+            "0.2 %",
+            "20 %",
+            "2 %"
+          ],
+          "correctIndex": 0,
+          "explanation": "Percentage difference = |measured - predicted| / predicted x 100 = |3.8 - 4.0| / 4.0 x 100 = 5 %.",
+          "hints": [
+            "Express the error as a fraction of the predicted value.",
+            "|3.8 - 4.0| / 4.0 = 0.05, which is 5 %."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "0.2 V is the absolute error in volts, not the percentage.",
+            "2": "20 % would be the error if the denominator were the measured value: 0.2 / 3.8.",
+            "3": "2 % results from dividing by the wrong power of ten."
+          },
+          "assesses": [
+            "na-l7-obj3"
+          ]
+        },
+        {
+          "id": "na-l7-q4",
+          "question": "The measured divider output is consistently lower than predicted across every setting. The most likely explanation is:",
+          "options": [
+            "The measurement instrument loads the circuit",
+            "The supply voltage is too high",
+            "The resistors are too large",
+            "The calculation is wrong in every case"
+          ],
+          "correctIndex": 0,
+          "explanation": "A systematic error that scales with the reading is characteristic of loading: the instrument draws a small current and changes the circuit it measures. The correct comparison applies a loading correction or uses a high-impedance instrument.",
+          "hints": [
+            "Consider what the measuring instrument itself does to the circuit.",
+            "A consistent, proportional error points to the measurement, not to the calculation."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "A higher supply would raise both the predicted and the measured value.",
+            "2": "The resistance values set the division ratio; making them larger does not produce a proportional offset.",
+            "3": "A systematic error across every case is far more likely to be in the measurement than in the method."
+          },
+          "assesses": [
+            "na-l7-obj4"
+          ]
+        },
+        {
+          "id": "na-l7-q5",
+          "question": "Two resistors of nominally equal value are measured as 999 ohm and 1001 ohm. The tolerance that best describes this pair is:",
+          "options": [
+            "1 %",
+            "0.1 %",
+            "5 %",
+            "10 %"
+          ],
+          "correctIndex": 0,
+          "explanation": "The spread is 2 ohm on a nominal 1000 ohm, which is 0.2 % of the nominal value. The tolerance class must cover both parts, so 1 % (plus or minus 10 ohm) is the appropriate class, and 0.1 % would not.",
+          "hints": [
+            "Express the deviation from the nominal value as a percentage.",
+            "The maximum deviation is 1 ohm on 1000 ohm, which is 0.1 %. A tolerance class must cover at least that."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "A 0.1 % class spans plus or minus 1 ohm, so one of these parts would fall outside it.",
+            "2": "5 % is a much wider class than the measurements require.",
+            "3": "10 % is wider still, and would not describe the pair well."
+          },
+          "assesses": [
+            "na-l7-obj5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l7-s1",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Key concepts covered",
+        "Apply to problems"
+      ],
+      "nextSteps": [
+        "Continue to Lesson 8: the course assessment and transfer problem."
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l7-r1",
+      "type": "references",
+      "heading": "References",
+      "items": [
+        {
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics Laboratory.pdf",
+          "identifier": "DOC-169FE0480D71 (sha256 169fe0480d71fe67...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Subject: electronics."
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l7-m1",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Current is used up",
+          "correction": "Charge is conserved"
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l7-p1",
+      "type": "practical",
+      "objective": "Practice application",
+      "steps": [
+        "Apply method",
+        "Verify units"
+      ],
+      "safety": []
+    },
+    {
+      "id": "network-analysis-dc-phase2-l7-or1",
+      "type": "openResponse",
+      "heading": "Reflection",
+      "prompt": "Explain why units and assumptions matter in circuit analysis.",
+      "assesses": [
+        "na-l7-obj1"
+      ],
+      "criteria": [
+        "Uses correct terminology",
+        "References units/assumptions"
+      ],
+      "minWords": 20
+    },
+    {
+      "id": "network-analysis-dc-phase2-l7-ce1",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "na-l7-obj1",
+            "na-l7-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Worked calculations with correct units, stated assumptions and a unit check."
+        },
+        {
+          "competencyId": "C1.6",
+          "objectiveIds": [
+            "na-l7-obj3",
+            "na-l7-obj4",
+            "na-l7-obj5"
+          ],
+          "evidenceType": "simulated",
+          "note": "Guided laboratory investigation comparing theoretical and measured results."
+        }
+      ]
+    }
+  ],
+  "assessment": {
+    "objectives": [
+      "na-l7-obj1",
+      "na-l7-obj2",
+      "na-l7-obj3",
+      "na-l7-obj4",
+      "na-l7-obj5"
+    ],
+    "passThreshold": 0.7
+  },
+  "references": [
+    {
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics Laboratory.pdf",
+      "identifier": "DOC-169FE0480D71 (sha256 169fe0480d71fe67...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Subject: electronics."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "vector-phase2-pilot",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Derived from university Electronics materials (Electronics_L1/L2, lab guides) with validation and provenance. Lesson network-analysis-dc-phase2-l7."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Ohm's law for ohmic elements",
+      "KCL and KVL (conservation laws)",
+      "Superposition for linear circuits",
+      "Thevenin/Norton theorems"
+    ],
+    "educationalModels": [
+      "Resistors modeled as linear elements",
+      "Sources ideal unless stated"
+    ],
+    "illustrativeData": [
+      "Values chosen for educational clarity"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Follow safe practice in laboratory work"
+    ]
+  }
+}

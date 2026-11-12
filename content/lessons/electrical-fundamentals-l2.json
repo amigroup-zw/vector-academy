@@ -1,17 +1,39 @@
 {
   "id": "electrical-fundamentals-l2",
   "courseId": "electrical-fundamentals",
-  "moduleId": "m1",
+  "moduleId": "ef-m1",
   "title": "Voltage, Current, Resistance and Power in Practice",
   "subtitle": "Temperature dependence, ratings, derating and the arithmetic every design decision rests on",
   "estimatedMinutes": 50,
-  "prerequisites": ["Circuit Fundamentals: Sources, Loads and Closed Paths"],
+  "prerequisites": [
+    "Circuit Fundamentals: Sources, Loads and Closed Paths"
+  ],
   "objectives": [
-    { "id": "ef2-obj-1", "statement": "Calculate resistance, current and power for a resistive network and verify the result dimensionally.", "kind": "do" },
-    { "id": "ef2-obj-2", "statement": "Explain the temperature dependence of conductor resistance and apply a temperature coefficient correction.", "kind": "do" },
-    { "id": "ef2-obj-3", "statement": "Apply power and voltage derating to select a resistor and a wire for a stated application.", "kind": "do" },
-    { "id": "ef2-obj-4", "statement": "Interpret a component's power and voltage rating, and state why a rating is a limit rather than a target.", "kind": "know" },
-    { "id": "ef2-obj-5", "statement": "Identify an incorrect or unsafe calculation by checking units, order of magnitude and physical plausibility.", "kind": "prove" }
+    {
+      "id": "ef2-obj-1",
+      "statement": "Calculate resistance, current and power for a resistive network and verify the result dimensionally.",
+      "kind": "do"
+    },
+    {
+      "id": "ef2-obj-2",
+      "statement": "Explain the temperature dependence of conductor resistance and apply a temperature coefficient correction.",
+      "kind": "do"
+    },
+    {
+      "id": "ef2-obj-3",
+      "statement": "Apply power and voltage derating to select a resistor and a wire for a stated application.",
+      "kind": "do"
+    },
+    {
+      "id": "ef2-obj-4",
+      "statement": "Interpret a component's power and voltage rating, and state why a rating is a limit rather than a target.",
+      "kind": "know"
+    },
+    {
+      "id": "ef2-obj-5",
+      "statement": "Identify an incorrect or unsafe calculation by checking units, order of magnitude and physical plausibility.",
+      "kind": "prove"
+    }
   ],
   "blocks": [
     {
@@ -77,11 +99,26 @@
       "type": "workedExample",
       "heading": "3. Worked example — a series resistor across a hot cable run",
       "given": [
-        { "label": "Supply", "value": "12 V" },
-        { "label": "Load", "value": "150 mA at 20 °C" },
-        { "label": "Cable resistance at 20 °C", "value": "0.35 Ω" },
-        { "label": "Cable ambient temperature", "value": "60 °C" },
-        { "label": "α (copper)", "value": "0.00393 /K" }
+        {
+          "label": "Supply",
+          "value": "12 V"
+        },
+        {
+          "label": "Load",
+          "value": "150 mA at 20 °C"
+        },
+        {
+          "label": "Cable resistance at 20 °C",
+          "value": "0.35 Ω"
+        },
+        {
+          "label": "Cable ambient temperature",
+          "value": "60 °C"
+        },
+        {
+          "label": "α (copper)",
+          "value": "0.00393 /K"
+        }
       ],
       "unknown": "The voltage actually reaching the load, the power lost in the cable, and whether the connection is acceptable",
       "method": [
@@ -110,10 +147,52 @@
       "heading": "4. Guided calculation — resistor rating and temperature rise",
       "prompt": "Size a resistor for a given dissipation, then check its temperature rise against the permitted case temperature. Change the dissipation and see how the required rating and the temperature rise move.",
       "inputs": [
-        { "key": "v", "label": "Voltage across the resistor", "value": 5, "unit": "V", "options": [3, 5, 12, 24] },
-        { "key": "r", "label": "Resistance", "value": 100, "unit": "Ω", "options": [47, 100, 220, 470] },
-        { "key": "theta", "label": "Thermal resistance (°C per watt)", "value": 200, "unit": "°C/W", "options": [100, 200, 400] },
-        { "key": "tamb", "label": "Ambient temperature", "value": 40, "unit": "°C", "options": [20, 40, 55] }
+        {
+          "key": "v",
+          "label": "Voltage across the resistor",
+          "value": 5,
+          "unit": "V",
+          "options": [
+            3,
+            5,
+            12,
+            24
+          ]
+        },
+        {
+          "key": "r",
+          "label": "Resistance",
+          "value": 100,
+          "unit": "Ω",
+          "options": [
+            47,
+            100,
+            220,
+            470
+          ]
+        },
+        {
+          "key": "theta",
+          "label": "Thermal resistance (°C per watt)",
+          "value": 200,
+          "unit": "°C/W",
+          "options": [
+            100,
+            200,
+            400
+          ]
+        },
+        {
+          "key": "tamb",
+          "label": "Ambient temperature",
+          "value": 40,
+          "unit": "°C",
+          "options": [
+            20,
+            40,
+            55
+          ]
+        }
       ],
       "steps": [
         "Power dissipated: P = V²/R = 5² / 100 = 0.25 W.",
@@ -126,19 +205,44 @@
       "numericAnswer": 90,
       "toleranceValue": 1,
       "answerUnit": "°C",
-      "tolerance": "Check the case temperature, not just the power rating: two resistors with the same rating can have very different thermal resistances."
+      "tolerance": "Check the case temperature, not just the power rating: two resistors with the same rating can have very different thermal resistances.",
+      "recompute": "tamb + (v * v / r) * theta"
     },
     {
       "id": "ef2-b07",
       "type": "terminology",
       "heading": "5. Ratings, derating and tolerance",
       "terms": [
-        { "term": "Rated power", "unit": "W", "meaning": "Maximum dissipation the component may sustain at the stated case temperature, usually at 25 °C." },
-        { "term": "Case temperature", "unit": "°C", "meaning": "Temperature of the component's own body; the figure to which the power rating refers." },
-        { "term": "Derating factor", "unit": "—", "meaning": "Fraction of the rated power actually used in a design, to cover temperature, tolerance and ageing." },
-        { "term": "Tolerance", "unit": "%", "meaning": "Permitted variation of a component's value from its stated value." },
-        { "term": "Thermal resistance", "unit": "°C/W", "meaning": "Temperature rise produced by one watt dissipated in the component." },
-        { "term": "Voltage rating", "unit": "V", "meaning": "Maximum voltage the component or insulation may withstand, often derated for mains-connected equipment." }
+        {
+          "term": "Rated power",
+          "unit": "W",
+          "meaning": "Maximum dissipation the component may sustain at the stated case temperature, usually at 25 °C."
+        },
+        {
+          "term": "Case temperature",
+          "unit": "°C",
+          "meaning": "Temperature of the component's own body; the figure to which the power rating refers."
+        },
+        {
+          "term": "Derating factor",
+          "unit": "—",
+          "meaning": "Fraction of the rated power actually used in a design, to cover temperature, tolerance and ageing."
+        },
+        {
+          "term": "Tolerance",
+          "unit": "%",
+          "meaning": "Permitted variation of a component's value from its stated value."
+        },
+        {
+          "term": "Thermal resistance",
+          "unit": "°C/W",
+          "meaning": "Temperature rise produced by one watt dissipated in the component."
+        },
+        {
+          "term": "Voltage rating",
+          "unit": "V",
+          "meaning": "Maximum voltage the component or insulation may withstand, often derated for mains-connected equipment."
+        }
       ]
     },
     {
@@ -183,10 +287,22 @@
       "type": "misconceptions",
       "heading": "8. Common misconceptions",
       "items": [
-        { "claim": "The power rating is the power the component will use.", "correction": "It is the maximum it may dissipate under stated conditions; the dissipation depends on the circuit." },
-        { "claim": "Resistance does not change much with temperature.", "correction": "Copper changes by about 0.39 %/°C; across a 40 K range that is roughly 16 %." },
-        { "claim": "A 5 % resistor and a 5 % resistor give a 5 % total tolerance.", "correction": "Tolerances add in the worst case; the pair can be 10 % from nominal." },
-        { "claim": "If the arithmetic balances, the answer is right.", "correction": "A dimensionally wrong result can still balance. Always check units, order of magnitude and whether the physics is plausible." }
+        {
+          "claim": "The power rating is the power the component will use.",
+          "correction": "It is the maximum it may dissipate under stated conditions; the dissipation depends on the circuit."
+        },
+        {
+          "claim": "Resistance does not change much with temperature.",
+          "correction": "Copper changes by about 0.39 %/°C; across a 40 K range that is roughly 16 %."
+        },
+        {
+          "claim": "A 5 % resistor and a 5 % resistor give a 5 % total tolerance.",
+          "correction": "Tolerances add in the worst case; the pair can be 10 % from nominal."
+        },
+        {
+          "claim": "If the arithmetic balances, the answer is right.",
+          "correction": "A dimensionally wrong result can still balance. Always check units, order of magnitude and whether the physics is plausible."
+        }
       ]
     },
     {
@@ -197,7 +313,12 @@
         {
           "id": "ef2-q1",
           "question": "A copper conductor has 0.35 Ω at 20 °C. Its resistance at 60 °C is approximately:",
-          "options": ["0.405 Ω", "0.350 Ω", "0.295 Ω", "0.56 Ω"],
+          "options": [
+            "0.405 Ω",
+            "0.350 Ω",
+            "0.295 Ω",
+            "0.56 Ω"
+          ],
           "correctIndex": 0,
           "explanation": "R(60) = 0.35 × [1 + 0.00393 × 40] = 0.35 × 1.1572 = 0.405 Ω. The coefficient is positive, so resistance rises with temperature.",
           "hints": [
@@ -210,12 +331,19 @@
             "2": "That would be the case for a negative coefficient, which copper does not have.",
             "3": "That applies a coefficient more than ten times too large."
           },
-          "assesses": ["ef2-obj-2"]
+          "assesses": [
+            "ef2-obj-2"
+          ]
         },
         {
           "id": "ef2-q2",
           "question": "A resistor has 5 V across it and measures 100 Ω. The power dissipated is:",
-          "options": ["0.05 W", "0.25 W", "2.5 W", "500 W"],
+          "options": [
+            "0.05 W",
+            "0.25 W",
+            "2.5 W",
+            "500 W"
+          ],
           "correctIndex": 1,
           "explanation": "P = V²/R = 25 / 100 = 0.25 W.",
           "hints": [
@@ -228,12 +356,19 @@
             "2": "That is VR, which has no power dimension.",
             "3": "That is the product of the two quantities without dividing by the resistance."
           },
-          "assesses": ["ef2-obj-1"]
+          "assesses": [
+            "ef2-obj-1"
+          ]
         },
         {
           "id": "ef2-q3",
           "question": "A 0.5 W resistor dissipates 0.4 W in free air. The most appropriate conclusion is:",
-          "options": ["Acceptable, because 0.4 W is below 0.5 W", "Not acceptable without checking case temperature and derating", "Acceptable if the ambient is below 25 °C", "The resistor must be replaced regardless of conditions"],
+          "options": [
+            "Acceptable, because 0.4 W is below 0.5 W",
+            "Not acceptable without checking case temperature and derating",
+            "Acceptable if the ambient is below 25 °C",
+            "The resistor must be replaced regardless of conditions"
+          ],
           "correctIndex": 1,
           "explanation": "The rating is a maximum at a stated case temperature. At 80 % of the rating with no margin for ambient, airflow or tolerance, the component must be checked against its thermal resistance before it is accepted.",
           "hints": [
@@ -246,12 +381,20 @@
             "2": "The ambient may be higher, and the case temperature is what matters.",
             "3": "The component may be perfectly acceptable with a smaller case temperature."
           },
-          "assesses": ["ef2-obj-3", "ef2-obj-4"]
+          "assesses": [
+            "ef2-obj-3",
+            "ef2-obj-4"
+          ]
         },
         {
           "id": "ef2-q4",
           "question": "A calculation gives a cable resistance of 3500 Ω for a 10 m run. The most likely error is:",
-          "options": ["The temperature coefficient was applied twice", "A unit error between Ω and Ω/km", "The current was used instead of the voltage", "The length was measured along the route instead of in a straight line"],
+          "options": [
+            "The temperature coefficient was applied twice",
+            "A unit error between Ω and Ω/km",
+            "The current was used instead of the voltage",
+            "The length was measured along the route instead of in a straight line"
+          ],
           "correctIndex": 1,
           "explanation": "Cable resistances are commonly published per kilometre. Using a per-kilometre figure without converting to per-metre inflates the result by a factor of 1000. Checking the order of magnitude against a physical expectation would have caught it immediately.",
           "hints": [
@@ -264,7 +407,9 @@
             "2": "Current does not appear in a resistance calculation.",
             "3": "That is a real effect but produces a small percentage difference, not a factor of a thousand."
           },
-          "assesses": ["ef2-obj-5"]
+          "assesses": [
+            "ef2-obj-5"
+          ]
         }
       ]
     },
@@ -273,7 +418,11 @@
       "type": "openResponse",
       "heading": "10. Applied engineering assessment",
       "prompt": "A colleague has specified a 0.25 W resistor for a circuit in which the calculation gives 0.22 W, with the resistor mounted on a plastic enclosure in a 55 °C ambient. Write a short technical assessment: state whether the selection is acceptable, apply the relevant corrections, and state what you would specify instead and what evidence you would need.",
-      "assesses": ["ef2-obj-3", "ef2-obj-4", "ef2-obj-5"],
+      "assesses": [
+        "ef2-obj-3",
+        "ef2-obj-4",
+        "ef2-obj-5"
+      ],
       "criteria": [
         "Identifies that the 0.25 W rating assumes a stated case temperature and typical mounting conditions.",
         "Applies a derating factor appropriate to the ambient and mounting, and states the value used and why.",
@@ -336,8 +485,25 @@
       "type": "competencyEvidence",
       "heading": "13. Competency evidence and progression",
       "items": [
-        { "competencyId": "c2", "objectiveIds": ["ef2-obj-1", "ef2-obj-2"], "evidenceType": "knowledge", "note": "Calculation with temperature correction and unit checks." },
-        { "competencyId": "c5", "objectiveIds": ["ef2-obj-3", "ef2-obj-4", "ef2-obj-5"], "evidenceType": "simulated", "note": "Component selection with stated margins and plausibility audit." }
+        {
+          "competencyId": "c2",
+          "objectiveIds": [
+            "ef2-obj-1",
+            "ef2-obj-2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculation with temperature correction and unit checks."
+        },
+        {
+          "competencyId": "c5",
+          "objectiveIds": [
+            "ef2-obj-3",
+            "ef2-obj-4",
+            "ef2-obj-5"
+          ],
+          "evidenceType": "simulated",
+          "note": "Component selection with stated margins and plausibility audit."
+        }
       ]
     }
   ],
@@ -349,13 +515,28 @@
       "publisher": "Pearson",
       "access": "library",
       "verified": "title-verified"
+    },
+    {
+      "author": "Floyd, T. L.",
+      "title": "Principles of Electric Circuits",
+      "edition": "9th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified"
+    },
+    {
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60068 series, Environmental testing",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "note": "Context for temperature categories and component environmental limits; edition and clause to be confirmed by the reviewer."
     }
   ],
   "provenance": {
     "origin": "authored",
     "sourceLessonId": "l2",
     "migratedAt": "2026-11-12",
-    "requiresReview": false,
+    "requiresReview": true,
     "note": "Authored to the structured technical lesson standard."
   },
   "review": {

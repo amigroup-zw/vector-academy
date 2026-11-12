@@ -66,7 +66,7 @@ describe("storage - migration v0 (localStorage) -> v1", () => {
 
     await initStorage();
 
-    expect(getProgress()).toMatchObject({ completedLessons: ["l1", "l2"], completedLabs: ["lamp-12v-open-fuse"], lastRoute: "#/learning" });
+    expect(getProgress()).toMatchObject({ completedLessons: ["ef-l1", "ef-l2"], completedLabs: ["lamp-12v-open-fuse"], lastRoute: "#/learning" });
     expect(getNotes()).toEqual({ "electrical-fundamentals": { text: "note text", updatedAt: "2026-01-01T00:00:00.000Z" } });
     expect(getPreferences()).toEqual({ theme: "dark", level: "beginner" });
 
@@ -269,18 +269,33 @@ describe("storage - migration edge cases", () => {
   it("migration is idempotent (re-running init does not duplicate)", async () => {
     localStorage.setItem("vector_progress", JSON.stringify({ completedLessons: ["l1"], completedLabs: [], lastRoute: "#/home" }));
     await initStorage();
-    expect(getProgress().completedLessons).toEqual(["l1"]);
+    expect(getProgress().completedLessons).toEqual(["ef-l1"]);
     // second init (no localStorage left) should keep data
     __resetDbHandle();
     await initStorage();
-    expect(getProgress().completedLessons).toEqual(["l1"]);
+    expect(getProgress().completedLessons).toEqual(["ef-l1"]);
   });
 
   it("schema version is set to current after migration", async () => {
     await initStorage();
     const db = await openDB(DB_NAME, 8);
     const rec = await db.get("meta", "schemaVersion");
-    expect((rec as any)?.value).toBe(4);
+    expect((rec as any)?.value).toBe(5);
+  });
+
+  it("legacy lesson identifiers are migrated to their canonical form", async () => {
+    // "l1" was the identifier of the first lesson of electrical-fundamentals
+    // before module and lesson identifiers were made globally unique.
+    localStorage.setItem(
+      "vector_progress",
+      JSON.stringify({
+        completedLessons: ["l1", "l5", "pv-pilot-l6"],
+        completedLabs: [],
+        lastRoute: "#/home",
+      }),
+    );
+    await initStorage();
+    expect(getProgress().completedLessons).toEqual(["ef-l1", "ef-l5", "pv-pilot-l5"]);
   });
 
   it("corrupted preferences leaves source key", async () => {

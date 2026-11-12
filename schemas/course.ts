@@ -39,6 +39,57 @@ export const ModuleSchema = z.object({
   lessons: z.array(LessonSchema),
 });
 
+/**
+ * A source document held in the VECTOR source library that the course was
+ * built from. The sha256 ties the course back to the exact file that was
+ * read, so any statement in the course can be traced to a source artefact.
+ */
+export const SourceDocumentSchema = z.object({
+  /** VECTOR inventory id, e.g. DOC-1D8197A36CC3. */
+  documentId: z.string(),
+  filename: z.string(),
+  /** VECTOR subject folder the document belongs to. */
+  subject: z.string(),
+  /** SHA-256 of the source file. */
+  sha256: z.string(),
+  /** Pages of the source that this course draws on. */
+  pages: z.array(z.number().int().positive()).default([]),
+  /** How the material was used. */
+  usage: z.enum(["primary-source", "reference", "laboratory-procedure", "assessment"]).default("reference"),
+  /** Verification state of the material itself. */
+  verified: z.enum(["title-verified", "full-text-verified", "pending-review"]).default("pending-review"),
+  access: z.enum(["publisher", "open", "library", "manufacturer", "standards-body"]).default("library"),
+});
+
+/**
+ * The VECTOR curriculum blueprint describes six levels, eight strands and a
+ * module map. Every course declares where it sits in that architecture so the
+ * programme reads as one coherent qualification rather than a set of files.
+ */
+export const VectorCurriculumSchema = z.object({
+  /** Blueprint level, 1 (Foundation) to 6 (Advanced industrial systems). */
+  level: z.number().int().min(1).max(6),
+  /** Blueprint strand id and name, e.g. "S2 Components & equipment". */
+  strand: z.string().min(1),
+  /** Blueprint module ids this course delivers, e.g. ["EQP-01", "EQP-02"]. */
+  blueprintModules: z.array(z.string()).default([]),
+  /** Delivery tier, which determines what the course can evidence. */
+  deliveryTier: z.enum([
+    "Tier 0 - Conceptual simulator",
+    "Tier 1 - Vector Engine scenario",
+    "Tier 2 - Virtual bench",
+    "Tier 3 - Supervised physical bench",
+  ]),
+  /** Source licensing category from the VECTOR content licensing register. */
+  licensingCategory: z.enum(["A - reusable", "B - reference/link/verify", "C - commercial/proprietary"]),
+  /** What the jurisdiction note must make explicit for safety content. */
+  jurisdictionNote: z.string().min(1),
+  /** Canonical VECTOR competency ids addressed by the course. */
+  competencyIds: z.array(z.string()).default([]),
+  /** Source documents the course was built from. */
+  sourceDocuments: z.array(SourceDocumentSchema).default([]),
+});
+
 export const CourseSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -53,9 +104,13 @@ export const CourseSchema = z.object({
   reviewVersion: z.string(),
   technicalReferences: z.array(z.string()).default([]),
   limitationNotice: z.string().optional(),
+  /** Where this course sits in the VECTOR curriculum architecture. */
+  vector: VectorCurriculumSchema,
 });
 
 export type Course = z.infer<typeof CourseSchema>;
 export type Module = z.infer<typeof ModuleSchema>;
 export type Lesson = z.infer<typeof LessonSchema>;
 export type KnowledgeCheck = z.infer<typeof KnowledgeCheckSchema>;
+export type SourceDocument = z.infer<typeof SourceDocumentSchema>;
+export type VectorCurriculum = z.infer<typeof VectorCurriculumSchema>;

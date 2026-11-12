@@ -1,0 +1,415 @@
+{
+  "id": "microcontrollers-embedded-mcu-l2",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m1",
+  "title": "Boolean Algebra and Logic Optimisation",
+  "subtitle": "Writing the function, then writing it as cheaply as possible",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "mcu-l1 Number systems and data representation"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l2-obj1",
+      "statement": "State and apply the principal laws of Boolean algebra.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l2-obj2",
+      "statement": "Reduce a Boolean expression to a simpler equivalent form.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l2-obj3",
+      "statement": "Explain the practical consequences of reducing a logic function.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Two ways of writing the same function",
+      "paragraphs": [
+        "The complement of a variable A is its inverse, written with a bar over the symbol. A literal is a variable or its complement. The AND of one or more literals is called a product term, and the OR of one or more literals is called a sum term. A function of n variables has 2^n rows in its truth table, and can be written as a sum of minterms, as a product of maxterms, or in a reduced form that is neither.",
+        "Boolean algebra is the arithmetic of logic. Its principal laws are the commutative and associative laws, the distributive laws, the identity and null laws, the idempotent law, the absorption law and De Morgan's theorems. The idempotent law is what makes simplification possible: A + A = A and A x A = A, so any repeated term in a sum or product can simply be deleted. De Morgan's theorem, which converts an OR of complemented terms into an AND of complemented complements, is the mechanism that turns a product-of-sums into a sum-of-products.",
+        "Reduction matters because a reduced expression is a smaller circuit. Fewer gates means less power, less propagation delay, fewer connections to route on a chip and fewer places for a manufacturing defect to appear. The practical limit is that the best implementation depends on the technology: in a programmable logic array the sum-of-products form is what the device implements directly, so reducing it reduces the number of product terms the array must hold, while in standard cell logic the absolute gate count is what matters."
+      ],
+      "keyPoints": [
+        "A literal is a variable or its complement; a product term is an AND of literals; a sum term is an OR of literals.",
+        "The idempotent law (A + A = A) is the workhorse of simplification.",
+        "De Morgan's theorem converts between product-of-sums and sum-of-products."
+      ],
+      "note": "The source lecture covers the laws, the canonical forms and the standard simplification methods including Karnaugh maps.",
+      "id": "microcontrollers-embedded-mcu-l2-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Complement",
+          "symbol": "A'",
+          "unit": "-",
+          "meaning": "The inverse of a variable: 1 when the variable is 0."
+        },
+        {
+          "term": "Literal",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A variable or its complement."
+        },
+        {
+          "term": "Product term",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An AND of literals."
+        },
+        {
+          "term": "Sum term",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An OR of literals."
+        },
+        {
+          "term": "Minterm",
+          "symbol": "m",
+          "unit": "-",
+          "meaning": "A product term that is true for exactly one combination of the variables."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l2-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "De Morgan's theorems",
+      "symbol": "-",
+      "expression": "(A + B)' = A' x B'   and   (A x B)' = A' + B'",
+      "unit": "-",
+      "description": "The complement of a sum is the product of the complements, and the complement of a product is the sum of the complements.",
+      "kind": "definition",
+      "assumptions": [],
+      "id": "microcontrollers-embedded-mcu-l2-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Idempotent and absorption laws",
+      "symbol": "-",
+      "expression": "A + A = A,  A x A = A,  A + A x B = A,  A x (A + B) = A",
+      "unit": "-",
+      "description": "The laws that allow repeated terms to be deleted and absorbed terms to be removed.",
+      "kind": "definition",
+      "assumptions": [],
+      "id": "microcontrollers-embedded-mcu-l2-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Reducing a Boolean function",
+      "given": [
+        {
+          "label": "Function",
+          "value": "F = A x B + A x B' + A' x B"
+        }
+      ],
+      "unknown": "A reduced equivalent expression",
+      "method": [
+        "Factor A out of the first two terms: F = A x (B + B') + A' x B.",
+        "Use the complement law B + B' = 1: F = A x 1 + A' x B.",
+        "Use the identity law A x 1 = A: F = A + A' x B.",
+        "Use the absorption law A + A' x B = A: F = A."
+      ],
+      "result": "F = A",
+      "unitCheck": "The result is dimensionless, as a Boolean function must be; the value is either 0 or 1 for every input.",
+      "assumptions": [
+        "The same variables appear in each product term, as they must for the factoring step to apply."
+      ],
+      "limitations": [
+        "A single-line reduction can hide a case where the function is genuinely not that simple; a truth table is the final check."
+      ],
+      "id": "microcontrollers-embedded-mcu-l2-b05"
+    },
+    {
+      "type": "table",
+      "heading": "Principal laws of Boolean algebra",
+      "caption": "The laws used to reduce a Boolean expression.",
+      "columns": [
+        "Law",
+        "Expression",
+        "Meaning"
+      ],
+      "rows": [
+        [
+          "Commutative",
+          "A + B = B + A",
+          "Order does not matter"
+        ],
+        [
+          "Associative",
+          "A + (B + C) = (A + B) + C",
+          "Grouping does not matter"
+        ],
+        [
+          "Distributive",
+          "A x (B + C) = A x B + A x C",
+          "AND distributes over OR"
+        ],
+        [
+          "Identity",
+          "A + 0 = A, A x 1 = A",
+          "0 and 1 are neutral"
+        ],
+        [
+          "Null",
+          "A + 1 = 1, A x 0 = 0",
+          "Absorbing elements"
+        ],
+        [
+          "Idempotent",
+          "A + A = A, A x A = A",
+          "Repeated terms are redundant"
+        ],
+        [
+          "Absorption",
+          "A + A x B = A",
+          "A term is absorbed by itself"
+        ],
+        [
+          "Complement",
+          "A + A' = 1, A x A' = 0",
+          "A variable and its inverse"
+        ],
+        [
+          "De Morgan",
+          "(A + B)' = A' x B'",
+          "Complement converts AND to OR"
+        ]
+      ],
+      "source": "VECTOR source library: ITM_1_2.pdf (DOC-1E721E83CF4D) and ITM_3_Logic_optimisation.pdf (DOC-764877E6348A)",
+      "illustrative": false,
+      "id": "microcontrollers-embedded-mcu-l2-b06"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Boolean algebra is just arithmetic with 0 and 1.",
+          "correction": "The symbols look the same but the laws are different. In ordinary arithmetic 1 + 1 = 2; in Boolean algebra 1 + 1 = 1."
+        },
+        {
+          "claim": "Simplification always produces the fewest gates.",
+          "correction": "Fewest gates is one criterion. In a programmable array the number of product terms is what matters, and a different form may be cheaper to implement."
+        },
+        {
+          "claim": "Complementing a variable means setting it to zero.",
+          "correction": "The complement inverts the value: the complement of 1 is 0 and the complement of 0 is 1."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l2-b07"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l2-q1",
+          "question": "The Boolean expression A + A x B simplifies to:",
+          "options": [
+            "A",
+            "B",
+            "A x B",
+            "A + B"
+          ],
+          "correctIndex": 0,
+          "explanation": "This is the absorption law: A + A x B = A.",
+          "hints": [
+            "Try factoring A out of the expression.",
+            "A + A x B = A x (1 + B) = A x 1 = A."
+          ],
+          "misconceptions": {
+            "1": "B is the complement case; try factoring A out instead.",
+            "2": "The A x B term is absorbed by the A term.",
+            "3": "OR-ing A with the product gives just A."
+          },
+          "assesses": [
+            "mcu-l2-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l2-q2",
+          "question": "De Morgan's theorem states that:",
+          "options": [
+            "A + B = A x B",
+            "(A + B)' = A' x B'",
+            "A x A = A",
+            "A + 0 = A"
+          ],
+          "correctIndex": 1,
+          "explanation": "(A + B)' = A' x B'. The complement of a sum is the product of the complements.",
+          "hints": [
+            "De Morgan converts an OR into an AND.",
+            "What is the complement of an OR of two terms?"
+          ],
+          "misconceptions": {
+            "0": "That is false for ordinary Boolean values; 1 + 1 = 1, not 1.",
+            "2": "That is the idempotent law.",
+            "3": "That is the identity law."
+          },
+          "assesses": [
+            "mcu-l2-obj1"
+          ]
+        },
+        {
+          "id": "mcu-l2-q3",
+          "question": "Reducing a logic function from six gates to two matters most in a programmable logic array because:",
+          "options": [
+            "It reduces the number of wires between devices",
+            "It reduces the number of product terms the array must hold",
+            "It reduces the clock frequency",
+            "It reduces the supply voltage"
+          ],
+          "correctIndex": 1,
+          "explanation": "A programmable array implements a sum of products directly, so the cost is set by the number of product terms it must hold.",
+          "hints": [
+            "Think about the form an array implements natively.",
+            "What does a programmable array store?"
+          ],
+          "misconceptions": {
+            "0": "Wiring between devices is not the dominant cost in an array implementation.",
+            "2": "Gate count affects propagation delay, not the clock frequency of the design.",
+            "3": "Logic simplification does not change the supply voltage."
+          },
+          "assesses": [
+            "mcu-l2-obj3"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l2-b08"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A colleague proposes implementing a control function with a general-purpose microcontroller running a loop, rather than a small combinational logic circuit. Explain, using the ideas of this lesson, what the logic circuit offers and what the microcontroller offers.",
+      "assesses": [
+        "mcu-l2-obj3",
+        "mcu-l2-obj2"
+      ],
+      "criteria": [
+        "States that a combinational logic circuit gives a fixed, fast and predictable response with no software dependency.",
+        "States that a microcontroller gives programmability and the ability to change behaviour without changing hardware.",
+        "Connects simplification to the argument: a reduced function needs fewer gates, so less area, less power and shorter propagation delay.",
+        "Notes the trade-offs honestly, such as the cost and complexity of the microcontroller, the software failure modes it introduces and its slower response.",
+        "Concludes with a defensible recommendation for the control function, rather than treating one approach as always better."
+      ],
+      "minWords": 80,
+      "id": "microcontrollers-embedded-mcu-l2-b09"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A literal is a variable or its complement; products are ANDs, sums are ORs.",
+        "The idempotent, absorption and complement laws do the work of simplification.",
+        "Reduction saves gates, area, power and delay, and the best form depends on the implementation."
+      ],
+      "nextSteps": [
+        "Continue to Module 1, Lesson 3: designing and realising combinational logic.",
+        "Reduce a real function using Karnaugh maps as practice."
+      ],
+      "id": "microcontrollers-embedded-mcu-l2-b10"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "mcu-l2-obj1",
+            "mcu-l2-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied the laws of Boolean algebra to reduce an expression step by step."
+        },
+        {
+          "competencyId": "C7.2",
+          "objectiveIds": [
+            "mcu-l2-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Justified an implementation choice against a stated criterion rather than by preference."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l2-b11"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "ITM_1_2.pdf",
+          "identifier": "DOC-1E721E83CF4D (sha256 1e721e83cf4d6484...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Introduction to Microcontrollers, lecture 1-2: complement, literal, product and sum terminology."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "ITM_3_Logic_optimisation.pdf",
+          "identifier": "DOC-764877E6348A (sha256 764877e6348a1c2a...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Introduction to Microcontrollers, lecture 3: logic optimisation and the reduction methods."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l2-b12"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "ITM_1_2.pdf",
+      "identifier": "DOC-1E721E83CF4D (sha256 1e721e83cf4d6484...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Introduction to Microcontrollers, lecture 1-2: complement, literal, product and sum terminology."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "ITM_3_Logic_optimisation.pdf",
+      "identifier": "DOC-764877E6348A (sha256 764877e6348a1c2a...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Introduction to Microcontrollers, lecture 3: logic optimisation and the reduction methods."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l2",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Laws of Boolean algebra",
+      "De Morgan's theorems",
+      "Canonical sum-of-products and product-of-sums forms"
+    ],
+    "educationalModels": [
+      "Two-variable functions in the worked example",
+      "Gate count as the cost metric for standard cell logic"
+    ],
+    "illustrativeData": [
+      "The principal-laws table is a teaching reference, not an extract from a standard"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

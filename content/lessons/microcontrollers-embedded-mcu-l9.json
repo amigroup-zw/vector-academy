@@ -1,0 +1,345 @@
+{
+  "id": "microcontrollers-embedded-mcu-l9",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m3",
+  "title": "The Microcontroller: Core, Bus, Ports and Peripherals",
+  "subtitle": "The parts of the device and how they connect",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "mcu-l8 Memory organisation"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l9-obj1",
+      "statement": "Identify the functional blocks of a microcontroller and the function of each.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l9-obj2",
+      "statement": "Explain the bus, the memory map and why ports are configurable.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l9-obj3",
+      "statement": "Explain the consequences of misusing an input/output pin.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "A computer on a chip, and the pins that connect it",
+      "paragraphs": [
+        "A microcontroller puts a processor core, memory and a set of peripherals on one piece of silicon. The core executes instructions; the memory holds the program and the data; the peripherals handle the interface to the outside world. The typical peripherals are general-purpose input and output ports, timers, serial interfaces, analogue-to-digital and digital-to-analogue converters, and watchdog and clock-control blocks. The advantage of integrating them is that everything is in one package with no external bus to slow it down.",
+        "The blocks are connected by a bus. The bus carries addresses, data and control signals between the core, the memory and the peripherals. The addresses are what make the memory map: a memory or peripheral is reached by the address the core places on the bus, so the map is the contract between the hardware and the program. The map decides which addresses are program memory, which are data memory, which are peripherals and which are reserved.",
+        "The input and output ports are the pins that connect the device to the world, and they are the part most often got wrong. Each pin can usually be configured as an input or an output, and an output can often be driven to one of several logic levels or configured as open drain. That configurability is what allows one pin to be a digital output in one product and an analogue input in another. It also creates the failure mode the low-power lecture warns about: incorrect use of the input and output pins is a common cause of excess current. The source makes a specific point of it - as long as a digital input is pulled to either the supply or ground there is no stray capacitance problem, but a pin left floating or configured as an analogue input with an undefined state can draw current that the design did not intend."
+      ],
+      "keyPoints": [
+        "A microcontroller integrates a core, memory and peripherals, connected by a bus.",
+        "The memory map is the contract between the hardware and the program, set by the addresses on the bus.",
+        "Pins are configurable, and misconfiguring or leaving them floating is a common cause of unintended current."
+      ],
+      "note": "The source lecture series covers the hardware blocks in lecture 12 and the microcontroller families in lectures 13 and 14.",
+      "id": "microcontrollers-embedded-mcu-l9-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Memory map",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The assignment of addresses to memory and peripherals."
+        },
+        {
+          "term": "Bus",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The address, data and control paths connecting the blocks of the device."
+        },
+        {
+          "term": "General-purpose input/output",
+          "symbol": "GPIO",
+          "unit": "-",
+          "meaning": "A configurable port that can act as an input or an output."
+        },
+        {
+          "term": "Open drain",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An output that can only pull low, requiring an external pull-up."
+        },
+        {
+          "term": "Watchdog timer",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A timer that must be serviced or that resets the device."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l9-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Address decoding",
+      "symbol": "A",
+      "expression": "A = sum over i of (a_i * 2^i)",
+      "unit": "-",
+      "description": "The address presented on the bus, and the value the device decodes to select the memory or peripheral being accessed.",
+      "kind": "definition",
+      "assumptions": [
+        "The address bus width fixes the number of addressable locations."
+      ],
+      "id": "microcontrollers-embedded-mcu-l9-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Sizing the address space",
+      "given": [
+        {
+          "label": "Address bus width",
+          "value": "16 bits"
+        },
+        {
+          "label": "Data bus width",
+          "value": "8 bits"
+        }
+      ],
+      "unknown": "The size of the addressable space and of one access",
+      "method": [
+        "A 16-bit address bus can present 2^16 distinct addresses.",
+        "2^16 = 65536 addressable locations.",
+        "With an 8-bit data bus, each access transfers one byte.",
+        "So the addressable space is 65536 bytes, which is 64 KiB."
+      ],
+      "result": "65536 addressable locations of one byte each, that is 64 KiB",
+      "unitCheck": "The count of locations is dimensionless; multiplying by the one-byte access size gives bytes.",
+      "assumptions": [
+        "The whole address space is used for byte-addressable memory.",
+        "No memory is mapped to more than one address."
+      ],
+      "id": "microcontrollers-embedded-mcu-l9-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "An unused input pin costs nothing.",
+          "correction": "A floating input can switch unpredictably and draw current. Unused pins should be tied to a defined level or configured as outputs."
+        },
+        {
+          "claim": "A peripheral can be reached by writing to any address that is convenient.",
+          "correction": "The address comes from the memory map. Writing to an address that is not assigned to the peripheral does nothing useful and can cause a fault."
+        },
+        {
+          "claim": "Open drain outputs can drive a load by themselves.",
+          "correction": "An open drain output can only pull low. It needs an external pull-up resistor to present a high level."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l9-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l9-q1",
+          "question": "The memory map of a microcontroller is determined by:",
+          "options": [
+            "The physical pin assignment",
+            "The addresses decoded to select memory and peripherals",
+            "The clock frequency",
+            "The compiler"
+          ],
+          "correctIndex": 1,
+          "explanation": "The bus carries addresses, and the decoding of those addresses selects which memory or peripheral is being accessed.",
+          "hints": [
+            "Think about what the core puts on the bus to select a peripheral."
+          ],
+          "misconceptions": {
+            "0": "Pin assignment is a board-level concern, not the address map.",
+            "2": "The clock frequency affects timing, not the address map.",
+            "3": "The compiler uses the map; it does not define it."
+          },
+          "assesses": [
+            "mcu-l9-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l9-q2",
+          "question": "An open drain output pin can:",
+          "options": [
+            "Drive either a high or a low level",
+            "Only pull low, and needs an external pull-up to present a high level",
+            "Only drive a high level",
+            "Be used only as an input"
+          ],
+          "correctIndex": 1,
+          "explanation": "Open drain means the output can sink current to ground but cannot source it, so a high level requires a pull-up resistor.",
+          "hints": [
+            "Consider what happens when the output is commanded high."
+          ],
+          "misconceptions": {
+            "0": "That is a push-pull output.",
+            "2": "It cannot source current, so it cannot present a high level by itself.",
+            "3": "It is an output configuration."
+          },
+          "assesses": [
+            "mcu-l9-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l9-q3",
+          "question": "Leaving an unused input pin unconnected on a microcontroller is a problem because:",
+          "options": [
+            "It will short the supply",
+            "It may float, switching unpredictably and drawing unintended current",
+            "It prevents the program from running",
+            "It disables the watchdog"
+          ],
+          "correctIndex": 1,
+          "explanation": "A floating input has no defined level. It can oscillate, cause spurious interrupts and draw current the design did not intend.",
+          "hints": [
+            "Think about what a pin connected to nothing is actually connected to."
+          ],
+          "misconceptions": {
+            "0": "A floating pin does not short the supply.",
+            "2": "It does not stop the program running, though it can cause erratic behaviour.",
+            "3": "The watchdog is unrelated to pin configuration."
+          },
+          "assesses": [
+            "mcu-l9-obj3"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l9-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A battery-powered data logger runs for two weeks on a single charge, which is far longer than the design predicted. Give three plausible hardware-level causes, explain how each would increase current, and state how you would confirm each on the bench.",
+      "assesses": [
+        "mcu-l9-obj3"
+      ],
+      "criteria": [
+        "Identifies at least three plausible causes, for example an unconfigured or floating input pin, a peripheral left enabled rather than placed in a low-power state, an output left driving a load, or a debug interface that remains active.",
+        "Explains the current mechanism for each: a floating input switching draws crowbar current through the input stage; an enabled peripheral draws its run current; a driven output into a low-impedance load sinks current continuously.",
+        "States the measurement for each: current measurement with the pin reconfigured or tied, comparison of the current with the peripheral disabled, and current measurement with the load disconnected.",
+        "Notes that the measurement must be made with the current measurement at a resolution that can see the difference, and that the cause may be a combination.",
+        "Connects the finding to the low-power design techniques covered later in this course."
+      ],
+      "minWords": 90,
+      "id": "microcontrollers-embedded-mcu-l9-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A microcontroller integrates a core, memory and peripherals, connected by a bus.",
+        "The memory map is the contract between the hardware and the program.",
+        "Pin configuration is a design decision, and leaving pins floating is a common source of unintended current."
+      ],
+      "nextSteps": [
+        "Continue to Module 3, Lesson 10: microcontroller families and device selection.",
+        "Map the peripherals of a device you intend to use."
+      ],
+      "id": "microcontrollers-embedded-mcu-l9-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C7.1",
+          "objectiveIds": [
+            "mcu-l9-obj1",
+            "mcu-l9-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Described the architecture of a microcontroller and the role of the bus and the memory map."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "mcu-l9-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Produced and prioritised hypotheses for an observed current anomaly and the measurements that would distinguish them."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l9-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "ITM_12_Hardware.pdf",
+          "identifier": "DOC-1B11CC49BB25 (sha256 1b11cc49bb25362d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Introduction to Microcontrollers, lecture 12: hardware blocks behind logic gates and the structure of the device."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "MCUs_11_Low_Power.pdf",
+          "identifier": "DOC-8A0AF46F139D (sha256 8a0af46f139d6f02...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Microcontrollers, lecture 11: power consumption in microcontroller systems, and incorrect use of the input and output pins as a common cause."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l9-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "ITM_12_Hardware.pdf",
+      "identifier": "DOC-1B11CC49BB25 (sha256 1b11cc49bb25362d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Introduction to Microcontrollers, lecture 12: hardware blocks behind logic gates and the structure of the device."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "MCUs_11_Low_Power.pdf",
+      "identifier": "DOC-8A0AF46F139D (sha256 8a0af46f139d6f02...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Microcontrollers, lecture 11: power consumption in microcontroller systems, and incorrect use of the input and output pins as a common cause."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l9",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Functional blocks of a microcontroller",
+      "Address decoding and the memory map",
+      "Open drain configuration",
+      "Floating input behaviour"
+    ],
+    "educationalModels": [
+      "Byte-addressable memory in the address-space example",
+      "16-bit address bus as a teaching example"
+    ],
+    "illustrativeData": [
+      "The address space example uses a 16-bit bus typical of small devices"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

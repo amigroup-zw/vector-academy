@@ -198,6 +198,12 @@ export const BLOCK_FIELD_SPECS: Record<ContentBlockType, FieldSpec[]> = {
     { kind: "number", path: "toleranceValue", label: "Tolerance (numeric)" },
     { kind: "text", path: "answerUnit", label: "Answer unit" },
     { kind: "long", path: "tolerance", label: "Tolerance (text)" },
+    {
+      kind: "long",
+      path: "recompute",
+      label: "Recompute expression",
+      hint: "Arithmetic over the input keys, for example: (vs - vload) / i. When set, the reference answer is recalculated from the learner's own inputs.",
+    },
   ],
   questionSet: [
     { kind: "text", path: "heading", label: "Heading" },

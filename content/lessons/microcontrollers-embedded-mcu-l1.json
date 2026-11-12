@@ -1,0 +1,353 @@
+{
+  "id": "microcontrollers-embedded-mcu-l1",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m1",
+  "title": "Number Systems, Prefixes and Data Representation",
+  "subtitle": "From a number on paper to a bit pattern in a register",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "Basic arithmetic and powers of ten"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l1-obj1",
+      "statement": "Convert between binary, decimal and hexadecimal representation.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l1-obj2",
+      "statement": "Apply SI and binary prefixes and distinguish them from each other.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l1-obj3",
+      "statement": "Explain how a character set is encoded and what Gray code is for.",
+      "kind": "know"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Everything a digital system handles is a pattern of bits",
+      "paragraphs": [
+        "A digital system stores and processes numbers and symbols as patterns of ones and zeros. The choice of representation is not neutral: it determines the arithmetic the hardware must perform, the size of the data path and the error behaviour of the system. Decimal is how humans read and write; binary is how hardware operates; hexadecimal is how engineers read and write binary without writing it out bit by bit.",
+        "Prefixes scale a quantity, and there are two families that are easy to confuse. The SI prefixes are powers of ten, so a kilobyte is 1000 bytes. The binary prefixes are powers of two, so a kibibyte is 1024 bytes. The IEC introduced the binary prefixes precisely because the ambiguity had caused real errors in capacity claims. The source material makes the same point, noting the convention of taking k as 1000 and the resulting disagreement over what a megabyte means.",
+        "Not every value is stored as a plain number. ASCII is a character encoding standard in which seven bits give 128 unique codes: the numeric digits first, then the upper-case letters, then the lower-case letters, with the first 32 codes reserved for control characters. UTF-8 extends this so that the character length is a multiple of a byte. Gray code is a different idea entirely: it is a code in which consecutive values differ in only one bit, which is why it is used where a mechanical or optical device must read a position without the ambiguity of a transition between two bits."
+      ],
+      "keyPoints": [
+        "Hexadecimal is a convenient shorthand for binary: four bits to one digit.",
+        "SI prefixes are powers of ten, binary prefixes are powers of two; kB and KiB are not the same.",
+        "ASCII uses 7 bits for 128 codes; Gray code changes one bit at a time so a transition is never ambiguous."
+      ],
+      "note": "The convention of writing k for 1000 and Ki for 1024 is used throughout this course. Always state which one you mean.",
+      "id": "microcontrollers-embedded-mcu-l1-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Bit",
+          "symbol": "b",
+          "unit": "-",
+          "meaning": "The smallest unit of digital information, one of two states."
+        },
+        {
+          "term": "Byte",
+          "symbol": "B",
+          "unit": "-",
+          "meaning": "Eight bits; the addressable unit of most memories."
+        },
+        {
+          "term": "Kibibyte",
+          "symbol": "KiB",
+          "unit": "-",
+          "meaning": "1024 bytes; the binary prefix."
+        },
+        {
+          "term": "ASCII",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Seven-bit character encoding with 128 codes."
+        },
+        {
+          "term": "Gray code",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Code in which consecutive values differ in one bit only."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l1-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Binary value of a bit pattern",
+      "symbol": "N",
+      "expression": "N = sum over i of (b_i * 2^i)",
+      "unit": "-",
+      "description": "Value of a binary number whose bit i has the value b_i.",
+      "kind": "definition",
+      "assumptions": [
+        "Bit i is the coefficient of 2^i, counting from the least significant bit at i = 0."
+      ],
+      "id": "microcontrollers-embedded-mcu-l1-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Hexadecimal to decimal and back",
+      "given": [
+        {
+          "label": "Hexadecimal pattern",
+          "value": "0xB4"
+        },
+        {
+          "label": "Register width",
+          "value": "8 bits"
+        }
+      ],
+      "unknown": "Decimal value and the binary pattern",
+      "method": [
+        "Split each hexadecimal digit into four bits: B = 1011, 4 = 0100.",
+        "Read the binary pattern: 1011 0100.",
+        "Evaluate: 1*128 + 0*64 + 1*32 + 1*16 + 0*8 + 1*4 + 0*2 + 0*1 = 180.",
+        "Check the upper bound: the largest 8-bit value is 255, and 180 is within it."
+      ],
+      "result": "0xB4 = 1011 0100 binary = 180 decimal",
+      "unitCheck": "The result is dimensionless, and it lies within the 0 to 255 range of an 8-bit register.",
+      "assumptions": [
+        "The pattern is unsigned. A signed 8-bit value with the top bit set would be negative."
+      ],
+      "limitations": [
+        "A hexadecimal digit alone does not tell you the width of the register; 0xB4 could be any width that is a multiple of four bits."
+      ],
+      "id": "microcontrollers-embedded-mcu-l1-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A kilobyte is 1024 bytes.",
+          "correction": "A kilobyte is 1000 bytes. 1024 bytes is a kibibyte. The two were long treated as the same, which caused real disputes over advertised capacity."
+        },
+        {
+          "claim": "ASCII can represent any character you can type.",
+          "correction": "ASCII defines 128 codes. Characters outside that range require an extension such as UTF-8, which is why a system that only handles ASCII rejects or substitutes them."
+        },
+        {
+          "claim": "Gray code is a more efficient way of writing ordinary numbers.",
+          "correction": "Gray code uses more bits for the same range and is used only where one-bit-at-a-time transitions matter, such as reading a rotary encoder."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l1-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l1-q1",
+          "question": "The decimal number 200 written in hexadecimal is:",
+          "options": [
+            "C8",
+            "128",
+            "14",
+            "320"
+          ],
+          "correctIndex": 0,
+          "explanation": "200 / 16 = 12 remainder 8, and 12 is C, so 200 = 0xC8.",
+          "hints": [
+            "Divide repeatedly by 16 and keep the remainders.",
+            "200 divided by 16 is 12 remainder 8; 12 written as a hexadecimal digit is C."
+          ],
+          "misconceptions": {
+            "1": "128 is the decimal value of the hexadecimal digit 0x80, not 200.",
+            "2": "14 is the decimal remainder pattern, not the hexadecimal result.",
+            "3": "320 is 200 multiplied by 16, which is not a conversion."
+          },
+          "assesses": [
+            "mcu-l1-obj1"
+          ]
+        },
+        {
+          "id": "mcu-l1-q2",
+          "question": "A memory device stores 2048 bytes. The correct description using binary prefixes is:",
+          "options": [
+            "2 kB",
+            "2 KiB",
+            "2048 kB",
+            "2.048 KiB"
+          ],
+          "correctIndex": 1,
+          "explanation": "2048 bytes = 2 x 1024 bytes = 2 KiB. The binary prefix Ki denotes 1024.",
+          "hints": [
+            "The binary prefix is the power of two; 2^10 is 1024.",
+            "Divide 2048 by 1024 to express it in binary prefixes."
+          ],
+          "misconceptions": {
+            "0": "2 kB is 2000 bytes, which is 48 bytes short of the actual capacity.",
+            "2": "The unit is bytes, not kilobytes.",
+            "3": "2048 bytes is exactly 2 KiB, not 2.048 KiB."
+          },
+          "assesses": [
+            "mcu-l1-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l1-q3",
+          "question": "The main reason Gray code is used to read a rotary encoder is that:",
+          "options": [
+            "It needs fewer bits than binary",
+            "Consecutive positions differ in only one bit, so the transition is never ambiguous",
+            "It is easier to type in hexadecimal",
+            "It allows more positions per revolution"
+          ],
+          "correctIndex": 1,
+          "explanation": "Only one bit changes between consecutive Gray code values, so the intermediate state during a transition cannot be read as a different valid position.",
+          "hints": [
+            "Think about what happens to a binary counter while it is changing.",
+            "Consider the state that a multi-bit binary register passes through on its way from one value to the next."
+          ],
+          "misconceptions": {
+            "0": "Gray code uses the same number of bits for the same range.",
+            "2": "Gray code is not a display format; it is a position encoding.",
+            "3": "The number of positions per revolution is a mechanical property, not an encoding property."
+          },
+          "assesses": [
+            "mcu-l1-obj3"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l1-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A specification says a device must store 512 MB of data, and a second document says the same device has 536870912 bytes of memory. Explain whether the two statements are consistent, and state what you would write in a specification to remove the ambiguity.",
+      "assesses": [
+        "mcu-l1-obj1",
+        "mcu-l1-obj2"
+      ],
+      "criteria": [
+        "Calculates that 512 MB under the binary convention is 512 x 1024 x 1024 = 536870912 bytes, so the two statements are consistent.",
+        "States that the consistency depends on the convention: under the SI convention 512 MB would be 512000000 bytes, which is not the stated figure.",
+        "Explains that the specification is ambiguous because 'MB' was historically used for both conventions.",
+        "Proposes a specification wording that states the byte count directly, or uses the unambiguous IEC symbols MB and MiB.",
+        "Notes that a device's usable capacity is usually slightly less than the nominal figure for other reasons, such as reserved sectors."
+      ],
+      "minWords": 70,
+      "id": "microcontrollers-embedded-mcu-l1-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Hexadecimal is shorthand for binary: one digit is four bits.",
+        "SI prefixes are powers of ten; binary prefixes are powers of two. State which you mean.",
+        "ASCII is a 7-bit code; Gray code changes one bit at a time so transitions are unambiguous."
+      ],
+      "nextSteps": [
+        "Continue to Module 1, Lesson 2: Boolean algebra and logic optimisation.",
+        "Use the worked example when reading a hex dump from a device."
+      ],
+      "id": "microcontrollers-embedded-mcu-l1-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "mcu-l1-obj1",
+            "mcu-l1-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Converted between representations and applied both prefix families correctly."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": [
+            "mcu-l1-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained an encoding choice and identified where an ambiguous specification fails."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l1-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "ITM_1_2.pdf",
+          "identifier": "DOC-1E721E83CF4D (sha256 1e721e83cf4d6484...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Introduction to Microcontrollers, lecture 1-2: number bases, prefixes and the megabyte convention, Gray code, ASCII and UTF-8."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Digital Fundamentals with VHDL Exercises",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for number systems and encodings."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l1-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "ITM_1_2.pdf",
+      "identifier": "DOC-1E721E83CF4D (sha256 1e721e83cf4d6484...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Introduction to Microcontrollers, lecture 1-2: number bases, prefixes and the megabyte convention, Gray code, ASCII and UTF-8."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Digital Fundamentals with VHDL Exercises",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for number systems and encodings."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l1",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Binary positional notation",
+      "Distinction between SI and binary prefixes",
+      "ASCII as a 7-bit code",
+      "One-bit change property of Gray code"
+    ],
+    "educationalModels": [
+      "Unsigned integers unless stated",
+      "8-bit register width in the worked example"
+    ],
+    "illustrativeData": [
+      "The 0xB4 conversion example"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "id": "network-analysis-dc-phase2-l4",
+  "courseId": "network-analysis-dc-phase2",
+  "moduleId": "na-m2",
+  "title": "Superposition, Thevenin and Norton",
+  "subtitle": "Network theorems from Electronics_L2",
+  "estimatedMinutes": 45,
+  "prerequisites": [
+    "network-analysis-dc-phase2-l3"
+  ],
+  "objectives": [
+    {
+      "id": "na-l4-obj1",
+      "statement": "Apply superposition (linear circuits only).",
+      "kind": "do"
+    },
+    {
+      "id": "na-l4-obj2",
+      "statement": "Find Thevenin equivalent (V_th, R_th).",
+      "kind": "do"
+    },
+    {
+      "id": "na-l4-obj3",
+      "statement": "Find Norton equivalent and perform source transformation.",
+      "kind": "do"
+    },
+    {
+      "id": "na-l4-obj4",
+      "statement": "Apply equivalent circuits to load analysis.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "na-l4-b1",
+      "type": "explanation",
+      "heading": "Source provenance",
+      "paragraphs": [
+        "Derived from Electronics_L2 Network Theorems section. Validated against lab guide."
+      ],
+      "keyPoints": [
+        "Source-traceable"
+      ]
+    },
+    {
+      "id": "na-l4-b2",
+      "type": "explanation",
+      "heading": "Superposition",
+      "paragraphs": [
+        "In linear circuits with multiple independent sources, response = sum of responses with each source alone (others replaced: voltage sources short, current sources open)."
+      ],
+      "keyPoints": [
+        "Linear circuits only",
+        "Replace sources appropriately"
+      ]
+    },
+    {
+      "id": "na-l4-b3",
+      "type": "explanation",
+      "heading": "Thevenin's theorem",
+      "paragraphs": [
+        "Any linear two-terminal circuit can be replaced by V_th in series with R_th. V_th = open-circuit voltage, R_th = equivalent resistance with independent sources removed."
+      ],
+      "keyPoints": [
+        "Simplifies load analysis"
+      ]
+    },
+    {
+      "id": "na-l4-b4",
+      "type": "explanation",
+      "heading": "Norton and source transformation",
+      "paragraphs": [
+        "Norton: I_N in parallel with R_N, R_N = R_th, I_N = V_th/R_th. Source transformation converts between forms."
+      ],
+      "keyPoints": [
+        "I_N = V_th/R_th"
+      ]
+    },
+    {
+      "id": "na-l4-b5",
+      "type": "workedExample",
+      "heading": "Worked example: Source transformation",
+      "given": [
+        {
+          "label": "Voltage source",
+          "value": "12 V in series with 6 Ω"
+        }
+      ],
+      "unknown": "Norton equivalent",
+      "method": [
+        "I_N = 12/6 = 2 A",
+        "R_N = 6 Ω",
+        "Norton: 2 A current source in parallel with 6 Ω"
+      ],
+      "result": "2 A || 6 Ω",
+      "unitCheck": "Correct",
+      "assumptions": [
+        "Linear"
+      ]
+    },
+    {
+      "id": "na-l4-b6",
+      "type": "guidedCalculation",
+      "heading": "Guided calculation: Thevenin equivalent",
+      "prompt": "Find Thevenin equivalent of a simple voltage divider seen from terminals (conceptual).",
+      "inputs": [
+        {
+          "key": "v",
+          "label": "Source voltage",
+          "value": 10,
+          "unit": "V"
+        },
+        {
+          "key": "r1",
+          "label": "R1",
+          "value": 2,
+          "unit": "kΩ"
+        },
+        {
+          "key": "r2",
+          "label": "R2",
+          "value": 3,
+          "unit": "kΩ"
+        }
+      ],
+      "steps": [
+        "V_th = V*(R2/(R1+R2))",
+        "R_th = R1||R2"
+      ],
+      "answer": "V_th = 6 V, R_th = 1.2 kΩ",
+      "numericAnswer": 6,
+      "toleranceValue": 0.01,
+      "answerUnit": "V",
+      "tolerance": "1%",
+      "recompute": "v * r2 / (r1 + r2)"
+    },
+    {
+      "id": "network-analysis-dc-phase2-l4-qs1",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "na-l4-q1",
+          "question": "A 12 V source and a 6 V source act on a linear network, each through a 1 kohm resistor. Using superposition, the contribution of the 12 V source alone is found by:",
+          "options": [
+            "Replacing the 6 V source with a short circuit",
+            "Replacing the 12 V source with a short circuit",
+            "Adding both sources together",
+            "Replacing both sources with open circuits"
+          ],
+          "correctIndex": 0,
+          "explanation": "In superposition each source is considered alone, with all other independent sources deactivated: a voltage source becomes a short circuit and a current source becomes an open circuit.",
+          "hints": [
+            "Each source is considered on its own.",
+            "To deactivate a voltage source, replace it with a short circuit."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "That would find the contribution of the 6 V source, not the 12 V source.",
+            "2": "Superposition sums contributions; it does not add the sources in the original circuit.",
+            "3": "Opening the other sources would isolate nothing and leave the network undefined."
+          },
+          "assesses": [
+            "na-l4-obj1"
+          ]
+        },
+        {
+          "id": "na-l4-q2",
+          "question": "A 12 V source with a 4 kohm series resistance feeds a 2 kohm load. The Thevenin voltage seen by the load is:",
+          "options": [
+            "12 V",
+            "8 V",
+            "4 V",
+            "6 V"
+          ],
+          "correctIndex": 0,
+          "explanation": "The Thevenin voltage is the open-circuit voltage at the load terminals, which is the full 12 V of the source. The Thevenin resistance is 4 kohm, found by deactivating the source.",
+          "hints": [
+            "Thevenin voltage is measured with the load removed.",
+            "With the load removed there is no drop across the 4 kohm resistor, so the terminal voltage is the source voltage."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "8 V is the voltage across the load when it is connected, not the open-circuit voltage.",
+            "2": "4 V would be the drop across the internal resistance with the load connected.",
+            "3": "6 V would result from a resistive divider that does not exist in this circuit."
+          },
+          "assesses": [
+            "na-l4-obj2"
+          ]
+        },
+        {
+          "id": "na-l4-q3",
+          "question": "A Norton equivalent has a current source of 3 mA and a parallel resistance of 2 kohm. Its Thevenin equivalent has a voltage of:",
+          "options": [
+            "6 V",
+            "3 mV",
+            "1.5 V",
+            "9 V"
+          ],
+          "correctIndex": 0,
+          "explanation": "The Thevenin voltage equals the Norton current multiplied by the Norton resistance: V_th = I_N x R_N = 3 mA x 2 kohm = 6 V.",
+          "hints": [
+            "A source transformation converts Norton to Thevenin without changing the external behaviour.",
+            "V_th = I_N x R_N."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "3 mV mixes current and resistance units.",
+            "2": "1.5 V would come from halving the product without reason.",
+            "3": "9 V would come from multiplying by three instead of two."
+          },
+          "assesses": [
+            "na-l4-obj3"
+          ]
+        },
+        {
+          "id": "na-l4-q4",
+          "question": "A network has a Thevenin equivalent of 10 V in series with 5 ohm. A 5 ohm load is connected. The load current is:",
+          "options": [
+            "1 A",
+            "2 A",
+            "0.5 A",
+            "5 A"
+          ],
+          "correctIndex": 0,
+          "explanation": "Total resistance = 5 + 5 = 10 ohm, so I = 10 V / 10 ohm = 1 A. Half the source voltage is dropped across the load.",
+          "hints": [
+            "The load and the Thevenin resistance are in series as far as the source is concerned.",
+            "I = V_th / (R_th + R_L) = 10 / (5 + 5) = 1 A."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "2 A would be the current if the Thevenin resistance were ignored.",
+            "2": "0.5 A would result from dividing by 20 ohm.",
+            "3": "5 A would be the current if the source were 50 V."
+          },
+          "assesses": [
+            "na-l4-obj4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l4-s1",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Key concepts covered",
+        "Apply to problems"
+      ],
+      "nextSteps": [
+        "Continue to Lesson 5: Mesh and Nodal Analysis."
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l4-r1",
+      "type": "references",
+      "heading": "References",
+      "items": [
+        {
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics_L2.pdf",
+          "identifier": "DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Subject: electronics."
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l4-m1",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Current is used up",
+          "correction": "Charge is conserved"
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l4-p1",
+      "type": "practical",
+      "objective": "Practice application",
+      "steps": [
+        "Apply method",
+        "Verify units"
+      ],
+      "safety": []
+    },
+    {
+      "id": "network-analysis-dc-phase2-l4-or1",
+      "type": "openResponse",
+      "heading": "Reflection",
+      "prompt": "Explain why units and assumptions matter in circuit analysis.",
+      "assesses": [
+        "na-l4-obj1"
+      ],
+      "criteria": [
+        "Uses correct terminology",
+        "References units/assumptions"
+      ],
+      "minWords": 20
+    },
+    {
+      "id": "network-analysis-dc-phase2-l4-ce1",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "na-l4-obj1",
+            "na-l4-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Worked calculations with correct units, stated assumptions and a unit check."
+        },
+        {
+          "competencyId": "C1.6",
+          "objectiveIds": [
+            "na-l4-obj3",
+            "na-l4-obj4"
+          ],
+          "evidenceType": "simulated",
+          "note": "Guided laboratory investigation comparing theoretical and measured results."
+        }
+      ]
+    }
+  ],
+  "assessment": {
+    "objectives": [
+      "na-l4-obj1",
+      "na-l4-obj2",
+      "na-l4-obj3",
+      "na-l4-obj4"
+    ],
+    "passThreshold": 0.7
+  },
+  "references": [
+    {
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics_L2.pdf",
+      "identifier": "DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Subject: electronics."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "vector-phase2-pilot",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Derived from university Electronics materials (Electronics_L1/L2, lab guides) with validation and provenance. Lesson network-analysis-dc-phase2-l4."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Ohm's law for ohmic elements",
+      "KCL and KVL (conservation laws)",
+      "Superposition for linear circuits",
+      "Thevenin/Norton theorems"
+    ],
+    "educationalModels": [
+      "Resistors modeled as linear elements",
+      "Sources ideal unless stated"
+    ],
+    "illustrativeData": [
+      "Values chosen for educational clarity"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Follow safe practice in laboratory work"
+    ]
+  }
+}

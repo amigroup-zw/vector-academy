@@ -1,0 +1,350 @@
+{
+  "id": "microcontrollers-embedded-mcu-l3",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m1",
+  "title": "Combinational Logic: Design and Realisation",
+  "subtitle": "From a specification to a working circuit, and knowing when it is wrong",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "mcu-l2 Boolean algebra and logic optimisation"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l3-obj1",
+      "statement": "Derive the truth table of a combinational function from its specification.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l3-obj2",
+      "statement": "Implement a function using decoders, multiplexers and gates.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l3-obj3",
+      "statement": "Explain propagation delay and the cause of static hazards.",
+      "kind": "know"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Specification, truth table, implementation",
+      "paragraphs": [
+        "Combinational logic is the part of a digital system whose output depends only on the present inputs. It has no memory. The design always proceeds in the same order: write the specification in words, build the truth table, write the function from the truth table, reduce it, and only then choose the implementation. Skipping the truth table is the most common cause of a circuit that is nearly right, because a sentence in a specification almost always carries an implied default condition that the truth table forces you to make explicit.",
+        "The implementation choice follows from the function. A multiplexer selects one of several inputs under the control of a binary address, so an n-to-1 multiplexer implements any function of n variables directly. A decoder converts a binary code into a set of mutually exclusive outputs, one of which is high for each input combination, so it implements any function as an OR of selected minterms. Simple gates are better when the reduced function is small, and programmable arrays are better when the function is large or likely to change.",
+        "Real gates are not instantaneous. Each has a propagation delay between its input changing and its output settling, and different gates have different delays. Two consequences follow. First, the outputs of a circuit are not valid at the same instant after an input change, so a design must be analysed for the slowest path. Second, when two terms of a sum overlap, a hazard can appear: during the transition the two terms can momentarily both be false, and a static-1 hazard produces a spurious pulse even though the steady-state logic is correct. The standard defence is to add a consensus term, which is redundant in Boolean terms and harmless in steady state, but removes the pulse."
+      ],
+      "keyPoints": [
+        "Always build the truth table: it forces the default conditions into the open.",
+        "A multiplexer implements any function of its address inputs; a decoder implements a sum of minterms.",
+        "A static hazard is a momentary wrong output caused by unequal gate delays, cured by a consensus term."
+      ],
+      "note": "The source lecture covers combinational circuits, their analysis and their implementation with standard blocks.",
+      "id": "microcontrollers-embedded-mcu-l3-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Combinational logic",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Logic whose output depends only on the present inputs."
+        },
+        {
+          "term": "Multiplexer",
+          "symbol": "MUX",
+          "unit": "-",
+          "meaning": "Block that selects one of several inputs under a binary address."
+        },
+        {
+          "term": "Decoder",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Block that produces one active output for each input combination."
+        },
+        {
+          "term": "Propagation delay",
+          "symbol": "t_p",
+          "unit": "s",
+          "meaning": "Delay between an input change and the output settling."
+        },
+        {
+          "term": "Static hazard",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Momentary incorrect output caused by unequal path delays."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l3-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Implementation of a function with a multiplexer",
+      "symbol": "F",
+      "expression": "F = MUX(select lines: the function's variables; data inputs: the function's value for that selection)",
+      "unit": "-",
+      "description": "An n-to-1 multiplexer implements any function of n variables by wiring each data input to the function's value for that address.",
+      "kind": "relationship",
+      "assumptions": [
+        "The select inputs are the function's variables.",
+        "Only one data input is active at a time."
+      ],
+      "id": "microcontrollers-embedded-mcu-l3-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Implementing a function with a 4-to-1 multiplexer",
+      "given": [
+        {
+          "label": "Function",
+          "value": "F = 1 when the two-bit input is 01, 10 or 11"
+        },
+        {
+          "label": "Available block",
+          "value": "4-to-1 multiplexer"
+        }
+      ],
+      "unknown": "The data input connections",
+      "method": [
+        "List the address combinations and the required output: 00 -> 0, 01 -> 1, 10 -> 1, 11 -> 1.",
+        "Connect each data input to the value the function requires for that address.",
+        "Data input 0 is tied to 0; data inputs 1, 2 and 3 are tied to 1.",
+        "Connect the two function variables to the select lines."
+      ],
+      "result": "D0 = 0, D1 = D2 = D3 = 1, with the variables on the select lines",
+      "unitCheck": "The implementation has four data inputs and the function has four distinct input combinations, so every combination is covered exactly once.",
+      "assumptions": [
+        "A single multiplexer is sufficient because the function depends on only two variables."
+      ],
+      "limitations": [
+        "The function must not depend on more variables than the multiplexer has select lines."
+      ],
+      "id": "microcontrollers-embedded-mcu-l3-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A combinational circuit can hold a value between clock cycles.",
+          "correction": "That is the definition of sequential logic. A combinational output is a function of the inputs alone and settles whenever the inputs settle."
+        },
+        {
+          "claim": "If the truth table is right the circuit must work.",
+          "correction": "The truth table gives the steady-state function. Hazards can still produce momentary wrong outputs because real gates have different delays."
+        },
+        {
+          "claim": "A hazard is a fault in the logic design.",
+          "correction": "A hazard is a timing artefact of a correct design. It is cured by a redundant consensus term, not by rewriting the function."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l3-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l3-q1",
+          "question": "A combinational circuit's output depends on:",
+          "options": [
+            "The present inputs and the previous outputs",
+            "The present inputs only",
+            "A clock edge",
+            "The power supply voltage only"
+          ],
+          "correctIndex": 1,
+          "explanation": "Combinational logic has no memory, so the output is a function of the present inputs alone.",
+          "hints": [
+            "Consider whether such a circuit can remember anything."
+          ],
+          "misconceptions": {
+            "0": "Depending on previous outputs would make the circuit sequential.",
+            "2": "A clock edge is what distinguishes sequential logic.",
+            "3": "The supply voltage affects speed and reliability, not the logical function."
+          },
+          "assesses": [
+            "mcu-l3-obj1"
+          ]
+        },
+        {
+          "id": "mcu-l3-q2",
+          "question": "A static-1 hazard on a sum of terms is most simply cured by:",
+          "options": [
+            "Replacing the gates with faster ones",
+            "Adding a consensus term that is redundant in Boolean terms",
+            "Adding more variables to the truth table",
+            "Replacing the circuit with a microcontroller"
+          ],
+          "correctIndex": 1,
+          "explanation": "The consensus term covers the transition interval. It does not change the function in steady state, so the logic remains correct.",
+          "hints": [
+            "The cure must not change the function the circuit computes."
+          ],
+          "misconceptions": {
+            "0": "Faster gates reduce the risk but do not remove the cause, which is unequal path delays.",
+            "2": "Adding variables does not address a timing artefact.",
+            "3": "That is a redesign, not a cure, and it is not what a hazard calls for."
+          },
+          "assesses": [
+            "mcu-l3-obj3"
+          ]
+        },
+        {
+          "id": "mcu-l3-q3",
+          "question": "A 4-to-1 multiplexer is used to implement a function of three variables. The implementation is:",
+          "options": [
+            "Directly possible, because a 4-to-1 multiplexer has four inputs",
+            "Not directly possible with one multiplexer, because it has only two select lines",
+            "Possible only if the function is symmetric",
+            "Possible only with an active-low select"
+          ],
+          "correctIndex": 1,
+          "explanation": "A 4-to-1 multiplexer has two select lines, so it selects among four combinations of two variables. A third variable needs a second stage or a wider multiplexer.",
+          "hints": [
+            "How many select lines does a 4-to-1 multiplexer have?"
+          ],
+          "misconceptions": {
+            "0": "The data inputs are not the variables; the select lines are.",
+            "2": "Symmetry does not change the number of select lines available.",
+            "3": "Select polarity is not the limitation."
+          },
+          "assesses": [
+            "mcu-l3-obj2"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l3-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A control system must assert an alarm when either of two safety switches is open. The circuit is built from two normally-closed switches in series with an alarm relay, and the relay drops out briefly during a single switch transition, which has caused an unplanned system restart. Explain the cause using the ideas of this lesson and propose a correction.",
+      "assesses": [
+        "mcu-l3-obj3",
+        "mcu-l3-obj1"
+      ],
+      "criteria": [
+        "Explains that the alarm is the OR of the two switch states, so the function is F = S1 + S2.",
+        "Explains that when one switch changes, unequal propagation delays along the two paths briefly leave both terms false, producing a static-1 hazard and a momentary false output.",
+        "Proposes adding a consensus term, here S1 x S2, which is redundant in Boolean terms and removes the pulse.",
+        "Notes the practical alternative of filtering or de-bouncing the alarm input, and states the cost of each approach.",
+        "Notes that the safety consequence must be assessed: a momentary false alarm or a momentary dropout of a safety function has different implications, and the correction must not weaken the safety function."
+      ],
+      "minWords": 90,
+      "id": "microcontrollers-embedded-mcu-l3-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Specification, then truth table, then function, then implementation.",
+        "A multiplexer implements any function of its select variables; a decoder implements a sum of minterms.",
+        "Hazards come from unequal gate delays and are cured by a redundant consensus term."
+      ],
+      "nextSteps": [
+        "Continue to Module 2, Lesson 4: latches, flip-flops and multivibrators.",
+        "Practise building a truth table from a written safety requirement."
+      ],
+      "id": "microcontrollers-embedded-mcu-l3-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C7.2",
+          "objectiveIds": [
+            "mcu-l3-obj1",
+            "mcu-l3-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Derived a truth table and selected a correct implementation from standard blocks."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "mcu-l3-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Diagnosed a transient symptom from first principles and proposed a correct fix."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l3-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "ITM_4_Comb_logic.pdf",
+          "identifier": "DOC-19FEF6BA3DC6 (sha256 19fef6ba3dc6c96b...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Introduction to Microcontrollers, lecture 4: combinational logic circuits and their analysis."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Digital Fundamentals with VHDL Exercises",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for multiplexers, decoders and hazards."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l3-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "ITM_4_Comb_logic.pdf",
+      "identifier": "DOC-19FEF6BA3DC6 (sha256 19fef6ba3dc6c96b...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Introduction to Microcontrollers, lecture 4: combinational logic circuits and their analysis."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Digital Fundamentals with VHDL Exercises",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for multiplexers, decoders and hazards."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l3",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Combinational logic as a function of present inputs",
+      "Multiplexer and decoder implementation",
+      "Static hazards and the consensus term"
+    ],
+    "educationalModels": [
+      "Two-variable functions in the worked example",
+      "Zero and one logic levels"
+    ],
+    "illustrativeData": [
+      "The switch and relay example is an illustrative scenario"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

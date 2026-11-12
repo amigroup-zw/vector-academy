@@ -1,738 +1,759 @@
 {
-    "id":  "pv-array-faults",
-    "courseId":  "solar-pv-pilot",
-    "moduleId":  "pv-pilot-m2",
-    "title":  "Array Faults and Diagnostics",
-    "subtitle":  "Reading the datasheet, understanding shading and mismatch, and finding the fault from evidence",
-    "estimatedMinutes":  70,
-    "prerequisites":  [
-                          "Photovoltaic Conversion (module characteristics and temperature response)",
-                          "String Sizing and Inverter Compatibility (configuration and limits)"
-                      ],
-    "objectives":  [
-                       {
-                           "id":  "pvf-obj-1",
-                           "statement":  "Interpret a module datasheet extract to establish ratings, tolerances and the limits that constrain the installation design.",
-                           "kind":  "do"
-                       },
-                       {
-                           "id":  "pvf-obj-2",
-                           "statement":  "Explain quantitatively how partial shading, cell mismatch and bypass diodes change string current and string power.",
-                           "kind":  "do"
-                       },
-                       {
-                           "id":  "pvf-obj-3",
-                           "statement":  "Distinguish the characteristic signatures of shading, soiling, bypass diode failure, connector faults, degradation and hot spots from operating data.",
-                           "kind":  "prove"
-                       },
-                       {
-                           "id":  "pvf-obj-4",
-                           "statement":  "Design a safe diagnostic test sequence in which each test discriminates between the remaining hypotheses.",
-                           "kind":  "do"
-                       },
-                       {
-                           "id":  "pvf-obj-5",
-                           "statement":  "Justify a diagnosis with evidence, state its limits, and define a verification that would confirm the repair.",
-                           "kind":  "prove"
-                       }
-                   ],
-    "blocks":  [
-                   {
-                       "id":  "pvf-b01",
-                       "type":  "explanation",
-                       "heading":  "1. Learning context and prerequisites",
-                       "paragraphs":  [
-                                          "An array is the part of a photovoltaic installation most likely to be misdiagnosed, because the visible symptom ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â production below expectation ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â is shared by many causes. A resource problem, a temperature problem, soiling, shading, cell mismatch, a failed bypass diode, a high-resistance connector, module degradation and an inverter setting error all present as \u0027less energy than expected\u0027.",
-                                          "Separating them requires a method, not a guess. This lesson develops that method: reading the datasheet to establish what the equipment should do, understanding how shading and mismatch propagate through a series string, learning the signature each fault leaves in operating data, and designing a test sequence in which every measurement eliminates at least one candidate."
-                                      ],
-                       "keyPoints":  [
-                                         "The symptom is shared; the signature is not.",
-                                         "A measurement that cannot distinguish two hypotheses is worth nothing.",
-                                         "Begin with non-invasive measurements and preserve evidence before dismantling anything."
-                                     ]
-                   },
-                   {
-                       "id":  "pvf-b02",
-                       "type":  "datasheet",
-                       "heading":  "2. Module datasheet extract (illustrative)",
-                       "caption":  "Extract from the datasheet of the illustrative Vector module, including the tolerance band that a design must carry.",
-                       "illustrative":  true,
-                       "note":  "Teaching data produced for Vector. Not a manufacturer datasheet and not usable for procurement.",
-                       "rows":  [
-                                    {
-                                        "label":  "Rated power Pmp",
-                                        "value":  "306 W ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â± 2 %"
-                                    },
-                                    {
-                                        "label":  "Voc (STC)",
-                                        "value":  "41.0 V ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â± 2 %"
-                                    },
-                                    {
-                                        "label":  "Isc (STC)",
-                                        "value":  "9.5 A ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â± 4 %"
-                                    },
-                                    {
-                                        "label":  "Vmp (STC)",
-                                        "value":  "34.0 V ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â± 2 %"
-                                    },
-                                    {
-                                        "label":  "Imp (STC)",
-                                        "value":  "9.0 A ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â± 4 %"
-                                    },
-                                    {
-                                        "label":  "Power temperature coefficient",
-                                        "value":  "-0.35 %/ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â± 0.05"
-                                    },
-                                    {
-                                        "label":  "Voc temperature coefficient",
-                                        "value":  "-0.29 %/ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C"
-                                    },
-                                    {
-                                        "label":  "Maximum system voltage",
-                                        "value":  "1000 V DC"
-                                    },
-                                    {
-                                        "label":  "Maximum series fuse",
-                                        "value":  "20 A"
-                                    },
-                                    {
-                                        "label":  "Bypass diodes",
-                                        "value":  "3 per module"
-                                    },
-                                    {
-                                        "label":  "Mechanical",
-                                        "value":  "1.72 mÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â² active area, 22 kg, 45 mm frame"
-                                    }
-                                ]
-                   },
-                   {
-                       "id":  "pvf-b03",
-                       "type":  "explanation",
-                       "heading":  "3. What the datasheet does and does not tell you",
-                       "paragraphs":  [
-                                          "The datasheet is a set of measurements under stated conditions, with tolerances. Three things follow for the designer.",
-                                          "First, the tolerance bands are part of the specification. A string designed at the nominal maximum Voc can exceed the inverter limit on the highest-tolerance module at the lowest temperature, which is why a cold-design calculation carries an allowance.",
-                                          "Second, datasheet values are reference values. The rated Voc is not the voltage the module produces in the field; it is the voltage at 25 ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C with no load and 1000 W/mÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â².",
-                                          "Third, the datasheet does not describe the failure modes you will meet in service: degradation, potential-induced degradation, hot spots, connector corrosion and bypass diode failure are all outside the datasheet. Datasheet data is the baseline against which field behaviour is judged, not a description of the equipment you actually have on the roof."
-                                      ]
-                   },
-                   {
-                       "id":  "pvf-b04",
-                       "type":  "explanation",
-                       "heading":  "4. Shading, mismatch and bypass diodes in a series string",
-                       "paragraphs":  [
-                                          "All modules in a series string carry the same current. That single constraint explains the behaviour of every string-level fault involving shading.",
-                                          "If one module is shaded, it cannot supply the current its unshaded neighbours demand. Without bypass diodes, the string current falls to the shaded module\u0027s capability and the entire string\u0027s power collapses ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â a loss far greater than the shaded area. This is why a small obstruction can destroy the output of a large array.",
-                                          "Bypass diodes change the outcome. Each module contains three diodes, one per parallel group of cells. When the unshaded modules try to force more current through a shaded group than it can supply, the diode conducts and shunts that group, sacrificing the group\u0027s voltage so that the remaining modules can run at their normal current. The string then loses roughly one module\u0027s share of the voltage.",
-                                          "Cell mismatch behaves similarly but without a sharp transition: a weak cell limits the current for the whole string, and the loss grows with the number of cells affected. Module-level power electronics ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â a bypass diode per cell or a module-level converter ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â remove both effects at the cost of cost and complexity."
-                                      ]
-                   },
-                   {
-                       "id":  "pvf-b05",
-                       "type":  "table",
-                       "heading":  "5. Fault signatures in operating data",
-                       "caption":  "How common array faults present in measured operating data. Signatures are indicative and must be confirmed with discriminating tests; several faults share a signature.",
-                       "illustrative":  true,
-                       "columns":  [
-                                       "Fault",
-                                       "Signature in output data",
-                                       "Distinguishing test"
-                                   ],
-                       "rows":  [
-                                    [
-                                        "Partial shading",
-                                        "Output drops at particular times of day, or on one string only",
-                                        "Compare string currents at the affected hour; image the site at the same time"
-                                    ],
-                                    [
-                                        "Soiling",
-                                        "Progressive loss over weeks, worst after rain-free periods",
-                                        "Compare a soiled module\u0027s Isc with a clean reference in the same conditions"
-                                    ],
-                                    [
-                                        "Bypass diode failure (short)",
-                                        "String Voc lower than expected by one module\u0027s worth",
-                                        "Measure Voc in daylight with the string unloaded"
-                                    ],
-                                    [
-                                        "Bypass diode failure (open)",
-                                        "String current collapses with the module shaded",
-                                        "Shade-test each module in turn and observe the string response"
-                                    ],
-                                    [
-                                        "Connector / interconnect fault",
-                                        "Output falls with temperature, recovers when cool",
-                                        "Thermographic survey under load; measure connector temperature rise"
-                                    ],
-                                    [
-                                        "Cell mismatch",
-                                        "Output below the string\u0027s calculated value at all times",
-                                        "Compare string Voc and Isc against calculated values"
-                                    ],
-                                    [
-                                        "Module degradation / PID",
-                                        "Gradual loss of power with unchanged resource",
-                                        "Performance-ratio trend; comparison with a reference module of the same batch"
-                                    ],
-                                    [
-                                        "Inverter clipping or misconfiguration",
-                                        "Output capped regardless of resource",
-                                        "Compare logged DC voltage with the inverter\u0027s configured limits"
-                                    ]
-                                ]
-                   },
-                   {
-                       "id":  "pvf-b06",
-                       "type":  "workedExample",
-                       "heading":  "6. Worked example ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â quantifying a shading loss",
-                       "given":  [
-                                     {
-                                         "label":  "String configuration",
-                                         "value":  "10 modules in series, 2 strings in parallel"
-                                     },
-                                     {
-                                         "label":  "Module rating",
-                                         "value":  "306 W (illustrative)"
-                                     },
-                                     {
-                                         "label":  "Shading",
-                                         "value":  "one module 50 % shaded, on one string only"
-                                     },
-                                     {
-                                         "label":  "Bypass diodes",
-                                         "value":  "fitted, healthy"
-                                     },
-                                     {
-                                         "label":  "Operating irradiance",
-                                         "value":  "800 W/mÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â²"
-                                     }
-                                 ],
-                       "unknown":  "Power lost by the array as a result of the shading, and the mechanism",
-                       "method":  [
-                                      "Step 1 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â unshaded reference: 20 modules at 800 W/mÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â² with a 0.35 %/ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C power coefficient at 45 ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C cell temperature give about 20 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 306 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 0.8 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 0.93 = 4553 W.",
-                                      "Step 2 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â shaded module without bypass: the shaded module\u0027s current falls to roughly half, so the string current falls to about 4.5 A. The unshaded modules in that string then operate near their open-circuit region, contributing voltage but almost no current, so the string\u0027s power collapses to a small fraction.",
-                                      "Step 3 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â shaded module with bypass: the shaded group\u0027s bypass diode conducts, the shaded module contributes almost no voltage, and the string runs at the unshaded current of about 8.6 A with nine modules of voltage. String power ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â°Ãƒâ€¹Ã¢â‚¬Â  9 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 306 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â (800/1000) ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 0.93 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â°Ãƒâ€¹Ã¢â‚¬Â  2048 W against an unshaded string of about 2277 W, a loss of about 10 %.",
-                                      "Step 4 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â array loss: only one of the two strings is affected, so the array loses about 5 %, not 50 %.",
-                                      "Step 5 ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â interpretation: the loss is set by topology, not by the shaded area. Two strings of ten are far more exposed than five strings of four; the same shade on a five-module string would cost proportionally more."
-                                  ],
-                       "result":  "With healthy bypass diodes the array loses roughly 5 %; without them the same shading would cost the shaded string almost entirely, i.e. roughly 50 % of the array.",
-                       "unitCheck":  "Power losses are quoted as a fraction of the unshaded reference power in watts; the ratio is dimensionless.",
-                       "assumptions":  [
-                                           "Bypass diodes conduct fully and the shaded module is shaded uniformly over its area.",
-                                           "Cell temperature is the same for all modules.",
-                                           "All data are illustrative."
-                                       ],
-                       "limitations":  [
-                                           "Real shading is rarely uniform and rarely static; the calculation is a first-order comparison.",
-                                           "Partial shading also alters the module\u0027s own I-V curve, which the simplified model does not capture.",
-                                           "The estimate ignores soiling and the additional loss from the mismatch caused by the bypassed module."
-                                       ]
-                   },
-                   {
-                       "id":  "pvf-b06b",
-                       "type":  "equation",
-                       "heading":  "6b. The shading-loss relationship",
-                       "symbol":  "dP / P_ref",
-                       "expression":  "dP/P_ref = 1/n (with bypass diodes); approximately 1 (without bypass diodes)",
-                       "unit":  "-",
-                       "kind":  "relationship",
-                       "description":  "Fractional loss of string power caused by one fully shaded module in a string of n modules, comparing bypassed and unbypassed behaviour.",
-                       "assumptions":  [
-                                           "The shaded module is bypassed completely and the remaining modules operate at their unshaded maximum power point.",
-                                           "The bypass diode conducts without significant voltage drop and the string current is limited by the unshaded modules.",
-                                           "Without bypass diodes the shaded module cannot supply the string current, so the string contributes almost no power.",
-                                           "Uniform cell temperature and no other losses."
-                                       ]
-                   },
-                   {
-                       "id":  "pvf-b07",
-                       "type":  "guidedCalculation",
-                       "heading":  "7. Guided calculation ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â string loss from a shaded module",
-                       "prompt":  "Calculate the power lost by a string when one module is shaded, with and without bypass diodes, and compare it with the unshaded reference.",
-                       "inputs":  [
-                                      {
-                                          "key":  "n",
-                                          "label":  "Modules in the string",
-                                          "value":  10,
-                                          "unit":  "modules",
-                                          "options":  [
-                                                          6,
-                                                          8,
-                                                          10,
-                                                          12,
-                                                          16
-                                                      ]
-                                      },
-                                      {
-                                          "key":  "pmp",
-                                          "label":  "Module rated power",
-                                          "value":  306,
-                                          "unit":  "W"
-                                      },
-                                      {
-                                          "key":  "g",
-                                          "label":  "Irradiance",
-                                          "value":  800,
-                                          "unit":  "W/mÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â²",
-                                          "options":  [
-                                                          400,
-                                                          600,
-                                                          800,
-                                                          1000
-                                                      ]
-                                      },
-                                      {
-                                          "key":  "dt",
-                                          "label":  "Cell temperature rise above 25 ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C",
-                                          "value":  20,
-                                          "unit":  "ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°C"
-                                      },
-                                      {
-                                          "key":  "shade",
-                                          "label":  "Shaded fraction of one module",
-                                          "value":  50,
-                                          "unit":  "%",
-                                          "options":  [
-                                                          25,
-                                                          50,
-                                                          75,
-                                                          100
-                                                      ]
-                                      }
-                                  ],
-                       "steps":  [
-                                     "Unshaded string power: P_ref = n ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Pmp ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â (G/1000) ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â (1 - 0.0035 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ÃƒÆ’Ã…Â½ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂT).",
-                                     "With bypass diodes: the shaded module is bypassed, so P_bypass ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â°Ãƒâ€¹Ã¢â‚¬Â  (n - 1) ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Pmp ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â (G/1000) ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â (1 - 0.0035 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â ÃƒÆ’Ã…Â½ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂT).",
-                                     "Loss fraction with bypass: 1 - (n - 1)/n.",
-                                     "Without bypass diodes: the string current collapses to the shaded module\u0027s capability, so the string contributes almost no power; treat the loss as effectively the whole string.",
-                                     "State which case you are in and why the difference matters for string layout."
-                                 ],
-                       "answer":  "P_ref = 10 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 306 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 0.8 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 0.93 = 2276 W. With bypass diodes: P_bypass = 9 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 306 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 0.8 ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 0.93 = 2049 W, a loss of 227 W or 10.0 % of the string. Without bypass diodes the loss approaches the whole string. The consequence for design: the same shade costs 1/n of a string, so more, shorter strings reduce exposure.",
-                       "numericAnswer":  227,
-                       "toleranceValue":  8,
-                       "answerUnit":  "W",
-                       "tolerance":  "State whether you are calculating the loss with or without bypass diodes, and justify that choice from the evidence you would expect to see."
-                   },
-                   {
-                       "id":  "pvf-b08",
-                       "type":  "scenario",
-                       "heading":  "8. Engineering scenario ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â underproduction on a specific string",
-                       "title":  "Intermittent underproduction traced to one string",
-                       "context":  "A 60-module array is reported to produce about 12 % less than modelled on clear days. Monitoring shows one string producing roughly half of the others in the afternoon, recovering in the morning. The site has a parapet to the south-west. You are asked to find the cause, fix it and explain what you did.",
-                       "data":  [
-                                    {
-                                        "label":  "Array",
-                                        "value":  "6 strings ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 10 modules, 3 parallel strings per MPPT input"
-                                    },
-                                    {
-                                        "label":  "Reported symptom",
-                                        "value":  "12 % below modelled on clear days"
-                                    },
-                                    {
-                                        "label":  "Monitoring",
-                                        "value":  "String 4 current falls to about half after 13:00; string 5 unaffected"
-                                    },
-                                    {
-                                        "label":  "Site",
-                                        "value":  "1.1 m parapet to the south-west"
-                                    },
-                                    {
-                                        "label":  "Recent works",
-                                        "value":  "none on the array; roof drain re-routed three months ago"
-                                    },
-                                    {
-                                        "label":  "Module",
-                                        "value":  "Illustrative 306 W module with 3 bypass diodes"
-                                    }
-                                ],
-                       "tasks":  [
-                                     {
-                                         "id":  "pvf-s1",
-                                         "prompt":  "List the candidate causes for string 4\u0027s behaviour, ranked by likelihood, and state what evidence would discriminate each.",
-                                         "assesses":  [
-                                                          "pvf-obj-3"
-                                                      ],
-                                         "guidance":  [
-                                                          "The timing is the strongest clue: what changes after 13:00 and how does it relate to the sun\u0027s position?",
-                                                          "Consider shading from the parapet, a bypass diode conducting, a connector fault, and an inverter input configuration issue.",
-                                                          "For each candidate, name a measurement that would confirm or eliminate it."
-                                                      ]
-                                     },
-                                     {
-                                         "id":  "pvf-s2",
-                                         "prompt":  "Design the test sequence, stating for each step what you measure, what result would move you on, and whether isolation is required.",
-                                         "assesses":  [
-                                                          "pvf-obj-4",
-                                                          "pvf-obj-3"
-                                                      ],
-                                         "guidance":  [
-                                                          "Start with data you already have and with non-invasive checks.",
-                                                          "Include a shade test: deliberately shade one module at a time and observe the string current.",
-                                                          "Identify which steps require isolation, proving dead, and a lockout."
-                                                      ]
-                                     },
-                                     {
-                                         "id":  "pvf-s3",
-                                         "prompt":  "State your leading diagnosis and the evidence supporting it, and explain what evidence would refute it.",
-                                         "assesses":  [
-                                                          "pvf-obj-5"
-                                                      ],
-                                         "guidance":  [
-                                                          "A defensible diagnosis names the evidence and its limits.",
-                                                          "Consider whether the timing and the orientation of the parapet are consistent with each other.",
-                                                          "State the observation that would prove you wrong."
-                                                      ]
-                                     },
-                                     {
-                                         "id":  "pvf-s4",
-                                         "prompt":  "Specify the repair and the verification, and propose a design change that would reduce the recurrence of this failure mode.",
-                                         "assesses":  [
-                                                          "pvf-obj-5",
-                                                          "pvf-obj-2"
-                                                      ],
-                                         "guidance":  [
-                                                          "A repair that does not address the underlying layout will recur next season.",
-                                                          "Consider string re-grouping, module-level electronics, or a change to the affected orientation.",
-                                                          "State how you would verify the repair and over what period."
-                                                      ]
-                                     }
-                                 ]
-                   },
-                   {
-                       "id":  "pvf-b09",
-                       "type":  "practical",
-                       "heading":  "9. Practical activity ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â array inspection and evidence capture",
-                       "objective":  "Inspect an array for the physical and electrical evidence that distinguishes common faults, and record it in a form another engineer could use.",
-                       "steps":  [
-                                     "Open the PV virtual laboratory and record string voltage, current and power for every string under clear conditions.",
-                                     "Shade one module of one string by 50 % and record the response of that string and of the parallel strings.",
-                                     "Repeat with bypass diodes disabled in the model, if the configuration permits, and compare.",
-                                     "Record, for each observation, the reading, the time, the irradiance and the cell temperature.",
-                                     "Write a short inspection note listing the checks performed, what each was intended to discriminate, and any check you could not perform and why."
-                                 ],
-                       "safety":  [
-                                      "This activity is a simulation and involves no live electrical work.",
-                                      "A real array inspection requires isolation and proving dead before any electrical measurement, and thermal imaging under load is an observation task that must not be combined with probing live DC conductors.",
-                                      "Never defeat or bridge a bypass diode to test a string: remove the module from the circuit instead."
-                                  ],
-                       "evidence":  [
-                                        "A per-string measurement table with time, irradiance and cell temperature.",
-                                        "The shaded-string response with and without bypass conduction.",
-                                        "An inspection note listing the checks, their purpose and their limitations."
-                                    ],
-                       "labId":  "pv-lab"
-                   },
-                   {
-                       "id":  "pvf-b10",
-                       "type":  "misconceptions",
-                       "heading":  "10. Common misconceptions",
-                       "items":  [
-                                     {
-                                         "claim":  "A bypass diode fixes shading losses.",
-                                         "correction":  "It limits them. The bypassed module still contributes no power, and the string still loses that module\u0027s share of the voltage."
-                                     },
-                                     {
-                                         "claim":  "The array is fine because the modules look clean and undamaged.",
-                                         "correction":  "Visual inspection cannot detect a failed bypass diode, a high-resistance connector or cell mismatch. Each requires an electrical measurement."
-                                     },
-                                     {
-                                         "claim":  "If the irradiance is normal, the resource cannot be the cause.",
-                                         "correction":  "Ground-level irradiance can be normal while the plane-of-array irradiance is not, because of local shading, soiling or the reflection of the surface."
-                                     },
-                                     {
-                                         "claim":  "Replacing modules will fix an underperforming array.",
-                                         "correction":  "Replacing modules in a shading or configuration fault simply reproduces the fault with new modules. Establish the cause first."
-                                     }
-                                 ]
-                   },
-                   {
-                       "id":  "pvf-b11",
-                       "type":  "questionSet",
-                       "heading":  "11. Knowledge assessment",
-                       "questions":  [
-                                         {
-                                             "id":  "pvf-q1",
-                                             "question":  "A string of 10 modules loses about 10 % of its power because one module is bypassed by its diode. The equivalent loss on a string of 20 modules would be approximately:",
-                                             "options":  [
-                                                             "20 %",
-                                                             "10 %",
-                                                             "5 %",
-                                                             "2 %"
-                                                         ],
-                                             "correctIndex":  2,
-                                             "explanation":  "The loss is one module\u0027s share of the string voltage, so it is 1/n: 10 % for ten modules and 5 % for twenty. This is why shorter strings reduce shading exposure.",
-                                             "hints":  [
-                                                           "A bypassed module contributes no voltage to the string.",
-                                                           "Express the loss as a fraction of the modules in the string.",
-                                                           "1/10 versus 1/20."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "0":  "The loss does not scale with the number of modules; it is one module\u0027s share.",
-                                                                    "1":  "That would mean every module lost the same share.",
-                                                                    "3":  "The loss falls as the string gets longer."
-                                                                },
-                                             "assesses":  [
-                                                              "pvf-obj-2"
-                                                          ]
-                                         },
-                                         {
-                                             "id":  "pvf-q2",
-                                             "question":  "Production falls during the afternoon on one string only and recovers in the morning. The most likely cause is:",
-                                             "options":  [
-                                                             "Uniform soiling of the whole array",
-                                                             "Shading that reaches the array only in the afternoon",
-                                                             "Module degradation",
-                                                             "An under-sized conductor"
-                                                         ],
-                                             "correctIndex":  1,
-                                             "explanation":  "A time-of-day pattern confined to one string indicates a geometric cause ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â typically an obstruction casting a shadow that lengthens and moves across the array during the afternoon.",
-                                             "hints":  [
-                                                           "Consider which faults change with the sun\u0027s position.",
-                                                           "A fault that is time-dependent and string-specific points to geometry, not to ageing.",
-                                                           "Think about a parapet, a mast or a tree."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "0":  "Soiling would affect all strings equally and would not clear in the morning.",
-                                                                    "2":  "Degradation is gradual and does not vary with the time of day.",
-                                                                    "3":  "Cable resistance rises with temperature, which would affect every string equally."
-                                                                },
-                                             "assesses":  [
-                                                              "pvf-obj-3"
-                                                          ]
-                                         },
-                                         {
-                                             "id":  "pvf-q3",
-                                             "question":  "Why does a string\u0027s output fall far more than the shaded area when a module is shaded and no bypass diodes are fitted?",
-                                             "options":  [
-                                                             "The shaded module absorbs the light and destroys the others",
-                                                             "All modules in a series string carry the same current, and the shaded module limits it",
-                                                             "The inverter derates the whole array",
-                                                             "Shading increases series resistance"
-                                                         ],
-                                             "correctIndex":  1,
-                                             "explanation":  "The series current is limited by the shaded module, so the whole string runs at the shaded module\u0027s current and the unshaded modules contribute voltage without delivering their rated current.",
-                                             "hints":  [
-                                                           "Start with the defining property of a series connection.",
-                                                           "Which component sets the current available to the whole string?",
-                                                           "Compare the string\u0027s current with the unshaded modules\u0027 ability to supply current."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "0":  "Shading does not damage adjacent modules.",
-                                                                    "2":  "The inverter cannot know which module is shaded; it responds to the measured DC.",
-                                                                    "3":  "The mechanism is current limitation, not resistance increase."
-                                                                },
-                                             "assesses":  [
-                                                              "pvf-obj-2"
-                                                          ]
-                                         },
-                                         {
-                                             "id":  "pvf-q4",
-                                             "question":  "A connector fault on a DC string is most likely to be identified by:",
-                                             "options":  [
-                                                             "Measuring the module Voc",
-                                                             "Thermographic inspection under load",
-                                                             "Comparing the module nameplate",
-                                                             "Reading the inverter error log"
-                                                         ],
-                                             "correctIndex":  1,
-                                             "explanation":  "A high-resistance connector dissipates power as heat and its temperature rises with current and ambient temperature, which is what a thermographic survey detects. Voltage measurement at a distance will not reveal it reliably.",
-                                             "hints":  [
-                                                           "Think about where the energy goes when a connection has excess resistance.",
-                                                           "Consider how the fault behaves under load.",
-                                                           "Excess resistance produces a temperature difference."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "0":  "Voc measurement will not reveal a series resistance in the wiring.",
-                                                                    "2":  "The nameplate describes the module, not the installation.",
-                                                                    "3":  "A connector fault usually produces no error code at all."
-                                                                },
-                                             "assesses":  [
-                                                              "pvf-obj-3",
-                                                              "pvf-obj-4"
-                                                          ]
-                                         },
-                                         {
-                                             "id":  "pvf-q0",
-                                             "question":  "A module datasheet states Voc 41.0 V +/- 2 % and a maximum series fuse of 20 A. For cold string design, the designer must:",
-                                             "options":  [
-                                                             "Use 41.0 V exactly, because a 2 % tolerance is small",
-                                                             "Use the top of the tolerance band, 41.0 x 1.02 = 41.82 V, when checking against the inverter maximum",
-                                                             "Use the bottom of the tolerance band, so the design is guaranteed conservative at low temperature",
-                                                             "Ignore the tolerance if the inverter has some margin"
-                                                         ],
-                                             "correctIndex":  1,
-                                             "explanation":  "The cold case produces the highest string voltage, and the highest-tolerance module produces the highest Voc at that temperature. The design check must therefore use the top of the tolerance band, otherwise a cold clear morning can exceed the inverter limit. The series fuse rating is a separate constraint that limits the reverse current each string can tolerate.",
-                                             "hints":  [
-                                                           "Which module in the string is the worst case for maximum voltage?",
-                                                           "The tolerance band is not symmetric in consequence, only in size.",
-                                                           "41.0 x 1.02 = 41.82 V."
-                                                       ],
-                                             "misconceptions":  {
-                                                                    "2":  "Using the low end of the band would understate the cold-case voltage and could exceed the inverter limit.",
-                                                                    "3":  "Unquantified margin is not a design method.",
-                                                                    "0":  "A small tolerance still accumulates over ten or twelve modules and matters at the limit."
-                                                                },
-                                             "assesses":  [
-                                                              "pvf-obj-1"
-                                                          ]
-                                         }
-                                     ]
-                   },
-                   {
-                       "id":  "pvf-b12",
-                       "type":  "openResponse",
-                       "heading":  "12. Applied engineering assessment",
-                       "prompt":  "You are asked to investigate an array that is 12 % below modelled production with no change in recorded irradiance. Write the technical response you would send to the client: the candidate causes you will investigate in order, the tests you will carry out and what each is designed to discriminate, the safety controls that apply, and how you will know when the investigation is complete.",
-                       "assesses":  [
-                                        "pvf-obj-3",
-                                        "pvf-obj-4",
-                                        "pvf-obj-5"
-                                    ],
-                       "criteria":  [
-                                        "Establishes the performance ratio with measured irradiance before blaming any component.",
-                                        "Lists candidate causes including resource, soiling, shading, mismatch, bypass diodes, connections, degradation and inverter configuration.",
-                                        "Specifies a test for each candidate that discriminates it from at least one other candidate.",
-                                        "States the isolation, proving-dead and lockout requirements for the intrusive steps.",
-                                        "Identifies non-invasive checks first and justifies that ordering.",
-                                        "Defines completion criteria: a diagnosis supported by evidence, a repair, a verification measurement and a stated observation period."
-                                    ],
-                       "minWords":  150
-                   },
-                   {
-                       "id":  "pvf-b13",
-                       "type":  "references",
-                       "heading":  "13. Technical references and further reading",
-                       "items":  [
-                                     {
-                                         "author":  "International Electrotechnical Commission",
-                                         "title":  "IEC 61730-1, Photovoltaic (PV) modules ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Part 1: Design and type approval",
-                                         "access":  "standards-body",
-                                         "verified":  "title-verified",
-                                         "note":  "Reference for bypass diode arrangement, maximum system voltage and series fuse requirements."
-                                     },
-                                     {
-                                         "author":  "National Renewable Energy Laboratory",
-                                         "title":  "Best Practices in Photovoltaic System Operations and Maintenance",
-                                         "edition":  "2nd edition",
-                                         "access":  "open",
-                                         "verified":  "title-verified",
-                                         "note":  "Monitoring, performance ratio, thermographic inspection and fault diagnosis practice."
-                                     },
-                                     {
-                                         "author":  "Kalogirou, S.",
-                                         "title":  "Solar Energy Engineering: Processes and Systems",
-                                         "publisher":  "Academic Press (Elsevier)",
-                                         "year":  "2009",
-                                         "access":  "library",
-                                         "verified":  "title-verified"
-                                     }
-                                 ]
-                   },
-                   {
-                       "id":  "pvf-b14",
-                       "type":  "summary",
-                       "heading":  "14. Learning summary",
-                       "points":  [
-                                      "The datasheet gives reference values with tolerances; design must carry the tolerances and must not treat the datasheet as a description of field behaviour.",
-                                      "A series string shares current, so a shading or mismatch fault on one module can cost the whole string.",
-                                      "Bypass diodes bound the loss to roughly one module\u0027s share of the string voltage ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â which makes string length a design variable.",
-                                      "Faults leave signatures in the operating data, but signatures overlap; only discriminating tests separate them.",
-                                      "A safe investigation is a planned sequence of discriminating measurements with isolation applied before any intrusive step.",
-                                      "A diagnosis is only defensible when it names its evidence, its limits and its verification."
-                                  ],
-                       "nextSteps":  [
-                                         "Complete the array inspection activity and record the evidence.",
-                                         "Attempt Project F ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â Investigate a Fault ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â using the method developed here."
-                                     ]
-                   },
-                   {
-                       "id":  "pvf-b15",
-                       "type":  "competencyEvidence",
-                       "heading":  "15. Competency evidence and progression",
-                       "items":  [
-                                     {
-                                         "competencyId":  "c2",
-                                         "objectiveIds":  [
-                                                              "pvf-obj-1",
-                                                              "pvf-obj-2"
-                                                          ],
-                                         "evidenceType":  "knowledge",
-                                         "note":  "Datasheet interpretation and quantitative analysis of string behaviour."
-                                     },
-                                     {
-                                         "competencyId":  "c3",
-                                         "objectiveIds":  [
-                                                              "pvf-obj-1"
-                                                          ],
-                                         "evidenceType":  "simulated",
-                                         "note":  "Module and string characterisation in the PV virtual laboratory."
-                                     },
-                                     {
-                                         "competencyId":  "c4",
-                                         "objectiveIds":  [
-                                                              "pvf-obj-4"
-                                                          ],
-                                         "evidenceType":  "simulated",
-                                         "note":  "Safe diagnostic sequence design."
-                                     },
-                                     {
-                                         "competencyId":  "c5",
-                                         "objectiveIds":  [
-                                                              "pvf-obj-3",
-                                                              "pvf-obj-5"
-                                                          ],
-                                         "evidenceType":  "simulated",
-                                         "note":  "Fault hypothesis, discriminating tests and justified conclusions."
-                                     },
-                                     {
-                                         "competencyId":  "c6",
-                                         "objectiveIds":  [
-                                                              "pvf-obj-3"
-                                                          ],
-                                         "evidenceType":  "verified",
-                                         "note":  "Supervised array inspection and diagnosis ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â not awarded from this lesson alone."
-                                     }
-                                 ]
-                   }
-               ],
-    "references":  [
-                       {
-                           "author":  "National Renewable Energy Laboratory",
-                           "title":  "Best Practices in Photovoltaic System Operations and Maintenance",
-                           "edition":  "2nd edition",
-                           "access":  "open",
-                           "verified":  "title-verified"
-                       }
-                   ],
-    "review":  {
-                   "reviewer":  "unreviewed",
-                   "reviewDate":  "2026-11-12",
-                   "reviewVersion":  "1.0.0",
-                   "status":  "unreviewed"
-               },
-    "integrity":  {
-                      "establishedPrinciples":  [
-                                                    "Series connection shares current; the limiting element sets the current for the whole series path.",
-                                                    "A bypass diode conducts when the forward-biased group cannot sustain the string current, shunting that group.",
-                                                    "Conductive losses at a high-resistance connection appear as a temperature rise proportional to current squared.",
-                                                    "Performance ratio compares measured energy with the energy expected from the measured resource and nameplate."
-                                                ],
-                      "educationalModels":  [
-                                                "Uniform-shading approximation in which the shaded module\u0027s capability scales with its shaded fraction.",
-                                                "String loss expressed as one module\u0027s share of string voltage when bypassed.",
-                                                "Cell temperature estimated from ambient, irradiance and wind for comparative calculations."
-                                            ],
-                      "illustrativeData":  [
-                                               "Module datasheet extract in section 2 including tolerance bands.",
-                                               "Array configuration, shading fraction and monitoring observations in the worked example and scenario.",
-                                               "Fault signature table in section 5."
-                                           ],
-                      "manufacturerData":  [
-
-                                           ],
-                      "engineeringRequirements":  [
-                                                      "Bypass diode arrangement and series fuse requirements as set out in the referenced PV module design standard.",
-                                                      "Safe isolation, proving dead and lockout requirements as taught in the protection and safety material."
-                                                  ]
-                  }
+  "id": "pv-array-faults",
+  "courseId": "solar-pv-pilot",
+  "moduleId": "pv-pilot-m2",
+  "title": "Array Faults and Diagnostics",
+  "subtitle": "Reading the datasheet, understanding shading and mismatch, and finding the fault from evidence",
+  "estimatedMinutes": 70,
+  "prerequisites": [
+    "Photovoltaic Conversion (module characteristics and temperature response)",
+    "String Sizing and Inverter Compatibility (configuration and limits)"
+  ],
+  "objectives": [
+    {
+      "id": "pvf-obj-1",
+      "statement": "Interpret a module datasheet extract to establish ratings, tolerances and the limits that constrain the installation design.",
+      "kind": "do"
+    },
+    {
+      "id": "pvf-obj-2",
+      "statement": "Explain quantitatively how partial shading, cell mismatch and bypass diodes change string current and string power.",
+      "kind": "do"
+    },
+    {
+      "id": "pvf-obj-3",
+      "statement": "Distinguish the characteristic signatures of shading, soiling, bypass diode failure, connector faults, degradation and hot spots from operating data.",
+      "kind": "prove"
+    },
+    {
+      "id": "pvf-obj-4",
+      "statement": "Design a safe diagnostic test sequence in which each test discriminates between the remaining hypotheses.",
+      "kind": "do"
+    },
+    {
+      "id": "pvf-obj-5",
+      "statement": "Justify a diagnosis with evidence, state its limits, and define a verification that would confirm the repair.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvf-b01",
+      "type": "explanation",
+      "heading": "1. Learning context and prerequisites",
+      "paragraphs": [
+        "An array is the part of a photovoltaic installation most likely to be misdiagnosed, because the visible symptom — production below expectation — is shared by many causes. A resource problem, a temperature problem, soiling, shading, cell mismatch, a failed bypass diode, a high-resistance connector, module degradation and an inverter setting error all present as 'less energy than expected'.",
+        "Separating them requires a method, not a guess. This lesson develops that method: reading the datasheet to establish what the equipment should do, understanding how shading and mismatch propagate through a series string, learning the signature each fault leaves in operating data, and designing a test sequence in which every measurement eliminates at least one candidate."
+      ],
+      "keyPoints": [
+        "The symptom is shared; the signature is not.",
+        "A measurement that cannot distinguish two hypotheses is worth nothing.",
+        "Begin with non-invasive measurements and preserve evidence before dismantling anything."
+      ]
+    },
+    {
+      "id": "pvf-b02",
+      "type": "datasheet",
+      "heading": "2. Module datasheet extract (illustrative)",
+      "caption": "Extract from the datasheet of the illustrative Vector module, including the tolerance band that a design must carry.",
+      "illustrative": true,
+      "note": "Teaching data produced for Vector. Not a manufacturer datasheet and not usable for procurement.",
+      "rows": [
+        {
+          "label": "Rated power Pmp",
+          "value": "306 W ± 2 %"
+        },
+        {
+          "label": "Voc (STC)",
+          "value": "41.0 V ± 2 %"
+        },
+        {
+          "label": "Isc (STC)",
+          "value": "9.5 A ± 4 %"
+        },
+        {
+          "label": "Vmp (STC)",
+          "value": "34.0 V ± 2 %"
+        },
+        {
+          "label": "Imp (STC)",
+          "value": "9.0 A ± 4 %"
+        },
+        {
+          "label": "Power temperature coefficient",
+          "value": "-0.35 %/°C ± 0.05"
+        },
+        {
+          "label": "Voc temperature coefficient",
+          "value": "-0.29 %/°C"
+        },
+        {
+          "label": "Maximum system voltage",
+          "value": "1000 V DC"
+        },
+        {
+          "label": "Maximum series fuse",
+          "value": "20 A"
+        },
+        {
+          "label": "Bypass diodes",
+          "value": "3 per module"
+        },
+        {
+          "label": "Mechanical",
+          "value": "1.72 m² active area, 22 kg, 45 mm frame"
+        }
+      ]
+    },
+    {
+      "id": "pvf-b03",
+      "type": "explanation",
+      "heading": "3. What the datasheet does and does not tell you",
+      "paragraphs": [
+        "The datasheet is a set of measurements under stated conditions, with tolerances. Three things follow for the designer.",
+        "First, the tolerance bands are part of the specification. A string designed at the nominal maximum Voc can exceed the inverter limit on the highest-tolerance module at the lowest temperature, which is why a cold-design calculation carries an allowance.",
+        "Second, datasheet values are reference values. The rated Voc is not the voltage the module produces in the field; it is the voltage at 25 °C with no load and 1000 W/m².",
+        "Third, the datasheet does not describe the failure modes you will meet in service: degradation, potential-induced degradation, hot spots, connector corrosion and bypass diode failure are all outside the datasheet. Datasheet data is the baseline against which field behaviour is judged, not a description of the equipment you actually have on the roof."
+      ]
+    },
+    {
+      "id": "pvf-b04",
+      "type": "explanation",
+      "heading": "4. Shading, mismatch and bypass diodes in a series string",
+      "paragraphs": [
+        "All modules in a series string carry the same current. That single constraint explains the behaviour of every string-level fault involving shading.",
+        "If one module is shaded, it cannot supply the current its unshaded neighbours demand. Without bypass diodes, the string current falls to the shaded module's capability and the entire string's power collapses — a loss far greater than the shaded area. This is why a small obstruction can destroy the output of a large array.",
+        "Bypass diodes change the outcome. Each module contains three diodes, one per parallel group of cells. When the unshaded modules try to force more current through a shaded group than it can supply, the diode conducts and shunts that group, sacrificing the group's voltage so that the remaining modules can run at their normal current. The string then loses roughly one module's share of the voltage.",
+        "Cell mismatch behaves similarly but without a sharp transition: a weak cell limits the current for the whole string, and the loss grows with the number of cells affected. Module-level power electronics — a bypass diode per cell or a module-level converter — remove both effects at the cost of cost and complexity."
+      ]
+    },
+    {
+      "id": "pvf-b05",
+      "type": "table",
+      "heading": "5. Fault signatures in operating data",
+      "caption": "How common array faults present in measured operating data. Signatures are indicative and must be confirmed with discriminating tests; several faults share a signature.",
+      "illustrative": true,
+      "columns": [
+        "Fault",
+        "Signature in output data",
+        "Distinguishing test"
+      ],
+      "rows": [
+        [
+          "Partial shading",
+          "Output drops at particular times of day, or on one string only",
+          "Compare string currents at the affected hour; image the site at the same time"
+        ],
+        [
+          "Soiling",
+          "Progressive loss over weeks, worst after rain-free periods",
+          "Compare a soiled module's Isc with a clean reference in the same conditions"
+        ],
+        [
+          "Bypass diode failure (short)",
+          "String Voc lower than expected by one module's worth",
+          "Measure Voc in daylight with the string unloaded"
+        ],
+        [
+          "Bypass diode failure (open)",
+          "String current collapses with the module shaded",
+          "Shade-test each module in turn and observe the string response"
+        ],
+        [
+          "Connector / interconnect fault",
+          "Output falls with temperature, recovers when cool",
+          "Thermographic survey under load; measure connector temperature rise"
+        ],
+        [
+          "Cell mismatch",
+          "Output below the string's calculated value at all times",
+          "Compare string Voc and Isc against calculated values"
+        ],
+        [
+          "Module degradation / PID",
+          "Gradual loss of power with unchanged resource",
+          "Performance-ratio trend; comparison with a reference module of the same batch"
+        ],
+        [
+          "Inverter clipping or misconfiguration",
+          "Output capped regardless of resource",
+          "Compare logged DC voltage with the inverter's configured limits"
+        ]
+      ]
+    },
+    {
+      "id": "pvf-b06",
+      "type": "workedExample",
+      "heading": "6. Worked example — quantifying a shading loss",
+      "given": [
+        {
+          "label": "String configuration",
+          "value": "10 modules in series, 2 strings in parallel"
+        },
+        {
+          "label": "Module rating",
+          "value": "306 W (illustrative)"
+        },
+        {
+          "label": "Shading",
+          "value": "one module 50 % shaded, on one string only"
+        },
+        {
+          "label": "Bypass diodes",
+          "value": "fitted, healthy"
+        },
+        {
+          "label": "Operating irradiance",
+          "value": "800 W/m²"
+        }
+      ],
+      "unknown": "Power lost by the array as a result of the shading, and the mechanism",
+      "method": [
+        "Step 1 — unshaded reference: 20 modules at 800 W/m² with a 0.35 %/°C power coefficient at 45 °C cell temperature give about 20 × 306 × 0.8 × 0.93 = 4553 W.",
+        "Step 2 — shaded module without bypass: the shaded module's current falls to roughly half, so the string current falls to about 4.5 A. The unshaded modules in that string then operate near their open-circuit region, contributing voltage but almost no current, so the string's power collapses to a small fraction.",
+        "Step 3 — shaded module with bypass: the shaded group's bypass diode conducts, the shaded module contributes almost no voltage, and the string runs at the unshaded current of about 8.6 A with nine modules of voltage. String power ≈ 9 × 306 × (800/1000) × 0.93 ≈ 2048 W against an unshaded string of about 2277 W, a loss of about 10 %.",
+        "Step 4 — array loss: only one of the two strings is affected, so the array loses about 5 %, not 50 %.",
+        "Step 5 — interpretation: the loss is set by topology, not by the shaded area. Two strings of ten are far more exposed than five strings of four; the same shade on a five-module string would cost proportionally more."
+      ],
+      "result": "With healthy bypass diodes the array loses roughly 5 %; without them the same shading would cost the shaded string almost entirely, i.e. roughly 50 % of the array.",
+      "unitCheck": "Power losses are quoted as a fraction of the unshaded reference power in watts; the ratio is dimensionless.",
+      "assumptions": [
+        "Bypass diodes conduct fully and the shaded module is shaded uniformly over its area.",
+        "Cell temperature is the same for all modules.",
+        "All data are illustrative."
+      ],
+      "limitations": [
+        "Real shading is rarely uniform and rarely static; the calculation is a first-order comparison.",
+        "Partial shading also alters the module's own I-V curve, which the simplified model does not capture.",
+        "The estimate ignores soiling and the additional loss from the mismatch caused by the bypassed module."
+      ]
+    },
+    {
+      "id": "pvf-b06b",
+      "type": "equation",
+      "heading": "6b. The shading-loss relationship",
+      "symbol": "dP / P_ref",
+      "expression": "dP/P_ref = 1/n (with bypass diodes); approximately 1 (without bypass diodes)",
+      "unit": "-",
+      "kind": "relationship",
+      "description": "Fractional loss of string power caused by one fully shaded module in a string of n modules, comparing bypassed and unbypassed behaviour.",
+      "assumptions": [
+        "The shaded module is bypassed completely and the remaining modules operate at their unshaded maximum power point.",
+        "The bypass diode conducts without significant voltage drop and the string current is limited by the unshaded modules.",
+        "Without bypass diodes the shaded module cannot supply the string current, so the string contributes almost no power.",
+        "Uniform cell temperature and no other losses."
+      ]
+    },
+    {
+      "id": "pvf-b07",
+      "type": "guidedCalculation",
+      "heading": "7. Guided calculation — string loss from a shaded module",
+      "prompt": "Calculate the power lost by a string when one module is shaded, with and without bypass diodes, and compare it with the unshaded reference.",
+      "inputs": [
+        {
+          "key": "n",
+          "label": "Modules in the string",
+          "value": 10,
+          "unit": "modules",
+          "options": [
+            6,
+            8,
+            10,
+            12,
+            16
+          ]
+        },
+        {
+          "key": "pmp",
+          "label": "Module rated power",
+          "value": 306,
+          "unit": "W"
+        },
+        {
+          "key": "g",
+          "label": "Irradiance",
+          "value": 800,
+          "unit": "W/m²",
+          "options": [
+            400,
+            600,
+            800,
+            1000
+          ]
+        },
+        {
+          "key": "dt",
+          "label": "Cell temperature rise above 25 °C",
+          "value": 20,
+          "unit": "°C"
+        },
+        {
+          "key": "shade",
+          "label": "Shaded fraction of one module",
+          "value": 50,
+          "unit": "%",
+          "options": [
+            25,
+            50,
+            75,
+            100
+          ]
+        }
+      ],
+      "steps": [
+        "Unshaded string power: P_ref = n × Pmp × (G/1000) × (1 - 0.0035 × ΔT).",
+        "With bypass diodes: the shaded module is bypassed, so P_bypass ≈ (n - 1) × Pmp × (G/1000) × (1 - 0.0035 × ΔT).",
+        "Loss fraction with bypass: 1 - (n - 1)/n.",
+        "Without bypass diodes: the string current collapses to the shaded module's capability, so the string contributes almost no power; treat the loss as effectively the whole string.",
+        "State which case you are in and why the difference matters for string layout."
+      ],
+      "answer": "P_ref = 10 × 306 × 0.8 × 0.93 = 2276 W. With bypass diodes: P_bypass = 9 × 306 × 0.8 × 0.93 = 2049 W, a loss of 227 W or 10.0 % of the string. Without bypass diodes the loss approaches the whole string. The consequence for design: the same shade costs 1/n of a string, so more, shorter strings reduce exposure.",
+      "numericAnswer": 227,
+      "toleranceValue": 8,
+      "answerUnit": "W",
+      "tolerance": "State whether you are calculating the loss with or without bypass diodes, and justify that choice from the evidence you would expect to see.",
+      "recompute": "n * pmp * (g / 1000) * (1 - 0.0035 * dt) - (n - 1) * pmp * (g / 1000) * (1 - 0.0035 * dt)"
+    },
+    {
+      "id": "pvf-b08",
+      "type": "scenario",
+      "heading": "8. Engineering scenario — underproduction on a specific string",
+      "title": "Intermittent underproduction traced to one string",
+      "context": "A 60-module array is reported to produce about 12 % less than modelled on clear days. Monitoring shows one string producing roughly half of the others in the afternoon, recovering in the morning. The site has a parapet to the south-west. You are asked to find the cause, fix it and explain what you did.",
+      "data": [
+        {
+          "label": "Array",
+          "value": "6 strings × 10 modules, 3 parallel strings per MPPT input"
+        },
+        {
+          "label": "Reported symptom",
+          "value": "12 % below modelled on clear days"
+        },
+        {
+          "label": "Monitoring",
+          "value": "String 4 current falls to about half after 13:00; string 5 unaffected"
+        },
+        {
+          "label": "Site",
+          "value": "1.1 m parapet to the south-west"
+        },
+        {
+          "label": "Recent works",
+          "value": "none on the array; roof drain re-routed three months ago"
+        },
+        {
+          "label": "Module",
+          "value": "Illustrative 306 W module with 3 bypass diodes"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "pvf-s1",
+          "prompt": "List the candidate causes for string 4's behaviour, ranked by likelihood, and state what evidence would discriminate each.",
+          "assesses": [
+            "pvf-obj-3"
+          ],
+          "guidance": [
+            "The timing is the strongest clue: what changes after 13:00 and how does it relate to the sun's position?",
+            "Consider shading from the parapet, a bypass diode conducting, a connector fault, and an inverter input configuration issue.",
+            "For each candidate, name a measurement that would confirm or eliminate it."
+          ]
+        },
+        {
+          "id": "pvf-s2",
+          "prompt": "Design the test sequence, stating for each step what you measure, what result would move you on, and whether isolation is required.",
+          "assesses": [
+            "pvf-obj-4",
+            "pvf-obj-3"
+          ],
+          "guidance": [
+            "Start with data you already have and with non-invasive checks.",
+            "Include a shade test: deliberately shade one module at a time and observe the string current.",
+            "Identify which steps require isolation, proving dead, and a lockout."
+          ]
+        },
+        {
+          "id": "pvf-s3",
+          "prompt": "State your leading diagnosis and the evidence supporting it, and explain what evidence would refute it.",
+          "assesses": [
+            "pvf-obj-5"
+          ],
+          "guidance": [
+            "A defensible diagnosis names the evidence and its limits.",
+            "Consider whether the timing and the orientation of the parapet are consistent with each other.",
+            "State the observation that would prove you wrong."
+          ]
+        },
+        {
+          "id": "pvf-s4",
+          "prompt": "Specify the repair and the verification, and propose a design change that would reduce the recurrence of this failure mode.",
+          "assesses": [
+            "pvf-obj-5",
+            "pvf-obj-2"
+          ],
+          "guidance": [
+            "A repair that does not address the underlying layout will recur next season.",
+            "Consider string re-grouping, module-level electronics, or a change to the affected orientation.",
+            "State how you would verify the repair and over what period."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pvf-b09",
+      "type": "practical",
+      "heading": "9. Practical activity — array inspection and evidence capture",
+      "objective": "Inspect an array for the physical and electrical evidence that distinguishes common faults, and record it in a form another engineer could use.",
+      "steps": [
+        "Open the PV virtual laboratory and record string voltage, current and power for every string under clear conditions.",
+        "Shade one module of one string by 50 % and record the response of that string and of the parallel strings.",
+        "Repeat with bypass diodes disabled in the model, if the configuration permits, and compare.",
+        "Record, for each observation, the reading, the time, the irradiance and the cell temperature.",
+        "Write a short inspection note listing the checks performed, what each was intended to discriminate, and any check you could not perform and why."
+      ],
+      "safety": [
+        "This activity is a simulation and involves no live electrical work.",
+        "A real array inspection requires isolation and proving dead before any electrical measurement, and thermal imaging under load is an observation task that must not be combined with probing live DC conductors.",
+        "Never defeat or bridge a bypass diode to test a string: remove the module from the circuit instead."
+      ],
+      "evidence": [
+        "A per-string measurement table with time, irradiance and cell temperature.",
+        "The shaded-string response with and without bypass conduction.",
+        "An inspection note listing the checks, their purpose and their limitations."
+      ],
+      "labId": "pv-lab"
+    },
+    {
+      "id": "pvf-b10",
+      "type": "misconceptions",
+      "heading": "10. Common misconceptions",
+      "items": [
+        {
+          "claim": "A bypass diode fixes shading losses.",
+          "correction": "It limits them. The bypassed module still contributes no power, and the string still loses that module's share of the voltage."
+        },
+        {
+          "claim": "The array is fine because the modules look clean and undamaged.",
+          "correction": "Visual inspection cannot detect a failed bypass diode, a high-resistance connector or cell mismatch. Each requires an electrical measurement."
+        },
+        {
+          "claim": "If the irradiance is normal, the resource cannot be the cause.",
+          "correction": "Ground-level irradiance can be normal while the plane-of-array irradiance is not, because of local shading, soiling or the reflection of the surface."
+        },
+        {
+          "claim": "Replacing modules will fix an underperforming array.",
+          "correction": "Replacing modules in a shading or configuration fault simply reproduces the fault with new modules. Establish the cause first."
+        }
+      ]
+    },
+    {
+      "id": "pvf-b11",
+      "type": "questionSet",
+      "heading": "11. Knowledge assessment",
+      "questions": [
+        {
+          "id": "pvf-q1",
+          "question": "A string of 10 modules loses about 10 % of its power because one module is bypassed by its diode. The equivalent loss on a string of 20 modules would be approximately:",
+          "options": [
+            "20 %",
+            "10 %",
+            "5 %",
+            "2 %"
+          ],
+          "correctIndex": 2,
+          "explanation": "The loss is one module's share of the string voltage, so it is 1/n: 10 % for ten modules and 5 % for twenty. This is why shorter strings reduce shading exposure.",
+          "hints": [
+            "A bypassed module contributes no voltage to the string.",
+            "Express the loss as a fraction of the modules in the string.",
+            "1/10 versus 1/20."
+          ],
+          "misconceptions": {
+            "0": "The loss does not scale with the number of modules; it is one module's share.",
+            "1": "That would mean every module lost the same share.",
+            "3": "The loss falls as the string gets longer."
+          },
+          "assesses": [
+            "pvf-obj-2"
+          ]
+        },
+        {
+          "id": "pvf-q2",
+          "question": "Production falls during the afternoon on one string only and recovers in the morning. The most likely cause is:",
+          "options": [
+            "Uniform soiling of the whole array",
+            "Shading that reaches the array only in the afternoon",
+            "Module degradation",
+            "An under-sized conductor"
+          ],
+          "correctIndex": 1,
+          "explanation": "A time-of-day pattern confined to one string indicates a geometric cause — typically an obstruction casting a shadow that lengthens and moves across the array during the afternoon.",
+          "hints": [
+            "Consider which faults change with the sun's position.",
+            "A fault that is time-dependent and string-specific points to geometry, not to ageing.",
+            "Think about a parapet, a mast or a tree."
+          ],
+          "misconceptions": {
+            "0": "Soiling would affect all strings equally and would not clear in the morning.",
+            "2": "Degradation is gradual and does not vary with the time of day.",
+            "3": "Cable resistance rises with temperature, which would affect every string equally."
+          },
+          "assesses": [
+            "pvf-obj-3"
+          ]
+        },
+        {
+          "id": "pvf-q3",
+          "question": "Why does a string's output fall far more than the shaded area when a module is shaded and no bypass diodes are fitted?",
+          "options": [
+            "The shaded module absorbs the light and destroys the others",
+            "All modules in a series string carry the same current, and the shaded module limits it",
+            "The inverter derates the whole array",
+            "Shading increases series resistance"
+          ],
+          "correctIndex": 1,
+          "explanation": "The series current is limited by the shaded module, so the whole string runs at the shaded module's current and the unshaded modules contribute voltage without delivering their rated current.",
+          "hints": [
+            "Start with the defining property of a series connection.",
+            "Which component sets the current available to the whole string?",
+            "Compare the string's current with the unshaded modules' ability to supply current."
+          ],
+          "misconceptions": {
+            "0": "Shading does not damage adjacent modules.",
+            "2": "The inverter cannot know which module is shaded; it responds to the measured DC.",
+            "3": "The mechanism is current limitation, not resistance increase."
+          },
+          "assesses": [
+            "pvf-obj-2"
+          ]
+        },
+        {
+          "id": "pvf-q4",
+          "question": "A connector fault on a DC string is most likely to be identified by:",
+          "options": [
+            "Measuring the module Voc",
+            "Thermographic inspection under load",
+            "Comparing the module nameplate",
+            "Reading the inverter error log"
+          ],
+          "correctIndex": 1,
+          "explanation": "A high-resistance connector dissipates power as heat and its temperature rises with current and ambient temperature, which is what a thermographic survey detects. Voltage measurement at a distance will not reveal it reliably.",
+          "hints": [
+            "Think about where the energy goes when a connection has excess resistance.",
+            "Consider how the fault behaves under load.",
+            "Excess resistance produces a temperature difference."
+          ],
+          "misconceptions": {
+            "0": "Voc measurement will not reveal a series resistance in the wiring.",
+            "2": "The nameplate describes the module, not the installation.",
+            "3": "A connector fault usually produces no error code at all."
+          },
+          "assesses": [
+            "pvf-obj-3",
+            "pvf-obj-4"
+          ]
+        },
+        {
+          "id": "pvf-q0",
+          "question": "A module datasheet states Voc 41.0 V +/- 2 % and a maximum series fuse of 20 A. For cold string design, the designer must:",
+          "options": [
+            "Use 41.0 V exactly, because a 2 % tolerance is small",
+            "Use the top of the tolerance band, 41.0 x 1.02 = 41.82 V, when checking against the inverter maximum",
+            "Use the bottom of the tolerance band, so the design is guaranteed conservative at low temperature",
+            "Ignore the tolerance if the inverter has some margin"
+          ],
+          "correctIndex": 1,
+          "explanation": "The cold case produces the highest string voltage, and the highest-tolerance module produces the highest Voc at that temperature. The design check must therefore use the top of the tolerance band, otherwise a cold clear morning can exceed the inverter limit. The series fuse rating is a separate constraint that limits the reverse current each string can tolerate.",
+          "hints": [
+            "Which module in the string is the worst case for maximum voltage?",
+            "The tolerance band is not symmetric in consequence, only in size.",
+            "41.0 x 1.02 = 41.82 V."
+          ],
+          "misconceptions": {
+            "0": "A small tolerance still accumulates over ten or twelve modules and matters at the limit.",
+            "2": "Using the low end of the band would understate the cold-case voltage and could exceed the inverter limit.",
+            "3": "Unquantified margin is not a design method."
+          },
+          "assesses": [
+            "pvf-obj-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pvf-b12",
+      "type": "openResponse",
+      "heading": "12. Applied engineering assessment",
+      "prompt": "You are asked to investigate an array that is 12 % below modelled production with no change in recorded irradiance. Write the technical response you would send to the client: the candidate causes you will investigate in order, the tests you will carry out and what each is designed to discriminate, the safety controls that apply, and how you will know when the investigation is complete.",
+      "assesses": [
+        "pvf-obj-3",
+        "pvf-obj-4",
+        "pvf-obj-5"
+      ],
+      "criteria": [
+        "Establishes the performance ratio with measured irradiance before blaming any component.",
+        "Lists candidate causes including resource, soiling, shading, mismatch, bypass diodes, connections, degradation and inverter configuration.",
+        "Specifies a test for each candidate that discriminates it from at least one other candidate.",
+        "States the isolation, proving-dead and lockout requirements for the intrusive steps.",
+        "Identifies non-invasive checks first and justifies that ordering.",
+        "Defines completion criteria: a diagnosis supported by evidence, a repair, a verification measurement and a stated observation period."
+      ],
+      "minWords": 150
+    },
+    {
+      "id": "pvf-b13",
+      "type": "references",
+      "heading": "13. Technical references and further reading",
+      "items": [
+        {
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 61730-1, Photovoltaic (PV) modules — Part 1: Design and type approval",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "note": "Reference for bypass diode arrangement, maximum system voltage and series fuse requirements."
+        },
+        {
+          "author": "National Renewable Energy Laboratory",
+          "title": "Best Practices in Photovoltaic System Operations and Maintenance",
+          "edition": "2nd edition",
+          "access": "open",
+          "verified": "title-verified",
+          "note": "Monitoring, performance ratio, thermographic inspection and fault diagnosis practice."
+        },
+        {
+          "author": "Kalogirou, S.",
+          "title": "Solar Energy Engineering: Processes and Systems",
+          "publisher": "Academic Press (Elsevier)",
+          "year": "2009",
+          "access": "library",
+          "verified": "title-verified"
+        }
+      ]
+    },
+    {
+      "id": "pvf-b14",
+      "type": "summary",
+      "heading": "14. Learning summary",
+      "points": [
+        "The datasheet gives reference values with tolerances; design must carry the tolerances and must not treat the datasheet as a description of field behaviour.",
+        "A series string shares current, so a shading or mismatch fault on one module can cost the whole string.",
+        "Bypass diodes bound the loss to roughly one module's share of the string voltage — which makes string length a design variable.",
+        "Faults leave signatures in the operating data, but signatures overlap; only discriminating tests separate them.",
+        "A safe investigation is a planned sequence of discriminating measurements with isolation applied before any intrusive step.",
+        "A diagnosis is only defensible when it names its evidence, its limits and its verification."
+      ],
+      "nextSteps": [
+        "Complete the array inspection activity and record the evidence.",
+        "Attempt Project F — Investigate a Fault — using the method developed here."
+      ]
+    },
+    {
+      "id": "pvf-b15",
+      "type": "competencyEvidence",
+      "heading": "15. Competency evidence and progression",
+      "items": [
+        {
+          "competencyId": "c2",
+          "objectiveIds": [
+            "pvf-obj-1",
+            "pvf-obj-2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Datasheet interpretation and quantitative analysis of string behaviour."
+        },
+        {
+          "competencyId": "c3",
+          "objectiveIds": [
+            "pvf-obj-1"
+          ],
+          "evidenceType": "simulated",
+          "note": "Module and string characterisation in the PV virtual laboratory."
+        },
+        {
+          "competencyId": "c4",
+          "objectiveIds": [
+            "pvf-obj-4"
+          ],
+          "evidenceType": "simulated",
+          "note": "Safe diagnostic sequence design."
+        },
+        {
+          "competencyId": "c5",
+          "objectiveIds": [
+            "pvf-obj-3",
+            "pvf-obj-5"
+          ],
+          "evidenceType": "simulated",
+          "note": "Fault hypothesis, discriminating tests and justified conclusions."
+        },
+        {
+          "competencyId": "c6",
+          "objectiveIds": [
+            "pvf-obj-3"
+          ],
+          "evidenceType": "verified",
+          "note": "Supervised array inspection and diagnosis — not awarded from this lesson alone."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "National Renewable Energy Laboratory",
+      "title": "Best Practices in Photovoltaic System Operations and Maintenance",
+      "edition": "2nd edition",
+      "access": "open",
+      "verified": "title-verified"
+    },
+    {
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 61730-1, Photovoltaic (PV) modules — Part 1: Design and type approval",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "note": "Reference for bypass diode arrangement, maximum system voltage and series fuse requirements."
+    },
+    {
+      "author": "Kalogirou, S.",
+      "title": "Solar Energy Engineering: Processes and Systems",
+      "publisher": "Academic Press (Elsevier)",
+      "year": "2009",
+      "access": "library",
+      "verified": "title-verified"
+    }
+  ],
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Series connection shares current; the limiting element sets the current for the whole series path.",
+      "A bypass diode conducts when the forward-biased group cannot sustain the string current, shunting that group.",
+      "Conductive losses at a high-resistance connection appear as a temperature rise proportional to current squared.",
+      "Performance ratio compares measured energy with the energy expected from the measured resource and nameplate."
+    ],
+    "educationalModels": [
+      "Uniform-shading approximation in which the shaded module's capability scales with its shaded fraction.",
+      "String loss expressed as one module's share of string voltage when bypassed.",
+      "Cell temperature estimated from ambient, irradiance and wind for comparative calculations."
+    ],
+    "illustrativeData": [
+      "Module datasheet extract in section 2 including tolerance bands.",
+      "Array configuration, shading fraction and monitoring observations in the worked example and scenario.",
+      "Fault signature table in section 5."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Bypass diode arrangement and series fuse requirements as set out in the referenced PV module design standard.",
+      "Safe isolation, proving dead and lockout requirements as taught in the protection and safety material."
+    ]
+  },
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "pv-array-faults",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the Solar PV pilot course from the Vector Phase 1 curriculum blueprint and the Electronics and Renewable Energy source material in the VECTOR source library. Awaiting subject-matter review before release."
+  }
 }

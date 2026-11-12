@@ -1,0 +1,392 @@
+{
+  "id": "microcontrollers-embedded-mcu-l14",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m5",
+  "title": "Course Assessment: Microcontrollers and Embedded Systems",
+  "subtitle": "Theory, calculation and engineering reasoning across Modules 1 to 4",
+  "estimatedMinutes": 45,
+  "prerequisites": [
+    "mcu-m1 Digital logic foundations",
+    "mcu-m2 Sequential logic and programmable devices",
+    "mcu-m3 Microcontroller architecture",
+    "mcu-m4 Real systems"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l14-obj1",
+      "statement": "Demonstrate integrated understanding across the four taught modules.",
+      "kind": "prove"
+    },
+    {
+      "id": "mcu-l14-obj2",
+      "statement": "Apply the design method to an unfamiliar configuration.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "How this assessment works",
+      "paragraphs": [
+        "The assessment has three parts. The question set tests factual and quantitative understanding across the whole course. The guided calculation checks that you can carry out a multi-step calculation correctly and check your own units. The open response is an engineering transfer problem: a configuration you have not met before, which you must analyse and justify.",
+        "The transfer problem is deliberately unfamiliar. You will not be able to recognise the answer. You will have to reason from the principles you have learned: what each block does, what its equations say, and what the constraints are. This is the skill the course is built to develop.",
+        "Answer every part of the transfer problem, including the parts you are unsure about. A stated assumption earns more credit than a confident but unsupported statement. If you cannot complete a calculation, state what you did complete, state where you got stuck, and state what you would check next."
+      ],
+      "keyPoints": [
+        "The assessment tests understanding, calculation and applied reasoning.",
+        "The transfer problem is unfamiliar by design; reason from first principles.",
+        "State assumptions explicitly; a documented assumption earns credit."
+      ],
+      "id": "microcontrollers-embedded-mcu-l14-b01"
+    },
+    {
+      "type": "guidedCalculation",
+      "heading": "Part 2 — Calculation",
+      "prompt": "A controller wakes every 60 s, runs for 120 ms at 12 mA and then sleeps at 8 uA. Calculate the average current, and then the service life from a 2400 mAh cell, and finally the life at a derated capacity of 60 per cent for operation at low temperature.",
+      "inputs": [
+        {
+          "key": "iactive",
+          "label": "Active current",
+          "value": 12,
+          "unit": "mA"
+        },
+        {
+          "key": "isleep",
+          "label": "Sleep current",
+          "value": 8,
+          "unit": "uA"
+        },
+        {
+          "key": "tactive",
+          "label": "Active time",
+          "value": 120,
+          "unit": "ms"
+        },
+        {
+          "key": "tperiod",
+          "label": "Period",
+          "value": 60,
+          "unit": "s"
+        },
+        {
+          "key": "capmah",
+          "label": "Cell capacity",
+          "value": 2400,
+          "unit": "mAh"
+        },
+        {
+          "key": "derate",
+          "label": "Low-temperature derating",
+          "value": 0.6,
+          "unit": "dimensionless"
+        }
+      ],
+      "steps": [
+        "Duty cycle: d = 0.120 / 60 = 0.002.",
+        "Average current: I = d x I_active + (1 - d) x I_sleep = 0.002 x 12000 uA + 0.998 x 8 uA = 24 + 7.98 = 31.98 uA.",
+        "Life at the nominal capacity: t = 2,400,000 uAh / 31.98 uA = 75,047 hours.",
+        "Life at the derated capacity: t = 2,400,000 x 0.6 / 31.98 = 45,028 hours.",
+        "Convert to years: 45,028 / 8766 = 5.1 years.",
+        "Compare with the requirement and state the margin."
+      ],
+      "answer": "Average current 32.0 uA; nominal life 75,047 h (8.6 years); derated life 45,028 h (5.1 years)",
+      "numericAnswer": 32,
+      "answerUnit": "uA",
+      "tolerance": "2 %",
+      "toleranceValue": 0.64,
+      "recompute": "(iactive * 1000) * (tactive / 1000 / tperiod) + isleep * (1 - (tactive / 1000 / tperiod))",
+      "id": "microcontrollers-embedded-mcu-l14-b03"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Part 1 — Knowledge and calculation",
+      "questions": [
+        {
+          "id": "mcu-l14-q1",
+          "question": "The number of states in a finite state machine with four flip-flops is at most:",
+          "options": [
+            "4",
+            "8",
+            "16",
+            "32"
+          ],
+          "correctIndex": 2,
+          "explanation": "Four flip-flops hold four bits, giving 2^4 = 16 possible states.",
+          "hints": [
+            "Each flip-flop holds one bit.",
+            "n flip-flops give 2 to the power n states."
+          ],
+          "misconceptions": {
+            "0": "That would be true if each flip-flop held a ternary value.",
+            "1": "Eight would be the answer for three flip-flops.",
+            "3": "Thirty-two would be the answer for five flip-flops."
+          },
+          "assesses": [
+            "mcu-l14-obj1"
+          ]
+        },
+        {
+          "id": "mcu-l14-q2",
+          "question": "A flip-flop has t_su = 2 ns, t_cp = 4 ns and a combinational delay of 6 ns. The maximum clock frequency is approximately:",
+          "options": [
+            "83 MHz",
+            "167 MHz",
+            "250 MHz",
+            "33 MHz"
+          ],
+          "correctIndex": 0,
+          "explanation": "Cycle time = 4 + 6 + 2 = 12 ns, so f_max = 1/12 ns = 83.3 MHz.",
+          "hints": [
+            "Add the three delays to get the cycle time.",
+            "f_max = 1 / (t_cp + t_cd + t_su) = 1 / 12e-9."
+          ],
+          "misconceptions": {
+            "1": "That would be the case if the setup time were omitted.",
+            "2": "That would be the case if the clock-to-output delay were omitted.",
+            "3": "That would be the case if the combinational delay were omitted."
+          },
+          "assesses": [
+            "mcu-l14-obj1"
+          ]
+        },
+        {
+          "id": "mcu-l14-q3",
+          "question": "Parity on a 16-bit group of data bits:",
+          "options": [
+            "Detects all single-bit errors and some double-bit errors",
+            "Detects every single-bit error but misses a double-bit error",
+            "Detects every error of any kind",
+            "Has no effect on error detection"
+          ],
+          "correctIndex": 1,
+          "explanation": "Parity detects any odd number of bit errors, so it catches every single-bit error and misses a double-bit error.",
+          "hints": [
+            "Consider what happens to the parity when two bits change."
+          ],
+          "misconceptions": {
+            "0": "A double-bit error preserves the parity, so parity misses it rather than detecting some of them.",
+            "2": "Only an error-correcting code detects and corrects all error patterns.",
+            "3": "Parity is a single-bit error detector and is widely used."
+          },
+          "assesses": [
+            "mcu-l14-obj1"
+          ]
+        },
+        {
+          "id": "mcu-l14-q4",
+          "question": "In a duty-cycled system with a 1 % duty cycle, 20 mA active current and 10 uA sleep current, the average current is approximately:",
+          "options": [
+            "210 uA",
+            "200 uA",
+            "20 uA",
+            "1 mA"
+          ],
+          "correctIndex": 0,
+          "explanation": "I = 0.01 x 20000 uA + 0.99 x 10 uA = 200 uA + 9.9 uA = 209.9 uA, about 210 uA.",
+          "hints": [
+            "Apply the duty cycle to the active current and to the sleep current."
+          ],
+          "misconceptions": {
+            "1": "That omits the sleep current entirely.",
+            "2": "That would be the case if the duty cycle were far smaller.",
+            "3": "That would be the case if the active current were averaged incorrectly."
+          },
+          "assesses": [
+            "mcu-l14-obj1"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l14-b02"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Part 3 — Engineering transfer problem",
+      "prompt": "A team has built a node that meets every requirement in the paper design. On the bench the node draws 6 mA continuously instead of the predicted 32 uA average, and it stops transmitting after about twenty minutes. Diagnose the problem, state what you would measure first, and explain how you would distinguish the likely causes.",
+      "assesses": [
+        "mcu-l14-obj2"
+      ],
+      "criteria": [
+        "Recognises that the continuous 6 mA indicates the node is not entering its sleep state, or that a peripheral remains enabled, rather than a marginal calculation error.",
+        "States a first measurement: the current with the node idle and each peripheral disabled in turn, and the current measured directly on the supply rail rather than through the average.",
+        "Explains the likely causes and how to distinguish them: the firmware never reaches the sleep instruction, a peripheral such as the radio or the analogue converter is left enabled, an output pin is driving a load, a pin is floating, or the debug interface remains active.",
+        "Notes that a 6 mA continuous draw at a 3 V supply is far too high for a floating input alone, so a peripheral being left enabled is the leading candidate, and states how that is checked.",
+        "Explains the second symptom: a 2400 mAh cell at 6 mA lasts about 166 hours, which is under seven hours, not twenty minutes; so either the cell is much smaller than assumed, the cell is at a much lower voltage and being over-currented, or the radio is drawing a burst current. States the measurement that distinguishes these.",
+        "Proposes the process fix: a low-power design review with a current measurement at every state transition, a requirement that the measured current in each state is recorded, and a test that fails the build when the measured current exceeds the budget."
+      ],
+      "minWords": 120,
+      "id": "microcontrollers-embedded-mcu-l14-b04"
+    },
+    {
+      "type": "rubric",
+      "heading": "Marking criteria",
+      "criteria": [
+        {
+          "id": "mcu-l14-r1",
+          "title": "Knowledge and calculation",
+          "description": "Accuracy of the knowledge questions and the guided calculation.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "All knowledge questions correct and the calculation correct with a valid unit check and a stated margin against the requirement."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "At least three of four knowledge questions correct and the calculation correct within tolerance."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "Fewer than three knowledge questions correct, or the calculation is not carried through."
+            }
+          ]
+        },
+        {
+          "id": "mcu-l14-r2",
+          "title": "Engineering reasoning",
+          "description": "Quality of the transfer problem: the diagnosis, the measurement plan and the ranking of hypotheses.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "Correctly identifies that the sleep state is not being reached, ranks the hypotheses by magnitude of effect, and gives a measurement that distinguishes each one, including reconciling the discharge symptom."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "Identifies a plausible cause and proposes a sensible measurement that would confirm it."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "Proposes no measurement, or attributes the symptom to the calculation without investigating the hardware."
+            }
+          ]
+        },
+        {
+          "id": "mcu-l14-r3",
+          "title": "Communication of engineering judgement",
+          "description": "Whether the reasoning is clear, assumptions are stated and limits are acknowledged.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "States every assumption used, distinguishes measured from calculated values, and proposes a process change that would prevent the same class of error reaching a build."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "States the key assumptions and presents a clear sequence of reasoning."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "Unsupported assertions, or no assumptions stated."
+            }
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l14-b05"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "The assessment covers logic, sequential design, architecture, and real-world power and timing budgets.",
+        "The transfer problem is unfamiliar by design; reason from principles.",
+        "State assumptions and evidence; that is what is being assessed."
+      ],
+      "nextSteps": [
+        "Review any objective you could not evidence and revisit the corresponding lesson.",
+        "Continue to the next course in the programme."
+      ],
+      "id": "microcontrollers-embedded-mcu-l14-b06"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C7.1",
+          "objectiveIds": [
+            "mcu-l14-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Demonstrated integrated knowledge across the four modules and a correct multi-step calculation."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": [
+            "mcu-l14-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied engineering reasoning to an unfamiliar configuration and communicated the reasoning and its assumptions."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l14-b07"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "MCUs_11_Low_Power.pdf",
+          "identifier": "DOC-8A0AF46F139D (sha256 8a0af46f139d6f02...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Microcontrollers, lecture 11: power consumption in microcontroller systems, used for the transfer problem."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "ITM_5_6_Seq_logic.pdf",
+          "identifier": "DOC-1BC044A29127 (sha256 1bc044a29127df26...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Introduction to Microcontrollers, lectures 5-6: sequential logic and timing, used for the timing questions."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l14-b08"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "MCUs_11_Low_Power.pdf",
+      "identifier": "DOC-8A0AF46F139D (sha256 8a0af46f139d6f02...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Microcontrollers, lecture 11: power consumption in microcontroller systems, used for the transfer problem."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "ITM_5_6_Seq_logic.pdf",
+      "identifier": "DOC-1BC044A29127 (sha256 1bc044a29127df26...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Introduction to Microcontrollers, lectures 5-6: sequential logic and timing, used for the timing questions."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l14",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "State count from flip-flop count",
+      "Maximum clock frequency from timing constraints",
+      "Parity error detection",
+      "Duty-cycled average current"
+    ],
+    "educationalModels": [
+      "Constant active and sleep currents",
+      "Nominal and derated cell capacity"
+    ],
+    "illustrativeData": [
+      "All numerical values in the assessment are illustrative teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

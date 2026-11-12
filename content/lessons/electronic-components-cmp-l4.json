@@ -1,0 +1,324 @@
+{
+  "id": "electronic-components-cmp-l4",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m2",
+  "title": "The P-N Junction, Diffusion and the Depletion Region",
+  "subtitle": "Why a junction conducts one way only",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "cmp-l3 Inductors and magnetic coupling",
+    "Network Analysis Fundamentals: voltage and current"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l4-obj1",
+      "statement": "Describe how carriers diffuse across a junction and what the depletion region is.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l4-obj2",
+      "statement": "Explain the barrier potential and the role of the thermal voltage.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l4-obj3",
+      "statement": "Predict the effect of forward and reverse bias on a junction diode.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Two materials, one junction",
+      "paragraphs": [
+        "When P-type and N-type semiconductor material are brought together, the free electrons in the N-region diffuse into the P-region and the holes in the P-region diffuse into the N-region. This recombination leaves fixed acceptor ions on the P-side and fixed donor ions on the N-side. The region containing these immobile ions is called the depletion region, and it behaves like a very thin insulator with a built-in electric field across it.",
+        "The diffusion continues only until the electric field created by the depleted region is strong enough to stop further majority-carrier movement. The voltage this field represents is the barrier potential, also called the zero-bias junction voltage. The source material defines the junction voltage E0 and the thermal voltage VT, which is 26 mV at room temperature, and identifies the impurity concentrations ND and NA together with the intrinsic concentration ni.",
+        "Applying an external voltage changes the balance. Forward bias means a negative voltage to the N-type material and a positive voltage to the P-type material: the external voltage reduces the barrier, the depletion layer narrows, and once the applied voltage exceeds the barrier the current rises steeply. Reverse bias widens the depletion layer, reduces the diffusion current to a very small leakage current, and eventually causes breakdown if the voltage is high enough."
+      ],
+      "keyPoints": [
+        "Diffusion of carriers across a junction leaves immobile ions: the depletion region.",
+        "The barrier potential opposes further diffusion and is reduced by forward bias.",
+        "The thermal voltage is about 26 mV at room temperature."
+      ],
+      "note": "Barrier potentials for silicon junctions are typically of the order of 0.6 to 0.7 V. Always confirm the value for the device in hand.",
+      "id": "electronic-components-cmp-l4-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Barrier potential",
+          "symbol": "E0",
+          "unit": "V",
+          "meaning": "Built-in voltage across the depletion region that opposes further diffusion."
+        },
+        {
+          "term": "Thermal voltage",
+          "symbol": "V_T",
+          "unit": "V",
+          "meaning": "kT/q; approximately 26 mV at room temperature."
+        },
+        {
+          "term": "Depletion region",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Region near the junction depleted of mobile carriers."
+        },
+        {
+          "term": "Diffusion",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Movement of carriers down their concentration gradient."
+        }
+      ],
+      "id": "electronic-components-cmp-l4-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Thermal voltage",
+      "symbol": "V_T",
+      "expression": "V_T = k * T / q",
+      "unit": "V",
+      "description": "Thermal voltage, with k the Boltzmann constant, T the absolute temperature in kelvin and q the elementary charge. Approximately 26 mV at 295 K.",
+      "kind": "definition",
+      "assumptions": [
+        "T is the absolute junction temperature in kelvin."
+      ],
+      "id": "electronic-components-cmp-l4-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Thermal voltage at a raised junction temperature",
+      "given": [
+        {
+          "label": "Junction temperature",
+          "value": "100 degrees C"
+        },
+        {
+          "label": "Boltzmann constant",
+          "value": "1.381e-23 J/K"
+        },
+        {
+          "label": "Elementary charge",
+          "value": "1.602e-19 C"
+        }
+      ],
+      "unknown": "Thermal voltage at 100 degrees C",
+      "method": [
+        "Convert the temperature to kelvin: T = 100 + 273.15 = 373.15 K.",
+        "Substitute: V_T = (1.381e-23 * 373.15) / 1.602e-19.",
+        "Numerator = 5.153e-21; divide by 1.602e-19 to give 0.03217 V."
+      ],
+      "result": "V_T = 32.2 mV",
+      "unitCheck": "J/K * K / C = J/C = V.",
+      "assumptions": [
+        "The quoted 26 mV applies at room temperature, about 295 K, not at 100 degrees C."
+      ],
+      "limitations": [
+        "Self-heating makes the junction temperature different from the ambient temperature, so a datasheet value at 25 degrees C is not directly usable at high dissipation."
+      ],
+      "id": "electronic-components-cmp-l4-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A diode blocks reverse current completely.",
+          "correction": "A reverse-biased diode conducts a small leakage current. It blocks current only in the practical sense that the leakage is negligible compared with the forward current."
+        },
+        {
+          "claim": "Forward bias means the diode is connected to a positive supply.",
+          "correction": "Forward bias means the P-region is positive relative to the N-region. Whether that is the positive rail depends on where the diode sits in the circuit."
+        },
+        {
+          "claim": "The depletion region is where the charge carriers are.",
+          "correction": "The depletion region is the region that has been emptied of mobile carriers by recombination. It contains fixed, immobile ions."
+        }
+      ],
+      "id": "electronic-components-cmp-l4-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l4-q1",
+          "question": "Applying forward bias to a junction diode:",
+          "options": [
+            "Widens the depletion layer and stops conduction",
+            "Narrows the depletion layer and allows a large current to flow",
+            "Has no effect on the depletion layer",
+            "Reverses the polarity of the junction"
+          ],
+          "correctIndex": 1,
+          "explanation": "Forward bias lowers the barrier, narrows the depletion region and, once the applied voltage exceeds the barrier, produces a large current.",
+          "hints": [
+            "Think about what forward bias does to the external potential opposing diffusion.",
+            "The barrier voltage is reduced, so carriers cross more easily."
+          ],
+          "misconceptions": {
+            "0": "That describes reverse bias.",
+            "2": "The depletion width definitely changes with bias; that is why capacitance changes with bias.",
+            "3": "The junction polarity does not change; the bias is applied to it."
+          },
+          "assesses": [
+            "cmp-l4-obj3"
+          ]
+        },
+        {
+          "id": "cmp-l4-q2",
+          "question": "The thermal voltage at room temperature is approximately:",
+          "options": [
+            "26 mV",
+            "0.6 V",
+            "26 V",
+            "1.26 V"
+          ],
+          "correctIndex": 0,
+          "explanation": "V_T = kT/q is about 26 mV at 295 K. The 0.6 V figure is the barrier potential of a silicon junction, which is a different quantity.",
+          "hints": [
+            "Use V_T = kT/q with T in kelvin.",
+            "k = 1.381e-23 J/K, q = 1.602e-19 C, T = 295 K."
+          ],
+          "misconceptions": {
+            "1": "0.6 V is the barrier potential of a silicon junction, not the thermal voltage.",
+            "2": "The result is in millivolts, not volts.",
+            "3": "This has no familiar equivalent quantity."
+          },
+          "assesses": [
+            "cmp-l4-obj2"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l4-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A diode in a 24 V supply rail is rated for 50 V reverse voltage. Explain what determines the choice of reverse voltage rating, and what a technician should observe in the circuit before concluding that the rating is adequate.",
+      "assesses": [
+        "cmp-l4-obj3",
+        "cmp-l4-obj1"
+      ],
+      "criteria": [
+        "Explains that the reverse voltage rating must exceed the maximum reverse voltage the diode will actually experience.",
+        "Notes that transient and fault conditions, not only the steady-state supply, set the worst case.",
+        "Describes practical observations such as the actual voltage across the device, the presence of load transients, and any supply surges.",
+        "Mentions that a margin is used rather than an exact equality.",
+        "States that the measurement must be made with the circuit in a safe state and using appropriately rated test equipment."
+      ],
+      "minWords": 70,
+      "id": "electronic-components-cmp-l4-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Diffusion of carriers across a junction creates the depletion region and the barrier potential.",
+        "V_T = kT/q is about 26 mV at room temperature and scales with absolute temperature.",
+        "Forward bias narrows the depletion layer and conducts; reverse bias widens it and leaves only leakage."
+      ],
+      "nextSteps": [
+        "Continue to Module 2, Lesson 2: the forward and reverse characteristics of a diode.",
+        "Use the worked example to check how a hot junction changes the analysis."
+      ],
+      "id": "electronic-components-cmp-l4-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.4",
+          "objectiveIds": [
+            "cmp-l4-obj1",
+            "cmp-l4-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained junction formation, the depletion region and the barrier potential from first principles."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "cmp-l4-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Reasoned about device rating adequacy rather than assuming a catalogue value applies."
+        }
+      ],
+      "id": "electronic-components-cmp-l4-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "PN diodes-3.pdf",
+          "identifier": "DOC-6B84F8297FED (sha256 6b84f8297fedae84...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "PN diodes lecture, pages 2-3: PN junction diffusion, the junction voltage E0, the thermal voltage VT and the ND, NA and ni concentrations."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "05 - Non-linear elements .pdf",
+          "identifier": "DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Non-linear elements laboratory handout, page 1: Shockley equation variables and the diode theory the laboratory assumes."
+        }
+      ],
+      "id": "electronic-components-cmp-l4-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "PN diodes-3.pdf",
+      "identifier": "DOC-6B84F8297FED (sha256 6b84f8297fedae84...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "PN diodes lecture, pages 2-3: PN junction diffusion, the junction voltage E0, the thermal voltage VT and the ND, NA and ni concentrations."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "05 - Non-linear elements .pdf",
+      "identifier": "DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Non-linear elements laboratory handout, page 1: Shockley equation variables and the diode theory the laboratory assumes."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l4",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Carrier diffusion and depletion-region formation",
+      "Barrier potential",
+      "V_T = kT/q"
+    ],
+    "educationalModels": [
+      "Abrupt silicon junction at uniform doping",
+      "Room temperature of 295 K used for the 26 mV figure"
+    ],
+    "illustrativeData": [
+      "Silicon barrier potential of the order of 0.6 to 0.7 V"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

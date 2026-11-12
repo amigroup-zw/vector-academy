@@ -1,17 +1,39 @@
 {
   "id": "electrical-fundamentals-l6",
   "courseId": "electrical-fundamentals",
-  "moduleId": "m2",
+  "moduleId": "ef-m2",
   "title": "Continuity, Resistance and Insulation Measurement",
   "subtitle": "The test-source method, its limits, and why resistance testing demands a proven isolation",
   "estimatedMinutes": 45,
-  "prerequisites": ["DC Voltage Measurement and Instrument Loading"],
+  "prerequisites": [
+    "DC Voltage Measurement and Instrument Loading"
+  ],
   "objectives": [
-    { "id": "ef6-obj-1", "statement": "Explain how a resistance measurement is made and why it must be performed on a de-energised, isolated circuit.", "kind": "know" },
-    { "id": "ef6-obj-2", "statement": "Interpret continuity results, including the distinction between open circuit and overload.", "kind": "do" },
-    { "id": "ef6-obj-3", "statement": "Explain the error introduced by two-wire measurement and when four-wire measurement is required.", "kind": "do" },
-    { "id": "ef6-obj-4", "statement": "Describe insulation resistance testing and what the result means for circuit condition.", "kind": "know" },
-    { "id": "ef6-obj-5", "statement": "Justify the isolation and verification requirements that must precede a resistance or insulation test.", "kind": "prove" }
+    {
+      "id": "ef6-obj-1",
+      "statement": "Explain how a resistance measurement is made and why it must be performed on a de-energised, isolated circuit.",
+      "kind": "know"
+    },
+    {
+      "id": "ef6-obj-2",
+      "statement": "Interpret continuity results, including the distinction between open circuit and overload.",
+      "kind": "do"
+    },
+    {
+      "id": "ef6-obj-3",
+      "statement": "Explain the error introduced by two-wire measurement and when four-wire measurement is required.",
+      "kind": "do"
+    },
+    {
+      "id": "ef6-obj-4",
+      "statement": "Describe insulation resistance testing and what the result means for circuit condition.",
+      "kind": "know"
+    },
+    {
+      "id": "ef6-obj-5",
+      "statement": "Justify the isolation and verification requirements that must precede a resistance or insulation test.",
+      "kind": "prove"
+    }
   ],
   "blocks": [
     {
@@ -73,10 +95,22 @@
       "type": "workedExample",
       "heading": "4. Worked example — a joint that passes continuity but fails in service",
       "given": [
-        { "label": "Circuit", "value": "48 V DC supply, 10 A load" },
-        { "label": "Joint resistance", "value": "0.05 Ω healthy, 2.5 Ω degraded" },
-        { "label": "Continuity threshold of the meter", "value": "50 Ω" },
-        { "label": "Cable resistance (loop)", "value": "0.1 Ω" }
+        {
+          "label": "Circuit",
+          "value": "48 V DC supply, 10 A load"
+        },
+        {
+          "label": "Joint resistance",
+          "value": "0.05 Ω healthy, 2.5 Ω degraded"
+        },
+        {
+          "label": "Continuity threshold of the meter",
+          "value": "50 Ω"
+        },
+        {
+          "label": "Cable resistance (loop)",
+          "value": "0.1 Ω"
+        }
       ],
       "unknown": "Whether continuity testing would have detected the fault, and the consequence of leaving it in service",
       "method": [
@@ -105,9 +139,34 @@
       "heading": "5. Guided calculation — two-wire versus four-wire",
       "prompt": "Calculate the error in a two-wire resistance measurement caused by lead and contact resistance, then determine the resistance of the device under test by difference.",
       "inputs": [
-        { "key": "rmeas", "label": "Two-wire measured resistance", "value": 12.4, "unit": "Ω", "options": [12.4, 124, 1.24] },
-        { "key": "rlead", "label": "Lead and contact resistance", "value": 0.2, "unit": "Ω", "options": [0.02, 0.2, 2] },
-        { "key": "rtrue", "label": "True device resistance", "value": 12, "unit": "Ω" }
+        {
+          "key": "rmeas",
+          "label": "Two-wire measured resistance",
+          "value": 12.4,
+          "unit": "Ω",
+          "options": [
+            12.4,
+            124,
+            1.24
+          ]
+        },
+        {
+          "key": "rlead",
+          "label": "Lead and contact resistance",
+          "value": 0.2,
+          "unit": "Ω",
+          "options": [
+            0.02,
+            0.2,
+            2
+          ]
+        },
+        {
+          "key": "rtrue",
+          "label": "True device resistance",
+          "value": 12,
+          "unit": "Ω"
+        }
       ],
       "steps": [
         "Two-wire result: R_measured = R_device + R_leads + R_contacts.",
@@ -119,7 +178,8 @@
       "numericAnswer": 12.2,
       "toleranceValue": 0.05,
       "answerUnit": "Ω",
-      "tolerance": "State the device resistance below which the two-wire error would exceed a 5 % tolerance."
+      "tolerance": "State the device resistance below which the two-wire error would exceed a 5 % tolerance.",
+      "recompute": "rmeas - rlead"
     },
     {
       "id": "ef6-b07",
@@ -137,13 +197,41 @@
       "type": "terminology",
       "heading": "7. Terminology",
       "terms": [
-        { "term": "Test source", "unit": "—", "meaning": "The meter's own voltage or current source used to make a resistance measurement." },
-        { "term": "Open circuit (OL)", "unit": "—", "meaning": "Indication that no conducting path exists between the probes." },
-        { "term": "Overload", "unit": "—", "meaning": "Indication that the measured resistance is below the lowest range of the instrument." },
-        { "term": "Two-wire measurement", "unit": "—", "meaning": "Resistance measured with the same leads carrying current and sensing voltage." },
-        { "term": "Four-wire (Kelvin) measurement", "unit": "—", "meaning": "Separate current and potential leads, removing lead and contact resistance from the result." },
-        { "term": "Insulation resistance", "unit": "MΩ", "meaning": "Resistance of insulation to earth or between conductors, measured at a specified test voltage." },
-        { "term": "Polarisation index", "unit": "—", "meaning": "Ratio of insulation resistance at ten minutes to that at one minute." }
+        {
+          "term": "Test source",
+          "unit": "—",
+          "meaning": "The meter's own voltage or current source used to make a resistance measurement."
+        },
+        {
+          "term": "Open circuit (OL)",
+          "unit": "—",
+          "meaning": "Indication that no conducting path exists between the probes."
+        },
+        {
+          "term": "Overload",
+          "unit": "—",
+          "meaning": "Indication that the measured resistance is below the lowest range of the instrument."
+        },
+        {
+          "term": "Two-wire measurement",
+          "unit": "—",
+          "meaning": "Resistance measured with the same leads carrying current and sensing voltage."
+        },
+        {
+          "term": "Four-wire (Kelvin) measurement",
+          "unit": "—",
+          "meaning": "Separate current and potential leads, removing lead and contact resistance from the result."
+        },
+        {
+          "term": "Insulation resistance",
+          "unit": "MΩ",
+          "meaning": "Resistance of insulation to earth or between conductors, measured at a specified test voltage."
+        },
+        {
+          "term": "Polarisation index",
+          "unit": "—",
+          "meaning": "Ratio of insulation resistance at ten minutes to that at one minute."
+        }
       ]
     },
     {
@@ -174,10 +262,22 @@
       "type": "misconceptions",
       "heading": "9. Common misconceptions",
       "items": [
-        { "claim": "A continuity test proves a connection is sound.", "correction": "It proves only that a path exists below the instrument's threshold. A joint of a few ohms still passes while dissipating hundreds of watts." },
-        { "claim": "Switching off the circuit is enough before measuring resistance.", "correction": "The circuit must be isolated, secured against re-energisation and proved dead. Switching off is the first step, not the last." },
-        { "claim": "A resistance reading is exactly the value of the component.", "correction": "In a two-wire measurement the reading includes the leads and contacts. At low resistances this dominates the result." },
-        { "claim": "An insulation resistance above 1 MΩ is always acceptable.", "correction": "The limit depends on the standard, the equipment and the temperature, and must be taken from the applicable document." }
+        {
+          "claim": "A continuity test proves a connection is sound.",
+          "correction": "It proves only that a path exists below the instrument's threshold. A joint of a few ohms still passes while dissipating hundreds of watts."
+        },
+        {
+          "claim": "Switching off the circuit is enough before measuring resistance.",
+          "correction": "The circuit must be isolated, secured against re-energisation and proved dead. Switching off is the first step, not the last."
+        },
+        {
+          "claim": "A resistance reading is exactly the value of the component.",
+          "correction": "In a two-wire measurement the reading includes the leads and contacts. At low resistances this dominates the result."
+        },
+        {
+          "claim": "An insulation resistance above 1 MΩ is always acceptable.",
+          "correction": "The limit depends on the standard, the equipment and the temperature, and must be taken from the applicable document."
+        }
       ]
     },
     {
@@ -188,7 +288,12 @@
         {
           "id": "ef6-q1",
           "question": "A two-wire resistance measurement reads 12.4 Ω on a component whose true value is 12.2 Ω, with 0.2 Ω of lead and contact resistance. The correct conclusion is:",
-          "options": ["The component is faulty", "The measurement includes the lead resistance, as expected for a two-wire test", "The instrument is out of calibration", "The test current was too low"],
+          "options": [
+            "The component is faulty",
+            "The measurement includes the lead resistance, as expected for a two-wire test",
+            "The instrument is out of calibration",
+            "The test current was too low"
+          ],
           "correctIndex": 1,
           "explanation": "A two-wire measurement always includes the lead and contact resistance: 12.2 + 0.2 = 12.4 Ω. The method is adequate here but not for low resistances, where the same 0.2 Ω would dominate the result.",
           "hints": [
@@ -201,12 +306,19 @@
             "2": "The result is exactly what the method predicts; there is no evidence of a calibration fault.",
             "3": "Test current affects the reading of non-ohmic components, not a resistor in this way."
           },
-          "assesses": ["ef6-obj-3"]
+          "assesses": [
+            "ef6-obj-3"
+          ]
         },
         {
           "id": "ef6-q2",
           "question": "Before measuring the resistance of a circuit, the correct sequence is:",
-          "options": ["Switch off the circuit and measure", "Isolate the circuit, prove dead, then measure", "Measure to check whether it is live", "Measure across the supply to confirm isolation"],
+          "options": [
+            "Switch off the circuit and measure",
+            "Isolate the circuit, prove dead, then measure",
+            "Measure to check whether it is live",
+            "Measure across the supply to confirm isolation"
+          ],
           "correctIndex": 1,
           "explanation": "The meter is a source. Isolation removes the circuit's own supply and secures against re-energisation; proving dead confirms the isolation. Measuring first is the step that causes the injury.",
           "hints": [
@@ -219,12 +331,20 @@
             "2": "Using a resistance meter to test for voltage is unsafe and may damage the meter.",
             "3": "The measurement point must be the component under test, not the supply."
           },
-          "assesses": ["ef6-obj-1", "ef6-obj-5"]
+          "assesses": [
+            "ef6-obj-1",
+            "ef6-obj-5"
+          ]
         },
         {
           "id": "ef6-q3",
           "question": "A joint with 2.5 Ω resistance passes a continuity test with a 50 Ω threshold. At 10 A, the joint dissipates:",
-          "options": ["0.25 W", "25 W", "250 W", "2500 W"],
+          "options": [
+            "0.25 W",
+            "25 W",
+            "250 W",
+            "2500 W"
+          ],
           "correctIndex": 2,
           "explanation": "P = I²R = 10² × 2.5 = 250 W, dissipated in a single connection. This is why continuity testing cannot be relied upon to detect a degraded joint.",
           "hints": [
@@ -237,7 +357,10 @@
             "1": "That would be the result with a resistance ten times smaller.",
             "3": "That would require 100 A."
           },
-          "assesses": ["ef6-obj-2", "ef6-obj-4"]
+          "assesses": [
+            "ef6-obj-2",
+            "ef6-obj-4"
+          ]
         }
       ]
     },
@@ -246,7 +369,11 @@
       "type": "openResponse",
       "heading": "11. Applied engineering assessment",
       "prompt": "A maintenance technician proposes proving a 48 V control circuit safe by switching it off and testing the resistance of the suspected fuse holder. Write the technical response you would give: what is wrong with the proposed method, what the correct sequence is, and what evidence you would require before accepting the circuit as safe to work on.",
-      "assesses": ["ef6-obj-1", "ef6-obj-4", "ef6-obj-5"],
+      "assesses": [
+        "ef6-obj-1",
+        "ef6-obj-4",
+        "ef6-obj-5"
+      ],
       "criteria": [
         "Explains that switching off does not isolate, and that the resistance meter is itself a source applied to the circuit.",
         "States the correct sequence: identify the supply and any secondary or back-fed source, isolate, secure against re-energisation, prove dead at the point of work with a verified instrument, and only then test.",
@@ -298,8 +425,25 @@
       "type": "competencyEvidence",
       "heading": "14. Competency evidence and progression",
       "items": [
-        { "competencyId": "c4", "objectiveIds": ["ef6-obj-1", "ef6-obj-5"], "evidenceType": "knowledge", "note": "Isolation and verification reasoning before resistance testing." },
-        { "competencyId": "c3", "objectiveIds": ["ef6-obj-2", "ef6-obj-3", "ef6-obj-4"], "evidenceType": "knowledge", "note": "Interpretation of continuity, resistance and insulation measurements." }
+        {
+          "competencyId": "c4",
+          "objectiveIds": [
+            "ef6-obj-1",
+            "ef6-obj-5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Isolation and verification reasoning before resistance testing."
+        },
+        {
+          "competencyId": "c3",
+          "objectiveIds": [
+            "ef6-obj-2",
+            "ef6-obj-3",
+            "ef6-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Interpretation of continuity, resistance and insulation measurements."
+        }
       ]
     }
   ],
@@ -309,13 +453,21 @@
       "title": "IEC 60364, Low-voltage electrical installations",
       "access": "standards-body",
       "verified": "title-verified"
+    },
+    {
+      "author": "Hughes, E. E. and Hiley, D. R.",
+      "title": "Electrical and Electronic Technology",
+      "edition": "12th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified"
     }
   ],
   "provenance": {
     "origin": "authored",
     "sourceLessonId": "l6",
     "migratedAt": "2026-11-12",
-    "requiresReview": false,
+    "requiresReview": true,
     "note": "Authored to the structured technical lesson standard."
   },
   "review": {

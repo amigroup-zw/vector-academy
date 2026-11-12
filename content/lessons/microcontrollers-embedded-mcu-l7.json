@@ -1,0 +1,359 @@
+{
+  "id": "microcontrollers-embedded-mcu-l7",
+  "courseId": "microcontrollers-embedded",
+  "moduleId": "mcu-m3",
+  "title": "Digital Integrated Circuits: From SSI to VLSI",
+  "subtitle": "How many gates fit on a chip, and why the families behave differently",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "mcu-l3 Combinational logic"
+  ],
+  "objectives": [
+    {
+      "id": "mcu-l7-obj1",
+      "statement": "Classify an integrated circuit by integration scale and gate count.",
+      "kind": "know"
+    },
+    {
+      "id": "mcu-l7-obj2",
+      "statement": "Compare the characteristics of the TTL and CMOS families.",
+      "kind": "do"
+    },
+    {
+      "id": "mcu-l7-obj3",
+      "statement": "Explain why the voltage levels of a logic family determine interfacing requirements.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "From a single gate to a processor",
+      "paragraphs": [
+        "Integrated circuits are classified by the number of gates they contain. Small scale integration holds up to about ten transistors, or a few gates, in one package, and the classic examples are the AND, OR and NOT gates. Medium scale integration holds between ten and a hundred transistors, or tens of gates, and covers adders, decoders, counters, flip-flops and multiplexers. Larger scales follow, and the source lecture identifies very large scale integration as the scale at which computers, CPUs, GPUs and video processors are built.",
+        "Two logic families dominated digital design. The TTL family was the original, and Schottky technology was used within it to improve the input characteristics. The buffered CMOS family was developed alongside, and its significant feature is that it is pin compatible with standard 5 V TTL devices, because its logic switching is implemented in a way that preserves the same pin and voltage arrangement. That pin compatibility is a practical fact rather than a theoretical one: it is what allowed a designer to replace a TTL part with a CMOS part without redesigning the board.",
+        "The voltage levels of a logic family define what it recognises as a 0 and a 1, and they define the current it can source and sink. An output is only guaranteed to be recognised as a logic 1 by an input of the same family with the same supply. Interfacing between families with different levels requires checking the output high and output low voltages against the input thresholds of the receiving family, and the fan-out, which is how many inputs of the same family one output can reliably drive. Getting this wrong does not produce a clean failure; it produces a circuit that works on the bench and fails in the field, which is one reason the logic levels appear in the source lecture alongside the device families."
+      ],
+      "keyPoints": [
+        "SSI is up to about ten transistors; MSI is ten to a hundred; VLSI covers processors.",
+        "Buffered CMOS is pin compatible with standard 5 V TTL.",
+        "Output levels must be checked against the receiving family's input thresholds, and so must fan-out."
+      ],
+      "note": "The source lecture classifies integrated circuits and covers the transistor-level behaviour of the families.",
+      "id": "microcontrollers-embedded-mcu-l7-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "SSI",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Small scale integration: up to about ten transistors in a package."
+        },
+        {
+          "term": "MSI",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Medium scale integration: ten to a hundred transistors in a package."
+        },
+        {
+          "term": "VLSI",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Very large scale integration: the scale at which processors are built."
+        },
+        {
+          "term": "Fan-out",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The number of same-family inputs one output can reliably drive."
+        },
+        {
+          "term": "Noise margin",
+          "symbol": "-",
+          "unit": "V",
+          "meaning": "The voltage range within which a level is still reliably recognised."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l7-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Noise margin",
+      "symbol": "NM",
+      "expression": "NM_H = V_OH(min) - V_IH(min)   and   NM_L = V_IL(max) - V_OL(max)",
+      "unit": "V",
+      "description": "The guaranteed margin between the worst-case output of a driver and the threshold of the receiver, for the high and low states.",
+      "kind": "relationship",
+      "assumptions": [
+        "The receiver is powered from the same supply as the driver.",
+        "The values are the worst-case values from the data sheet, not the typical values."
+      ],
+      "id": "microcontrollers-embedded-mcu-l7-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Checking a logic level against a receiving family",
+      "given": [
+        {
+          "label": "Driver output high, minimum",
+          "value": "V_OH(min) = 2.4 V"
+        },
+        {
+          "label": "Receiver input high, threshold",
+          "value": "V_IH(min) = 2.0 V"
+        },
+        {
+          "label": "Driver output low, maximum",
+          "value": "V_OL(max) = 0.4 V"
+        },
+        {
+          "label": "Receiver input low, threshold",
+          "value": "V_IL(max) = 0.8 V"
+        }
+      ],
+      "unknown": "The noise margins and whether the interface is valid",
+      "method": [
+        "High margin: NM_H = 2.4 - 2.0 = 0.4 V.",
+        "Low margin: NM_L = 0.8 - 0.4 = 0.4 V.",
+        "Both margins are positive, so the interface is valid in both directions."
+      ],
+      "result": "NM_H = 0.4 V and NM_L = 0.4 V; the interface is valid",
+      "unitCheck": "Both quantities are voltages, so the difference is a voltage.",
+      "assumptions": [
+        "The worst-case values are used, which is the correct basis for an interface guarantee."
+      ],
+      "limitations": [
+        "This checks logic levels only. Timing, loading and the direction of the signals must also be checked."
+      ],
+      "id": "microcontrollers-embedded-mcu-l7-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A CMOS device can replace a TTL device because they use the same pin arrangement.",
+          "correction": "Pin compatibility solves the mechanical problem, not the electrical one. The voltage levels and drive currents still have to be checked."
+        },
+        {
+          "claim": "Logic levels do not matter because everything runs from the same supply.",
+          "correction": "A common supply does not guarantee compatible thresholds. The margin between the driver's worst-case output and the receiver's threshold is what matters, and it can be negative."
+        },
+        {
+          "claim": "Very large scale integration simply means a large chip.",
+          "correction": "The classification is by gate or transistor count. A large die with few transistors would still be a smaller scale."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l7-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "mcu-l7-q1",
+          "question": "A device containing 60 transistors in a single package is:",
+          "options": [
+            "SSI",
+            "MSI",
+            "LSI",
+            "VLSI"
+          ],
+          "correctIndex": 1,
+          "explanation": "Between ten and a hundred transistors is medium scale integration.",
+          "hints": [
+            "The scale is determined by the transistor or gate count."
+          ],
+          "misconceptions": {
+            "0": "SSI covers up to about ten transistors.",
+            "2": "Large scale integration starts above the MSI range.",
+            "3": "VLSI is the scale of processors and GPUs."
+          },
+          "assesses": [
+            "mcu-l7-obj1"
+          ]
+        },
+        {
+          "id": "mcu-l7-q2",
+          "question": "The practical significance of buffered CMOS being pin compatible with 5 V TTL is that:",
+          "options": [
+            "It allows a CMOS part to replace a TTL part without redesigning the board layout",
+            "It makes the two families electrically identical",
+            "It removes the need to check logic levels",
+            "It allows TTL to be used at any supply voltage"
+          ],
+          "correctIndex": 0,
+          "explanation": "Pin compatibility is a mechanical and pinout property. The electrical characteristics still have to be checked.",
+          "hints": [
+            "Separate the mechanical arrangement from the electrical behaviour."
+          ],
+          "misconceptions": {
+            "1": "The families have different thresholds, drive currents and power consumption.",
+            "2": "Logic levels must still be checked in both directions.",
+            "3": "The supply voltage requirement is set by the device family."
+          },
+          "assesses": [
+            "mcu-l7-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l7-q3",
+          "question": "A driver has V_OH(min) of 2.7 V and the receiver requires V_IH(min) of 2.0 V. The high noise margin is:",
+          "options": [
+            "0.7 V",
+            "2.7 V",
+            "2.0 V",
+            "Negative, so the interface is invalid"
+          ],
+          "correctIndex": 0,
+          "explanation": "NM_H = 2.7 - 2.0 = 0.7 V. A positive margin means the interface is valid.",
+          "hints": [
+            "The margin is the worst-case output minus the receiver threshold."
+          ],
+          "misconceptions": {
+            "1": "That is the driver's output level, not the margin.",
+            "2": "That is the receiver's threshold, not the margin.",
+            "3": "A positive difference gives a positive margin, so the interface is valid."
+          },
+          "assesses": [
+            "mcu-l7-obj3"
+          ]
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l7-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A 3.3 V microcontroller is used to read a sensor board built with 5 V buffered CMOS. Explain what has to be checked before the connection is made, and describe what could go wrong if the checks are skipped.",
+      "assesses": [
+        "mcu-l7-obj3",
+        "mcu-l7-obj2"
+      ],
+      "criteria": [
+        "Checks the output high level of the sensor board against the input high threshold of the microcontroller, and the output low level against the input low threshold.",
+        "Checks the input voltage tolerance of the microcontroller's pins against the 5 V level, since many 3.3 V devices do not tolerate 5 V on their inputs.",
+        "Checks the direction of every signal, because a 5 V output driving a 3.3 V input is the damaging case and the opposite direction is usually safe.",
+        "Describes the consequences of skipping the checks: unreliable thresholds, damage to the input protection diodes, and latch-up or a destroyed input stage.",
+        "Proposes a remedy such as a level translator, a series resistor with a clamp, or selecting a 5 V tolerant device."
+      ],
+      "minWords": 90,
+      "id": "microcontrollers-embedded-mcu-l7-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Integration scale is classified by transistor or gate count.",
+        "Buffered CMOS is pin compatible with 5 V TTL, which solves the layout problem but not the electrical one.",
+        "An interface is valid when the noise margins are positive in both directions."
+      ],
+      "nextSteps": [
+        "Continue to Module 3, Lesson 8: memory organisation and error checking.",
+        "Check the logic levels of every interface on a board you have seen."
+      ],
+      "id": "microcontrollers-embedded-mcu-l7-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "mcu-l7-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Classified devices by integration scale from the stated criteria."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "mcu-l7-obj2",
+            "mcu-l7-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Evaluated an interface against worst-case levels and identified the consequences of failing to check."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l7-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "ITM_12_Hardware.pdf",
+          "identifier": "DOC-1B11CC49BB25 (sha256 1b11cc49bb25362d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Introduction to Microcontrollers, lecture 12: hardware behind logic gates, classification of integrated circuits, and the TTL and buffered CMOS families."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Digital Fundamentals with VHDL Exercises",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for logic families, thresholds and noise margins."
+        }
+      ],
+      "id": "microcontrollers-embedded-mcu-l7-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "ITM_12_Hardware.pdf",
+      "identifier": "DOC-1B11CC49BB25 (sha256 1b11cc49bb25362d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Introduction to Microcontrollers, lecture 12: hardware behind logic gates, classification of integrated circuits, and the TTL and buffered CMOS families."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Digital Fundamentals with VHDL Exercises",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for logic families, thresholds and noise margins."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "mcu-l7",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S7 Control, automation & digital strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Integration scale classification",
+      "TTL and CMOS family characteristics",
+      "Noise margin and interfacing conditions"
+    ],
+    "educationalModels": [
+      "Worst-case logic levels from a data sheet",
+      "Common supply voltage assumption in the worked example"
+    ],
+    "illustrativeData": [
+      "The logic level figures are representative teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Input voltage tolerance must be checked against the real device data sheet before connecting families with different levels"
+    ]
+  }
+}

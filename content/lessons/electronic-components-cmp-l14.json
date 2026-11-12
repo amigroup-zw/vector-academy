@@ -1,0 +1,382 @@
+{
+  "id": "electronic-components-cmp-l14",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m6",
+  "title": "Course Assessment: Electronic Components and Semiconductor Devices",
+  "subtitle": "Theory, calculation and applied reasoning across Modules 1 to 4",
+  "estimatedMinutes": 45,
+  "prerequisites": [
+    "cmp-m1 Passive Components and Materials",
+    "cmp-m2 Semiconductor Diodes",
+    "cmp-m3 Active Semiconductor Devices",
+    "cmp-m4 Signal Interfaces, Power Supplies and Sensing"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l14-obj1",
+      "statement": "Demonstrate integrated understanding across the four taught modules.",
+      "kind": "prove"
+    },
+    {
+      "id": "cmp-l14-obj2",
+      "statement": "Apply component principles to a configuration not previously studied.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "How this assessment works",
+      "paragraphs": [
+        "This assessment has three parts. The question set tests factual and quantitative understanding across the whole course. The guided calculation checks that you can carry out a multi-step calculation correctly and check your own units. The open response is an engineering transfer problem: a configuration you have not met before, which you must analyse and justify.",
+        "The transfer problem is deliberately unfamiliar. You will not be able to recognise the answer. You will have to reason from the principles you have learned: what each component does, what its equations say, and what the constraints on the circuit are. This is the skill the course is built to develop and it is what distinguishes an engineer from a technician who has memorised a table.",
+        "Answer every part of the transfer problem, including the parts you are unsure about. A stated assumption earns more credit than a confident but unsupported statement. If you cannot complete a calculation, state what you did complete, state where you got stuck, and state what you would check next."
+      ],
+      "keyPoints": [
+        "The assessment tests understanding, calculation and applied reasoning.",
+        "The transfer problem is unfamiliar by design; reason from first principles.",
+        "State assumptions explicitly; a documented assumption earns credit."
+      ],
+      "id": "electronic-components-cmp-l14-b01"
+    },
+    {
+      "type": "guidedCalculation",
+      "heading": "Part 2 — Calculation",
+      "prompt": "A diode is used in a voltage divider: a 12 V supply, a 1 kohm resistor from the supply to the diode anode, the diode cathode to ground, and a 100 ohm load resistor in parallel with the diode. Using the measured forward voltage of the diode at the operating point, calculate the current through the 1 kohm resistor, the diode current and the voltage across the load.",
+      "inputs": [
+        {
+          "key": "vs",
+          "label": "Supply voltage",
+          "value": 12,
+          "unit": "V"
+        },
+        {
+          "key": "rseries",
+          "label": "Series resistor",
+          "value": 1000,
+          "unit": "ohm"
+        },
+        {
+          "key": "rload",
+          "label": "Load resistor",
+          "value": 100,
+          "unit": "ohm"
+        },
+        {
+          "key": "vdiode",
+          "label": "Diode forward voltage at the operating point",
+          "value": 0.7,
+          "unit": "V"
+        }
+      ],
+      "steps": [
+        "Assume the diode conducts and the supply is stiff. The diode clamps the node at 0.7 V.",
+        "Current through the 1 kohm resistor: I_series = (12 - 0.7) / 1000 = 11.3 mA.",
+        "Current through the load: I_load = 0.7 / 100 = 7.0 mA.",
+        "Diode current: I_D = I_series - I_load = 11.3 - 7.0 = 4.3 mA.",
+        "Check that the assumed diode voltage is consistent with 4.3 mA using the measured characteristic."
+      ],
+      "answer": "I_series = 11.3 mA, I_load = 7.0 mA, I_D = 4.3 mA, V_load = 0.7 V",
+      "numericAnswer": 4.3,
+      "answerUnit": "mA",
+      "tolerance": "5 %",
+      "toleranceValue": 0.25,
+      "id": "electronic-components-cmp-l14-b03",
+      "recompute": "((vs - vdiode) / rseries - vdiode / rload) * 1000"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Part 1 — Knowledge and understanding",
+      "questions": [
+        {
+          "id": "cmp-l14-q1",
+          "question": "A silicon diode has a forward voltage of 0.7 V at 20 mA. The static resistance at that operating point is:",
+          "options": [
+            "35 ohm",
+            "0.7 ohm",
+            "26 mA",
+            "14 ohm"
+          ],
+          "correctIndex": 0,
+          "explanation": "R_ST = U_D / I_D = 0.7 / 0.020 = 35 ohm.",
+          "hints": [
+            "Static resistance is the ratio of the diode voltage to the diode current.",
+            "Convert 20 mA to amperes before dividing."
+          ],
+          "misconceptions": {
+            "1": "0.7 ohm would come from dividing 0.7 by 1, ignoring the current.",
+            "2": "26 mA is a current, not a resistance.",
+            "3": "14 ohm would come from dividing 0.7 V by 50 mA."
+          },
+          "assesses": [
+            "cmp-l14-obj1"
+          ]
+        },
+        {
+          "id": "cmp-l14-q2",
+          "question": "Which device conducts in both directions of an AC cycle and is gate triggered?",
+          "options": [
+            "SCR",
+            "Triac",
+            "Diac",
+            "Bipolar transistor"
+          ],
+          "correctIndex": 1,
+          "explanation": "The triac conducts in both directions and is gate triggered. A diac is bidirectional but is the trigger element; an SCR is unidirectional.",
+          "hints": [
+            "There are three devices in the thyristor family.",
+            "One is the bidirectional trigger element and one is the unidirectional controlled device."
+          ],
+          "misconceptions": {
+            "0": "An SCR conducts in one direction only.",
+            "2": "A diac is bidirectional but is not gate triggered.",
+            "3": "A bipolar transistor is not an AC power controller."
+          },
+          "assesses": [
+            "cmp-l14-obj1"
+          ]
+        },
+        {
+          "id": "cmp-l14-q3",
+          "question": "The closed-loop gain of a non-inverting amplifier with R_f = 4.7 kohm and R_1 = 470 ohm is:",
+          "options": [
+            "11",
+            "10",
+            "10.1",
+            "-10"
+          ],
+          "correctIndex": 2,
+          "explanation": "A_cl = 1 + 4700/470 = 1 + 10 = 11. With the values as given, R_f = 4.7 kohm and R_1 = 470 ohm, the ratio is 10 and the gain is 11.",
+          "hints": [
+            "The non-inverting gain is 1 + R_f/R_1.",
+            "4700/470 = 10, then add the 1."
+          ],
+          "misconceptions": {
+            "1": "10 is R_f/R_1 without the added 1.",
+            "2": "The gain is 11; 10.1 comes from a unit conversion slip.",
+            "3": "The negative sign belongs to the inverting configuration."
+          },
+          "assesses": [
+            "cmp-l14-obj1"
+          ]
+        },
+        {
+          "id": "cmp-l14-q4",
+          "question": "A 4 to 20 mA sensor loop is measured correctly over a 500 m cable run because:",
+          "options": [
+            "The cable resistance is negligible",
+            "The loop current is set by the sensor and is unaffected by cable resistance",
+            "The cable is shielded",
+            "The transmitter raises the voltage to compensate"
+          ],
+          "correctIndex": 1,
+          "explanation": "In a series loop the current is set by the sensor, so cable resistance changes the voltage available rather than the measured value, provided the supply voltage is sufficient.",
+          "hints": [
+            "Think about whether the signal is defined as a current or a voltage.",
+            "In a series circuit the same current flows everywhere."
+          ],
+          "misconceptions": {
+            "0": "Cable resistance over 500 m is not negligible.",
+            "2": "Shielding reduces interference, not the effect of cable resistance.",
+            "3": "A two-wire transmitter does not raise the supply voltage to compensate."
+          },
+          "assesses": [
+            "cmp-l14-obj1"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l14-b02"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Part 3 — Engineering transfer problem",
+      "prompt": "A 24 V DC supply feeds a control board through a series 5 A fuse and a 2N7002 MOSFET used as a low-side switch for a 120 mA load. The board draws 85 mA when the switch is off. The MOSFET is rated 60 V and 115 mA, with an on-state resistance of 1.2 ohm at V_GS = 4.5 V. Diagnose the following report: 'With the load connected the board does not start; with the load disconnected it starts normally. The fuse is intact.' State what you would measure first, what the evidence would mean, and what the most likely cause is.",
+      "assesses": [
+        "cmp-l14-obj2"
+      ],
+      "criteria": [
+        "Identifies that the fault appears only when the load is connected, so the load path or the switch is implicated, and the board itself is probably working.",
+        "States a first measurement, such as the voltage across the MOSFET or the supply voltage at the board with the load connected.",
+        "Explains what each outcome means: near-zero supply at the board with the load connected points to excessive current or a short; a normal supply points to a control or gate-drive problem.",
+        "Identifies that the MOSFET's current rating of 115 mA is below the 120 mA load current, so the device is being operated beyond its rating and is the most likely cause.",
+        "Quantifies the on-state voltage drop of 120 mA through 1.2 ohm as 0.144 V and notes that this alone would not stop the board, so the overload is the primary issue.",
+        "Proposes a further check such as the load current and the thermal condition of the device, and states that a correctly rated device and a correctly rated fuse are required.",
+        "Notes that the fuse rating of 5 A is far above the load current, so the fuse provides no protection for this fault."
+      ],
+      "minWords": 120,
+      "id": "electronic-components-cmp-l14-b04"
+    },
+    {
+      "type": "rubric",
+      "heading": "Marking criteria",
+      "criteria": [
+        {
+          "id": "cmp-l14-r1",
+          "title": "Knowledge and calculation",
+          "description": "Accuracy of the knowledge questions and the guided calculation.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "All knowledge questions correct and the calculation correct with a valid consistency check."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "At least three of four knowledge questions correct and the calculation correct within tolerance."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "Fewer than three knowledge questions correct, or the calculation is not carried through."
+            }
+          ]
+        },
+        {
+          "id": "cmp-l14-r2",
+          "title": "Engineering reasoning",
+          "description": "Quality of the transfer problem: the sequence of reasoning, the use of evidence and the identification of the limiting parameter.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "Identifies the current rating as the root cause, ranks the evidence correctly, quantifies the on-state drop, and identifies the fuse rating as inadequate protection."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "Identifies a load-dependent fault, proposes a sensible first measurement and reaches a defensible cause."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "Proposes no measurement, or blames the board without considering the load path."
+            }
+          ]
+        },
+        {
+          "id": "cmp-l14-r3",
+          "title": "Communication of engineering judgement",
+          "description": "Whether the reasoning is clear, assumptions are stated and limits are acknowledged.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "States every assumption used, distinguishes measured from calculated values, and notes what further physical verification would be needed."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "States the key assumptions and presents a clear sequence of reasoning."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "Unsupported assertions, or no assumptions stated."
+            }
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l14-b05"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "The assessment covers material properties, junctions, active devices, interfaces and power.",
+        "The transfer problem is unfamiliar by design; reason from principles.",
+        "State assumptions and evidence; that is what is being assessed."
+      ],
+      "nextSteps": [
+        "Review any objective you could not evidence and revisit the corresponding lesson.",
+        "Continue to the next course in the programme."
+      ],
+      "id": "electronic-components-cmp-l14-b06"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "cmp-l14-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Demonstrated integrated knowledge across the four modules and a correct multi-step calculation."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": [
+            "cmp-l14-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied engineering reasoning to an unfamiliar configuration and communicated the reasoning and its assumptions."
+        }
+      ],
+      "id": "electronic-components-cmp-l14-b07"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics_L2.pdf",
+          "identifier": "DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Electronics L2 lecture: network theorems and circuit analysis techniques used in the guided calculation."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "7 8 MOFET.pdf",
+          "identifier": "DOC-3A4CDFB7C94A (sha256 3a4cdfb7c94a3d34...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "MOSFET lecture: device ratings, on-state resistance and thermal limits used in the transfer problem."
+        }
+      ],
+      "id": "electronic-components-cmp-l14-b08"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics_L2.pdf",
+      "identifier": "DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Electronics L2 lecture: network theorems and circuit analysis techniques used in the guided calculation."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "7 8 MOFET.pdf",
+      "identifier": "DOC-3A4CDFB7C94A (sha256 3a4cdfb7c94a3d34...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "MOSFET lecture: device ratings, on-state resistance and thermal limits used in the transfer problem."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l14",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Kirchhoff's current law",
+      "Ohm's law",
+      "On-state resistance and device current rating"
+    ],
+    "educationalModels": [
+      "Ideal diode with a fixed 0.7 V forward drop at the operating point"
+    ],
+    "illustrativeData": [
+      "All numerical values in the assessment are illustrative teaching values, including the 2N7002 ratings quoted, which are typical published figures and not the real device datasheet"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Fuse and device ratings must be checked against the manufacturer data for the parts actually used"
+    ]
+  }
+}

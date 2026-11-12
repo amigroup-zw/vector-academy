@@ -1,0 +1,375 @@
+{
+  "id": "electronic-components-cmp-l10",
+  "courseId": "electronic-components",
+  "moduleId": "cmp-m4",
+  "title": "The Operational Amplifier",
+  "subtitle": "The ideal model, the three gains and the virtual short",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "cmp-l9 Thyristors and power control",
+    "cmp-l7 Bipolar transistor"
+  ],
+  "objectives": [
+    {
+      "id": "cmp-l10-obj1",
+      "statement": "State the ideal characteristics of an operational amplifier.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l10-obj2",
+      "statement": "Distinguish the three amplifier gains and give the definition of each.",
+      "kind": "know"
+    },
+    {
+      "id": "cmp-l10-obj3",
+      "statement": "Explain how negative feedback produces the virtual short and virtual open conditions.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "A high-gain amplifier with two inputs",
+      "paragraphs": [
+        "An operational amplifier is a linear device that has all the properties required for nearly ideal direct-current amplification. It has two inputs, a non-inverting input marked + and an inverting input marked -, and a single output. The output is driven by the difference between the two input voltages, multiplied by a very large open-loop voltage gain, so the device amplifies the difference between its inputs and largely rejects anything common to both.",
+        "Three different kinds of gain are used to describe an amplifier, and they are related but distinct. Voltage gain A_v is the ratio of output voltage to input voltage. Current gain A_i is the ratio of output current to input current. Power gain A_p is the ratio of output power to input power, and equals the product of the other two. The ideal amplifier model treats the input as infinitely large in impedance, the output as zero impedance, and the gain as infinite.",
+        "Negative feedback is what makes the ideal model useful in practice. Feedback is the process of feeding back a fraction of the output signal to the input; to make it negative, the fraction is returned to the inverting input through an external feedback resistor. This forces the differential input voltage towards zero. Two results follow and are used constantly: the virtual short, where the two input voltages are equal even though they are not connected, and the virtual open, where no current flows into either input because the input impedance is so high. A real device departs from the ideal model through finite gain, input bias current, offset voltage, limited output swing and limited bandwidth."
+      ],
+      "keyPoints": [
+        "Output = A_v * (V+ - V-), so the output responds to the difference between the inputs.",
+        "A_v = V_out/V_in, A_i = I_out/I_in, A_p = A_v * A_i.",
+        "Negative feedback gives a virtual short between the inputs and a virtual open into them."
+      ],
+      "note": "The virtual short holds only to the extent that the open-loop gain is high and the feedback network is correct. It is a consequence of negative feedback, not a property of the bare device.",
+      "id": "electronic-components-cmp-l10-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Voltage gain",
+          "symbol": "A_v",
+          "unit": "-",
+          "meaning": "Output voltage divided by input voltage."
+        },
+        {
+          "term": "Current gain",
+          "symbol": "A_i",
+          "unit": "-",
+          "meaning": "Output current divided by input current."
+        },
+        {
+          "term": "Power gain",
+          "symbol": "A_p",
+          "unit": "-",
+          "meaning": "Output power divided by input power; equals A_v times A_i."
+        },
+        {
+          "term": "Negative feedback",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Returning a fraction of the output to the inverting input to stabilise the gain."
+        },
+        {
+          "term": "Virtual short",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The two input voltages are equal because of high gain under negative feedback."
+        }
+      ],
+      "id": "electronic-components-cmp-l10-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Open-loop operation",
+      "symbol": "V_out",
+      "expression": "V_out = A_v * (V+ - V-)",
+      "unit": "V",
+      "description": "Output of an operational amplifier with open-loop voltage gain A_v.",
+      "kind": "relationship",
+      "assumptions": [
+        "The output is not limited by the supply rails or by the output swing limit."
+      ],
+      "id": "electronic-components-cmp-l10-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Relationship between the three gains",
+      "symbol": "A_p",
+      "expression": "A_p = A_v * A_i",
+      "unit": "-",
+      "description": "Power gain equals voltage gain multiplied by current gain.",
+      "kind": "definition",
+      "assumptions": [
+        "The gains are defined with respect to the same input and output conditions."
+      ],
+      "id": "electronic-components-cmp-l10-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Using the virtual short to find a bias network",
+      "given": [
+        {
+          "label": "Supply",
+          "value": "12 V"
+        },
+        {
+          "label": "Feedback resistor",
+          "value": "R_f = 100 kohm"
+        },
+        {
+          "label": "Resistor to ground",
+          "value": "R_1 = 10 kohm"
+        },
+        {
+          "label": "Configuration",
+          "value": "Inverting amplifier, non-inverting input grounded"
+        }
+      ],
+      "unknown": "Output voltage for a 1 V input",
+      "method": [
+        "The inverting input is held at the non-inverting input, which is at 0 V by the virtual short.",
+        "No current enters the input, so the current through R_1 must flow through R_f.",
+        "Input current: I = V_in / R_1 = 1 V / 10 kohm = 100 uA.",
+        "Output: V_out = -I * R_f = -100 uA * 100 kohm = -10 V."
+      ],
+      "result": "V_out = -10 V",
+      "unitCheck": "A * ohm = V. The negative sign indicates inversion.",
+      "assumptions": [
+        "The output swing permits 10 V on a 12 V supply with a suitable output stage.",
+        "Input bias current and offset are neglected."
+      ],
+      "limitations": [
+        "With a single 12 V supply the swing is restricted and the true output will clip near the rails; a split supply would give more range."
+      ],
+      "id": "electronic-components-cmp-l10-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "The two inputs of an operational amplifier are shorted together.",
+          "correction": "They are not connected. The virtual short means their voltages are nearly equal because of the high open-loop gain under negative feedback."
+        },
+        {
+          "claim": "An operational amplifier amplifies the voltage applied to its non-inverting input.",
+          "correction": "The output responds to the difference between the two inputs. A signal on one input alone drives the output to the rail."
+        },
+        {
+          "claim": "The ideal op-amp model is accurate at any frequency.",
+          "correction": "Real amplifiers have a finite gain-bandwidth product, so the open-loop gain falls with frequency and the circuit behaviour changes well before that limit."
+        }
+      ],
+      "id": "electronic-components-cmp-l10-b06"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cmp-l10-q1",
+          "question": "The power gain of an amplifier is the product of:",
+          "options": [
+            "Voltage gain and current gain",
+            "Voltage gain and input resistance",
+            "Current gain and output resistance",
+            "Open-loop gain and bandwidth"
+          ],
+          "correctIndex": 0,
+          "explanation": "A_p = A_v * A_i, because power gain is the ratio of output power to input power and each power ratio factors into voltage and current.",
+          "hints": [
+            "Power is voltage times current.",
+            "Write P_out / P_in as (V_out I_out) / (V_in I_in)."
+          ],
+          "misconceptions": {
+            "1": "Input resistance affects loading, not the definition of power gain.",
+            "2": "Output resistance affects the load, not the definition of power gain.",
+            "3": "Open-loop gain and bandwidth describe different aspects of the amplifier."
+          },
+          "assesses": [
+            "cmp-l10-obj2"
+          ]
+        },
+        {
+          "id": "cmp-l10-q2",
+          "question": "Under negative feedback with a sufficiently high open-loop gain, the two input voltages are:",
+          "options": [
+            "Equal to within a very small difference",
+            "Exactly equal because they are connected",
+            "Equal only when the output is at zero",
+            "Unrelated to each other"
+          ],
+          "correctIndex": 0,
+          "explanation": "The virtual short means the difference between the inputs is driven to a very small value, not necessarily to zero, and the inputs are not physically connected.",
+          "hints": [
+            "Think about what happens when the output is driven slightly too high or too low.",
+            "The feedback forces the difference towards zero."
+          ],
+          "misconceptions": {
+            "1": "The inputs are not physically connected; they are only at nearly the same potential.",
+            "2": "The condition holds at any output level within the swing range.",
+            "3": "The whole point of the feedback is to relate the two input voltages."
+          },
+          "assesses": [
+            "cmp-l10-obj3"
+          ]
+        },
+        {
+          "id": "cmp-l10-q3",
+          "question": "Which of these is a property of the ideal operational amplifier model?",
+          "options": [
+            "Zero output impedance",
+            "Finite input impedance of 1 kohm",
+            "Gain that rises with frequency",
+            "An output that saturates at 1 V"
+          ],
+          "correctIndex": 0,
+          "explanation": "The ideal model has infinite input impedance, zero output impedance and infinite gain. The other three are real-device limitations, not ideal properties.",
+          "hints": [
+            "Recall the three assumptions of the ideal amplifier model.",
+            "One of them concerns how little the output is loaded by the amplifier itself."
+          ],
+          "misconceptions": {
+            "1": "The ideal model has infinite input impedance, not 1 kohm.",
+            "2": "Ideal gain is frequency independent; real amplifiers have a finite gain-bandwidth product.",
+            "3": "Output saturation is a real-device limitation determined by the supply rails."
+          },
+          "assesses": [
+            "cmp-l10-obj1"
+          ]
+        }
+      ],
+      "id": "electronic-components-cmp-l10-b07"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "An op-amp circuit is specified for a 12 V single supply but the designer expected a plus and minus 15 V supply. Explain how this affects the achievable output, and what a technician would observe at the output when a large input is applied.",
+      "assesses": [
+        "cmp-l10-obj1",
+        "cmp-l10-obj3"
+      ],
+      "criteria": [
+        "Explains that the output swing is limited by the supply rails, and that with a single supply the useful range is roughly from the negative rail (ground) to within about 1 to 2 V of the positive rail.",
+        "Explains that the real output range also depends on the output stage and the load.",
+        "Describes the observable symptom: the output saturates and stops following the input, producing a clipped or flat-topped waveform.",
+        "Explains that this is a supply arrangement problem rather than a fault in the amplifier.",
+        "Suggests the remedy, such as a split supply, a virtual ground at mid rail, or level shifting the signal, and notes the effect on the input common-mode range."
+      ],
+      "minWords": 80,
+      "id": "electronic-components-cmp-l10-b08"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "The output of an op-amp is A_v multiplied by the difference of the two input voltages.",
+        "A_p = A_v * A_i.",
+        "Negative feedback produces the virtual short and the virtual open."
+      ],
+      "nextSteps": [
+        "Continue to Module 4, Lesson 2: the standard op-amp configurations.",
+        "Check the supply arrangement before analysing any op-amp circuit."
+      ],
+      "id": "electronic-components-cmp-l10-b09"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.7",
+          "objectiveIds": [
+            "cmp-l10-obj1",
+            "cmp-l10-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Stated the ideal model and distinguished the three gain definitions."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "cmp-l10-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Used the feedback model to explain an observed output limitation and proposed a remedy."
+        }
+      ],
+      "id": "electronic-components-cmp-l10-b10"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "12 Oamp-1.pdf",
+          "identifier": "DOC-7EF34C35CD2A (sha256 7ef34c35cd2ac57c...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Operational amplifier lecture, pages 1-7: the ideal amplifier model, the three kinds of gain, and the effect of negative feedback through a feedback resistor."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "note": "Course reference for amplifier models and op-amp configurations."
+        }
+      ],
+      "id": "electronic-components-cmp-l10-b11"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "12 Oamp-1.pdf",
+      "identifier": "DOC-7EF34C35CD2A (sha256 7ef34c35cd2ac57c...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Operational amplifier lecture, pages 1-7: the ideal amplifier model, the three kinds of gain, and the effect of negative feedback through a feedback resistor."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "note": "Course reference for amplifier models and op-amp configurations."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cmp-l10",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the S2 Components & equipment strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Differential input and open-loop gain",
+      "Relationship between voltage, current and power gain",
+      "Negative feedback and the virtual short"
+    ],
+    "educationalModels": [
+      "Ideal amplifier: infinite input impedance, zero output impedance, infinite gain",
+      "Single-supply operation with the negative rail at ground"
+    ],
+    "illustrativeData": [
+      "The 12 V, 100 kohm / 10 kohm inverting amplifier example"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}
