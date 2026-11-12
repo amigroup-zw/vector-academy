@@ -1,7 +1,7 @@
 # VECTOR Source Gaps (Phase 1)
 
 **Date:** 2026-11-12 (updated)  
-**Status:** Ongoing assessment (17 verified/partially verified sources catalogued). Gaps must be addressed through continued verified discovery and, where necessary, original content creation with expert review.
+**Status:** Ongoing assessment (100 verified/partially verified sources catalogued). Minimum target of 100 met. Gaps must be addressed through continued verified discovery and, where necessary, original content creation with expert review.
 
 ## 1. Coverage gaps by mandated category
 
@@ -26,13 +26,14 @@
 - **Missing/insufficient (verified):** Detailed, verifiable competency outcomes and assessment requirements for City & Guilds pathways (beyond surface identification), European VET frameworks, South African QCTO qualifications, Zimbabwean polytechnic/apprenticeship curricula, mining/manufacturing maintenance training.
 
 ### F. Interactive learning and simulation
-- **Missing:** Verified license/integration/offline suitability assessments for Tinkercad Circuits and other browser/OSS simulators; evaluation of industrial fault-diagnosis suitability (beyond conceptual circuit sims); decision framework for integrate vs build.
+- **Progress:** Verified licensing policy for PhET (historical CC BY 4.0 pre-2026-03-29; newer terms differ); Falstad ecosystem commonly GPL-2.0 (license file to confirm); OpenPLC v3 (GPL-3.0, archived/EOL) and v4 (GPL-3.0 editor / MIT runtime, dual-licensed); Tinkercad (Autodesk proprietary, cloud-only).
+- **Missing:** Verified license/integration/offline suitability assessments for Tinkercad Circuits (full terms not extracted); evaluation of industrial fault-diagnosis suitability (beyond conceptual circuit sims); decision framework for integrate vs build.
 
 ## 2. Curriculum/module gaps (relative to proposed Levels 1–7)
-- **Level 1:** Adequate initial OER candidates for DC basics; gaps in AC/single/three-phase, symbols/schematics depth, and structured labs.
-- **Level 2:** Equipment-specific authoritative materials largely proprietary; need curated references and original explanatory content.
-- **Level 3:** Safety foundations identifiable (OSHA/HSE) but jurisdictional completeness and practical procedures (verification, test equipment) need expansion.
-- **Level 4:** Installation, earthing/bonding, motor control circuits, distribution — heavy reliance on standards/manufacturer docs (restricted).
+- **Level 1:** Good OER coverage for DC/AC basics (MIT OCW 6.002, LibreTexts DC/AC, OpenStax, All About Circuits, Khan Academy); gaps in three-phase, symbols/schematics depth, and structured labs.
+- **Level 2:** Equipment-specific authoritative materials largely proprietary (Siemens, ABB, Schneider, Eaton, etc.); curated references available; original explanatory content needed for contactors, relays, protection, motors, transformers.
+- **Level 3:** Safety foundations strengthened (OSHA 1910.333/LOTO, HSE HSR25/HSG85/GS38, ESF BPGs, EU-OSHA, EN 50110-1 overview, NFPA 70E overview, SANS 10142 overview); jurisdictional completeness (EU/ZA/ZW) still partial; practical procedures (verification, test equipment) expanded.
+- **Level 4:** Installation, earthing/bonding, motor control circuits, distribution — heavy reliance on standards/manufacturer docs (restricted); standards overviews available for orientation.
 - **Level 5–7:** Systematic diagnostics, scenarios, complex/intermittent faults, reporting — **primary gap**; requires original scenario design, evidence models, and expert-reviewed assessments.
 
 ## 3. Content requiring original creation (anticipated)
