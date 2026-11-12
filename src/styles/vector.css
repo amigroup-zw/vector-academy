@@ -39,9 +39,9 @@
   --border-light: #e1e7ed;
 
   /* Brand and semantic accents. */
-  --cyan: #00a6c7;
-  --cyan-dark: #007e99;
-  --cyan-light: #ddf5fa;
+  --cyan: #049fd9;
+  --cyan-dark: #00779f;
+  --cyan-light: #e4f5fb;
   --signal-amber: #f2a900;
   --amber-light: #fff3d6;
 
@@ -109,18 +109,18 @@
 
   /* Derived neutral tokens. */
   --surface: var(--white);
-  --surface-subtle: #f2f5f7;
-  --surface-inset: #e9eef2;
+  --surface-subtle: #f4f6f8;
+  --surface-inset: #eef1f4;
   --surface-elevated: #ffffff;
-  --border: #d8e0e7;
-  --border-strong: #c8d2dc;
-  --text: var(--graphite-950);
-  --text-muted: var(--slate-600);
+  --border: #dde3e8;
+  --border-strong: #c6d0d8;
+  --text: #16222b;
+  --text-muted: #5b6b78;
   --text-on-dark: #b8c5d1;
-  --focus-ring: rgba(0, 166, 199, 0.28);
+  --focus-ring: rgba(4, 159, 217, 0.24);
 
-  --shadow-panel: 0 1px 1px rgba(17, 24, 32, 0.03), 0 2px 8px rgba(17, 24, 32, 0.04);
-  --shadow-raised: 0 12px 28px rgba(17, 24, 32, 0.12), 0 2px 6px rgba(17, 24, 32, 0.06);
+  --shadow-panel: 0 1px 2px rgba(20, 32, 43, 0.05);
+  --shadow-raised: 0 10px 26px rgba(20, 32, 43, 0.12), 0 2px 6px rgba(20, 32, 43, 0.06);
   --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
   --danger: var(--error);
@@ -1385,6 +1385,88 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cyan-dark); }
 @media (max-width: 1080px) { .lesson-layout { grid-template-columns: minmax(0, 1fr); } }
 .lesson-rail { display: flex; flex-direction: column; gap: 12px; position: sticky; top: calc(var(--topbar-height) + 16px); }
 .lesson-progress { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 12px; color: var(--text-muted); }
+
+/* ------------------------------------------------------------------ Light enterprise shell
+   Cisco-style: light navigation rail, white surfaces, structured grids and a single
+   blue accent. Dark surfaces are reserved for instrument panels (meter, log,
+   equation, schematic canvas) where a dark instrument face is the correct idiom. */
+
+body {
+  background:
+    radial-gradient(1100px 380px at 100% -10%, rgba(4, 159, 217, 0.07), transparent 60%),
+    var(--surface-subtle);
+}
+
+.sidebar {
+  background: var(--surface);
+  color: var(--text);
+  border-right: 1px solid var(--border);
+  box-shadow: none;
+}
+.sidebar-brand {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.brand-mark {
+  background: var(--cyan);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(4, 159, 217, 0.28);
+}
+.brand-name { color: var(--text); }
+.brand-tag { color: #8b9aa6; }
+.nav-label { color: #93a2ae; }
+.nav-item { color: #45545f; }
+.nav-item:hover { background: #f2f6f8; color: #16222b; }
+.nav-item:active { background: #eaf1f5; }
+.nav-item.active {
+  background: var(--cyan-light);
+  border-color: transparent;
+  color: #0d2a38;
+  box-shadow: none;
+}
+.nav-item.active::before { background: var(--cyan); }
+.sidebar-footer { background: var(--surface); border-top: 1px solid var(--border); }
+.sidebar-status {
+  background: #f6f8fa;
+  border: 1px solid var(--border);
+  color: #6b7a87;
+  box-shadow: none;
+}
+.sidebar-status strong { color: var(--text); }
+
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: 0 1px 0 rgba(20, 32, 43, 0.02); }
+.topbar-search { background: #f6f8fa; box-shadow: none; }
+.topbar-search:hover { background: var(--surface); }
+
+.btn {
+  background: var(--cyan-dark);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(20, 32, 43, 0.12);
+}
+.btn:hover { background: #01617f; }
+.btn-secondary { background: var(--surface); color: #16222b; box-shadow: none; }
+.btn-secondary:hover { background: #f4f6f8; border-color: var(--border-strong); }
+.btn-ghost { color: var(--cyan-dark); }
+.btn-ghost:hover { background: var(--cyan-light); color: #0d2a38; }
+
+.badge { background: var(--surface); }
+.status-pill { background: var(--surface); }
+.table th { background: #f4f6f8; }
+.empty { background: #f7f9fa; }
+.tabs { background: var(--surface-inset); }
+.datasheet-caption { background: var(--surface-inset); color: var(--text); }
+.key-points li { background: #f7f9fa; }
+.assumption-box, .limitation-box, .safety-box { background: #f7f9fa; }
+.objective-list li { background: #f7f9fa; }
+.project-task { background: #f7f9fa; }
+.scenario-task { background: var(--surface); }
+.misconception-fix { background: #f7f9fa; }
+.calc-steps, .calc-solution { background: #f7f9fa; }
+.inset { background: var(--surface-inset); }
+.input, .select, .textarea { background: var(--surface); }
+.experiment { background: linear-gradient(180deg, #ffffff 0%, #f2f9fc 100%); }
+.lab-canvas-panel, .lab-rail-section { background: var(--surface); }
+.nav-count { color: #93a2ae; }
 
 /* ------------------------------------------------------------------ Reduced motion (updated) */
 @media (prefers-reduced-motion: reduce) {
