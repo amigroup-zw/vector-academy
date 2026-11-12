@@ -55,8 +55,15 @@
           ],
           "correctIndex": 2,
           "explanation": "k=2 gives ~95% confidence.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "The test voltage is selected from the system voltage.",
+            "The result must be compared with a limit from the applicable standard.",
+            "Record the temperature, because insulation resistance falls as it rises."
+          ],
+          "misconceptions": {
+            "0": "Over-testing can damage insulation that is already degraded.",
+            "1": "The result must be reported with the temperature at which it was taken."
+          },
           "assesses": [
             "measurement-instrumentation-mi-l7-obj-1"
           ]
@@ -115,6 +122,149 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l7-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Insulation resistance",
+          "symbol": "R_iso",
+          "unit": "MΩ",
+          "meaning": "Resistance of insulation to earth or between conductors at a specified test voltage."
+        },
+        {
+          "term": "Test voltage",
+          "symbol": "U_test",
+          "unit": "V",
+          "meaning": "DC voltage applied during insulation testing, selected by system voltage."
+        },
+        {
+          "term": "Polarisation index",
+          "symbol": "PI",
+          "unit": "—",
+          "meaning": "Ratio of insulation resistance at ten minutes to that at one minute."
+        },
+        {
+          "term": "Dielectric absorption",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The rise in measured resistance after the test voltage is applied, used to assess insulation condition."
+        },
+        {
+          "term": "Discharge time",
+          "symbol": "—",
+          "unit": "s",
+          "meaning": "Time allowed for the test voltage to be removed and the circuit to discharge before the conductors are touched."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l7-x02",
+      "type": "equation",
+      "symbol": "PI",
+      "expression": "PI = R_iso(10 min) / R_iso(1 min)",
+      "unit": "—",
+      "kind": "relationship",
+      "description": "Polarisation index, an indicator of insulation condition: a high value indicates healthy insulation, a low or falling value indicates deterioration.",
+      "assumptions": [
+        "The test voltage has been applied continuously for the full ten minutes.",
+        "The circuit capacitance is small enough that the reading has stabilised.",
+        "Temperature is stable; the index is temperature dependent."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l7-x03",
+      "type": "workedExample",
+      "heading": "Worked example — interpreting an insulation resistance result",
+      "given": [
+        {
+          "label": "Circuit",
+          "value": "400 V control circuit"
+        },
+        {
+          "label": "Test voltage applied",
+          "value": "500 V DC"
+        },
+        {
+          "label": "Reading at 1 minute",
+          "value": "120 MΩ"
+        },
+        {
+          "label": "Reading at 10 minutes",
+          "value": "330 MΩ"
+        },
+        {
+          "label": "Ambient temperature",
+          "value": "18 °C"
+        },
+        {
+          "label": "Applicable limit (illustrative)",
+          "value": "1 MΩ minimum"
+        }
+      ],
+      "unknown": "Whether the insulation is acceptable, and what the result indicates about condition",
+      "method": [
+        "Step 1 — test voltage: for a 400 V circuit a 500 V test is appropriate; applying 1000 V would risk damaging insulation that is already degraded. The test voltage is chosen by system voltage, not by convenience.",
+        "Step 2 — limit: 330 MΩ is far above the 1 MΩ minimum, so the insulation is acceptable against the limit.",
+        "Step 3 — condition: PI = 330 / 120 = 2.75, which is above about 2 and indicates healthy insulation with normal dielectric absorption.",
+        "Step 4 — temperature: the reading must be reported with the temperature, because insulation resistance falls as temperature rises and a result near the limit at 18 °C could fail at 40 °C.",
+        "Step 5 — trend: a single measurement establishes compliance, not condition. Trending the value over time is what reveals degradation, and a falling PI is often the first indication.",
+        "Step 6 — limitation of the model: the reading is a bulk measure. It cannot localise the weak insulation, which is why a failed test is followed by sectionalisation."
+      ],
+      "result": "Acceptable (330 MΩ against 1 MΩ) and healthy (PI 2.75), reported with the temperature and retained for trending.",
+      "unitCheck": "Both resistances are in MΩ, so the ratio is dimensionless.",
+      "assumptions": [
+        "The 1 MΩ limit is representative for low-voltage control circuits; the actual limit must be taken from the applicable standard and the equipment documentation.",
+        "The readings are for the same circuit and the same temperature."
+      ],
+      "limitations": [
+        "A high insulation resistance does not exclude a localised defect that the bulk test does not stress.",
+        "Surface contamination and humidity can dominate the reading and must be considered before condemning insulation."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l7-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A high insulation resistance proves the insulation is good.",
+          "correction": "It proves compliance with the limit at the time of measurement. Condition is established by trending and by combining the result with PI."
+        },
+        {
+          "claim": "The higher the test voltage the better the test.",
+          "correction": "The test voltage is tied to the system voltage. Over-testing can damage the insulation being assessed, particularly on older equipment."
+        },
+        {
+          "claim": "Insulation resistance can be measured on an energised circuit.",
+          "correction": "It cannot. The test must be performed on an isolated circuit, and the conductors must be discharged before they are touched."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l7-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Perform an insulation resistance test to the applicable procedure and interpret the result against the limit, with the temperature recorded.",
+      "steps": [
+        "Confirm the isolation and discharge requirements from the equipment documentation and the procedure.",
+        "Select the test voltage from the system voltage, not from the instrument's available range.",
+        "Record the reading at one minute and at ten minutes, together with the ambient temperature.",
+        "Compare the reading with the limit and calculate the polarisation index.",
+        "Record the result in a form that supports future trending."
+      ],
+      "safety": [
+        "The circuit must be isolated and discharged before testing, and the instrument's discharge time must be observed before the conductors are touched.",
+        "Never connect an insulation tester to electronic equipment without the manufacturer's instructions.",
+        "A charged circuit can hold dangerous energy after the tester is disconnected."
+      ],
+      "evidence": [
+        "The test voltage, timings, readings and ambient temperature.",
+        "The polarisation index and the comparison with the limit.",
+        "The record format used for trending."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +273,8 @@
     "sourceLessonId": "mi-l7",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,10 +283,22 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Insulation resistance is measured at a specified DC test voltage and is strongly temperature dependent.",
+      "Absorption of charge into the insulation raises the measured resistance with time; the polarisation index characterises this.",
+      "A bulk insulation measurement cannot localise a defect."
+    ],
+    "educationalModels": [
+      "Test voltage selected from the system voltage.",
+      "Polarisation index threshold of about 2 used as an indicator of sound insulation.",
+      "A representative 1 MΩ limit, explicitly labelled as requiring confirmation from the applicable standard."
+    ],
+    "illustrativeData": [
+      "Readings, temperatures and limit used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Insulation resistance test voltage, measurement duration and acceptance limits as set out in the referenced low-voltage installation standard."
+    ]
   }
 }

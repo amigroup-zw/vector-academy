@@ -55,8 +55,15 @@
           ],
           "correctIndex": 2,
           "explanation": "Distribution points require CAT III or higher.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "The category describes transient withstand at the measurement point.",
+            "The weakest component of the meter-and-leads system defines its category.",
+            "Accuracy and working voltage are separate checks."
+          ],
+          "misconceptions": {
+            "0": "A CAT III instrument is not suitable at a CAT IV point whatever its accuracy.",
+            "1": "The leads carry their own category marking and are often the limiting element."
+          },
           "assesses": [
             "switching-protection-sp-l10-obj-1"
           ]
@@ -121,6 +128,140 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "switching-protection-sp-l10-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Measurement category",
+          "symbol": "CAT I - IV",
+          "unit": "—",
+          "meaning": "Transient withstand capability of the instrument and its leads at a defined installation point."
+        },
+        {
+          "term": "Overvoltage category",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The energised-part classification of the installation being measured."
+        },
+        {
+          "term": "Transient withstand",
+          "symbol": "—",
+          "unit": "kV",
+          "meaning": "Peak impulse the instrument survives without damage to the operator or the instrument."
+        },
+        {
+          "term": "Fused input",
+          "symbol": "—",
+          "unit": "A",
+          "meaning": "Input protection against overcurrent, with a rating stated separately from the measurement range."
+        },
+        {
+          "term": "Ingress protection",
+          "symbol": "IP",
+          "unit": "—",
+          "meaning": "Protection against solids and water, relevant when the instrument is used in damp or outdoor environments."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l10-x02",
+      "type": "equation",
+      "symbol": "U_withstand",
+      "expression": "U_withstand ≥ U_impulse (category) and U_rated (installation)",
+      "unit": "V",
+      "kind": "relationship",
+      "description": "The condition for a measuring system to be appropriate at an installation point: the transient withstand of the instrument-and-leads system must exceed the impulse the installation can present.",
+      "assumptions": [
+        "The leads are rated at least as highly as the instrument; a CAT III meter with CAT II leads is a CAT II system.",
+        "The installation's overvoltage category is known from the supply documentation.",
+        "The instrument has not been damaged, and its periodic inspection is in date."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l10-x03",
+      "type": "workedExample",
+      "heading": "Worked example — choosing an instrument for a distribution board",
+      "given": [
+        {
+          "label": "Measurement point",
+          "value": "Final distribution board fed from a substation"
+        },
+        {
+          "label": "Overvoltage category at the point",
+          "value": "CAT IV"
+        },
+        {
+          "label": "Candidate instrument",
+          "value": "CAT III 1000 V meter, CAT III leads"
+        },
+        {
+          "label": "Candidate instrument",
+          "value": "CAT IV 600 V meter, CAT IV leads"
+        }
+      ],
+      "unknown": "Which instrument is appropriate and what the selection reasoning is",
+      "method": [
+        "Step 1 — the requirement: the measurement is at a point whose category is CAT IV, so the measuring system must be CAT IV rated. The first candidate is CAT III and is not suitable at this point whatever its other specifications.",
+        "Step 2 — the second candidate is CAT IV rated and therefore acceptable on category grounds, provided its 600 V working limit exceeds the installation's voltage.",
+        "Step 3 — the working limit is a separate check: the meter must be used within its rated voltage for the measurement, and the leads must be rated equally.",
+        "Step 4 — the other half of the system is often overlooked: the leads. A CAT IV meter fitted with CAT II leads is a CAT II system, and it is the weakest component that defines the rating of the whole set.",
+        "Step 5 — the supplementary controls are the physical ones: insulated barriers, finger guards, probe construction, and the choice of a measurement method that keeps the operator away from the hazard, for example measuring phase to neutral rather than phase to earth.",
+        "Step 6 — the conclusion: the CAT IV instrument is correct, with leads of at least CAT IV, used within its voltage rating, and with the measurement method chosen to minimise the exposure of the operator."
+      ],
+      "result": "CAT IV instrument and CAT IV leads, used within the voltage rating; the CAT III instrument is rejected on category grounds.",
+      "unitCheck": "The withstand comparison is between voltages in the same units as the category data.",
+      "assumptions": [
+        "The overvoltage category of the installation is confirmed from the supply documentation, not assumed.",
+        "The instrument's periodic inspection is current."
+      ],
+      "limitations": [
+        "Category marking describes transient withstand, not accuracy or general suitability.",
+        "Instrument and lead markings must be read, not assumed from the instrument's appearance."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l10-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A CAT III meter is acceptable everywhere below 1000 V.",
+          "correction": "Category is about transient energy at the measurement point. A CAT III meter at a CAT IV point is not acceptable regardless of voltage."
+        },
+        {
+          "claim": "The meter determines the category of the measuring system.",
+          "correction": "The weakest component determines it. Leads and accessories have their own markings and are frequently the limiting element."
+        },
+        {
+          "claim": "Category marking tells you the meter's accuracy.",
+          "correction": "It does not. Accuracy is a separate specification, stated with its own conditions."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l10-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Select an instrument and lead set for a defined measurement point and record the reasoning, including the weakest component.",
+      "steps": [
+        "Identify the overvoltage category at the measurement point from the installation documentation.",
+        "List the candidate instruments and their lead sets with their markings.",
+        "Select the system whose weakest component satisfies the category and the working voltage.",
+        "Check the physical controls: barriers, guards, probe construction and the chosen measurement method.",
+        "Confirm the instrument's inspection and calibration status."
+      ],
+      "safety": [
+        "Selection is a planning exercise; the instrument must be verified before use.",
+        "Never rely on a marking that cannot be read, or on a lead set of unknown rating."
+      ],
+      "evidence": [
+        "The category and voltage requirement for the measurement point.",
+        "The selected system with the weakest component identified.",
+        "The inspection and calibration status."
+      ]
     }
   ],
   "references": [],
@@ -129,7 +270,8 @@
     "sourceLessonId": "sp-l10",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -138,10 +280,20 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Measurement categories describe transient withstand of the measuring system at an installation point.",
+      "The weakest component of the instrument-and-leads system defines the category of the system.",
+      "Category and accuracy are independent specifications, and working voltage must be checked separately."
+    ],
+    "educationalModels": [
+      "A single candidate instrument used to illustrate the category and voltage checks separately."
+    ],
+    "illustrativeData": [
+      "Categories, working voltages and measurement points used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Measurement category marking, transient withstand and lead rating requirements as set out in the referenced measurement equipment safety standard."
+    ]
   }
 }

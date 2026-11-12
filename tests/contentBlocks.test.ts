@@ -72,6 +72,26 @@ describe("structured lesson content model", () => {
     }
   });
 
+  it("every migrated document has been enriched with engineering blocks", () => {
+    const migrated = lessonDocuments.filter((d) => d.provenance.origin === "migrated");
+    expect(migrated.length).toBeGreaterThan(0);
+    for (const d of migrated) {
+      const types = new Set(d.blocks.map((b) => b.type));
+      for (const required of ["terminology", "equation", "workedExample", "misconceptions", "practical", "openResponse", "references"]) {
+        expect(types.has(required as never), `${d.id} missing ${required}`).toBe(true);
+      }
+      expect(d.provenance.requiresReview, `${d.id} must still require review`).toBe(true);
+      expect(d.integrity.establishedPrinciples.length, `${d.id} unclassified principles`).toBeGreaterThan(0);
+      expect(d.integrity.educationalModels.length, `${d.id} unclassified models`).toBeGreaterThan(0);
+      const questionSet = d.blocks.find((b) => b.type === "questionSet");
+      if (questionSet && questionSet.type === "questionSet") {
+        for (const q of questionSet.questions) {
+          expect(q.hints.length + Object.keys(q.misconceptions).length, `${d.id}/${q.id} has no feedback`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
   it("pilot course lessons reference registered documents", () => {
     const course = CourseSchema.parse(courseJson);
     const lessons = course.modules.flatMap((m) => m.lessons).filter((l) => !!l.contentRef);

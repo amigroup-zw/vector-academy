@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "No zero crossing makes arc extinction harder in DC.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Consider what extinguishes an arc in an AC circuit.",
+            "The current passes through zero twice in every cycle in a sinusoidal circuit.",
+            "DC has no such natural zero."
+          ],
+          "misconceptions": {
+            "0": "DC circuit voltages are often comparable to or higher than AC ones.",
+            "2": "DC current is not constant; it varies with load and with the source characteristic."
+          },
           "assesses": [
             "dc-power-systems-dc2-l12-obj-1"
           ]
@@ -115,6 +122,136 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l12-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Breaking capacity",
+          "symbol": "Icu / Ics",
+          "unit": "kA",
+          "meaning": "The fault current a device can safely interrupt at the rated voltage."
+        },
+        {
+          "term": "Prospective fault current",
+          "symbol": "I_pf",
+          "unit": "A",
+          "meaning": "The current that would flow during a short circuit at that position."
+        },
+        {
+          "term": "I²t",
+          "symbol": "—",
+          "unit": "A²·s",
+          "meaning": "The energy let through by a protective device during fault clearing."
+        },
+        {
+          "term": "Selectivity",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The property that only the device nearest the fault operates."
+        },
+        {
+          "term": "Making capacity",
+          "symbol": "I_m",
+          "unit": "A",
+          "meaning": "The peak current contacts can close onto."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l12-x02",
+      "type": "equation",
+      "symbol": "I_pf",
+      "expression": "I_pf = E / Z_total",
+      "unit": "A",
+      "kind": "relationship",
+      "description": "Prospective fault current at a point in the installation, from the source voltage and the total impedance of the fault path.",
+      "assumptions": [
+        "The fault is a bolted short circuit at the point considered.",
+        "Z_total includes the source impedance and the impedance of the fault path.",
+        "On DC the fault current is time dependent and the peak must be used."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l12-x03",
+      "type": "workedExample",
+      "heading": "Worked example — why DC protection needs different data",
+      "given": [
+        {
+          "label": "Circuit",
+          "value": "48 V DC battery bank, prospective fault current 4 kA at the distribution board"
+        },
+        {
+          "label": "Candidate",
+          "value": "20 A fuse, 10 kA DC breaking capacity"
+        },
+        {
+          "label": "Prospective fault current at the battery terminals",
+          "value": "12 kA"
+        }
+      ],
+      "unknown": "Whether the protection is adequate, and what additional data is required",
+      "method": [
+        "Step 1 — check the location: the fuse at the distribution board sees 4 kA prospective, and its 10 kA DC breaking capacity covers it.",
+        "Step 2 — check the location: the device at the battery terminals sees 12 kA, which is above the 10 kA capability. A fuse rated 10 kA is not adequate there, whatever its current rating.",
+        "Step 3 — the DC-specific issue: the arc in a DC circuit has no current zero to extinguish it, so the DC breaking capacity is materially lower than an AC figure for the same device. Data must be quoted for DC.",
+        "Step 4 — the energy check: the fuse's I²t at the prospective current must be below the withstand of the protected equipment, for example the cable's short-circuit withstand or the busbar's.",
+        "Step 5 — the coordination step: with several strings or boards, check that an upstream device does not operate for a fault on a downstream board. This is a comparison of published curves across the whole fault-current range, not a single point.",
+        "Step 6 — the conclusion: the data required are the prospective fault current at each position, the DC breaking capacity and I²t of each device, and the withstand of the protected equipment. The fuse's ampere rating alone decides none of it."
+      ],
+      "result": "The 10 kA DC device is adequate at the board (4 kA) but not at the battery terminals (12 kA); DC-specific data and I²t coordination are required.",
+      "unitCheck": "Breaking capacity and prospective fault current compare directly in amperes; I²t comparisons are in A²·s.",
+      "assumptions": [
+        "The prospective fault currents quoted are the maximum credible values at the two positions.",
+        "The fuse data is quoted for DC."
+      ],
+      "limitations": [
+        "Battery fault current is time dependent; the peak must be used for the breaking check.",
+        "Protection coordination requires the manufacturers' curves and cannot be inferred from ratings alone."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l12-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A 20 A fuse protects the equipment downstream of it.",
+          "correction": "The fuse protects what is downstream if its energy let-through is below that equipment's withstand; the ampere rating alone does not establish that."
+        },
+        {
+          "claim": "AC breaking capacity can be used for a DC circuit.",
+          "correction": "DC interruption is harder because the arc has no current zero, so DC-specific data must be used."
+        },
+        {
+          "claim": "Coordination is checked at the rated fault current of the board.",
+          "correction": "It must be checked across the whole fault-current range, because the devices' characteristics change with current."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l12-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Check a DC protective device against the prospective fault current at each position and confirm coordination with the protected equipment.",
+      "steps": [
+        "Obtain or calculate the prospective fault current at each protective device position.",
+        "Record each device's DC breaking capacity, current rating and I²t data.",
+        "Compare the breaking capacity with the prospective current at that position.",
+        "Compare the energy let-through with the withstand of the protected equipment.",
+        "Check discrimination across the fault-current range and record the result."
+      ],
+      "safety": [
+        "Analytical exercise using manufacturer data and the installation's own fault-level information.",
+        "Never create a fault condition to measure a fault current."
+      ],
+      "evidence": [
+        "The prospective fault current and breaking capacity comparison at each position.",
+        "The I²t coordination calculation.",
+        "The discrimination check and its result."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +260,8 @@
     "sourceLessonId": "dc2-l12",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,10 +270,21 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Protective devices must be able to interrupt the prospective fault current at their own position.",
+      "DC arc interruption is harder than AC because the current has no zero crossing.",
+      "Coordination compares published device characteristics across the fault-current range."
+    ],
+    "educationalModels": [
+      "Bolted short circuit assumed at each position.",
+      "Peak DC fault current used for the breaking check."
+    ],
+    "illustrativeData": [
+      "Fault currents, device data and withstand values used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Breaking capacity, coordination and DC-rated device requirements as set out in the referenced switchgear and installation standards."
+    ]
   }
 }

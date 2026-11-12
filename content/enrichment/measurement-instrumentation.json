@@ -1,0 +1,841 @@
+{
+  "courseId": "measurement-instrumentation",
+  "lessons": {
+    "mi-l1": {
+      "terminology": [
+        { "term": "Multimeter", "symbol": "DMM", "unit": "—", "meaning": "Instrument combining voltage, current and resistance measurement in one case, sharing a common reference and input circuitry." },
+        { "term": "Range", "symbol": "—", "unit": "—", "meaning": "Selected full-scale value; the resolution and accuracy of a reading depend on it." },
+        { "term": "Resolution", "symbol": "—", "unit": "counts", "meaning": "Smallest change the display can show, set by the converter and the range." },
+        { "term": "Accuracy", "symbol": "—", "unit": "% of reading + counts", "meaning": "Bound on the error of a reading, stated with its conditions." },
+        { "term": "Input impedance", "symbol": "Z_in", "unit": "Ω", "meaning": "Resistance the instrument presents to the circuit being measured." },
+        { "term": "True RMS", "symbol": "—", "unit": "—", "meaning": "Measurement of the root-mean-square value of an arbitrary waveform rather than a scaled average." },
+        { "term": "Auto-ranging", "symbol": "—", "unit": "—", "meaning": "Automatic range selection; the mode and maximum input still have to be selected correctly by the user." }
+      ],
+      "equation": {
+        "symbol": "counts",
+        "expression": "counts = 10^n × (range ÷ display resolution)",
+        "unit": "counts",
+        "kind": "definition",
+        "description": "The relationship between the number of display counts, the range and the resolution, used to check whether a reading can use the digits shown.",
+        "assumptions": [
+          "The instrument's display resolution is quoted for the selected range.",
+          "The quoted accuracy applies to the selected range.",
+          "No additional factors such as temperature correction are applied beyond those stated."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — checking whether the displayed digits mean anything",
+        "given": [
+          { "label": "Instrument", "value": "4½-digit multimeter" },
+          { "label": "Range selected", "value": "40 V" },
+          { "label": "Accuracy specification", "value": "±(0.5 % of reading + 2 counts)" },
+          { "label": "Reading", "value": "12.345 V" }
+        ],
+        "unknown": "The absolute uncertainty of the reading, and whether its digits are meaningful",
+        "method": [
+          "Step 1 — resolution: a 40 V range with 4½ digits gives a resolution of 0.001 V, so 12.345 V is displayable.",
+          "Step 2 — percentage term: 0.5 % of 12.345 V = 0.0617 V.",
+          "Step 3 — counts term: 2 counts = 2 × 0.001 V = 0.002 V.",
+          "Step 4 — total uncertainty: 0.0617 + 0.002 = 0.0637 V, so the reading is 12.345 ± 0.064 V.",
+          "Step 5 — interpretation: the reading should be quoted as 12.35 V, not 12.345 V. The third decimal place carries no information, because the uncertainty is three orders of magnitude larger than it.",
+          "Step 6 — the same reading on a 4 V range would have a resolution of 0.1 mV and a much smaller percentage term, so the range selection affects the quality of the result, not just the safety."
+        ],
+        "result": "Uncertainty ±0.064 V; the reading is meaningful to 12.35 V, not to three decimal places.",
+        "unitCheck": "The percentage term is volts because it is a percentage of a voltage; the counts term is resolution × counts, also volts.",
+        "assumptions": [
+          "The quoted accuracy applies at the measurement temperature and has not been derated.",
+          "No additional error sources such as lead resistance or self-heating are included."
+        ],
+        "limitations": [
+          "The specification is a bound, not a statistical distribution; a single reading does not carry a confidence interval.",
+          "Accuracy specifications often exclude specific ranges or working positions."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "The mode selection is the only thing that matters; the range is automatic.", "correction": "Range selection determines resolution and accuracy. An autoranging instrument still needs the correct mode and maximum input, and the range it selects may not be the one you wanted." },
+        { "claim": "More displayed digits means a more accurate instrument.", "correction": "Resolution and accuracy are independent. A display can show four digits of a value that is only 0.5 % accurate." },
+        { "claim": "A meter that measures resistance can safely be used on an energised circuit.", "correction": "The resistance range applies its own source. Connecting it to a live circuit damages the meter, may damage the circuit, and may injure the operator." }
+      ],
+      "practical": {
+        "objective": "Establish the ranges, resolutions and accuracy of an instrument before relying on a reading, and record what the instrument can and cannot support.",
+        "steps": [
+          "Identify the instrument make, model and measurement category marking.",
+          "Record the accuracy specification and the resolution per range.",
+          "Measure a known reference source and compare the reading with the specification.",
+          "State the uncertainty of that reading and the number of digits that are meaningful.",
+          "Identify one measurement in your own work that the instrument cannot support."
+        ],
+        "safety": [
+          "This activity is analytical; confirm the maximum input of every range before connecting.",
+          "Never connect the instrument to a voltage greater than its stated maximum input for the range or socket used."
+        ],
+        "evidence": [
+          "Instrument identification and its stated accuracy and resolution.",
+          "The reference measurement with the calculated uncertainty.",
+          "A statement of a measurement the instrument cannot support."
+        ]
+      },
+      "questionFeedback": {
+        "mi-kc1": {
+          "hints": [
+            "Resistance is measured by applying the meter's own test source and measuring the resulting current.",
+            "Think about which mode uses a test source and which uses the circuit's own supply.",
+            "The mode that applies a known current and measures the resulting voltage."
+          ],
+          "misconceptions": {
+            "0": "Voltage mode measures a potential difference that already exists in the circuit.",
+            "2": "Current mode requires the circuit's own supply and measures the flow in series with it.",
+            "3": "Continuity is a threshold test of a low-resistance path; it is not a measurement of resistance."
+          }
+        }
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Resolution is set by the converter and the range; accuracy is a separate bound on error, stated as a percentage of reading plus a count.",
+          "A measuring instrument loads the circuit through its input impedance."
+        ],
+        "educationalModels": [
+          "Accuracy modelled as a deterministic bound rather than a statistical distribution.",
+          "Counts derived from the range and display resolution."
+        ],
+        "illustrativeData": [
+          "Illustrative instrument accuracy and range values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "mi-l2": {
+      "terminology": [
+        { "term": "Probe", "symbol": "—", "unit": "—", "meaning": "Test lead terminating in a contact point; its tip condition and insulation integrity are part of the measurement system." },
+        { "term": "Polarity", "symbol": "—", "unit": "—", "meaning": "Which probe is connected to the higher potential; reversing the probes reverses the sign of the reading." },
+        { "term": "Contact resistance", "symbol": "—", "unit": "Ω", "meaning": "Resistance at the probe-to-circuit interface; significant in low-resistance measurement." },
+        { "term": "Reference point", "symbol": "—", "unit": "—", "meaning": "The node against which the measurement is made." },
+        { "term": "Fused input", "symbol": "—", "unit": "—", "meaning": "Input protection against overcurrent; the fuse rating and the category of the input must both be respected." }
+      ],
+      "equation": {
+        "symbol": "V_measured",
+        "expression": "V_measured = V_red − V_black",
+        "unit": "V",
+        "kind": "definition",
+        "description": "A voltmeter indicates the potential of the red probe relative to the black probe; reversing the probes reverses the sign of the indication.",
+        "assumptions": [
+          "The reference lead is connected to the intended reference point.",
+          "Both leads are within their insulation and category rating.",
+          "Contact resistance is negligible compared with the circuit being measured."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — a reversed probe and a misleading indication",
+        "given": [
+          { "label": "Circuit", "value": "12 V supply, lamp in series" },
+          { "label": "Probes", "value": "connected red to negative and black to positive" },
+          { "label": "Indication", "value": "-11.98 V" },
+          { "label": "Second condition", "value": "one probe touching a corroded terminal with 4 Ω of contact resistance" }
+        ],
+        "unknown": "What each indication means, and what it tells you about the circuit",
+        "method": [
+          "Step 1 — the negative indication is a polarity statement, not a fault: the meter is reporting the potential of the black probe relative to the red, and the red probe was on the negative terminal.",
+          "Step 2 — the magnitude is the useful information: 11.98 V rather than 12.00 V indicates a small drop, consistent with the source's internal resistance under load.",
+          "Step 3 — the second condition is more concerning. A contact resistance of 4 Ω in series with the measurement path adds a voltage drop of I × 4 Ω. At a lamp current of 1.75 A that is 7 V, which would appear as an error in the reading.",
+          "Step 4 — the mitigation: measure across the component of interest, not across a pair of connections that include a suspect joint; and check probe tip condition before trusting a reading that does not make sense.",
+          "Step 5 — the general rule: an indication is the difference between two points, and every point in between contributes to the result. Choose the points deliberately."
+        ],
+        "result": "The negative reading is a polarity error, not a fault; the contact resistance can introduce a several-volt error that has nothing to do with the component being measured.",
+        "unitCheck": "Current times contact resistance gives volts, directly comparable with the reading.",
+        "assumptions": [
+          "The lamp current is 1.75 A, as calculated for a 12 V 21 W lamp.",
+          "The contact resistance figure is representative of a corroded terminal."
+        ],
+        "limitations": [
+          "The effect of contact resistance depends on the current through it, so the same joint may be acceptable in a control circuit and unacceptable in a power circuit.",
+          "The actual contact resistance of a probe on a particular surface must be measured, not assumed."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A negative voltage reading means the polarity is wrong in the circuit.", "correction": "It means the probes are reversed, or that the measured point really is at a lower potential. Establish the reference before concluding anything." },
+        { "claim": "Probes only need to make good contact with the conductor.", "correction": "They must also be within their insulation and category rating, and their tip condition determines the contact resistance that enters the measurement." },
+        { "claim": "Measuring across a whole assembly gives the component's voltage.", "correction": "It gives the voltage across the assembly, including any joints and connections inside it. Measure across the component of interest." }
+      ],
+      "practical": {
+        "objective": "Establish correct probe placement and reference selection, and demonstrate the error introduced by poor contact.",
+        "steps": [
+          "Identify the reference point for each measurement before connecting the probes.",
+          "Measure a known supply, recording the indication with the probes in both orientations.",
+          "Repeat one measurement with a deliberately poor contact and record the change in the indication.",
+          "Compare the reading with the calculated value and explain the difference.",
+          "Inspect the probe tips and leads and record their condition."
+        ],
+        "safety": [
+          "Low-voltage DC only.",
+          "Never extend probe leads by holding the bare conductor; use an insulated terminal.",
+          "Damaged insulation on a lead is a shock hazard and must be withdrawn from service."
+        ],
+        "evidence": [
+          "A record of reference points, indications and calculated values.",
+          "The quantified effect of poor contact.",
+          "A condition report on the probes and leads."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "A voltmeter indicates the potential of one probe relative to the other.",
+          "Any resistance in the measurement path carries a voltage drop proportional to the current through it.",
+          "Measurement category and insulation integrity are properties of the meter and the leads as a system."
+        ],
+        "educationalModels": [
+          "Contact resistance modelled as a lumped series resistance in the measurement path.",
+          "Lamp current taken from the rated operating point for the illustrative example."
+        ],
+        "illustrativeData": [
+          "Illustrative contact resistance and lamp current values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "mi-l3": {
+      "terminology": [
+        { "term": "Loading error", "symbol": "—", "unit": "—", "meaning": "Difference between the true quantity and the indicated quantity caused by the instrument's own impedance." },
+        { "term": "Source impedance", "symbol": "R_s", "unit": "Ω", "meaning": "Thevenin resistance of the measured source; sets the severity of loading." },
+        { "term": "Input impedance", "symbol": "R_m", "unit": "Ω", "meaning": "Resistance presented by the instrument to the measured circuit." },
+        { "term": "Buffer", "symbol": "—", "unit": "—", "meaning": "High-input-impedance, low-output-impedance stage used to prevent loading." },
+        { "term": "Guard", "symbol": "—", "unit": "—", "meaning": "A driven shield around a measurement lead used to reduce capacitive leakage in high-impedance measurements." }
+      ],
+      "equation": {
+        "symbol": "ε_load",
+        "expression": "ε_load = R_s / (R_s + R_m)    (fractional error)",
+        "unit": "—",
+        "kind": "relationship",
+        "description": "Fractional loading error of a voltage measurement on a source of impedance R_s measured by an instrument of input impedance R_m. The error is always negative: the instrument reads low.",
+        "assumptions": [
+          "The source is adequately described by a Thevenin equivalent.",
+          "The instrument input is purely resistive.",
+          "No other instrument is connected to the same point.",
+          "The source voltage does not change when the instrument is connected."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — when loading stops being negligible",
+        "given": [
+          { "label": "Source impedance", "value": "470 kΩ" },
+          { "label": "Instrument", "value": "10 MΩ input impedance" },
+          { "label": "True source voltage", "value": "2.500 V" },
+          { "label": "Permitted error", "value": "0.5 %" }
+        ],
+        "unknown": "The indicated voltage, the fractional error, and whether the measurement meets the requirement",
+        "method": [
+          "Step 1 — indicated voltage: 2.500 × 10 / (0.47 + 10) = 2.388 V.",
+          "Step 2 — error: 2.388 − 2.500 = −0.112 V, a fractional error of 0.0448, i.e. 4.48 %.",
+          "Step 3 — requirement: 4.48 % against a 0.5 % requirement fails by a factor of nine.",
+          "Step 4 — what would fix it: a 100 MΩ instrument gives an error of 0.47 %, still marginal; a 1 GΩ instrument gives 0.047 %. Alternatively, buffer the source at the measurement point, which is the standard solution in instrumentation.",
+          "Step 5 — the general rule: the 'ten times' rule of thumb (R_m at least ten times R_s) is a floor, not a target. For a 0.5 % requirement the ratio must be at least 200."
+        ],
+        "result": "Indicated 2.388 V, error −4.48 %, failing a 0.5 % requirement; a buffered measurement or an instrument of at least 200× the source impedance is required.",
+        "unitCheck": "The error fraction is dimensionless, so it can be compared directly with a percentage requirement.",
+        "assumptions": [
+          "The source is a Thevenin equivalent at the measurement frequency.",
+          "The stated input impedance applies to the range in use."
+        ],
+        "limitations": [
+          "At high frequency the instrument's input is capacitive as well as resistive and the simple divider model no longer holds.",
+          "A real source may be current-limited, in which case the observed reading is the only reliable evidence."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A 10 MΩ instrument is accurate enough for everything.", "correction": "It is accurate enough only when the source impedance is small compared with it. A 470 kΩ source already produces a 4.5 % error." },
+        { "claim": "Loading errors can be positive or negative.", "correction": "They are always negative: the meter can only reduce the voltage it measures. A reading above the true value indicates a different problem." },
+        { "claim": "Buffering the source is optional if the reading looks plausible.", "correction": "A plausible-looking reading can carry a systematic error. Decide the required accuracy first, then choose the measurement arrangement." }
+      ],
+      "practical": {
+        "objective": "Estimate and verify the loading error in a real measurement, and decide whether the measurement supports the decision being made.",
+        "steps": [
+          "Estimate the source impedance of the node to be measured from the circuit data.",
+          "Calculate the expected loading error for the instrument in use.",
+          "Take the measurement and compare it with the corrected expectation.",
+          "Decide whether the measurement is fit for its purpose and record the reasoning.",
+          "State what change to the measurement arrangement would be required to improve it."
+        ],
+        "safety": [
+          "Low-voltage DC only.",
+          "Do not defeat any protection to obtain a reading."
+        ],
+        "evidence": [
+          "Source impedance estimate and the predicted loading error.",
+          "Measured and corrected values.",
+          "A fitness-for-purpose statement with the reasoning."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "A measuring instrument loads the circuit through its input impedance; the resulting error is a voltage divider between the source impedance and the input impedance.",
+          "Loading error is always negative and is systematic, not random.",
+          "Buffered instrumentation exists specifically to defeat loading."
+        ],
+        "educationalModels": [
+          "Thevenin source model for the loading calculation.",
+          "The 'ten times' rule of thumb used only as a floor, with the requirement-derived ratio stated."
+        ],
+        "illustrativeData": [
+          "Source impedance and instrument impedance used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "mi-l4": {
+      "terminology": [
+        { "term": "Maximum input", "symbol": "—", "unit": "V", "meaning": "Highest voltage that may be applied to an input socket or range." },
+        { "term": "Category rating", "symbol": "CAT", "unit": "—", "meaning": "Transient withstand capability of the meter and leads at a defined installation point." },
+        { "term": "Fused input", "symbol": "—", "unit": "A", "meaning": "Input with overcurrent protection whose rating is stated separately from the measurement range." },
+        { "term": "Prove the tester", "symbol": "—", "unit": "—", "meaning": "Verifying a test instrument on a known source before and after a measurement." },
+        { "term": "Dangerous voltage", "symbol": "—", "unit": "V", "meaning": "Voltage above which contact is treated as capable of causing injury, as defined in the applicable standard." }
+      ],
+      "equation": {
+        "symbol": "V_measured",
+        "expression": "V_measured = V_true − V_contact − V_lead",
+        "unit": "V",
+        "kind": "relationship",
+        "description": "How contact and lead resistance corrupt a voltage measurement, expressed as the contributions subtracted from the true value.",
+        "assumptions": [
+          "The current through the contact is known or can be estimated.",
+          "The contact and lead resistances are in series with the measurement path.",
+          "The instrument's own loading error is small compared with these."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — building a safe measurement plan",
+        "given": [
+          { "label": "Task", "value": "Measure a 48 V control supply" },
+          { "label": "Instrument", "value": "CAT III 600 V multimeter, 10 MΩ" },
+          { "label": "Probes", "value": "CAT III rated, tip condition good" },
+          { "label": "Environment", "value": "panel with prospective fault current above 6 kA" },
+          { "label": "Available ranges", "value": "600 V and 60 V DC" }
+        ],
+        "unknown": "The safe and correct measurement plan",
+        "method": [
+          "Step 1 — category: the measurement is at a distribution point, so the meter and leads must be CAT III rated or better. A CAT II instrument is not acceptable regardless of its accuracy.",
+          "Step 2 — maximum input: the 60 V range is appropriate for a 48 V supply and gives better resolution; the 600 V range would still be within the absolute maximum input but is the wrong range for the measurement.",
+          "Step 3 — prove the tester: verify the meter on a known source before and after the measurement, so a failed instrument cannot produce a false 'no voltage' result.",
+          "Step 4 — measure across the supply terminals, with the black probe on the reference (0 V) rail and the red probe on the +48 V rail, and record the value with its uncertainty.",
+          "Step 5 — interpret: 48.0 V ± 0.3 V is within the nominal band; a reading of 0.0 V triggers the prove-the-tester check, not a component replacement.",
+          "Step 6 — personal protective equipment and the panel's own procedure apply as well; the measurement plan does not replace them."
+        ],
+        "result": "CAT III instrument, 60 V range, prove-test-prove, measured across the supply with the uncertainty recorded.",
+        "unitCheck": "Not applicable; this is a procedure and specification exercise with no numerical result beyond the recorded reading.",
+        "assumptions": [
+          "The panel's isolation and access procedure has been followed before probing.",
+          "The known source used to verify the tester is appropriate to the measurement."
+        ],
+        "limitations": [
+          "This is an educational model of measurement practice; site procedures and the applicable standard take precedence.",
+          "It does not cover the personal protective equipment, access or permit requirements of real work."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "An accurate meter is a safe meter.", "correction": "Accuracy and safety are separate specifications. The measurement category and the leads determine whether the instrument survives the energy at the measurement point." },
+        { "claim": "A blown input fuse is a minor inconvenience.", "correction": "It may indicate that the instrument was asked to carry more than it could, or it may be the only thing standing between the operator and a dangerous voltage." },
+        { "claim": "Reading zero volts proves the circuit is dead.", "correction": "It proves only that the instrument indicated zero. Prove the tester, and measure at the point of work." }
+      ],
+      "practical": {
+        "objective": "Produce a measurement plan for a stated task that addresses mode, range, category, instrument condition, reference point and verification.",
+        "steps": [
+          "State the quantity to be measured, the point of measurement and the reference.",
+          "Select the instrument range and confirm the maximum input for the range and socket.",
+          "Confirm the measurement category of the instrument and its leads against the installation point.",
+          "Write the prove-the-tester sequence into the plan.",
+          "State what you will do if the reading is unexpected."
+        ],
+        "safety": [
+          "This is a planning exercise. Real measurement work requires the site procedure, appropriate PPE and access authorisation.",
+          "Never measure beyond the maximum input of the range or socket in use."
+        ],
+        "evidence": [
+          "The completed measurement plan.",
+          "The category and maximum input confirmation for the chosen instrument.",
+          "The contingency for an unexpected reading."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Measurement safety is governed by transient withstand (category rating) and by the maximum input, independently of accuracy.",
+          "An instrument that has not been verified provides no evidence about the circuit.",
+          "A measurement error can be decomposed into contributions from the circuit, the connection and the instrument."
+        ],
+        "educationalModels": [
+          "The error decomposition used to explain contact and lead contributions.",
+          "A structured measurement-plan template."
+        ],
+        "illustrativeData": [
+          "Circuit, instrument and environment values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Measurement category marking and maximum input requirements as set out in the referenced measurement equipment safety standard."
+        ]
+      }
+    },
+    "mi-l5": {
+      "terminology": [
+        { "term": "Over-range (OL)", "symbol": "—", "unit": "—", "meaning": "Indication that the measured quantity exceeds the instrument's range." },
+        { "term": "Overload", "symbol": "—", "unit": "—", "meaning": "Indication that the measured resistance is below the lowest measurable range." },
+        { "term": "Null / probe-zero", "symbol": "—", "unit": "Ω", "meaning": "Compensation for lead resistance performed by shorting the probes; corrects a low-resistance measurement." },
+        { "term": "Unstable reading", "symbol": "—", "unit": "—", "meaning": "A fluctuating indication, usually caused by poor contact, an intermittent connection or an unstable source." },
+        { "term": "Expected value", "symbol": "—", "unit": "—", "meaning": "The value implied by the circuit calculation, used to judge whether a measurement is credible." }
+      ],
+      "equation": {
+        "symbol": "R_2wire",
+        "expression": "R_2wire = R_device + R_leads + R_contacts",
+        "unit": "Ω",
+        "kind": "relationship",
+        "description": "What a two-wire resistance measurement actually reports, and why a probe-zero compensation removes only the lead term.",
+        "assumptions": [
+          "The test current is small enough not to warm the contacts significantly.",
+          "Lead and contact resistance do not change between the zeroing and the measurement.",
+          "The device under test is at the same temperature as during the zeroing."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — classifying an unexpected indication",
+        "given": [
+          { "label": "Circuit", "value": "48 V supply, 10 A load, lamp dark" },
+          { "label": "Supply measured", "value": "48.1 V" },
+          { "label": "Lamp measured", "value": "0.0 V" },
+          { "label": "Continuity across the lamp", "value": "Open (OL)" },
+          { "label": "Continuity across the fuse holder", "value": "0.2 Ω" },
+          { "label": "Instrument check on known source", "value": "Correct" }
+        ],
+        "unknown": "The most likely fault, and the next discriminating measurement",
+        "method": [
+          "Step 1 — the instrument is verified, so the readings are evidence.",
+          "Step 2 — the signature: full supply voltage across the lamp and no voltage across it means no current flows, so the circuit is open somewhere in the lamp's path.",
+          "Step 3 — the fuse holder shows 0.2 Ω, so continuity exists there; that reading is low enough to be believable but is far above the 0.05 Ω expected of a healthy holder, which suggests a degraded connection rather than a clean fuse.",
+          "Step 4 — the discriminating measurement: measure the voltage across the fuse holder while the circuit is energised. If the full 48 V appears across it, the fault is the fuse or its holder; if a small drop appears, the fault is downstream.",
+          "Step 5 — the lesson: continuity gave a 'pass' that the numbers do not support. A 0.2 Ω holder carries 10 A with a 2 V drop and 20 W of dissipation — the fault is present and continuity did not reveal it.",
+          "Step 6 — before dismantling anything, preserve the evidence: record the voltage drop across every joint in the path, and take a thermal image under load if the fault is intermittent."
+        ],
+        "result": "Probable degraded fuse holder or holder connection; the discriminating test is the voltage across the holder under load.",
+        "unitCheck": "I × R gives volts: 10 A × 0.2 Ω = 2 V drop, and I²R = 20 W dissipated.",
+        "assumptions": [
+          "The 0.05 Ω expected holder resistance is representative for a healthy joint of this type.",
+          "The load current is 10 A."
+        ],
+        "limitations": [
+          "The measurement of the holder resistance was made at a low test current; contact resistance can differ under load.",
+          "The interpretation assumes a single fault; multiple simultaneous high-resistance joints are possible."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A continuity result of 0.2 Ω means the joint is good.", "correction": "Compare it with the expected value for that joint. 0.2 Ω in a 48 V 10 A circuit drops 2 V and dissipates 20 W." },
+        { "claim": "OL means the resistance is very high but finite.", "correction": "OL means the resistance exceeds the instrument's range. On the resistance range, a very low resistance gives the opposite indication: overload." },
+        { "claim": "An unstable reading means the source is unstable.", "correction": "Poor contact and an intermittent joint are far more common causes. Check the probe tips and the connections before doubting the source." }
+      ],
+      "practical": {
+        "objective": "Interpret a set of indications as evidence, identify the discriminating next measurement, and recognise when a 'pass' result is not credible.",
+        "steps": [
+          "Take a set of readings across a circuit with a known fault.",
+          "For each reading, state what it demonstrates and what it does not.",
+          "Identify the measurement that would separate the two remaining hypotheses.",
+          "State the expected value for each measurement before taking it, and compare.",
+          "Record which single measurement gave the most information."
+        ],
+        "safety": [
+          "Measurements on a live low-voltage circuit require the correct instrument category and the safe probing technique.",
+          "Do not dismantle or disturb a joint before the evidence has been recorded."
+        ],
+        "evidence": [
+          "A reading table with an interpretation for each entry.",
+          "The chosen discriminating measurement and the reasoning.",
+          "The expected-versus-actual comparison."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Continuity is a threshold comparison defined by the instrument, not a statement about the health of a joint.",
+          "A resistance measured at low test current may differ from the resistance at operating current because of contact and heating effects.",
+          "Absence of an indication is not evidence of absence without verifying the instrument."
+        ],
+        "educationalModels": [
+          "A healthy joint resistance used as the expected value for comparison.",
+          "Power dissipation in a degraded joint calculated to expose the risk hidden by a pass result."
+        ],
+        "illustrativeData": [
+          "Readings, current and expected joint resistance used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "mi-l6": {
+      "terminology": [
+        { "term": "Two-wire (2W) measurement", "symbol": "2W", "unit": "—", "meaning": "Resistance measured with the same pair of leads carrying current and sensing voltage." },
+        { "term": "Four-wire (4W, Kelvin) measurement", "symbol": "4W", "unit": "—", "meaning": "Measurement with separate current-carrying and potential-sensing leads." },
+        { "term": "Kelvin clip", "symbol": "—", "unit": "—", "meaning": "Clamp providing both a current path and a voltage sense point at the same location." },
+        { "term": "Test current", "symbol": "I_test", "unit": "A", "meaning": "Current applied by the instrument during a resistance measurement." },
+        { "term": "Self-heating", "symbol": "—", "unit": "—", "meaning": "Temperature rise in the measured element caused by the test current, changing the measured value." }
+      ],
+      "equation": {
+        "symbol": "R_measured",
+        "expression": "R_measured = V_sense / I_test",
+        "unit": "Ω",
+        "kind": "relationship",
+        "description": "Four-wire measurement: the voltage sense leads carry no current, so their resistance contributes nothing to the result.",
+        "assumptions": [
+          "The sense path draws negligible current.",
+          "The source current is stable between the voltage and current samples.",
+          "Thermocouple emf between dissimilar metals in the sense path is negligible or compensated."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — when two-wire measurement is not good enough",
+        "given": [
+          { "label": "Device under test", "value": "10 mΩ shunt" },
+          { "label": "Lead and contact resistance", "value": "0.5 Ω" },
+          { "label": "Two-wire result", "value": "0.51 Ω" },
+          { "label": "Acceptable tolerance", "value": "±1 %" }
+        ],
+        "unknown": "The measurement error, whether the result is acceptable, and the measurement method required",
+        "method": [
+          "Step 1 — two-wire result: 0.01 Ω + 0.5 Ω = 0.51 Ω, which matches the observed reading and confirms the model.",
+          "Step 2 — error: 0.51 Ω against a true 0.01 Ω is 50 times the true value; the relative error is 4900 %, and the reading is useless.",
+          "Step 3 — acceptability: ±1 % is unattainable by any two-wire method here, because the lead resistance alone is 5000 % of the device value.",
+          "Step 4 — four-wire measurement: the sense leads carry no current, so R = 0.01 Ω is measured directly. Kelvin clips ensure the sense point and the current point are the same physical location, removing contact resistance from the sense path.",
+          "Step 5 — the rule: two-wire measurement is acceptable only when the lead resistance is a small fraction of the device resistance. A practical rule is that the total lead and contact resistance should be below 10 % of the expected value for a 1 % measurement.",
+          "Step 6 — the alternative: a milliohm meter or a bridge measurement achieves the same result with dedicated terminals and current reversal to cancel thermocouple effects."
+        ],
+        "result": "Two-wire measurement is unusable for a 10 mΩ shunt; four-wire (Kelvin) measurement is required.",
+        "unitCheck": "R = V/I applies directly to the sense path; the current is set by the test source.",
+        "assumptions": [
+          "The 0.5 Ω lead resistance is at the measurement temperature.",
+          "The shunt's own temperature is stable during the measurement."
+        ],
+        "limitations": [
+          "Four-wire measurement requires access to separate current and potential connections at the device.",
+          "Self-heating in very low-resistance elements can still bias the result at high test currents."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "Probe-zeroing removes all measurement error in a resistance measurement.", "correction": "It removes the lead resistance measured at the moment of zeroing. Contact resistance at the device, and any change between zeroing and measuring, remain." },
+        { "claim": "Two-wire measurement is accurate for any resistance below 1 Ω.", "correction": "Accuracy depends on the ratio of lead resistance to device resistance, not on an absolute threshold. A 0.1 Ω device with 0.5 Ω of leads is already wrong by 500 %." },
+        { "claim": "Four-wire measurement is only needed above 1 Ω.", "correction": "It is needed whenever the lead resistance is a significant fraction of the value being measured, which for practical lead resistances means well below 1 Ω." }
+      ],
+      "practical": {
+        "objective": "Quantify the two-wire measurement error for a device of known resistance, and demonstrate the difference a four-wire method makes.",
+        "steps": [
+          "Measure a known resistance by the two-wire method and record the reading.",
+          "Measure the same device by a four-wire method, or estimate the lead resistance separately.",
+          "Calculate the relative error of the two-wire result.",
+          "State the device resistance above which the two-wire method would have been acceptable for your chosen tolerance.",
+          "Record the measurement that would have produced the smaller error."
+        ],
+        "safety": [
+          "Low-voltage DC only, with the circuit isolated for resistance measurement.",
+          "Four-wire measurement requires access to separate current and sense terminals; do not improvise connections on energised equipment."
+        ],
+        "evidence": [
+          "Two-wire and four-wire readings with the calculated error.",
+          "The threshold resistance derived from your tolerance.",
+          "A statement of when you would choose each method."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "A four-wire measurement removes lead and contact resistance from the result because the sense path carries no current.",
+          "Measurement accuracy of a two-wire method is governed by the ratio of lead resistance to the value measured.",
+          "Current reversal cancels thermoelectric emf in low-resistance measurements."
+        ],
+        "educationalModels": [
+          "Two-wire result modelled as the device resistance plus a fixed lead resistance.",
+          "The 10 % lead-resistance guideline used for a 1 % measurement."
+        ],
+        "illustrativeData": [
+          "Shunt resistance, lead resistance and tolerance used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "mi-l7": {
+      "terminology": [
+        { "term": "Insulation resistance", "symbol": "R_iso", "unit": "MΩ", "meaning": "Resistance of insulation to earth or between conductors at a specified test voltage." },
+        { "term": "Test voltage", "symbol": "U_test", "unit": "V", "meaning": "DC voltage applied during insulation testing, selected by system voltage." },
+        { "term": "Polarisation index", "symbol": "PI", "unit": "—", "meaning": "Ratio of insulation resistance at ten minutes to that at one minute." },
+        { "term": "Dielectric absorption", "symbol": "—", "unit": "—", "meaning": "The rise in measured resistance after the test voltage is applied, used to assess insulation condition." },
+        { "term": "Discharge time", "symbol": "—", "unit": "s", "meaning": "Time allowed for the test voltage to be removed and the circuit to discharge before the conductors are touched." }
+      ],
+      "equation": {
+        "symbol": "PI",
+        "expression": "PI = R_iso(10 min) / R_iso(1 min)",
+        "unit": "—",
+        "kind": "relationship",
+        "description": "Polarisation index, an indicator of insulation condition: a high value indicates healthy insulation, a low or falling value indicates deterioration.",
+        "assumptions": [
+          "The test voltage has been applied continuously for the full ten minutes.",
+          "The circuit capacitance is small enough that the reading has stabilised.",
+          "Temperature is stable; the index is temperature dependent."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — interpreting an insulation resistance result",
+        "given": [
+          { "label": "Circuit", "value": "400 V control circuit" },
+          { "label": "Test voltage applied", "value": "500 V DC" },
+          { "label": "Reading at 1 minute", "value": "120 MΩ" },
+          { "label": "Reading at 10 minutes", "value": "330 MΩ" },
+          { "label": "Ambient temperature", "value": "18 °C" },
+          { "label": "Applicable limit (illustrative)", "value": "1 MΩ minimum" }
+        ],
+        "unknown": "Whether the insulation is acceptable, and what the result indicates about condition",
+        "method": [
+          "Step 1 — test voltage: for a 400 V circuit a 500 V test is appropriate; applying 1000 V would risk damaging insulation that is already degraded. The test voltage is chosen by system voltage, not by convenience.",
+          "Step 2 — limit: 330 MΩ is far above the 1 MΩ minimum, so the insulation is acceptable against the limit.",
+          "Step 3 — condition: PI = 330 / 120 = 2.75, which is above about 2 and indicates healthy insulation with normal dielectric absorption.",
+          "Step 4 — temperature: the reading must be reported with the temperature, because insulation resistance falls as temperature rises and a result near the limit at 18 °C could fail at 40 °C.",
+          "Step 5 — trend: a single measurement establishes compliance, not condition. Trending the value over time is what reveals degradation, and a falling PI is often the first indication.",
+          "Step 6 — limitation of the model: the reading is a bulk measure. It cannot localise the weak insulation, which is why a failed test is followed by sectionalisation."
+        ],
+        "result": "Acceptable (330 MΩ against 1 MΩ) and healthy (PI 2.75), reported with the temperature and retained for trending.",
+        "unitCheck": "Both resistances are in MΩ, so the ratio is dimensionless.",
+        "assumptions": [
+          "The 1 MΩ limit is representative for low-voltage control circuits; the actual limit must be taken from the applicable standard and the equipment documentation.",
+          "The readings are for the same circuit and the same temperature."
+        ],
+        "limitations": [
+          "A high insulation resistance does not exclude a localised defect that the bulk test does not stress.",
+          "Surface contamination and humidity can dominate the reading and must be considered before condemning insulation."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A high insulation resistance proves the insulation is good.", "correction": "It proves compliance with the limit at the time of measurement. Condition is established by trending and by combining the result with PI." },
+        { "claim": "The higher the test voltage the better the test.", "correction": "The test voltage is tied to the system voltage. Over-testing can damage the insulation being assessed, particularly on older equipment." },
+        { "claim": "Insulation resistance can be measured on an energised circuit.", "correction": "It cannot. The test must be performed on an isolated circuit, and the conductors must be discharged before they are touched." }
+      ],
+      "practical": {
+        "objective": "Perform an insulation resistance test to the applicable procedure and interpret the result against the limit, with the temperature recorded.",
+        "steps": [
+          "Confirm the isolation and discharge requirements from the equipment documentation and the procedure.",
+          "Select the test voltage from the system voltage, not from the instrument's available range.",
+          "Record the reading at one minute and at ten minutes, together with the ambient temperature.",
+          "Compare the reading with the limit and calculate the polarisation index.",
+          "Record the result in a form that supports future trending."
+        ],
+        "safety": [
+          "The circuit must be isolated and discharged before testing, and the instrument's discharge time must be observed before the conductors are touched.",
+          "Never connect an insulation tester to electronic equipment without the manufacturer's instructions.",
+          "A charged circuit can hold dangerous energy after the tester is disconnected."
+        ],
+        "evidence": [
+          "The test voltage, timings, readings and ambient temperature.",
+          "The polarisation index and the comparison with the limit.",
+          "The record format used for trending."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Insulation resistance is measured at a specified DC test voltage and is strongly temperature dependent.",
+          "Absorption of charge into the insulation raises the measured resistance with time; the polarisation index characterises this.",
+          "A bulk insulation measurement cannot localise a defect."
+        ],
+        "educationalModels": [
+          "Test voltage selected from the system voltage.",
+          "Polarisation index threshold of about 2 used as an indicator of sound insulation.",
+          "A representative 1 MΩ limit, explicitly labelled as requiring confirmation from the applicable standard."
+        ],
+        "illustrativeData": [
+          "Readings, temperatures and limit used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Insulation resistance test voltage, measurement duration and acceptance limits as set out in the referenced low-voltage installation standard."
+        ]
+      }
+    },
+    "mi-l8": {
+      "terminology": [
+        { "term": "Earth electrode", "symbol": "—", "unit": "—", "meaning": "The conductive element in contact with soil that provides a path for fault current." },
+        { "term": "Earth resistance", "symbol": "R_E", "unit": "Ω", "meaning": "Resistance of the electrode to earth, including the soil in contact with it." },
+        { "term": "Fall-of-potential method", "symbol": "—", "unit": "—", "meaning": "Method that injects current between the electrode and a remote current electrode and measures the potential gradient." },
+        { "term": "Potential electrode", "symbol": "—", "unit": "—", "meaning": "Probe placed at approximately 62 % of the distance to the current electrode, at which the potential gradient is flat." },
+        { "term": "Clamp-on tester", "symbol": "—", "unit": "—", "meaning": "Instrument that measures earth resistance without disconnecting the earth conductor." }
+      ],
+      "equation": {
+        "symbol": "R_E",
+        "expression": "R_E = V_p / I_injected",
+        "unit": "Ω",
+        "kind": "relationship",
+        "description": "Earth electrode resistance from the potential difference measured relative to the injected current in the fall-of-potential method.",
+        "assumptions": [
+          "The potential electrode is placed where the potential gradient is flat, at roughly 62 % of the current electrode distance.",
+          "The current electrode is sufficiently distant that its influence on the potential gradient is negligible.",
+          "The soil is homogeneous over the measurement area; stratified soil requires additional measurements.",
+          "No parallel earth paths distort the gradient."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — earth resistance and the consequence of a rising value",
+        "given": [
+          { "label": "Injected current", "value": "10.0 A" },
+          { "label": "Potential measured", "value": "0.85 V" },
+          { "label": "Parallel earth paths present", "value": "yes — structural steel bonded to the electrode" },
+          { "label": "Electrode", "value": "single 1.2 m rod" }
+        ],
+        "unknown": "The measured earth resistance, what it means for the installation, and what additional measurement is required",
+        "method": [
+          "Step 1 — calculation: R_E = 0.85 / 10.0 = 0.085 Ω.",
+          "Step 2 — interpretation: 0.085 Ω is a low electrode resistance, which for a single rod in good soil is plausible but must be checked against the required limit and the disconnection arrangement.",
+          "Step 3 — the complication: parallel earth paths mean the measurement may not be measuring the electrode alone. The reading is the resistance of the electrode in parallel with everything else bonded to it, and the individual electrode contribution cannot be separated by this measurement.",
+          "Step 4 — the consequence: with parallel paths, the disconnection time for the protective device can be shorter than a simple calculation suggests, but the measurement cannot be used to verify the electrode on its own.",
+          "Step 5 — the additional measurement: repeat with the parallel paths disconnected, or use a clamp-on tester on the electrode conductor, which measures the actual resistance in service without disconnection.",
+          "Step 6 — the point of measurement: earth resistance matters for the disconnection time and for the voltage the electrode rises to under fault conditions. It is measured because it is an input to those calculations, not because a number in isolation is meaningful."
+        ],
+        "result": "0.085 Ω measured, but the value includes parallel paths and cannot be attributed to the electrode without further measurement.",
+        "unitCheck": "V/A gives ohms directly.",
+        "assumptions": [
+          "The potential electrode was positioned correctly and the gradient was flat at that point.",
+          "The current electrode was sufficiently distant."
+        ],
+        "limitations": [
+          "The fall-of-potential method is sensitive to soil heterogeneity and to nearby metal structures.",
+          "A clamp-on tester requires a continuous conductor to the electrode and cannot measure a multiple-rod arrangement directly."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A low earth resistance reading proves the installation is safe.", "correction": "It is one input to the disconnection calculation, and with parallel paths it may not describe the electrode at all." },
+        { "claim": "Driving the electrode deeper always reduces its resistance.", "correction": "Resistance falls with depth only while the electrode is in the natural soil layer; below the water table the rate of improvement changes, and in high-resistivity ground deep electrodes can be ineffective." },
+        { "claim": "Measuring earth resistance requires disconnecting the installation.", "correction": "The fall-of-potential method requires disconnection of parallel paths for a true electrode value; the clamp-on method is designed to measure in service." }
+      ],
+      "practical": {
+        "objective": "Measure earth resistance, interpret the result in the context of parallel paths and disconnection, and state what the measurement is used for.",
+        "steps": [
+          "Identify the electrode, the conductor and any parallel earth paths.",
+          "Confirm the position of the potential and current electrodes and the measured distances.",
+          "Take the measurement and record the injected current, the potential and the calculated resistance.",
+          "Repeat with the parallel paths disconnected, or measure with a clamp-on tester.",
+          "State how the result feeds into the disconnection calculation and the electrode rise under fault conditions."
+        ],
+        "safety": [
+          "Test currents in the ampere range and injected currents are hazardous; the instrument's own safety precautions apply.",
+          "Do not disconnect earth conductors from live equipment without the isolation procedure in force.",
+          "Ensure the test current cannot interfere with other circuits sharing the electrode."
+        ],
+        "evidence": [
+          "Electrode identification and the parallel paths noted.",
+          "Measurement record with distances, currents and potentials.",
+          "The comparison with the applicable limit and the disconnection implication."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Earth electrode resistance is measured by injecting current and measuring the resulting potential gradient in the soil.",
+          "The potential electrode is placed where the gradient is flat, at approximately 62 % of the current electrode distance.",
+          "Parallel earth paths make the fall-of-potential measurement an installation value rather than an electrode value."
+        ],
+        "educationalModels": [
+          "Homogeneous soil assumed for the single measurement.",
+          "A representative low-resistance result used to illustrate the parallel-path ambiguity."
+        ],
+        "illustrativeData": [
+          "Injected current, potential and electrode arrangement used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Earth resistance requirements and test methods as set out in the referenced installation standard."
+        ]
+      }
+    },
+    "mi-l9": {
+      "terminology": [
+        { "term": "Calibration", "symbol": "—", "unit": "—", "meaning": "Comparison of an instrument against a standard of known accuracy, with the result recorded." },
+        { "term": "Adjustment", "symbol": "—", "unit": "—", "meaning": "Physical correction of an instrument so that its indication matches the standard." },
+        { "term": "Traceability", "symbol": "—", "unit": "—", "meaning": "An unbroken chain of calibrations linking the instrument to a national or international standard." },
+        { "term": "As-found / as-left", "symbol": "—", "unit": "—", "meaning": "The state of the instrument before and after adjustment during a calibration." },
+        { "term": "Calibration interval", "symbol": "—", "unit": "—", "meaning": "The period between calibrations justified by usage, environment and criticality." },
+        { "term": "Measurement uncertainty", "symbol": "u", "unit": "varies", "meaning": "The doubt about the result of a measurement, stated with the result." }
+      ],
+      "equation": {
+        "symbol": "u_c",
+        "expression": "u_c = sqrt( u_A² + u_B² )   (combined standard uncertainty)",
+        "unit": "same as the measurand",
+        "kind": "relationship",
+        "description": "Combination of type A (statistical) and type B (from specifications) uncertainty contributions.",
+        "assumptions": [
+          "The contributions are independent; correlated contributions require a covariance treatment.",
+          "The distribution assigned to each type B contribution is stated.",
+          "A coverage factor k is applied to give an expanded uncertainty, commonly k = 2 for approximately 95 % coverage."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — building a calibration and uncertainty budget",
+        "given": [
+          { "label": "Instrument specification", "value": "±(0.5 % of reading + 2 counts), 40 V range, 0.001 V resolution" },
+          { "label": "Reference standard uncertainty", "value": "0.01 % of reading" },
+          { "label": "Reading under test", "value": "20.000 V" },
+          { "label": "Reference stability over the interval", "value": "0.005 % of reading per year" }
+        ],
+        "unknown": "The combined uncertainty of the calibration, the coverage factor to apply, and the calibration interval to justify",
+        "method": [
+          "Step 1 — instrument contribution: 0.5 % of 20.000 V = 0.100 V, plus 2 counts = 0.002 V, giving 0.102 V.",
+          "Step 2 — reference contribution: 0.01 % of 20.000 V = 0.002 V.",
+          "Step 3 — stability contribution: 0.005 % of reading = 0.001 V.",
+          "Step 4 — combined (root-sum-square of the independent contributions): sqrt(0.102² + 0.002² + 0.001²) = 0.10202 V, so the combined standard uncertainty is approximately 0.102 V.",
+          "Step 5 — expanded uncertainty: with k = 2, U = 0.204 V, and the result is reported as 20.000 V ± 0.204 V (k = 2, approximately 95 % confidence).",
+          "Step 6 — calibration interval: the drift budget is the dominant term. With a stability of 0.005 % per year and a specification of 0.5 %, the specification is exhausted after roughly a hundred years, so drift is not the limiting factor here; in practice the interval is set by usage, environment and the historical drift observed on comparable instruments.",
+          "Step 7 — the point: calibration does not improve the instrument, it quantifies it. The uncertainty budget is the deliverable, not the certificate alone."
+        ],
+        "result": "Combined standard uncertainty 0.102 V; expanded uncertainty 0.204 V (k = 2); reported as 20.000 V ± 0.204 V.",
+        "unitCheck": "Root-sum-square of contributions in volts gives volts, matching the measurand.",
+        "assumptions": [
+          "The contributions are treated as independent.",
+          "The specification is valid at the measurement temperature and has not been derated.",
+          "The reference standard's uncertainty includes its own calibration."
+        ],
+        "limitations": [
+          "The specification dominates this budget; a better reference standard would not improve the result.",
+          "Interval selection depends on the population of instruments, which a single calibration cannot establish."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A calibration certificate means the instrument is accurate.", "correction": "It means the instrument was compared with a standard at a point in time, and the uncertainty of that comparison is stated. It is a snapshot, not a guarantee." },
+        { "claim": "Calibration makes an instrument more accurate.", "correction": "Calibration measures; adjustment corrects. A certificate without adjustment may simply record that the instrument was out of tolerance." },
+        { "claim": "Traceability is a formality for paperwork.", "correction": "Traceability is what makes the comparison meaningful: it is the chain that connects the working standard to the national standard through unbroken calibrations, each with a stated uncertainty." }
+      ],
+      "practical": {
+        "objective": "Produce an uncertainty budget for a measurement and identify which contribution dominates it.",
+        "steps": [
+          "Identify the measurand, the method, the instrument and the reference standard.",
+          "List the type A and type B contributions with their sources.",
+          "Combine them and apply a coverage factor.",
+          "State which contribution dominates and what would improve the result.",
+          "Determine the calibration interval from usage, environment and the observed drift history."
+        ],
+        "safety": [
+          "This is an analytical exercise on instrument specification and measurement practice.",
+          "Never adjust an instrument outside the scope of its manufacturer's procedure or without the authority to do so."
+        ],
+        "evidence": [
+          "The uncertainty budget with the source of each contribution.",
+          "The combined and expanded uncertainty and the reported result.",
+          "The justification for the calibration interval."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Calibration compares an instrument with a standard and quantifies the comparison; adjustment changes the instrument.",
+          "Traceability is an unbroken chain of calibrations to a national or international standard.",
+          "Combined uncertainty is the root-sum-square of independent contributions, expanded by a coverage factor."
+        ],
+        "educationalModels": [
+          "Type A and type B contributions combined by root-sum-square with k = 2 for expanded uncertainty.",
+          "Calibration interval reasoning based on the specification budget and observed drift."
+        ],
+        "illustrativeData": [
+          "Specification, standard uncertainty and stability figures used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Competence of testing and calibration laboratories as defined in the referenced laboratory competence standard."
+        ]
+      }
+    }
+  }
+}

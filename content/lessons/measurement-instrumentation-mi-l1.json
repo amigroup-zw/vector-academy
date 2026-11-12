@@ -55,8 +55,16 @@
           ],
           "correctIndex": 0,
           "explanation": "20000 counts over 20 V = 0.001 V per count.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Resistance is measured by applying the meter's own test source and measuring the resulting current.",
+            "Think about which mode uses a test source and which uses the circuit's own supply.",
+            "The mode that applies a known current and measures the resulting voltage."
+          ],
+          "misconceptions": {
+            "0": "Voltage mode measures a potential difference that already exists in the circuit.",
+            "2": "Current mode requires the circuit's own supply and measures the flow in series with it.",
+            "3": "Continuity is a threshold test of a low-resistance path; it is not a measurement of resistance."
+          },
           "assesses": [
             "measurement-instrumentation-mi-l1-obj-1"
           ]
@@ -72,8 +80,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Percentage of reading plus fixed digit counts.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Range selection determines resolution and accuracy, not just safety.",
+            "A range with more counts gives a finer display step.",
+            "Check the stated accuracy for the range you actually used."
+          ],
+          "misconceptions": {
+            "0": "Resolution and accuracy are independent specifications.",
+            "1": "Auto-ranging selects a range for you but does not change the accuracy specification."
+          },
           "assesses": [
             "measurement-instrumentation-mi-l1-obj-2"
           ]
@@ -132,6 +147,152 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l1-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Multimeter",
+          "symbol": "DMM",
+          "unit": "—",
+          "meaning": "Instrument combining voltage, current and resistance measurement in one case, sharing a common reference and input circuitry."
+        },
+        {
+          "term": "Range",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Selected full-scale value; the resolution and accuracy of a reading depend on it."
+        },
+        {
+          "term": "Resolution",
+          "symbol": "—",
+          "unit": "counts",
+          "meaning": "Smallest change the display can show, set by the converter and the range."
+        },
+        {
+          "term": "Accuracy",
+          "symbol": "—",
+          "unit": "% of reading + counts",
+          "meaning": "Bound on the error of a reading, stated with its conditions."
+        },
+        {
+          "term": "Input impedance",
+          "symbol": "Z_in",
+          "unit": "Ω",
+          "meaning": "Resistance the instrument presents to the circuit being measured."
+        },
+        {
+          "term": "True RMS",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Measurement of the root-mean-square value of an arbitrary waveform rather than a scaled average."
+        },
+        {
+          "term": "Auto-ranging",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Automatic range selection; the mode and maximum input still have to be selected correctly by the user."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l1-x02",
+      "type": "equation",
+      "symbol": "counts",
+      "expression": "counts = 10^n × (range ÷ display resolution)",
+      "unit": "counts",
+      "kind": "definition",
+      "description": "The relationship between the number of display counts, the range and the resolution, used to check whether a reading can use the digits shown.",
+      "assumptions": [
+        "The instrument's display resolution is quoted for the selected range.",
+        "The quoted accuracy applies to the selected range.",
+        "No additional factors such as temperature correction are applied beyond those stated."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l1-x03",
+      "type": "workedExample",
+      "heading": "Worked example — checking whether the displayed digits mean anything",
+      "given": [
+        {
+          "label": "Instrument",
+          "value": "4½-digit multimeter"
+        },
+        {
+          "label": "Range selected",
+          "value": "40 V"
+        },
+        {
+          "label": "Accuracy specification",
+          "value": "±(0.5 % of reading + 2 counts)"
+        },
+        {
+          "label": "Reading",
+          "value": "12.345 V"
+        }
+      ],
+      "unknown": "The absolute uncertainty of the reading, and whether its digits are meaningful",
+      "method": [
+        "Step 1 — resolution: a 40 V range with 4½ digits gives a resolution of 0.001 V, so 12.345 V is displayable.",
+        "Step 2 — percentage term: 0.5 % of 12.345 V = 0.0617 V.",
+        "Step 3 — counts term: 2 counts = 2 × 0.001 V = 0.002 V.",
+        "Step 4 — total uncertainty: 0.0617 + 0.002 = 0.0637 V, so the reading is 12.345 ± 0.064 V.",
+        "Step 5 — interpretation: the reading should be quoted as 12.35 V, not 12.345 V. The third decimal place carries no information, because the uncertainty is three orders of magnitude larger than it.",
+        "Step 6 — the same reading on a 4 V range would have a resolution of 0.1 mV and a much smaller percentage term, so the range selection affects the quality of the result, not just the safety."
+      ],
+      "result": "Uncertainty ±0.064 V; the reading is meaningful to 12.35 V, not to three decimal places.",
+      "unitCheck": "The percentage term is volts because it is a percentage of a voltage; the counts term is resolution × counts, also volts.",
+      "assumptions": [
+        "The quoted accuracy applies at the measurement temperature and has not been derated.",
+        "No additional error sources such as lead resistance or self-heating are included."
+      ],
+      "limitations": [
+        "The specification is a bound, not a statistical distribution; a single reading does not carry a confidence interval.",
+        "Accuracy specifications often exclude specific ranges or working positions."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l1-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "The mode selection is the only thing that matters; the range is automatic.",
+          "correction": "Range selection determines resolution and accuracy. An autoranging instrument still needs the correct mode and maximum input, and the range it selects may not be the one you wanted."
+        },
+        {
+          "claim": "More displayed digits means a more accurate instrument.",
+          "correction": "Resolution and accuracy are independent. A display can show four digits of a value that is only 0.5 % accurate."
+        },
+        {
+          "claim": "A meter that measures resistance can safely be used on an energised circuit.",
+          "correction": "The resistance range applies its own source. Connecting it to a live circuit damages the meter, may damage the circuit, and may injure the operator."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l1-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Establish the ranges, resolutions and accuracy of an instrument before relying on a reading, and record what the instrument can and cannot support.",
+      "steps": [
+        "Identify the instrument make, model and measurement category marking.",
+        "Record the accuracy specification and the resolution per range.",
+        "Measure a known reference source and compare the reading with the specification.",
+        "State the uncertainty of that reading and the number of digits that are meaningful.",
+        "Identify one measurement in your own work that the instrument cannot support."
+      ],
+      "safety": [
+        "This activity is analytical; confirm the maximum input of every range before connecting.",
+        "Never connect the instrument to a voltage greater than its stated maximum input for the range or socket used."
+      ],
+      "evidence": [
+        "Instrument identification and its stated accuracy and resolution.",
+        "The reference measurement with the calculated uncertainty.",
+        "A statement of a measurement the instrument cannot support."
+      ]
     }
   ],
   "references": [],
@@ -140,7 +301,8 @@
     "sourceLessonId": "mi-l1",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -149,9 +311,17 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Resolution is set by the converter and the range; accuracy is a separate bound on error, stated as a percentage of reading plus a count.",
+      "A measuring instrument loads the circuit through its input impedance."
+    ],
+    "educationalModels": [
+      "Accuracy modelled as a deterministic bound rather than a statistical distribution.",
+      "Counts derived from the range and display resolution."
+    ],
+    "illustrativeData": [
+      "Illustrative instrument accuracy and range values used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

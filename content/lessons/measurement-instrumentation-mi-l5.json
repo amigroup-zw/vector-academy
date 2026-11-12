@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "PI = IR(10min)/IR(1min).",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Continuity is a threshold comparison defined by the instrument.",
+            "Compare the reading with the expected value for that joint.",
+            "Calculate the power dissipated at the joint under load."
+          ],
+          "misconceptions": {
+            "0": "A reading below the threshold is not a statement that the joint is healthy.",
+            "1": "OL on the resistance range means the resistance is above the range; overload means below it."
+          },
           "assesses": [
             "measurement-instrumentation-mi-l5-obj-1"
           ]
@@ -115,6 +122,148 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l5-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Over-range (OL)",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Indication that the measured quantity exceeds the instrument's range."
+        },
+        {
+          "term": "Overload",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Indication that the measured resistance is below the lowest measurable range."
+        },
+        {
+          "term": "Null / probe-zero",
+          "symbol": "—",
+          "unit": "Ω",
+          "meaning": "Compensation for lead resistance performed by shorting the probes; corrects a low-resistance measurement."
+        },
+        {
+          "term": "Unstable reading",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A fluctuating indication, usually caused by poor contact, an intermittent connection or an unstable source."
+        },
+        {
+          "term": "Expected value",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The value implied by the circuit calculation, used to judge whether a measurement is credible."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l5-x02",
+      "type": "equation",
+      "symbol": "R_2wire",
+      "expression": "R_2wire = R_device + R_leads + R_contacts",
+      "unit": "Ω",
+      "kind": "relationship",
+      "description": "What a two-wire resistance measurement actually reports, and why a probe-zero compensation removes only the lead term.",
+      "assumptions": [
+        "The test current is small enough not to warm the contacts significantly.",
+        "Lead and contact resistance do not change between the zeroing and the measurement.",
+        "The device under test is at the same temperature as during the zeroing."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l5-x03",
+      "type": "workedExample",
+      "heading": "Worked example — classifying an unexpected indication",
+      "given": [
+        {
+          "label": "Circuit",
+          "value": "48 V supply, 10 A load, lamp dark"
+        },
+        {
+          "label": "Supply measured",
+          "value": "48.1 V"
+        },
+        {
+          "label": "Lamp measured",
+          "value": "0.0 V"
+        },
+        {
+          "label": "Continuity across the lamp",
+          "value": "Open (OL)"
+        },
+        {
+          "label": "Continuity across the fuse holder",
+          "value": "0.2 Ω"
+        },
+        {
+          "label": "Instrument check on known source",
+          "value": "Correct"
+        }
+      ],
+      "unknown": "The most likely fault, and the next discriminating measurement",
+      "method": [
+        "Step 1 — the instrument is verified, so the readings are evidence.",
+        "Step 2 — the signature: full supply voltage across the lamp and no voltage across it means no current flows, so the circuit is open somewhere in the lamp's path.",
+        "Step 3 — the fuse holder shows 0.2 Ω, so continuity exists there; that reading is low enough to be believable but is far above the 0.05 Ω expected of a healthy holder, which suggests a degraded connection rather than a clean fuse.",
+        "Step 4 — the discriminating measurement: measure the voltage across the fuse holder while the circuit is energised. If the full 48 V appears across it, the fault is the fuse or its holder; if a small drop appears, the fault is downstream.",
+        "Step 5 — the lesson: continuity gave a 'pass' that the numbers do not support. A 0.2 Ω holder carries 10 A with a 2 V drop and 20 W of dissipation — the fault is present and continuity did not reveal it.",
+        "Step 6 — before dismantling anything, preserve the evidence: record the voltage drop across every joint in the path, and take a thermal image under load if the fault is intermittent."
+      ],
+      "result": "Probable degraded fuse holder or holder connection; the discriminating test is the voltage across the holder under load.",
+      "unitCheck": "I × R gives volts: 10 A × 0.2 Ω = 2 V drop, and I²R = 20 W dissipated.",
+      "assumptions": [
+        "The 0.05 Ω expected holder resistance is representative for a healthy joint of this type.",
+        "The load current is 10 A."
+      ],
+      "limitations": [
+        "The measurement of the holder resistance was made at a low test current; contact resistance can differ under load.",
+        "The interpretation assumes a single fault; multiple simultaneous high-resistance joints are possible."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l5-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A continuity result of 0.2 Ω means the joint is good.",
+          "correction": "Compare it with the expected value for that joint. 0.2 Ω in a 48 V 10 A circuit drops 2 V and dissipates 20 W."
+        },
+        {
+          "claim": "OL means the resistance is very high but finite.",
+          "correction": "OL means the resistance exceeds the instrument's range. On the resistance range, a very low resistance gives the opposite indication: overload."
+        },
+        {
+          "claim": "An unstable reading means the source is unstable.",
+          "correction": "Poor contact and an intermittent joint are far more common causes. Check the probe tips and the connections before doubting the source."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l5-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Interpret a set of indications as evidence, identify the discriminating next measurement, and recognise when a 'pass' result is not credible.",
+      "steps": [
+        "Take a set of readings across a circuit with a known fault.",
+        "For each reading, state what it demonstrates and what it does not.",
+        "Identify the measurement that would separate the two remaining hypotheses.",
+        "State the expected value for each measurement before taking it, and compare.",
+        "Record which single measurement gave the most information."
+      ],
+      "safety": [
+        "Measurements on a live low-voltage circuit require the correct instrument category and the safe probing technique.",
+        "Do not dismantle or disturb a joint before the evidence has been recorded."
+      ],
+      "evidence": [
+        "A reading table with an interpretation for each entry.",
+        "The chosen discriminating measurement and the reasoning.",
+        "The expected-versus-actual comparison."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +272,8 @@
     "sourceLessonId": "mi-l5",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,9 +282,18 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Continuity is a threshold comparison defined by the instrument, not a statement about the health of a joint.",
+      "A resistance measured at low test current may differ from the resistance at operating current because of contact and heating effects.",
+      "Absence of an indication is not evidence of absence without verifying the instrument."
+    ],
+    "educationalModels": [
+      "A healthy joint resistance used as the expected value for comparison.",
+      "Power dissipation in a degraded joint calculated to expose the risk hidden by a pass result."
+    ],
+    "illustrativeData": [
+      "Readings, current and expected joint resistance used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

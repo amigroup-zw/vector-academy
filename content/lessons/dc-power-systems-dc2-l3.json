@@ -56,8 +56,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Mesh analysis applies KVL around each mesh.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Mesh analysis writes one equation per mesh.",
+            "Each equation is a statement about the voltages around that mesh.",
+            "That is Kirchhoff's voltage law."
+          ],
+          "misconceptions": {
+            "0": "KCL is the node law used by nodal analysis.",
+            "3": "Ampere's law concerns magnetic fields and is not used for mesh equations."
+          },
           "assesses": [
             "dc-power-systems-dc2-l3-obj-1"
           ]
@@ -116,6 +123,130 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l3-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Mesh",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A loop with no other loop inside it."
+        },
+        {
+          "term": "Mesh current",
+          "symbol": "I_m",
+          "unit": "A",
+          "meaning": "The current assigned to a mesh, circulating in an assumed direction."
+        },
+        {
+          "term": "Branch current",
+          "symbol": "I_b",
+          "unit": "A",
+          "meaning": "The actual current in a branch, the algebraic sum of the mesh currents that share it."
+        },
+        {
+          "term": "Supermesh",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A combination of adjacent meshes when a current source lies on a shared branch."
+        },
+        {
+          "term": "Supernode",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A combination of two nodes when a voltage source connects them."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l3-x02",
+      "type": "equation",
+      "symbol": "KVL_mesh",
+      "expression": "Σ (R in mesh) · I_mesh − Σ (R shared) · I_adjacent = Σ (sources in mesh)",
+      "unit": "V",
+      "kind": "relationship",
+      "description": "The mesh equation set, obtained by writing KVL around each independent mesh.",
+      "assumptions": [
+        "The network is planar, so meshes can be defined without ambiguity.",
+        "The network is linear.",
+        "All mesh currents are referenced to a consistent assumed direction."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l3-x03",
+      "type": "workedExample",
+      "heading": "Worked example — mesh analysis of a two-mesh network",
+      "given": [
+        {
+          "label": "Network",
+          "value": "Two meshes sharing a 2 Ω resistor; left mesh has 12 V across 4 Ω; right mesh has 6 V across 3 Ω"
+        }
+      ],
+      "unknown": "The mesh currents and the shared branch current",
+      "method": [
+        "Step 1 — assign mesh currents I1 (clockwise, left) and I2 (clockwise, right). The shared resistor carries I1 − I2 in the direction of I1.",
+        "Step 2 — mesh 1: 4I1 + 2(I1 − I2) = 12, giving 6I1 − 2I2 = 12.",
+        "Step 3 — mesh 2: 3I2 + 2(I2 − I1) = 6, giving −2I1 + 5I2 = 6.",
+        "Step 4 — from mesh 1: I1 = (12 + 2I2)/6. Substituting into mesh 2: −2(12 + 2I2)/6 + 5I2 = 6, so −4 − 0.667I2 + 5I2 = 6, hence 4.333I2 = 10 and I2 = 2.31 A.",
+        "Step 5 — I1 = (12 + 4.62)/6 = 2.77 A.",
+        "Step 6 — shared branch current: I1 − I2 = 0.46 A, flowing in the direction of I1.",
+        "Step 7 — verification: mesh 1 gives 4(2.77) + 2(0.46) = 11.08 + 0.92 = 12.0 ✓ and mesh 2 gives 3(2.31) − 2(0.46) = 6.93 − 0.92 = 6.01 ≈ 6 ✓.",
+        "Step 8 — the point of the verification: the arithmetic in step 4 is where mesh analysis usually fails, and substituting the answers back into the original equations is what catches it."
+      ],
+      "result": "I1 = 2.77 A, I2 = 2.31 A, shared branch current 0.46 A, verified against both mesh equations.",
+      "unitCheck": "Ohms times amps gives volts, matching the source voltages in each equation.",
+      "assumptions": [
+        "Planar, linear network with the sources applied as stated.",
+        "Mesh currents referenced clockwise in both meshes."
+      ],
+      "limitations": [
+        "Mesh analysis requires a planar drawing and becomes unwieldy for large networks.",
+        "Sign convention errors are the dominant failure mode, and the substitution check detects them."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l3-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "The current in a shared branch is the sum of the mesh currents.",
+          "correction": "It is the algebraic difference when the mesh currents circulate in the same direction through that branch."
+        },
+        {
+          "claim": "Mesh analysis and nodal analysis give different answers.",
+          "correction": "They give the same answer for the same network; they are two routes to the same equations."
+        },
+        {
+          "claim": "A current source on a shared branch can simply be treated like a voltage source.",
+          "correction": "It requires a supermesh: the two adjacent meshes are combined and a constraint equation is added."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l3-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Solve a two-mesh network by mesh analysis and verify the result by substitution and by measurement.",
+      "steps": [
+        "Draw the mesh currents with assumed directions.",
+        "Write the KVL equation for each mesh, stating the sign of every shared term.",
+        "Solve the simultaneous equations.",
+        "Substitute the results into the original mesh equations.",
+        "Measure one branch current and compare with the calculation."
+      ],
+      "safety": [
+        "Low-voltage DC only.",
+        "Fix the assumed current directions on paper before calculating."
+      ],
+      "evidence": [
+        "The mesh equations and their solution.",
+        "The substitution check.",
+        "The measured comparison."
+      ]
     }
   ],
   "references": [],
@@ -124,7 +255,8 @@
     "sourceLessonId": "dc2-l3",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -133,9 +265,18 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Kirchhoff's voltage law applied around each independent mesh produces a simultaneous linear system in the mesh currents.",
+      "A branch shared by two meshes carries the algebraic difference of the mesh currents.",
+      "A current source on a shared branch requires a supermesh."
+    ],
+    "educationalModels": [
+      "Planar linear network with sources as stated.",
+      "Clockwise mesh current references."
+    ],
+    "illustrativeData": [
+      "Network values used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

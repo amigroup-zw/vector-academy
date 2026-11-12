@@ -1,0 +1,1074 @@
+{
+  "courseId": "dc-power-systems",
+  "lessons": {
+    "dc2-l1": {
+      "terminology": [
+        { "term": "Kirchhoff's current law (KCL)", "symbol": "ΣI = 0", "unit": "A", "meaning": "The algebraic sum of currents at a node is zero; the consequence of charge conservation." },
+        { "term": "Kirchhoff's voltage law (KVL)", "symbol": "ΣV = 0", "unit": "V", "meaning": "The algebraic sum of voltages around a closed loop is zero; the consequence of energy conservation." },
+        { "term": "Residual", "symbol": "—", "unit": "A or V", "meaning": "The algebraic sum computed for a node or loop; it should be zero, and a non-zero residual is a signal of an error." },
+        { "term": "Reference direction", "symbol": "—", "unit": "—", "meaning": "The assumed direction of a current or voltage, used to fix the sign convention." },
+        { "term": "Independent node", "symbol": "—", "unit": "—", "meaning": "A node that is not connected directly to the reference node." }
+      ],
+      "equation": {
+        "symbol": "Σ",
+        "expression": "KCL: Σ I_in = Σ I_out      KVL: Σ V_rises = Σ V_drops",
+        "unit": "A / V",
+        "kind": "definition",
+        "description": "The two Kirchhoff laws in their practical, signed form, used to write the equations of a circuit analysis.",
+        "assumptions": [
+          "Charge and energy are conserved; the laws hold for lumped elements in steady state.",
+          "Every current and voltage has an assigned reference direction before the equations are written.",
+          "Connections are ideal: no charge is stored at a node in the steady state."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — using a residual to catch a sign error",
+        "given": [
+          { "label": "Node", "value": "4 A entering, 1.5 A and 2.5 A leaving" },
+          { "label": "Loop", "value": "12 V source, drops of 5 V and 7 V" }
+        ],
+        "unknown": "The residuals at the node and around the loop, and what a non-zero residual indicates",
+        "method": [
+          "Step 1 — node: assign 'entering' a positive sign and 'leaving' a negative one. Residual = 4 − 1.5 − 2.5 = 0 A, so the node equation is satisfied as written.",
+          "Step 2 — loop: traverse the loop in one direction and write rises positive, drops negative. Residual = 12 − 5 − 7 = 0 V, so the loop equation is satisfied.",
+          "Step 3 — the value of the residual: it is the single most useful check in hand analysis. A non-zero residual means a sign error, a missing branch or an arithmetic mistake, and it localises the problem to that node or loop.",
+          "Step 4 — a worked failure: if the loop is written as 12 − 5 + 7 = 14 V, the residual is not zero. The correction is to check the direction of each drop against the traversal direction, not to adjust the numbers to make it balance.",
+          "Step 5 — the discipline this establishes: write the reference directions first, compute the residual before using the result, and never carry an unbalanced equation into a later step."
+        ],
+        "result": "Node residual 0 A and loop residual 0 V; a non-zero residual identifies a sign or arithmetic error in that equation.",
+        "unitCheck": "The node residual is in amperes and the loop residual in volts, matching the quantities summed.",
+        "assumptions": [
+          "The currents given are steady-state values with the directions as stated.",
+          "The circuit contains no charge storage at the node considered."
+        ],
+        "limitations": [
+          "KCL and KVL are necessary but not sufficient: element behaviour (Ohm's law) supplies the third equation per branch.",
+          "They do not describe transient behaviour or energy storage."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "Current is used up as it passes through a component.", "correction": "Current is conserved: KCL at every node. Voltage is summed around a loop; energy is what is converted." },
+        { "claim": "KCL and KVL are consequences of Ohm's law.", "correction": "They are consequences of charge and energy conservation and apply to every circuit, ohmic or not." },
+        { "claim": "A residual that does not balance can be adjusted away.", "correction": "A non-zero residual is a report of an error in your equations. Find the sign or arithmetic mistake rather than balancing the numbers." }
+      ],
+      "practical": {
+        "objective": "Write node and loop equations for a small circuit, check each residual, and locate an induced error.",
+        "steps": [
+          "Draw the circuit and assign reference directions to every current and voltage.",
+          "Write the node equation for each independent node and check its residual.",
+          "Write the loop equation for each independent loop and check its residual.",
+          "Introduce a deliberate sign error and confirm that the residual detects it.",
+          "Record the reference-direction diagram alongside the equations."
+        ],
+        "safety": [
+          "Analytical exercise on a low-voltage DC circuit.",
+          "Keep the reference-direction record with the equations; it is the only way another engineer can check the work."
+        ],
+        "evidence": [
+          "The reference-direction diagram.",
+          "The node and loop equations with their residuals.",
+          "The deliberate-error check."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Kirchhoff's current law expresses charge conservation at a node.",
+          "Kirchhoff's voltage law expresses energy conservation around a loop.",
+          "Both require an explicit sign convention, and both are checked by computing a residual that must be zero."
+        ],
+        "educationalModels": [
+          "Steady-state lumped circuit with ideal connections.",
+          "The deliberate sign error used to demonstrate the residual check."
+        ],
+        "illustrativeData": [
+          "Node and loop values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "dc2-l2": {
+      "terminology": [
+        { "term": "Node", "symbol": "—", "unit": "—", "meaning": "A point of constant potential at which three or more conductors meet." },
+        { "term": "Reference node", "symbol": "—", "unit": "—", "meaning": "The node chosen as zero volts; the equation for it is omitted." },
+        { "term": "Conductance matrix", "symbol": "G", "unit": "S", "meaning": "The matrix of branch conductances whose product with the node voltages gives the injected currents." },
+        { "term": "Injection", "symbol": "I_i", "unit": "A", "meaning": "The current entering a node from an independent source." },
+        { "term": "Simultaneous equations", "symbol": "—", "unit": "—", "meaning": "The set of node equations solved together for the unknown node voltages." }
+      ],
+      "equation": {
+        "symbol": "G·V = I",
+        "expression": "Σ_j G_ij (V_i − V_j) = I_i   for each non-reference node",
+        "unit": "A",
+        "kind": "relationship",
+        "description": "The nodal equation set: for each node, the sum of currents leaving through each branch equals the current injected into that node.",
+        "assumptions": [
+          "The network is linear.",
+          "All voltages are referenced to the chosen reference node.",
+          "Branches with a dependent source are handled by the modified nodal method."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — setting up the node equations and verifying them",
+        "given": [
+          { "label": "Network", "value": "Node 1: 12 V via 1 Ω, and 4 Ω to node 2; node 2: 6 V via 1 Ω, and 2 Ω to ground" }
+        ],
+        "unknown": "The node voltages and the verification of the solution",
+        "method": [
+          "Step 1 — reference: choose the ground node; its equation is omitted because its voltage is zero by definition.",
+          "Step 2 — node 1: (12 − V1)/1 + (V1 − V2)/4 = 0.",
+          "Step 3 — node 2: (6 − V2)/1 + (V2 − V1)/4 + V2/2 = 0.",
+          "Step 4 — multiply through by 4: node 1 gives 48 − 4V1 + V1 − V2 = 0, so 3V1 + V2 = 48.",
+          "Step 5 — node 2 gives 24 − 4V2 + V2 − V1 + 2V2 = 0, so V1 + V2 = 24.",
+          "Step 6 — solving: from the second equation V1 = 24 − V2. Substituting into the first: 3(24 − V2) + V2 = 48, so 72 − 2V2 = 48, giving V2 = 12 V and V1 = 12 V.",
+          "Step 7 — verification by substitution: node 1: (12 − 12)/1 + (12 − 12)/4 = 0 ✓. Node 2: (6 − 12)/1 + (12 − 12)/4 + 12/2 = −6 + 0 + 6 = 0 ✓. Both residuals are zero, so the solution is consistent.",
+          "Step 8 — a second check by superposition: source A alone gives 8 V at node 1 and 4 V at node 2 with 4 A and 2 A load currents; source B alone gives 4 V and 2 V with 2 A and 1 A. The node voltages sum to 12 V and 12 V, and the load currents to 6 A, agreeing with the nodal result.",
+          "Step 9 — the lesson of the example: the verification step is not a formality. Had the substitution been skipped, a sign error would have produced a plausible but wrong pair of voltages."
+        ],
+        "result": "V1 = 12 V and V2 = 12 V, verified by substitution (both residuals zero) and by an independent superposition calculation.",
+        "unitCheck": "Each term in the node equations is a current in amperes, so the equations are dimensionally consistent before any solution is attempted.",
+        "assumptions": [
+          "Reference node at ground.",
+          "All sources are ideal with series resistances.",
+          "Linear network."
+        ],
+        "limitations": [
+          "The method requires care with source polarities; the substitution check is what detects a sign error.",
+          "It is more laborious than series and parallel reduction for simple networks."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "Nodal analysis is always simpler than series and parallel reduction.", "correction": "It is not. Use it for networks that cannot be reduced, and use reduction where it can." },
+        { "claim": "The reference node's equation must also be written.", "correction": "It is omitted because the reference voltage is zero by definition." },
+        { "claim": "Solving the equations is the end of the method.", "correction": "Verification against the original equations, or against a second method, is what confirms the solution." }
+      ],
+      "practical": {
+        "objective": "Set up and solve node equations for a network, then verify the solution against the circuit equations.",
+        "steps": [
+          "Identify the nodes and choose the reference.",
+          "Write the equation for each non-reference node, stating the direction of every current.",
+          "Solve the simultaneous equations.",
+          "Substitute the answers back into the original equations.",
+          "Cross-check against a second method or a measurement and explain any difference."
+        ],
+        "safety": [
+          "Low-voltage DC only.",
+          "Choose the reference and the equation sign convention on paper before calculating."
+        ],
+        "evidence": [
+          "The node equations and their solution.",
+          "The substitution check.",
+          "The cross-check result."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Kirchhoff's current law applied at each node produces a simultaneous linear system in the node voltages.",
+          "The reference node's equation is omitted by definition.",
+          "A solved system must be verified by substitution; sign errors are the common failure and substitution detects them."
+        ],
+        "educationalModels": [
+          "Linear resistive network with ideal sources and series resistances."
+        ],
+        "illustrativeData": [
+          "Network values used in the worked example, including the substitution and superposition checks."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "dc2-l3": {
+      "terminology": [
+        { "term": "Mesh", "symbol": "—", "unit": "—", "meaning": "A loop with no other loop inside it." },
+        { "term": "Mesh current", "symbol": "I_m", "unit": "A", "meaning": "The current assigned to a mesh, circulating in an assumed direction." },
+        { "term": "Branch current", "symbol": "I_b", "unit": "A", "meaning": "The actual current in a branch, the algebraic sum of the mesh currents that share it." },
+        { "term": "Supermesh", "symbol": "—", "unit": "—", "meaning": "A combination of adjacent meshes when a current source lies on a shared branch." },
+        { "term": "Supernode", "symbol": "—", "unit": "—", "meaning": "A combination of two nodes when a voltage source connects them." }
+      ],
+      "equation": {
+        "symbol": "KVL_mesh",
+        "expression": "Σ (R in mesh) · I_mesh − Σ (R shared) · I_adjacent = Σ (sources in mesh)",
+        "unit": "V",
+        "kind": "relationship",
+        "description": "The mesh equation set, obtained by writing KVL around each independent mesh.",
+        "assumptions": [
+          "The network is planar, so meshes can be defined without ambiguity.",
+          "The network is linear.",
+          "All mesh currents are referenced to a consistent assumed direction."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — mesh analysis of a two-mesh network",
+        "given": [
+          { "label": "Network", "value": "Two meshes sharing a 2 Ω resistor; left mesh has 12 V across 4 Ω; right mesh has 6 V across 3 Ω" }
+        ],
+        "unknown": "The mesh currents and the shared branch current",
+        "method": [
+          "Step 1 — assign mesh currents I1 (clockwise, left) and I2 (clockwise, right). The shared resistor carries I1 − I2 in the direction of I1.",
+          "Step 2 — mesh 1: 4I1 + 2(I1 − I2) = 12, giving 6I1 − 2I2 = 12.",
+          "Step 3 — mesh 2: 3I2 + 2(I2 − I1) = 6, giving −2I1 + 5I2 = 6.",
+          "Step 4 — from mesh 1: I1 = (12 + 2I2)/6. Substituting into mesh 2: −2(12 + 2I2)/6 + 5I2 = 6, so −4 − 0.667I2 + 5I2 = 6, hence 4.333I2 = 10 and I2 = 2.31 A.",
+          "Step 5 — I1 = (12 + 4.62)/6 = 2.77 A.",
+          "Step 6 — shared branch current: I1 − I2 = 0.46 A, flowing in the direction of I1.",
+          "Step 7 — verification: mesh 1 gives 4(2.77) + 2(0.46) = 11.08 + 0.92 = 12.0 ✓ and mesh 2 gives 3(2.31) − 2(0.46) = 6.93 − 0.92 = 6.01 ≈ 6 ✓.",
+          "Step 8 — the point of the verification: the arithmetic in step 4 is where mesh analysis usually fails, and substituting the answers back into the original equations is what catches it."
+        ],
+        "result": "I1 = 2.77 A, I2 = 2.31 A, shared branch current 0.46 A, verified against both mesh equations.",
+        "unitCheck": "Ohms times amps gives volts, matching the source voltages in each equation.",
+        "assumptions": [
+          "Planar, linear network with the sources applied as stated.",
+          "Mesh currents referenced clockwise in both meshes."
+        ],
+        "limitations": [
+          "Mesh analysis requires a planar drawing and becomes unwieldy for large networks.",
+          "Sign convention errors are the dominant failure mode, and the substitution check detects them."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "The current in a shared branch is the sum of the mesh currents.", "correction": "It is the algebraic difference when the mesh currents circulate in the same direction through that branch." },
+        { "claim": "Mesh analysis and nodal analysis give different answers.", "correction": "They give the same answer for the same network; they are two routes to the same equations." },
+        { "claim": "A current source on a shared branch can simply be treated like a voltage source.", "correction": "It requires a supermesh: the two adjacent meshes are combined and a constraint equation is added." }
+      ],
+      "practical": {
+        "objective": "Solve a two-mesh network by mesh analysis and verify the result by substitution and by measurement.",
+        "steps": [
+          "Draw the mesh currents with assumed directions.",
+          "Write the KVL equation for each mesh, stating the sign of every shared term.",
+          "Solve the simultaneous equations.",
+          "Substitute the results into the original mesh equations.",
+          "Measure one branch current and compare with the calculation."
+        ],
+        "safety": [
+          "Low-voltage DC only.",
+          "Fix the assumed current directions on paper before calculating."
+        ],
+        "evidence": [
+          "The mesh equations and their solution.",
+          "The substitution check.",
+          "The measured comparison."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Kirchhoff's voltage law applied around each independent mesh produces a simultaneous linear system in the mesh currents.",
+          "A branch shared by two meshes carries the algebraic difference of the mesh currents.",
+          "A current source on a shared branch requires a supermesh."
+        ],
+        "educationalModels": [
+          "Planar linear network with sources as stated.",
+          "Clockwise mesh current references."
+        ],
+        "illustrativeData": [
+          "Network values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "dc2-l4": {
+      "terminology": [
+        { "term": "Superposition", "symbol": "—", "unit": "—", "meaning": "The principle that in a linear network the response to several sources is the sum of the separate responses." },
+        { "term": "Deactivation", "symbol": "—", "unit": "—", "meaning": "Replacing an inactive voltage source with a short circuit and an inactive current source with an open circuit." },
+        { "term": "Linear element", "symbol": "—", "unit": "—", "meaning": "A component whose behaviour is described by a linear relation between voltage and current." },
+        { "term": "Contribution", "symbol": "—", "unit": "A or V", "meaning": "The part of the total response attributable to one source acting alone." },
+        { "term": "Power contribution", "symbol": "—", "unit": "W", "meaning": "Power computed from a contribution; it does not sum to the total power." }
+      ],
+      "equation": {
+        "symbol": "Σ",
+        "expression": "response = Σ_k response_k   (k over independent sources, others deactivated)",
+        "unit": "A or V",
+        "kind": "relationship",
+        "description": "The superposition principle applied to voltages and currents in a linear network.",
+        "assumptions": [
+          "Every element in the network is linear.",
+          "Each contribution is computed with the other independent sources deactivated.",
+          "Only the response is superposed; power is not."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — superposition applied, and then checked",
+        "given": [
+          { "label": "Network", "value": "12 V source with 1 Ω feeding a node, 6 V source with 1 Ω feeding the same node, and a 2 Ω load to ground" }
+        ],
+        "unknown": "The load current, and the confirmation that superposition agrees with the direct method",
+        "method": [
+          "Step 1 — source A alone (source B shorted): node voltage 8 V, load current 4 A.",
+          "Step 2 — source B alone (source A shorted): node voltage 4 V, load current 2 A.",
+          "Step 3 — total load current: 4 + 2 = 6 A, node voltage 12 V.",
+          "Step 4 — confirmation by nodal analysis: (12 − V)/1 + (6 − V)/1 = V/2, giving 18 − 2V = V/2, so V = 12 V and 6 A. The methods agree.",
+          "Step 5 — the power check that shows the limitation: the contributions give 48 W and 12 W, totalling 60 W, while the actual load power is 12 V × 6 A = 72 W. The contributions do not sum to the total, because power is quadratic.",
+          "Step 6 — the conclusion: superposition is a valid analysis method for voltages and currents, and an invalid one for power. The discrepancy in step 5 is the diagnostic, not an error."
+        ],
+        "result": "Load current 6 A by superposition, confirmed by nodal analysis; power contributions sum to 60 W against an actual 72 W, demonstrating the restriction on superposing power.",
+        "unitCheck": "Contributions add in amperes; the power comparison shows the discrepancy in watts.",
+        "assumptions": [
+          "The network is linear.",
+          "Deactivation of the sources is performed correctly."
+        ],
+        "limitations": [
+          "The method requires repeating the whole analysis for each source.",
+          "It is invalid for any non-linear element and for power."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "Superposition gives the power contributed by each source.", "correction": "It gives currents and voltages. Power contributions do not sum to the total power." },
+        { "claim": "An independent voltage source is deactivated by opening the circuit.", "correction": "A voltage source is deactivated by short-circuiting it; a current source is deactivated by opening it." },
+        { "claim": "Superposition can be applied to any circuit.", "correction": "Only to linear circuits. A lamp filament or a diode breaks the method." }
+      ],
+      "practical": {
+        "objective": "Apply superposition to a multi-source network and confirm the result against a direct method and against a power balance.",
+        "steps": [
+          "Confirm the network is linear.",
+          "Solve the network once per source, deactivating the others each time.",
+          "Sum the contributions and record the result.",
+          "Solve the network by a second method and compare.",
+          "Compute the power from the contributions and from the total, and explain the difference."
+        ],
+        "safety": [
+          "Low-voltage DC only.",
+          "Check the deactivation steps before each sub-analysis; a wrong deactivation produces a plausible but wrong answer."
+        ],
+        "evidence": [
+          "The per-source solutions and the summed result.",
+          "The cross-check by a second method.",
+          "The power comparison and its explanation."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "In a linear network, the total response is the algebraic sum of the responses to each independent source alone.",
+          "Deactivating a voltage source means short-circuiting it; deactivating a current source means opening it.",
+          "Power is not a linear response and cannot be superposed."
+        ],
+        "educationalModels": [
+          "Ideal linear sources with series resistances.",
+          "The power discrepancy used to demonstrate the restriction."
+        ],
+        "illustrativeData": [
+          "Network values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "dc2-l5": {
+      "terminology": [
+        { "term": "Thevenin equivalent", "symbol": "V_th, R_th", "unit": "V, Ω", "meaning": "A voltage source in series with a resistance that reproduces the terminal behaviour of any linear two-terminal network." },
+        { "term": "Norton equivalent", "symbol": "I_N, R_N", "unit": "A, Ω", "meaning": "A current source in parallel with a resistance, electrically identical to the Thevenin form." },
+        { "term": "Open-circuit voltage", "symbol": "V_oc", "unit": "V", "meaning": "The terminal voltage with no load connected; equals V_th." },
+        { "term": "Short-circuit current", "symbol": "I_sc", "unit": "A", "meaning": "The terminal current with the terminals shorted; equals I_N." },
+        { "term": "Load line", "symbol": "—", "unit": "—", "meaning": "The relationship between terminal voltage and current for a given load." }
+      ],
+      "equation": {
+        "symbol": "V_th",
+        "expression": "V_th = V_oc   and   R_th = V_oc / I_sc   and   I_N = I_sc = V_th / R_th",
+        "unit": "V, A, Ω",
+        "kind": "relationship",
+        "description": "The relationships between the two equivalent forms, and a practical way to obtain them from two measurements.",
+        "assumptions": [
+          "The network is linear and contains only independent sources.",
+          "The open-circuit and short-circuit measurements are taken with the sources active.",
+          "The equivalent is valid only at the terminals considered, and for the sources as configured."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — finding the equivalent seen by a load",
+        "given": [
+          { "label": "Network", "value": "12 V source with 1 Ω internal resistance, feeding a 2 Ω load" }
+        ],
+        "unknown": "V_th, R_th, I_N and the load operating point",
+        "method": [
+          "Step 1 — V_th: the open-circuit voltage at the load terminals is 12 V, since no current flows and there is no drop across the 1 Ω.",
+          "Step 2 — R_th: deactivate the source by shorting it, then look into the terminals with the load removed: 1 Ω in series with the shorted source, so R_th = 1 Ω.",
+          "Step 3 — I_N: V_th / R_th = 12 A, which equals the short-circuit current of the network.",
+          "Step 4 — load voltage: 12 × 2/(1 + 2) = 8 V; load current 8/2 = 4 A.",
+          "Step 5 — cross-check by direct analysis: 12 V across 1 + 2 = 3 Ω gives 4 A, and the load voltage is 4 × 2 = 8 V ✓.",
+          "Step 6 — the value of the equivalent: once the network is reduced to V_th and R_th, changing the load requires no re-analysis of the source side, which is what makes it useful for design iteration and for maximum power transfer."
+        ],
+        "result": "V_th = 12 V, R_th = 1 Ω, I_N = 12 A, load operating point 8 V at 4 A, verified directly.",
+        "unitCheck": "V divided by Ω gives amperes; the Thevenin and Norton forms are consistent by construction.",
+        "assumptions": [
+          "The load is removed when determining the open-circuit voltage.",
+          "The network is linear."
+        ],
+        "limitations": [
+          "The equivalent is valid only for the terminal pair considered; it says nothing about internal behaviour.",
+          "Short-circuit measurement is not always safe in practice, and the open-circuit and resistance methods are usually used instead."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "The Thevenin resistance is the resistance of the load.", "correction": "It is the resistance seen looking back into the network with the load removed and the sources deactivated." },
+        { "claim": "The equivalent describes the whole network.", "correction": "It describes the network only as seen from the terminals; internal currents and voltages are not represented." },
+        { "claim": "Finding V_th requires solving the whole network.", "correction": "It requires only the open-circuit terminal voltage, which is usually a single measurement." }
+      ],
+      "practical": {
+        "objective": "Determine the equivalent seen by a load and use it to predict the operating point for a range of loads.",
+        "steps": [
+          "Remove the load and measure the open-circuit voltage at its terminals.",
+          "Deactivate the sources and determine the resistance seen at the terminals.",
+          "Calculate the Norton current and check it against the load current for the original load.",
+          "Predict the operating point for a second load and compare with a measurement.",
+          "State the limits of the equivalence."
+        ],
+        "safety": [
+          "Open-circuit measurement at a live circuit requires the correct instrument category and probing technique.",
+          "Do not short-circuit a source to determine I_sc unless the equipment is designed for that test."
+        ],
+        "evidence": [
+          "The measured open-circuit voltage and the derived resistance.",
+          "The predicted operating points and the measured comparison.",
+          "A statement of the equivalence's limits."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Any linear two-terminal network is equivalent to a voltage source in series with a resistance, or a current source in parallel with the same resistance.",
+          "V_th is the open-circuit terminal voltage; R_th is the resistance seen at the terminals with independent sources deactivated.",
+          "The equivalent reproduces the terminal behaviour only, not the internal behaviour."
+        ],
+        "educationalModels": [
+          "The source internal resistance used as the Thevenin resistance.",
+          "The direct analysis used as the cross-check."
+        ],
+        "illustrativeData": [
+          "Source, internal resistance and load values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "dc2-l6": {
+      "terminology": [
+        { "term": "Maximum power transfer", "symbol": "—", "unit": "—", "meaning": "The condition in which a source delivers the maximum possible power to a load." },
+        { "term": "Thevenin resistance", "symbol": "R_th", "unit": "Ω", "meaning": "The resistance of the source as seen by the load." },
+        { "term": "Efficiency at maximum power", "symbol": "—", "unit": "%", "meaning": "The proportion of the source's delivered power that reaches the load at the maximum power point; it is 50 %." },
+        { "term": "Impedance match", "symbol": "—", "unit": "—", "meaning": "The practice of matching a source impedance to a load impedance, used in signal and measurement work." },
+        { "term": "Operating point", "symbol": "—", "unit": "—", "meaning": "The voltage and current at which a source and load settle in a given circuit." }
+      ],
+      "equation": {
+        "symbol": "P_max",
+        "expression": "P_max = V_th² / (4·R_th)   at   R_L = R_th",
+        "unit": "W",
+        "kind": "relationship",
+        "description": "Maximum power delivered to a resistive load from a Thevenin source, occurring when the load resistance equals the Thevenin resistance.",
+        "assumptions": [
+          "The load is purely resistive.",
+          "The source is represented by V_th and R_th.",
+          "No other load or source is connected to the terminals."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — maximum power transfer and why it is the wrong target for power",
+        "given": [
+          { "label": "Source", "value": "V_th 12 V, R_th 1 Ω" },
+          { "label": "Candidate loads", "value": "0.5 Ω, 1 Ω, 2 Ω" }
+        ],
+        "unknown": "The load power and efficiency at each candidate",
+        "method": [
+          "Step 1 — R_L = 0.5 Ω: I = 12/1.5 = 8 A, P_L = 8² × 0.5 = 32 W, source loss I²R_th = 64 W, efficiency 33 %.",
+          "Step 2 — R_L = 1 Ω: I = 6 A, P_L = 36 W, source loss 36 W, efficiency 50 %, the maximum power point.",
+          "Step 3 — R_L = 2 Ω: I = 4 A, P_L = 32 W, source loss 16 W, efficiency 67 %.",
+          "Step 4 — the shape: the load power peaks at 36 W where the load resistance equals the source resistance, but efficiency rises monotonically with load resistance.",
+          "Step 5 — the design conclusion: for a power system the load is designed for efficiency and for the power the application actually needs, not for the maximum transfer point. Maximum power transfer is a signal and measurement principle.",
+          "Step 6 — the practical caveat: it applies to a resistive, single-source, linear network. With a charging source, a battery or a converter the design question changes entirely."
+        ],
+        "result": "Load power 32 W, 36 W and 32 W at 0.5, 1 and 2 Ω; efficiency 33 %, 50 % and 67 % — maximum power is not maximum efficiency.",
+        "unitCheck": "V²/R gives watts; the ratio of load power to total source power gives a dimensionless efficiency.",
+        "assumptions": [
+          "The load is resistive and the source is a Thevenin equivalent.",
+          "No other load or source shares the terminals."
+        ],
+        "limitations": [
+          "The principle does not transfer directly to sources with a limited current, to battery charging, or to switched-mode conversion.",
+          "In practice the load is chosen for the application and the source is sized to suit."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "Maximum power transfer is the right design goal for any supply.", "correction": "It is a signal and measurement principle. For power distribution, efficiency and meeting the load requirement are the goals." },
+        { "claim": "At maximum power transfer the source is most efficient.", "correction": "Efficiency at that point is 50 %; higher load resistances give higher efficiency and lower absolute power." },
+        { "claim": "Maximum power transfer applies to a battery charging a cell.", "correction": "Not in that form. A cell is not a linear resistive source and the charging behaviour is governed by its own characteristic and limits." }
+      ],
+      "practical": {
+        "objective": "Measure the load power at several loads and confirm the maximum power point and the efficiency trend.",
+        "steps": [
+          "Determine the Thevenin equivalent of the source at the load terminals.",
+          "Connect each candidate load, allowing the source to settle, and record the load voltage and current.",
+          "Calculate the load power and the source loss for each case.",
+          "Confirm that the maximum load power occurs near the calculated condition.",
+          "State why the operating point chosen for the application may differ from the maximum power point."
+        ],
+        "safety": [
+          "Changing load current changes the source's terminal voltage; confirm the ratings before each connection.",
+          "Do not exceed the source's current or power limits."
+        ],
+        "evidence": [
+          "The measured operating points at each load.",
+          "The calculated power and efficiency comparison.",
+          "The chosen operating point and its justification."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Maximum power transfer occurs when the load resistance equals the Thevenin resistance, with an efficiency of 50 %.",
+          "Efficiency rises with load resistance while the load power falls beyond the maximum.",
+          "The principle applies to linear resistive networks with a single source."
+        ],
+        "educationalModels": [
+          "Resistive loads with a Thevenin source.",
+          "A constant source temperature and resistance."
+        ],
+        "illustrativeData": [
+          "Source values and candidate loads used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "dc2-l7": {
+      "terminology": [
+        { "term": "Cell / module", "symbol": "—", "unit": "—", "meaning": "The cell is the electrochemical unit; the module is a number of cells in a common package with a frame and junction box." },
+        { "term": "Electromotive force", "symbol": "E", "unit": "V", "meaning": "The ideal open-circuit voltage of the cell from its chemistry." },
+        { "term": "State of charge", "symbol": "SOC", "unit": "%", "meaning": "The fraction of the cell's stored charge remaining." },
+        { "term": "Open-circuit voltage", "symbol": "V_oc", "unit": "V", "meaning": "The terminal voltage at zero current; related to state of charge non-linearly." },
+        { "term": "Depth of discharge", "symbol": "DoD", "unit": "%", "meaning": "The fraction of the rated capacity that has been taken from the cell." }
+      ],
+      "equation": {
+        "symbol": "E_cell",
+        "expression": "E_cell = E° − (RT/nF) ln(Q)",
+        "unit": "V",
+        "kind": "relationship",
+        "description": "The Nernst relationship connecting a cell's open-circuit voltage to the reaction quotient, the concentrations of the active species and the temperature.",
+        "assumptions": [
+          "The cell is in equilibrium, so the current is zero and the open-circuit voltage applies.",
+          "The activities of the reacting species approximate their concentrations.",
+          "The temperature is uniform and known."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — from chemistry to a measured battery voltage",
+        "given": [
+          { "label": "Chemistry", "value": "Lead-acid: Pb + PbO₂ + 2H₂SO₄ ↔ 2PbSO₄ + 2H₂O" },
+          { "label": "Standard cell potential", "value": "approximately 2.04 V per cell" },
+          { "label": "Module", "value": "6 cells in series, giving a nominal 12 V" },
+          { "label": "Measured open-circuit voltage", "value": "12.7 V" }
+        ],
+        "unknown": "Why a 12 V battery measures more than 12 V, and what the reading tells you about its state",
+        "method": [
+          "Step 1 — the nominal rating is a convention: 12 V describes a lead-acid battery built from six 2 V cells, whose open-circuit voltage at full charge is nearer 2.1 V each, giving 12.6 V.",
+          "Step 2 — the chemistry supports this: the Nernst equation shows the cell potential rising as the sulphuric acid concentration rises with charge, so a full cell sits above its standard potential.",
+          "Step 3 — the measurement: 12.7 V indicates a fully charged, rested lead-acid battery, not an over-charged one.",
+          "Step 4 — the converse: a rested battery at 12.2 V is around 50 % state of charge, and a battery below about 11.8 V rested is effectively discharged.",
+          "Step 5 — the limits of the inference: the mapping from voltage to state of charge depends on temperature, ageing and the charge history, so a single measurement is an estimate. The practical rule is that the open-circuit voltage sets a ceiling on the energy available, not a precise figure for it.",
+          "Step 6 — the lithium-ion contrast: Li-ion uses intercalation rather than a reversible bulk reaction, its open-circuit voltage is flatter against state of charge, and it therefore needs a coulomb counter or a voltage-soc model for a usable estimate."
+        ],
+        "result": "12.7 V open circuit indicates a fully charged, rested 12 V lead-acid battery; the nominal 12 V is a cell-count convention, not the working voltage.",
+        "unitCheck": "Six cells in series give volts in series; the standard potential is per cell and must be multiplied.",
+        "assumptions": [
+          "The battery is rested, so the open-circuit voltage reflects the rested state.",
+          "The chemistry is conventional flooded or sealed lead-acid."
+        ],
+        "limitations": [
+          "Voltage-to-state-of-charge mapping depends on temperature, ageing and charge history.",
+          "The example assumes the reading was taken at rest and with a high-impedance instrument."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A 12 V battery should measure exactly 12.0 V.", "correction": "The nominal rating is a cell-count convention. A rested, fully charged lead-acid battery reads about 12.6-12.8 V, and the working voltage falls under load." },
+        { "claim": "Battery voltage is a reliable state-of-charge measurement.", "correction": "It is an estimate with a wide tolerance, dependent on temperature, ageing and charge history, and it is a ceiling on available energy rather than a precise figure." },
+        { "claim": "All 12 V batteries behave the same.", "correction": "Lead-acid and lithium-ion have different electrochemistry, different flatness of voltage against state of charge, and different end-of-discharge behaviour." }
+      ],
+      "practical": {
+        "objective": "Measure the open-circuit voltage of a battery, interpret it against the chemistry, and state what it can and cannot tell you.",
+        "steps": [
+          "Identify the chemistry, the nominal voltage and the cell count from the data label.",
+          "Measure the open-circuit voltage with the battery rested and the load disconnected.",
+          "Interpret the reading against the expected range for that chemistry and state of charge.",
+          "Measure the voltage again under the load and calculate the drop.",
+          "State the limitations of the inference and what additional information would improve it."
+        ],
+        "safety": [
+          "Batteries deliver very high fault currents; use a fused source and the correct protective conductor.",
+          "Never short-circuit a battery: the current is limited only by its internal resistance and the consequences are fire and severe burns.",
+          "Do not open, puncture or disassemble a lithium cell under any circumstances."
+        ],
+        "evidence": [
+          "Battery identification and the measured open-circuit voltage.",
+          "The interpretation with the assumed chemistry and state of charge.",
+          "The loaded voltage and calculated drop, and the stated limitations."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "A cell's open-circuit voltage follows the Nernst relationship and depends on the concentrations of the reacting species and on temperature.",
+          "A lead-acid module uses six cells, each with a standard potential near 2.04 V, giving a nominal 12 V and a fully charged open-circuit voltage above 12.6 V.",
+          "State of charge estimated from open-circuit voltage is an approximation with a material uncertainty."
+        ],
+        "educationalModels": [
+          "The Nernst relationship used qualitatively to explain the rise in cell potential with charge.",
+          "The voltage-to-state-of-charge mapping treated as indicative rather than calibrated."
+        ],
+        "illustrativeData": [
+          "Cell potential, cell count and measured voltages used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "dc2-l8": {
+      "terminology": [
+        { "term": "Internal resistance", "symbol": "r", "unit": "Ω", "meaning": "Resistance within the source that causes terminal voltage to fall as current is drawn." },
+        { "term": "Peukert exponent", "symbol": "k", "unit": "—", "meaning": "The exponent in C_p = I^k t, describing how usable capacity falls with discharge rate." },
+        { "term": "Capacity", "symbol": "Ah", "unit": "Ah", "meaning": "Charge the source can deliver at the rated discharge rate." },
+        { "term": "C-rate", "symbol": "—", "unit": "1/h", "meaning": "The discharge rate relative to the rated capacity, for example a 0.5 C discharge." },
+        { "term": "Terminal voltage", "symbol": "V_t", "unit": "V", "meaning": "The voltage measured at the source terminals under load." }
+      ],
+      "equation": {
+        "symbol": "C_p",
+        "expression": "C_p = I^k × t     (k typically 1.1 – 1.3 for lead-acid)",
+        "unit": "Ah",
+        "kind": "relationship",
+        "description": "Peukert's law: the usable capacity of a cell falls as the discharge rate increases, beyond what the nominal Ah rating suggests.",
+        "assumptions": [
+          "The exponent k is constant over the range of discharge rates considered.",
+          "The cell is at a constant temperature; capacity falls sharply when cold.",
+          "The end-of-discharge criterion is fixed and the comparison is made against the same criterion."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — sizing a battery for the real discharge rate",
+        "given": [
+          { "label": "Battery", "value": "100 Ah at the 10-hour rate (0.1 C)" },
+          { "label": "Actual load", "value": "20 A" },
+          { "label": "Peukert exponent", "value": "k = 1.2" },
+          { "label": "Required autonomy", "value": "8 hours" }
+        ],
+        "unknown": "The usable capacity at the actual discharge rate, and whether the battery meets the requirement",
+        "method": [
+          "Step 1 — the rating condition: 100 Ah at the 10-hour rate means 10 A for 10 hours.",
+          "Step 2 — the actual rate: 20 A is twice the rated rate.",
+          "Step 3 — Peukert's law: the capacity at 10 A is C_10 = 10^1.2 × 10 = 15.85 × 10 = 158.5 Ah; the same battery at 20 A delivers C_20 = 20^1.2 × t, and equating the charge gives t = 158.5 / 20^1.2 = 158.5 / 36.4 = 4.35 hours.",
+          "Step 4 — the conclusion: the battery provides about 4.35 hours at 20 A, not the 8 hours the 100 Ah label suggests.",
+          "Step 5 — the requirement: to achieve 8 hours at 20 A the needed capacity is 160 Ah at the rated rate, so a 200 Ah cell is the appropriate selection.",
+          "Step 6 — the engineering point: the Ah on the label is a rate-specific figure. The capacity actually available depends on the load, and the temperature, which can halve the usable capacity in cold conditions."
+        ],
+        "result": "About 4.35 hours at 20 A from a 100 Ah cell; a 160 Ah (or 200 Ah for margin) cell is required for 8 hours at 20 A.",
+        "unitCheck": "I^k × t gives Ah when k is dimensionless, and the charge I × t gives Ah for the energy check.",
+        "assumptions": [
+          "The exponent k = 1.2 is representative for lead-acid at the stated temperature.",
+          "The cell is at a nominal temperature; cold reduces the capacity further.",
+          "The end-of-discharge criterion is the same in both comparisons."
+        ],
+        "limitations": [
+          "Peukert's law is an empirical approximation and manufacturers publish their own discharge curves.",
+          "Capacity also falls with ageing and with the number of deep discharges."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A 100 Ah battery provides 100 Ah whatever the load.", "correction": "The Ah rating is specific to a discharge rate. At twice the rated current the usable capacity is substantially less." },
+        { "claim": "A higher discharge rate increases the available capacity.", "correction": "It reduces it, which is what Peukert's law describes." },
+        { "claim": "Temperature does not affect usable capacity.", "correction": "Lead-acid capacity falls markedly when cold, and this must be included in the sizing." }
+      ],
+      "practical": {
+        "objective": "Determine the usable capacity of a battery at the actual discharge rate and check the autonomy requirement.",
+        "steps": [
+          "Record the rated capacity, the rated rate and the manufacturer's Peukert exponent or discharge curve.",
+          "Calculate the capacity at the actual load current.",
+          "Calculate the autonomy the battery provides at that load.",
+          "Compare it with the requirement and select the cell accordingly.",
+          "State the temperature and ageing assumptions applied."
+        ],
+        "safety": [
+          "Battery sizing affects the fault current available and therefore the protection required.",
+          "Do not exceed the manufacturer's maximum charge and discharge rates.",
+          "Never short-circuit a battery."
+        ],
+        "evidence": [
+          "The capacity and autonomy calculations.",
+          "The selected cell and its margin.",
+          "The temperature and ageing assumptions."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Usable capacity falls with increasing discharge rate, described by Peukert's law.",
+          "Internal resistance rises as the cell discharges and with low temperature, reducing terminal voltage under load.",
+          "The nominal Ah rating is valid only at its stated rate and temperature."
+        ],
+        "educationalModels": [
+          "Peukert's law with a constant exponent over the rate range.",
+          "Constant internal resistance during a transient."
+        ],
+        "illustrativeData": [
+          "Capacity, rate, exponent and autonomy values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "dc2-l9": {
+      "terminology": [
+        { "term": "Thermal runaway", "symbol": "—", "unit": "—", "meaning": "Self-accelerating heating in a lithium cell once a threshold temperature is exceeded." },
+        { "term": "NOCT", "symbol": "—", "unit": "°C", "meaning": "Nominal operating cell temperature: the cell temperature at STC irradiance with the rear ventilated at 20 °C ambient." },
+        { "term": "Thermal management", "symbol": "—", "unit": "—", "meaning": "The heat path from the cell to the ambient, which determines operating temperature." },
+        { "term": "Cell-to-cell thermal gradient", "symbol": "—", "unit": "K", "meaning": "The temperature difference across a module, which drives hot-spot formation." },
+        { "term": "Ventilation", "symbol": "—", "unit": "—", "meaning": "The airflow provided to carry away heat and, in the case of lead-acid charging, hydrogen." }
+      ],
+      "equation": {
+        "symbol": "T_cell",
+        "expression": "T_cell = T_amb + (NOCT − 20) × (G / 800) × (1 / wind factor)",
+        "unit": "°C",
+        "kind": "approximation",
+        "description": "The NOCT-based estimate of operating cell temperature, with the irradiance and wind terms that make it a first-order design tool.",
+        "assumptions": [
+          "The module is free-standing with its rear ventilated, which is the condition NOCT describes.",
+          "The wind factor is of the order of unity; a sheltered or high-mounted module runs hotter.",
+          "The estimate is a design screen; site-specific thermal modelling is used for a final assessment."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — temperature derating and the thermal runaway threshold",
+        "given": [
+          { "label": "Module", "value": "306 W, power coefficient −0.35 %/°C, NOCT 45 °C" },
+          { "label": "Ambient", "value": "35 °C" },
+          { "label": "Irradiance", "value": "800 W/m²" },
+          { "label": "Wind", "value": "1.0 m/s" },
+          { "label": "Lithium cell threshold", "value": "illustrative: 60-80 °C" }
+        ],
+        "unknown": "The operating cell temperature, the derated output, and the margin to the thermal runaway threshold",
+        "method": [
+          "Step 1 — cell temperature: T_cell = 35 + (45 − 20)(800/800)(1/1) = 60 °C.",
+          "Step 2 — output derate: 306 × (1 − 0.0035 × 35) = 306 × 0.8775 = 268.5 W, a 12 % loss that no amount of extra irradiance recovers.",
+          "Step 3 — the margin: 60 °C is at the lower bound of the illustrative thermal runaway threshold for lithium cells, so the margin is thin even in this ordinary condition. A hot roof, low wind or partial shading of the rear of the module removes it.",
+          "Step 4 — the mitigation: mounting with an air gap behind the module, a ventilated cavity, or site selection reduces the cell temperature and therefore both the derate and the margin.",
+          "Step 5 — the second thermal mechanism: a cell-to-cell gradient. Where one cell is shaded, it cannot dissipate heat, and it becomes a hot spot. The bypass diodes exist to limit the electrical consequence; the thermal consequence is managed by layout and mounting.",
+          "Step 6 — the lead-acid contrast: charging produces hydrogen, so ventilation is a gas hazard control rather than a temperature control, and the thermal behaviour is dominated by the charging reaction and the case."
+        ],
+        "result": "Cell temperature 60 °C, output derated to about 268 W (12 % below rating), with a thin margin to the illustrative thermal runaway threshold.",
+        "unitCheck": "The temperature estimate is in kelvin-scale differences applied to a Celsius base; the derate factor is dimensionless.",
+        "assumptions": [
+          "The NOCT relationship is applied with a wind factor of unity for a free-standing module.",
+          "The thermal runaway threshold is illustrative and the real figure depends on the cell chemistry, design and protection.",
+          "Illustrative module data."
+        ],
+        "limitations": [
+          "The NOCT relationship is a screen, not a site thermal model.",
+          "Thermal runaway thresholds vary widely with cell design, age and state of charge, and are not a single number."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A hot module produces more power.", "correction": "Voltage falls with temperature, so a hot module produces less. Heat is a loss, not a gain." },
+        { "claim": "Thermal runaway is a lithium-only failure of damaged cells.", "correction": "It can begin from an internal fault, a manufacturing defect, overcharge, physical damage or an external fire, and it is self-accelerating once under way." },
+        { "claim": "The NOCT value is the module's maximum operating temperature.", "correction": "It is a nominal operating condition at STC irradiance with 20 °C ambient; the actual temperature depends on ambient, irradiance, wind and mounting." }
+      ],
+      "practical": {
+        "objective": "Estimate the operating cell temperature for a real installation and assess the margin between it and the battery or module limits.",
+        "steps": [
+          "Record the ambient temperature, irradiance, wind and mounting condition.",
+          "Estimate the cell temperature with the NOCT relationship and state the wind factor you used.",
+          "Calculate the power derate at that temperature.",
+          "Compare the estimate with the equipment's temperature limits and identify the margin.",
+          "State the mitigation if the margin is insufficient."
+        ],
+        "safety": [
+          "Thermographic inspection under load is an observation task; do not disturb live connections.",
+          "Do not work on or around lithium cells that show swelling, heating or damage: evacuate the area and follow the emergency procedure."
+        ],
+        "evidence": [
+          "The temperature estimate with the inputs and assumptions.",
+          "The derated output calculation.",
+          "The margin assessment and any mitigation."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Module power has a negative temperature coefficient, so operating temperature reduces output.",
+          "Lithium thermal runaway is self-accelerating once the cell temperature passes a threshold determined by the cell design and state of charge.",
+          "Thermal gradients across a module drive hot spots, which are managed by layout, mounting and bypass diodes."
+        ],
+        "educationalModels": [
+          "The NOCT relationship used as a first-order screen for operating temperature.",
+          "An illustrative thermal runaway threshold range, explicitly not a cell datasheet value."
+        ],
+        "illustrativeData": [
+          "Module coefficients, NOCT, site conditions and threshold range used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Battery and module installation ventilation and thermal requirements as set out by the relevant manufacturer documentation and standards."
+        ]
+      }
+    },
+    "dc2-l10": {
+      "terminology": [
+        { "term": "Series string", "symbol": "—", "unit": "—", "meaning": "Sources connected end to end, adding voltage at the same current." },
+        { "term": "Parallel bank", "symbol": "—", "unit": "—", "meaning": "Sources connected across the same nodes, sharing voltage and adding current." },
+        { "term": "Capacity", "symbol": "Ah", "unit": "Ah", "meaning": "Charge available; scales with the number of parallel branches." },
+        { "term": "Cell balance", "symbol": "—", "unit": "—", "meaning": "The degree to which cells in a series string share the load; imbalance limits the string." },
+        { "term": "Circulating current", "symbol": "—", "unit": "A", "meaning": "Current flowing between mismatched sources connected in parallel." }
+      ],
+      "equation": {
+        "symbol": "V_bank",
+        "expression": "V_bank = N_s × V_cell   (series)      I_bank = N_p × I_cell   (parallel)",
+        "unit": "V / A",
+        "kind": "relationship",
+        "description": "How series and parallel connections scale source voltage and current.",
+        "assumptions": [
+          "The cells in a series string are matched, so they share the load evenly.",
+          "The sources connected in parallel have equal open-circuit voltage; mismatched sources will not share correctly.",
+          "Internal resistance scales with the number of series cells and falls with parallel branches."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — building a bank from cells and checking the loss",
+        "given": [
+          { "label": "Sources", "value": "12 V, 10 Ah cells, internal resistance 0.05 Ω each" },
+          { "label": "Arrangement", "value": "12 cells in series, two such strings in parallel" },
+          { "label": "Load", "value": "20 A continuous" }
+        ],
+        "unknown": "The bank voltage, its effective internal resistance and the suitability of the arrangement",
+        "method": [
+          "Step 1 — series: 12 cells × 12 V = 144 V, internal resistance 12 × 0.05 = 0.6 Ω.",
+          "Step 2 — parallel: two identical strings give 144 V with 0.6/2 = 0.3 Ω effective, and capacity 2 × 10 Ah = 20 Ah.",
+          "Step 3 — load: 20 A from a 144 V bank gives a terminal voltage of 144 − 20 × 0.3 = 138 V, a 4 % droop.",
+          "Step 4 — power: the bank dissipates I²r = 400 × 0.3 = 120 W internally, about 6 % of the 2.88 kW delivered. Series connection has multiplied the internal resistance, and that is the cost of the higher voltage.",
+          "Step 5 — the matching point: sources connected in parallel must have equal open-circuit voltage. A 0.5 V mismatch produces a circulating current of 0.5/0.1 = 5 A through the internal resistances, continuously, with no useful output.",
+          "Step 6 — the practical consequence for the design: the series count is limited by the maximum system voltage and by the insulation and protection requirements that follow from it, so the voltage is usually fixed by the installation and the capacity is added by parallel strings."
+        ],
+        "result": "144 V, 0.3 Ω effective, 138 V at the load, 120 W internal loss; a 0.5 V mismatch in parallel would drive 5 A of circulating current.",
+        "unitCheck": "Voltages add in series and currents add in parallel; internal resistance adds in series and divides in parallel.",
+        "assumptions": [
+          "All cells are matched and at the same state of charge.",
+          "The load current is continuous, so the steady-state values apply."
+        ],
+        "limitations": [
+          "Cells diverge with age and temperature, which is why balancing and monitoring matter.",
+          "A long string also has a high open-circuit voltage, which sets insulation and protection requirements."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "Connecting sources in parallel increases their voltage.", "correction": "Parallel increases available current and capacity; series increases voltage." },
+        { "claim": "Mismatched sources in parallel simply share the load.", "correction": "They fight. The difference in open-circuit voltage drives a continuous circulating current that wastes energy and heats the sources." },
+        { "claim": "More series cells always means a better bank.", "correction": "They multiply the internal resistance as well as the voltage, increasing the loss and the droop at load." }
+      ],
+      "practical": {
+        "objective": "Design a source bank for a stated load and quantify the loss, droop and circulating-current risk.",
+        "steps": [
+          "Determine the required voltage and current at the load.",
+          "Choose the series and parallel arrangement and calculate the effective internal resistance.",
+          "Calculate the terminal voltage at the load and the internal power loss.",
+          "Assess the circulating-current risk for any parallel connection.",
+          "State the matching and monitoring requirements."
+        ],
+        "safety": [
+          "Series strings present a high open-circuit voltage; the string's insulation, protection and isolation requirements follow from that.",
+          "Mismatched sources in parallel can produce a continuous circulating current and must not be connected."
+        ],
+        "evidence": [
+          "The arrangement calculation.",
+          "The droop and loss figures.",
+          "The matching and monitoring requirements."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Series connection adds voltage and internal resistance; parallel connection adds current and reduces effective internal resistance.",
+          "Sources connected in parallel must have matched open-circuit voltage, or a circulating current flows.",
+          "Cell balance in a series string determines the usable capacity of the string."
+        ],
+        "educationalModels": [
+          "Matched sources with constant internal resistance.",
+          "A steady load current for the droop calculation."
+        ],
+        "illustrativeData": [
+          "Cell, arrangement and load values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": []
+      }
+    },
+    "dc2-l11": {
+      "terminology": [
+        { "term": "Ampacity", "symbol": "—", "unit": "A", "meaning": "The maximum continuous current a conductor may carry under stated installation conditions." },
+        { "term": "Voltage drop", "symbol": "ΔV", "unit": "V", "meaning": "The voltage lost along the conductor between the source and the load." },
+        { "term": "Resistivity", "symbol": "ρ", "unit": "Ω·mm²/m", "meaning": "The resistance of a unit length of unit cross-section conductor material." },
+        { "term": "Current density", "symbol": "J", "unit": "A/mm²", "meaning": "Current per unit cross-section; a design parameter in addition to ampacity." },
+        { "term": "Installation method", "symbol": "—", "unit": "—", "meaning": "How the conductor is installed, which determines its permitted current and the heat it can dissipate." }
+      ],
+      "equation": {
+        "symbol": "ΔV",
+        "expression": "ΔV = 2 · ρ · L · I / A",
+        "unit": "V",
+        "kind": "relationship",
+        "description": "Voltage drop in a single-phase DC pair of conductors of one-way length L, carrying current I, with cross-section A and resistivity ρ.",
+        "assumptions": [
+          "Copper conductor with ρ ≈ 0.0175 Ω·mm²/m at 20 °C; a temperature correction is applied for hot installations.",
+          "The factor 2 accounts for the outgoing and return conductors.",
+          "The current is the maximum power-point current of the string, not the short-circuit current.",
+          "Any parallel runs share the current evenly."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — sizing a DC run for drop rather than for current",
+        "given": [
+          { "label": "Load", "value": "20 A at 48 V" },
+          { "label": "One-way run", "value": "40 m" },
+          { "label": "Permitted voltage drop", "value": "1.5 V (3 % of 48 V)" },
+          { "label": "Copper resistivity", "value": "0.0175 Ω·mm²/m" },
+          { "label": "Conductor options", "value": "10 mm² and 16 mm²" }
+        ],
+        "unknown": "The required cross-section, and which constraint governs the choice",
+        "method": [
+          "Step 1 — required area: A = 2ρLI/ΔV = 2 × 0.0175 × 40 × 20 / 1.5 = 18.7 mm².",
+          "Step 2 — selection: the next standard size above 18.7 mm² is 25 mm²; 16 mm² is insufficient on the drop criterion.",
+          "Step 3 — check with 25 mm²: ΔV = 2 × 0.0175 × 40 × 20 / 25 = 1.12 V, within the 1.5 V limit.",
+          "Step 4 — check with 16 mm²: ΔV = 1.75 V, which exceeds the limit even though 16 mm² would very likely be adequate for current alone.",
+          "Step 5 — the ampacity check: 20 A on 25 mm² copper is well within the ampacity of the common installation methods, so the drop is the binding constraint here.",
+          "Step 6 — the consequence of getting it wrong: a 1.75 V drop on 48 V is 3.6 % of the supply, permanently, and it is lost as heat in the cable.",
+          "Step 7 — the alternative when a long run is unavoidable: parallel conductors, a higher system voltage, or a smaller current with a converter — each trades cost against complexity."
+        ],
+        "result": "18.7 mm² required by the drop criterion; 25 mm² selected, giving 1.12 V drop. Voltage drop, not current, governs.",
+        "unitCheck": "Ω·mm²/m × m × A / mm² gives volts directly.",
+        "assumptions": [
+          "The 20 A is continuous.",
+          "Resistivity is at 20 °C; a hot conductor increases the drop.",
+          "The permitted drop of 3 % is taken from the design brief."
+        ],
+        "limitations": [
+          "Ampacity must also be checked against the installation method, grouping and ambient temperature.",
+          "Short-circuit mechanical withstand and the thermal behaviour of the protection must be checked separately."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "Sizing a cable for current is sufficient.", "correction": "Voltage drop is an independent constraint and is frequently the binding one on long DC runs." },
+        { "claim": "The factor of two in the drop formula is optional.", "correction": "It accounts for the return conductor. Omitting it halves the calculated drop and is a common error." },
+        { "claim": "Voltage drop matters only at the point of supply.", "correction": "The lost voltage is lost continuously, as heat in the conductor, and is paid for in every hour of operation." }
+      ],
+      "practical": {
+        "objective": "Size a DC conductor for both ampacity and voltage drop, and confirm the drop by measurement.",
+        "steps": [
+          "Record the load current, the run length and the permitted drop.",
+          "Calculate the cross-section required by the drop criterion and the smallest standard size above it.",
+          "Check the candidate against ampacity for the installation method, grouping and ambient temperature.",
+          "Measure the actual drop at operating current and compare with the calculation.",
+          "State the governing constraint and the consequences of the alternative choice."
+        ],
+        "safety": [
+          "Measurements at operating current are made with a suitable clamp meter; probes on DC conductors under load must be rated for it.",
+          "Do not exceed the conductor's rating, and do not exceed the protection's rating when testing."
+        ],
+        "evidence": [
+          "The sizing calculation with both constraints.",
+          "The measured drop and the comparison.",
+          "The governing-constraint statement."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Conductor sizing has two independent constraints: the permitted current and the permitted voltage drop.",
+          "Voltage drop in a pair of conductors scales with current, length and resistivity, and inversely with cross-section.",
+          "The permitted drop is usually expressed as a percentage of the nominal circuit voltage."
+        ],
+        "educationalModels": [
+          "Copper resistivity at 20 °C without a temperature correction.",
+          "The 3 % drop limit taken as a design-brief value."
+        ],
+        "illustrativeData": [
+          "Load, run length, limits and conductor sizes used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Conductor selection, ampacity and voltage-drop limits as set out in the referenced installation standard."
+        ]
+      }
+    },
+    "dc2-l12": {
+      "terminology": [
+        { "term": "Breaking capacity", "symbol": "Icu / Ics", "unit": "kA", "meaning": "The fault current a device can safely interrupt at the rated voltage." },
+        { "term": "Prospective fault current", "symbol": "I_pf", "unit": "A", "meaning": "The current that would flow during a short circuit at that position." },
+        { "term": "I²t", "symbol": "—", "unit": "A²·s", "meaning": "The energy let through by a protective device during fault clearing." },
+        { "term": "Selectivity", "symbol": "—", "unit": "—", "meaning": "The property that only the device nearest the fault operates." },
+        { "term": "Making capacity", "symbol": "I_m", "unit": "A", "meaning": "The peak current contacts can close onto." }
+      ],
+      "equation": {
+        "symbol": "I_pf",
+        "expression": "I_pf = E / Z_total",
+        "unit": "A",
+        "kind": "relationship",
+        "description": "Prospective fault current at a point in the installation, from the source voltage and the total impedance of the fault path.",
+        "assumptions": [
+          "The fault is a bolted short circuit at the point considered.",
+          "Z_total includes the source impedance and the impedance of the fault path.",
+          "On DC the fault current is time dependent and the peak must be used."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — why DC protection needs different data",
+        "given": [
+          { "label": "Circuit", "value": "48 V DC battery bank, prospective fault current 4 kA at the distribution board" },
+          { "label": "Candidate", "value": "20 A fuse, 10 kA DC breaking capacity" },
+          { "label": "Prospective fault current at the battery terminals", "value": "12 kA" }
+        ],
+        "unknown": "Whether the protection is adequate, and what additional data is required",
+        "method": [
+          "Step 1 — check the location: the fuse at the distribution board sees 4 kA prospective, and its 10 kA DC breaking capacity covers it.",
+          "Step 2 — check the location: the device at the battery terminals sees 12 kA, which is above the 10 kA capability. A fuse rated 10 kA is not adequate there, whatever its current rating.",
+          "Step 3 — the DC-specific issue: the arc in a DC circuit has no current zero to extinguish it, so the DC breaking capacity is materially lower than an AC figure for the same device. Data must be quoted for DC.",
+          "Step 4 — the energy check: the fuse's I²t at the prospective current must be below the withstand of the protected equipment, for example the cable's short-circuit withstand or the busbar's.",
+          "Step 5 — the coordination step: with several strings or boards, check that an upstream device does not operate for a fault on a downstream board. This is a comparison of published curves across the whole fault-current range, not a single point.",
+          "Step 6 — the conclusion: the data required are the prospective fault current at each position, the DC breaking capacity and I²t of each device, and the withstand of the protected equipment. The fuse's ampere rating alone decides none of it."
+        ],
+        "result": "The 10 kA DC device is adequate at the board (4 kA) but not at the battery terminals (12 kA); DC-specific data and I²t coordination are required.",
+        "unitCheck": "Breaking capacity and prospective fault current compare directly in amperes; I²t comparisons are in A²·s.",
+        "assumptions": [
+          "The prospective fault currents quoted are the maximum credible values at the two positions.",
+          "The fuse data is quoted for DC."
+        ],
+        "limitations": [
+          "Battery fault current is time dependent; the peak must be used for the breaking check.",
+          "Protection coordination requires the manufacturers' curves and cannot be inferred from ratings alone."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A 20 A fuse protects the equipment downstream of it.", "correction": "The fuse protects what is downstream if its energy let-through is below that equipment's withstand; the ampere rating alone does not establish that." },
+        { "claim": "AC breaking capacity can be used for a DC circuit.", "correction": "DC interruption is harder because the arc has no current zero, so DC-specific data must be used." },
+        { "claim": "Coordination is checked at the rated fault current of the board.", "correction": "It must be checked across the whole fault-current range, because the devices' characteristics change with current." }
+      ],
+      "practical": {
+        "objective": "Check a DC protective device against the prospective fault current at each position and confirm coordination with the protected equipment.",
+        "steps": [
+          "Obtain or calculate the prospective fault current at each protective device position.",
+          "Record each device's DC breaking capacity, current rating and I²t data.",
+          "Compare the breaking capacity with the prospective current at that position.",
+          "Compare the energy let-through with the withstand of the protected equipment.",
+          "Check discrimination across the fault-current range and record the result."
+        ],
+        "safety": [
+          "Analytical exercise using manufacturer data and the installation's own fault-level information.",
+          "Never create a fault condition to measure a fault current."
+        ],
+        "evidence": [
+          "The prospective fault current and breaking capacity comparison at each position.",
+          "The I²t coordination calculation.",
+          "The discrimination check and its result."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Protective devices must be able to interrupt the prospective fault current at their own position.",
+          "DC arc interruption is harder than AC because the current has no zero crossing.",
+          "Coordination compares published device characteristics across the fault-current range."
+        ],
+        "educationalModels": [
+          "Bolted short circuit assumed at each position.",
+          "Peak DC fault current used for the breaking check."
+        ],
+        "illustrativeData": [
+          "Fault currents, device data and withstand values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Breaking capacity, coordination and DC-rated device requirements as set out in the referenced switchgear and installation standards."
+        ]
+      }
+    }
+  }
+}

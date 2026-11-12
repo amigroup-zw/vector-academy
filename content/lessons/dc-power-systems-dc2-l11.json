@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Total conductor length is go plus return.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "The current flows out along one conductor and back along the other.",
+            "Both conductors have resistance.",
+            "That is why the formula carries a factor of two."
+          ],
+          "misconceptions": {
+            "0": "Counting one conductor omits the return path and halves the calculated drop.",
+            "2": "Insulation thickness affects safety and heat rating, not the resistive drop."
+          },
           "assesses": [
             "dc-power-systems-dc2-l11-obj-1"
           ]
@@ -115,6 +122,147 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l11-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Ampacity",
+          "symbol": "—",
+          "unit": "A",
+          "meaning": "The maximum continuous current a conductor may carry under stated installation conditions."
+        },
+        {
+          "term": "Voltage drop",
+          "symbol": "ΔV",
+          "unit": "V",
+          "meaning": "The voltage lost along the conductor between the source and the load."
+        },
+        {
+          "term": "Resistivity",
+          "symbol": "ρ",
+          "unit": "Ω·mm²/m",
+          "meaning": "The resistance of a unit length of unit cross-section conductor material."
+        },
+        {
+          "term": "Current density",
+          "symbol": "J",
+          "unit": "A/mm²",
+          "meaning": "Current per unit cross-section; a design parameter in addition to ampacity."
+        },
+        {
+          "term": "Installation method",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "How the conductor is installed, which determines its permitted current and the heat it can dissipate."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l11-x02",
+      "type": "equation",
+      "symbol": "ΔV",
+      "expression": "ΔV = 2 · ρ · L · I / A",
+      "unit": "V",
+      "kind": "relationship",
+      "description": "Voltage drop in a single-phase DC pair of conductors of one-way length L, carrying current I, with cross-section A and resistivity ρ.",
+      "assumptions": [
+        "Copper conductor with ρ ≈ 0.0175 Ω·mm²/m at 20 °C; a temperature correction is applied for hot installations.",
+        "The factor 2 accounts for the outgoing and return conductors.",
+        "The current is the maximum power-point current of the string, not the short-circuit current.",
+        "Any parallel runs share the current evenly."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l11-x03",
+      "type": "workedExample",
+      "heading": "Worked example — sizing a DC run for drop rather than for current",
+      "given": [
+        {
+          "label": "Load",
+          "value": "20 A at 48 V"
+        },
+        {
+          "label": "One-way run",
+          "value": "40 m"
+        },
+        {
+          "label": "Permitted voltage drop",
+          "value": "1.5 V (3 % of 48 V)"
+        },
+        {
+          "label": "Copper resistivity",
+          "value": "0.0175 Ω·mm²/m"
+        },
+        {
+          "label": "Conductor options",
+          "value": "10 mm² and 16 mm²"
+        }
+      ],
+      "unknown": "The required cross-section, and which constraint governs the choice",
+      "method": [
+        "Step 1 — required area: A = 2ρLI/ΔV = 2 × 0.0175 × 40 × 20 / 1.5 = 18.7 mm².",
+        "Step 2 — selection: the next standard size above 18.7 mm² is 25 mm²; 16 mm² is insufficient on the drop criterion.",
+        "Step 3 — check with 25 mm²: ΔV = 2 × 0.0175 × 40 × 20 / 25 = 1.12 V, within the 1.5 V limit.",
+        "Step 4 — check with 16 mm²: ΔV = 1.75 V, which exceeds the limit even though 16 mm² would very likely be adequate for current alone.",
+        "Step 5 — the ampacity check: 20 A on 25 mm² copper is well within the ampacity of the common installation methods, so the drop is the binding constraint here.",
+        "Step 6 — the consequence of getting it wrong: a 1.75 V drop on 48 V is 3.6 % of the supply, permanently, and it is lost as heat in the cable.",
+        "Step 7 — the alternative when a long run is unavoidable: parallel conductors, a higher system voltage, or a smaller current with a converter — each trades cost against complexity."
+      ],
+      "result": "18.7 mm² required by the drop criterion; 25 mm² selected, giving 1.12 V drop. Voltage drop, not current, governs.",
+      "unitCheck": "Ω·mm²/m × m × A / mm² gives volts directly.",
+      "assumptions": [
+        "The 20 A is continuous.",
+        "Resistivity is at 20 °C; a hot conductor increases the drop.",
+        "The permitted drop of 3 % is taken from the design brief."
+      ],
+      "limitations": [
+        "Ampacity must also be checked against the installation method, grouping and ambient temperature.",
+        "Short-circuit mechanical withstand and the thermal behaviour of the protection must be checked separately."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l11-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Sizing a cable for current is sufficient.",
+          "correction": "Voltage drop is an independent constraint and is frequently the binding one on long DC runs."
+        },
+        {
+          "claim": "The factor of two in the drop formula is optional.",
+          "correction": "It accounts for the return conductor. Omitting it halves the calculated drop and is a common error."
+        },
+        {
+          "claim": "Voltage drop matters only at the point of supply.",
+          "correction": "The lost voltage is lost continuously, as heat in the conductor, and is paid for in every hour of operation."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l11-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Size a DC conductor for both ampacity and voltage drop, and confirm the drop by measurement.",
+      "steps": [
+        "Record the load current, the run length and the permitted drop.",
+        "Calculate the cross-section required by the drop criterion and the smallest standard size above it.",
+        "Check the candidate against ampacity for the installation method, grouping and ambient temperature.",
+        "Measure the actual drop at operating current and compare with the calculation.",
+        "State the governing constraint and the consequences of the alternative choice."
+      ],
+      "safety": [
+        "Measurements at operating current are made with a suitable clamp meter; probes on DC conductors under load must be rated for it.",
+        "Do not exceed the conductor's rating, and do not exceed the protection's rating when testing."
+      ],
+      "evidence": [
+        "The sizing calculation with both constraints.",
+        "The measured drop and the comparison.",
+        "The governing-constraint statement."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +271,8 @@
     "sourceLessonId": "dc2-l11",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,10 +281,21 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Conductor sizing has two independent constraints: the permitted current and the permitted voltage drop.",
+      "Voltage drop in a pair of conductors scales with current, length and resistivity, and inversely with cross-section.",
+      "The permitted drop is usually expressed as a percentage of the nominal circuit voltage."
+    ],
+    "educationalModels": [
+      "Copper resistivity at 20 °C without a temperature correction.",
+      "The 3 % drop limit taken as a design-brief value."
+    ],
+    "illustrativeData": [
+      "Load, run length, limits and conductor sizes used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Conductor selection, ampacity and voltage-drop limits as set out in the referenced installation standard."
+    ]
   }
 }

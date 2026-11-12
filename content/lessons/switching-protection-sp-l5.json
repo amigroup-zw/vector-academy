@@ -56,8 +56,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Device may fail to clear, causing damage/fire.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "The prospective fault current is set by the source impedance and the fault path.",
+            "I_pf = E / Z_total.",
+            "Compare the result with the breaking capacity of the devices at that position."
+          ],
+          "misconceptions": {
+            "0": "The fault current is a property of the network, not of the load.",
+            "1": "DC sources typically present very low impedance, so DC fault currents can be very high."
+          },
           "assesses": [
             "switching-protection-sp-l5-obj-1"
           ]
@@ -122,6 +129,140 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "switching-protection-sp-l5-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Prospective fault current",
+          "symbol": "I_pf",
+          "unit": "A",
+          "meaning": "Current that would flow during a bolted short circuit at the point of the fault."
+        },
+        {
+          "term": "Impedance",
+          "symbol": "Z",
+          "unit": "Ω",
+          "meaning": "Total impedance of the source and the fault path."
+        },
+        {
+          "term": "Making capacity",
+          "symbol": "Im",
+          "unit": "A",
+          "meaning": "Peak current the contacts can close onto."
+        },
+        {
+          "term": "Arcing",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Conductive plasma between separating contacts; the mechanism a breaker must extinguish."
+        },
+        {
+          "term": "Current limiting",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Limiting the peak current a prospective fault can reach, reducing both stress and I²t."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l5-x02",
+      "type": "equation",
+      "symbol": "I_pf",
+      "expression": "I_pf = E / Z_total",
+      "unit": "A",
+      "kind": "relationship",
+      "description": "Prospective fault current, the current that would flow at the fault location with the circuit impedance and the source voltage.",
+      "assumptions": [
+        "The fault is a bolted short circuit at the point considered.",
+        "Z_total includes the source impedance and the impedance of the fault path.",
+        "The value is an RMS symmetrical current for AC; DC systems require a time-dependent assessment."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l5-x03",
+      "type": "workedExample",
+      "heading": "Worked example — prospective fault current and what it demands of the equipment",
+      "given": [
+        {
+          "label": "Supply",
+          "value": "230 V, 50 Hz, source impedance 0.02 Ω"
+        },
+        {
+          "label": "Cable to the board",
+          "value": "25 m of 2.5 mm² copper, 0.72 Ω/100 m"
+        },
+        {
+          "label": "Prospective fault current at the board",
+          "value": "to be calculated"
+        },
+        {
+          "label": "Board",
+          "value": "20 A way, breaking capacity not yet specified"
+        }
+      ],
+      "unknown": "The prospective fault current at the board and the specification the board's devices require",
+      "method": [
+        "Step 1 — cable impedance: 25 m × 0.0072 Ω/m = 0.18 Ω for the loop.",
+        "Step 2 — total impedance: 0.02 + 0.18 = 0.20 Ω, so the prospective fault current is 230 / 0.20 = 1150 A at the board terminals.",
+        "Step 3 — note the sensitivity: the source impedance dominates, so a supply with a weaker source produces a larger fault current, not a smaller one. Fault levels rise as the network gets stronger.",
+        "Step 4 — the requirement: every protective device on the board must have a breaking capacity of at least 1150 A at 230 V, and the conductor must be protected against the thermal and mechanical effects of that current.",
+        "Step 5 — the DC case: on a battery or PV supply the impedance is far lower and the fault current can be many times the nominal current. A DC-rated device with a breaking capacity above the battery's prospective current is required, and the calculation must consider the peak rather than a steady value.",
+        "Step 6 — the discipline: the breaking capacity is specified against a calculated or measured prospective fault current at the device's own position, and it is re-checked whenever the supply or the cabling changes."
+      ],
+      "result": "1150 A at the board; devices must interrupt at least this current, and DC circuits require a separate peak-based assessment.",
+      "unitCheck": "V divided by Ω gives amperes directly.",
+      "assumptions": [
+        "The supply impedance is 0.02 Ω at the frequency of interest.",
+        "Cable impedance is quoted per 100 m for the loop and at the operating temperature."
+      ],
+      "limitations": [
+        "Fault level is a network property and must be confirmed against the supply's declared data.",
+        "Motor contribution to the fault current is not included; in a live board the initial fault current can be higher."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l5-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "The prospective fault current is set by the load.",
+          "correction": "It is set by the source impedance and the impedance of the fault path, not by the load. More load changes the network strength only slightly."
+        },
+        {
+          "claim": "A device rated to interrupt the load current will clear a fault.",
+          "correction": "Load current and fault current differ by two or three orders of magnitude. Breaking capacity is specified against the prospective fault current."
+        },
+        {
+          "claim": "DC fault currents are lower than AC ones.",
+          "correction": "DC sources typically present very low impedance, so DC fault currents can be far higher than AC equivalents, and there is no current zero to help extinguish the arc."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l5-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Calculate the prospective fault current at a given point and specify the breaking capacity required of the protective devices there.",
+      "steps": [
+        "Obtain the source impedance or the declared fault level from the supply data.",
+        "Calculate the impedance of the fault path from the installation data.",
+        "Calculate the prospective fault current.",
+        "State the breaking capacity required at each protective device position.",
+        "Identify where a DC-specific assessment is needed and why."
+      ],
+      "safety": [
+        "Analytical exercise using supply and installation data.",
+        "Never create a fault condition to measure a prospective fault current; the calculation or the supplier's declared data is the route."
+      ],
+      "evidence": [
+        "The impedance budget and the calculated fault current.",
+        "The required breaking capacity at each position.",
+        "The DC assessment note."
+      ]
     }
   ],
   "references": [],
@@ -130,7 +271,8 @@
     "sourceLessonId": "sp-l5",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -139,10 +281,21 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Prospective fault current is determined by source impedance and fault-path impedance.",
+      "Breaking capacity must exceed the prospective fault current at the device's position.",
+      "DC arcs lack a current zero, and DC sources present low impedance, so DC fault currents can be very high."
+    ],
+    "educationalModels": [
+      "Cable impedance quoted per 100 m for the loop and treated as resistive.",
+      "Bolted short circuit assumed at the point of calculation."
+    ],
+    "illustrativeData": [
+      "Supply impedance, cable data and board rating used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Breaking capacity and fault-level verification requirements as set out in the referenced installation and switchgear standards."
+    ]
   }
 }

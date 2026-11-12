@@ -1,0 +1,448 @@
+{
+  "dc-power-systems": {
+    "dc2-l1": {
+      "dc2-kc1": {
+        "hints": [
+          "KCL is conservation of charge at a node.",
+          "Give currents entering a positive sign and currents leaving a negative sign.",
+          "4 minus 1.5 minus 2.5."
+        ],
+        "misconceptions": {
+          "1": "That is the total current entering the node, not the residual.",
+          "2": "A negative residual means the sign convention has been applied wrongly, not that charge is being destroyed."
+        }
+      },
+      "dc2-kc2": {
+        "hints": [
+          "KVL is conservation of energy around a closed loop.",
+          "Write rises positive and drops negative as you traverse the loop.",
+          "12 minus 5 minus 7."
+        ],
+        "misconceptions": {
+          "1": "That is the source voltage, not the residual around the loop.",
+          "3": "That is one of the individual drops in the loop."
+        }
+      }
+    },
+    "dc2-l2": {
+      "dc2-kc3": {
+        "hints": [
+          "Nodal analysis writes one equation per node.",
+          "Each equation is a statement about the currents leaving that node.",
+          "That is Kirchhoff's current law."
+        ],
+        "misconceptions": {
+          "0": "KVL is the loop law used by mesh analysis.",
+          "3": "Faraday's law concerns induced emf and is not used for nodal equations."
+        }
+      }
+    },
+    "dc2-l3": {
+      "dc2-kc4": {
+        "hints": [
+          "Mesh analysis writes one equation per mesh.",
+          "Each equation is a statement about the voltages around that mesh.",
+          "That is Kirchhoff's voltage law."
+        ],
+        "misconceptions": {
+          "0": "KCL is the node law used by nodal analysis.",
+          "3": "Ampere's law concerns magnetic fields and is not used for mesh equations."
+        }
+      }
+    },
+    "dc2-l4": {
+      "dc2-kc5": {
+        "hints": [
+          "To deactivate a source, replace it by the circuit element that enforces its zero value.",
+          "A zero-voltage source is a short circuit.",
+          "A zero-current source is an open circuit."
+        ],
+        "misconceptions": {
+          "0": "An open circuit is how a zero-current source is deactivated.",
+          "2": "Internal resistance belongs to the model of the source, not to the deactivation step."
+        }
+      }
+    },
+    "dc2-l5": {
+      "dc2-kc6": {
+        "hints": [
+          "The Thevenin resistance is the resistance seen looking back into the network.",
+          "Independent sources must be deactivated first.",
+          "Then look into the terminals with the load removed."
+        ],
+        "misconceptions": {
+          "0": "The open-circuit voltage gives V_th, not R_th.",
+          "2": "Shorting the load destroys the circuit you are trying to characterise."
+        }
+      }
+    },
+    "dc2-l6": {
+      "dc2-kc7": {
+        "hints": [
+          "Maximum power transfer is a matching condition.",
+          "It occurs when the load resistance equals the source's Thevenin resistance.",
+          "At that point the efficiency is 50 %."
+        ],
+        "misconceptions": {
+          "0": "A short-circuit load dissipates no power because the voltage across it is zero.",
+          "2": "A very high load resistance takes almost no current, so almost no power."
+        }
+      }
+    },
+    "dc2-l7": {
+      "dc2-kc8": {
+        "hints": [
+          "The nominal 12 V is a cell-count convention, not the open-circuit reading.",
+          "A rested, fully charged lead-acid cell sits above 2 V each.",
+          "Six such cells give a little over 12.6 V."
+        ],
+        "misconceptions": {
+          "0": "That is closer to the fully discharged open-circuit voltage.",
+          "1": "12.0 V is the nominal rating, not the reading of a charged cell.",
+          "3": "14.4 V is a charging voltage for some chemistries, not the resting value."
+        }
+      }
+    },
+    "dc2-l8": {
+      "dc2-kc9": {
+        "hints": [
+          "Peukert's law describes how usable capacity changes with discharge rate.",
+          "C_p = I^k t with k greater than 1.",
+          "As the rate rises, the available charge falls."
+        ],
+        "misconceptions": {
+          "0": "The opposite is true: higher rates give less usable capacity.",
+          "2": "Voltage falls with increasing discharge because the internal resistance rises."
+        }
+      }
+    },
+    "dc2-l9": {
+      "dc2-kc10": {
+        "hints": [
+          "Thermal runaway is a self-accelerating process.",
+          "Consider which condition moves the cell towards its threshold temperature.",
+          "Excess heat raises the reaction rate, which raises the heat."
+        ],
+        "misconceptions": {
+          "0": "Low temperature slows the reaction rather than triggering runaway.",
+          "3": "A low state of charge generally reduces the energy available for the reaction."
+        }
+      }
+    },
+    "dc2-l10": {
+      "dc2-kc11": {
+        "hints": [
+          "Series connection adds the voltage of each source.",
+          "Divide the target bank voltage by the cell voltage.",
+          "48 divided by 12."
+        ],
+        "misconceptions": {
+          "0": "Two in series would give 24 V.",
+          "1": "Three in series would give 36 V.",
+          "3": "Six in series would give 72 V, which exceeds the target."
+        }
+      }
+    },
+    "dc2-l11": {
+      "dc2-kc12": {
+        "hints": [
+          "The current flows out along one conductor and back along the other.",
+          "Both conductors have resistance.",
+          "That is why the formula carries a factor of two."
+        ],
+        "misconceptions": {
+          "0": "Counting one conductor omits the return path and halves the calculated drop.",
+          "2": "Insulation thickness affects safety and heat rating, not the resistive drop."
+        }
+      }
+    },
+    "dc2-l12": {
+      "dc2-kc13": {
+        "hints": [
+          "Consider what extinguishes an arc in an AC circuit.",
+          "The current passes through zero twice in every cycle in a sinusoidal circuit.",
+          "DC has no such natural zero."
+        ],
+        "misconceptions": {
+          "0": "DC circuit voltages are often comparable to or higher than AC ones.",
+          "2": "DC current is not constant; it varies with load and with the source characteristic."
+        }
+      }
+    }
+  },
+  "switching-protection": {
+    "sp-l1": {
+      "sp-kc1": {
+        "hints": [
+          "Breaking capacity answers a different question from the operational current rating.",
+          "Consider what happens when the contacts open onto a fault.",
+          "The fault current is set by the network, not by the load."
+        ],
+        "misconceptions": {
+          "0": "The operational current rating governs the load, not the fault.",
+          "1": "An isolator is a device with an isolating function and a means of securing it."
+        }
+      },
+      "sp-kc2": {
+        "hints": [
+          "Utilisation categories define the type of load the device may switch.",
+          "AC-1 covers resistive or lightly inductive loads; AC-3 covers motor starting.",
+          "Read the rating from the column that matches the duty."
+        ],
+        "misconceptions": {
+          "0": "DC switching is harder because the arc has no current zero to extinguish it.",
+          "1": "The rating printed on the case is usually the AC-1 value."
+        }
+      }
+    },
+    "sp-l2": {
+      "sp-kc3": {
+        "hints": [
+          "The coil circuit and the contact circuit are separate and separately rated.",
+          "Coil power is dissipated for as long as the contactor is energised.",
+          "The contact rating must be read from the column for the load's utilisation category."
+        ],
+        "misconceptions": {
+          "0": "The coil rating is a control-circuit requirement and says nothing about switching duty.",
+          "1": "The rating printed on the case is usually the AC-1 column, not the motor duty."
+        }
+      }
+    },
+    "sp-l3": {
+      "sp-kc4": {
+        "hints": [
+          "A fuse is described by a time-current curve, not by a single rating.",
+          "Check the pre-arcing region against the inrush and the arcing region against the fault.",
+          "Coordination with the protected equipment uses the energy let-through."
+        ],
+        "misconceptions": {
+          "0": "Rated current and breaking capacity are independent specifications.",
+          "1": "A fuse that has not operated can still be damaged, and its holder can have degraded."
+        }
+      }
+    },
+    "sp-l4": {
+      "sp-kc5": {
+        "hints": [
+          "The curve type sets the instantaneous region as a multiple of the rated current.",
+          "A motor contributes an inrush several times its running current.",
+          "Confirm the inrush against the published curve and the I²t data, not the multiple alone."
+        ],
+        "misconceptions": {
+          "0": "The magnetic element trips at a multiple of rated current; the curve type sets that multiple.",
+          "1": "Icu permits no lasting damage; Ics permits continued service afterwards."
+        }
+      },
+      "sp-kc6": {
+        "hints": [
+          "An RCD detects earth leakage, not overcurrent.",
+          "It protects against shock and fire caused by leakage.",
+          "Circuit overload and short circuit are the MCB's function."
+        ],
+        "misconceptions": {
+          "0": "An RCD responds to leakage current, not to the current in the circuit.",
+          "1": "An RCD does not protect conductors from overload."
+        }
+      }
+    },
+    "sp-l5": {
+      "sp-kc7": {
+        "hints": [
+          "The prospective fault current is set by the source impedance and the fault path.",
+          "I_pf = E / Z_total.",
+          "Compare the result with the breaking capacity of the devices at that position."
+        ],
+        "misconceptions": {
+          "0": "The fault current is a property of the network, not of the load.",
+          "1": "DC sources typically present very low impedance, so DC fault currents can be very high."
+        }
+      }
+    },
+    "sp-l6": {
+      "sp-kc8": {
+        "hints": [
+          "Discrimination is a timing comparison, not a current-rating comparison.",
+          "At each fault current the upstream device must be slower than the downstream one.",
+          "Check across the whole fault-current range, not at one point."
+        ],
+        "misconceptions": {
+          "0": "Different current ratings say nothing about the operating times.",
+          "1": "Back-up operation is permitted and expected after a downstream failure."
+        }
+      }
+    },
+    "sp-l7": {
+      "sp-kc9": {
+        "hints": [
+          "Each step controls a specific failure and produces evidence the next step depends on.",
+          "Proving before isolating proves nothing and exposes the operator.",
+          "Identify, isolate, secure, prove — and only then test or work."
+        ],
+        "misconceptions": {
+          "0": "Switching off is not isolation, and isolation is not proof.",
+          "1": "If the sequence cannot be followed as written, the work stops and the procedure is reviewed."
+        }
+      }
+    },
+    "sp-l9": {
+      "sp-kc10": {
+        "hints": [
+          "The control is the custody of the key, not the presence of a padlock.",
+          "In group work the isolation must not be restorable while anyone is still exposed.",
+          "Removal is a controlled act with a recorded reason."
+        ],
+        "misconceptions": {
+          "0": "A lock without key custody is a symbol rather than a control.",
+          "1": "Removing a lock is a deliberate, authorised act with a documented reason."
+        }
+      }
+    },
+    "sp-l10": {
+      "sp-kc11": {
+        "hints": [
+          "The category describes transient withstand at the measurement point.",
+          "The weakest component of the meter-and-leads system defines its category.",
+          "Accuracy and working voltage are separate checks."
+        ],
+        "misconceptions": {
+          "0": "A CAT III instrument is not suitable at a CAT IV point whatever its accuracy.",
+          "1": "The leads carry their own category marking and are often the limiting element."
+        }
+      }
+    }
+  },
+  "measurement-instrumentation": {
+    "mi-l1": {
+      "mi-kc2": {
+        "hints": [
+          "Range selection determines resolution and accuracy, not just safety.",
+          "A range with more counts gives a finer display step.",
+          "Check the stated accuracy for the range you actually used."
+        ],
+        "misconceptions": {
+          "0": "Resolution and accuracy are independent specifications.",
+          "1": "Auto-ranging selects a range for you but does not change the accuracy specification."
+        }
+      }
+    },
+    "mi-l2": {
+      "mi-kc3": {
+        "hints": [
+          "A voltmeter indicates the potential of one probe relative to the other.",
+          "Reversing the probes reverses the sign of the indication.",
+          "The magnitude, not the sign, carries the circuit information."
+        ],
+        "misconceptions": {
+          "0": "A negative sign indicates probe orientation, not a fault in the circuit.",
+          "1": "The absolute value is the useful part of the indication."
+        }
+      }
+    },
+    "mi-l3": {
+      "mi-kc4": {
+        "hints": [
+          "The instrument and the source form a potential divider.",
+          "ε = R_s / (R_s + R_m).",
+          "Compare the source resistance with the input impedance."
+        ],
+        "misconceptions": {
+          "0": "The loading error is always negative: the meter reads low.",
+          "1": "A reading above the true value indicates a different problem entirely."
+        }
+      }
+    },
+    "mi-l4": {
+      "mi-kc5": {
+        "hints": [
+          "Safety and accuracy are separate specifications.",
+          "The measurement category defines transient withstand at the point of work.",
+          "The category of the meter and the leads together defines the system."
+        ],
+        "misconceptions": {
+          "0": "Accuracy tells you nothing about whether the instrument survives the energy at the measurement point.",
+          "1": "A CAT II instrument must not be used at a distribution board."
+        }
+      }
+    },
+    "mi-l5": {
+      "mi-kc6": {
+        "hints": [
+          "Continuity is a threshold comparison defined by the instrument.",
+          "Compare the reading with the expected value for that joint.",
+          "Calculate the power dissipated at the joint under load."
+        ],
+        "misconceptions": {
+          "0": "A reading below the threshold is not a statement that the joint is healthy.",
+          "1": "OL on the resistance range means the resistance is above the range; overload means below it."
+        }
+      }
+    },
+    "mi-l6": {
+      "mi-kc7": {
+        "hints": [
+          "Two-wire measurement includes lead and contact resistance in the result.",
+          "R_measured = R_device + R_leads.",
+          "At low resistances the lead term dominates."
+        ],
+        "misconceptions": {
+          "0": "Probe-zeroing removes only the lead term, and only as measured at zeroing.",
+          "1": "Four-wire measurement is needed whenever the lead resistance is a significant fraction of the value."
+        }
+      }
+    },
+    "mi-l7": {
+      "mi-kc8": {
+        "hints": [
+          "The test voltage is selected from the system voltage.",
+          "The result must be compared with a limit from the applicable standard.",
+          "Record the temperature, because insulation resistance falls as it rises."
+        ],
+        "misconceptions": {
+          "0": "Over-testing can damage insulation that is already degraded.",
+          "1": "The result must be reported with the temperature at which it was taken."
+        }
+      }
+    },
+    "mi-l8": {
+      "mi-kc9": {
+        "hints": [
+          "The potential electrode is placed where the potential gradient is flat.",
+          "That position is approximately 62 % of the distance to the current electrode.",
+          "Parallel earth paths can make the result an installation value rather than an electrode value."
+        ],
+        "misconceptions": {
+          "0": "The distance ratio is a specific requirement of the method, not an approximation.",
+          "1": "The measurement is one input to the disconnection calculation, not a standalone safety result."
+        }
+      }
+    },
+    "mi-l9": {
+      "mi-kc10": {
+        "hints": [
+          "Calibration measures; adjustment corrects.",
+          "A certificate states the uncertainty of the comparison at a point in time.",
+          "Traceability is the chain that makes the comparison meaningful."
+        ],
+        "misconceptions": {
+          "0": "A certificate may simply record that the instrument was out of tolerance.",
+          "1": "Calibration does not improve the instrument; the uncertainty budget is the deliverable."
+        }
+      }
+    }
+  },
+  "solar-pv-pilot": {
+    "pv-pilot-l8": {
+      "pv-kc9": {
+        "hints": [
+          "The cold case produces the highest string voltage.",
+          "Voc(T) = Voc_STC × (1 + β/100 × (T − 25)).",
+          "Divide the inverter maximum by the cold-adjusted Voc per module and round down."
+        ],
+        "misconceptions": {
+          "0": "A conservative design may be valid, but it is not the maximum the inverter allows.",
+          "1": "Twelve modules would already exceed the limit at −10 °C."
+        }
+      }
+    }
+  }
+}

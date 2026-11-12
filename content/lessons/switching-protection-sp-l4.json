@@ -56,8 +56,15 @@
           ],
           "correctIndex": 2,
           "explanation": "Type C: 5-10× rated current.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "The curve type sets the instantaneous region as a multiple of the rated current.",
+            "A motor contributes an inrush several times its running current.",
+            "Confirm the inrush against the published curve and the I²t data, not the multiple alone."
+          ],
+          "misconceptions": {
+            "0": "The magnetic element trips at a multiple of rated current; the curve type sets that multiple.",
+            "1": "Icu permits no lasting damage; Ics permits continued service afterwards."
+          },
           "assesses": [
             "switching-protection-sp-l4-obj-1"
           ]
@@ -73,8 +80,15 @@
           ],
           "correctIndex": 1,
           "explanation": "RCD protects against earth leakage and electric shock.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "An RCD detects earth leakage, not overcurrent.",
+            "It protects against shock and fire caused by leakage.",
+            "Circuit overload and short circuit are the MCB's function."
+          ],
+          "misconceptions": {
+            "0": "An RCD responds to leakage current, not to the current in the circuit.",
+            "1": "An RCD does not protect conductors from overload."
+          },
           "assesses": [
             "switching-protection-sp-l4-obj-2"
           ]
@@ -139,6 +153,142 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "switching-protection-sp-l4-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Thermal (overload) trip",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Bimetallic or thermal mechanism that trips on sustained overload."
+        },
+        {
+          "term": "Magnetic (short-circuit) trip",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Electromagnetic mechanism that trips instantaneously on high fault current."
+        },
+        {
+          "term": "Trip curve",
+          "symbol": "B / C / D",
+          "unit": "—",
+          "meaning": "Multiplier of rated current at which the magnetic element trips."
+        },
+        {
+          "term": "Rated ultimate short-circuit breaking capacity (Icu)",
+          "symbol": "Icu",
+          "unit": "kA",
+          "meaning": "Highest fault current the device can break with the expectation of no lasting damage."
+        },
+        {
+          "term": "Rated service short-circuit breaking capacity (Ics)",
+          "symbol": "Ics",
+          "unit": "kA",
+          "meaning": "Highest fault current the device can break with continued service afterwards."
+        },
+        {
+          "term": "Residual current device",
+          "symbol": "RCD",
+          "unit": "mA",
+          "meaning": "Device that trips on the imbalance between live and neutral currents."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l4-x02",
+      "type": "equation",
+      "symbol": "I_mag",
+      "expression": "I_mag = k × I_n   (trip curve)",
+      "unit": "A",
+      "kind": "relationship",
+      "description": "Current at which the magnetic element of a circuit breaker trips, expressed as a multiple of the rated current.",
+      "assumptions": [
+        "The curve type is appropriate to the load's inrush characteristic.",
+        "The device has not been derated by ambient temperature or altitude.",
+        "The trip is instantaneous with respect to the thermal element's time delay."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l4-x03",
+      "type": "workedExample",
+      "heading": "Worked example — choosing the trip curve for a real load",
+      "given": [
+        {
+          "label": "Load",
+          "value": "16 A distribution board feeding resistive and motor loads"
+        },
+        {
+          "label": "Inrush",
+          "value": "Motor contribution peaks at 120 A for 60 ms"
+        },
+        {
+          "label": "Available breaker",
+          "value": "20 A, curves B (3-5×), C (5-10×), D (10-20×)"
+        }
+      ],
+      "unknown": "The correct curve, and what happens with the wrong one",
+      "method": [
+        "Step 1 — the duty: the thermal element must carry 16 A continuously without operating, so the 20 A device is appropriate with its time-current curve above the load current.",
+        "Step 2 — the inrush: 120 A for 60 ms. The magnetic element of a curve B device trips at 3-5 × 20 A = 60-100 A, so a 120 A inrush would trip it. Curve C trips at 5-10 × 20 A = 100-200 A, so a 120 A inrush falls inside the instantaneous region.",
+        "Step 3 — the real criterion: whether the device tolerates the inrush depends on the energy let-through during the inrush and the time-current curve, not on the multiple alone. A curve C device with an appropriate I²t will survive a 120 A, 60 ms inrush if the curve permits it; the multiple is a screening guide only.",
+        "Step 4 — the choice: curve C is the conventional selection for a mixed installation with motor loads, with the inrush confirmed against the curve and the I²t data before it is accepted.",
+        "Step 5 — the consequence of the wrong choice: a curve B device would nuisance-trip on every motor start, and repeated operation of the magnetic element is itself a damage mechanism.",
+        "Step 6 — the discipline: the curve type narrows the decision; the curve and I²t data confirm it."
+      ],
+      "result": "Curve C selected as the conventional choice for the motor-inclusive load, subject to confirming the 120 A, 60 ms inrush against the time-current curve.",
+      "unitCheck": "Multipliers of rated current give amperes, comparable with the inrush.",
+      "assumptions": [
+        "The motor inrush figure is the worst case for the largest motor on the board.",
+        "The device's time-current curve at 120 A permits the required delay."
+      ],
+      "limitations": [
+        "The trip curve multiple is a screening guide; the published curve governs.",
+        "Ambient temperature derating can shift the thermal characteristic and must be checked for the installation."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l4-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A higher curve rating means better protection.",
+          "correction": "The curve type affects nuisance operation and discrimination, not the level at which a genuine fault is cleared."
+        },
+        {
+          "claim": "Icu and Ics are interchangeable.",
+          "correction": "Icu permits no lasting damage after the interruption; Ics permits continued service afterwards. Both are required to be specified, and a device chosen only on Icu may need replacing after a fault."
+        },
+        {
+          "claim": "An RCD protects against overcurrent.",
+          "correction": "An RCD detects earth leakage and protects against shock; it does not protect the circuit from overload or short circuit, which is the MCB's function."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l4-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Select a protective device for a mixed load and justify the curve and rating from published data.",
+      "steps": [
+        "Record the load current, the inrush characteristic and the number of switching events.",
+        "Compare the candidate devices' thermal and magnetic characteristics with the load data.",
+        "Confirm the prospective fault current against the breaking capacity.",
+        "Justify the curve selection and state the data the decision depends on.",
+        "Record the derating factors that apply at the actual installation conditions."
+      ],
+      "safety": [
+        "Analytical exercise on published device data.",
+        "Do not rely on trial operation to establish an inrush margin."
+      ],
+      "evidence": [
+        "The comparison of load data against device characteristics.",
+        "The breaking capacity check.",
+        "The stated justification and derating factors."
+      ]
     }
   ],
   "references": [],
@@ -147,7 +297,8 @@
     "sourceLessonId": "sp-l4",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -156,10 +307,22 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Circuit breakers combine a thermal overload element and a magnetic short-circuit element with different operating times.",
+      "Trip curve types define the instantaneous region as a multiple of rated current.",
+      "Icu and Ics describe different post-fault expectations and are both specified.",
+      "Residual current devices detect earth leakage rather than overcurrent."
+    ],
+    "educationalModels": [
+      "Inrush modelled as a 60 ms rectangular pulse at the stated peak.",
+      "The trip multiple used as a screening guide, with the curve identified as the governing data."
+    ],
+    "illustrativeData": [
+      "Load, inrush and candidate device data used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Trip curves, breaking capacities and RCD requirements as set out in the referenced circuit-breaker standards."
+    ]
   }
 }

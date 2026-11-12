@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Higher discharge rates reduce available capacity.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Peukert's law describes how usable capacity changes with discharge rate.",
+            "C_p = I^k t with k greater than 1.",
+            "As the rate rises, the available charge falls."
+          ],
+          "misconceptions": {
+            "0": "The opposite is true: higher rates give less usable capacity.",
+            "2": "Voltage falls with increasing discharge because the internal resistance rises."
+          },
           "assesses": [
             "dc-power-systems-dc2-l8-obj-1"
           ]
@@ -115,6 +122,142 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l8-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Internal resistance",
+          "symbol": "r",
+          "unit": "Ω",
+          "meaning": "Resistance within the source that causes terminal voltage to fall as current is drawn."
+        },
+        {
+          "term": "Peukert exponent",
+          "symbol": "k",
+          "unit": "—",
+          "meaning": "The exponent in C_p = I^k t, describing how usable capacity falls with discharge rate."
+        },
+        {
+          "term": "Capacity",
+          "symbol": "Ah",
+          "unit": "Ah",
+          "meaning": "Charge the source can deliver at the rated discharge rate."
+        },
+        {
+          "term": "C-rate",
+          "symbol": "—",
+          "unit": "1/h",
+          "meaning": "The discharge rate relative to the rated capacity, for example a 0.5 C discharge."
+        },
+        {
+          "term": "Terminal voltage",
+          "symbol": "V_t",
+          "unit": "V",
+          "meaning": "The voltage measured at the source terminals under load."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l8-x02",
+      "type": "equation",
+      "symbol": "C_p",
+      "expression": "C_p = I^k × t     (k typically 1.1 – 1.3 for lead-acid)",
+      "unit": "Ah",
+      "kind": "relationship",
+      "description": "Peukert's law: the usable capacity of a cell falls as the discharge rate increases, beyond what the nominal Ah rating suggests.",
+      "assumptions": [
+        "The exponent k is constant over the range of discharge rates considered.",
+        "The cell is at a constant temperature; capacity falls sharply when cold.",
+        "The end-of-discharge criterion is fixed and the comparison is made against the same criterion."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l8-x03",
+      "type": "workedExample",
+      "heading": "Worked example — sizing a battery for the real discharge rate",
+      "given": [
+        {
+          "label": "Battery",
+          "value": "100 Ah at the 10-hour rate (0.1 C)"
+        },
+        {
+          "label": "Actual load",
+          "value": "20 A"
+        },
+        {
+          "label": "Peukert exponent",
+          "value": "k = 1.2"
+        },
+        {
+          "label": "Required autonomy",
+          "value": "8 hours"
+        }
+      ],
+      "unknown": "The usable capacity at the actual discharge rate, and whether the battery meets the requirement",
+      "method": [
+        "Step 1 — the rating condition: 100 Ah at the 10-hour rate means 10 A for 10 hours.",
+        "Step 2 — the actual rate: 20 A is twice the rated rate.",
+        "Step 3 — Peukert's law: the capacity at 10 A is C_10 = 10^1.2 × 10 = 15.85 × 10 = 158.5 Ah; the same battery at 20 A delivers C_20 = 20^1.2 × t, and equating the charge gives t = 158.5 / 20^1.2 = 158.5 / 36.4 = 4.35 hours.",
+        "Step 4 — the conclusion: the battery provides about 4.35 hours at 20 A, not the 8 hours the 100 Ah label suggests.",
+        "Step 5 — the requirement: to achieve 8 hours at 20 A the needed capacity is 160 Ah at the rated rate, so a 200 Ah cell is the appropriate selection.",
+        "Step 6 — the engineering point: the Ah on the label is a rate-specific figure. The capacity actually available depends on the load, and the temperature, which can halve the usable capacity in cold conditions."
+      ],
+      "result": "About 4.35 hours at 20 A from a 100 Ah cell; a 160 Ah (or 200 Ah for margin) cell is required for 8 hours at 20 A.",
+      "unitCheck": "I^k × t gives Ah when k is dimensionless, and the charge I × t gives Ah for the energy check.",
+      "assumptions": [
+        "The exponent k = 1.2 is representative for lead-acid at the stated temperature.",
+        "The cell is at a nominal temperature; cold reduces the capacity further.",
+        "The end-of-discharge criterion is the same in both comparisons."
+      ],
+      "limitations": [
+        "Peukert's law is an empirical approximation and manufacturers publish their own discharge curves.",
+        "Capacity also falls with ageing and with the number of deep discharges."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l8-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A 100 Ah battery provides 100 Ah whatever the load.",
+          "correction": "The Ah rating is specific to a discharge rate. At twice the rated current the usable capacity is substantially less."
+        },
+        {
+          "claim": "A higher discharge rate increases the available capacity.",
+          "correction": "It reduces it, which is what Peukert's law describes."
+        },
+        {
+          "claim": "Temperature does not affect usable capacity.",
+          "correction": "Lead-acid capacity falls markedly when cold, and this must be included in the sizing."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l8-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Determine the usable capacity of a battery at the actual discharge rate and check the autonomy requirement.",
+      "steps": [
+        "Record the rated capacity, the rated rate and the manufacturer's Peukert exponent or discharge curve.",
+        "Calculate the capacity at the actual load current.",
+        "Calculate the autonomy the battery provides at that load.",
+        "Compare it with the requirement and select the cell accordingly.",
+        "State the temperature and ageing assumptions applied."
+      ],
+      "safety": [
+        "Battery sizing affects the fault current available and therefore the protection required.",
+        "Do not exceed the manufacturer's maximum charge and discharge rates.",
+        "Never short-circuit a battery."
+      ],
+      "evidence": [
+        "The capacity and autonomy calculations.",
+        "The selected cell and its margin.",
+        "The temperature and ageing assumptions."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +266,8 @@
     "sourceLessonId": "dc2-l8",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,9 +276,18 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Usable capacity falls with increasing discharge rate, described by Peukert's law.",
+      "Internal resistance rises as the cell discharges and with low temperature, reducing terminal voltage under load.",
+      "The nominal Ah rating is valid only at its stated rate and temperature."
+    ],
+    "educationalModels": [
+      "Peukert's law with a constant exponent over the rate range.",
+      "Constant internal resistance during a transient."
+    ],
+    "illustrativeData": [
+      "Capacity, rate, exponent and autonomy values used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

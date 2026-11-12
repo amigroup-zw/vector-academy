@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Voltage sources are shorted (0 V) when deactivated.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "To deactivate a source, replace it by the circuit element that enforces its zero value.",
+            "A zero-voltage source is a short circuit.",
+            "A zero-current source is an open circuit."
+          ],
+          "misconceptions": {
+            "0": "An open circuit is how a zero-current source is deactivated.",
+            "2": "Internal resistance belongs to the model of the source, not to the deactivation step."
+          },
           "assesses": [
             "dc-power-systems-dc2-l4-obj-1"
           ]
@@ -115,6 +122,128 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l4-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Superposition",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The principle that in a linear network the response to several sources is the sum of the separate responses."
+        },
+        {
+          "term": "Deactivation",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Replacing an inactive voltage source with a short circuit and an inactive current source with an open circuit."
+        },
+        {
+          "term": "Linear element",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A component whose behaviour is described by a linear relation between voltage and current."
+        },
+        {
+          "term": "Contribution",
+          "symbol": "—",
+          "unit": "A or V",
+          "meaning": "The part of the total response attributable to one source acting alone."
+        },
+        {
+          "term": "Power contribution",
+          "symbol": "—",
+          "unit": "W",
+          "meaning": "Power computed from a contribution; it does not sum to the total power."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l4-x02",
+      "type": "equation",
+      "symbol": "Σ",
+      "expression": "response = Σ_k response_k   (k over independent sources, others deactivated)",
+      "unit": "A or V",
+      "kind": "relationship",
+      "description": "The superposition principle applied to voltages and currents in a linear network.",
+      "assumptions": [
+        "Every element in the network is linear.",
+        "Each contribution is computed with the other independent sources deactivated.",
+        "Only the response is superposed; power is not."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l4-x03",
+      "type": "workedExample",
+      "heading": "Worked example — superposition applied, and then checked",
+      "given": [
+        {
+          "label": "Network",
+          "value": "12 V source with 1 Ω feeding a node, 6 V source with 1 Ω feeding the same node, and a 2 Ω load to ground"
+        }
+      ],
+      "unknown": "The load current, and the confirmation that superposition agrees with the direct method",
+      "method": [
+        "Step 1 — source A alone (source B shorted): node voltage 8 V, load current 4 A.",
+        "Step 2 — source B alone (source A shorted): node voltage 4 V, load current 2 A.",
+        "Step 3 — total load current: 4 + 2 = 6 A, node voltage 12 V.",
+        "Step 4 — confirmation by nodal analysis: (12 − V)/1 + (6 − V)/1 = V/2, giving 18 − 2V = V/2, so V = 12 V and 6 A. The methods agree.",
+        "Step 5 — the power check that shows the limitation: the contributions give 48 W and 12 W, totalling 60 W, while the actual load power is 12 V × 6 A = 72 W. The contributions do not sum to the total, because power is quadratic.",
+        "Step 6 — the conclusion: superposition is a valid analysis method for voltages and currents, and an invalid one for power. The discrepancy in step 5 is the diagnostic, not an error."
+      ],
+      "result": "Load current 6 A by superposition, confirmed by nodal analysis; power contributions sum to 60 W against an actual 72 W, demonstrating the restriction on superposing power.",
+      "unitCheck": "Contributions add in amperes; the power comparison shows the discrepancy in watts.",
+      "assumptions": [
+        "The network is linear.",
+        "Deactivation of the sources is performed correctly."
+      ],
+      "limitations": [
+        "The method requires repeating the whole analysis for each source.",
+        "It is invalid for any non-linear element and for power."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l4-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Superposition gives the power contributed by each source.",
+          "correction": "It gives currents and voltages. Power contributions do not sum to the total power."
+        },
+        {
+          "claim": "An independent voltage source is deactivated by opening the circuit.",
+          "correction": "A voltage source is deactivated by short-circuiting it; a current source is deactivated by opening it."
+        },
+        {
+          "claim": "Superposition can be applied to any circuit.",
+          "correction": "Only to linear circuits. A lamp filament or a diode breaks the method."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l4-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Apply superposition to a multi-source network and confirm the result against a direct method and against a power balance.",
+      "steps": [
+        "Confirm the network is linear.",
+        "Solve the network once per source, deactivating the others each time.",
+        "Sum the contributions and record the result.",
+        "Solve the network by a second method and compare.",
+        "Compute the power from the contributions and from the total, and explain the difference."
+      ],
+      "safety": [
+        "Low-voltage DC only.",
+        "Check the deactivation steps before each sub-analysis; a wrong deactivation produces a plausible but wrong answer."
+      ],
+      "evidence": [
+        "The per-source solutions and the summed result.",
+        "The cross-check by a second method.",
+        "The power comparison and its explanation."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +252,8 @@
     "sourceLessonId": "dc2-l4",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,9 +262,18 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "In a linear network, the total response is the algebraic sum of the responses to each independent source alone.",
+      "Deactivating a voltage source means short-circuiting it; deactivating a current source means opening it.",
+      "Power is not a linear response and cannot be superposed."
+    ],
+    "educationalModels": [
+      "Ideal linear sources with series resistances.",
+      "The power discrepancy used to demonstrate the restriction."
+    ],
+    "illustrativeData": [
+      "Network values used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

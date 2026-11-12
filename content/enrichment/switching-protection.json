@@ -1,0 +1,907 @@
+{
+  "courseId": "switching-protection",
+  "lessons": {
+    "sp-l1": {
+      "terminology": [
+        { "term": "Rated operational voltage (Ue)", "symbol": "Ue", "unit": "V", "meaning": "Maximum voltage the device can be used at in normal service." },
+        { "term": "Rated operational current (Ie)", "symbol": "Ie", "unit": "A", "meaning": "Maximum current the device can carry continuously under its rated conditions." },
+        { "term": "Rated impulse withstand (Uimp)", "symbol": "Uimp", "unit": "kV", "meaning": "Peak withstand of the device's insulation against transient overvoltage." },
+        { "term": "Making capacity", "symbol": "Im", "unit": "A", "meaning": "Peak current the contacts can make (close onto) at the rated voltage." },
+        { "term": "Breaking capacity", "symbol": "Ic", "unit": "A", "meaning": "Current the device can interrupt at the rated voltage." },
+        { "term": "Utilisation category", "symbol": "AC-1, DC-3", "unit": "—", "meaning": "The type of load the device is rated for, including inrush and switching behaviour." }
+      ],
+      "equation": {
+        "symbol": "P_duty",
+        "expression": "P_duty ≈ Ue × Ie",
+        "unit": "VA",
+        "kind": "relationship",
+        "description": "Apparent power a switching device must handle in continuous duty, used as a first screening check against the load.",
+        "assumptions": [
+          "Continuous duty; intermittent and short-time duty ratings are higher.",
+          "The utilisation category is appropriate for the load, which is the dominant factor.",
+          "The value is an apparent power, so the power factor is not included."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — screening a switch against a load",
+        "given": [
+          { "label": "Load", "value": "16 A at 230 V AC, resistive (utilisation AC-1)" },
+          { "label": "Candidate switch", "value": "Ue 415 V, Ie 25 A, AC-1, making capacity 40 kA" },
+          { "label": "Prospective fault current at the switch", "value": "20 kA" }
+        ],
+        "unknown": "Whether the switch is suitable, and what must still be checked",
+        "method": [
+          "Step 1 — apparent power: 230 × 16 = 3680 VA, so the switch's 415 V / 25 A rating is adequate for the load current and voltage.",
+          "Step 2 — utilisation category: AC-1 covers resistive loads; if the load were a motor it would need AC-3, which changes the rating entirely.",
+          "Step 3 — making capacity: when the contacts close onto a fault, the peak current is the prospective fault current of 20 kA. The switch's 40 kA making capacity covers it, so the contacts will not weld.",
+          "Step 4 — breaking capacity: the switch must also be able to interrupt the fault it is called upon to clear. The 25 A operational rating says nothing about that; the short-circuit withstand must be checked separately.",
+          "Step 5 — conclusion: suitable for the load and for making onto the fault, provided the short-circuit withstand rating is at least 20 kA. That is the remaining check.",
+          "Step 6 — the general point: operational ratings and short-circuit ratings answer different questions, and a device can be entirely correct on one and inadequate on the other."
+        ],
+        "result": "Suitable for the load and for making onto the fault; short-circuit withstand of at least 20 kA still to be confirmed.",
+        "unitCheck": "V × A gives VA, an apparent power; the making and withstand values are compared in the same units as the fault current.",
+        "assumptions": [
+          "The prospective fault current is taken as the maximum credible value at the switch's position.",
+          "The switch is installed in a manner that preserves its rated conditions."
+        ],
+        "limitations": [
+          "The screen does not replace the coordination or temperature checks.",
+          "Utilisation categories are defined for specific switching duties; a mixed load may require a different rating."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A switch rated 25 A will interrupt any fault current.", "correction": "Operational current rating and short-circuit withstand are independent. A switch can be fully adequate for the load and still be destroyed by the fault it is asked to clear." },
+        { "claim": "The voltage rating of a switch is all that matters.", "correction": "Utilisation category determines whether the device can handle the load's switching behaviour; the duty, not just the current, governs the selection." },
+        { "claim": "A switch used to isolate a circuit is as good as an isolator.", "correction": "A switch may lack an isolating function, may not be lockable, and may be operated by others. An isolator is a device with an isolating function and a means of securing it." }
+      ],
+      "practical": {
+        "objective": "Audit a switching device against a stated load and fault condition, and identify the ratings that are not yet confirmed.",
+        "steps": [
+          "Record the load: voltage, current, duty and utilisation category.",
+          "Record the device's operational ratings and its short-circuit ratings.",
+          "Compare the making capacity with the prospective fault current.",
+          "Identify the ratings that remain unconfirmed and the evidence needed.",
+          "State the condition under which the device must be replaced or supplemented."
+        ],
+        "safety": [
+          "This is an analytical exercise on device data.",
+          "Never rely on a switch as an isolator unless it is rated and designated for that function."
+        ],
+        "evidence": [
+          "The load and device data compared.",
+          "The outstanding ratings and the evidence required to close them."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Operational ratings (voltage, current, utilisation category) and short-circuit withstand (making and breaking capacity) are independent specifications.",
+          "Making capacity must exceed the prospective fault current because the peak current flows as the contacts close.",
+          "DC interruption is harder than AC because the arc has no current zero to extinguish it."
+        ],
+        "educationalModels": [
+          "Apparent power screen used only as a first pass before the short-circuit checks."
+        ],
+        "illustrativeData": [
+          "Load, device and fault current values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Switching device ratings, utilisation categories and short-circuit withstand as set out in the referenced switchgear standards."
+        ]
+      }
+    },
+    "sp-l2": {
+      "terminology": [
+        { "term": "Contactor", "symbol": "—", "unit": "—", "meaning": "Electromagnetically operated switch for frequent switching of loads, with separate coil and contact circuits." },
+        { "term": "Auxiliary contact", "symbol": "NO / NC", "unit": "—", "meaning": "Contact added to a contactor to provide status feedback or interlocking." },
+        { "term": "Electrical and mechanical life", "symbol": "—", "unit": "operations", "meaning": "Rated number of operations; electrical life counts those that break load current." },
+        { "term": "Pick-up / drop-out", "symbol": "—", "unit": "% of Ue", "meaning": "Coil voltages at which the contacts operate and release." },
+        { "term": "Making / breaking capacity", "symbol": "—", "unit": "A", "meaning": "Peak currents the main contacts can make onto a fault and interrupt." }
+      ],
+      "equation": {
+        "symbol": "P_coil",
+        "expression": "P_coil = U_coil × I_coil   (and I_coil ≈ U_coil / R_coil)",
+        "unit": "W",
+        "kind": "relationship",
+        "description": "Power drawn by a contactor or relay coil, and the holding current it draws when the contacts are closed.",
+        "assumptions": [
+          "The coil voltage is at its rated value.",
+          "Coil resistance is taken as constant; real coils warm, so holding current falls after energisation.",
+          "The coil power is dissipated continuously while energised, so it contributes to enclosure heat."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — coil duty and the contact rating that actually matters",
+        "given": [
+          { "label": "Contactor", "value": "24 V DC coil, 4 A, 3 poles, utilisation AC-3" },
+          { "label": "Load", "value": "3-phase motor, 6 A per pole, cos φ 0.8" },
+          { "label": "Control", "value": "Coil energised continuously during operation" }
+        ],
+        "unknown": "The coil duty and whether the contactor is correctly rated",
+        "method": [
+          "Step 1 — coil power: 24 × 4 = 96 W, dissipated for as long as the contactor is energised. In a control panel with several contactors this is a real heat load and must be included in the enclosure's thermal assessment.",
+          "Step 2 — contact rating: the load is a motor, so the utilisation category must be AC-3. The candidate is marked AC-3, so the category is satisfied.",
+          "Step 3 — current: the load draws 6 A per pole against a rating determined by the AC-3 category, which for a given frame size is lower than the AC-1 rating. The 6 A must be compared with the AC-3 rating, not with any rating printed on the case.",
+          "Step 4 — making capacity: on closure the contactors make onto the motor's locked-rotor current, which is several times the running current. The making capacity must cover it.",
+          "Step 5 — conclusion: the coil duty is manageable but must be counted in the panel heat load; the contact rating must be read from the AC-3 column of the datasheet, which is where most real mis-selections occur.",
+          "Step 6 — the general point: the number printed on the case is often the AC-1 rating, and the category is what actually governs."
+        ],
+        "result": "Coil duty 96 W continuous, to be included in the panel heat budget; contacts verified against the AC-3 column and the locked-rotor making current.",
+        "unitCheck": "V × A gives W for the coil; the contact currents compare directly in amperes.",
+        "assumptions": [
+          "The coil is energised for the whole operating period.",
+          "Motor locked-rotor current is taken from the motor data for the making check."
+        ],
+        "limitations": [
+          "Coil power falls as the coil warms, so the cold value is the design case.",
+          "The panel heat assessment must consider the worst-case combination of coils energised."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "The rating printed on the contactor applies to the motor load.", "correction": "It is usually the AC-1 rating. Motor duty requires the AC-3 column, which is lower." },
+        { "claim": "The coil rating tells you how much the contactor can switch.", "correction": "The coil rating is the control circuit's requirement. The contact rating determines the switching duty." },
+        { "claim": "Auxiliary contacts are for indication only.", "correction": "They are commonly used for interlocking, so that a second contactor cannot be made before the first has released, and for permissive starts." }
+      ],
+      "practical": {
+        "objective": "Audit a contactor selection against a motor load and quantify the control-circuit heat contribution.",
+        "steps": [
+          "Record the load duty and category required.",
+          "Read the contact ratings from the correct column of the datasheet.",
+          "Check making capacity against locked-rotor current.",
+          "Calculate the coil power and the number of coils energised simultaneously.",
+          "State the enclosure thermal implication and any action."
+        ],
+        "safety": [
+          "Analytical exercise on device data and the installation's own records.",
+          "Do not operate contactors under load to test making or breaking capacity."
+        ],
+        "evidence": [
+          "The category-appropriate ratings and the locked-rotor comparison.",
+          "Coil power and simultaneous energised count.",
+          "The stated heat implication."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Coil and contact circuits are separate with separate ratings.",
+          "Utilisation categories define the switching duty and the rating that applies with it.",
+          "Making capacity must exceed the inrush of the connected load."
+        ],
+        "educationalModels": [
+          "Coil resistance treated as constant for the continuous-duty calculation."
+        ],
+        "illustrativeData": [
+          "Coil, load and duty values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Utilisation category definitions and rated currents as set out in the referenced switchgear standards."
+        ]
+      }
+    },
+    "sp-l3": {
+      "terminology": [
+        { "term": "Rated current (In)", "symbol": "In", "unit": "A", "meaning": "Current the fuse carries indefinitely without undue heating." },
+        { "term": "Breaking capacity", "symbol": "I1 / I2", "unit": "kA", "meaning": "Maximum prospective fault current the fuse can safely interrupt at the rated voltage." },
+        { "term": "Pre-arcing current", "symbol": "Ip", "unit": "A", "meaning": "Current the fuse can carry for a long time without operating." },
+        { "term": "Total I²t", "symbol": "I²t", "unit": "A²·s", "meaning": "Energy the fuse lets through during the total arcing time." },
+        { "term": "Time-current curve", "symbol": "—", "unit": "—", "meaning": "Graph of operating time against prospective current." },
+        { "term": "Semiconductor fuse (gG/gI)", "symbol": "gG / gI", "unit": "—", "meaning": "Fuse categories defined by their pre-arcing behaviour and application." }
+      ],
+      "equation": {
+        "symbol": "I²t_total",
+        "expression": "I²t_total = I² × t_arc + I_p² × t_pre",
+        "unit": "A²·s",
+        "kind": "relationship",
+        "description": "Total energy let through by a fuse, the sum of the arcing and the pre-arcing contributions, used to check that a downstream device is protected by an upstream fuse.",
+        "assumptions": [
+          "The prospective fault current is the maximum value at the fuse's position.",
+          "The pre-arcing and arcing times are taken from the manufacturer's data for that curve.",
+          "The downstream device's total I²t withstand exceeds the value calculated here."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — checking that a fuse protects a contactor",
+        "given": [
+          { "label": "Prospective fault current", "value": "20 kA" },
+          { "label": "Fuse", "value": "63 A gG, 100 kA breaking capacity" },
+          { "label": "Fuse total I²t", "value": "4.5 × 10⁶ A²·s" },
+          { "label": "Contactor", "value": "Icw 12 kA for 50 ms" }
+        ],
+        "unknown": "Whether the contactor is protected by the fuse, and what the calculation shows",
+        "method": [
+          "Step 1 — breaking capacity: the prospective fault current is 20 kA and the fuse interrupts 100 kA, so the fuse will clear the fault safely.",
+          "Step 2 — energy let through: the manufacturer's total I²t at 20 kA is 4.5 × 10⁶ A²·s.",
+          "Step 3 — contactor withstand: Icw 12 kA for 50 ms gives I²t = (12 000)² × 0.05 = 7.2 × 10⁶ A²·s.",
+          "Step 4 — comparison: 7.2 × 10⁶ exceeds the 4.5 × 10⁶ the fuse lets through, so the contactor is protected by the fuse for this fault level.",
+          "Step 5 — the caveat: this is a single point. The comparison must be made at the prospective fault current the fuse will actually see, and the fuse's I²t rises with current, so the check must be repeated at the maximum credible fault current.",
+          "Step 6 — the point of the calculation: coordination is a numerical comparison between two published characteristics, not a rule of thumb, and it must be done at the right current."
+        ],
+        "result": "The contactor is protected at 20 kA: fuse let-through 4.5 × 10⁶ A²·s against contactor withstand 7.2 × 10⁶ A²·s.",
+        "unitCheck": "A² × s gives A²·s on both sides, so the comparison is valid.",
+        "assumptions": [
+          "The fuse I²t quoted is the total at 20 kA and includes both arcing and pre-arcing phases.",
+          "The contactor withstand is quoted for the same duty and temperature."
+        ],
+        "limitations": [
+          "The comparison must be repeated across the range of prospective fault currents.",
+          "DC systems require DC-specific data; AC I²t figures do not apply."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A fuse protects the load it is fitted after.", "correction": "The fuse protects what is downstream of it, and only if its energy let-through is below the withstand of that equipment." },
+        { "claim": "Fuses with the same current rating protect each other.", "correction": "Same rating does not mean same energy let-through. Coordination uses the I²t and time-current data, not the ampere rating." },
+        { "claim": "A fuse that has not operated cannot have a fault.", "correction": "Fuses can be damaged internally, or the holder can have degraded, while still conducting. Inspect and replace rather than reuse a suspect fuse." }
+      ],
+      "practical": {
+        "objective": "Select a fuse against a load and a fault condition, and demonstrate the coordination calculation.",
+        "steps": [
+          "Record the load current, the inrush and the prospective fault current.",
+          "Choose a candidate fuse and record its rating, breaking capacity and I²t data.",
+          "Confirm the fuse survives the inrush using the pre-arcing curve.",
+          "Calculate the energy let through at the prospective fault current and compare with the downstream withstand.",
+          "Record the basis of the selection and any coordination that remains to be confirmed."
+        ],
+        "safety": [
+          "Analytical exercise using manufacturer data; do not create fault conditions to test a fuse.",
+          "Fuse selection is part of a design that must be reviewed by a competent person."
+        ],
+        "evidence": [
+          "Candidate fuse data and the inrush check.",
+          "The I²t coordination calculation.",
+          "The stated basis of selection."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Fuse operation is described by a time-current curve, not by a single rating.",
+          "Total I²t is the energy let through and must be compared with the withstand of the protected equipment.",
+          "Breaking capacity and rated current are independent specifications."
+        ],
+        "educationalModels": [
+          "Total I²t expressed as the sum of arcing and pre-arcing contributions.",
+          "Contactor withstand expressed as I²t from its short-circuit withstand data."
+        ],
+        "illustrativeData": [
+          "Fault current, fuse data and contactor withstand used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Fuse categories, ratings and coordination practice as set out in the referenced fuse and switchgear standards."
+        ]
+      }
+    },
+    "sp-l4": {
+      "terminology": [
+        { "term": "Thermal (overload) trip", "symbol": "—", "unit": "—", "meaning": "Bimetallic or thermal mechanism that trips on sustained overload." },
+        { "term": "Magnetic (short-circuit) trip", "symbol": "—", "unit": "—", "meaning": "Electromagnetic mechanism that trips instantaneously on high fault current." },
+        { "term": "Trip curve", "symbol": "B / C / D", "unit": "—", "meaning": "Multiplier of rated current at which the magnetic element trips." },
+        { "term": "Rated ultimate short-circuit breaking capacity (Icu)", "symbol": "Icu", "unit": "kA", "meaning": "Highest fault current the device can break with the expectation of no lasting damage." },
+        { "term": "Rated service short-circuit breaking capacity (Ics)", "symbol": "Ics", "unit": "kA", "meaning": "Highest fault current the device can break with continued service afterwards." },
+        { "term": "Residual current device", "symbol": "RCD", "unit": "mA", "meaning": "Device that trips on the imbalance between live and neutral currents." }
+      ],
+      "equation": {
+        "symbol": "I_mag",
+        "expression": "I_mag = k × I_n   (trip curve)",
+        "unit": "A",
+        "kind": "relationship",
+        "description": "Current at which the magnetic element of a circuit breaker trips, expressed as a multiple of the rated current.",
+        "assumptions": [
+          "The curve type is appropriate to the load's inrush characteristic.",
+          "The device has not been derated by ambient temperature or altitude.",
+          "The trip is instantaneous with respect to the thermal element's time delay."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — choosing the trip curve for a real load",
+        "given": [
+          { "label": "Load", "value": "16 A distribution board feeding resistive and motor loads" },
+          { "label": "Inrush", "value": "Motor contribution peaks at 120 A for 60 ms" },
+          { "label": "Available breaker", "value": "20 A, curves B (3-5×), C (5-10×), D (10-20×)" }
+        ],
+        "unknown": "The correct curve, and what happens with the wrong one",
+        "method": [
+          "Step 1 — the duty: the thermal element must carry 16 A continuously without operating, so the 20 A device is appropriate with its time-current curve above the load current.",
+          "Step 2 — the inrush: 120 A for 60 ms. The magnetic element of a curve B device trips at 3-5 × 20 A = 60-100 A, so a 120 A inrush would trip it. Curve C trips at 5-10 × 20 A = 100-200 A, so a 120 A inrush falls inside the instantaneous region.",
+          "Step 3 — the real criterion: whether the device tolerates the inrush depends on the energy let-through during the inrush and the time-current curve, not on the multiple alone. A curve C device with an appropriate I²t will survive a 120 A, 60 ms inrush if the curve permits it; the multiple is a screening guide only.",
+          "Step 4 — the choice: curve C is the conventional selection for a mixed installation with motor loads, with the inrush confirmed against the curve and the I²t data before it is accepted.",
+          "Step 5 — the consequence of the wrong choice: a curve B device would nuisance-trip on every motor start, and repeated operation of the magnetic element is itself a damage mechanism.",
+          "Step 6 — the discipline: the curve type narrows the decision; the curve and I²t data confirm it."
+        ],
+        "result": "Curve C selected as the conventional choice for the motor-inclusive load, subject to confirming the 120 A, 60 ms inrush against the time-current curve.",
+        "unitCheck": "Multipliers of rated current give amperes, comparable with the inrush.",
+        "assumptions": [
+          "The motor inrush figure is the worst case for the largest motor on the board.",
+          "The device's time-current curve at 120 A permits the required delay."
+        ],
+        "limitations": [
+          "The trip curve multiple is a screening guide; the published curve governs.",
+          "Ambient temperature derating can shift the thermal characteristic and must be checked for the installation."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A higher curve rating means better protection.", "correction": "The curve type affects nuisance operation and discrimination, not the level at which a genuine fault is cleared." },
+        { "claim": "Icu and Ics are interchangeable.", "correction": "Icu permits no lasting damage after the interruption; Ics permits continued service afterwards. Both are required to be specified, and a device chosen only on Icu may need replacing after a fault." },
+        { "claim": "An RCD protects against overcurrent.", "correction": "An RCD detects earth leakage and protects against shock; it does not protect the circuit from overload or short circuit, which is the MCB's function." }
+      ],
+      "practical": {
+        "objective": "Select a protective device for a mixed load and justify the curve and rating from published data.",
+        "steps": [
+          "Record the load current, the inrush characteristic and the number of switching events.",
+          "Compare the candidate devices' thermal and magnetic characteristics with the load data.",
+          "Confirm the prospective fault current against the breaking capacity.",
+          "Justify the curve selection and state the data the decision depends on.",
+          "Record the derating factors that apply at the actual installation conditions."
+        ],
+        "safety": [
+          "Analytical exercise on published device data.",
+          "Do not rely on trial operation to establish an inrush margin."
+        ],
+        "evidence": [
+          "The comparison of load data against device characteristics.",
+          "The breaking capacity check.",
+          "The stated justification and derating factors."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Circuit breakers combine a thermal overload element and a magnetic short-circuit element with different operating times.",
+          "Trip curve types define the instantaneous region as a multiple of rated current.",
+          "Icu and Ics describe different post-fault expectations and are both specified.",
+          "Residual current devices detect earth leakage rather than overcurrent."
+        ],
+        "educationalModels": [
+          "Inrush modelled as a 60 ms rectangular pulse at the stated peak.",
+          "The trip multiple used as a screening guide, with the curve identified as the governing data."
+        ],
+        "illustrativeData": [
+          "Load, inrush and candidate device data used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Trip curves, breaking capacities and RCD requirements as set out in the referenced circuit-breaker standards."
+        ]
+      }
+    },
+    "sp-l5": {
+      "terminology": [
+        { "term": "Prospective fault current", "symbol": "I_pf", "unit": "A", "meaning": "Current that would flow during a bolted short circuit at the point of the fault." },
+        { "term": "Impedance", "symbol": "Z", "unit": "Ω", "meaning": "Total impedance of the source and the fault path." },
+        { "term": "Making capacity", "symbol": "Im", "unit": "A", "meaning": "Peak current the contacts can close onto." },
+        { "term": "Arcing", "symbol": "—", "unit": "—", "meaning": "Conductive plasma between separating contacts; the mechanism a breaker must extinguish." },
+        { "term": "Current limiting", "symbol": "—", "unit": "—", "meaning": "Limiting the peak current a prospective fault can reach, reducing both stress and I²t." }
+      ],
+      "equation": {
+        "symbol": "I_pf",
+        "expression": "I_pf = E / Z_total",
+        "unit": "A",
+        "kind": "relationship",
+        "description": "Prospective fault current, the current that would flow at the fault location with the circuit impedance and the source voltage.",
+        "assumptions": [
+          "The fault is a bolted short circuit at the point considered.",
+          "Z_total includes the source impedance and the impedance of the fault path.",
+          "The value is an RMS symmetrical current for AC; DC systems require a time-dependent assessment."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — prospective fault current and what it demands of the equipment",
+        "given": [
+          { "label": "Supply", "value": "230 V, 50 Hz, source impedance 0.02 Ω" },
+          { "label": "Cable to the board", "value": "25 m of 2.5 mm² copper, 0.72 Ω/100 m" },
+          { "label": "Prospective fault current at the board", "value": "to be calculated" },
+          { "label": "Board", "value": "20 A way, breaking capacity not yet specified" }
+        ],
+        "unknown": "The prospective fault current at the board and the specification the board's devices require",
+        "method": [
+          "Step 1 — cable impedance: 25 m × 0.0072 Ω/m = 0.18 Ω for the loop.",
+          "Step 2 — total impedance: 0.02 + 0.18 = 0.20 Ω, so the prospective fault current is 230 / 0.20 = 1150 A at the board terminals.",
+          "Step 3 — note the sensitivity: the source impedance dominates, so a supply with a weaker source produces a larger fault current, not a smaller one. Fault levels rise as the network gets stronger.",
+          "Step 4 — the requirement: every protective device on the board must have a breaking capacity of at least 1150 A at 230 V, and the conductor must be protected against the thermal and mechanical effects of that current.",
+          "Step 5 — the DC case: on a battery or PV supply the impedance is far lower and the fault current can be many times the nominal current. A DC-rated device with a breaking capacity above the battery's prospective current is required, and the calculation must consider the peak rather than a steady value.",
+          "Step 6 — the discipline: the breaking capacity is specified against a calculated or measured prospective fault current at the device's own position, and it is re-checked whenever the supply or the cabling changes."
+        ],
+        "result": "1150 A at the board; devices must interrupt at least this current, and DC circuits require a separate peak-based assessment.",
+        "unitCheck": "V divided by Ω gives amperes directly.",
+        "assumptions": [
+          "The supply impedance is 0.02 Ω at the frequency of interest.",
+          "Cable impedance is quoted per 100 m for the loop and at the operating temperature."
+        ],
+        "limitations": [
+          "Fault level is a network property and must be confirmed against the supply's declared data.",
+          "Motor contribution to the fault current is not included; in a live board the initial fault current can be higher."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "The prospective fault current is set by the load.", "correction": "It is set by the source impedance and the impedance of the fault path, not by the load. More load changes the network strength only slightly." },
+        { "claim": "A device rated to interrupt the load current will clear a fault.", "correction": "Load current and fault current differ by two or three orders of magnitude. Breaking capacity is specified against the prospective fault current." },
+        { "claim": "DC fault currents are lower than AC ones.", "correction": "DC sources typically present very low impedance, so DC fault currents can be far higher than AC equivalents, and there is no current zero to help extinguish the arc." }
+      ],
+      "practical": {
+        "objective": "Calculate the prospective fault current at a given point and specify the breaking capacity required of the protective devices there.",
+        "steps": [
+          "Obtain the source impedance or the declared fault level from the supply data.",
+          "Calculate the impedance of the fault path from the installation data.",
+          "Calculate the prospective fault current.",
+          "State the breaking capacity required at each protective device position.",
+          "Identify where a DC-specific assessment is needed and why."
+        ],
+        "safety": [
+          "Analytical exercise using supply and installation data.",
+          "Never create a fault condition to measure a prospective fault current; the calculation or the supplier's declared data is the route."
+        ],
+        "evidence": [
+          "The impedance budget and the calculated fault current.",
+          "The required breaking capacity at each position.",
+          "The DC assessment note."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Prospective fault current is determined by source impedance and fault-path impedance.",
+          "Breaking capacity must exceed the prospective fault current at the device's position.",
+          "DC arcs lack a current zero, and DC sources present low impedance, so DC fault currents can be very high."
+        ],
+        "educationalModels": [
+          "Cable impedance quoted per 100 m for the loop and treated as resistive.",
+          "Bolted short circuit assumed at the point of calculation."
+        ],
+        "illustrativeData": [
+          "Supply impedance, cable data and board rating used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Breaking capacity and fault-level verification requirements as set out in the referenced installation and switchgear standards."
+        ]
+      }
+    },
+    "sp-l6": {
+      "terminology": [
+        { "term": "Discrimination / selectivity", "symbol": "—", "unit": "—", "meaning": "Property that only the protective device nearest the fault operates." },
+        { "term": "Current grading", "symbol": "—", "unit": "—", "meaning": "Coordination by setting the upstream device to a higher pick-up than the downstream one." },
+        { "term": "Time grading", "symbol": "—", "unit": "—", "meaning": "Coordination by giving the upstream device a deliberate time delay." },
+        { "term": "Energy grading", "symbol": "I²t", "unit": "A²·s", "meaning": "Coordination by comparing the energy let through by the two devices." },
+        { "term": "Back-up protection", "symbol": "—", "unit": "—", "meaning": "An upstream device permitted to operate as a backstop when the downstream device has failed." }
+      ],
+      "equation": {
+        "symbol": "t_upstream",
+        "expression": "t_upstream > t_downstream  at the same prospective fault current",
+        "unit": "s",
+        "kind": "relationship",
+        "description": "The time-grading condition for discrimination: at any prospective fault current, the upstream device must be slower than the downstream one.",
+        "assumptions": [
+          "Both devices are on the same time-current basis (AC or DC).",
+          "The comparison is made across the whole range of prospective fault currents, not at a single point.",
+          "Both devices are healthy and correctly set."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — showing why a single-point check is not discrimination",
+        "given": [
+          { "label": "Downstream device", "value": "Curve C 20 A, instantaneous at 100-200 A" },
+          { "label": "Upstream device", "value": "Curve C 63 A, instantaneous at 315-630 A" },
+          { "label": "Prospective fault current at the downstream device", "value": "600 A" },
+          { "label": "Prospective fault current at the upstream device", "value": "1.8 kA" }
+        ],
+        "unknown": "Whether discrimination holds across the installation",
+        "method": [
+          "Step 1 — at a 600 A fault at the downstream board: the downstream device's instantaneous region is 100-200 A, so it trips within a few milliseconds; the upstream device at 600 A is just at the edge of its instantaneous region (315-630 A), so it may also trip. Discrimination at this point is marginal.",
+          "Step 2 — at a 1.8 kA fault further upstream: the downstream device is beyond its instantaneous range and cannot clear it; the upstream device must clear it, which is correct behaviour.",
+          "Step 3 — the problem appears at the 600 A point, where both devices are in their instantaneous region and the upstream one may operate as well. This is the classic lack of discrimination for a Type C board protected by a Type C distribution board.",
+          "Step 4 — the correction is to use different curve types: a Type B distribution board upstream of a Type C final board, so the upstream instantaneous threshold is higher.",
+          "Step 5 — the general point: discrimination must be checked at every prospective fault current in the installation, because the device characteristics change with current. A check at one current proves nothing about the others.",
+          "Step 6 — the practical consequence of failing this: an upstream outage when a downstream fault occurs, affecting more of the installation than necessary and restoring more supply than required."
+        ],
+        "result": "Discrimination is marginal at 600 A and requires different curve types upstream; the check must be repeated across the fault-current range.",
+        "unitCheck": "Both currents are compared in amperes, in the same basis as the device data.",
+        "assumptions": [
+          "The devices are healthy, correctly set and of the stated types.",
+          "The fault currents quoted are the prospective values at the two positions."
+        ],
+        "limitations": [
+          "The check is made from published curve data; device tolerance and ageing shift the curves.",
+          "DC discrimination requires DC-specific curves and cannot be inferred from AC data."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "Different current ratings give discrimination.", "correction": "Ratings alone say nothing about timing. Two devices with the same rating but different curve types can still fail to discriminate." },
+        { "claim": "Checking discrimination at the board's rated fault current is sufficient.", "correction": "Discrimination is a function of current and must be checked across the range, because the devices' characteristics change with current." },
+        { "claim": "A back-up device should never operate.", "correction": "Back-up operation is permitted and expected when the downstream device has failed to clear a fault. The aim is to minimise its incidence, not to forbid it." }
+      ],
+      "practical": {
+        "objective": "Check discrimination between two protective devices across the installation's fault-current range and identify any point at which the upstream device would also operate.",
+        "steps": [
+          "Obtain the time-current curves for both devices and the fault-current range at each position.",
+          "Compare the devices at several fault currents across the range, including the lower end of the upstream device's instantaneous region.",
+          "Identify the fault currents at which discrimination fails.",
+          "Propose the curve or setting change that restores discrimination and state the trade-off.",
+          "Record the check as a table that can be re-verified after any change."
+        ],
+        "safety": [
+          "Analytical exercise on published device data.",
+          "Settings changes must be made by an authorised person and recorded."
+        ],
+        "evidence": [
+          "The comparison table across the fault-current range.",
+          "The identified points of failure and the proposed correction.",
+          "The trade-off statement."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Discrimination requires the upstream device to be slower than the downstream device at every relevant fault current.",
+          "Time, current and energy grading are the three mechanisms.",
+          "Back-up operation is a permitted function of upstream protection."
+        ],
+        "educationalModels": [
+          "Device characteristics taken as the published instantaneous trip ranges.",
+          "A single fault current used for the illustrative comparison, with the range requirement stated."
+        ],
+        "illustrativeData": [
+          "Device curves and fault currents used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Discrimination and coordination practice as set out in the referenced switchgear standards and the installation design documentation."
+        ]
+      }
+    },
+    "sp-l7": {
+      "terminology": [
+        { "term": "Isolation", "symbol": "—", "unit": "—", "meaning": "A device that prevents a supply from being energised and can be secured in the isolated position." },
+        { "term": "Secure", "symbol": "—", "unit": "—", "meaning": "Means of preventing the isolation from being reversed while work is in progress." },
+        { "term": "Prove dead", "symbol": "—", "unit": "—", "meaning": "Establishing by measurement that no dangerous voltage is present at the point of work." },
+        { "term": "Test the tester", "symbol": "—", "unit": "—", "meaning": "Verifying the measuring instrument on a known source before and after the measurement." },
+        { "term": "Dangerous voltage", "symbol": "—", "unit": "V", "meaning": "Voltage above which contact is treated as capable of causing injury, as defined in the applicable rules." }
+      ],
+      "equation": {
+        "symbol": "V_point",
+        "expression": "V_point = 0   is the required result of the proving measurement",
+        "unit": "V",
+        "kind": "definition",
+        "description": "The proving criterion at the point of work: the measured voltage must be at or below the threshold defined by the applicable rules for the installation.",
+        "assumptions": [
+          "The threshold used is the one defined for the installation by the applicable rules, not a remembered figure.",
+          "The measurement is taken at the point of work, not at the isolator.",
+          "The instrument has been verified before and after the measurement."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — why the sequence cannot be reordered",
+        "given": [
+          { "label": "Task", "value": "Replace a control fuse in a 24 V panel" },
+          { "label": "Sequence proposed", "value": "Prove dead, then isolate, then replace" },
+          { "label": "Reason", "value": "The proving step was moved to the front for convenience" }
+        ],
+        "unknown": "Why the proposed sequence is unsafe and what the correct sequence achieves",
+        "method": [
+          "Step 1 — the proposal removes the isolation from before the proving step, so the circuit is still energised and capable of being re-energised while the person is at the panel.",
+          "Step 2 — proving first would also be measured on a live circuit, and a proving instrument on a live circuit can itself be damaged, and the operator exposed during the very check intended to protect them.",
+          "Step 3 — the correct order: identify every source; isolate at a device with an isolating function; secure it against re-energisation; then prove dead at the point of work with a verified instrument.",
+          "Step 4 — why the order matters: each step must be complete before the next begins. Proving before isolating proves nothing about the isolation; securing before proving means the state cannot change during the measurement.",
+          "Step 5 — the control logic: isolating removes the energy; securing prevents it returning; proving confirms the result at the point of work. Reordering them breaks the chain of evidence.",
+          "Step 6 — the general lesson: a procedure that is followed out of order is not the procedure. If the sequence cannot be followed as written, the work stops and the procedure is reviewed, not improvised."
+        ],
+        "result": "The proposed sequence is unsafe; the correct order is identify, isolate, secure, prove, and only then test or work.",
+        "unitCheck": "Not applicable; this is a procedural reasoning exercise.",
+        "assumptions": [
+          "The task is within the competence and authorisation of the person performing it."
+        ],
+        "limitations": [
+          "This is an educational model of the principles in the referenced installation rules; site procedures take precedence.",
+          "It does not replace the legal or regulatory requirements of the jurisdiction."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "Proving dead is enough; the isolation can come afterwards.", "correction": "Proving before isolating proves nothing and exposes the operator on a live circuit. Isolate and secure first." },
+        { "claim": "The isolator being in the off position is the isolation.", "correction": "A device in the off position is only isolating if it is rated for that function, and it is only secured if a lock or equivalent is applied." },
+        { "claim": "If the isolation is disturbed, the work can continue with extra care.", "correction": "Any doubt about the state of the isolation means the work stops, the circuit is proved dead again, and the sequence is restarted." }
+      ],
+      "practical": {
+        "objective": "Write a safe system of work for a stated task, with each step mapped to the failure it controls and the evidence it produces.",
+        "steps": [
+          "Identify every source of energy to the circuit, including secondaries and back-feeds.",
+          "Name the isolating device for each source and confirm its isolating function and rating.",
+          "Specify the securing arrangement and who holds the key.",
+          "Specify the proving measurement, the instrument and where it is taken.",
+          "State the contingency for each step, including the case where the proving test fails."
+        ],
+        "safety": [
+          "This is written analysis. Real work requires the site procedure, the correct qualification and authorisation.",
+          "Never work on a circuit that has not been isolated and proved, whatever assurances you have been given."
+        ],
+        "evidence": [
+          "The completed safe system of work.",
+          "The mapping of each step to the failure it controls.",
+          "The contingency statements."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Energy isolation requires identification, isolation, securing and verification, in that order.",
+          "Each step controls a distinct failure and produces evidence that the next step depends on.",
+          "A verification performed before the isolation does not evidence the isolation."
+        ],
+        "educationalModels": [
+          "The sequence expressed as a chain of evidence rather than a list of actions.",
+          "A representative control-voltage circuit used for the worked example."
+        ],
+        "illustrativeData": [
+          "Task and sequence values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Isolation, securing and verification requirements as set out in the referenced installation standard."
+        ]
+      }
+    },
+    "sp-l8": {
+      "terminology": [
+        { "term": "Prove-test-prove", "symbol": "—", "unit": "—", "meaning": "Discipline of verifying the instrument on a known source before and after the measurement of the circuit." },
+        { "term": "Known source", "symbol": "—", "unit": "—", "meaning": "A source of known voltage used to verify the instrument; ideally of the same type as the one being proved." },
+        { "term": "Point of work", "symbol": "—", "unit": "—", "meaning": "The location where the work will be carried out and where absence of voltage must be established." },
+        { "term": "False zero", "symbol": "—", "unit": "—", "meaning": "A zero indication produced by a failed instrument or an open test lead rather than by an absence of voltage." },
+        { "term": "Grease / contamination", "symbol": "—", "unit": "—", "meaning": "Surface films that can give a false continuity indication and can be the cause of an insulation failure." }
+      ],
+      "equation": {
+        "symbol": "U_test",
+        "expression": "U_test = U_applied   (the instrument must indicate the applied voltage)",
+        "unit": "V",
+        "kind": "definition",
+        "description": "The acceptance criterion for the instrument check: the indication on a known source must match the applied voltage within the instrument's accuracy.",
+        "assumptions": [
+          "The known source is itself of known value and in date.",
+          "The instrument is within its accuracy specification at the value checked.",
+          "The check is performed with the same leads, range and mode that will be used for the measurement."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — a false zero and how it is detected",
+        "given": [
+          { "label": "Instrument", "value": "Two-pole voltmeter, 600 V range" },
+          { "label": "Circuit under test", "value": "48 V DC supply, isolator open" },
+          { "label": "Indication at the point of work", "value": "0.00 V" },
+          { "label": "Instrument checked on a known 48 V source before the measurement", "value": "not performed" },
+          { "label": "Instrument checked afterwards", "value": "0.00 V indicated on the known source" }
+        ],
+        "unknown": "Whether the circuit is safe, and what the correct conclusion is",
+        "method": [
+          "Step 1 — the reading of 0.00 V at the point of work is, on its own, not evidence. The instrument has failed to indicate a known 48 V on the check source.",
+          "Step 2 — the conclusion is that the measurement is void. The circuit is not proven dead; nothing has been established about it.",
+          "Step 3 — the immediate action is to withdraw the instrument from service and obtain a verified one. A failed instrument in a task involving live circuits is a safety defect, not an inconvenience.",
+          "Step 4 — the second conclusion is about the circuit: it may well be dead, but it has not been demonstrated. The measurement must be repeated with a verified instrument before any work begins.",
+          "Step 5 — the discipline the example shows: the check after the measurement is what converts an unverified reading into evidence. It is the step that people omit, and it is the step that catches the failure.",
+          "Step 6 — the alternative failure mode to guard against: if the check on the known source is performed with a different lead set, range or mode than the measurement, the verification does not cover the measurement that matters."
+        ],
+        "result": "Measurement void; the circuit is not proven dead. Withdraw the instrument, obtain a verified one, and repeat the proving measurement with prove-test-prove.",
+        "unitCheck": "The check compares an indicated voltage with an applied voltage, both in volts.",
+        "assumptions": [
+          "The known 48 V source was itself verified at the time of the check."
+        ],
+        "limitations": [
+          "A single check cannot detect every intermittent fault; a failed check does, which is the point of the discipline.",
+          "Test lead condition is a common cause of the failure shown, so leads must be inspected and included in the check."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "The instrument was working yesterday, so it is working today.", "correction": "Instruments fail between uses, and the failure that matters is the one that produces a false zero. Verify at the time of use." },
+        { "claim": "Checking the instrument after the measurement is unnecessary.", "correction": "The post-measurement check is what detects a failure that occurred during the measurement. It is the step that makes the result evidence." },
+        { "claim": "A single test lead is good enough for a resistance check.", "correction": "A lead with a high-resistance joint gives a false reading. Use the same leads for the check and the measurement, and inspect them." }
+      ],
+      "practical": {
+        "objective": "Demonstrate the prove-test-prove discipline and show what a failed instrument looks like from the evidence.",
+        "steps": [
+          "Identify a known source suitable for verifying the instrument.",
+          "Verify the instrument on that source and record the result.",
+          "Measure the circuit at the point of work.",
+          "Verify the instrument again and record the result.",
+          "State the conclusion that may be drawn, and what must happen if either check fails."
+        ],
+        "safety": [
+          "Use a proving unit or a proven source; never improvise one from the circuit under test.",
+          "Withdraw any instrument that fails a check from service immediately.",
+          "Prove at the point of work, not at the isolator."
+        ],
+        "evidence": [
+          "The before and after verification results.",
+          "The measured value with its uncertainty.",
+          "The conclusion and the contingency."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "A failed measuring instrument can indicate the absence of voltage on a live circuit.",
+          "Verification before and after the measurement is what makes an indication evidence about the circuit.",
+          "Verification must use the same instrument configuration as the measurement it is meant to validate."
+        ],
+        "educationalModels": [
+          "The instrument failure modelled as a complete loss of function rather than a drift, which is the case the discipline is designed to catch."
+        ],
+        "illustrativeData": [
+          "Instrument state, readings and check results used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Verification and safe working requirements as set out in the referenced installation standard and measurement equipment safety standard."
+        ]
+      }
+    },
+    "sp-l9": {
+      "terminology": [
+        { "term": "Lockout", "symbol": "—", "unit": "—", "meaning": "Personal lock applied to the isolating device to prevent operation while work is in progress." },
+        { "term": "Tagout", "symbol": "—", "unit": "—", "meaning": "Warning notice applied to the isolating device, carrying the reason, the person and the date." },
+        { "term": "Group lockout / hasp", "symbol": "—", "unit": "—", "meaning": "Arrangement allowing several workers to apply personal locks to a common isolation point." },
+        { "term": "Key custody", "symbol": "—", "unit": "—", "meaning": "The personal control that the person who applied the lock retains the key, making removal their decision." },
+        { "term": "Permitted exception", "symbol": "—", "unit": "—", "meaning": "Authorised procedure for removing a lock when the person who applied it is unavailable." }
+      ],
+      "equation": {
+        "symbol": "n_active",
+        "expression": "work may not proceed until n_active = 0",
+        "unit": "—",
+        "kind": "definition",
+        "description": "The group condition: the isolation may only be restored when every personal lock has been removed, which happens only when every person's work is complete.",
+        "assumptions": [
+          "Every person working on the equipment has applied a personal lock.",
+          "Locks are removed only by the person who applied them, or through the permitted exception procedure.",
+          "The isolation is not restored until the group condition is met."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — a lockout that fails as a control",
+        "given": [
+          { "label": "Task", "value": "Two technicians working on the same panel" },
+          { "label": "Arrangement", "value": "One lock applied by the senior technician; key kept in the site office" },
+          { "label": "Event", "value": "The panel is re-energised while the second technician is working" }
+        ],
+        "unknown": "Why the control failed and what should have been done",
+        "method": [
+          "Step 1 — the failure: the lock did not prevent re-energisation in practice because the key was not under the control of the person working. The control depends on key custody, not on the presence of a lock.",
+          "Step 2 — the second failure: group work with a single lock gives no indication of how many people remain exposed. The senior technician's completion, or an unrelated instruction to restore power, could remove the lock while others were still at the panel.",
+          "Step 3 — the correct arrangement: a group lockout with a hasp, each technician applying a personal lock, the key retained by each of them. The isolation cannot be restored until every lock is removed.",
+          "Step 4 — the tag carries the reason, the person and the date, so that if a lock is found in place days later, the work is still visible as active and the reason is understood.",
+          "Step 5 — the removal discipline: locks are removed by the person who applied them, once their own work is complete and the area is clear. The permitted exception exists for genuine circumstances, and it is a recorded, authorised act with a documented reason and a check that the work is complete.",
+          "Step 6 — the general lesson: the control is not the padlock, it is the custody of the key and the group condition that no single person can defeat."
+        ],
+        "result": "The control failed because key custody and the group condition were both absent; a hasp with personal locks per worker is required.",
+        "unitCheck": "Not applicable; this is a procedural reasoning exercise.",
+        "assumptions": [
+          "The re-energisation was authorised by someone with access to the key and without checking the second technician's status."
+        ],
+        "limitations": [
+          "The example does not cover the permitted exception procedure in detail.",
+          "Site procedures and national requirements take precedence."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A lock on the isolator is enough.", "correction": "A lock without key custody is a symbol, not a control, because anyone with access to the key can defeat it." },
+        { "claim": "A tag is as good as a lock.", "correction": "A tag informs; it does not prevent. Where a lock can be applied, it must be." },
+        { "claim": "The supervisor may remove a lock if the work must be expedited.", "correction": "Removal is a deliberate, authorised act with a recorded reason and a verification that the work is complete. Convenience is not a reason." }
+      ],
+      "practical": {
+        "objective": "Produce a group lockout arrangement for a defined multi-person task and state the custody, tag and removal rules.",
+        "steps": [
+          "Identify the isolation points and the work to be done by each person.",
+          "Specify the hasp and personal lock arrangement, including how the first lock is applied.",
+          "State the key custody rule for each participant.",
+          "Write the tag content: reason, person, date and contact.",
+          "Write the removal rule, including the permitted exception and its records."
+        ],
+        "safety": [
+          "Planning exercise; the arrangement must still be applied on site by authorised people.",
+          "Personal locks are applied by the person doing the work, not on their behalf."
+        ],
+        "evidence": [
+          "The lockout arrangement diagram or description.",
+          "The custody, tag and removal rules.",
+          "The permitted exception procedure and its records."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Lockout prevents re-energisation only when the key is under the control of the person exposed.",
+          "Group work requires a per-person lock so that the isolation cannot be restored while anyone is still working.",
+          "Lock removal is a controlled act with a recorded reason."
+        ],
+        "educationalModels": [
+          "The group condition modelled as an integer count of active locks that must reach zero."
+        ],
+        "illustrativeData": [
+          "Task and arrangement described in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Lockout, tagout and permitted exception requirements as set out in national safety guidance and the referenced installation standard."
+        ]
+      }
+    },
+    "sp-l10": {
+      "terminology": [
+        { "term": "Measurement category", "symbol": "CAT I - IV", "unit": "—", "meaning": "Transient withstand capability of the instrument and its leads at a defined installation point." },
+        { "term": "Overvoltage category", "symbol": "—", "unit": "—", "meaning": "The energised-part classification of the installation being measured." },
+        { "term": "Transient withstand", "symbol": "—", "unit": "kV", "meaning": "Peak impulse the instrument survives without damage to the operator or the instrument." },
+        { "term": "Fused input", "symbol": "—", "unit": "A", "meaning": "Input protection against overcurrent, with a rating stated separately from the measurement range." },
+        { "term": "Ingress protection", "symbol": "IP", "unit": "—", "meaning": "Protection against solids and water, relevant when the instrument is used in damp or outdoor environments." }
+      ],
+      "equation": {
+        "symbol": "U_withstand",
+        "expression": "U_withstand ≥ U_impulse (category) and U_rated (installation)",
+        "unit": "V",
+        "kind": "relationship",
+        "description": "The condition for a measuring system to be appropriate at an installation point: the transient withstand of the instrument-and-leads system must exceed the impulse the installation can present.",
+        "assumptions": [
+          "The leads are rated at least as highly as the instrument; a CAT III meter with CAT II leads is a CAT II system.",
+          "The installation's overvoltage category is known from the supply documentation.",
+          "The instrument has not been damaged, and its periodic inspection is in date."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — choosing an instrument for a distribution board",
+        "given": [
+          { "label": "Measurement point", "value": "Final distribution board fed from a substation" },
+          { "label": "Overvoltage category at the point", "value": "CAT IV" },
+          { "label": "Candidate instrument", "value": "CAT III 1000 V meter, CAT III leads" },
+          { "label": "Candidate instrument", "value": "CAT IV 600 V meter, CAT IV leads" }
+        ],
+        "unknown": "Which instrument is appropriate and what the selection reasoning is",
+        "method": [
+          "Step 1 — the requirement: the measurement is at a point whose category is CAT IV, so the measuring system must be CAT IV rated. The first candidate is CAT III and is not suitable at this point whatever its other specifications.",
+          "Step 2 — the second candidate is CAT IV rated and therefore acceptable on category grounds, provided its 600 V working limit exceeds the installation's voltage.",
+          "Step 3 — the working limit is a separate check: the meter must be used within its rated voltage for the measurement, and the leads must be rated equally.",
+          "Step 4 — the other half of the system is often overlooked: the leads. A CAT IV meter fitted with CAT II leads is a CAT II system, and it is the weakest component that defines the rating of the whole set.",
+          "Step 5 — the supplementary controls are the physical ones: insulated barriers, finger guards, probe construction, and the choice of a measurement method that keeps the operator away from the hazard, for example measuring phase to neutral rather than phase to earth.",
+          "Step 6 — the conclusion: the CAT IV instrument is correct, with leads of at least CAT IV, used within its voltage rating, and with the measurement method chosen to minimise the exposure of the operator."
+        ],
+        "result": "CAT IV instrument and CAT IV leads, used within the voltage rating; the CAT III instrument is rejected on category grounds.",
+        "unitCheck": "The withstand comparison is between voltages in the same units as the category data.",
+        "assumptions": [
+          "The overvoltage category of the installation is confirmed from the supply documentation, not assumed.",
+          "The instrument's periodic inspection is current."
+        ],
+        "limitations": [
+          "Category marking describes transient withstand, not accuracy or general suitability.",
+          "Instrument and lead markings must be read, not assumed from the instrument's appearance."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "A CAT III meter is acceptable everywhere below 1000 V.", "correction": "Category is about transient energy at the measurement point. A CAT III meter at a CAT IV point is not acceptable regardless of voltage." },
+        { "claim": "The meter determines the category of the measuring system.", "correction": "The weakest component determines it. Leads and accessories have their own markings and are frequently the limiting element." },
+        { "claim": "Category marking tells you the meter's accuracy.", "correction": "It does not. Accuracy is a separate specification, stated with its own conditions." }
+      ],
+      "practical": {
+        "objective": "Select an instrument and lead set for a defined measurement point and record the reasoning, including the weakest component.",
+        "steps": [
+          "Identify the overvoltage category at the measurement point from the installation documentation.",
+          "List the candidate instruments and their lead sets with their markings.",
+          "Select the system whose weakest component satisfies the category and the working voltage.",
+          "Check the physical controls: barriers, guards, probe construction and the chosen measurement method.",
+          "Confirm the instrument's inspection and calibration status."
+        ],
+        "safety": [
+          "Selection is a planning exercise; the instrument must be verified before use.",
+          "Never rely on a marking that cannot be read, or on a lead set of unknown rating."
+        ],
+        "evidence": [
+          "The category and voltage requirement for the measurement point.",
+          "The selected system with the weakest component identified.",
+          "The inspection and calibration status."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Measurement categories describe transient withstand of the measuring system at an installation point.",
+          "The weakest component of the instrument-and-leads system defines the category of the system.",
+          "Category and accuracy are independent specifications, and working voltage must be checked separately."
+        ],
+        "educationalModels": [
+          "A single candidate instrument used to illustrate the category and voltage checks separately."
+        ],
+        "illustrativeData": [
+          "Categories, working voltages and measurement points used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Measurement category marking, transient withstand and lead rating requirements as set out in the referenced measurement equipment safety standard."
+        ]
+      }
+    }
+  }
+}

@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Deactivate independent sources, then find equivalent resistance at the terminals.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "The Thevenin resistance is the resistance seen looking back into the network.",
+            "Independent sources must be deactivated first.",
+            "Then look into the terminals with the load removed."
+          ],
+          "misconceptions": {
+            "0": "The open-circuit voltage gives V_th, not R_th.",
+            "2": "Shorting the load destroys the circuit you are trying to characterise."
+          },
           "assesses": [
             "dc-power-systems-dc2-l5-obj-1"
           ]
@@ -115,6 +122,128 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l5-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Thevenin equivalent",
+          "symbol": "V_th, R_th",
+          "unit": "V, Ω",
+          "meaning": "A voltage source in series with a resistance that reproduces the terminal behaviour of any linear two-terminal network."
+        },
+        {
+          "term": "Norton equivalent",
+          "symbol": "I_N, R_N",
+          "unit": "A, Ω",
+          "meaning": "A current source in parallel with a resistance, electrically identical to the Thevenin form."
+        },
+        {
+          "term": "Open-circuit voltage",
+          "symbol": "V_oc",
+          "unit": "V",
+          "meaning": "The terminal voltage with no load connected; equals V_th."
+        },
+        {
+          "term": "Short-circuit current",
+          "symbol": "I_sc",
+          "unit": "A",
+          "meaning": "The terminal current with the terminals shorted; equals I_N."
+        },
+        {
+          "term": "Load line",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The relationship between terminal voltage and current for a given load."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l5-x02",
+      "type": "equation",
+      "symbol": "V_th",
+      "expression": "V_th = V_oc   and   R_th = V_oc / I_sc   and   I_N = I_sc = V_th / R_th",
+      "unit": "V, A, Ω",
+      "kind": "relationship",
+      "description": "The relationships between the two equivalent forms, and a practical way to obtain them from two measurements.",
+      "assumptions": [
+        "The network is linear and contains only independent sources.",
+        "The open-circuit and short-circuit measurements are taken with the sources active.",
+        "The equivalent is valid only at the terminals considered, and for the sources as configured."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l5-x03",
+      "type": "workedExample",
+      "heading": "Worked example — finding the equivalent seen by a load",
+      "given": [
+        {
+          "label": "Network",
+          "value": "12 V source with 1 Ω internal resistance, feeding a 2 Ω load"
+        }
+      ],
+      "unknown": "V_th, R_th, I_N and the load operating point",
+      "method": [
+        "Step 1 — V_th: the open-circuit voltage at the load terminals is 12 V, since no current flows and there is no drop across the 1 Ω.",
+        "Step 2 — R_th: deactivate the source by shorting it, then look into the terminals with the load removed: 1 Ω in series with the shorted source, so R_th = 1 Ω.",
+        "Step 3 — I_N: V_th / R_th = 12 A, which equals the short-circuit current of the network.",
+        "Step 4 — load voltage: 12 × 2/(1 + 2) = 8 V; load current 8/2 = 4 A.",
+        "Step 5 — cross-check by direct analysis: 12 V across 1 + 2 = 3 Ω gives 4 A, and the load voltage is 4 × 2 = 8 V ✓.",
+        "Step 6 — the value of the equivalent: once the network is reduced to V_th and R_th, changing the load requires no re-analysis of the source side, which is what makes it useful for design iteration and for maximum power transfer."
+      ],
+      "result": "V_th = 12 V, R_th = 1 Ω, I_N = 12 A, load operating point 8 V at 4 A, verified directly.",
+      "unitCheck": "V divided by Ω gives amperes; the Thevenin and Norton forms are consistent by construction.",
+      "assumptions": [
+        "The load is removed when determining the open-circuit voltage.",
+        "The network is linear."
+      ],
+      "limitations": [
+        "The equivalent is valid only for the terminal pair considered; it says nothing about internal behaviour.",
+        "Short-circuit measurement is not always safe in practice, and the open-circuit and resistance methods are usually used instead."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l5-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "The Thevenin resistance is the resistance of the load.",
+          "correction": "It is the resistance seen looking back into the network with the load removed and the sources deactivated."
+        },
+        {
+          "claim": "The equivalent describes the whole network.",
+          "correction": "It describes the network only as seen from the terminals; internal currents and voltages are not represented."
+        },
+        {
+          "claim": "Finding V_th requires solving the whole network.",
+          "correction": "It requires only the open-circuit terminal voltage, which is usually a single measurement."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l5-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Determine the equivalent seen by a load and use it to predict the operating point for a range of loads.",
+      "steps": [
+        "Remove the load and measure the open-circuit voltage at its terminals.",
+        "Deactivate the sources and determine the resistance seen at the terminals.",
+        "Calculate the Norton current and check it against the load current for the original load.",
+        "Predict the operating point for a second load and compare with a measurement.",
+        "State the limits of the equivalence."
+      ],
+      "safety": [
+        "Open-circuit measurement at a live circuit requires the correct instrument category and probing technique.",
+        "Do not short-circuit a source to determine I_sc unless the equipment is designed for that test."
+      ],
+      "evidence": [
+        "The measured open-circuit voltage and the derived resistance.",
+        "The predicted operating points and the measured comparison.",
+        "A statement of the equivalence's limits."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +252,8 @@
     "sourceLessonId": "dc2-l5",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,9 +262,18 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Any linear two-terminal network is equivalent to a voltage source in series with a resistance, or a current source in parallel with the same resistance.",
+      "V_th is the open-circuit terminal voltage; R_th is the resistance seen at the terminals with independent sources deactivated.",
+      "The equivalent reproduces the terminal behaviour only, not the internal behaviour."
+    ],
+    "educationalModels": [
+      "The source internal resistance used as the Thevenin resistance.",
+      "The direct analysis used as the cross-check."
+    ],
+    "illustrativeData": [
+      "Source, internal resistance and load values used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

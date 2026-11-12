@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "I²t is the energy let-through during fault clearing.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "A fuse is described by a time-current curve, not by a single rating.",
+            "Check the pre-arcing region against the inrush and the arcing region against the fault.",
+            "Coordination with the protected equipment uses the energy let-through."
+          ],
+          "misconceptions": {
+            "0": "Rated current and breaking capacity are independent specifications.",
+            "1": "A fuse that has not operated can still be damaged, and its holder can have degraded."
+          },
           "assesses": [
             "switching-protection-sp-l3-obj-1"
           ]
@@ -121,6 +128,146 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "switching-protection-sp-l3-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Rated current (In)",
+          "symbol": "In",
+          "unit": "A",
+          "meaning": "Current the fuse carries indefinitely without undue heating."
+        },
+        {
+          "term": "Breaking capacity",
+          "symbol": "I1 / I2",
+          "unit": "kA",
+          "meaning": "Maximum prospective fault current the fuse can safely interrupt at the rated voltage."
+        },
+        {
+          "term": "Pre-arcing current",
+          "symbol": "Ip",
+          "unit": "A",
+          "meaning": "Current the fuse can carry for a long time without operating."
+        },
+        {
+          "term": "Total I²t",
+          "symbol": "I²t",
+          "unit": "A²·s",
+          "meaning": "Energy the fuse lets through during the total arcing time."
+        },
+        {
+          "term": "Time-current curve",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Graph of operating time against prospective current."
+        },
+        {
+          "term": "Semiconductor fuse (gG/gI)",
+          "symbol": "gG / gI",
+          "unit": "—",
+          "meaning": "Fuse categories defined by their pre-arcing behaviour and application."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l3-x02",
+      "type": "equation",
+      "symbol": "I²t_total",
+      "expression": "I²t_total = I² × t_arc + I_p² × t_pre",
+      "unit": "A²·s",
+      "kind": "relationship",
+      "description": "Total energy let through by a fuse, the sum of the arcing and the pre-arcing contributions, used to check that a downstream device is protected by an upstream fuse.",
+      "assumptions": [
+        "The prospective fault current is the maximum value at the fuse's position.",
+        "The pre-arcing and arcing times are taken from the manufacturer's data for that curve.",
+        "The downstream device's total I²t withstand exceeds the value calculated here."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l3-x03",
+      "type": "workedExample",
+      "heading": "Worked example — checking that a fuse protects a contactor",
+      "given": [
+        {
+          "label": "Prospective fault current",
+          "value": "20 kA"
+        },
+        {
+          "label": "Fuse",
+          "value": "63 A gG, 100 kA breaking capacity"
+        },
+        {
+          "label": "Fuse total I²t",
+          "value": "4.5 × 10⁶ A²·s"
+        },
+        {
+          "label": "Contactor",
+          "value": "Icw 12 kA for 50 ms"
+        }
+      ],
+      "unknown": "Whether the contactor is protected by the fuse, and what the calculation shows",
+      "method": [
+        "Step 1 — breaking capacity: the prospective fault current is 20 kA and the fuse interrupts 100 kA, so the fuse will clear the fault safely.",
+        "Step 2 — energy let through: the manufacturer's total I²t at 20 kA is 4.5 × 10⁶ A²·s.",
+        "Step 3 — contactor withstand: Icw 12 kA for 50 ms gives I²t = (12 000)² × 0.05 = 7.2 × 10⁶ A²·s.",
+        "Step 4 — comparison: 7.2 × 10⁶ exceeds the 4.5 × 10⁶ the fuse lets through, so the contactor is protected by the fuse for this fault level.",
+        "Step 5 — the caveat: this is a single point. The comparison must be made at the prospective fault current the fuse will actually see, and the fuse's I²t rises with current, so the check must be repeated at the maximum credible fault current.",
+        "Step 6 — the point of the calculation: coordination is a numerical comparison between two published characteristics, not a rule of thumb, and it must be done at the right current."
+      ],
+      "result": "The contactor is protected at 20 kA: fuse let-through 4.5 × 10⁶ A²·s against contactor withstand 7.2 × 10⁶ A²·s.",
+      "unitCheck": "A² × s gives A²·s on both sides, so the comparison is valid.",
+      "assumptions": [
+        "The fuse I²t quoted is the total at 20 kA and includes both arcing and pre-arcing phases.",
+        "The contactor withstand is quoted for the same duty and temperature."
+      ],
+      "limitations": [
+        "The comparison must be repeated across the range of prospective fault currents.",
+        "DC systems require DC-specific data; AC I²t figures do not apply."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l3-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A fuse protects the load it is fitted after.",
+          "correction": "The fuse protects what is downstream of it, and only if its energy let-through is below the withstand of that equipment."
+        },
+        {
+          "claim": "Fuses with the same current rating protect each other.",
+          "correction": "Same rating does not mean same energy let-through. Coordination uses the I²t and time-current data, not the ampere rating."
+        },
+        {
+          "claim": "A fuse that has not operated cannot have a fault.",
+          "correction": "Fuses can be damaged internally, or the holder can have degraded, while still conducting. Inspect and replace rather than reuse a suspect fuse."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l3-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Select a fuse against a load and a fault condition, and demonstrate the coordination calculation.",
+      "steps": [
+        "Record the load current, the inrush and the prospective fault current.",
+        "Choose a candidate fuse and record its rating, breaking capacity and I²t data.",
+        "Confirm the fuse survives the inrush using the pre-arcing curve.",
+        "Calculate the energy let through at the prospective fault current and compare with the downstream withstand.",
+        "Record the basis of the selection and any coordination that remains to be confirmed."
+      ],
+      "safety": [
+        "Analytical exercise using manufacturer data; do not create fault conditions to test a fuse.",
+        "Fuse selection is part of a design that must be reviewed by a competent person."
+      ],
+      "evidence": [
+        "Candidate fuse data and the inrush check.",
+        "The I²t coordination calculation.",
+        "The stated basis of selection."
+      ]
     }
   ],
   "references": [],
@@ -129,7 +276,8 @@
     "sourceLessonId": "sp-l3",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -138,10 +286,21 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Fuse operation is described by a time-current curve, not by a single rating.",
+      "Total I²t is the energy let through and must be compared with the withstand of the protected equipment.",
+      "Breaking capacity and rated current are independent specifications."
+    ],
+    "educationalModels": [
+      "Total I²t expressed as the sum of arcing and pre-arcing contributions.",
+      "Contactor withstand expressed as I²t from its short-circuit withstand data."
+    ],
+    "illustrativeData": [
+      "Fault current, fuse data and contactor withstand used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Fuse categories, ratings and coordination practice as set out in the referenced fuse and switchgear standards."
+    ]
   }
 }

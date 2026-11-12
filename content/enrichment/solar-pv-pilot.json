@@ -1,0 +1,101 @@
+{
+  "courseId": "solar-pv-pilot",
+  "lessons": {
+    "pv-pilot-l8": {
+      "terminology": [
+        { "term": "Cold open-circuit voltage", "symbol": "Voc,cold", "unit": "V", "meaning": "String open-circuit voltage at the lowest expected cell temperature; the worst case for the inverter's maximum input voltage." },
+        { "term": "Hot maximum power voltage", "symbol": "Vmp,hot", "unit": "V", "meaning": "String voltage at maximum power at the highest expected cell temperature; the worst case for the inverter's minimum MPPT voltage." },
+        { "term": "MPPT window", "symbol": "—", "unit": "V", "meaning": "Range of DC input voltages over which the inverter can track the maximum power point." },
+        { "term": "String count", "symbol": "N", "unit": "modules", "meaning": "Number of modules connected in series in one string." },
+        { "term": "Design margin", "symbol": "—", "unit": "%", "meaning": "Headroom left between the worst-case calculation and the equipment limit." }
+      ],
+      "equation": {
+        "symbol": "N_max",
+        "expression": "N_max = floor( V_inv,max / ( V_oc,25 × (1 + β/100 × (T_min − 25)) + V_tol ) )",
+        "unit": "modules",
+        "kind": "relationship",
+        "description": "Maximum modules in series, limited by the inverter's maximum DC input voltage at the coldest expected cell temperature, with the module's Voc tolerance added.",
+        "assumptions": [
+          "Cell temperature at the coldest moment may fall below ambient; use the design minimum, not the recorded minimum.",
+          "The module's Voc tolerance is added to the nominal value.",
+          "The inverter limit is an absolute value that must never be exceeded.",
+          "The string is otherwise unshaded and the modules are matched."
+        ]
+      },
+      "workedExample": {
+        "heading": "Worked example — sizing a string against a real inverter window",
+        "given": [
+          { "label": "Module", "value": "Voc 41.0 V ±2 %, β = −0.29 %/°C, Vmp 34.0 V" },
+          { "label": "Inverter", "value": "600 V maximum DC input, MPPT window 200–550 V" },
+          { "label": "Site", "value": "T_min −12 °C, T_max ambient 38 °C, NOCT 45 °C" },
+          { "label": "Target", "value": "10 kWp" }
+        ],
+        "unknown": "The module count per string, the string count, and whether the specification is achievable",
+        "method": [
+          "Step 1 — module count: 10 000 / 306 = 32.7, so 33 modules are required for the target.",
+          "Step 2 — cold case: Voc at −12 °C = 41.0 × (1 + (−0.0029)(−37)) = 45.40 V; with the +2 % tolerance this is 46.31 V. N_max = floor(600 / 46.31) = 12 modules.",
+          "Step 3 — hot case: estimate the cell temperature as 38 + (45 − 20)(800/800)(1/1) = 63 °C. Vmp at 63 °C = 34.0 × (1 − 0.0029 × 38) = 30.25 V. N_min = ceil(200 / 30.25) = 7 modules.",
+          "Step 4 — feasible range: 7 ≤ N ≤ 12 modules per string. 33 modules cannot be arranged into equal strings of 7 to 12: 33 = 3 × 11 works, and 11 is inside the range.",
+          "Step 5 — check the 3 × 11 arrangement: string Voc cold = 11 × 46.31 = 509 V, inside the 600 V limit with a 15 % margin; string Vmp hot = 11 × 30.25 = 333 V, inside the 200–550 V window.",
+          "Step 6 — current check: string current ≈ 9.0 A at STC, so three parallel strings give 27 A at the inverter, which exceeds the 18 A input limit of the example inverter.",
+          "Step 7 — the conclusion, and it is a commercial one rather than a technical one: with this inverter the string count that meets the voltage window does not meet the current limit. The specification and the equipment must be reconciled — either a higher-current inverter, or fewer modules with a larger module rating, or an acceptance of a 6.7 kWp array instead of 10 kWp.",
+          "Step 8 — the discipline demonstrated: every limit is checked at its worst case, tolerances are carried, and a configuration is only proposed once it satisfies all of them."
+        ],
+        "result": "Feasible string lengths 7 to 12 modules; 33 modules need 3 × 11, which is inside the voltage window but exceeds the inverter's input current, so the specification cannot be met with this inverter.",
+        "unitCheck": "Module counts are integers from a floor and a ceiling; voltages compare directly with the inverter window.",
+        "assumptions": [
+          "The NOCT-based cell temperature estimate is adequate for preliminary design; a site-specific model is used for a final design.",
+          "The worst-case cell temperature uses the low end of the site wind range.",
+          "Illustrative module and inverter data."
+        ],
+        "limitations": [
+          "Shading and mismatch are not modelled here and can force additional strings and MPPT channels.",
+          "Cable voltage drop and the DC isolator and fuse ratings are separate checks."
+        ]
+      },
+      "misconceptions": [
+        { "claim": "The string length is set by the inverter's power rating.", "correction": "It is set by the voltage window, and the power rating is a separate constraint that can conflict with it, as this example shows." },
+        { "claim": "Checking the string at 25 °C is sufficient.", "correction": "The cold case sets the maximum and the hot case sets the minimum. Checking at 25 °C checks neither." },
+        { "claim": "If the modules do not divide exactly into equal strings, the array cannot be built.", "correction": "It can, with a design margin on the string count — but the result may not meet the target, and that is a commercial decision to state explicitly." }
+      ],
+      "practical": {
+        "objective": "Size a string against a specified inverter window and state the limiting constraint and the resulting design decision.",
+        "steps": [
+          "Record the module ratings, tolerances and coefficients, and the inverter window.",
+          "Calculate the cold open-circuit limit with the tolerance included.",
+          "Calculate the hot maximum-power limit with a cell temperature estimate.",
+          "State the feasible range of string lengths and the arrangement that meets the target.",
+          "Check the current and power limits and state the conclusion, including any commercial implication."
+        ],
+        "safety": [
+          "This is a design calculation on documented data; the installation is then subject to the site procedure and the applicable standard.",
+          "Cold-morning string voltages are high; the measurement and protection requirements follow from the calculated maximum."
+        ],
+        "evidence": [
+          "The cold and hot calculations with tolerances and assumptions.",
+          "The feasible range and the selected configuration.",
+          "The current and power check and the stated conclusion."
+        ]
+      },
+      "integrity": {
+        "establishedPrinciples": [
+          "Series connection adds voltage; the string voltage at the coldest moment sets the inverter's upper limit.",
+          "Module Voc tolerance must be added to the nominal cold value when checking an absolute limit.",
+          "Voltage and current limits are independent and must both be satisfied."
+        ],
+        "educationalModels": [
+          "NOCT-based cell temperature estimate used for the hot case.",
+          "The inverter window taken as a fixed specification from the equipment documentation."
+        ],
+        "illustrativeData": [
+          "Module, inverter and site values used in the worked example."
+        ],
+        "manufacturerData": [],
+        "engineeringRequirements": [
+          "Module maximum system voltage and series fuse requirements as set out in the referenced PV module design standard.",
+          "Inverter DC input limits as stated by the equipment manufacturer."
+        ]
+      }
+    }
+  }
+}

@@ -55,8 +55,15 @@
           ],
           "correctIndex": 2,
           "explanation": "Potential electrode at ~62% of the current electrode distance.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Two-wire measurement includes lead and contact resistance in the result.",
+            "R_measured = R_device + R_leads.",
+            "At low resistances the lead term dominates."
+          ],
+          "misconceptions": {
+            "0": "Probe-zeroing removes only the lead term, and only as measured at zeroing.",
+            "1": "Four-wire measurement is needed whenever the lead resistance is a significant fraction of the value."
+          },
           "assesses": [
             "measurement-instrumentation-mi-l6-obj-1"
           ]
@@ -115,6 +122,140 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l6-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Two-wire (2W) measurement",
+          "symbol": "2W",
+          "unit": "—",
+          "meaning": "Resistance measured with the same pair of leads carrying current and sensing voltage."
+        },
+        {
+          "term": "Four-wire (4W, Kelvin) measurement",
+          "symbol": "4W",
+          "unit": "—",
+          "meaning": "Measurement with separate current-carrying and potential-sensing leads."
+        },
+        {
+          "term": "Kelvin clip",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Clamp providing both a current path and a voltage sense point at the same location."
+        },
+        {
+          "term": "Test current",
+          "symbol": "I_test",
+          "unit": "A",
+          "meaning": "Current applied by the instrument during a resistance measurement."
+        },
+        {
+          "term": "Self-heating",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Temperature rise in the measured element caused by the test current, changing the measured value."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l6-x02",
+      "type": "equation",
+      "symbol": "R_measured",
+      "expression": "R_measured = V_sense / I_test",
+      "unit": "Ω",
+      "kind": "relationship",
+      "description": "Four-wire measurement: the voltage sense leads carry no current, so their resistance contributes nothing to the result.",
+      "assumptions": [
+        "The sense path draws negligible current.",
+        "The source current is stable between the voltage and current samples.",
+        "Thermocouple emf between dissimilar metals in the sense path is negligible or compensated."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l6-x03",
+      "type": "workedExample",
+      "heading": "Worked example — when two-wire measurement is not good enough",
+      "given": [
+        {
+          "label": "Device under test",
+          "value": "10 mΩ shunt"
+        },
+        {
+          "label": "Lead and contact resistance",
+          "value": "0.5 Ω"
+        },
+        {
+          "label": "Two-wire result",
+          "value": "0.51 Ω"
+        },
+        {
+          "label": "Acceptable tolerance",
+          "value": "±1 %"
+        }
+      ],
+      "unknown": "The measurement error, whether the result is acceptable, and the measurement method required",
+      "method": [
+        "Step 1 — two-wire result: 0.01 Ω + 0.5 Ω = 0.51 Ω, which matches the observed reading and confirms the model.",
+        "Step 2 — error: 0.51 Ω against a true 0.01 Ω is 50 times the true value; the relative error is 4900 %, and the reading is useless.",
+        "Step 3 — acceptability: ±1 % is unattainable by any two-wire method here, because the lead resistance alone is 5000 % of the device value.",
+        "Step 4 — four-wire measurement: the sense leads carry no current, so R = 0.01 Ω is measured directly. Kelvin clips ensure the sense point and the current point are the same physical location, removing contact resistance from the sense path.",
+        "Step 5 — the rule: two-wire measurement is acceptable only when the lead resistance is a small fraction of the device resistance. A practical rule is that the total lead and contact resistance should be below 10 % of the expected value for a 1 % measurement.",
+        "Step 6 — the alternative: a milliohm meter or a bridge measurement achieves the same result with dedicated terminals and current reversal to cancel thermocouple effects."
+      ],
+      "result": "Two-wire measurement is unusable for a 10 mΩ shunt; four-wire (Kelvin) measurement is required.",
+      "unitCheck": "R = V/I applies directly to the sense path; the current is set by the test source.",
+      "assumptions": [
+        "The 0.5 Ω lead resistance is at the measurement temperature.",
+        "The shunt's own temperature is stable during the measurement."
+      ],
+      "limitations": [
+        "Four-wire measurement requires access to separate current and potential connections at the device.",
+        "Self-heating in very low-resistance elements can still bias the result at high test currents."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l6-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Probe-zeroing removes all measurement error in a resistance measurement.",
+          "correction": "It removes the lead resistance measured at the moment of zeroing. Contact resistance at the device, and any change between zeroing and measuring, remain."
+        },
+        {
+          "claim": "Two-wire measurement is accurate for any resistance below 1 Ω.",
+          "correction": "Accuracy depends on the ratio of lead resistance to device resistance, not on an absolute threshold. A 0.1 Ω device with 0.5 Ω of leads is already wrong by 500 %."
+        },
+        {
+          "claim": "Four-wire measurement is only needed above 1 Ω.",
+          "correction": "It is needed whenever the lead resistance is a significant fraction of the value being measured, which for practical lead resistances means well below 1 Ω."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l6-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Quantify the two-wire measurement error for a device of known resistance, and demonstrate the difference a four-wire method makes.",
+      "steps": [
+        "Measure a known resistance by the two-wire method and record the reading.",
+        "Measure the same device by a four-wire method, or estimate the lead resistance separately.",
+        "Calculate the relative error of the two-wire result.",
+        "State the device resistance above which the two-wire method would have been acceptable for your chosen tolerance.",
+        "Record the measurement that would have produced the smaller error."
+      ],
+      "safety": [
+        "Low-voltage DC only, with the circuit isolated for resistance measurement.",
+        "Four-wire measurement requires access to separate current and sense terminals; do not improvise connections on energised equipment."
+      ],
+      "evidence": [
+        "Two-wire and four-wire readings with the calculated error.",
+        "The threshold resistance derived from your tolerance.",
+        "A statement of when you would choose each method."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +264,8 @@
     "sourceLessonId": "mi-l6",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,9 +274,18 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "A four-wire measurement removes lead and contact resistance from the result because the sense path carries no current.",
+      "Measurement accuracy of a two-wire method is governed by the ratio of lead resistance to the value measured.",
+      "Current reversal cancels thermoelectric emf in low-resistance measurements."
+    ],
+    "educationalModels": [
+      "Two-wire result modelled as the device resistance plus a fixed lead resistance.",
+      "The 10 % lead-resistance guideline used for a 1 % measurement."
+    ],
+    "illustrativeData": [
+      "Shunt resistance, lead resistance and tolerance used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

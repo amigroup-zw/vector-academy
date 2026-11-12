@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Excessive temperature triggers thermal runaway.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Thermal runaway is a self-accelerating process.",
+            "Consider which condition moves the cell towards its threshold temperature.",
+            "Excess heat raises the reaction rate, which raises the heat."
+          ],
+          "misconceptions": {
+            "0": "Low temperature slows the reaction rather than triggering runaway.",
+            "3": "A low state of charge generally reduces the energy available for the reaction."
+          },
           "assesses": [
             "dc-power-systems-dc2-l9-obj-1"
           ]
@@ -115,6 +122,145 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l9-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Thermal runaway",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Self-accelerating heating in a lithium cell once a threshold temperature is exceeded."
+        },
+        {
+          "term": "NOCT",
+          "symbol": "—",
+          "unit": "°C",
+          "meaning": "Nominal operating cell temperature: the cell temperature at STC irradiance with the rear ventilated at 20 °C ambient."
+        },
+        {
+          "term": "Thermal management",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The heat path from the cell to the ambient, which determines operating temperature."
+        },
+        {
+          "term": "Cell-to-cell thermal gradient",
+          "symbol": "—",
+          "unit": "K",
+          "meaning": "The temperature difference across a module, which drives hot-spot formation."
+        },
+        {
+          "term": "Ventilation",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The airflow provided to carry away heat and, in the case of lead-acid charging, hydrogen."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l9-x02",
+      "type": "equation",
+      "symbol": "T_cell",
+      "expression": "T_cell = T_amb + (NOCT − 20) × (G / 800) × (1 / wind factor)",
+      "unit": "°C",
+      "kind": "approximation",
+      "description": "The NOCT-based estimate of operating cell temperature, with the irradiance and wind terms that make it a first-order design tool.",
+      "assumptions": [
+        "The module is free-standing with its rear ventilated, which is the condition NOCT describes.",
+        "The wind factor is of the order of unity; a sheltered or high-mounted module runs hotter.",
+        "The estimate is a design screen; site-specific thermal modelling is used for a final assessment."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l9-x03",
+      "type": "workedExample",
+      "heading": "Worked example — temperature derating and the thermal runaway threshold",
+      "given": [
+        {
+          "label": "Module",
+          "value": "306 W, power coefficient −0.35 %/°C, NOCT 45 °C"
+        },
+        {
+          "label": "Ambient",
+          "value": "35 °C"
+        },
+        {
+          "label": "Irradiance",
+          "value": "800 W/m²"
+        },
+        {
+          "label": "Wind",
+          "value": "1.0 m/s"
+        },
+        {
+          "label": "Lithium cell threshold",
+          "value": "illustrative: 60-80 °C"
+        }
+      ],
+      "unknown": "The operating cell temperature, the derated output, and the margin to the thermal runaway threshold",
+      "method": [
+        "Step 1 — cell temperature: T_cell = 35 + (45 − 20)(800/800)(1/1) = 60 °C.",
+        "Step 2 — output derate: 306 × (1 − 0.0035 × 35) = 306 × 0.8775 = 268.5 W, a 12 % loss that no amount of extra irradiance recovers.",
+        "Step 3 — the margin: 60 °C is at the lower bound of the illustrative thermal runaway threshold for lithium cells, so the margin is thin even in this ordinary condition. A hot roof, low wind or partial shading of the rear of the module removes it.",
+        "Step 4 — the mitigation: mounting with an air gap behind the module, a ventilated cavity, or site selection reduces the cell temperature and therefore both the derate and the margin.",
+        "Step 5 — the second thermal mechanism: a cell-to-cell gradient. Where one cell is shaded, it cannot dissipate heat, and it becomes a hot spot. The bypass diodes exist to limit the electrical consequence; the thermal consequence is managed by layout and mounting.",
+        "Step 6 — the lead-acid contrast: charging produces hydrogen, so ventilation is a gas hazard control rather than a temperature control, and the thermal behaviour is dominated by the charging reaction and the case."
+      ],
+      "result": "Cell temperature 60 °C, output derated to about 268 W (12 % below rating), with a thin margin to the illustrative thermal runaway threshold.",
+      "unitCheck": "The temperature estimate is in kelvin-scale differences applied to a Celsius base; the derate factor is dimensionless.",
+      "assumptions": [
+        "The NOCT relationship is applied with a wind factor of unity for a free-standing module.",
+        "The thermal runaway threshold is illustrative and the real figure depends on the cell chemistry, design and protection.",
+        "Illustrative module data."
+      ],
+      "limitations": [
+        "The NOCT relationship is a screen, not a site thermal model.",
+        "Thermal runaway thresholds vary widely with cell design, age and state of charge, and are not a single number."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l9-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A hot module produces more power.",
+          "correction": "Voltage falls with temperature, so a hot module produces less. Heat is a loss, not a gain."
+        },
+        {
+          "claim": "Thermal runaway is a lithium-only failure of damaged cells.",
+          "correction": "It can begin from an internal fault, a manufacturing defect, overcharge, physical damage or an external fire, and it is self-accelerating once under way."
+        },
+        {
+          "claim": "The NOCT value is the module's maximum operating temperature.",
+          "correction": "It is a nominal operating condition at STC irradiance with 20 °C ambient; the actual temperature depends on ambient, irradiance, wind and mounting."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l9-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Estimate the operating cell temperature for a real installation and assess the margin between it and the battery or module limits.",
+      "steps": [
+        "Record the ambient temperature, irradiance, wind and mounting condition.",
+        "Estimate the cell temperature with the NOCT relationship and state the wind factor you used.",
+        "Calculate the power derate at that temperature.",
+        "Compare the estimate with the equipment's temperature limits and identify the margin.",
+        "State the mitigation if the margin is insufficient."
+      ],
+      "safety": [
+        "Thermographic inspection under load is an observation task; do not disturb live connections.",
+        "Do not work on or around lithium cells that show swelling, heating or damage: evacuate the area and follow the emergency procedure."
+      ],
+      "evidence": [
+        "The temperature estimate with the inputs and assumptions.",
+        "The derated output calculation.",
+        "The margin assessment and any mitigation."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +269,8 @@
     "sourceLessonId": "dc2-l9",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,10 +279,21 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Module power has a negative temperature coefficient, so operating temperature reduces output.",
+      "Lithium thermal runaway is self-accelerating once the cell temperature passes a threshold determined by the cell design and state of charge.",
+      "Thermal gradients across a module drive hot spots, which are managed by layout, mounting and bypass diodes."
+    ],
+    "educationalModels": [
+      "The NOCT relationship used as a first-order screen for operating temperature.",
+      "An illustrative thermal runaway threshold range, explicitly not a cell datasheet value."
+    ],
+    "illustrativeData": [
+      "Module coefficients, NOCT, site conditions and threshold range used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Battery and module installation ventilation and thermal requirements as set out by the relevant manufacturer documentation and standards."
+    ]
   }
 }

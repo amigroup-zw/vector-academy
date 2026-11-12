@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "R_load = R_th maximises power delivered to the load.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Maximum power transfer is a matching condition.",
+            "It occurs when the load resistance equals the source's Thevenin resistance.",
+            "At that point the efficiency is 50 %."
+          ],
+          "misconceptions": {
+            "0": "A short-circuit load dissipates no power because the voltage across it is zero.",
+            "2": "A very high load resistance takes almost no current, so almost no power."
+          },
           "assesses": [
             "dc-power-systems-dc2-l6-obj-1"
           ]
@@ -115,6 +122,132 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l6-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Maximum power transfer",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The condition in which a source delivers the maximum possible power to a load."
+        },
+        {
+          "term": "Thevenin resistance",
+          "symbol": "R_th",
+          "unit": "Ω",
+          "meaning": "The resistance of the source as seen by the load."
+        },
+        {
+          "term": "Efficiency at maximum power",
+          "symbol": "—",
+          "unit": "%",
+          "meaning": "The proportion of the source's delivered power that reaches the load at the maximum power point; it is 50 %."
+        },
+        {
+          "term": "Impedance match",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The practice of matching a source impedance to a load impedance, used in signal and measurement work."
+        },
+        {
+          "term": "Operating point",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The voltage and current at which a source and load settle in a given circuit."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l6-x02",
+      "type": "equation",
+      "symbol": "P_max",
+      "expression": "P_max = V_th² / (4·R_th)   at   R_L = R_th",
+      "unit": "W",
+      "kind": "relationship",
+      "description": "Maximum power delivered to a resistive load from a Thevenin source, occurring when the load resistance equals the Thevenin resistance.",
+      "assumptions": [
+        "The load is purely resistive.",
+        "The source is represented by V_th and R_th.",
+        "No other load or source is connected to the terminals."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l6-x03",
+      "type": "workedExample",
+      "heading": "Worked example — maximum power transfer and why it is the wrong target for power",
+      "given": [
+        {
+          "label": "Source",
+          "value": "V_th 12 V, R_th 1 Ω"
+        },
+        {
+          "label": "Candidate loads",
+          "value": "0.5 Ω, 1 Ω, 2 Ω"
+        }
+      ],
+      "unknown": "The load power and efficiency at each candidate",
+      "method": [
+        "Step 1 — R_L = 0.5 Ω: I = 12/1.5 = 8 A, P_L = 8² × 0.5 = 32 W, source loss I²R_th = 64 W, efficiency 33 %.",
+        "Step 2 — R_L = 1 Ω: I = 6 A, P_L = 36 W, source loss 36 W, efficiency 50 %, the maximum power point.",
+        "Step 3 — R_L = 2 Ω: I = 4 A, P_L = 32 W, source loss 16 W, efficiency 67 %.",
+        "Step 4 — the shape: the load power peaks at 36 W where the load resistance equals the source resistance, but efficiency rises monotonically with load resistance.",
+        "Step 5 — the design conclusion: for a power system the load is designed for efficiency and for the power the application actually needs, not for the maximum transfer point. Maximum power transfer is a signal and measurement principle.",
+        "Step 6 — the practical caveat: it applies to a resistive, single-source, linear network. With a charging source, a battery or a converter the design question changes entirely."
+      ],
+      "result": "Load power 32 W, 36 W and 32 W at 0.5, 1 and 2 Ω; efficiency 33 %, 50 % and 67 % — maximum power is not maximum efficiency.",
+      "unitCheck": "V²/R gives watts; the ratio of load power to total source power gives a dimensionless efficiency.",
+      "assumptions": [
+        "The load is resistive and the source is a Thevenin equivalent.",
+        "No other load or source shares the terminals."
+      ],
+      "limitations": [
+        "The principle does not transfer directly to sources with a limited current, to battery charging, or to switched-mode conversion.",
+        "In practice the load is chosen for the application and the source is sized to suit."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l6-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Maximum power transfer is the right design goal for any supply.",
+          "correction": "It is a signal and measurement principle. For power distribution, efficiency and meeting the load requirement are the goals."
+        },
+        {
+          "claim": "At maximum power transfer the source is most efficient.",
+          "correction": "Efficiency at that point is 50 %; higher load resistances give higher efficiency and lower absolute power."
+        },
+        {
+          "claim": "Maximum power transfer applies to a battery charging a cell.",
+          "correction": "Not in that form. A cell is not a linear resistive source and the charging behaviour is governed by its own characteristic and limits."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l6-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Measure the load power at several loads and confirm the maximum power point and the efficiency trend.",
+      "steps": [
+        "Determine the Thevenin equivalent of the source at the load terminals.",
+        "Connect each candidate load, allowing the source to settle, and record the load voltage and current.",
+        "Calculate the load power and the source loss for each case.",
+        "Confirm that the maximum load power occurs near the calculated condition.",
+        "State why the operating point chosen for the application may differ from the maximum power point."
+      ],
+      "safety": [
+        "Changing load current changes the source's terminal voltage; confirm the ratings before each connection.",
+        "Do not exceed the source's current or power limits."
+      ],
+      "evidence": [
+        "The measured operating points at each load.",
+        "The calculated power and efficiency comparison.",
+        "The chosen operating point and its justification."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +256,8 @@
     "sourceLessonId": "dc2-l6",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,9 +266,18 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Maximum power transfer occurs when the load resistance equals the Thevenin resistance, with an efficiency of 50 %.",
+      "Efficiency rises with load resistance while the load power falls beyond the maximum.",
+      "The principle applies to linear resistive networks with a single source."
+    ],
+    "educationalModels": [
+      "Resistive loads with a Thevenin source.",
+      "A constant source temperature and resistance."
+    ],
+    "illustrativeData": [
+      "Source values and candidate loads used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

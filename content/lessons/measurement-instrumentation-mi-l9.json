@@ -91,6 +91,148 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l9-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Calibration",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Comparison of an instrument against a standard of known accuracy, with the result recorded."
+        },
+        {
+          "term": "Adjustment",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Physical correction of an instrument so that its indication matches the standard."
+        },
+        {
+          "term": "Traceability",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "An unbroken chain of calibrations linking the instrument to a national or international standard."
+        },
+        {
+          "term": "As-found / as-left",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The state of the instrument before and after adjustment during a calibration."
+        },
+        {
+          "term": "Calibration interval",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The period between calibrations justified by usage, environment and criticality."
+        },
+        {
+          "term": "Measurement uncertainty",
+          "symbol": "u",
+          "unit": "varies",
+          "meaning": "The doubt about the result of a measurement, stated with the result."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l9-x02",
+      "type": "equation",
+      "symbol": "u_c",
+      "expression": "u_c = sqrt( u_A² + u_B² )   (combined standard uncertainty)",
+      "unit": "same as the measurand",
+      "kind": "relationship",
+      "description": "Combination of type A (statistical) and type B (from specifications) uncertainty contributions.",
+      "assumptions": [
+        "The contributions are independent; correlated contributions require a covariance treatment.",
+        "The distribution assigned to each type B contribution is stated.",
+        "A coverage factor k is applied to give an expanded uncertainty, commonly k = 2 for approximately 95 % coverage."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l9-x03",
+      "type": "workedExample",
+      "heading": "Worked example — building a calibration and uncertainty budget",
+      "given": [
+        {
+          "label": "Instrument specification",
+          "value": "±(0.5 % of reading + 2 counts), 40 V range, 0.001 V resolution"
+        },
+        {
+          "label": "Reference standard uncertainty",
+          "value": "0.01 % of reading"
+        },
+        {
+          "label": "Reading under test",
+          "value": "20.000 V"
+        },
+        {
+          "label": "Reference stability over the interval",
+          "value": "0.005 % of reading per year"
+        }
+      ],
+      "unknown": "The combined uncertainty of the calibration, the coverage factor to apply, and the calibration interval to justify",
+      "method": [
+        "Step 1 — instrument contribution: 0.5 % of 20.000 V = 0.100 V, plus 2 counts = 0.002 V, giving 0.102 V.",
+        "Step 2 — reference contribution: 0.01 % of 20.000 V = 0.002 V.",
+        "Step 3 — stability contribution: 0.005 % of reading = 0.001 V.",
+        "Step 4 — combined (root-sum-square of the independent contributions): sqrt(0.102² + 0.002² + 0.001²) = 0.10202 V, so the combined standard uncertainty is approximately 0.102 V.",
+        "Step 5 — expanded uncertainty: with k = 2, U = 0.204 V, and the result is reported as 20.000 V ± 0.204 V (k = 2, approximately 95 % confidence).",
+        "Step 6 — calibration interval: the drift budget is the dominant term. With a stability of 0.005 % per year and a specification of 0.5 %, the specification is exhausted after roughly a hundred years, so drift is not the limiting factor here; in practice the interval is set by usage, environment and the historical drift observed on comparable instruments.",
+        "Step 7 — the point: calibration does not improve the instrument, it quantifies it. The uncertainty budget is the deliverable, not the certificate alone."
+      ],
+      "result": "Combined standard uncertainty 0.102 V; expanded uncertainty 0.204 V (k = 2); reported as 20.000 V ± 0.204 V.",
+      "unitCheck": "Root-sum-square of contributions in volts gives volts, matching the measurand.",
+      "assumptions": [
+        "The contributions are treated as independent.",
+        "The specification is valid at the measurement temperature and has not been derated.",
+        "The reference standard's uncertainty includes its own calibration."
+      ],
+      "limitations": [
+        "The specification dominates this budget; a better reference standard would not improve the result.",
+        "Interval selection depends on the population of instruments, which a single calibration cannot establish."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l9-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A calibration certificate means the instrument is accurate.",
+          "correction": "It means the instrument was compared with a standard at a point in time, and the uncertainty of that comparison is stated. It is a snapshot, not a guarantee."
+        },
+        {
+          "claim": "Calibration makes an instrument more accurate.",
+          "correction": "Calibration measures; adjustment corrects. A certificate without adjustment may simply record that the instrument was out of tolerance."
+        },
+        {
+          "claim": "Traceability is a formality for paperwork.",
+          "correction": "Traceability is what makes the comparison meaningful: it is the chain that connects the working standard to the national standard through unbroken calibrations, each with a stated uncertainty."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l9-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Produce an uncertainty budget for a measurement and identify which contribution dominates it.",
+      "steps": [
+        "Identify the measurand, the method, the instrument and the reference standard.",
+        "List the type A and type B contributions with their sources.",
+        "Combine them and apply a coverage factor.",
+        "State which contribution dominates and what would improve the result.",
+        "Determine the calibration interval from usage, environment and the observed drift history."
+      ],
+      "safety": [
+        "This is an analytical exercise on instrument specification and measurement practice.",
+        "Never adjust an instrument outside the scope of its manufacturer's procedure or without the authority to do so."
+      ],
+      "evidence": [
+        "The uncertainty budget with the source of each contribution.",
+        "The combined and expanded uncertainty and the reported result.",
+        "The justification for the calibration interval."
+      ]
     }
   ],
   "references": [],
@@ -99,7 +241,8 @@
     "sourceLessonId": "mi-l9",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -108,10 +251,21 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Calibration compares an instrument with a standard and quantifies the comparison; adjustment changes the instrument.",
+      "Traceability is an unbroken chain of calibrations to a national or international standard.",
+      "Combined uncertainty is the root-sum-square of independent contributions, expanded by a coverage factor."
+    ],
+    "educationalModels": [
+      "Type A and type B contributions combined by root-sum-square with k = 2 for expanded uncertainty.",
+      "Calibration interval reasoning based on the specification budget and observed drift."
+    ],
+    "illustrativeData": [
+      "Specification, standard uncertainty and stability figures used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Competence of testing and calibration laboratories as defined in the referenced laboratory competence standard."
+    ]
   }
 }

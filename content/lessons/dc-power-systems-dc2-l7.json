@@ -55,8 +55,16 @@
           ],
           "correctIndex": 2,
           "explanation": "Fully charged lead-acid OCV is ~12.6-12.8 V.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "The nominal 12 V is a cell-count convention, not the open-circuit reading.",
+            "A rested, fully charged lead-acid cell sits above 2 V each.",
+            "Six such cells give a little over 12.6 V."
+          ],
+          "misconceptions": {
+            "0": "That is closer to the fully discharged open-circuit voltage.",
+            "1": "12.0 V is the nominal rating, not the reading of a charged cell.",
+            "3": "14.4 V is a charging voltage for some chemistries, not the resting value."
+          },
           "assesses": [
             "dc-power-systems-dc2-l7-obj-1"
           ]
@@ -115,6 +123,141 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l7-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Cell / module",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The cell is the electrochemical unit; the module is a number of cells in a common package with a frame and junction box."
+        },
+        {
+          "term": "Electromotive force",
+          "symbol": "E",
+          "unit": "V",
+          "meaning": "The ideal open-circuit voltage of the cell from its chemistry."
+        },
+        {
+          "term": "State of charge",
+          "symbol": "SOC",
+          "unit": "%",
+          "meaning": "The fraction of the cell's stored charge remaining."
+        },
+        {
+          "term": "Open-circuit voltage",
+          "symbol": "V_oc",
+          "unit": "V",
+          "meaning": "The terminal voltage at zero current; related to state of charge non-linearly."
+        },
+        {
+          "term": "Depth of discharge",
+          "symbol": "DoD",
+          "unit": "%",
+          "meaning": "The fraction of the rated capacity that has been taken from the cell."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l7-x02",
+      "type": "equation",
+      "symbol": "E_cell",
+      "expression": "E_cell = E° − (RT/nF) ln(Q)",
+      "unit": "V",
+      "kind": "relationship",
+      "description": "The Nernst relationship connecting a cell's open-circuit voltage to the reaction quotient, the concentrations of the active species and the temperature.",
+      "assumptions": [
+        "The cell is in equilibrium, so the current is zero and the open-circuit voltage applies.",
+        "The activities of the reacting species approximate their concentrations.",
+        "The temperature is uniform and known."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l7-x03",
+      "type": "workedExample",
+      "heading": "Worked example — from chemistry to a measured battery voltage",
+      "given": [
+        {
+          "label": "Chemistry",
+          "value": "Lead-acid: Pb + PbO₂ + 2H₂SO₄ ↔ 2PbSO₄ + 2H₂O"
+        },
+        {
+          "label": "Standard cell potential",
+          "value": "approximately 2.04 V per cell"
+        },
+        {
+          "label": "Module",
+          "value": "6 cells in series, giving a nominal 12 V"
+        },
+        {
+          "label": "Measured open-circuit voltage",
+          "value": "12.7 V"
+        }
+      ],
+      "unknown": "Why a 12 V battery measures more than 12 V, and what the reading tells you about its state",
+      "method": [
+        "Step 1 — the nominal rating is a convention: 12 V describes a lead-acid battery built from six 2 V cells, whose open-circuit voltage at full charge is nearer 2.1 V each, giving 12.6 V.",
+        "Step 2 — the chemistry supports this: the Nernst equation shows the cell potential rising as the sulphuric acid concentration rises with charge, so a full cell sits above its standard potential.",
+        "Step 3 — the measurement: 12.7 V indicates a fully charged, rested lead-acid battery, not an over-charged one.",
+        "Step 4 — the converse: a rested battery at 12.2 V is around 50 % state of charge, and a battery below about 11.8 V rested is effectively discharged.",
+        "Step 5 — the limits of the inference: the mapping from voltage to state of charge depends on temperature, ageing and the charge history, so a single measurement is an estimate. The practical rule is that the open-circuit voltage sets a ceiling on the energy available, not a precise figure for it.",
+        "Step 6 — the lithium-ion contrast: Li-ion uses intercalation rather than a reversible bulk reaction, its open-circuit voltage is flatter against state of charge, and it therefore needs a coulomb counter or a voltage-soc model for a usable estimate."
+      ],
+      "result": "12.7 V open circuit indicates a fully charged, rested 12 V lead-acid battery; the nominal 12 V is a cell-count convention, not the working voltage.",
+      "unitCheck": "Six cells in series give volts in series; the standard potential is per cell and must be multiplied.",
+      "assumptions": [
+        "The battery is rested, so the open-circuit voltage reflects the rested state.",
+        "The chemistry is conventional flooded or sealed lead-acid."
+      ],
+      "limitations": [
+        "Voltage-to-state-of-charge mapping depends on temperature, ageing and charge history.",
+        "The example assumes the reading was taken at rest and with a high-impedance instrument."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l7-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A 12 V battery should measure exactly 12.0 V.",
+          "correction": "The nominal rating is a cell-count convention. A rested, fully charged lead-acid battery reads about 12.6-12.8 V, and the working voltage falls under load."
+        },
+        {
+          "claim": "Battery voltage is a reliable state-of-charge measurement.",
+          "correction": "It is an estimate with a wide tolerance, dependent on temperature, ageing and charge history, and it is a ceiling on available energy rather than a precise figure."
+        },
+        {
+          "claim": "All 12 V batteries behave the same.",
+          "correction": "Lead-acid and lithium-ion have different electrochemistry, different flatness of voltage against state of charge, and different end-of-discharge behaviour."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l7-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Measure the open-circuit voltage of a battery, interpret it against the chemistry, and state what it can and cannot tell you.",
+      "steps": [
+        "Identify the chemistry, the nominal voltage and the cell count from the data label.",
+        "Measure the open-circuit voltage with the battery rested and the load disconnected.",
+        "Interpret the reading against the expected range for that chemistry and state of charge.",
+        "Measure the voltage again under the load and calculate the drop.",
+        "State the limitations of the inference and what additional information would improve it."
+      ],
+      "safety": [
+        "Batteries deliver very high fault currents; use a fused source and the correct protective conductor.",
+        "Never short-circuit a battery: the current is limited only by its internal resistance and the consequences are fire and severe burns.",
+        "Do not open, puncture or disassemble a lithium cell under any circumstances."
+      ],
+      "evidence": [
+        "Battery identification and the measured open-circuit voltage.",
+        "The interpretation with the assumed chemistry and state of charge.",
+        "The loaded voltage and calculated drop, and the stated limitations."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +266,8 @@
     "sourceLessonId": "dc2-l7",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,9 +276,18 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "A cell's open-circuit voltage follows the Nernst relationship and depends on the concentrations of the reacting species and on temperature.",
+      "A lead-acid module uses six cells, each with a standard potential near 2.04 V, giving a nominal 12 V and a fully charged open-circuit voltage above 12.6 V.",
+      "State of charge estimated from open-circuit voltage is an approximation with a material uncertainty."
+    ],
+    "educationalModels": [
+      "The Nernst relationship used qualitatively to explain the rise in cell potential with charge.",
+      "The voltage-to-state-of-charge mapping treated as indicative rather than calibrated."
+    ],
+    "illustrativeData": [
+      "Cell potential, cell count and measured voltages used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

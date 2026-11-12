@@ -56,8 +56,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Nodal analysis applies KCL at each node.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Nodal analysis writes one equation per node.",
+            "Each equation is a statement about the currents leaving that node.",
+            "That is Kirchhoff's current law."
+          ],
+          "misconceptions": {
+            "0": "KVL is the loop law used by mesh analysis.",
+            "3": "Faraday's law concerns induced emf and is not used for nodal equations."
+          },
           "assesses": [
             "dc-power-systems-dc2-l2-obj-1"
           ]
@@ -116,6 +123,132 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l2-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Node",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A point of constant potential at which three or more conductors meet."
+        },
+        {
+          "term": "Reference node",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The node chosen as zero volts; the equation for it is omitted."
+        },
+        {
+          "term": "Conductance matrix",
+          "symbol": "G",
+          "unit": "S",
+          "meaning": "The matrix of branch conductances whose product with the node voltages gives the injected currents."
+        },
+        {
+          "term": "Injection",
+          "symbol": "I_i",
+          "unit": "A",
+          "meaning": "The current entering a node from an independent source."
+        },
+        {
+          "term": "Simultaneous equations",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The set of node equations solved together for the unknown node voltages."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l2-x02",
+      "type": "equation",
+      "symbol": "G·V = I",
+      "expression": "Σ_j G_ij (V_i − V_j) = I_i   for each non-reference node",
+      "unit": "A",
+      "kind": "relationship",
+      "description": "The nodal equation set: for each node, the sum of currents leaving through each branch equals the current injected into that node.",
+      "assumptions": [
+        "The network is linear.",
+        "All voltages are referenced to the chosen reference node.",
+        "Branches with a dependent source are handled by the modified nodal method."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l2-x03",
+      "type": "workedExample",
+      "heading": "Worked example — setting up the node equations and verifying them",
+      "given": [
+        {
+          "label": "Network",
+          "value": "Node 1: 12 V via 1 Ω, and 4 Ω to node 2; node 2: 6 V via 1 Ω, and 2 Ω to ground"
+        }
+      ],
+      "unknown": "The node voltages and the verification of the solution",
+      "method": [
+        "Step 1 — reference: choose the ground node; its equation is omitted because its voltage is zero by definition.",
+        "Step 2 — node 1: (12 − V1)/1 + (V1 − V2)/4 = 0.",
+        "Step 3 — node 2: (6 − V2)/1 + (V2 − V1)/4 + V2/2 = 0.",
+        "Step 4 — multiply through by 4: node 1 gives 48 − 4V1 + V1 − V2 = 0, so 3V1 + V2 = 48.",
+        "Step 5 — node 2 gives 24 − 4V2 + V2 − V1 + 2V2 = 0, so V1 + V2 = 24.",
+        "Step 6 — solving: from the second equation V1 = 24 − V2. Substituting into the first: 3(24 − V2) + V2 = 48, so 72 − 2V2 = 48, giving V2 = 12 V and V1 = 12 V.",
+        "Step 7 — verification by substitution: node 1: (12 − 12)/1 + (12 − 12)/4 = 0 ✓. Node 2: (6 − 12)/1 + (12 − 12)/4 + 12/2 = −6 + 0 + 6 = 0 ✓. Both residuals are zero, so the solution is consistent.",
+        "Step 8 — a second check by superposition: source A alone gives 8 V at node 1 and 4 V at node 2 with 4 A and 2 A load currents; source B alone gives 4 V and 2 V with 2 A and 1 A. The node voltages sum to 12 V and 12 V, and the load currents to 6 A, agreeing with the nodal result.",
+        "Step 9 — the lesson of the example: the verification step is not a formality. Had the substitution been skipped, a sign error would have produced a plausible but wrong pair of voltages."
+      ],
+      "result": "V1 = 12 V and V2 = 12 V, verified by substitution (both residuals zero) and by an independent superposition calculation.",
+      "unitCheck": "Each term in the node equations is a current in amperes, so the equations are dimensionally consistent before any solution is attempted.",
+      "assumptions": [
+        "Reference node at ground.",
+        "All sources are ideal with series resistances.",
+        "Linear network."
+      ],
+      "limitations": [
+        "The method requires care with source polarities; the substitution check is what detects a sign error.",
+        "It is more laborious than series and parallel reduction for simple networks."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l2-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Nodal analysis is always simpler than series and parallel reduction.",
+          "correction": "It is not. Use it for networks that cannot be reduced, and use reduction where it can."
+        },
+        {
+          "claim": "The reference node's equation must also be written.",
+          "correction": "It is omitted because the reference voltage is zero by definition."
+        },
+        {
+          "claim": "Solving the equations is the end of the method.",
+          "correction": "Verification against the original equations, or against a second method, is what confirms the solution."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l2-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Set up and solve node equations for a network, then verify the solution against the circuit equations.",
+      "steps": [
+        "Identify the nodes and choose the reference.",
+        "Write the equation for each non-reference node, stating the direction of every current.",
+        "Solve the simultaneous equations.",
+        "Substitute the answers back into the original equations.",
+        "Cross-check against a second method or a measurement and explain any difference."
+      ],
+      "safety": [
+        "Low-voltage DC only.",
+        "Choose the reference and the equation sign convention on paper before calculating."
+      ],
+      "evidence": [
+        "The node equations and their solution.",
+        "The substitution check.",
+        "The cross-check result."
+      ]
     }
   ],
   "references": [],
@@ -124,7 +257,8 @@
     "sourceLessonId": "dc2-l2",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -133,9 +267,17 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Kirchhoff's current law applied at each node produces a simultaneous linear system in the node voltages.",
+      "The reference node's equation is omitted by definition.",
+      "A solved system must be verified by substitution; sign errors are the common failure and substitution detects them."
+    ],
+    "educationalModels": [
+      "Linear resistive network with ideal sources and series resistances."
+    ],
+    "illustrativeData": [
+      "Network values used in the worked example, including the substitution and superposition checks."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

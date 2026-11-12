@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Separate sense leads eliminate lead/contact resistance.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Safety and accuracy are separate specifications.",
+            "The measurement category defines transient withstand at the point of work.",
+            "The category of the meter and the leads together defines the system."
+          ],
+          "misconceptions": {
+            "0": "Accuracy tells you nothing about whether the instrument survives the energy at the measurement point.",
+            "1": "A CAT II instrument must not be used at a distribution board."
+          },
           "assesses": [
             "measurement-instrumentation-mi-l4-obj-1"
           ]
@@ -115,6 +122,144 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l4-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Maximum input",
+          "symbol": "—",
+          "unit": "V",
+          "meaning": "Highest voltage that may be applied to an input socket or range."
+        },
+        {
+          "term": "Category rating",
+          "symbol": "CAT",
+          "unit": "—",
+          "meaning": "Transient withstand capability of the meter and leads at a defined installation point."
+        },
+        {
+          "term": "Fused input",
+          "symbol": "—",
+          "unit": "A",
+          "meaning": "Input with overcurrent protection whose rating is stated separately from the measurement range."
+        },
+        {
+          "term": "Prove the tester",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Verifying a test instrument on a known source before and after a measurement."
+        },
+        {
+          "term": "Dangerous voltage",
+          "symbol": "—",
+          "unit": "V",
+          "meaning": "Voltage above which contact is treated as capable of causing injury, as defined in the applicable standard."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l4-x02",
+      "type": "equation",
+      "symbol": "V_measured",
+      "expression": "V_measured = V_true − V_contact − V_lead",
+      "unit": "V",
+      "kind": "relationship",
+      "description": "How contact and lead resistance corrupt a voltage measurement, expressed as the contributions subtracted from the true value.",
+      "assumptions": [
+        "The current through the contact is known or can be estimated.",
+        "The contact and lead resistances are in series with the measurement path.",
+        "The instrument's own loading error is small compared with these."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l4-x03",
+      "type": "workedExample",
+      "heading": "Worked example — building a safe measurement plan",
+      "given": [
+        {
+          "label": "Task",
+          "value": "Measure a 48 V control supply"
+        },
+        {
+          "label": "Instrument",
+          "value": "CAT III 600 V multimeter, 10 MΩ"
+        },
+        {
+          "label": "Probes",
+          "value": "CAT III rated, tip condition good"
+        },
+        {
+          "label": "Environment",
+          "value": "panel with prospective fault current above 6 kA"
+        },
+        {
+          "label": "Available ranges",
+          "value": "600 V and 60 V DC"
+        }
+      ],
+      "unknown": "The safe and correct measurement plan",
+      "method": [
+        "Step 1 — category: the measurement is at a distribution point, so the meter and leads must be CAT III rated or better. A CAT II instrument is not acceptable regardless of its accuracy.",
+        "Step 2 — maximum input: the 60 V range is appropriate for a 48 V supply and gives better resolution; the 600 V range would still be within the absolute maximum input but is the wrong range for the measurement.",
+        "Step 3 — prove the tester: verify the meter on a known source before and after the measurement, so a failed instrument cannot produce a false 'no voltage' result.",
+        "Step 4 — measure across the supply terminals, with the black probe on the reference (0 V) rail and the red probe on the +48 V rail, and record the value with its uncertainty.",
+        "Step 5 — interpret: 48.0 V ± 0.3 V is within the nominal band; a reading of 0.0 V triggers the prove-the-tester check, not a component replacement.",
+        "Step 6 — personal protective equipment and the panel's own procedure apply as well; the measurement plan does not replace them."
+      ],
+      "result": "CAT III instrument, 60 V range, prove-test-prove, measured across the supply with the uncertainty recorded.",
+      "unitCheck": "Not applicable; this is a procedure and specification exercise with no numerical result beyond the recorded reading.",
+      "assumptions": [
+        "The panel's isolation and access procedure has been followed before probing.",
+        "The known source used to verify the tester is appropriate to the measurement."
+      ],
+      "limitations": [
+        "This is an educational model of measurement practice; site procedures and the applicable standard take precedence.",
+        "It does not cover the personal protective equipment, access or permit requirements of real work."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l4-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "An accurate meter is a safe meter.",
+          "correction": "Accuracy and safety are separate specifications. The measurement category and the leads determine whether the instrument survives the energy at the measurement point."
+        },
+        {
+          "claim": "A blown input fuse is a minor inconvenience.",
+          "correction": "It may indicate that the instrument was asked to carry more than it could, or it may be the only thing standing between the operator and a dangerous voltage."
+        },
+        {
+          "claim": "Reading zero volts proves the circuit is dead.",
+          "correction": "It proves only that the instrument indicated zero. Prove the tester, and measure at the point of work."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l4-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Produce a measurement plan for a stated task that addresses mode, range, category, instrument condition, reference point and verification.",
+      "steps": [
+        "State the quantity to be measured, the point of measurement and the reference.",
+        "Select the instrument range and confirm the maximum input for the range and socket.",
+        "Confirm the measurement category of the instrument and its leads against the installation point.",
+        "Write the prove-the-tester sequence into the plan.",
+        "State what you will do if the reading is unexpected."
+      ],
+      "safety": [
+        "This is a planning exercise. Real measurement work requires the site procedure, appropriate PPE and access authorisation.",
+        "Never measure beyond the maximum input of the range or socket in use."
+      ],
+      "evidence": [
+        "The completed measurement plan.",
+        "The category and maximum input confirmation for the chosen instrument.",
+        "The contingency for an unexpected reading."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +268,8 @@
     "sourceLessonId": "mi-l4",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,10 +278,21 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Measurement safety is governed by transient withstand (category rating) and by the maximum input, independently of accuracy.",
+      "An instrument that has not been verified provides no evidence about the circuit.",
+      "A measurement error can be decomposed into contributions from the circuit, the connection and the instrument."
+    ],
+    "educationalModels": [
+      "The error decomposition used to explain contact and lead contributions.",
+      "A structured measurement-plan template."
+    ],
+    "illustrativeData": [
+      "Circuit, instrument and environment values used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Measurement category marking and maximum input requirements as set out in the referenced measurement equipment safety standard."
+    ]
   }
 }

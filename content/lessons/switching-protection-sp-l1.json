@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "No zero crossing makes arc extinction harder in DC.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Breaking capacity answers a different question from the operational current rating.",
+            "Consider what happens when the contacts open onto a fault.",
+            "The fault current is set by the network, not by the load."
+          ],
+          "misconceptions": {
+            "0": "The operational current rating governs the load, not the fault.",
+            "1": "An isolator is a device with an isolating function and a means of securing it."
+          },
           "assesses": [
             "switching-protection-sp-l1-obj-1"
           ]
@@ -72,8 +79,15 @@
           ],
           "correctIndex": 1,
           "explanation": "AC-only switches may not extinguish DC arcs.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Utilisation categories define the type of load the device may switch.",
+            "AC-1 covers resistive or lightly inductive loads; AC-3 covers motor starting.",
+            "Read the rating from the column that matches the duty."
+          ],
+          "misconceptions": {
+            "0": "DC switching is harder because the arc has no current zero to extinguish it.",
+            "1": "The rating printed on the case is usually the AC-1 value."
+          },
           "assesses": [
             "switching-protection-sp-l1-obj-2"
           ]
@@ -138,6 +152,141 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "switching-protection-sp-l1-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Rated operational voltage (Ue)",
+          "symbol": "Ue",
+          "unit": "V",
+          "meaning": "Maximum voltage the device can be used at in normal service."
+        },
+        {
+          "term": "Rated operational current (Ie)",
+          "symbol": "Ie",
+          "unit": "A",
+          "meaning": "Maximum current the device can carry continuously under its rated conditions."
+        },
+        {
+          "term": "Rated impulse withstand (Uimp)",
+          "symbol": "Uimp",
+          "unit": "kV",
+          "meaning": "Peak withstand of the device's insulation against transient overvoltage."
+        },
+        {
+          "term": "Making capacity",
+          "symbol": "Im",
+          "unit": "A",
+          "meaning": "Peak current the contacts can make (close onto) at the rated voltage."
+        },
+        {
+          "term": "Breaking capacity",
+          "symbol": "Ic",
+          "unit": "A",
+          "meaning": "Current the device can interrupt at the rated voltage."
+        },
+        {
+          "term": "Utilisation category",
+          "symbol": "AC-1, DC-3",
+          "unit": "—",
+          "meaning": "The type of load the device is rated for, including inrush and switching behaviour."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l1-x02",
+      "type": "equation",
+      "symbol": "P_duty",
+      "expression": "P_duty ≈ Ue × Ie",
+      "unit": "VA",
+      "kind": "relationship",
+      "description": "Apparent power a switching device must handle in continuous duty, used as a first screening check against the load.",
+      "assumptions": [
+        "Continuous duty; intermittent and short-time duty ratings are higher.",
+        "The utilisation category is appropriate for the load, which is the dominant factor.",
+        "The value is an apparent power, so the power factor is not included."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l1-x03",
+      "type": "workedExample",
+      "heading": "Worked example — screening a switch against a load",
+      "given": [
+        {
+          "label": "Load",
+          "value": "16 A at 230 V AC, resistive (utilisation AC-1)"
+        },
+        {
+          "label": "Candidate switch",
+          "value": "Ue 415 V, Ie 25 A, AC-1, making capacity 40 kA"
+        },
+        {
+          "label": "Prospective fault current at the switch",
+          "value": "20 kA"
+        }
+      ],
+      "unknown": "Whether the switch is suitable, and what must still be checked",
+      "method": [
+        "Step 1 — apparent power: 230 × 16 = 3680 VA, so the switch's 415 V / 25 A rating is adequate for the load current and voltage.",
+        "Step 2 — utilisation category: AC-1 covers resistive loads; if the load were a motor it would need AC-3, which changes the rating entirely.",
+        "Step 3 — making capacity: when the contacts close onto a fault, the peak current is the prospective fault current of 20 kA. The switch's 40 kA making capacity covers it, so the contacts will not weld.",
+        "Step 4 — breaking capacity: the switch must also be able to interrupt the fault it is called upon to clear. The 25 A operational rating says nothing about that; the short-circuit withstand must be checked separately.",
+        "Step 5 — conclusion: suitable for the load and for making onto the fault, provided the short-circuit withstand rating is at least 20 kA. That is the remaining check.",
+        "Step 6 — the general point: operational ratings and short-circuit ratings answer different questions, and a device can be entirely correct on one and inadequate on the other."
+      ],
+      "result": "Suitable for the load and for making onto the fault; short-circuit withstand of at least 20 kA still to be confirmed.",
+      "unitCheck": "V × A gives VA, an apparent power; the making and withstand values are compared in the same units as the fault current.",
+      "assumptions": [
+        "The prospective fault current is taken as the maximum credible value at the switch's position.",
+        "The switch is installed in a manner that preserves its rated conditions."
+      ],
+      "limitations": [
+        "The screen does not replace the coordination or temperature checks.",
+        "Utilisation categories are defined for specific switching duties; a mixed load may require a different rating."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l1-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A switch rated 25 A will interrupt any fault current.",
+          "correction": "Operational current rating and short-circuit withstand are independent. A switch can be fully adequate for the load and still be destroyed by the fault it is asked to clear."
+        },
+        {
+          "claim": "The voltage rating of a switch is all that matters.",
+          "correction": "Utilisation category determines whether the device can handle the load's switching behaviour; the duty, not just the current, governs the selection."
+        },
+        {
+          "claim": "A switch used to isolate a circuit is as good as an isolator.",
+          "correction": "A switch may lack an isolating function, may not be lockable, and may be operated by others. An isolator is a device with an isolating function and a means of securing it."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l1-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Audit a switching device against a stated load and fault condition, and identify the ratings that are not yet confirmed.",
+      "steps": [
+        "Record the load: voltage, current, duty and utilisation category.",
+        "Record the device's operational ratings and its short-circuit ratings.",
+        "Compare the making capacity with the prospective fault current.",
+        "Identify the ratings that remain unconfirmed and the evidence needed.",
+        "State the condition under which the device must be replaced or supplemented."
+      ],
+      "safety": [
+        "This is an analytical exercise on device data.",
+        "Never rely on a switch as an isolator unless it is rated and designated for that function."
+      ],
+      "evidence": [
+        "The load and device data compared.",
+        "The outstanding ratings and the evidence required to close them."
+      ]
     }
   ],
   "references": [],
@@ -146,7 +295,8 @@
     "sourceLessonId": "sp-l1",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -155,10 +305,20 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Operational ratings (voltage, current, utilisation category) and short-circuit withstand (making and breaking capacity) are independent specifications.",
+      "Making capacity must exceed the prospective fault current because the peak current flows as the contacts close.",
+      "DC interruption is harder than AC because the arc has no current zero to extinguish it."
+    ],
+    "educationalModels": [
+      "Apparent power screen used only as a first pass before the short-circuit checks."
+    ],
+    "illustrativeData": [
+      "Load, device and fault current values used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Switching device ratings, utilisation categories and short-circuit withstand as set out in the referenced switchgear standards."
+    ]
   }
 }

@@ -56,8 +56,15 @@
           ],
           "correctIndex": 0,
           "explanation": "4 - 1.5 - 2.5 = 0.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "KCL is conservation of charge at a node.",
+            "Give currents entering a positive sign and currents leaving a negative sign.",
+            "4 minus 1.5 minus 2.5."
+          ],
+          "misconceptions": {
+            "1": "That is the total current entering the node, not the residual.",
+            "2": "A negative residual means the sign convention has been applied wrongly, not that charge is being destroyed."
+          },
           "assesses": [
             "dc-power-systems-dc2-l1-obj-1"
           ]
@@ -73,8 +80,15 @@
           ],
           "correctIndex": 0,
           "explanation": "12 - 5 - 7 = 0.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "KVL is conservation of energy around a closed loop.",
+            "Write rises positive and drops negative as you traverse the loop.",
+            "12 minus 5 minus 7."
+          ],
+          "misconceptions": {
+            "1": "That is the source voltage, not the residual around the loop.",
+            "3": "That is one of the individual drops in the loop."
+          },
           "assesses": [
             "dc-power-systems-dc2-l1-obj-2"
           ]
@@ -133,6 +147,131 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l1-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Kirchhoff's current law (KCL)",
+          "symbol": "ΣI = 0",
+          "unit": "A",
+          "meaning": "The algebraic sum of currents at a node is zero; the consequence of charge conservation."
+        },
+        {
+          "term": "Kirchhoff's voltage law (KVL)",
+          "symbol": "ΣV = 0",
+          "unit": "V",
+          "meaning": "The algebraic sum of voltages around a closed loop is zero; the consequence of energy conservation."
+        },
+        {
+          "term": "Residual",
+          "symbol": "—",
+          "unit": "A or V",
+          "meaning": "The algebraic sum computed for a node or loop; it should be zero, and a non-zero residual is a signal of an error."
+        },
+        {
+          "term": "Reference direction",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The assumed direction of a current or voltage, used to fix the sign convention."
+        },
+        {
+          "term": "Independent node",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A node that is not connected directly to the reference node."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l1-x02",
+      "type": "equation",
+      "symbol": "Σ",
+      "expression": "KCL: Σ I_in = Σ I_out      KVL: Σ V_rises = Σ V_drops",
+      "unit": "A / V",
+      "kind": "definition",
+      "description": "The two Kirchhoff laws in their practical, signed form, used to write the equations of a circuit analysis.",
+      "assumptions": [
+        "Charge and energy are conserved; the laws hold for lumped elements in steady state.",
+        "Every current and voltage has an assigned reference direction before the equations are written.",
+        "Connections are ideal: no charge is stored at a node in the steady state."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l1-x03",
+      "type": "workedExample",
+      "heading": "Worked example — using a residual to catch a sign error",
+      "given": [
+        {
+          "label": "Node",
+          "value": "4 A entering, 1.5 A and 2.5 A leaving"
+        },
+        {
+          "label": "Loop",
+          "value": "12 V source, drops of 5 V and 7 V"
+        }
+      ],
+      "unknown": "The residuals at the node and around the loop, and what a non-zero residual indicates",
+      "method": [
+        "Step 1 — node: assign 'entering' a positive sign and 'leaving' a negative one. Residual = 4 − 1.5 − 2.5 = 0 A, so the node equation is satisfied as written.",
+        "Step 2 — loop: traverse the loop in one direction and write rises positive, drops negative. Residual = 12 − 5 − 7 = 0 V, so the loop equation is satisfied.",
+        "Step 3 — the value of the residual: it is the single most useful check in hand analysis. A non-zero residual means a sign error, a missing branch or an arithmetic mistake, and it localises the problem to that node or loop.",
+        "Step 4 — a worked failure: if the loop is written as 12 − 5 + 7 = 14 V, the residual is not zero. The correction is to check the direction of each drop against the traversal direction, not to adjust the numbers to make it balance.",
+        "Step 5 — the discipline this establishes: write the reference directions first, compute the residual before using the result, and never carry an unbalanced equation into a later step."
+      ],
+      "result": "Node residual 0 A and loop residual 0 V; a non-zero residual identifies a sign or arithmetic error in that equation.",
+      "unitCheck": "The node residual is in amperes and the loop residual in volts, matching the quantities summed.",
+      "assumptions": [
+        "The currents given are steady-state values with the directions as stated.",
+        "The circuit contains no charge storage at the node considered."
+      ],
+      "limitations": [
+        "KCL and KVL are necessary but not sufficient: element behaviour (Ohm's law) supplies the third equation per branch.",
+        "They do not describe transient behaviour or energy storage."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l1-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Current is used up as it passes through a component.",
+          "correction": "Current is conserved: KCL at every node. Voltage is summed around a loop; energy is what is converted."
+        },
+        {
+          "claim": "KCL and KVL are consequences of Ohm's law.",
+          "correction": "They are consequences of charge and energy conservation and apply to every circuit, ohmic or not."
+        },
+        {
+          "claim": "A residual that does not balance can be adjusted away.",
+          "correction": "A non-zero residual is a report of an error in your equations. Find the sign or arithmetic mistake rather than balancing the numbers."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l1-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Write node and loop equations for a small circuit, check each residual, and locate an induced error.",
+      "steps": [
+        "Draw the circuit and assign reference directions to every current and voltage.",
+        "Write the node equation for each independent node and check its residual.",
+        "Write the loop equation for each independent loop and check its residual.",
+        "Introduce a deliberate sign error and confirm that the residual detects it.",
+        "Record the reference-direction diagram alongside the equations."
+      ],
+      "safety": [
+        "Analytical exercise on a low-voltage DC circuit.",
+        "Keep the reference-direction record with the equations; it is the only way another engineer can check the work."
+      ],
+      "evidence": [
+        "The reference-direction diagram.",
+        "The node and loop equations with their residuals.",
+        "The deliberate-error check."
+      ]
     }
   ],
   "references": [],
@@ -141,7 +280,8 @@
     "sourceLessonId": "dc2-l1",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -150,9 +290,18 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Kirchhoff's current law expresses charge conservation at a node.",
+      "Kirchhoff's voltage law expresses energy conservation around a loop.",
+      "Both require an explicit sign convention, and both are checked by computing a residual that must be zero."
+    ],
+    "educationalModels": [
+      "Steady-state lumped circuit with ideal connections.",
+      "The deliberate sign error used to demonstrate the residual check."
+    ],
+    "illustrativeData": [
+      "Node and loop values used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

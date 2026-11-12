@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Coil (control) and contacts (power) have separate ratings.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "The coil circuit and the contact circuit are separate and separately rated.",
+            "Coil power is dissipated for as long as the contactor is energised.",
+            "The contact rating must be read from the column for the load's utilisation category."
+          ],
+          "misconceptions": {
+            "0": "The coil rating is a control-circuit requirement and says nothing about switching duty.",
+            "1": "The rating printed on the case is usually the AC-1 column, not the motor duty."
+          },
           "assesses": [
             "switching-protection-sp-l2-obj-1"
           ]
@@ -121,6 +128,136 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "switching-protection-sp-l2-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Contactor",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Electromagnetically operated switch for frequent switching of loads, with separate coil and contact circuits."
+        },
+        {
+          "term": "Auxiliary contact",
+          "symbol": "NO / NC",
+          "unit": "—",
+          "meaning": "Contact added to a contactor to provide status feedback or interlocking."
+        },
+        {
+          "term": "Electrical and mechanical life",
+          "symbol": "—",
+          "unit": "operations",
+          "meaning": "Rated number of operations; electrical life counts those that break load current."
+        },
+        {
+          "term": "Pick-up / drop-out",
+          "symbol": "—",
+          "unit": "% of Ue",
+          "meaning": "Coil voltages at which the contacts operate and release."
+        },
+        {
+          "term": "Making / breaking capacity",
+          "symbol": "—",
+          "unit": "A",
+          "meaning": "Peak currents the main contacts can make onto a fault and interrupt."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l2-x02",
+      "type": "equation",
+      "symbol": "P_coil",
+      "expression": "P_coil = U_coil × I_coil   (and I_coil ≈ U_coil / R_coil)",
+      "unit": "W",
+      "kind": "relationship",
+      "description": "Power drawn by a contactor or relay coil, and the holding current it draws when the contacts are closed.",
+      "assumptions": [
+        "The coil voltage is at its rated value.",
+        "Coil resistance is taken as constant; real coils warm, so holding current falls after energisation.",
+        "The coil power is dissipated continuously while energised, so it contributes to enclosure heat."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l2-x03",
+      "type": "workedExample",
+      "heading": "Worked example — coil duty and the contact rating that actually matters",
+      "given": [
+        {
+          "label": "Contactor",
+          "value": "24 V DC coil, 4 A, 3 poles, utilisation AC-3"
+        },
+        {
+          "label": "Load",
+          "value": "3-phase motor, 6 A per pole, cos φ 0.8"
+        },
+        {
+          "label": "Control",
+          "value": "Coil energised continuously during operation"
+        }
+      ],
+      "unknown": "The coil duty and whether the contactor is correctly rated",
+      "method": [
+        "Step 1 — coil power: 24 × 4 = 96 W, dissipated for as long as the contactor is energised. In a control panel with several contactors this is a real heat load and must be included in the enclosure's thermal assessment.",
+        "Step 2 — contact rating: the load is a motor, so the utilisation category must be AC-3. The candidate is marked AC-3, so the category is satisfied.",
+        "Step 3 — current: the load draws 6 A per pole against a rating determined by the AC-3 category, which for a given frame size is lower than the AC-1 rating. The 6 A must be compared with the AC-3 rating, not with any rating printed on the case.",
+        "Step 4 — making capacity: on closure the contactors make onto the motor's locked-rotor current, which is several times the running current. The making capacity must cover it.",
+        "Step 5 — conclusion: the coil duty is manageable but must be counted in the panel heat load; the contact rating must be read from the AC-3 column of the datasheet, which is where most real mis-selections occur.",
+        "Step 6 — the general point: the number printed on the case is often the AC-1 rating, and the category is what actually governs."
+      ],
+      "result": "Coil duty 96 W continuous, to be included in the panel heat budget; contacts verified against the AC-3 column and the locked-rotor making current.",
+      "unitCheck": "V × A gives W for the coil; the contact currents compare directly in amperes.",
+      "assumptions": [
+        "The coil is energised for the whole operating period.",
+        "Motor locked-rotor current is taken from the motor data for the making check."
+      ],
+      "limitations": [
+        "Coil power falls as the coil warms, so the cold value is the design case.",
+        "The panel heat assessment must consider the worst-case combination of coils energised."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l2-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "The rating printed on the contactor applies to the motor load.",
+          "correction": "It is usually the AC-1 rating. Motor duty requires the AC-3 column, which is lower."
+        },
+        {
+          "claim": "The coil rating tells you how much the contactor can switch.",
+          "correction": "The coil rating is the control circuit's requirement. The contact rating determines the switching duty."
+        },
+        {
+          "claim": "Auxiliary contacts are for indication only.",
+          "correction": "They are commonly used for interlocking, so that a second contactor cannot be made before the first has released, and for permissive starts."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l2-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Audit a contactor selection against a motor load and quantify the control-circuit heat contribution.",
+      "steps": [
+        "Record the load duty and category required.",
+        "Read the contact ratings from the correct column of the datasheet.",
+        "Check making capacity against locked-rotor current.",
+        "Calculate the coil power and the number of coils energised simultaneously.",
+        "State the enclosure thermal implication and any action."
+      ],
+      "safety": [
+        "Analytical exercise on device data and the installation's own records.",
+        "Do not operate contactors under load to test making or breaking capacity."
+      ],
+      "evidence": [
+        "The category-appropriate ratings and the locked-rotor comparison.",
+        "Coil power and simultaneous energised count.",
+        "The stated heat implication."
+      ]
     }
   ],
   "references": [],
@@ -129,7 +266,8 @@
     "sourceLessonId": "sp-l2",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -138,10 +276,20 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Coil and contact circuits are separate with separate ratings.",
+      "Utilisation categories define the switching duty and the rating that applies with it.",
+      "Making capacity must exceed the inrush of the connected load."
+    ],
+    "educationalModels": [
+      "Coil resistance treated as constant for the continuous-duty calculation."
+    ],
+    "illustrativeData": [
+      "Coil, load and duty values used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Utilisation category definitions and rated currents as set out in the referenced switchgear standards."
+    ]
   }
 }

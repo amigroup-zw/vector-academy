@@ -289,8 +289,7 @@ converts every remaining legacy text lesson into a structured document:
   into the folder registers it. Every document is schema-validated at load, so
   an invalid document fails the build.
 
-### 7.4 Authored upgrade — Electrical Fundamentals (7 lessons)
-The seven lessons of **Electrical Fundamentals and Safe Fault-Finding** have been
+### 7.4 Authored upgrade — Electrical Fundamentals (7 lessons)The seven lessons of **Electrical Fundamentals and Safe Fault-Finding** have been
 rewritten to the authored standard and are no longer flagged for review:
 
 | Document | Depth |
@@ -312,7 +311,34 @@ with edition and verification status, and a classified integrity record.
 Register status after this upgrade: **11 authored documents** (4 Solar PV +
 7 Electrical Fundamentals) and **32 migrated documents** pending review.
 
-### 7.5 Deliberately not done in this phase
+### 7.5 Content enrichment pipeline (all remaining courses)
+A second reproducible tool, `build/enrich-legacy-content.mjs`
+(`npm run content:migrate` → `npm run content:enrich`), attaches curated
+engineering material to the migrated documents. The banks live in
+`content/enrichment/` and are authored by a subject-matter reviewer:
+
+- `content/enrichment/<course>.json` — per lesson: terminology with units,
+  the governing equation with its assumptions, a worked example with method,
+  unit check and stated limitations, common misconceptions, a practical
+  activity with safety notes, and a classified technical integrity record.
+- `content/enrichment/feedback.json` — per knowledge question: progressive
+  hints and misconception feedback for each distractor.
+
+**Result: all 32 migrated documents now carry** terminology, an equation, a
+worked example, misconceptions, a practical activity, an applied open response,
+references, question feedback on every question, and a classified integrity
+record — while remaining flagged `requiresReview` for sign-off.
+
+Enrichment is deterministic and idempotent: the tool filters and rebuilds the
+blocks it owns (`<lessonId>-xNN`), so running it repeatedly produces identical
+output. A content test enforces the enrichment invariants, so a document cannot
+silently lose its engineering blocks or its question feedback.
+
+Register status: **11 authored** documents (Solar PV pilot + Electrical
+Fundamentals), **32 migrated and enriched** documents pending review, 43
+structured lessons, 6 legacy laboratory and assessment lessons.
+
+### 7.6 Deliberately not done in this phase
 - A full in-browser authoring editor (WYSIWYG) — the file-based contribution
   workflow with schema validation is the agreed route for now.
 - The content upgrade of the remaining **32 migrated documents** (DC Power

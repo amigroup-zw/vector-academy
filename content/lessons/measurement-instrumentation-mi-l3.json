@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Averaging meters underestimate non-sinusoidal waveforms.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "The instrument and the source form a potential divider.",
+            "ε = R_s / (R_s + R_m).",
+            "Compare the source resistance with the input impedance."
+          ],
+          "misconceptions": {
+            "0": "The loading error is always negative: the meter reads low.",
+            "1": "A reading above the true value indicates a different problem entirely."
+          },
           "assesses": [
             "measurement-instrumentation-mi-l3-obj-1"
           ]
@@ -115,6 +122,140 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l3-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Loading error",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Difference between the true quantity and the indicated quantity caused by the instrument's own impedance."
+        },
+        {
+          "term": "Source impedance",
+          "symbol": "R_s",
+          "unit": "Ω",
+          "meaning": "Thevenin resistance of the measured source; sets the severity of loading."
+        },
+        {
+          "term": "Input impedance",
+          "symbol": "R_m",
+          "unit": "Ω",
+          "meaning": "Resistance presented by the instrument to the measured circuit."
+        },
+        {
+          "term": "Buffer",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "High-input-impedance, low-output-impedance stage used to prevent loading."
+        },
+        {
+          "term": "Guard",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A driven shield around a measurement lead used to reduce capacitive leakage in high-impedance measurements."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l3-x02",
+      "type": "equation",
+      "symbol": "ε_load",
+      "expression": "ε_load = R_s / (R_s + R_m)    (fractional error)",
+      "unit": "—",
+      "kind": "relationship",
+      "description": "Fractional loading error of a voltage measurement on a source of impedance R_s measured by an instrument of input impedance R_m. The error is always negative: the instrument reads low.",
+      "assumptions": [
+        "The source is adequately described by a Thevenin equivalent.",
+        "The instrument input is purely resistive.",
+        "No other instrument is connected to the same point.",
+        "The source voltage does not change when the instrument is connected."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l3-x03",
+      "type": "workedExample",
+      "heading": "Worked example — when loading stops being negligible",
+      "given": [
+        {
+          "label": "Source impedance",
+          "value": "470 kΩ"
+        },
+        {
+          "label": "Instrument",
+          "value": "10 MΩ input impedance"
+        },
+        {
+          "label": "True source voltage",
+          "value": "2.500 V"
+        },
+        {
+          "label": "Permitted error",
+          "value": "0.5 %"
+        }
+      ],
+      "unknown": "The indicated voltage, the fractional error, and whether the measurement meets the requirement",
+      "method": [
+        "Step 1 — indicated voltage: 2.500 × 10 / (0.47 + 10) = 2.388 V.",
+        "Step 2 — error: 2.388 − 2.500 = −0.112 V, a fractional error of 0.0448, i.e. 4.48 %.",
+        "Step 3 — requirement: 4.48 % against a 0.5 % requirement fails by a factor of nine.",
+        "Step 4 — what would fix it: a 100 MΩ instrument gives an error of 0.47 %, still marginal; a 1 GΩ instrument gives 0.047 %. Alternatively, buffer the source at the measurement point, which is the standard solution in instrumentation.",
+        "Step 5 — the general rule: the 'ten times' rule of thumb (R_m at least ten times R_s) is a floor, not a target. For a 0.5 % requirement the ratio must be at least 200."
+      ],
+      "result": "Indicated 2.388 V, error −4.48 %, failing a 0.5 % requirement; a buffered measurement or an instrument of at least 200× the source impedance is required.",
+      "unitCheck": "The error fraction is dimensionless, so it can be compared directly with a percentage requirement.",
+      "assumptions": [
+        "The source is a Thevenin equivalent at the measurement frequency.",
+        "The stated input impedance applies to the range in use."
+      ],
+      "limitations": [
+        "At high frequency the instrument's input is capacitive as well as resistive and the simple divider model no longer holds.",
+        "A real source may be current-limited, in which case the observed reading is the only reliable evidence."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l3-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A 10 MΩ instrument is accurate enough for everything.",
+          "correction": "It is accurate enough only when the source impedance is small compared with it. A 470 kΩ source already produces a 4.5 % error."
+        },
+        {
+          "claim": "Loading errors can be positive or negative.",
+          "correction": "They are always negative: the meter can only reduce the voltage it measures. A reading above the true value indicates a different problem."
+        },
+        {
+          "claim": "Buffering the source is optional if the reading looks plausible.",
+          "correction": "A plausible-looking reading can carry a systematic error. Decide the required accuracy first, then choose the measurement arrangement."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l3-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Estimate and verify the loading error in a real measurement, and decide whether the measurement supports the decision being made.",
+      "steps": [
+        "Estimate the source impedance of the node to be measured from the circuit data.",
+        "Calculate the expected loading error for the instrument in use.",
+        "Take the measurement and compare it with the corrected expectation.",
+        "Decide whether the measurement is fit for its purpose and record the reasoning.",
+        "State what change to the measurement arrangement would be required to improve it."
+      ],
+      "safety": [
+        "Low-voltage DC only.",
+        "Do not defeat any protection to obtain a reading."
+      ],
+      "evidence": [
+        "Source impedance estimate and the predicted loading error.",
+        "Measured and corrected values.",
+        "A fitness-for-purpose statement with the reasoning."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +264,8 @@
     "sourceLessonId": "mi-l3",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,9 +274,18 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "A measuring instrument loads the circuit through its input impedance; the resulting error is a voltage divider between the source impedance and the input impedance.",
+      "Loading error is always negative and is systematic, not random.",
+      "Buffered instrumentation exists specifically to defeat loading."
+    ],
+    "educationalModels": [
+      "Thevenin source model for the loading calculation.",
+      "The 'ten times' rule of thumb used only as a floor, with the requirement-derived ratio stated."
+    ],
+    "illustrativeData": [
+      "Source impedance and instrument impedance used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

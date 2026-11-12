@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "V_m = V_s * 10/(1+10) = 0.909 V_s, ~9.1% error.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "A voltmeter indicates the potential of one probe relative to the other.",
+            "Reversing the probes reverses the sign of the indication.",
+            "The magnitude, not the sign, carries the circuit information."
+          ],
+          "misconceptions": {
+            "0": "A negative sign indicates probe orientation, not a fault in the circuit.",
+            "1": "The absolute value is the useful part of the indication."
+          },
           "assesses": [
             "measurement-instrumentation-mi-l2-obj-1"
           ]
@@ -115,6 +122,140 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l2-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Probe",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Test lead terminating in a contact point; its tip condition and insulation integrity are part of the measurement system."
+        },
+        {
+          "term": "Polarity",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Which probe is connected to the higher potential; reversing the probes reverses the sign of the reading."
+        },
+        {
+          "term": "Contact resistance",
+          "symbol": "—",
+          "unit": "Ω",
+          "meaning": "Resistance at the probe-to-circuit interface; significant in low-resistance measurement."
+        },
+        {
+          "term": "Reference point",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The node against which the measurement is made."
+        },
+        {
+          "term": "Fused input",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Input protection against overcurrent; the fuse rating and the category of the input must both be respected."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l2-x02",
+      "type": "equation",
+      "symbol": "V_measured",
+      "expression": "V_measured = V_red − V_black",
+      "unit": "V",
+      "kind": "definition",
+      "description": "A voltmeter indicates the potential of the red probe relative to the black probe; reversing the probes reverses the sign of the indication.",
+      "assumptions": [
+        "The reference lead is connected to the intended reference point.",
+        "Both leads are within their insulation and category rating.",
+        "Contact resistance is negligible compared with the circuit being measured."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l2-x03",
+      "type": "workedExample",
+      "heading": "Worked example — a reversed probe and a misleading indication",
+      "given": [
+        {
+          "label": "Circuit",
+          "value": "12 V supply, lamp in series"
+        },
+        {
+          "label": "Probes",
+          "value": "connected red to negative and black to positive"
+        },
+        {
+          "label": "Indication",
+          "value": "-11.98 V"
+        },
+        {
+          "label": "Second condition",
+          "value": "one probe touching a corroded terminal with 4 Ω of contact resistance"
+        }
+      ],
+      "unknown": "What each indication means, and what it tells you about the circuit",
+      "method": [
+        "Step 1 — the negative indication is a polarity statement, not a fault: the meter is reporting the potential of the black probe relative to the red, and the red probe was on the negative terminal.",
+        "Step 2 — the magnitude is the useful information: 11.98 V rather than 12.00 V indicates a small drop, consistent with the source's internal resistance under load.",
+        "Step 3 — the second condition is more concerning. A contact resistance of 4 Ω in series with the measurement path adds a voltage drop of I × 4 Ω. At a lamp current of 1.75 A that is 7 V, which would appear as an error in the reading.",
+        "Step 4 — the mitigation: measure across the component of interest, not across a pair of connections that include a suspect joint; and check probe tip condition before trusting a reading that does not make sense.",
+        "Step 5 — the general rule: an indication is the difference between two points, and every point in between contributes to the result. Choose the points deliberately."
+      ],
+      "result": "The negative reading is a polarity error, not a fault; the contact resistance can introduce a several-volt error that has nothing to do with the component being measured.",
+      "unitCheck": "Current times contact resistance gives volts, directly comparable with the reading.",
+      "assumptions": [
+        "The lamp current is 1.75 A, as calculated for a 12 V 21 W lamp.",
+        "The contact resistance figure is representative of a corroded terminal."
+      ],
+      "limitations": [
+        "The effect of contact resistance depends on the current through it, so the same joint may be acceptable in a control circuit and unacceptable in a power circuit.",
+        "The actual contact resistance of a probe on a particular surface must be measured, not assumed."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l2-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A negative voltage reading means the polarity is wrong in the circuit.",
+          "correction": "It means the probes are reversed, or that the measured point really is at a lower potential. Establish the reference before concluding anything."
+        },
+        {
+          "claim": "Probes only need to make good contact with the conductor.",
+          "correction": "They must also be within their insulation and category rating, and their tip condition determines the contact resistance that enters the measurement."
+        },
+        {
+          "claim": "Measuring across a whole assembly gives the component's voltage.",
+          "correction": "It gives the voltage across the assembly, including any joints and connections inside it. Measure across the component of interest."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l2-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Establish correct probe placement and reference selection, and demonstrate the error introduced by poor contact.",
+      "steps": [
+        "Identify the reference point for each measurement before connecting the probes.",
+        "Measure a known supply, recording the indication with the probes in both orientations.",
+        "Repeat one measurement with a deliberately poor contact and record the change in the indication.",
+        "Compare the reading with the calculated value and explain the difference.",
+        "Inspect the probe tips and leads and record their condition."
+      ],
+      "safety": [
+        "Low-voltage DC only.",
+        "Never extend probe leads by holding the bare conductor; use an insulated terminal.",
+        "Damaged insulation on a lead is a shock hazard and must be withdrawn from service."
+      ],
+      "evidence": [
+        "A record of reference points, indications and calculated values.",
+        "The quantified effect of poor contact.",
+        "A condition report on the probes and leads."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +264,8 @@
     "sourceLessonId": "mi-l2",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,9 +274,18 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "A voltmeter indicates the potential of one probe relative to the other.",
+      "Any resistance in the measurement path carries a voltage drop proportional to the current through it.",
+      "Measurement category and insulation integrity are properties of the meter and the leads as a system."
+    ],
+    "educationalModels": [
+      "Contact resistance modelled as a lumped series resistance in the measurement path.",
+      "Lamp current taken from the rated operating point for the illustrative example."
+    ],
+    "illustrativeData": [
+      "Illustrative contact resistance and lamp current values used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

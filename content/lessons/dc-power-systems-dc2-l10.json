@@ -55,8 +55,16 @@
           ],
           "correctIndex": 2,
           "explanation": "48/12 = 4 in series.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Series connection adds the voltage of each source.",
+            "Divide the target bank voltage by the cell voltage.",
+            "48 divided by 12."
+          ],
+          "misconceptions": {
+            "0": "Two in series would give 24 V.",
+            "1": "Three in series would give 36 V.",
+            "3": "Six in series would give 72 V, which exceeds the target."
+          },
           "assesses": [
             "dc-power-systems-dc2-l10-obj-1"
           ]
@@ -115,6 +123,136 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l10-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Series string",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Sources connected end to end, adding voltage at the same current."
+        },
+        {
+          "term": "Parallel bank",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Sources connected across the same nodes, sharing voltage and adding current."
+        },
+        {
+          "term": "Capacity",
+          "symbol": "Ah",
+          "unit": "Ah",
+          "meaning": "Charge available; scales with the number of parallel branches."
+        },
+        {
+          "term": "Cell balance",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The degree to which cells in a series string share the load; imbalance limits the string."
+        },
+        {
+          "term": "Circulating current",
+          "symbol": "—",
+          "unit": "A",
+          "meaning": "Current flowing between mismatched sources connected in parallel."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l10-x02",
+      "type": "equation",
+      "symbol": "V_bank",
+      "expression": "V_bank = N_s × V_cell   (series)      I_bank = N_p × I_cell   (parallel)",
+      "unit": "V / A",
+      "kind": "relationship",
+      "description": "How series and parallel connections scale source voltage and current.",
+      "assumptions": [
+        "The cells in a series string are matched, so they share the load evenly.",
+        "The sources connected in parallel have equal open-circuit voltage; mismatched sources will not share correctly.",
+        "Internal resistance scales with the number of series cells and falls with parallel branches."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l10-x03",
+      "type": "workedExample",
+      "heading": "Worked example — building a bank from cells and checking the loss",
+      "given": [
+        {
+          "label": "Sources",
+          "value": "12 V, 10 Ah cells, internal resistance 0.05 Ω each"
+        },
+        {
+          "label": "Arrangement",
+          "value": "12 cells in series, two such strings in parallel"
+        },
+        {
+          "label": "Load",
+          "value": "20 A continuous"
+        }
+      ],
+      "unknown": "The bank voltage, its effective internal resistance and the suitability of the arrangement",
+      "method": [
+        "Step 1 — series: 12 cells × 12 V = 144 V, internal resistance 12 × 0.05 = 0.6 Ω.",
+        "Step 2 — parallel: two identical strings give 144 V with 0.6/2 = 0.3 Ω effective, and capacity 2 × 10 Ah = 20 Ah.",
+        "Step 3 — load: 20 A from a 144 V bank gives a terminal voltage of 144 − 20 × 0.3 = 138 V, a 4 % droop.",
+        "Step 4 — power: the bank dissipates I²r = 400 × 0.3 = 120 W internally, about 6 % of the 2.88 kW delivered. Series connection has multiplied the internal resistance, and that is the cost of the higher voltage.",
+        "Step 5 — the matching point: sources connected in parallel must have equal open-circuit voltage. A 0.5 V mismatch produces a circulating current of 0.5/0.1 = 5 A through the internal resistances, continuously, with no useful output.",
+        "Step 6 — the practical consequence for the design: the series count is limited by the maximum system voltage and by the insulation and protection requirements that follow from it, so the voltage is usually fixed by the installation and the capacity is added by parallel strings."
+      ],
+      "result": "144 V, 0.3 Ω effective, 138 V at the load, 120 W internal loss; a 0.5 V mismatch in parallel would drive 5 A of circulating current.",
+      "unitCheck": "Voltages add in series and currents add in parallel; internal resistance adds in series and divides in parallel.",
+      "assumptions": [
+        "All cells are matched and at the same state of charge.",
+        "The load current is continuous, so the steady-state values apply."
+      ],
+      "limitations": [
+        "Cells diverge with age and temperature, which is why balancing and monitoring matter.",
+        "A long string also has a high open-circuit voltage, which sets insulation and protection requirements."
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l10-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Connecting sources in parallel increases their voltage.",
+          "correction": "Parallel increases available current and capacity; series increases voltage."
+        },
+        {
+          "claim": "Mismatched sources in parallel simply share the load.",
+          "correction": "They fight. The difference in open-circuit voltage drives a continuous circulating current that wastes energy and heats the sources."
+        },
+        {
+          "claim": "More series cells always means a better bank.",
+          "correction": "They multiply the internal resistance as well as the voltage, increasing the loss and the droop at load."
+        }
+      ]
+    },
+    {
+      "id": "dc-power-systems-dc2-l10-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Design a source bank for a stated load and quantify the loss, droop and circulating-current risk.",
+      "steps": [
+        "Determine the required voltage and current at the load.",
+        "Choose the series and parallel arrangement and calculate the effective internal resistance.",
+        "Calculate the terminal voltage at the load and the internal power loss.",
+        "Assess the circulating-current risk for any parallel connection.",
+        "State the matching and monitoring requirements."
+      ],
+      "safety": [
+        "Series strings present a high open-circuit voltage; the string's insulation, protection and isolation requirements follow from that.",
+        "Mismatched sources in parallel can produce a continuous circulating current and must not be connected."
+      ],
+      "evidence": [
+        "The arrangement calculation.",
+        "The droop and loss figures.",
+        "The matching and monitoring requirements."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +261,8 @@
     "sourceLessonId": "dc2-l10",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,9 +271,18 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Series connection adds voltage and internal resistance; parallel connection adds current and reduces effective internal resistance.",
+      "Sources connected in parallel must have matched open-circuit voltage, or a circulating current flows.",
+      "Cell balance in a series string determines the usable capacity of the string."
+    ],
+    "educationalModels": [
+      "Matched sources with constant internal resistance.",
+      "A steady load current for the droop calculation."
+    ],
+    "illustrativeData": [
+      "Cell, arrangement and load values used in the worked example."
+    ],
     "manufacturerData": [],
     "engineeringRequirements": []
   }

@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "The worker who applied the lock keeps the key.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "The control is the custody of the key, not the presence of a padlock.",
+            "In group work the isolation must not be restorable while anyone is still exposed.",
+            "Removal is a controlled act with a recorded reason."
+          ],
+          "misconceptions": {
+            "0": "A lock without key custody is a symbol rather than a control.",
+            "1": "Removing a lock is a deliberate, authorised act with a documented reason."
+          },
           "assesses": [
             "switching-protection-sp-l9-obj-1"
           ]
@@ -121,6 +128,135 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "switching-protection-sp-l9-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Lockout",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Personal lock applied to the isolating device to prevent operation while work is in progress."
+        },
+        {
+          "term": "Tagout",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Warning notice applied to the isolating device, carrying the reason, the person and the date."
+        },
+        {
+          "term": "Group lockout / hasp",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Arrangement allowing several workers to apply personal locks to a common isolation point."
+        },
+        {
+          "term": "Key custody",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The personal control that the person who applied the lock retains the key, making removal their decision."
+        },
+        {
+          "term": "Permitted exception",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Authorised procedure for removing a lock when the person who applied it is unavailable."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l9-x02",
+      "type": "equation",
+      "symbol": "n_active",
+      "expression": "work may not proceed until n_active = 0",
+      "unit": "—",
+      "kind": "definition",
+      "description": "The group condition: the isolation may only be restored when every personal lock has been removed, which happens only when every person's work is complete.",
+      "assumptions": [
+        "Every person working on the equipment has applied a personal lock.",
+        "Locks are removed only by the person who applied them, or through the permitted exception procedure.",
+        "The isolation is not restored until the group condition is met."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l9-x03",
+      "type": "workedExample",
+      "heading": "Worked example — a lockout that fails as a control",
+      "given": [
+        {
+          "label": "Task",
+          "value": "Two technicians working on the same panel"
+        },
+        {
+          "label": "Arrangement",
+          "value": "One lock applied by the senior technician; key kept in the site office"
+        },
+        {
+          "label": "Event",
+          "value": "The panel is re-energised while the second technician is working"
+        }
+      ],
+      "unknown": "Why the control failed and what should have been done",
+      "method": [
+        "Step 1 — the failure: the lock did not prevent re-energisation in practice because the key was not under the control of the person working. The control depends on key custody, not on the presence of a lock.",
+        "Step 2 — the second failure: group work with a single lock gives no indication of how many people remain exposed. The senior technician's completion, or an unrelated instruction to restore power, could remove the lock while others were still at the panel.",
+        "Step 3 — the correct arrangement: a group lockout with a hasp, each technician applying a personal lock, the key retained by each of them. The isolation cannot be restored until every lock is removed.",
+        "Step 4 — the tag carries the reason, the person and the date, so that if a lock is found in place days later, the work is still visible as active and the reason is understood.",
+        "Step 5 — the removal discipline: locks are removed by the person who applied them, once their own work is complete and the area is clear. The permitted exception exists for genuine circumstances, and it is a recorded, authorised act with a documented reason and a check that the work is complete.",
+        "Step 6 — the general lesson: the control is not the padlock, it is the custody of the key and the group condition that no single person can defeat."
+      ],
+      "result": "The control failed because key custody and the group condition were both absent; a hasp with personal locks per worker is required.",
+      "unitCheck": "Not applicable; this is a procedural reasoning exercise.",
+      "assumptions": [
+        "The re-energisation was authorised by someone with access to the key and without checking the second technician's status."
+      ],
+      "limitations": [
+        "The example does not cover the permitted exception procedure in detail.",
+        "Site procedures and national requirements take precedence."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l9-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A lock on the isolator is enough.",
+          "correction": "A lock without key custody is a symbol, not a control, because anyone with access to the key can defeat it."
+        },
+        {
+          "claim": "A tag is as good as a lock.",
+          "correction": "A tag informs; it does not prevent. Where a lock can be applied, it must be."
+        },
+        {
+          "claim": "The supervisor may remove a lock if the work must be expedited.",
+          "correction": "Removal is a deliberate, authorised act with a recorded reason and a verification that the work is complete. Convenience is not a reason."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l9-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Produce a group lockout arrangement for a defined multi-person task and state the custody, tag and removal rules.",
+      "steps": [
+        "Identify the isolation points and the work to be done by each person.",
+        "Specify the hasp and personal lock arrangement, including how the first lock is applied.",
+        "State the key custody rule for each participant.",
+        "Write the tag content: reason, person, date and contact.",
+        "Write the removal rule, including the permitted exception and its records."
+      ],
+      "safety": [
+        "Planning exercise; the arrangement must still be applied on site by authorised people.",
+        "Personal locks are applied by the person doing the work, not on their behalf."
+      ],
+      "evidence": [
+        "The lockout arrangement diagram or description.",
+        "The custody, tag and removal rules.",
+        "The permitted exception procedure and its records."
+      ]
     }
   ],
   "references": [],
@@ -129,7 +265,8 @@
     "sourceLessonId": "sp-l9",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -138,10 +275,20 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Lockout prevents re-energisation only when the key is under the control of the person exposed.",
+      "Group work requires a per-person lock so that the isolation cannot be restored while anyone is still working.",
+      "Lock removal is a controlled act with a recorded reason."
+    ],
+    "educationalModels": [
+      "The group condition modelled as an integer count of active locks that must reach zero."
+    ],
+    "illustrativeData": [
+      "Task and arrangement described in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Lockout, tagout and permitted exception requirements as set out in national safety guidance and the referenced installation standard."
+    ]
   }
 }

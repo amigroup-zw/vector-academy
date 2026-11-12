@@ -97,6 +97,144 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "switching-protection-sp-l8-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Prove-test-prove",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Discipline of verifying the instrument on a known source before and after the measurement of the circuit."
+        },
+        {
+          "term": "Known source",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A source of known voltage used to verify the instrument; ideally of the same type as the one being proved."
+        },
+        {
+          "term": "Point of work",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The location where the work will be carried out and where absence of voltage must be established."
+        },
+        {
+          "term": "False zero",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A zero indication produced by a failed instrument or an open test lead rather than by an absence of voltage."
+        },
+        {
+          "term": "Grease / contamination",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Surface films that can give a false continuity indication and can be the cause of an insulation failure."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l8-x02",
+      "type": "equation",
+      "symbol": "U_test",
+      "expression": "U_test = U_applied   (the instrument must indicate the applied voltage)",
+      "unit": "V",
+      "kind": "definition",
+      "description": "The acceptance criterion for the instrument check: the indication on a known source must match the applied voltage within the instrument's accuracy.",
+      "assumptions": [
+        "The known source is itself of known value and in date.",
+        "The instrument is within its accuracy specification at the value checked.",
+        "The check is performed with the same leads, range and mode that will be used for the measurement."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l8-x03",
+      "type": "workedExample",
+      "heading": "Worked example — a false zero and how it is detected",
+      "given": [
+        {
+          "label": "Instrument",
+          "value": "Two-pole voltmeter, 600 V range"
+        },
+        {
+          "label": "Circuit under test",
+          "value": "48 V DC supply, isolator open"
+        },
+        {
+          "label": "Indication at the point of work",
+          "value": "0.00 V"
+        },
+        {
+          "label": "Instrument checked on a known 48 V source before the measurement",
+          "value": "not performed"
+        },
+        {
+          "label": "Instrument checked afterwards",
+          "value": "0.00 V indicated on the known source"
+        }
+      ],
+      "unknown": "Whether the circuit is safe, and what the correct conclusion is",
+      "method": [
+        "Step 1 — the reading of 0.00 V at the point of work is, on its own, not evidence. The instrument has failed to indicate a known 48 V on the check source.",
+        "Step 2 — the conclusion is that the measurement is void. The circuit is not proven dead; nothing has been established about it.",
+        "Step 3 — the immediate action is to withdraw the instrument from service and obtain a verified one. A failed instrument in a task involving live circuits is a safety defect, not an inconvenience.",
+        "Step 4 — the second conclusion is about the circuit: it may well be dead, but it has not been demonstrated. The measurement must be repeated with a verified instrument before any work begins.",
+        "Step 5 — the discipline the example shows: the check after the measurement is what converts an unverified reading into evidence. It is the step that people omit, and it is the step that catches the failure.",
+        "Step 6 — the alternative failure mode to guard against: if the check on the known source is performed with a different lead set, range or mode than the measurement, the verification does not cover the measurement that matters."
+      ],
+      "result": "Measurement void; the circuit is not proven dead. Withdraw the instrument, obtain a verified one, and repeat the proving measurement with prove-test-prove.",
+      "unitCheck": "The check compares an indicated voltage with an applied voltage, both in volts.",
+      "assumptions": [
+        "The known 48 V source was itself verified at the time of the check."
+      ],
+      "limitations": [
+        "A single check cannot detect every intermittent fault; a failed check does, which is the point of the discipline.",
+        "Test lead condition is a common cause of the failure shown, so leads must be inspected and included in the check."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l8-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "The instrument was working yesterday, so it is working today.",
+          "correction": "Instruments fail between uses, and the failure that matters is the one that produces a false zero. Verify at the time of use."
+        },
+        {
+          "claim": "Checking the instrument after the measurement is unnecessary.",
+          "correction": "The post-measurement check is what detects a failure that occurred during the measurement. It is the step that makes the result evidence."
+        },
+        {
+          "claim": "A single test lead is good enough for a resistance check.",
+          "correction": "A lead with a high-resistance joint gives a false reading. Use the same leads for the check and the measurement, and inspect them."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l8-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Demonstrate the prove-test-prove discipline and show what a failed instrument looks like from the evidence.",
+      "steps": [
+        "Identify a known source suitable for verifying the instrument.",
+        "Verify the instrument on that source and record the result.",
+        "Measure the circuit at the point of work.",
+        "Verify the instrument again and record the result.",
+        "State the conclusion that may be drawn, and what must happen if either check fails."
+      ],
+      "safety": [
+        "Use a proving unit or a proven source; never improvise one from the circuit under test.",
+        "Withdraw any instrument that fails a check from service immediately.",
+        "Prove at the point of work, not at the isolator."
+      ],
+      "evidence": [
+        "The before and after verification results.",
+        "The measured value with its uncertainty.",
+        "The conclusion and the contingency."
+      ]
     }
   ],
   "references": [],
@@ -105,7 +243,8 @@
     "sourceLessonId": "sp-l8",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -114,10 +253,20 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "A failed measuring instrument can indicate the absence of voltage on a live circuit.",
+      "Verification before and after the measurement is what makes an indication evidence about the circuit.",
+      "Verification must use the same instrument configuration as the measurement it is meant to validate."
+    ],
+    "educationalModels": [
+      "The instrument failure modelled as a complete loss of function rather than a drift, which is the case the discipline is designed to catch."
+    ],
+    "illustrativeData": [
+      "Instrument state, readings and check results used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Verification and safe working requirements as set out in the referenced installation standard and measurement equipment safety standard."
+    ]
   }
 }

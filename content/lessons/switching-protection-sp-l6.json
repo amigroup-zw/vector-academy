@@ -55,8 +55,15 @@
           ],
           "correctIndex": 1,
           "explanation": "Only the nearest protective device should operate.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Discrimination is a timing comparison, not a current-rating comparison.",
+            "At each fault current the upstream device must be slower than the downstream one.",
+            "Check across the whole fault-current range, not at one point."
+          ],
+          "misconceptions": {
+            "0": "Different current ratings say nothing about the operating times.",
+            "1": "Back-up operation is permitted and expected after a downstream failure."
+          },
           "assesses": [
             "switching-protection-sp-l6-obj-1"
           ]
@@ -121,6 +128,140 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "switching-protection-sp-l6-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Discrimination / selectivity",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Property that only the protective device nearest the fault operates."
+        },
+        {
+          "term": "Current grading",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Coordination by setting the upstream device to a higher pick-up than the downstream one."
+        },
+        {
+          "term": "Time grading",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Coordination by giving the upstream device a deliberate time delay."
+        },
+        {
+          "term": "Energy grading",
+          "symbol": "I²t",
+          "unit": "A²·s",
+          "meaning": "Coordination by comparing the energy let through by the two devices."
+        },
+        {
+          "term": "Back-up protection",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "An upstream device permitted to operate as a backstop when the downstream device has failed."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l6-x02",
+      "type": "equation",
+      "symbol": "t_upstream",
+      "expression": "t_upstream > t_downstream  at the same prospective fault current",
+      "unit": "s",
+      "kind": "relationship",
+      "description": "The time-grading condition for discrimination: at any prospective fault current, the upstream device must be slower than the downstream one.",
+      "assumptions": [
+        "Both devices are on the same time-current basis (AC or DC).",
+        "The comparison is made across the whole range of prospective fault currents, not at a single point.",
+        "Both devices are healthy and correctly set."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l6-x03",
+      "type": "workedExample",
+      "heading": "Worked example — showing why a single-point check is not discrimination",
+      "given": [
+        {
+          "label": "Downstream device",
+          "value": "Curve C 20 A, instantaneous at 100-200 A"
+        },
+        {
+          "label": "Upstream device",
+          "value": "Curve C 63 A, instantaneous at 315-630 A"
+        },
+        {
+          "label": "Prospective fault current at the downstream device",
+          "value": "600 A"
+        },
+        {
+          "label": "Prospective fault current at the upstream device",
+          "value": "1.8 kA"
+        }
+      ],
+      "unknown": "Whether discrimination holds across the installation",
+      "method": [
+        "Step 1 — at a 600 A fault at the downstream board: the downstream device's instantaneous region is 100-200 A, so it trips within a few milliseconds; the upstream device at 600 A is just at the edge of its instantaneous region (315-630 A), so it may also trip. Discrimination at this point is marginal.",
+        "Step 2 — at a 1.8 kA fault further upstream: the downstream device is beyond its instantaneous range and cannot clear it; the upstream device must clear it, which is correct behaviour.",
+        "Step 3 — the problem appears at the 600 A point, where both devices are in their instantaneous region and the upstream one may operate as well. This is the classic lack of discrimination for a Type C board protected by a Type C distribution board.",
+        "Step 4 — the correction is to use different curve types: a Type B distribution board upstream of a Type C final board, so the upstream instantaneous threshold is higher.",
+        "Step 5 — the general point: discrimination must be checked at every prospective fault current in the installation, because the device characteristics change with current. A check at one current proves nothing about the others.",
+        "Step 6 — the practical consequence of failing this: an upstream outage when a downstream fault occurs, affecting more of the installation than necessary and restoring more supply than required."
+      ],
+      "result": "Discrimination is marginal at 600 A and requires different curve types upstream; the check must be repeated across the fault-current range.",
+      "unitCheck": "Both currents are compared in amperes, in the same basis as the device data.",
+      "assumptions": [
+        "The devices are healthy, correctly set and of the stated types.",
+        "The fault currents quoted are the prospective values at the two positions."
+      ],
+      "limitations": [
+        "The check is made from published curve data; device tolerance and ageing shift the curves.",
+        "DC discrimination requires DC-specific curves and cannot be inferred from AC data."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l6-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Different current ratings give discrimination.",
+          "correction": "Ratings alone say nothing about timing. Two devices with the same rating but different curve types can still fail to discriminate."
+        },
+        {
+          "claim": "Checking discrimination at the board's rated fault current is sufficient.",
+          "correction": "Discrimination is a function of current and must be checked across the range, because the devices' characteristics change with current."
+        },
+        {
+          "claim": "A back-up device should never operate.",
+          "correction": "Back-up operation is permitted and expected when the downstream device has failed to clear a fault. The aim is to minimise its incidence, not to forbid it."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l6-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Check discrimination between two protective devices across the installation's fault-current range and identify any point at which the upstream device would also operate.",
+      "steps": [
+        "Obtain the time-current curves for both devices and the fault-current range at each position.",
+        "Compare the devices at several fault currents across the range, including the lower end of the upstream device's instantaneous region.",
+        "Identify the fault currents at which discrimination fails.",
+        "Propose the curve or setting change that restores discrimination and state the trade-off.",
+        "Record the check as a table that can be re-verified after any change."
+      ],
+      "safety": [
+        "Analytical exercise on published device data.",
+        "Settings changes must be made by an authorised person and recorded."
+      ],
+      "evidence": [
+        "The comparison table across the fault-current range.",
+        "The identified points of failure and the proposed correction.",
+        "The trade-off statement."
+      ]
     }
   ],
   "references": [],
@@ -129,7 +270,8 @@
     "sourceLessonId": "sp-l6",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -138,10 +280,21 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Discrimination requires the upstream device to be slower than the downstream device at every relevant fault current.",
+      "Time, current and energy grading are the three mechanisms.",
+      "Back-up operation is a permitted function of upstream protection."
+    ],
+    "educationalModels": [
+      "Device characteristics taken as the published instantaneous trip ranges.",
+      "A single fault current used for the illustrative comparison, with the range requirement stated."
+    ],
+    "illustrativeData": [
+      "Device curves and fault currents used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Discrimination and coordination practice as set out in the referenced switchgear standards and the installation design documentation."
+    ]
   }
 }

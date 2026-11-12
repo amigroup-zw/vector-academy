@@ -55,8 +55,15 @@
           ],
           "correctIndex": 2,
           "explanation": "Proving dead requires testing with a verified instrument.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "Each step controls a specific failure and produces evidence the next step depends on.",
+            "Proving before isolating proves nothing and exposes the operator.",
+            "Identify, isolate, secure, prove — and only then test or work."
+          ],
+          "misconceptions": {
+            "0": "Switching off is not isolation, and isolation is not proof.",
+            "1": "If the sequence cannot be followed as written, the work stops and the procedure is reviewed."
+          },
           "assesses": [
             "switching-protection-sp-l7-obj-1"
           ]
@@ -121,6 +128,135 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "switching-protection-sp-l7-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Isolation",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A device that prevents a supply from being energised and can be secured in the isolated position."
+        },
+        {
+          "term": "Secure",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Means of preventing the isolation from being reversed while work is in progress."
+        },
+        {
+          "term": "Prove dead",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Establishing by measurement that no dangerous voltage is present at the point of work."
+        },
+        {
+          "term": "Test the tester",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Verifying the measuring instrument on a known source before and after the measurement."
+        },
+        {
+          "term": "Dangerous voltage",
+          "symbol": "—",
+          "unit": "V",
+          "meaning": "Voltage above which contact is treated as capable of causing injury, as defined in the applicable rules."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l7-x02",
+      "type": "equation",
+      "symbol": "V_point",
+      "expression": "V_point = 0   is the required result of the proving measurement",
+      "unit": "V",
+      "kind": "definition",
+      "description": "The proving criterion at the point of work: the measured voltage must be at or below the threshold defined by the applicable rules for the installation.",
+      "assumptions": [
+        "The threshold used is the one defined for the installation by the applicable rules, not a remembered figure.",
+        "The measurement is taken at the point of work, not at the isolator.",
+        "The instrument has been verified before and after the measurement."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l7-x03",
+      "type": "workedExample",
+      "heading": "Worked example — why the sequence cannot be reordered",
+      "given": [
+        {
+          "label": "Task",
+          "value": "Replace a control fuse in a 24 V panel"
+        },
+        {
+          "label": "Sequence proposed",
+          "value": "Prove dead, then isolate, then replace"
+        },
+        {
+          "label": "Reason",
+          "value": "The proving step was moved to the front for convenience"
+        }
+      ],
+      "unknown": "Why the proposed sequence is unsafe and what the correct sequence achieves",
+      "method": [
+        "Step 1 — the proposal removes the isolation from before the proving step, so the circuit is still energised and capable of being re-energised while the person is at the panel.",
+        "Step 2 — proving first would also be measured on a live circuit, and a proving instrument on a live circuit can itself be damaged, and the operator exposed during the very check intended to protect them.",
+        "Step 3 — the correct order: identify every source; isolate at a device with an isolating function; secure it against re-energisation; then prove dead at the point of work with a verified instrument.",
+        "Step 4 — why the order matters: each step must be complete before the next begins. Proving before isolating proves nothing about the isolation; securing before proving means the state cannot change during the measurement.",
+        "Step 5 — the control logic: isolating removes the energy; securing prevents it returning; proving confirms the result at the point of work. Reordering them breaks the chain of evidence.",
+        "Step 6 — the general lesson: a procedure that is followed out of order is not the procedure. If the sequence cannot be followed as written, the work stops and the procedure is reviewed, not improvised."
+      ],
+      "result": "The proposed sequence is unsafe; the correct order is identify, isolate, secure, prove, and only then test or work.",
+      "unitCheck": "Not applicable; this is a procedural reasoning exercise.",
+      "assumptions": [
+        "The task is within the competence and authorisation of the person performing it."
+      ],
+      "limitations": [
+        "This is an educational model of the principles in the referenced installation rules; site procedures take precedence.",
+        "It does not replace the legal or regulatory requirements of the jurisdiction."
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l7-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Proving dead is enough; the isolation can come afterwards.",
+          "correction": "Proving before isolating proves nothing and exposes the operator on a live circuit. Isolate and secure first."
+        },
+        {
+          "claim": "The isolator being in the off position is the isolation.",
+          "correction": "A device in the off position is only isolating if it is rated for that function, and it is only secured if a lock or equivalent is applied."
+        },
+        {
+          "claim": "If the isolation is disturbed, the work can continue with extra care.",
+          "correction": "Any doubt about the state of the isolation means the work stops, the circuit is proved dead again, and the sequence is restarted."
+        }
+      ]
+    },
+    {
+      "id": "switching-protection-sp-l7-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Write a safe system of work for a stated task, with each step mapped to the failure it controls and the evidence it produces.",
+      "steps": [
+        "Identify every source of energy to the circuit, including secondaries and back-feeds.",
+        "Name the isolating device for each source and confirm its isolating function and rating.",
+        "Specify the securing arrangement and who holds the key.",
+        "Specify the proving measurement, the instrument and where it is taken.",
+        "State the contingency for each step, including the case where the proving test fails."
+      ],
+      "safety": [
+        "This is written analysis. Real work requires the site procedure, the correct qualification and authorisation.",
+        "Never work on a circuit that has not been isolated and proved, whatever assurances you have been given."
+      ],
+      "evidence": [
+        "The completed safe system of work.",
+        "The mapping of each step to the failure it controls.",
+        "The contingency statements."
+      ]
     }
   ],
   "references": [],
@@ -129,7 +265,8 @@
     "sourceLessonId": "sp-l7",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -138,10 +275,21 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Energy isolation requires identification, isolation, securing and verification, in that order.",
+      "Each step controls a distinct failure and produces evidence that the next step depends on.",
+      "A verification performed before the isolation does not evidence the isolation."
+    ],
+    "educationalModels": [
+      "The sequence expressed as a chain of evidence rather than a list of actions.",
+      "A representative control-voltage circuit used for the worked example."
+    ],
+    "illustrativeData": [
+      "Task and sequence values used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Isolation, securing and verification requirements as set out in the referenced installation standard."
+    ]
   }
 }

@@ -55,8 +55,15 @@
           ],
           "correctIndex": 2,
           "explanation": "Distribution boards require CAT III or higher.",
-          "hints": [],
-          "misconceptions": {},
+          "hints": [
+            "The potential electrode is placed where the potential gradient is flat.",
+            "That position is approximately 62 % of the distance to the current electrode.",
+            "Parallel earth paths can make the result an installation value rather than an electrode value."
+          ],
+          "misconceptions": {
+            "0": "The distance ratio is a specific requirement of the method, not an approximation.",
+            "1": "The measurement is one input to the disconnection calculation, not a standalone safety result."
+          },
           "assesses": [
             "measurement-instrumentation-mi-l8-obj-1"
           ]
@@ -115,6 +122,142 @@
           "note": "Course-level reference carried over during migration. Edition, publisher and access route must be confirmed by the technical reviewer."
         }
       ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l8-x01",
+      "type": "terminology",
+      "heading": "Terminology, symbols and units",
+      "terms": [
+        {
+          "term": "Earth electrode",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The conductive element in contact with soil that provides a path for fault current."
+        },
+        {
+          "term": "Earth resistance",
+          "symbol": "R_E",
+          "unit": "Ω",
+          "meaning": "Resistance of the electrode to earth, including the soil in contact with it."
+        },
+        {
+          "term": "Fall-of-potential method",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Method that injects current between the electrode and a remote current electrode and measures the potential gradient."
+        },
+        {
+          "term": "Potential electrode",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Probe placed at approximately 62 % of the distance to the current electrode, at which the potential gradient is flat."
+        },
+        {
+          "term": "Clamp-on tester",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Instrument that measures earth resistance without disconnecting the earth conductor."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l8-x02",
+      "type": "equation",
+      "symbol": "R_E",
+      "expression": "R_E = V_p / I_injected",
+      "unit": "Ω",
+      "kind": "relationship",
+      "description": "Earth electrode resistance from the potential difference measured relative to the injected current in the fall-of-potential method.",
+      "assumptions": [
+        "The potential electrode is placed where the potential gradient is flat, at roughly 62 % of the current electrode distance.",
+        "The current electrode is sufficiently distant that its influence on the potential gradient is negligible.",
+        "The soil is homogeneous over the measurement area; stratified soil requires additional measurements.",
+        "No parallel earth paths distort the gradient."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l8-x03",
+      "type": "workedExample",
+      "heading": "Worked example — earth resistance and the consequence of a rising value",
+      "given": [
+        {
+          "label": "Injected current",
+          "value": "10.0 A"
+        },
+        {
+          "label": "Potential measured",
+          "value": "0.85 V"
+        },
+        {
+          "label": "Parallel earth paths present",
+          "value": "yes — structural steel bonded to the electrode"
+        },
+        {
+          "label": "Electrode",
+          "value": "single 1.2 m rod"
+        }
+      ],
+      "unknown": "The measured earth resistance, what it means for the installation, and what additional measurement is required",
+      "method": [
+        "Step 1 — calculation: R_E = 0.85 / 10.0 = 0.085 Ω.",
+        "Step 2 — interpretation: 0.085 Ω is a low electrode resistance, which for a single rod in good soil is plausible but must be checked against the required limit and the disconnection arrangement.",
+        "Step 3 — the complication: parallel earth paths mean the measurement may not be measuring the electrode alone. The reading is the resistance of the electrode in parallel with everything else bonded to it, and the individual electrode contribution cannot be separated by this measurement.",
+        "Step 4 — the consequence: with parallel paths, the disconnection time for the protective device can be shorter than a simple calculation suggests, but the measurement cannot be used to verify the electrode on its own.",
+        "Step 5 — the additional measurement: repeat with the parallel paths disconnected, or use a clamp-on tester on the electrode conductor, which measures the actual resistance in service without disconnection.",
+        "Step 6 — the point of measurement: earth resistance matters for the disconnection time and for the voltage the electrode rises to under fault conditions. It is measured because it is an input to those calculations, not because a number in isolation is meaningful."
+      ],
+      "result": "0.085 Ω measured, but the value includes parallel paths and cannot be attributed to the electrode without further measurement.",
+      "unitCheck": "V/A gives ohms directly.",
+      "assumptions": [
+        "The potential electrode was positioned correctly and the gradient was flat at that point.",
+        "The current electrode was sufficiently distant."
+      ],
+      "limitations": [
+        "The fall-of-potential method is sensitive to soil heterogeneity and to nearby metal structures.",
+        "A clamp-on tester requires a continuous conductor to the electrode and cannot measure a multiple-rod arrangement directly."
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l8-x04",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A low earth resistance reading proves the installation is safe.",
+          "correction": "It is one input to the disconnection calculation, and with parallel paths it may not describe the electrode at all."
+        },
+        {
+          "claim": "Driving the electrode deeper always reduces its resistance.",
+          "correction": "Resistance falls with depth only while the electrode is in the natural soil layer; below the water table the rate of improvement changes, and in high-resistivity ground deep electrodes can be ineffective."
+        },
+        {
+          "claim": "Measuring earth resistance requires disconnecting the installation.",
+          "correction": "The fall-of-potential method requires disconnection of parallel paths for a true electrode value; the clamp-on method is designed to measure in service."
+        }
+      ]
+    },
+    {
+      "id": "measurement-instrumentation-mi-l8-x05",
+      "type": "practical",
+      "heading": "Practical activity",
+      "objective": "Measure earth resistance, interpret the result in the context of parallel paths and disconnection, and state what the measurement is used for.",
+      "steps": [
+        "Identify the electrode, the conductor and any parallel earth paths.",
+        "Confirm the position of the potential and current electrodes and the measured distances.",
+        "Take the measurement and record the injected current, the potential and the calculated resistance.",
+        "Repeat with the parallel paths disconnected, or measure with a clamp-on tester.",
+        "State how the result feeds into the disconnection calculation and the electrode rise under fault conditions."
+      ],
+      "safety": [
+        "Test currents in the ampere range and injected currents are hazardous; the instrument's own safety precautions apply.",
+        "Do not disconnect earth conductors from live equipment without the isolation procedure in force.",
+        "Ensure the test current cannot interfere with other circuits sharing the electrode."
+      ],
+      "evidence": [
+        "Electrode identification and the parallel paths noted.",
+        "Measurement record with distances, currents and potentials.",
+        "The comparison with the applicable limit and the disconnection implication."
+      ]
     }
   ],
   "references": [],
@@ -123,7 +266,8 @@
     "sourceLessonId": "mi-l8",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication."
+    "note": "Mechanically migrated from the legacy lesson body. A subject-matter reviewer must restructure the content, classify the technical claims in the integrity record and confirm the references before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+    "enriched": true
   },
   "review": {
     "reviewer": "unreviewed",
@@ -132,10 +276,21 @@
     "status": "unreviewed"
   },
   "integrity": {
-    "establishedPrinciples": [],
-    "educationalModels": [],
-    "illustrativeData": [],
+    "establishedPrinciples": [
+      "Earth electrode resistance is measured by injecting current and measuring the resulting potential gradient in the soil.",
+      "The potential electrode is placed where the gradient is flat, at approximately 62 % of the current electrode distance.",
+      "Parallel earth paths make the fall-of-potential measurement an installation value rather than an electrode value."
+    ],
+    "educationalModels": [
+      "Homogeneous soil assumed for the single measurement.",
+      "A representative low-resistance result used to illustrate the parallel-path ambiguity."
+    ],
+    "illustrativeData": [
+      "Injected current, potential and electrode arrangement used in the worked example."
+    ],
     "manufacturerData": [],
-    "engineeringRequirements": []
+    "engineeringRequirements": [
+      "Earth resistance requirements and test methods as set out in the referenced installation standard."
+    ]
   }
 }
