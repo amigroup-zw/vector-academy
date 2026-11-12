@@ -21,8 +21,9 @@
 | Phase 2 assessment framework | **Completed (design baseline)** | `research/VECTOR_ASSESSMENT_FRAMEWORK.md`; methods, blueprints, rubrics, safety gate, decision rules, integrity/offline rules. |
 | Phase 2 jurisdictional safety/legal matrix | **Partially completed** | `research/VECTOR_JURISDICTIONAL_SAFETY_MATRIX.md`; EU/UK verified at overview level; ZA partial; ZW unverified/blocked. |
 | Phase 2 expert/legal review | **Proposed** | Required before content authoring; named technical, safety, educational and jurisdictional reviewers not yet assigned. |
-| Phase 3 learning experience/specs/architecture docs | **Proposed** | Not started; entry criteria defined in the curriculum blueprint. |
-| Phase 4 first complete pathway | **Proposed** | Not started. |
+| Phase 3 learning experience/specs/architecture docs | **Completed (design baseline)** | `VECTOR_LEARNING_EXPERIENCE_SPEC.md`, `VECTOR_SCENARIO_ENGINE_SPEC.md`, `VECTOR_OFFLINE_ARCHITECTURE_SPEC.md`, `VECTOR_INTEGRATION_SPEC.md`, `VECTOR_PLATFORM_SPEC.md`; review and implementation not started. |
+| Phase 3 expert/accessibility/security review | **Proposed** | Required before implementation; named reviewers not assigned. |
+| Phase 4 first complete pathway | **Proposed** | Not started; recommended vertical slice FND-01 + FND-05 + SAF-01/02 + DIA-01. |
 | Phase 5 implementation roadmap proposal | **Proposed** | Not started; requires prior phase review. |
 
 ## 2. VP-002 acceptance gaps (separate from Phase 2)
