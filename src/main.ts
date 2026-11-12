@@ -1,42 +1,219 @@
+import "./styles/vector.css";
 import { renderLampLab } from "./views/labLamp";
 import courseJson from "../content/courses/electrical-fundamentals.json";
 import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
 import { CourseSchema } from "../schemas/course";
 import type { Course } from "../schemas/course";
-import { listAttempts, getAttempt } from "./storage";
+import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport } from "./storage";
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
+import { icon, type IconName } from "./ui/icons";
+import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
+import { engineeringCompetencies, labs, pathways } from "./data/program";
 
 const app = document.getElementById("app")!;
+const view = document.getElementById("view")!;
 const course = CourseSchema.parse(courseJson) as unknown as Course;
 
 interface Progress { completedLessons: string[]; completedLabs: string[]; lastRoute: string; }
-function loadProgress(): Progress {
-  try {
-    const p = JSON.parse(localStorage.getItem("vector_progress") || "{}");
-    return { completedLessons: p.completedLessons || [], completedLabs: p.completedLabs || [], lastRoute: p.lastRoute || "#/home" };
-  } catch { return { completedLessons: [], completedLabs: [], lastRoute: "#/home" }; }
+let progress: Progress = { completedLessons: [], completedLabs: [], lastRoute: "#/home" };
+
+function loadProgressFromStore(): void {
+  const p = getProgress();
+  progress = { completedLessons: [...p.completedLessons], completedLabs: [...p.completedLabs], lastRoute: p.lastRoute || "#/home" };
 }
-function saveProgress(p: Progress): void { localStorage.setItem("vector_progress", JSON.stringify(p)); }
-let progress = loadProgress();
+function saveProgress(p: Progress): void {
+  setProgress({ completedLessons: p.completedLessons, completedLabs: p.completedLabs, lastRoute: p.lastRoute });
+}
 
 function allLessons() { return course.modules.flatMap((m) => m.lessons); }
 function isLessonComplete(id: string): boolean { return progress.completedLessons.includes(id); }
 function markLessonComplete(id: string): void { if (!progress.completedLessons.includes(id)) progress.completedLessons.push(id); saveProgress(progress); }
 function courseCompleted(): boolean { return allLessons().every((l) => isLessonComplete(l.id)); }
+function lessonById(id: string) { return allLessons().find((l) => l.id === id) ?? null; }
+function moduleById(moduleId: string) { return course.modules.find((m) => m.id === moduleId) ?? null; }
 
 function setActiveNav(route: string): void {
-  document.querySelectorAll("#nav button").forEach((b) => {
+  document.querySelectorAll<HTMLAnchorElement>("a[data-route]").forEach((b) => {
     const r = b.getAttribute("data-route");
-    b.classList.toggle("active", r === route || (route.startsWith("#/lesson") && r === "#/paths") || (route.startsWith("#/lab") && r === "#/labs") || (route.startsWith("#/attempt") && r === "#/competencies"));
+    const active = r === route || (route.startsWith("#/lesson") && r === "#/paths") || (route.startsWith("#/lab") && r === "#/labs") || (route.startsWith("#/attempt") && r === "#/competencies");
+    b.classList.toggle("active", !!r && active);
+    if (b instanceof HTMLAnchorElement) b.setAttribute("aria-current", active ? "page" : "false");
   });
 }
 
-async function route(): Promise<void> {
+function setTopbar(path: string, query: string): void {
+  const params = new URLSearchParams(query);
+  const title = path === "#/home" ? "Learner Home"
+    : path === "#/learning" ? "My Learning"
+    : path === "#/library" ? "Course Library"
+    : path === "#/paths" ? "Learning Paths"
+    : path === "#/labs" ? "Practice Labs"
+    : path === "#/assessments" ? "Assessments"
+    : path === "#/competencies" ? "Competencies"
+    : path === "#/instructor" ? "Instructor Workspace"
+    : path === "#/notes" ? "Reading Notes"
+    : path === "#/profile" ? "Personal Profile"
+    : path === "#/settings" ? "Preferences"
+    : path === "#/offline" ? "Offline Centre"
+    : "Vector Learning";
+  const crumb = path === "#/home" ? "Learner Workspace / Home"
+    : path === "#/learning" ? "Learner Workspace / My Learning"
+    : path === "#/library" ? "Learner Workspace / Course Library"
+    : path === "#/paths" ? "Learner Workspace / Learning Paths"
+    : path === "#/labs" ? "Learner Workspace / Practice Labs"
+    : path === "#/assessments" ? "Learner Workspace / Assessments"
+    : path === "#/competencies" ? "Learner Workspace / Competencies"
+    : path === "#/instructor" ? "Operations / Instructor Workspace"
+    : path === "#/notes" ? "Personal / Reading Notes"
+    : path === "#/profile" ? "Personal / Profile"
+    : path === "#/settings" ? "Personal / Preferences"
+    : path === "#/offline" ? "Platform / Offline Centre"
+    : "Vector Learning";
+  document.getElementById("topbarTitle")!.textContent = title;
+  document.getElementById("topbarCrumb")!.textContent = crumb;
+}
+
+function toast(message: string, tone: "success" | "info" | "warning" | "error" = "success"): void {
+  const region = document.getElementById("toastRegion")!;
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.setAttribute("role", "status");
+  el.innerHTML = `<span class="row"><span class="grow">${message}</span></div>`;
+  region.appendChild(el);
+  window.setTimeout(() => {
+    el.classList.add("leaving");
+    window.setTimeout(() => el.remove(), 240);
+  }, 3600);
+}
+
+function renderToastIcon(tone: string): string {
+  const icons: Record<string, string> = {
+    success: '<path d="M4.5 12.5 L9 17 L19.5 6.5"/>',
+    info: '<circle cx="12" cy="12" r="8"/><path d="M12 8 V13"/><path d="M12 16 H12.01"/>',
+    warning: '<path d="M12 3.5 L21 20 H3 Z"/><path d="M12 9.5 V13.5"/><path d="M12 16.5 H12"/>',
+    error: '<path d="M12 3.5 L21 20 H3 Z"/><path d="M12 9.5 V13.5"/><path d="M12 16.5 H12"/>',
+  };
+  return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[tone] ?? icons.info}</svg>`;
+}
+
+function showToast(message: string, tone: "success" | "info" | "warning" | "error" = "success"): void {
+  const region = document.getElementById("toastRegion")!;
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.setAttribute("role", tone === "error" ? "alert" : "status");
+  el.innerHTML = `<span class="row"><span class="grow">${renderToastIcon(tone)}</span><span class="grow">${message}</span></div>`;
+  region.appendChild(el);
+  window.setTimeout(() => el.remove(), 3800);
+}
+
+function updateIcons(): void {
+  const map: Record<string, IconName> = {
+    home: "home", book: "book", grid: "grid", flask: "flask", shield: "shield", library: "library",
+    user: "user", search: "search", bell: "bell", offline: "offline", online: "online",
+    menu: "menu", activity: "activity", fileText: "file-text", layers: "layers",
+  };
+  document.querySelectorAll("[data-nav-icon]").forEach((node) => {
+    const key = (node.getAttribute("data-nav-icon") || "").replace(/[A-Z]/g, (c) => c.toLowerCase());
+    const name = (Object.keys(map) as IconName[]).find((k) => k === key) ?? "vector";
+    node.innerHTML = icon(name, 16);
+  });
+}
+
+function renderNotifications(): void {
+  const node = document.getElementById("notificationList");
+  if (!node) return;
+  const items: string[] = [];
+  const next = allLessons().find((l) => !isLessonComplete(l.id));
+  if (next) items.push(`<button class="menu-item" type="button" data-route="#/lesson?id=${next.id}"><span data-nav-icon="activity"></span><span class="grow">${next.title}</span><span class="badge">Next</span></button>`);
+  if (progress.completedLabs.length) items.push(`<div class="menu-item" style="cursor:default"><span data-nav-icon="check"></span><span class="grow">Practical evidence recorded for ${progress.completedLabs.join(", ")}</span></div>`);
+  if (courseCompleted()) items.push(`<div class="menu-item" style="cursor:default"><span data-nav-icon="check"></span><span class="grow">Course content completed</span></div>`);
+  items.push(`<div class="menu-item" style="cursor:default"><span data-nav-icon="offline"></span><span class="grow">Offline learning shell available</span></div>`);
+  node.innerHTML = items.length ? items.join("") : `<div class="menu-item" style="cursor:default"><span data-nav-icon="info"></span><span class="grow">No new notifications</span></div>`;
+}
+
+function openCommandPalette(): void {
+  const overlay = document.getElementById("searchOverlay");
+  const input = document.getElementById("searchInput") as HTMLInputElement;
+  const results = document.getElementById("searchResults")!;
+  overlay!.hidden = false;
+  input.value = "";
+  input.focus();
+  renderSearchResults("");
+}
+
+function closeCommandPalette(): void {
+  document.getElementById("searchOverlay")!.hidden = true;
+}
+
+function renderSearchResults(query: string): void {
+  const input = document.getElementById("searchInput") as HTMLInputElement;
+  const results = document.getElementById("searchResults")!;
+  const q = input.value.trim().toLowerCase();
+  const all: Array<{ id: string; title: string; type: string; route: string; group: string }> = allLessons().map((l) => ({ id: l.id, title: l.title, type: l.type, route: `#/lesson?id=${l.id}`, group: "Lessons" }));
+  all.push({ id: labs[0]?.id ?? "lamp", title: labs[0]?.title ?? "Practical lab", type: "lab", route: "#/lab?id=lamp-12v-open-fuse", group: "Practice" });
+  all.push({ id: "course", title: course.title, type: "course", route: "#/library", group: "Course" });
+  const filtered = q ? all.filter((x) => `${x.title} ${x.group} ${x.type}`.toLowerCase().includes(q)) : all;
+  if (!filtered.length) {
+    results.innerHTML = `<div class="empty"><strong>No results</strong><p>Try a broader term such as “fuse”, “safety” or “measurement”.</p></div>`;
+    return;
+  }
+  results.innerHTML = `<div class="stack">${filtered.slice(0, 10).map((x) => `
+    <button class="command-result" type="button" data-search-route="${x.route}">
+      <span data-nav-icon="book"></span>
+      <span class="grow"><strong>${x.title}</strong><span class="small muted block">${x.group} · ${x.type}</span></span>
+      <span class="small muted">Open</span>
+    </button>`).join("")}</div>`;
+}
+
+function handleSearchRouteClick(event: Event): void {
+  const target = event.target as HTMLElement;
+  const button = target.closest<HTMLButtonElement>("[data-search-route]");
+  const route = button?.getAttribute("data-search-route");
+  if (!route) return;
+  closeCommandPalette();
+  location.hash = route;
+}
+
+async function handleGlobalClicks(event: Event): Promise<void> {
+  const target = event.target as HTMLElement;
+  const nav = target.closest<HTMLAnchorElement>("a[data-route]");
+  const searchResult = target.closest<HTMLButtonElement>("[data-search-route]");
+  const menuItem = target.closest<HTMLButtonElement>("[data-menu-item]");
+  const userAction = target.closest<HTMLButtonElement>("[data-user-action]");
+  if (nav) {
+    event.preventDefault();
+    closeSidebar();
+    location.hash = nav.getAttribute("data-route") || "#/home";
+    return;
+  }
+  if (searchResult) { handleSearchRouteClick(event); return; }
+  if (menuItem?.dataset.userAction === "reset") {
+    event.preventDefault();
+    if (confirm("Reset local Vector progress, notes and preferences?")) {
+      await resetProgress();
+      await resetNotes();
+      await resetPreferences();
+      loadProgressFromStore();
+      location.hash = "#/home";
+    }
+  }
+}
+
+function closeSidebar(): void {
+  const sidebar = document.getElementById("sidebar");
+  const scrim = document.getElementById("sidebarScrim") as HTMLElement | null;
+  sidebar?.classList.remove("is-open");
+  if (scrim) scrim.hidden = true;
+  document.getElementById("menuToggle")?.setAttribute("aria-expanded", "false");
+}
+
+function route(): void | Promise<void> {
   const hash = location.hash || "#/home";
   progress.lastRoute = hash; saveProgress(progress);
-  setActiveNav(hash.split("?")[0]);
   const [path, query] = hash.split("?");
   const params = new URLSearchParams(query || "");
+  setActiveNav(path);
+  setTopbar(path, query);
   if (path === "#/home") return renderHome();
   if (path === "#/learning") return renderLearning();
   if (path === "#/library") return renderLibrary();
@@ -44,262 +221,778 @@ async function route(): Promise<void> {
   if (path === "#/labs") return renderLabs();
   if (path === "#/lab" || path.startsWith("#/lab/")) return renderLab(params.get("id") || "lamp-12v-open-fuse");
   if (path === "#/lesson") return renderLesson(params.get("id") || "");
+  if (path === "#/module") return renderModule(params.get("id") || "");
+  if (path === "#/course") return renderCourse(params.get("id") || "electrical-fundamentals");
   if (path === "#/assessments") return renderAssessments();
   if (path === "#/competencies") return renderCompetencies();
   if (path === "#/attempt") return renderAttempt(params.get("id") || "");
   if (path === "#/instructor") return renderInstructor();
+  if (path === "#/notes") return renderNotes();
+  if (path === "#/profile") return renderProfile();
+  if (path === "#/settings") return renderSettings();
+  if (path === "#/offline") return renderOffline();
   return renderHome();
 }
 
-window.addEventListener("hashchange", () => { route(); });
+window.addEventListener("hashchange", () => { Promise.resolve(route()).catch((e) => { console.error(e); view.innerHTML = `<div class="card">${alert({ tone: "error", title: "Unable to load workspace", body: String(e) })}</div>`; }); });
 
-function el(html: string): void { app.innerHTML = html; }
-function card(title: string, body: string): string { return `<div class="card"><h2>${title}</h2>${body}</div>`; }
+function el(html: string): void { view.innerHTML = html; }
 
-async function renderHome(): Promise<void> {
+function badgeHtml(value: string, tone: "neutral" | "success" | "warning" | "error" | "info" = "neutral"): string { return badge(value, tone); }
+
+function renderHome(): void {
   const lessons = allLessons();
   const done = progress.completedLessons.length;
   const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
-  const nextIncomplete = lessons.find((l) => !isLessonComplete(l.id));
-  const pkg = await getCoursePackage().catch(() => null);
-  const offline = !!pkg || navigator.onLine === false;
-  el(`
-    ${card("Welcome to Vector Practice", `<p>Offline-first practical technical learning. <b>${course.title}</b></p>
-      <div class="progress"><div style="width:${pct}%"></div></div>
-      <p class="muted">${done}/${lessons.length} activities complete (${pct}%) · Course: ${courseCompleted() ? "Completed (content)" : "In progress"}</p>
-      <div class="row">
-        <button class="action" onclick="location.hash='${nextIncomplete ? `#/lesson?id=${nextIncomplete.id}` : '#/paths'}'">Continue Learning${nextIncomplete ? `: ${nextIncomplete.title}` : ""}</button>
-        <button class="action secondary" onclick="location.hash='#/library'">Browse Courses</button>
-      </div>`)}
-    ${card("Offline & Package", `<p class="status">Course package: ${pkg ? `Installed v${pkg.version} (${pkg.installedAt.slice(0,10)})` : "Not installed as package (bundled in app build)"}<br>Browser online: ${navigator.onLine ? "yes" : "no"}<br>App shell and bundled content available locally via PWA/build assets.</p>`)}
-    ${card("Recent Activity", `<p class="muted">Completed lessons: ${progress.completedLessons.length ? progress.completedLessons.join(", ") : "none yet"}</p>
-      <p class="muted">Completed labs: ${progress.completedLabs.length ? progress.completedLabs.join(", ") : "none yet"}</p>
-      <div class="row"><button class="action secondary" onclick="location.hash='#/competencies'">View Attempts</button></div>`)}
-  `);
+  const next = lessons.find((l) => !isLessonComplete(l.id)) ?? lessons[0];
+  const module = course.modules.find((m) => m.lessons.some((l) => l.id === next?.id)) ?? course.modules[0];
+  const nextIndex = next ? allLessons().findIndex((l) => l.id === next.id) : -1;
+  const nextLab = labs[0];
+  const completedLab = nextLab && progress.completedLabs.includes(nextLab.id);
+  const nextHref = next?.type === "lab" && next.labId ? `#/lab?id=${next.labId}` : `#/lesson?id=${next?.id ?? ""}`;
+
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Learner workspace</span>
+          <h1 class="page-title">Practical technical learning, engineered in the browser.</h1>
+          <p class="page-sub">Continue the current electrical fault-finding investigation while keeping theory, safety evidence and assessment in context.</p>
+        </div>
+        <div class="row">
+          <a class="btn btn-secondary" href="#/paths">Learning path</a>
+          <a class="btn" href="#/labs">Open practical lab</a>
+        </div>
+      </div>
+
+      <div class="grid grid-3">
+        <article class="card span-2 card-primary">
+          <div class="card-header">
+            <div>
+              <span class="eyebrow">Primary action</span>
+              <h2 class="card-title">Continue learning</h2>
+              <p class="card-sub">${module ? module.title : "Electrical Fundamentals module"} · ${next ? next.title : "No activity selected"}</p>
+            </div>
+            ${badgeHtml(completedLab ? "Practical complete" : next ? "Next activity" : "Complete", completedLab ? "success" : "info")}
+          </div>
+          ${next && nextIndex >= 0 ? progressText(((nextIndex + 1) / lessons.length) * 100, isLessonComplete(next.id)) : ""}
+          <div class="row">
+            <a class="btn" href="${nextHref}">${next?.type === "lab" && next.labId ? "Start laboratory" : "Continue lesson"}</a>
+            <a class="btn btn-secondary" href="#/module?id=m3">Module overview</a>
+            <a class="btn btn-ghost" href="#/paths">Path status</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header"><div><h2 class="card-title">Learning objectives</h2><p class="card-sub">Current focus</p></div></div>
+          <ul class="clean">
+            ${(next?.outcomes ?? course.outcomes).map((o) => `<li>${o}</li>`).join("")}
+          </ul>
+        </article>
+      </div>
+
+      <div class="grid grid-3">
+        <article class="card">
+          <div class="card-header"><div><h2 class="card-title">Practical readiness</h2><p class="card-sub">Safety sequence</p></div><span data-nav-icon="shield"></span></div>
+          <div class="stack">
+            ${["Identify supply", "Isolate supply", "Verify isolation"].map((step, i) => {
+              const complete = progress.completedLessons.includes(["l1", "l5", "l6", "l7"][i] ?? "");
+              return `<div class="row-between"><span>${step}</span>${badgeHtml(complete ? "Ready" : "Pending", complete ? "success" : "warning")}</div>`;
+            }).join("")}
+          </div>
+          <a class="btn btn-secondary" href="#/lab?id=lamp-12v-open-fuse">Open measurement lab</a>
+        </article>
+
+        <article class="card">
+          <div class="card-header"><div><h2 class="card-title">Recommended investigation</h2><p class="card-sub">Open-fuse DC lab</p></div><span data-nav-icon="flask"></span></div>
+          <p class="muted">${labs[0]?.objectives.join(" · ") ?? ""}</p>
+          <div class="row">
+            <a class="btn" href="#/lab?id=lamp-12v-open-fuse">Start investigation</a>
+            <a class="btn btn-secondary" href="#/assessments">Assessment status</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header"><div><h2 class="card-title">Course position</h2><p class="card-sub">Electrical Fundamentals</p></div></div>
+          ${progressBar(pct)}
+          <p class="small muted">${done}/${lessons.length} activities complete · ${courseCompleted() ? "Course content complete" : "In progress"}</p>
+          <a class="btn btn-secondary" href="#/learning">Review my learning</a>
+        </article>
+      </div>
+    </section>
+  `;
 }
 
 function renderLearning(): void {
   const lessons = allLessons();
-  el(card("My Learning", `
-    <p>Track your progress across courses and modules. Course completion indicates content completed; it does not by itself certify independently verified practical competency.</p>
-    <h3>${course.title}</h3>
-    <p class="muted">Overall: ${progress.completedLessons.length}/${lessons.length} activities · ${courseCompleted() ? "Course content completed" : "In progress"}</p>
-    <ul class="clean">
-      ${course.modules.map((m) => `<li><b>${m.title}</b> — ${m.lessons.filter((l) => isLessonComplete(l.id)).length}/${m.lessons.length} complete</li>`).join("")}
-    </ul>
-    <div class="row"><button class="action" onclick="location.hash='#/paths'">Open Learning Path</button></div>
-  `));
+  const pct = lessons.length ? Math.round((progress.completedLessons.length / lessons.length) * 100) : 0;
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Progress</span>
+          <h1 class="page-title">My learning</h1>
+          <p class="page-sub">Track completed activities, module ownership and readiness for the practical assessment.</p>
+        </div>
+        <a class="btn" href="#/paths">Open learning path</a>
+      </div>
+      <div class="grid grid-3">
+        <article class="card span-2">
+          <div class="card-header"><div><h2 class="card-title">${course.title}</h2><p class="card-sub">${course.description}</p></div></div>
+          ${progressBar(pct)}
+          <p class="small muted">${progress.completedLessons.length}/${lessons.length} activities complete · Estimated study time ${course.estimatedHours} h</p>
+        </article>
+        <article class="card">
+          <h2 class="card-title">Module status</h2>
+          <div class="stack">
+            ${course.modules.map((m) => {
+              const moduleLessons = m.lessons;
+              const complete = moduleLessons.filter((l) => isLessonComplete(l.id)).length;
+              const status = complete === moduleLessons.length ? "success" : complete ? "warning" : "neutral";
+              return `<div class="row-between"><div><strong>${m.title}</strong><p class="small muted">${complete}/${moduleLessons.length} activities complete</p></div>${badgeHtml(status, status)}</div>`;
+            }).join("")}
+          </div>
+        </article>
+      </div>
+      <div class="grid grid-3">
+        ${course.modules.map((m) => `
+          <article class="card" id="module-${m.id}">
+            <div class="card-header"><div><h2 class="card-title">${m.title}</h2><p class="card-sub">${m.description}</p></div></div>
+            <div class="stack">
+              ${m.lessons.map((l) => `
+                <div class="row-between" style="align-items:flex-start">
+                  <div>
+                    <a href="#/lesson?id=${l.id}"><strong>${l.title}</strong></a>
+                    <p class="small muted">${l.type}${l.estimatedMinutes ? ` · ~${l.estimatedMinutes} min` : ""}</p>
+                  </div>
+                  ${isLessonComplete(l.id) ? badgeHtml("Complete", "success") : badgeHtml("Pending", "neutral")}
+                </div>`).join("")}
+            </div>
+          </article>`).join("")}
+      </div>
+    </section>
+  `;
 }
 
 async function renderLibrary(): Promise<void> {
   const pkg = await getCoursePackage().catch(() => null);
-  const downloaded = !!pkg || localStorage.getItem("vector_course_electrical-fundamentals") === "1";
-  let verifyText = "";
-  if (pkg) {
-    const v = await verifyCoursePackage().catch(() => ({ ok: false }));
-    verifyText = v.ok ? "Integrity: verified (SHA-256 match)" : "Integrity: check failed or not verifiable";
-  }
-  el(card("Course Library", `
-    <div class="card" style="background:#0b1220">
-      <h3>${course.title}</h3>
-      <p>${course.description}</p>
-      <p class="muted">Difficulty: ${course.difficulty} · ~${course.estimatedHours} hours · ${course.modules.length} modules</p>
-      <p><b>Learning outcomes:</b></p>
-      <ul class="clean">${course.outcomes.map((o) => `<li>${o}</li>`).join("")}</ul>
-      <p><b>Prerequisites:</b> ${course.prerequisites.join(", ")}</p>
-      <p><b>Reviewer:</b> ${course.reviewer} · ${course.reviewDate} (v${course.reviewVersion})</p>
-      <div class="row">
-        <button class="action" onclick="location.hash='#/paths'">Open Course</button>
-        <button class="action secondary" id="dlCourse">${pkg ? "Reinstall Package" : "Download Package"}</button>
-        ${pkg ? `<button class="action secondary" id="rmCourse">Remove Package</button>` : ""}
+  const installed = !!pkg;
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Course library</span>
+          <h1 class="page-title">Course library</h1>
+          <p class="page-sub">Available engineering courses, offline packages and technical references.</p>
+        </div>
+        <button class="btn" id="installCourse" type="button">Install local package</button>
       </div>
-      <p class="muted">Package: electrical-fundamentals@1.0.0 · ${pkg ? `Installed ${pkg.installedAt.slice(0,19).replace("T"," ")}` : "Not installed"} · ${verifyText || "Manifest + assets bundled in app"}</p>
-      <p class="note">Download stores course/scenario package metadata in local storage (IndexedDB) and enables offline availability state. No server required.</p>
-    </div>
-  `));
-  document.getElementById("dlCourse")?.addEventListener("click", async () => {
-    const res = await installCoursePackage();
-    alert(`Package installed. Integrity: ${res.integrity.slice(0,16)}…`);
-    renderLibrary();
+      <div class="grid grid-2">
+        <article class="card" id="courseCard">
+          <div class="card-header"><div><h2 class="card-title">${course.title}</h2><p class="card-sub">${course.description}</p></div><span data-nav-icon="book"></span></div>
+          <div class="row">
+            ${badgeHtml(course.difficulty, "info")}
+            <span class="badge">${course.estimatedHours} h</span>
+            <span class="badge">${course.modules.length} modules</span>
+          </div>
+          <div class="row-between"><span>Content progress</span><strong>${progress.completedLessons.length}/${allLessons().length}</strong></div>
+          ${progressBar((progress.completedLessons.length / allLessons().length) * 100)}
+          <div class="row">
+            <a class="btn" href="#/course?id=electrical-fundamentals">Open course overview</a>
+            <a class="btn btn-secondary" href="#/labs">Open practical lab</a>
+          </div>
+        </article>
+        <article class="card">
+          <h2 class="card-title">Offline package</h2>
+          <p class="muted">Local package metadata and content are stored in the browser database.</p>
+          <p class="technical">electrical-fundamentals@1.0.0</p>
+          <p class="small muted">${installed ? "Installed locally for offline shell." : "Not installed as a separate package; bundled course content is available."}</p>
+          <button class="btn btn-secondary" id="removeCourse" type="button">Remove package</button>
+        </article>
+      </div>
+    </section>
+  `;
+  const install = document.getElementById("installCourse");
+  const remove = document.getElementById("removeCourse");
+  install?.addEventListener("click", async () => {
+    const result = await installCoursePackage();
+    showToast(`Package installed. Integrity ${result.integrity.slice(0, 12)}…`);
   });
-  document.getElementById("rmCourse")?.addEventListener("click", async () => { await removeCoursePackage(); renderLibrary(); });
+  remove?.addEventListener("click", async () => { await removeCoursePackage(); showToast("Local course package removed", "info"); });
 }
 
 function renderPaths(): void {
-  const lessons = allLessons();
-  const pct = lessons.length ? Math.round((progress.completedLessons.length / lessons.length) * 100) : 0;
-  el(card("Learning Path — " + course.title, `
-    <p>${course.description}</p>
-    <div class="progress"><div style="width:${pct}%"></div></div>
-    <p class="muted">${progress.completedLessons.length}/${lessons.length} complete</p>
-    ${course.modules.map((m) => `
-      <div class="card" style="background:#0b1220">
-        <h3>${m.title}</h3>
-        <p class="muted">${m.description}</p>
-        <ul class="clean">
-          ${m.lessons.map((l) => `<li>
-            <a href="#/lesson?id=${l.id}" style="color:#93c5fd">${l.title}</a>
-            <span class="muted"> (${l.type}, ~${l.estimatedMinutes || 0} min)</span>
-            ${isLessonComplete(l.id) ? " ✅" : ""}
-          </li>`).join("")}
-        </ul>
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Curriculum</span>
+          <h1 class="page-title">Learning paths</h1>
+          <p class="page-sub">Structured progression from DC fundamentals through safe practical fault-finding.</p>
+        </div>
       </div>
-    `).join("")}
-  `));
+      <div class="grid grid-3">
+        ${pathways.map((p) => {
+          const complete = p.moduleIds.every((id) => { const m = moduleById(id); return m?.lessons.every((l) => isLessonComplete(l.id)); });
+          const total = p.moduleIds.reduce((n, id) => n + (moduleById(id)?.lessons.length ?? 0), 0);
+          const done = p.moduleIds.reduce((n, id) => n + (moduleById(id)?.lessons.filter((l) => isLessonComplete(l.id)).length ?? 0), 0);
+          return `<article class="card"><div class="card-header"><div><h2 class="card-title">${p.title}</h2><p class="card-sub">${p.description}</p></div>${badgeHtml(complete ? "Complete" : done ? "In progress" : "Available", complete ? "success" : done ? "warning" : "info")}</div><p class="small muted">${done}/${total} activities complete</p>${progressBar((done / Math.max(1, total)) * 100)}<div class="row"><a class="btn btn-secondary" href="#/learning">Open learning</a></div></article>`;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderModule(id: string): void {
+  const module = moduleById(id);
+  if (!module) { view.innerHTML = `<div class="card">${alert({ tone: "warning", title: "Module not found" })}<a class="btn" href="#/learning">Back to learning</a></div>`; return; }
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div><span class="eyebrow">Module</span><h1 class="page-title">${module.title}</h1><p class="page-sub">${module.description}</p></div>
+        <a class="btn" href="#/paths">Learning path</a>
+      </div>
+      <div class="grid grid-2">
+        ${module.lessons.map((l) => `
+          <article class="card">
+            <div class="card-header"><div><h2 class="card-title">${l.title}</h2><p class="card-sub">${l.type}${l.estimatedMinutes ? ` · ~${l.estimatedMinutes} min` : ""}</p></div>${isLessonComplete(l.id) ? badgeHtml("Complete", "success") : badgeHtml("Pending", "neutral")}</div>
+            <p class="muted">${l.content.split("\n")[0]}</p>
+            <div class="row"><a class="btn btn-secondary" href="#/lesson?id=${l.id}">Open lesson</a>${l.type === "lab" && l.labId ? `<a class="btn" href="#/lab?id=${l.labId}">Open lab</a>` : ""}</div>
+          </article>`).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderCourse(id: string): void {
+  const courseId = id || "electrical-fundamentals";
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Course</span>
+          <h1 class="page-title">${course.title}</h1>
+          <p class="page-sub">${course.description}</p>
+        </div>
+        <div class="row">
+          <a class="btn btn-secondary" href="#/library">Course library</a>
+          <a class="btn" href="#/lesson?id=l10">Final assessment</a>
+        </div>
+      </div>
+      <div class="grid grid-3">
+        <article class="card"><h2 class="card-title">Outcomes</h2><ul class="clean">${course.outcomes.map((o) => `<li>${o}</li>`).join("")}</ul></article>
+        <article class="card"><h2 class="card-title">Prerequisites</h2><p>${course.prerequisites.join(", ")}</p><h2 class="card-title" style="margin-top:8px">Technical references</h2><p class="muted">${course.technicalReferences.join(", ")}</p></article>
+        <article class="card"><h2 class="card-title">Review status</h2><p>Reviewer ${course.reviewer} · ${course.reviewDate} · v${course.reviewVersion}</p><p class="small muted">${course.limitationNotice}</p></article>
+      </div>
+    </section>
+  `;
 }
 
 function renderLesson(id: string): void {
-  let lesson: any = null; let module: any = null;
-  for (const m of course.modules) for (const l of m.lessons) if (l.id === id) { lesson = l; module = m; }
-  if (!lesson) { el(card("Lesson not found", `<p>No lesson with id ${id}.</p><button class="action" onclick="location.hash='#/paths'">Back</button>`)); return; }
-  const idx = allLessons().findIndex((l) => l.id === id);
-  const next = idx >= 0 ? allLessons()[idx + 1] : null;
-  el(card(lesson.title, `
-    <p class="muted">${module.title} · ${lesson.type} · ~${lesson.estimatedMinutes || 0} min · ${isLessonComplete(lesson.id) ? "Completed" : "Not completed"}</p>
-    <div style="white-space:pre-wrap; line-height:1.6">${lesson.content}</div>
-    ${lesson.outcomes?.length ? `<h3>Learning outcomes</h3><ul class="clean">${lesson.outcomes.map((o: string) => `<li>${o}</li>`).join("")}</ul>` : ""}
-    ${lesson.knowledgeChecks?.length ? `<h3>Knowledge Check</h3>` + lesson.knowledgeChecks.map((kc: any) => `
-      <div class="card" style="background:#0b1220" id="kc-${kc.id}">
-        <p><b>${kc.question}</b></p>
-        ${kc.options.map((opt: string, i: number) => `<label style="display:block;margin:4px 0"><input type="radio" name="${kc.id}" value="${i}"> ${opt}</label>`).join("")}
-        <button class="action" data-kc="${kc.id}" data-correct="${kc.correctIndex}" data-expl="${encodeURIComponent(kc.explanation)}">Check</button>
-        <div id="kcres-${kc.id}" class="note"></div>
+  const lesson = lessonById(id);
+  if (!lesson) { view.innerHTML = `<div class="card">${alert({ tone: "warning", title: "Lesson not found", body: `No lesson with id ${id}.` })}<a class="btn" href="#/learning">Back to learning</a></div>`; return; }
+  const module = course.modules.find((m) => m.lessons.some((l) => l.id === lesson.id))!;
+  const index = allLessons().findIndex((l) => l.id === lesson.id);
+  const next = allLessons()[index + 1] ?? null;
+  const checks = lesson.knowledgeChecks ?? [];
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">${module.title}</span>
+          <h1 class="page-title">${lesson.title}</h1>
+          <p class="page-sub">${lesson.type.replaceAll("_", " ")} · ~${lesson.estimatedMinutes ?? 0} min · ${isLessonComplete(lesson.id) ? "Completed" : "In progress"}</p>
+        </div>
+        <div class="row">
+          ${lesson.type === "lab" && lesson.labId ? `<a class="btn" href="#/lab?id=${lesson.labId}">Open laboratory</a>` : ""}
+          <a class="btn btn-secondary" href="#/learning">My learning</a>
+        </div>
       </div>
-    `).join("") : ""}
-    ${lesson.type === "assessment" ? `<p class="note">Final assessment: complete knowledge checks and the practical lab diagnosis/score. Scores reflect simulated performance, not a professional qualification.</p>` : ""}
-    <div class="row" style="margin-top:10px">
-      ${lesson.type === "lab" && lesson.labId ? `<button class="action" onclick="location.hash='#/lab?id=${lesson.labId}'">Start Laboratory</button>` : ""}
-      <button class="action secondary" id="markComplete">Mark Complete</button>
-      ${next ? `<button class="action secondary" onclick="location.hash='#/lesson?id=${next.id}'">Next: ${next.title}</button>` : ""}
-      <button class="action secondary" onclick="location.hash='#/paths'">Back to Path</button>
-    </div>
-  `));
-  document.getElementById("markComplete")?.addEventListener("click", () => { markLessonComplete(lesson.id); route(); });
-  document.querySelectorAll("[data-kc]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const kcid = (btn as HTMLElement).dataset.kc!;
-      const correct = parseInt((btn as HTMLElement).dataset.correct!, 10);
-      const expl = decodeURIComponent((btn as HTMLElement).dataset.expl || "");
-      const sel = document.querySelector(`input[name="${kcid}"]:checked`) as HTMLInputElement | null;
-      const res = document.getElementById(`kcres-${kcid}`)!;
-      if (!sel) { res.textContent = "Select an answer."; res.style.color = "#f59e0b"; return; }
-      const idx = parseInt(sel.value, 10);
-      res.textContent = (idx === correct ? "Correct. " : "Incorrect. ") + expl;
-      res.style.color = idx === correct ? "#22c55e" : "#ef4444";
-      if (idx === correct) { markLessonComplete(lesson.id); }
+      <div class="grid grid-3">
+        <article class="card span-2">
+          <div class="article reading">
+            <h2>Theory</h2>
+            ${lesson.content.split("\n").filter((x) => x.trim()).map((x) => `<p>${x}</p>`).join("")}
+            ${lesson.outcomes?.length ? `<h2>Learning outcomes</h2><ul>${lesson.outcomes.map((o) => `<li>${o}</li>`).join("")}</ul>` : ""}
+          </div>
+          ${checks.length ? `<h2 class="section-title">Knowledge check</h2>` : ""}
+          ${checks.map((kc) => `
+            <div class="knowledge-check" data-kc="${kc.id}">
+              <p><strong>${kc.question}</strong></p>
+              <div class="options">
+                ${kc.options.map((opt, i) => `<label><input type="radio" name="${kc.id}" value="${i}" ${progress.completedLessons.includes(lesson.id) ? "" : ""}>${opt}</label>`).join("")}
+              </div>
+              <div class="row">
+                <button class="btn btn-sm" type="button" data-kc-check="${kc.id}" data-correct="${kc.correctIndex}" data-expl="${encodeURIComponent(kc.explanation)}">Check answer</button>
+              </div>
+              <div class="kc-result" data-kc-result="${kc.id}"></div>
+            </div>`).join("")}
+        </article>
+        <aside class="stack">
+          <article class="card">
+            <h2 class="card-title">Lesson details</h2>
+            <dl class="dl">
+              <div><dt>Type</dt><dd>${lesson.type.replaceAll("_", " ")}</dd></div>
+              <div><dt>Duration</dt><dd>~${lesson.estimatedMinutes ?? 0} min</dd></div>
+              <div><dt>Module</dt><dd>${module.title}</dd></div>
+              <div><dt>Status</dt><dd>${isLessonComplete(lesson.id) ? "Complete" : "Pending"}</dd></div>
+            </dl>
+            <div class="row">
+              <button class="btn btn-secondary" id="markLessonComplete" type="button">${isLessonComplete(lesson.id) ? "Completed" : "Mark complete"}</button>
+              ${next ? `<a class="btn" href="#/lesson?id=${next.id}">Next: ${next.title}</a>` : ""}
+            </div>
+          </article>
+          <article class="card">
+            <h2 class="card-title">Path</h2>
+            <a class="btn btn-secondary" href="#/paths">View learning path</a>
+          </article>
+        </aside>
+      </div>
+    </section>
+  `;
+
+  const mark = document.getElementById("markLessonComplete");
+  mark?.addEventListener("click", () => { markLessonComplete(lesson.id); showToast(`Marked ${lesson.title} complete`, "success"); route(); });
+
+  document.querySelectorAll("[data-kc-check]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const id = button.getAttribute("data-kc-check") || "";
+      const result = document.querySelector(`.kc-result[data-kc-result="${id}"]`) as HTMLElement | null;
+      const selected = document.querySelector(`input[name="${id}"]:checked`) as HTMLInputElement | null;
+      const explanation = decodeURIComponent(button.getAttribute("data-expl") || "");
+      const correct = Number(button.getAttribute("data-correct"));
+      if (!selected) { result && (result.textContent = "Select an answer.", result.className = "kc-result"); return; }
+      const selectedCorrect = Number(selected.value) === correct;
+      if (result) { result.innerHTML = `<p>${selectedCorrect ? "Correct." : "Incorrect."} ${explanation}</p>`; result.className = `kc-result ${selectedCorrect ? "kc-correct" : "kc-incorrect"}`; }
+      if (selectedCorrect) { markLessonComplete(lesson.id); route(); }
     });
   });
 }
 
-function renderLabs(): void {
-  el(card("Practice Laboratories", `
-    <p>Laboratories run using the Vector Engine as a reusable simulation service. Sessions produce attempt records (actions, measurements, safety events, scores).</p>
-    <div class="card" style="background:#0b1220">
-      <h3>12 V DC Lamp — Open Fuse Fault</h3>
-      <p>Scenario: ${scenarioJson.title}</p>
-      <p><b>Objectives:</b> ${(scenarioJson as any).learningOutcomes?.join("; ") || ""}</p>
-      <p><b>Prerequisites:</b> Lessons 1–7 (measurement and safe isolation)</p>
-      <p class="muted">Symptom: ${(scenarioJson as any).initialSymptoms?.join(" ")}</p>
-      <div class="row">
-        <button class="action" onclick="location.hash='#/lab?id=lamp-12v-open-fuse'">Start New Session</button>
-        <button class="action secondary" onclick="location.hash='#/competencies'">Review Attempts</button>
-      </div>
-      <p class="note">In-progress sessions are saved locally and resume automatically when you return to this lab (same scenario version). “Start over” in the lab clears the saved session.</p>
-    </div>
-  `));
-}
-
 function renderLab(id: string): void {
-  app.innerHTML = `<div class="card"><div class="row"><button class="action secondary" onclick="location.hash='#/labs'">Back to Labs</button><button class="action secondary" onclick="location.hash='#/paths'">Back to Path</button></div></div><div id="labroot"></div>`;
-  const root = document.getElementById("labroot")!;
-  renderLampLab(root);
+  const scenarioId = id || "lamp-12v-open-fuse";
+  view.innerHTML = `<div id="labRoot"></div>`;
+  const root = document.getElementById("labRoot");
+  if (root) renderLampLab(root);
 }
 
-function renderAssessments(): void {
-  const attemptsP = listAttempts().catch(() => []);
-  el(card("Assessments", `
-    <p>Knowledge assessments (in lessons) and practical simulator assessments. Scores are simulated and educational; they do not represent a professional qualification.</p>
-    <div class="card" style="background:#0b1220">
-      <h3>Final Knowledge and Practical Assessment</h3>
-      <p>Complete Module 3 Lesson 10 knowledge checks and submit a diagnosis in the laboratory to receive a breakdown (diagnosis, method, safety).</p>
-      <div class="row">
-        <button class="action" onclick="location.hash='#/lesson?id=l10'">Open Final Assessment Lesson</button>
-        <button class="action secondary" onclick="location.hash='#/lab?id=lamp-12v-open-fuse'">Open Practical Lab</button>
+function renderLabs(): void {
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Practical engineering</span>
+          <h1 class="page-title">Practice laboratories</h1>
+          <p class="page-sub">Interactive DC fault-finding environments backed by the Vector simulation engine.</p>
+        </div>
+        <a class="btn" href="#/lab?id=lamp-12v-open-fuse">Start lab</a>
       </div>
-    </div>
-    <div id="assessAttempts" class="muted">Loading attempts…</div>
-  `));
-  attemptsP.then((attempts) => {
-    const elA = document.getElementById("assessAttempts");
-    if (!elA) return;
-    if (!attempts.length) { elA.innerHTML = "<p class='muted'>No scored attempts yet.</p>"; return; }
-    elA.innerHTML = `<h3>Scored Attempts</h3>` + attempts.map((a) => `<div class="card" style="background:#0b1220"><b>${a.attemptId}</b> · ${a.scenarioId} · ${a.status} · Score ${a.score ? a.score.total + "/100" : "n/a"} <a href="#/attempt?id=${a.attemptId}" style="color:#93c5fd">View</a></div>`).join("");
-  });
+      <div class="grid grid-3">
+        ${labs.map((lab) => `
+          <article class="card">
+            <div class="card-header"><div><h2 class="card-title">${lab.title}</h2><p class="card-sub">Scenario ${lab.scenarioId}</p></div><span data-nav-icon="flask"></span></div>
+            <p class="muted">Beginner · ~${lab.minutes} min</p>
+            <p>${(lab.objectives ?? []).join(" · ")}</p>
+            <div class="row">
+              <a class="btn" href="#/lab?id=${lab.id}">Open investigation</a>
+              ${progress.completedLabs.includes(lab.id) ? badgeHtml("Completed", "success") : badgeHtml("Available", "info")}
+            </div>
+          </article>`).join("")}
+      </div>
+    </section>
+  `;
+}
+
+async function renderAssessments(): Promise<void> {
+  const attempts = await listAttempts().catch(() => [] as any[]);
+  const passed = attempts.some((a) => a.score && a.score.total >= 70);
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Evaluation</span>
+          <h1 class="page-title">Assessments</h1>
+          <p class="page-sub">Knowledge checks and practical simulation assessments. Scores are educational evidence, not professional certification.</p>
+        </div>
+        <a class="btn" href="#/lab?id=lamp-12v-open-fuse">Practical assessment</a>
+      </div>
+      <div class="grid grid-2">
+        <article class="card"><h2 class="card-title">Final knowledge and practical assessment</h2><p>Complete Module 3 Lesson 10 knowledge checks and the open-fuse practical lab.</p><div class="row"><a class="btn" href="#/lesson?id=l10">Open assessment lesson</a><a class="btn btn-secondary" href="#/lab?id=lamp-12v-open-fuse">Open lab</a></div></article>
+        <article class="card"><h2 class="card-title">Practical evidence</h2><p>${passed ? "A passing practical attempt has been recorded locally." : "No passing practical attempt recorded yet."}</p><div class="row"><a class="btn btn-secondary" href="#/competencies">Review competencies</a></div></article>
+      </div>
+      <article class="card">
+        <h2 class="card-title">Local scored attempts</h2>
+        ${attempts.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Attempt</th><th>Scenario</th><th>Status</th><th>Score</th><th></th></tr></thead><tbody>${attempts.map((a) => `<tr><td class="mono">${a.attemptId}</td><td>${a.scenarioId}</td><td>${a.status}</td><td>${a.score ? a.score.total + "/100" : "n/a"}</td><td><a class="btn btn-sm btn-secondary" href="#/attempt?id=${a.attemptId}">Review</a></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty"><strong>No scored attempts yet</strong><p>Complete the practical lab and submit a diagnosis to create local evidence.</p></div>`}
+      </article>
+    </section>
+  `;
 }
 
 async function renderCompetencies(): Promise<void> {
-  const attempts = await listAttempts().catch(() => []);
-  const lessons = allLessons();
-  const complete = courseCompleted();
-  const passed = attempts.some((a) => a.score && a.score.total >= 70);
-  el(card("My Competencies & Records", `
-    <p><b>Course content completion:</b> ${complete ? "Completed" : "Not completed"} (${progress.completedLessons.length}/${lessons.length}). Completion indicates lessons/activities marked done in this app.</p>
-    <p><b>Demonstrated competency (simulated):</b> ${passed ? "Evidence of passing practical attempt (>=70) recorded locally" : "No passing practical attempt recorded"}. This is <u>not</u> independently verified practical competency or a professional qualification.</p>
-    <h3>Laboratory Attempts</h3>
-    ${attempts.length ? attempts.map((a) => `<div class="card" style="background:#0b1220">
-      <p><b>${a.attemptId}</b> · ${a.scenarioId} v${a.scenarioVersion} · ${a.status}</p>
-      <p class="muted">Started: ${a.startedAt} · Score: ${a.score ? `${a.score.total}/100 (D${a.score.diagnosis} M${a.score.method} S${a.score.safety})` : "n/a"} · Safety events: ${a.safetyEvents?.length || 0}</p>
-      <div class="row"><button class="action secondary" onclick="location.hash='#/attempt?id=${a.attemptId}'">View Details</button></div>
-    </div>`).join("") : "<p class='muted'>No attempts yet. Complete the lab and export/submit diagnosis to create records.</p>"}
-    <div class="row"><button class="action secondary" onclick="location.hash='#/instructor'">Open Instructor Workspace</button></div>
-  `));
+  const attempts = await listAttempts().catch(() => [] as any[]);
+  const demonstrated = attempts.some((a) => a.score && a.score.total >= 70);
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Competency profile</span>
+          <h1 class="page-title">Competencies and evidence</h1>
+          <p class="page-sub">Knowledge, practical demonstration and safety judgement are tracked as separate evidence categories.</p>
+        </div>
+      </div>
+      <div class="grid grid-3">
+        ${engineeringCompetencies.map((c) => `<article class="card" id="competency-${c.id}"><div class="card-header"><div><h2 class="card-title">${c.name}</h2><p class="card-sub">${c.category}</p></div>${badgeHtml(demonstrated ? "Demonstrated" : "Not assessed", demonstrated ? "success" : "neutral")}</div><span class="badge">${c.status.replaceAll("_", " ")}</span></article>`).join("")}
+      </div>
+      <article class="card">
+        <h2 class="card-title">Local assessment records</h2>
+        ${attempts.length ? attempts.map((a) => `<article class="card" style="background:var(--surface-subtle)"><div class="row-between"><div><strong>${a.attemptId}</strong><p class="muted">Scenario ${a.scenarioId} · ${a.status}</p></div><p>${a.score ? a.score.total + "/100" : "n/a"}</p></div></article>`).join("") : `<div class="empty"><strong>No attempts yet</strong><p>Run the practical investigation to create assessment evidence.</p></div>`}
+      </article>
+    </section>
+  `;
 }
 
 async function renderAttempt(id: string): Promise<void> {
   const a = await getAttempt(id).catch(() => undefined);
-  if (!a) { el(card("Attempt not found", `<p>No local attempt with id ${id}.</p><button class="action" onclick="location.hash='#/competencies'">Back</button>`)); return; }
-  const measSeq = (a.measurements || []).map((m: any) => `${m.timestamp?.slice(11,19)||""} ${m.mode} ${m.redPoint}-${m.blackPoint} = ${m.display || m.value}`).join("<br>");
-  el(card("Attempt Details", `
-    <p><b>${a.attemptId}</b> · ${a.scenarioId} v${a.scenarioVersion} · ${a.status}</p>
-    <p>Started: ${a.startedAt} · Completed: ${a.completedAt || "n/a"}</p>
-    <p><b>Score:</b> ${a.score ? JSON.stringify(a.score) : "n/a"}</p>
-    <p><b>Diagnosis:</b> ${a.diagnosis ? `${a.diagnosis.componentId} (${a.diagnosis.faultType}) - ${a.diagnosis.notes || ""}` : "n/a"}</p>
-    <p><b>Safety events:</b> ${a.safetyEvents?.length || 0}</p>
-    <h3>Measurement Sequence</h3><div class="log">${measSeq || "none"}</div>
-    <h3>Action Log</h3><div class="log">${(a.actionLog || []).map((e: any) => `${e.timestamp?.slice(11,19)||""} ${e.type} ${JSON.stringify(e.payload)}`).join("\n") || "none"}</div>
-    <h3>Model Diagnostic Path</h3><div class="status" style="white-space:pre-wrap">${(scenarioJson as any).modelSolution?.join("\n") || ""}</div>
-    <div class="row"><button class="action secondary" onclick="location.hash='#/competencies'">Back</button></div>
-  `));
+  if (!a) { view.innerHTML = `<div class="card">${alert({ tone: "warning", title: "Attempt not found" })}<a class="btn" href="#/competencies">Back to competencies</a></div>`; return; }
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div><span class="eyebrow">Evidence</span><h1 class="page-title">Attempt details</h1><p class="page-sub">Simulation action log, measurements, safety events and score breakdown.</p></div>
+        <a class="btn btn-secondary" href="#/competencies">Competency profile</a>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h2 class="card-title">Assessment outcome</h2>
+          <p>Total <strong>${a.score?.total ?? "n/a"}</strong> / ${(a.score?.maxDiagnosis ?? 50) + (a.score?.maxMethod ?? 30) + (a.score?.maxSafety ?? 20)}</p>
+          <div class="stack">
+            <div><span class="small muted">Diagnosis</span><strong>${a.score?.diagnosis ?? 0}/${a.score?.maxDiagnosis ?? 50}</strong></div>
+            <div><span class="small muted">Method</span><strong>${a.score?.method ?? 0}/${a.score?.maxMethod ?? 30}</strong></div>
+            <div><span class="small muted">Safety</span><strong>${a.score?.safety ?? 0}/${a.score?.maxSafety ?? 20}</strong></div>
+          </div>
+          <div class="row">${(a.score?.notes ?? []).map((n) => `<span class="badge badge-warning">${n}</span>`).join("")}</div>
+        </article>
+        <article class="card">
+          <h2 class="card-title">Measurements</h2>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Time</th><th>Mode</th><th>Points</th><th>Value</th></tr></thead><tbody>${(a.measurements ?? []).map((m) => `<tr><td class="mono">${formatDateTime(m.timestamp)}</td><td>${m.mode}</td><td>${m.redPoint} / ${m.blackPoint}</td><td>${m.display}</td></tr>`).join("")}</tbody></table></div>
+        </article>
+      </div>
+      <article class="card">
+        <h2 class="card-title">Action timeline</h2>
+        <div class="log">${(a.actionLog ?? []).map((e) => `${e.timestamp.slice(11, 19)} ${e.type} ${JSON.stringify(e.payload)}`).join("\n") || "No actions recorded."}</div>
+        <h2 class="card-title" style="margin-top:12px">Safety events</h2>
+        <div class="log">${(a.safetyEvents ?? []).map((e) => `${e.timestamp.slice(11, 19)} ${e.type} ${JSON.stringify(e.payload ?? {})}`).join("\n") || "No safety events."}</div>
+      </article>
+    </section>
+  `;
 }
 
 async function renderInstructor(): Promise<void> {
-  app.innerHTML = `
-    ${card("Instructor Workspace", `
-      <p>Import an exported attempt JSON file to inspect it locally. No backend or accounts.</p>
-      <input type="file" id="imp" accept="application/json" />
-      <div id="impout" class="status" style="margin-top:8px">No file loaded.</div>
-    `)}
+  const attempts = await listAttempts().catch(() => [] as any[]);
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Operations</span>
+          <h1 class="page-title">Instructor workspace</h1>
+          <p class="page-sub">Local attempt review, safety evidence and model-path comparison for authorised teaching staff.</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h2 class="card-title">Local attempt queue</h2>
+          ${attempts.length ? attempts.map((a) => `<article class="card" style="background:var(--surface-subtle)"><div class="row-between"><div><strong>${a.attemptId}</strong><p class="muted">Scenario ${a.scenarioId} v${a.scenarioVersion}</p></div><p>${a.score?.total ?? "n/a"}</p></div></article>`).join("") : `<div class="empty"><strong>No attempts</strong><p>Completed learner investigations will appear here.</p></div>`}
+        </article>
+        <article class="card">
+          <h2 class="card-title">Import evidence</h2>
+          <input class="input" type="file" accept="application/json" id="attemptImport" />
+          <p class="small muted">Exported attempt JSON is inspected locally. No learner data leaves the device.</p>
+        </article>
+      </div>
+    </section>
   `;
-  const inp = document.getElementById("imp") as HTMLInputElement;
-  inp.addEventListener("change", async () => {
-    const f = inp.files?.[0]; if (!f) return;
-    const data = JSON.parse(await f.text());
-    const out = document.getElementById("impout")!;
-    const measSeq = (data.measurements || []).map((m: any) => `${m.timestamp?.slice(11,19)||""} ${m.mode} ${m.redPoint}-${m.blackPoint} = ${m.display || m.value}`).join("<br>");
-    const model = (scenarioJson as any).modelSolution || [];
-    const unsafe = (data.actionLog || []).filter((e: any) => e.type === "unsafe_measurement_attempt").length;
-    out.innerHTML = `<b>Attempt:</b> ${data.attemptId}<br>
-      <b>Scenario:</b> ${data.scenarioId} v${data.scenarioVersion}<br>
-      <b>Status:</b> ${data.status}<br>
-      <b>Score:</b> ${data.score ? JSON.stringify(data.score) : "n/a"}<br>
-      <b>Diagnosis:</b> ${data.diagnosis ? JSON.stringify(data.diagnosis) : "n/a"}<br>
-      <b>Measurements:</b> ${data.measurements?.length || 0} · <b>Safety events:</b> ${data.safetyEvents?.length || 0} · <b>Unsafe attempts (log):</b> ${unsafe}<br>
-      <h3>Measurement Sequence</h3><div class="log">${measSeq || "none"}</div>
-      <h3>Action Log</h3><div class="log">${(data.actionLog || []).map((e: any) => `${e.timestamp?.slice(11,19)||""} ${e.type} ${JSON.stringify(e.payload)}`).join("\n") || "none"}</div>
-      <h3>Model Diagnostic Path (comparison reference)</h3><div class="log">${model.join("\n") || "n/a"}</div>
-      <h3>Assessment Breakdown</h3><div class="log">${data.score ? JSON.stringify(data.score, null, 2) : "n/a"}</div>`;
+  const input = document.getElementById("attemptImport") as HTMLInputElement;
+  input?.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const data = JSON.parse(await file.text());
+    showToast(`Imported ${data.attemptId ?? "attempt"} for local review`, "info");
   });
 }
 
-route().catch((e) => { console.error(e); el(card("Error", `<pre>${String(e)}</pre>`)); });
-if (!location.hash) location.hash = progress.lastRoute || "#/home";
+function renderNotes(): void {
+  const notes = getNotes();
+  const noteEntries = Object.entries(notes).map(([id, note]) => `<article class="card"><h2 class="card-title mono">${id}</h2><p>${note.text}</p><p class="small muted">Updated ${formatDateTime(note.updatedAt)}</p></article>`).join("");
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Personal knowledge</span>
+          <h1 class="page-title">Reading notes</h1>
+          <p class="page-sub">Create and manage local technical annotations.</p>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h2 class="card-title">New annotation</h2>
+          <label class="field"><span class="label">Lesson or reference</span><select class="select" id="noteTarget"><option value="electrical-fundamentals">Electrical Fundamentals and Safe Fault-Finding</option></select></label>
+          <label class="field"><span class="label">Annotation</span><textarea class="textarea" id="noteText" placeholder="Record measurement observations, reasoning or technical context."></textarea></label>
+          <button class="btn" id="saveNote" type="button">Save note</button>
+        </article>
+        <article class="card">
+          ${noteEntries || `<div class="empty"><strong>No notes yet</strong><p>Save your first annotation to build a local technical reading record.</p></div>`}
+        </article>
+      </div>
+    </section>
+  `;
+  const save = document.getElementById("saveNote");
+  const text = document.getElementById("noteText") as HTMLTextAreaElement;
+  const target = document.getElementById("noteTarget") as HTMLSelectElement;
+  save?.addEventListener("click", () => {
+    const id = target.value;
+    const value = text.value.trim();
+    if (!value) { showToast("Enter an annotation before saving", "warning"); return; }
+    setNote(id, value);
+    showToast("Reading note saved locally");
+    renderNotes();
+  });
+}
+
+function renderProfile(): void {
+  const prefs = getPreferences();
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header"><div><span class="eyebrow">Personal</span><h1 class="page-title">Personal profile</h1><p class="page-sub">Local learner identity and learning preferences.</p></div></div>
+      <div class="grid grid-2">
+        <article class="card"><h2 class="card-title">Learner</h2><dl class="dl"><div><dt>Display name</dt><dd>Field Engineer Learner</dd></div><div><dt>Role</dt><dd>Learner</dd></div><div><dt>Organisation</dt><dd>Vector Technical Academy</dd></div></dl></article>
+        <article class="card"><h2 class="card-title">Learning preferences</h2><label class="field"><span class="label">Experience level</span><select class="select" id="profileExperience"><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select></label><label class="field"><span class="label">Interests</span><select class="select" id="profileInterest"><option value="DC circuits">DC circuits</option><option value="Industrial maintenance">Industrial maintenance</option><option value="Power systems">Power systems</option></select></label></article>
+      </div>
+    </section>
+  `;
+  const pe = document.getElementById("profileExperience") as HTMLSelectElement | null;
+  const pi = document.getElementById("profileInterest") as HTMLSelectElement | null;
+  if (pe && prefs.experience) pe.value = prefs.experience;
+  if (pi && prefs.interest) pi.value = prefs.interest;
+  pe?.addEventListener("change", () => setPreference("experience", pe.value));
+  pi?.addEventListener("change", () => setPreference("interest", pi.value));
+}
+
+function renderSettings(): void {
+  const prefs = getPreferences();
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header"><div><span class="eyebrow">Personal</span><h1 class="page-title">Preferences</h1><p class="page-sub">Interface and local learning behaviour.</p></div></div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h2 class="card-title">Learning preferences</h2>
+          <label class="field"><span class="label">Preferred content type</span><select class="select" id="preferenceContent"><option value="Theory first">Theory first</option><option value="Lab first">Lab first</option><option value="Adaptive">Adaptive</option></select></label>
+          <label class="field"><span class="label">Accessibility</span><select class="select" id="preferenceAccessibility"><option value="Standard">Standard</option><option value="Reduced motion">Reduced motion</option><option value="Screen reader">Screen reader</option></select></label>
+        </article>
+        <article class="card">
+          <h2 class="card-title">Local data</h2>
+          <p class="muted">Progress, notes, preferences, attempts and sessions are stored locally in this browser.</p>
+          <div class="row">
+            <button class="btn btn-secondary" id="clearLocalData" type="button">Clear local progress</button>
+            <button class="btn" id="exportData" type="button">Export learner data</button>
+            <label class="btn btn-secondary" for="importDataFile">Import learner data</label>
+            <input id="importDataFile" type="file" accept="application/json" style="display:none" />
+          </div>
+          <div id="importPreview" class="empty" style="display:none"></div>
+        </article>
+      </div>
+    </section>
+  `;
+  const pc = document.getElementById("preferenceContent") as HTMLSelectElement | null;
+  const pa = document.getElementById("preferenceAccessibility") as HTMLSelectElement | null;
+  if (pc && prefs.contentType) pc.value = prefs.contentType;
+  if (pa && prefs.accessibility) pa.value = prefs.accessibility;
+  pc?.addEventListener("change", () => setPreference("contentType", pc.value));
+  pa?.addEventListener("change", () => setPreference("accessibility", pa.value));
+
+  document.getElementById("clearLocalData")?.addEventListener("click", async () => {
+    if (!confirm("Clear local progress, notes and preferences?")) return;
+    await resetProgress(); await resetNotes(); await resetPreferences();
+    loadProgressFromStore();
+    location.hash = "#/home";
+  });
+
+  document.getElementById("exportData")?.addEventListener("click", async () => {
+    try {
+      const payload = await exportLearnerData();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `vector-export-${new Date().toISOString().slice(0,10)}.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast("Learner data exported", "success");
+    } catch (e) {
+      showToast("Export failed: " + String(e), "error");
+    }
+  });
+
+  const fileInput = document.getElementById("importDataFile") as HTMLInputElement | null;
+  const preview = document.getElementById("importPreview") as HTMLElement | null;
+  fileInput?.addEventListener("change", async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      const raw = JSON.parse(await file.text());
+      const res = validateImport(raw);
+      if (!res.ok) {
+        if (preview) { preview.style.display = "block"; preview.innerHTML = `<strong>Invalid import file</strong><p>${res.error}</p>`; }
+        showToast("Import validation failed", "error");
+        return;
+      }
+      if (preview) {
+        preview.style.display = "block";
+        preview.innerHTML = `<strong>Import preview</strong><p>Progress: ${res.preview.progress ? "yes" : "no"} · Notes: ${res.preview.notes} · Preferences: ${res.preview.preferences ? "yes" : "no"} · Attempts: ${res.preview.attempts} · Sessions: ${res.preview.sessions} · Packages: ${res.preview.packages}</p><div class="row" style="margin-top:8px"><button class="btn" id="confirmImport" type="button">Confirm import (overwrites local data)</button><button class="btn btn-secondary" id="cancelImport" type="button">Cancel</button></div>`;
+      }
+      document.getElementById("confirmImport")?.addEventListener("click", async () => {
+        await applyImport(res.payload);
+        loadProgressFromStore();
+        showToast("Learner data imported", "success");
+        if (preview) preview.style.display = "none";
+        fileInput.value = "";
+        route();
+      });
+      document.getElementById("cancelImport")?.addEventListener("click", () => {
+        if (preview) preview.style.display = "none";
+        fileInput.value = "";
+      });
+    } catch (e) {
+      showToast("Import failed: " + String(e), "error");
+    }
+  });
+}
+
+async function renderOffline(): Promise<void> {
+  const pkg = await getCoursePackage().catch(() => null);
+  const online = navigator.onLine;
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header"><div><span class="eyebrow">Offline platform</span><h1 class="page-title">Offline and synchronisation centre</h1><p class="page-sub">Local content availability, pending activity and device status.</p></div></div>
+      <div class="grid grid-3">
+        <article class="card"><h2 class="card-title">Connectivity</h2><p>${online ? "Online" : "Offline"}</p><p class="small muted">The PWA shell and bundled content are available without a network request.</p></article>
+        <article class="card"><h2 class="card-title">Local course package</h2><p>${pkg ? "Installed" : "Bundled"}</p><p class="small muted">SHA-256 integrity can be checked from the course library.</p></article>
+        <article class="card"><h2 class="card-title">Local activity</h2><p>${progress.completedLessons.length} lessons · ${progress.completedLabs.length} labs</p><a class="btn btn-secondary" href="#/competencies">Review evidence</a></article>
+      </div>
+      <article class="card">
+        <h2 class="card-title">Learner data portability</h2>
+        <p class="muted">Export or import your progress, notes, preferences, attempts and sessions as versioned JSON.</p>
+        <div class="row">
+          <button class="btn" id="offlineExport" type="button">Export learner data</button>
+          <label class="btn btn-secondary" for="offlineImportFile">Import learner data</label>
+          <input id="offlineImportFile" type="file" accept="application/json" style="display:none" />
+        </div>
+        <div id="offlineImportPreview" class="empty" style="display:none"></div>
+      </article>
+    </section>
+  `;
+  document.getElementById("offlineExport")?.addEventListener("click", async () => {
+    try {
+      const payload = await exportLearnerData();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `vector-export-${new Date().toISOString().slice(0,10)}.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast("Learner data exported", "success");
+    } catch (e) { showToast("Export failed: " + String(e), "error"); }
+  });
+  const offFile = document.getElementById("offlineImportFile") as HTMLInputElement | null;
+  const offPreview = document.getElementById("offlineImportPreview") as HTMLElement | null;
+  offFile?.addEventListener("change", async () => {
+    const file = offFile.files?.[0];
+    if (!file) return;
+    try {
+      const raw = JSON.parse(await file.text());
+      const res = validateImport(raw);
+      if (!res.ok) {
+        if (offPreview) { offPreview.style.display = "block"; offPreview.innerHTML = `<strong>Invalid import file</strong><p>${res.error}</p>`; }
+        showToast("Import validation failed", "error"); return;
+      }
+      if (offPreview) {
+        offPreview.style.display = "block";
+        offPreview.innerHTML = `<strong>Import preview</strong><p>Progress: ${res.preview.progress ? "yes" : "no"} · Notes: ${res.preview.notes} · Preferences: ${res.preview.preferences ? "yes" : "no"} · Attempts: ${res.preview.attempts} · Sessions: ${res.preview.sessions} · Packages: ${res.preview.packages}</p><div class="row" style="margin-top:8px"><button class="btn" id="offlineConfirmImport" type="button">Confirm import</button><button class="btn btn-secondary" id="offlineCancelImport" type="button">Cancel</button></div>`;
+      }
+      document.getElementById("offlineConfirmImport")?.addEventListener("click", async () => {
+        await applyImport(res.payload);
+        loadProgressFromStore();
+        showToast("Learner data imported", "success");
+        if (offPreview) offPreview.style.display = "none";
+        offFile.value = "";
+        route();
+      });
+      document.getElementById("offlineCancelImport")?.addEventListener("click", () => {
+        if (offPreview) offPreview.style.display = "none";
+        offFile.value = "";
+      });
+    } catch (e) { showToast("Import failed: " + String(e), "error"); }
+  });
+}
+
+async function render(): Promise<void> {
+  return route();
+}
+
+async function main(): Promise<void> {
+  updateIcons();
+  renderNotifications();
+  const offlinePill = document.getElementById("offlinePill");
+  const updateOfflinePill = () => { if (offlinePill) offlinePill.textContent = navigator.onLine ? "Online" : "Offline"; };
+  updateOfflinePill();
+  window.addEventListener("online", updateOfflinePill);
+  window.addEventListener("offline", updateOfflinePill);
+
+  document.getElementById("menuToggle")?.addEventListener("click", () => {
+    const sidebar = document.getElementById("sidebar");
+    const scrim = document.getElementById("sidebarScrim") as HTMLElement | null;
+    const open = !!sidebar?.classList.toggle("is-open");
+    if (scrim) scrim.hidden = !open;
+    document.getElementById("menuToggle")?.setAttribute("aria-expanded", String(open));
+  });
+  document.getElementById("sidebarScrim")?.addEventListener("click", () => {
+    closeSidebar();
+  });
+
+  document.getElementById("openSearch")?.addEventListener("click", openCommandPalette);
+  document.getElementById("closeSearch")?.addEventListener("click", closeCommandPalette);
+  document.getElementById("searchInput")?.addEventListener("input", (event) => renderSearchResults((event.target as HTMLInputElement).value));
+  document.getElementById("searchResults")?.addEventListener("click", handleSearchRouteClick);
+  document.addEventListener("keydown", (event) => {
+    const key = event.key;
+    if ((key === "k" || key === "K") && (event.metaKey || event.ctrlKey)) { event.preventDefault(); openCommandPalette(); return; }
+    if (key === "Escape" && !document.getElementById("searchOverlay")!.hidden) { closeCommandPalette(); }
+  });
+
+  document.getElementById("notificationButton")?.addEventListener("click", () => {
+    const menu = document.getElementById("notificationMenu");
+    const button = document.getElementById("notificationButton");
+    const open = menu?.classList.toggle("open");
+    if (menu) menu.hidden = !open;
+    if (button) button.setAttribute("aria-expanded", String(open));
+  });
+  document.getElementById("userButton")?.addEventListener("click", () => {
+    const menu = document.getElementById("userMenu");
+    const button = document.getElementById("userButton");
+    const open = menu?.classList.toggle("open");
+    if (menu) menu.hidden = !open;
+    if (button) button.setAttribute("aria-expanded", String(open));
+  });
+  document.getElementById("resetProgress")?.addEventListener("click", async () => {
+    if (confirm("Reset local Vector progress, notes and preferences?")) {
+      await resetProgress();
+      await resetNotes();
+      await resetPreferences();
+      loadProgressFromStore();
+      location.hash = "#/home";
+    }
+  });
+
+  await initStorage();
+  loadProgressFromStore();
+  document.addEventListener("click", handleGlobalClicks);
+  await render();
+  window.addEventListener("hashchange", () => { Promise.resolve(route()).catch((e) => { console.error(e); view.innerHTML = `<div class="card">${alert({ tone: "error", title: "Unable to load workspace", body: String(e) })}</div>`; }); });
+}
+
+main();

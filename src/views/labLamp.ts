@@ -7,7 +7,7 @@ import {
 } from "../../engine/multimeter";
 import { SafetyController } from "../../engine/safety";
 import { scoreAttempt } from "../../engine/assessment";
-import { saveAttempt, saveLabSession, getLabSession, deleteLabSession } from "../storage";
+import { saveAttempt, saveLabSession, getLabSession, deleteLabSession, markLabComplete } from "../storage";
 import { shouldResumeSession } from "../sessionPolicy";
 import type { Scenario, AttemptRecord, ActionEvent, MeasurementResult } from "../../engine/types";
 
@@ -29,77 +29,111 @@ export function renderLampLab(container: HTMLElement): void {
   let restoring = true;
 
   container.innerHTML = `
-    <div class="card">
-      <h2>12 V DC Lamp — Fault-Finding Laboratory</h2>
-      <div id="resumeNotice" class="note" style="display:none">
-        <span id="resumeText"></span>
-        <button class="action secondary" id="startOver" style="margin-left:8px">Start over</button>
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Investigation workspace</span>
+          <h1 class="page-title">12 V DC Lamp — Fault-Finding Laboratory</h1>
+          <p class="page-sub">Inspect the circuit, follow the safety sequence, take measurements and submit an evidence-based diagnosis.</p>
+        </div>
+        <div id="resumeNotice" class="note" style="display:none">
+          <span id="resumeText"></span>
+          <button class="action secondary btn-sm" id="startOver" style="margin-left:8px">Start over</button>
+        </div>
       </div>
-      <div id="symptom" class="status"></div>
-      <svg id="circuit" viewBox="0 0 640 260"></svg>
-      <div class="row">
-        <span class="pill" id="pillSources">Sources</span>
-        <span class="pill" id="pillSwitch">Switch</span>
-        <span class="pill" id="pillFuse">Fuse</span>
-        <span class="pill" id="pillLamp">Lamp</span>
+
+      <div class="lab-layout">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">System and schematic</h2>
+              <p class="card-sub">Scenario lamp-12v-open-fuse · interactive DC circuit</p>
+            </div>
+          </div>
+          <div id="symptom" class="status"></div>
+          <div class="lab-canvas"><svg id="circuit" viewBox="0 0 640 260"></svg></div>
+          <div class="row">
+            <span class="pill" id="pillSources">Sources</span>
+            <span class="pill" id="pillSwitch">Switch</span>
+            <span class="pill" id="pillFuse">Fuse</span>
+            <span class="pill" id="pillLamp">Lamp</span>
+          </div>
+          <h3 class="lab-section-title">Electrical state</h3>
+          <div id="nodeVoltages" class="status"></div>
+          <h3 class="lab-section-title">Safety sequence</h3>
+          <div id="safetyStatus" class="status"></div>
+          <div class="row">
+            <button class="action" id="identifySupply">1. Identify Supply</button>
+            <button class="action" id="isolateSupply">2. Isolate Supply</button>
+            <button class="action" id="verifyIsolation">3. Verify Isolation</button>
+            <button class="action secondary" id="reenergise">Re-energise</button>
+          </div>
+          <h3 class="lab-section-title">Component actions</h3>
+          <div class="row">
+            <button class="action" id="toggleSwitch">Toggle Switch</button>
+            <button class="action" id="replaceFuse">Replace Fuse</button>
+            <button class="action secondary" id="inspectFuse">Inspect Fuse</button>
+          </div>
+        </article>
+
+        <article class="card lab-section">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Measurement and diagnosis</h2>
+              <p class="card-sub">Multimeter, evidence and submission</p>
+            </div>
+          </div>
+          <h3 class="lab-section-title">Multimeter</h3>
+          <div class="field">
+            <label class="label" for="meterMode">Mode</label>
+            <select id="meterMode" class="select">
+              <option value="voltage">DC Voltage</option>
+              <option value="resistance">Resistance</option>
+              <option value="continuity">Continuity</option>
+            </select>
+          </div>
+          <div class="cols">
+            <div class="field"><label class="label" for="redProbe">Red probe</label><select id="redProbe" class="select" style="width:100%"></select></div>
+            <div class="field"><label class="label" for="blackProbe">Black probe</label><select id="blackProbe" class="select" style="width:100%"></select></div>
+          </div>
+          <div class="row">
+            <button class="action" id="measure">Measure</button>
+            <button class="action secondary" id="measureAll">Measure all voltages</button>
+          </div>
+          <div id="meterDisplay" class="meter">---</div>
+          <div id="meterNote" class="note"></div>
+
+          <h3 class="lab-section-title">Diagnosis</h3>
+          <div class="cols">
+            <div class="field"><label class="label" for="diagComponent">Component</label><select id="diagComponent" class="select"></select></div>
+            <div class="field"><label class="label" for="diagFault">Fault type</label><select id="diagFault" class="select">
+              <option value="open">Open circuit</option>
+              <option value="short">Short circuit</option>
+              <option value="degraded">Degraded</option>
+            </select></div>
+          </div>
+          <div class="field"><label class="label" for="diagNotes">Evidence / reasoning</label><textarea id="diagNotes" class="textarea" rows="4" placeholder="Record measurements and reasoning that support your diagnosis."></textarea></div>
+          <div class="row"><button class="action" id="submitDiagnosis">Submit diagnosis</button></div>
+
+          <h3 class="lab-section-title">Score</h3>
+          <div id="score" class="status"></div>
+        </article>
+
+        <article class="card lab-records">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Records and export</h2>
+              <p class="card-sub">Local attempt evidence, action log and JSON export</p>
+            </div>
+          </div>
+          <div class="row">
+            <button class="action" id="exportAttempt">Export attempt JSON</button>
+            <button class="action secondary" id="showLog">Toggle log</button>
+          </div>
+          <div id="log" class="log" style="display:none"></div>
+        </article>
       </div>
-      <h3>Electrical State</h3>
-      <div id="nodeVoltages" class="status"></div>
-      <h3>Safety</h3>
-      <div id="safetyStatus" class="status"></div>
-      <div class="row">
-        <button class="action" id="identifySupply">1. Identify Supply</button>
-        <button class="action" id="isolateSupply">2. Isolate Supply</button>
-        <button class="action" id="verifyIsolation">3. Verify Isolation</button>
-        <button class="action secondary" id="reenergise">Re-energise</button>
-      </div>
-      <h3>Component Actions</h3>
-      <div class="row">
-        <button class="action" id="toggleSwitch">Toggle Switch</button>
-        <button class="action" id="replaceFuse">Replace Fuse</button>
-        <button class="action secondary" id="inspectFuse">Inspect Fuse</button>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Multimeter</h2>
-      <div class="row">
-        <label>Mode</label>
-        <select id="meterMode">
-          <option value="voltage">DC Voltage</option>
-          <option value="resistance">Resistance</option>
-          <option value="continuity">Continuity</option>
-        </select>
-      </div>
-      <div class="cols">
-        <div><label>Red probe</label><select id="redProbe" style="width:100%"></select></div>
-        <div><label>Black probe</label><select id="blackProbe" style="width:100%"></select></div>
-      </div>
-      <div class="row">
-        <button class="action" id="measure">Measure</button>
-        <button class="action secondary" id="measureAll">Measure All Voltages</button>
-      </div>
-      <div id="meterDisplay" class="meter">---</div>
-      <div id="meterNote" class="note"></div>
-      <h2>Diagnosis</h2>
-      <div class="cols">
-        <select id="diagComponent"></select>
-        <select id="diagFault">
-          <option value="open">Open circuit</option>
-          <option value="short">Short circuit</option>
-          <option value="degraded">Degraded</option>
-        </select>
-      </div>
-      <textarea id="diagNotes" rows="3" placeholder="Evidence / reasoning"></textarea>
-      <div class="row"><button class="action" id="submitDiagnosis">Submit Diagnosis</button></div>
-      <h2>Score</h2>
-      <div id="score" class="status"></div>
-      <h2>Records</h2>
-      <div class="row">
-        <button class="action" id="exportAttempt">Export Attempt JSON</button>
-        <button class="action secondary" id="showLog">Toggle Log</button>
-      </div>
-      <div id="log" class="log" style="display:none"></div>
-    </div>
+    </section>
   `;
 
   const $ = (id: string) => container.querySelector("#" + id) as HTMLElement;
@@ -251,21 +285,21 @@ export function renderLampLab(container: HTMLElement): void {
       try { const r = solveCircuit(circuit, { sourcesEnabled }); return sourcesEnabled && (r.nodeVoltages["n3"] ?? 0) > 10; } catch { return false; }
     })();
     svg.innerHTML = `
-      <line x1="40" y1="160" x2="600" y2="160" stroke="#64748b" stroke-width="3"/>
-      <rect x="50" y="120" width="60" height="80" fill="#1e3a8a" stroke="#93c5fd" rx="6"/>
+      <line x1="40" y1="160" x2="600" y2="160" stroke="var(--graphite-700)" stroke-width="3"/>
+      <rect x="50" y="120" width="60" height="80" fill="var(--graphite-800)" stroke="var(--cyan)" rx="6"/>
       <text x="80" y="150" text-anchor="middle" fill="#fff" font-size="12">BAT</text>
       <text x="80" y="170" text-anchor="middle" fill="#fff" font-size="10">12 V</text>
-      <circle cx="80" cy="110" r="5" fill="#fbbf24"/><text x="80" y="98" text-anchor="middle" fill="#fbbf24" font-size="11">TP1</text>
-      <rect x="170" y="145" width="90" height="30" fill="${fuse?.state.blown ? "#7f1d1d" : "#374151"}" stroke="#9ca3af" rx="6"/>
+      <circle cx="80" cy="110" r="5" fill="var(--signal-amber)"/><text x="80" y="98" text-anchor="middle" fill="var(--signal-amber)" font-size="11">TP1</text>
+      <rect x="170" y="145" width="90" height="30" fill="${fuse?.state.blown ? "var(--error)" : "var(--graphite-800)"}" stroke="var(--graphite-700)" rx="6"/>
       <text x="215" y="165" text-anchor="middle" fill="#fff" font-size="11">FUSE</text>
-      <circle cx="215" cy="130" r="5" fill="#fbbf24"/><text x="215" y="118" text-anchor="middle" fill="#fbbf24" font-size="11">TP2</text>
-      <rect x="300" y="145" width="90" height="30" fill="#374151" stroke="#9ca3af" rx="6"/>
+      <circle cx="215" cy="130" r="5" fill="var(--signal-amber)"/><text x="215" y="118" text-anchor="middle" fill="var(--signal-amber)" font-size="11">TP2</text>
+      <rect x="300" y="145" width="90" height="30" fill="var(--graphite-800)" stroke="var(--graphite-700)" rx="6"/>
       <text x="345" y="165" text-anchor="middle" fill="#fff" font-size="11">SW ${sw?.state.closed ? "CLOSED" : "OPEN"}</text>
-      <circle cx="345" cy="130" r="5" fill="#fbbf24"/><text x="345" y="118" text-anchor="middle" fill="#fbbf24" font-size="11">TP3</text>
-      <circle cx="480" cy="160" r="34" fill="${lampOn ? "#facc15" : "#374151"}" stroke="#9ca3af"/>
+      <circle cx="345" cy="130" r="5" fill="var(--signal-amber)"/><text x="345" y="118" text-anchor="middle" fill="var(--signal-amber)" font-size="11">TP3</text>
+      <circle cx="480" cy="160" r="34" fill="${lampOn ? "var(--signal-amber)" : "var(--graphite-800)"}" stroke="var(--graphite-700)"/>
       <text x="480" y="165" text-anchor="middle" fill="#fff" font-size="11">LAMP</text>
-      <circle cx="560" cy="160" r="4" fill="#fbbf24"/><text x="560" y="145" text-anchor="middle" fill="#fbbf24" font-size="11">TP0 GND</text>
-      <text x="20" y="230" fill="#94a3b8" font-size="12">Sources: ${sourcesEnabled ? "ENERGISED" : "ISOLATED"} · Switch: ${sw?.state.closed ? "CLOSED" : "OPEN"} · Fuse: ${fuse?.state.blown ? "BLOWN/OPEN" : "INTACT"} · Lamp: ${lampOn ? "ON" : "OFF"}</text>
+      <circle cx="560" cy="160" r="4" fill="var(--signal-amber)"/><text x="560" y="145" text-anchor="middle" fill="var(--signal-amber)" font-size="11">TP0 GND</text>
+      <text x="20" y="230" fill="var(--slate-400)" font-size="12">Sources: ${sourcesEnabled ? "ENERGISED" : "ISOLATED"} · Switch: ${sw?.state.closed ? "CLOSED" : "OPEN"} · Fuse: ${fuse?.state.blown ? "BLOWN/OPEN" : "INTACT"} · Lamp: ${lampOn ? "ON" : "OFF"}</text>
     `;
     const setPill = (id: string, text: string) => { const el = document.getElementById(id); if (el) el.textContent = text; };
     setPill("pillSources", "Sources: " + (sourcesEnabled ? "ENERGISED" : "ISOLATED"));
@@ -397,10 +431,7 @@ export function renderLampLab(container: HTMLElement): void {
     URL.revokeObjectURL(url);
     logEvent("scenario_completed", { exported: true });
     try {
-      const p = JSON.parse(localStorage.getItem("vector_progress") || "{}");
-      if (!p.completedLabs) p.completedLabs = [];
-      if (!p.completedLabs.includes("lamp-12v-open-fuse")) p.completedLabs.push("lamp-12v-open-fuse");
-      localStorage.setItem("vector_progress", JSON.stringify(p));
+      markLabComplete("lamp-12v-open-fuse");
     } catch {}
   });
 

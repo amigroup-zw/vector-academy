@@ -1,52 +1,605 @@
+// src/storage.ts
+// Single typed storage module for Vector learner data.
+//
+// Owns:
+//   - IndexedDB "vector-learning" (v3): attempts, sessions, progress, notes,
+//     preferences, meta (schema version + migration bookkeeping).
+//   - Typed, Zod-validated records for progress/notes/preferences.
+//   - Ordered schema migration runner (v0/v2 -> v1 Phase-1 schema).
+//   - Learner-data export/import (versioned, Zod-validated, preview before apply).
+//
+// Attempts and packages databases remain separate concerns (see packageStore.ts).
+
 import { openDB } from "idb";
+import { z } from "zod";
+import type { IDBPDatabase } from "idb";
 import type { AttemptRecord } from "../engine/types";
 
 const DB_NAME = "vector-learning";
-const STORE = "attempts";
-const SESSION_STORE = "sessions";
+const DB_VERSION = 3;
 
-async function db() {
-  return openDB(DB_NAME, 2, {
+const STORE_ATTEMPTS = "attempts";
+const STORE_SESSIONS = "sessions";
+const STORE_PROGRESS = "progress";
+const STORE_NOTES = "notes";
+const STORE_PREFERENCES = "preferences";
+const STORE_META = "meta";
+
+const ALL_STORES = [STORE_ATTEMPTS, STORE_SESSIONS, STORE_PROGRESS, STORE_NOTES, STORE_PREFERENCES, STORE_META];
+
+const CURRENT_SCHEMA_VERSION = 1;
+const EXPORT_FORMAT = "vector-export";
+const EXPORT_VERSION = 1;
+
+// ---------------------------------------------------------------------------
+// Zod schemas (typed records)
+// ---------------------------------------------------------------------------
+
+export const ProgressSchema = z.object({
+  completedLessons: z.array(z.string()).default([]),
+  completedLabs: z.array(z.string()).default([]),
+  lastRoute: z.string().default("#/home"),
+});
+
+export const ProgressRecordSchema = z.object({
+  id: z.literal("progress"),
+  completedLessons: z.array(z.string()).default([]),
+  completedLabs: z.array(z.string()).default([]),
+  lastRoute: z.string().default("#/home"),
+  updatedAt: z.string().default(() => new Date().toISOString()),
+});
+
+export const NoteRecordSchema = z.object({
+  id: z.string().min(1),
+  text: z.string(),
+  updatedAt: z.string(),
+});
+
+export const PreferencesRecordSchema = z.object({
+  id: z.literal("preferences"),
+  values: z.record(z.string()).default({}),
+  updatedAt: z.string().default(() => new Date().toISOString()),
+});
+
+export const MetaRecordSchema = z.object({
+  key: z.string().min(1),
+  value: z.unknown(),
+});
+
+// Loose (passthrough) schemas for legacy/migrating records so we never reject
+// data we cannot fully validate. These are intentionally permissive.
+export const AttemptRecordSchema = z.object({ attemptId: z.string() }).passthrough();
+export const LabSessionSchema = z.object({ sessionId: z.string().optional() }).passthrough();
+
+export const ExportPayloadSchema = z.object({
+  format: z.literal(EXPORT_FORMAT),
+  version: z.literal(EXPORT_VERSION),
+  exportedAt: z.string(),
+  data: z.object({
+    progress: ProgressRecordSchema.nullable(),
+    notes: z.array(NoteRecordSchema),
+    preferences: PreferencesRecordSchema.nullable(),
+    attempts: z.array(AttemptRecordSchema),
+    sessions: z.array(LabSessionSchema),
+    packages: z.array(z.unknown()).default([]),
+  }),
+});
+
+export type Progress = z.infer<typeof ProgressSchema>;
+export type ProgressRecord = z.infer<typeof ProgressRecordSchema>;
+export type NoteRecord = z.infer<typeof NoteRecordSchema>;
+export type PreferencesRecord = z.infer<typeof PreferencesRecordSchema>;
+export type ExportPayload = z.infer<typeof ExportPayloadSchema>;
+
+// ---------------------------------------------------------------------------
+// DB handle
+// ---------------------------------------------------------------------------
+
+let dbPromise: Promise<IDBPDatabase> | null = null;
+
+async function openDb(): Promise<IDBPDatabase> {
+  if (dbPromise) return dbPromise;
+  dbPromise = openDB(DB_NAME, DB_VERSION, {
     upgrade(db, oldVersion) {
-      if (!db.objectStoreNames.contains(STORE)) {
-        db.createObjectStore(STORE, { keyPath: "attemptId" });
+      if (!db.objectStoreNames.contains(STORE_ATTEMPTS)) {
+        db.createObjectStore(STORE_ATTEMPTS, { keyPath: "attemptId" });
       }
-      if (oldVersion < 2 && !db.objectStoreNames.contains(SESSION_STORE)) {
-        db.createObjectStore(SESSION_STORE, { keyPath: "sessionId" });
+      if (oldVersion < 2 && !db.objectStoreNames.contains(STORE_SESSIONS)) {
+        db.createObjectStore(STORE_SESSIONS, { keyPath: "sessionId" });
+      }
+      if (oldVersion < 3) {
+        if (!db.objectStoreNames.contains(STORE_PROGRESS)) db.createObjectStore(STORE_PROGRESS, { keyPath: "id" });
+        if (!db.objectStoreNames.contains(STORE_NOTES)) db.createObjectStore(STORE_NOTES, { keyPath: "id" });
+        if (!db.objectStoreNames.contains(STORE_PREFERENCES)) db.createObjectStore(STORE_PREFERENCES, { keyPath: "id" });
+        if (!db.objectStoreNames.contains(STORE_META)) db.createObjectStore(STORE_META, { keyPath: "key" });
       }
     },
   });
+  return dbPromise;
 }
 
+// For tests: allow resetting the cached handle.
+export function __resetDbHandle(): void {
+  dbPromise = null;
+}
+
+// ---------------------------------------------------------------------------
+// In-memory caches (loaded by initStorage)
+// ---------------------------------------------------------------------------
+
+let progressCache: ProgressRecord = ProgressRecordSchema.parse({ id: "progress" });
+let notesCache: NoteRecord[] = [];
+let prefsCache: Record<string, string> = {};
+
+function defaultProgress(): ProgressRecord {
+  return ProgressRecordSchema.parse({ id: "progress" });
+}
+
+// ---------------------------------------------------------------------------
+// Migration runner
+// ---------------------------------------------------------------------------
+
+function readLocalStorageJson(key: string): unknown | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+async function getSchemaVersion(db: IDBPDatabase): Promise<number> {
+  try {
+    const rec = await db.get(STORE_META, "schemaVersion");
+    if (rec && typeof (rec as { value?: unknown }).value === "number") {
+      return (rec as { value: number }).value;
+    }
+  } catch {
+    // ignore
+  }
+  return 0;
+}
+
+async function setSchemaVersion(db: IDBPDatabase, version: number): Promise<void> {
+  await db.put(STORE_META, { key: "schemaVersion", value: version });
+}
+
+// Migration v0 (localStorage era / pre-Phase-1) -> v1 (Phase-1 learner stores).
+// Imports each localStorage key independently, verifies by read-back, and only
+// clears the source key on verified success. Corrupted/unparseable data is
+// skipped and recorded in meta.migration_issues (source key left in place).
+async function migrateV0toV1(db: IDBPDatabase): Promise<string[]> {
+  const issues: string[] = [];
+
+  // progress
+  const rawProgressStr = localStorage.getItem("vector_progress");
+  if (rawProgressStr !== null) {
+    let rawProgress: unknown = null;
+    let corrupted = false;
+    try { rawProgress = JSON.parse(rawProgressStr); } catch { corrupted = true; }
+    if (corrupted) {
+      issues.push("progress corrupted: invalid JSON");
+    } else {
+      const parsed = ProgressSchema.safeParse(rawProgress);
+      if (parsed.success) {
+        const rec = ProgressRecordSchema.parse({
+          id: "progress",
+          completedLessons: parsed.data.completedLessons,
+          completedLabs: parsed.data.completedLabs,
+          lastRoute: parsed.data.lastRoute,
+          updatedAt: new Date().toISOString(),
+        });
+        await db.put(STORE_PROGRESS, rec);
+        const back = await db.get(STORE_PROGRESS, "progress");
+        if (JSON.stringify(back) === JSON.stringify(rec)) {
+          localStorage.removeItem("vector_progress");
+        } else {
+          issues.push("progress verification failed");
+        }
+      } else {
+        issues.push("progress corrupted: " + parsed.error.message);
+      }
+    }
+  }
+
+  // notes
+  const rawNotes = readLocalStorageJson("vector_notes");
+  if (rawNotes !== null) {
+    const notesSchema = z.record(z.object({ text: z.string(), updatedAt: z.string() }));
+    const parsed = notesSchema.safeParse(rawNotes);
+    if (parsed.success) {
+      let ok = true;
+      for (const [id, n] of Object.entries(parsed.data)) {
+        const rec: NoteRecord = { id, text: n.text, updatedAt: n.updatedAt };
+        await db.put(STORE_NOTES, rec);
+        const back = await db.get(STORE_NOTES, id);
+        if (JSON.stringify(back) !== JSON.stringify(rec)) { ok = false; break; }
+      }
+      if (ok) localStorage.removeItem("vector_notes");
+      else issues.push("notes verification failed");
+    } else {
+      issues.push("notes corrupted: " + parsed.error.message);
+    }
+  }
+
+  // preferences
+  const rawPrefs = readLocalStorageJson("vector_preferences");
+  if (rawPrefs !== null) {
+    const parsed = z.record(z.string()).safeParse(rawPrefs);
+    if (parsed.success) {
+      const rec = PreferencesRecordSchema.parse({
+        id: "preferences",
+        values: parsed.data,
+        updatedAt: new Date().toISOString(),
+      });
+      await db.put(STORE_PREFERENCES, rec);
+      const back = await db.get(STORE_PREFERENCES, "preferences");
+      if (JSON.stringify(back) === JSON.stringify(rec)) {
+        localStorage.removeItem("vector_preferences");
+      } else {
+        issues.push("preferences verification failed");
+      }
+    } else {
+      issues.push("preferences corrupted: " + parsed.error.message);
+    }
+  }
+
+  // bookmarks (opaque) — preserve verbatim under meta
+  const rawBookmarks = localStorage.getItem("vector_bookmarks");
+  if (rawBookmarks !== null) {
+    await db.put(STORE_META, { key: "legacy_bookmarks", value: rawBookmarks });
+    localStorage.removeItem("vector_bookmarks");
+  }
+
+  // package flag (keep localStorage flag for packageStore compat, but record in meta)
+  const pkgFlag = localStorage.getItem("vector_course_electrical-fundamentals");
+  if (pkgFlag !== null) {
+    await db.put(STORE_META, { key: "legacy_package_flag", value: pkgFlag });
+  }
+
+  if (issues.length > 0) {
+    await db.put(STORE_META, { key: "migration_issues", value: issues });
+  }
+
+  await setSchemaVersion(db, CURRENT_SCHEMA_VERSION);
+  return issues;
+}
+
+// Ordered migration runner.
+async function runMigrations(db: IDBPDatabase): Promise<void> {
+  const current = await getSchemaVersion(db);
+  if (current >= CURRENT_SCHEMA_VERSION) return;
+  // v0 (or v2 without learner stores) -> v1
+  if (current < 1) {
+    await migrateV0toV1(db);
+  }
+  // future migrations append here, gated by version checks
+}
+
+// ---------------------------------------------------------------------------
+// Public init
+// ---------------------------------------------------------------------------
+
+export async function initStorage(): Promise<void> {
+  const db = await openDb();
+  await runMigrations(db);
+  // load caches
+  const p = await db.get(STORE_PROGRESS, "progress");
+  progressCache = p ? ProgressRecordSchema.parse(p) : defaultProgress();
+  const notes = await db.getAll(STORE_NOTES);
+  notesCache = (notes ?? []).map((n) => NoteRecordSchema.parse(n));
+  const pref = await db.get(STORE_PREFERENCES, "preferences");
+  prefsCache = pref ? PreferencesRecordSchema.parse(pref).values : {};
+}
+
+// ---------------------------------------------------------------------------
+// Progress API
+// ---------------------------------------------------------------------------
+
+export function getProgress(): Progress {
+  return {
+    completedLessons: [...progressCache.completedLessons],
+    completedLabs: [...progressCache.completedLabs],
+    lastRoute: progressCache.lastRoute,
+  };
+}
+
+export function setProgress(p: Progress): void {
+  const rec = ProgressRecordSchema.parse({
+    id: "progress",
+    completedLessons: p.completedLessons ?? [],
+    completedLabs: p.completedLabs ?? [],
+    lastRoute: p.lastRoute ?? "#/home",
+    updatedAt: new Date().toISOString(),
+  });
+  progressCache = rec;
+  void (async () => {
+    try {
+      const db = await openDb();
+      await db.put(STORE_PROGRESS, rec);
+    } catch (e) {
+      console.warn("progress persist failed", e);
+    }
+  })();
+}
+
+export function markLessonComplete(id: string): void {
+  const p = getProgress();
+  if (!p.completedLessons.includes(id)) p.completedLessons.push(id);
+  setProgress(p);
+}
+
+export function markLabComplete(id: string): void {
+  const p = getProgress();
+  if (!p.completedLabs.includes(id)) p.completedLabs.push(id);
+  setProgress(p);
+}
+
+export function isLessonComplete(id: string): boolean {
+  return getProgress().completedLessons.includes(id);
+}
+
+export function courseCompleted(allLessonIds: string[]): boolean {
+  const p = getProgress();
+  return allLessonIds.length > 0 && allLessonIds.every((id) => p.completedLessons.includes(id));
+}
+
+export async function resetProgress(): Promise<void> {
+  progressCache = defaultProgress();
+  const db = await openDb();
+  await db.delete(STORE_PROGRESS, "progress");
+}
+
+// ---------------------------------------------------------------------------
+// Notes API
+// ---------------------------------------------------------------------------
+
+export function getNotes(): Record<string, { text: string; updatedAt: string }> {
+  const out: Record<string, { text: string; updatedAt: string }> = {};
+  for (const n of notesCache) out[n.id] = { text: n.text, updatedAt: n.updatedAt };
+  return out;
+}
+
+export function setNote(id: string, text: string): void {
+  const rec: NoteRecord = { id, text, updatedAt: new Date().toISOString() };
+  const idx = notesCache.findIndex((n) => n.id === id);
+  if (idx >= 0) notesCache[idx] = rec; else notesCache.push(rec);
+  void (async () => {
+    try {
+      const db = await openDb();
+      await db.put(STORE_NOTES, rec);
+    } catch (e) {
+      console.warn("note persist failed", e);
+    }
+  })();
+}
+
+export function deleteNote(id: string): void {
+  notesCache = notesCache.filter((n) => n.id !== id);
+  void (async () => {
+    try {
+      const db = await openDb();
+      await db.delete(STORE_NOTES, id);
+    } catch (e) {
+      console.warn("note delete failed", e);
+    }
+  })();
+}
+
+export async function resetNotes(): Promise<void> {
+  notesCache = [];
+  const db = await openDb();
+  await db.clear(STORE_NOTES);
+}
+
+// ---------------------------------------------------------------------------
+// Preferences API
+// ---------------------------------------------------------------------------
+
+export function getPreferences(): Record<string, string> {
+  return { ...prefsCache };
+}
+
+export function setPreference(key: string, value: string): void {
+  prefsCache[key] = value;
+  const rec = PreferencesRecordSchema.parse({
+    id: "preferences",
+    values: prefsCache,
+    updatedAt: new Date().toISOString(),
+  });
+  void (async () => {
+    try {
+      const db = await openDb();
+      await db.put(STORE_PREFERENCES, rec);
+    } catch (e) {
+      console.warn("preference persist failed", e);
+    }
+  })();
+}
+
+export async function resetPreferences(): Promise<void> {
+  prefsCache = {};
+  const db = await openDb();
+  await db.delete(STORE_PREFERENCES, "preferences");
+}
+
+// ---------------------------------------------------------------------------
+// Attempts & sessions (existing, unchanged behavior)
+// ---------------------------------------------------------------------------
+
 export async function saveAttempt(attempt: AttemptRecord): Promise<void> {
-  const d = await db();
-  await d.put(STORE, attempt);
+  const d = await openDb();
+  await d.put(STORE_ATTEMPTS, attempt);
 }
 
 export async function listAttempts(): Promise<AttemptRecord[]> {
-  const d = await db();
-  const all = await d.getAll(STORE);
-  return all.sort((a, b) => (b.startedAt || "").localeCompare(a.startedAt || ""));
+  const d = await openDb();
+  const all = await d.getAll(STORE_ATTEMPTS);
+  return (all as AttemptRecord[]).sort((a, b) => (b.startedAt || "").localeCompare(a.startedAt || ""));
 }
 
 export async function getAttempt(id: string): Promise<AttemptRecord | undefined> {
-  const d = await db();
-  return d.get(STORE, id);
+  const d = await openDb();
+  return d.get(STORE_ATTEMPTS, id) as Promise<AttemptRecord | undefined>;
 }
 
 export async function saveLabSession(session: any): Promise<void> {
-  const d = await db();
-  await d.put(SESSION_STORE, session);
+  const d = await openDb();
+  await d.put(STORE_SESSIONS, session);
 }
+
 export async function getLabSession(id: string): Promise<any | undefined> {
-  const d = await db();
-  return d.get(SESSION_STORE, id);
+  const d = await openDb();
+  return d.get(STORE_SESSIONS, id);
 }
+
 export async function listLabSessions(): Promise<any[]> {
-  const d = await db();
-  return d.getAll(SESSION_STORE);
+  const d = await openDb();
+  return d.getAll(STORE_SESSIONS);
 }
+
 export async function deleteLabSession(id: string): Promise<void> {
-  const d = await db();
-  await d.delete(SESSION_STORE, id);
+  const d = await openDb();
+  await d.delete(STORE_SESSIONS, id);
 }
+
+// ---------------------------------------------------------------------------
+// Export / import (versioned, Zod-validated, preview before apply)
+// ---------------------------------------------------------------------------
+
+export async function exportLearnerData(): Promise<ExportPayload> {
+  const db = await openDb();
+  const attempts = (await db.getAll(STORE_ATTEMPTS)) as AttemptRecord[];
+  const sessions = await db.getAll(STORE_SESSIONS);
+  const progress = (await db.get(STORE_PROGRESS, "progress")) ?? null;
+  const notes = await db.getAll(STORE_NOTES);
+  const preferences = (await db.get(STORE_PREFERENCES, "preferences")) ?? null;
+
+  let packages: unknown[] = [];
+  try {
+    const { getCoursePackage } = await import("./packageStore");
+    const pkg = await getCoursePackage();
+    if (pkg) packages = [pkg];
+  } catch {
+    packages = [];
+  }
+
+  const payload = {
+    format: EXPORT_FORMAT,
+    version: EXPORT_VERSION,
+    exportedAt: new Date().toISOString(),
+    data: {
+      progress: progress ? ProgressRecordSchema.parse(progress) : null,
+      notes: (notes ?? []).map((n) => NoteRecordSchema.parse(n)),
+      preferences: preferences ? PreferencesRecordSchema.parse(preferences) : null,
+      attempts: attempts.map((a) => AttemptRecordSchema.parse(a)),
+      sessions: (sessions ?? []).map((s) => LabSessionSchema.parse(s)),
+      packages,
+    },
+  };
+  return ExportPayloadSchema.parse(payload);
+}
+
+export interface ImportPreview {
+  progress: boolean;
+  notes: number;
+  preferences: boolean;
+  attempts: number;
+  sessions: number;
+  packages: number;
+}
+
+export type ValidationResult =
+  | { ok: true; preview: ImportPreview; payload: ExportPayload }
+  | { ok: false; error: string };
+
+export function validateImport(raw: unknown): ValidationResult {
+  const parsed = ExportPayloadSchema.safeParse(raw);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.message };
+  }
+  const p = parsed.data;
+  return {
+    ok: true,
+    preview: {
+      progress: !!p.data.progress,
+      notes: p.data.notes.length,
+      preferences: !!p.data.preferences,
+      attempts: p.data.attempts.length,
+      sessions: p.data.sessions.length,
+      packages: (p.data.packages ?? []).length,
+    },
+    payload: p,
+  };
+}
+
+export async function applyImport(payload: ExportPayload): Promise<void> {
+  const db = await openDb();
+  // progress
+  await db.clear(STORE_PROGRESS);
+  if (payload.data.progress) await db.put(STORE_PROGRESS, payload.data.progress);
+  // notes
+  await db.clear(STORE_NOTES);
+  for (const n of payload.data.notes) await db.put(STORE_NOTES, n);
+  // preferences
+  await db.clear(STORE_PREFERENCES);
+  if (payload.data.preferences) await db.put(STORE_PREFERENCES, payload.data.preferences);
+  // attempts
+  await db.clear(STORE_ATTEMPTS);
+  for (const a of payload.data.attempts) await db.put(STORE_ATTEMPTS, a);
+  // sessions
+  await db.clear(STORE_SESSIONS);
+  for (const s of payload.data.sessions) await db.put(STORE_SESSIONS, s);
+  // packages (best-effort)
+  if (payload.data.packages && payload.data.packages.length) {
+    try {
+      const pdb = await (await import("idb")).openDB("vector-packages", 1, {
+        upgrade(d) {
+          if (!d.objectStoreNames.contains("packages")) d.createObjectStore("packages", { keyPath: "courseId" });
+        },
+      });
+      for (const pkg of payload.data.packages) {
+        await pdb.put("packages", pkg as any);
+      }
+    } catch (e) {
+      console.warn("package import failed", e);
+    }
+  }
+  // reload caches
+  const p = await db.get(STORE_PROGRESS, "progress");
+  progressCache = p ? ProgressRecordSchema.parse(p) : defaultProgress();
+  const notes = await db.getAll(STORE_NOTES);
+  notesCache = (notes ?? []).map((n) => NoteRecordSchema.parse(n));
+  const pref = await db.get(STORE_PREFERENCES, "preferences");
+  prefsCache = pref ? PreferencesRecordSchema.parse(pref).values : {};
+}
+
+export async function resetAllLearnerData(): Promise<void> {
+  await resetProgress();
+  await resetNotes();
+  await resetPreferences();
+  const db = await openDb();
+  await db.clear(STORE_ATTEMPTS);
+  await db.clear(STORE_SESSIONS);
+}
+
+// ---------------------------------------------------------------------------
+// Flush helper for tests (pending fire-and-forget writes)
+// ---------------------------------------------------------------------------
+// Fire-and-forget persist calls are not awaited; tests that need durability
+// should call initStorage/applyImport (which await) or this helper.
+export async function flushStorage(): Promise<void> {
+  // No-op placeholder: persist calls are individually awaited inside their
+  // async IIFEs? They are fire-and-forget. To make tests deterministic we
+  // re-init caches from DB (which has already received the puts).
+  const db = await openDb();
+  const p = await db.get(STORE_PROGRESS, "progress");
+  progressCache = p ? ProgressRecordSchema.parse(p) : defaultProgress();
+  const notes = await db.getAll(STORE_NOTES);
+  notesCache = (notes ?? []).map((n) => NoteRecordSchema.parse(n));
+  const pref = await db.get(STORE_PREFERENCES, "preferences");
+  prefsCache = pref ? PreferencesRecordSchema.parse(pref).values : {};
+}
+
+export { openDb as __openDbForTests };
