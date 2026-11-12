@@ -1,0 +1,194 @@
+{
+  "id": "solar-pv-pilot",
+  "title": "Solar PV Engineering Fundamentals (Pilot Module)",
+  "description": "Pilot module demonstrating theory-to-practice engineering education: solar energy science, photovoltaic conversion, module characteristics, string design and DC fault-finding.",
+  "difficulty": "intermediate",
+  "outcomes": [
+    "Explain the photovoltaic effect and module I-V characteristics",
+    "Calculate string voltage and current for series/parallel configurations",
+    "Adjust open-circuit voltage for temperature",
+    "Evaluate string compatibility with an inverter input window",
+    "Apply DC circuit analysis to a PV string",
+    "Perform evidence-based fault diagnosis on a DC circuit"
+  ],
+  "prerequisites": ["Electrical Fundamentals and Safe Fault-Finding", "Basic algebra"],
+  "estimatedHours": 6,
+  "modules": [
+    {
+      "id": "pv-pilot-m1",
+      "title": "Module 1 — Solar Energy and PV Conversion",
+      "description": "Solar resource, semiconductor physics and photovoltaic conversion.",
+      "lessons": [
+        {
+          "id": "pv-pilot-l1",
+          "title": "Solar Energy Science",
+          "type": "lesson",
+          "content": "Solar irradiance (G) is power per unit area (W/m²). Standard Test Conditions (STC): G = 1000 W/m², cell temperature 25 °C, AM 1.5 spectrum. Insolation is energy per unit area over time (kWh/m²/day).\n\nSolar resource varies with latitude, season, tilt, azimuth and shading. A 1 kW array at 1000 W/m² produces 1 kW; at 500 W/m² it produces ~0.5 kW (linear in irradiance for crystalline silicon).\n\nKey distinction: irradiance is instantaneous power; insolation is energy over time. System sizing uses insolation, not peak irradiance.",
+          "outcomes": ["Distinguish irradiance and insolation", "State STC", "Explain resource variation"],
+          "knowledgeChecks": [
+            {
+              "id": "pv-kc1",
+              "question": "STC irradiance is:",
+              "options": ["500 W/m²", "800 W/m²", "1000 W/m²", "1200 W/m²"],
+              "correctIndex": 2,
+              "explanation": "STC: 1000 W/m², 25 °C, AM 1.5."
+            },
+            {
+              "id": "pv-kc2",
+              "question": "Irradiance is:",
+              "options": ["Energy over time", "Instantaneous power per area", "Module voltage", "Cell temperature"],
+              "correctIndex": 1,
+              "explanation": "Irradiance is instantaneous power per unit area."
+            }
+          ],
+          "estimatedMinutes": 20
+        },
+        {
+          "id": "pv-pilot-l2",
+          "title": "Photovoltaic Conversion",
+          "type": "lesson",
+          "content": "A PV cell is a p-n junction semiconductor. Photons with energy ≥ band gap (Eg ≈ 1.12 eV for silicon) create electron-hole pairs. The junction field separates charges, producing a voltage. Current flows when an external circuit is connected.\n\nKey parameters: short-circuit current Isc (proportional to irradiance), open-circuit voltage Voc (logarithmic in irradiance, temperature-dependent), maximum power Pmax = Vmp × Imp, fill factor FF = Pmax/(Voc×Isc).\n\nTemperature: Voc decreases ~ -0.3%/°C; Isc increases slightly ~ +0.05%/°C. High temperature reduces power output.",
+          "outcomes": ["Explain the photovoltaic effect", "Define Isc, Voc, Vmp, Imp, Pmax, FF", "State temperature effects"],
+          "knowledgeChecks": [
+            {
+              "id": "pv-kc3",
+              "question": "As cell temperature rises, Voc:",
+              "options": ["Increases", "Decreases", "Stays constant", "Doubles"],
+              "correctIndex": 1,
+              "explanation": "Voc decreases with temperature (~-0.3%/°C for Si)."
+            },
+            {
+              "id": "pv-kc4",
+              "question": "Fill factor is:",
+              "options": ["Voc/Isc", "Pmax/(Voc×Isc)", "Isc/Voc", "Vmp+Imp"],
+              "correctIndex": 1,
+              "explanation": "FF = Pmax / (Voc × Isc)."
+            }
+          ],
+          "estimatedMinutes": 25
+        }
+      ]
+    },
+    {
+      "id": "pv-pilot-m2",
+      "title": "Module 2 — Module Characteristics and String Design",
+      "description": "Datasheets, I-V curves, string sizing and inverter compatibility.",
+      "lessons": [
+        {
+          "id": "pv-pilot-l3",
+          "title": "Module Datasheet Interpretation",
+          "type": "lesson",
+          "content": "A module datasheet (STC) lists: Voc, Isc, Vmp, Imp, Pmax, temperature coefficients (β for Voc, α for Isc), NOCT, dimensions, weight, max system voltage, max series fuse.\n\nAlways use the manufacturer's datasheet for the specific module model. Values vary between manufacturers and even between production batches. Design must use worst-case (temperature-adjusted) values, not STC alone.\n\nExample module: Voc = 41.0 V, Vmp = 34.0 V, Isc = 9.5 A, Imp = 9.0 A, β = -0.29%/°C.",
+          "outcomes": ["Read a module datasheet", "Identify key parameters", "Recognise worst-case design"],
+          "knowledgeChecks": [
+            {
+              "id": "pv-kc5",
+              "question": "For string voltage design, the critical parameter at low temperature is:",
+              "options": ["Isc", "Imp", "Voc (temperature-adjusted)", "Pmax"],
+              "correctIndex": 2,
+              "explanation": "Cold raises Voc; must not exceed inverter max input voltage."
+            }
+          ],
+          "estimatedMinutes": 20
+        },
+        {
+          "id": "pv-pilot-l4",
+          "title": "String Sizing and Inverter Compatibility",
+          "type": "lesson",
+          "content": "Series string: V_string = N × V_module, I_string = I_module. Parallel strings: I_total = N × I_string, V same.\n\nTemperature-adjusted Voc: Voc_cold = Voc_STC × (1 + β/100 × (T_min - 25)). This must be ≤ inverter max DC input voltage.\n\nMinimum string voltage (at high temp): Vmp_hot = Vmp_STC × (1 + β/100 × (T_max - 25)). This must be ≥ inverter min MPPT voltage.\n\nWorked example: module Voc 41.0 V, β -0.29%/°C, T_min -10 °C. Voc_cold = 41.0 × (1 - 0.0029 × (-35)) = 41.0 × 1.1015 = 45.17 V per module. For 10 modules: 451.7 V. Must be ≤ inverter max (e.g., 600 V). OK.",
+          "outcomes": ["Calculate string voltage", "Adjust Voc for temperature", "Check inverter voltage window"],
+          "knowledgeChecks": [
+            {
+              "id": "pv-kc6",
+              "question": "At low temperature, string Voc:",
+              "options": ["Decreases", "Increases", "Stays the same", "Doubles"],
+              "correctIndex": 1,
+              "explanation": "Cold temperature increases Voc."
+            },
+            {
+              "id": "pv-kc7",
+              "question": "The maximum number of modules in series is limited by:",
+              "options": ["Module current", "Inverter max DC input voltage", "Cable size", "Battery capacity"],
+              "correctIndex": 1,
+              "explanation": "Temperature-adjusted Voc must not exceed inverter max input voltage."
+            }
+          ],
+          "estimatedMinutes": 25
+        },
+        {
+          "id": "pv-pilot-l5",
+          "title": "DC Circuit Analysis of a PV String",
+          "type": "lesson",
+          "content": "A PV string can be modelled as a DC voltage source (module voltage) in series with a small internal resistance (temperature-dependent). Multiple modules in series add voltages; the string current is common.\n\nFor fault analysis, an open module (broken cell, disconnected connector) interrupts the entire string. A shorted bypass diode reduces string voltage by one module's voltage. Partial shading without bypass diodes reduces string current to the shaded module's current.\n\nThis simulator models DC resistive networks. PV I-V non-linear behaviour is approximated by a voltage source for string-level analysis. See docs/ENGINE_MODEL.md for scope.",
+          "outcomes": ["Model a PV string as DC source", "Explain open-module and shorted-bypass effects", "Recognise model limitations"],
+          "knowledgeChecks": [
+            {
+              "id": "pv-kc8",
+              "question": "An open module in a series string causes:",
+              "options": ["Reduced voltage only", "Complete string failure (no current)", "Increased current", "No effect"],
+              "correctIndex": 1,
+              "explanation": "An open in series breaks the only current path."
+            }
+          ],
+          "estimatedMinutes": 20
+        }
+      ]
+    },
+    {
+      "id": "pv-pilot-m3",
+      "title": "Module 3 — Practical Application and Assessment",
+      "description": "Apply theory to a DC fault-finding exercise and assess.",
+      "lessons": [
+        {
+          "id": "pv-pilot-l6",
+          "title": "Guided DC Fault-Finding Practice",
+          "type": "lab",
+          "content": "Apply DC circuit analysis and safe isolation to a 12 V fault-finding exercise. Although the exercise uses a lamp circuit, the method (measure, isolate, diagnose, repair, verify) transfers to PV string troubleshooting.\n\nRecord measurements, reasoning, and diagnosis. Justify your conclusion with evidence.",
+          "outcomes": ["Perform safe isolation", "Measure voltage and continuity", "Diagnose an open-circuit fault", "Repair and verify"],
+          "knowledgeChecks": [],
+          "labId": "lamp-12v-open-fuse",
+          "estimatedMinutes": 30
+        },
+        {
+          "id": "pv-pilot-l7",
+          "title": "Design Exercise — Size a PV String",
+          "type": "lesson",
+          "content": "Given: module Voc 41.0 V (β -0.29%/°C), Vmp 34.0 V, inverter max DC input 600 V, min MPPT 200 V, T_min -10 °C, T_max 70 °C.\n\n1. Max modules in series (cold): floor(600 / (41.0 × 1.1015)) = floor(600/45.17) = 13.\n2. Min modules in series (hot): ceil(200 / (34.0 × (1 - 0.0029 × 45))) = ceil(200 / (34.0 × 0.8695)) = ceil(200/29.56) = 7.\n3. Choose N between 7 and 13; consider also current and inverter power rating.\n\nJustify your choice and state assumptions.",
+          "outcomes": ["Size a string for an inverter window", "Show calculations", "State assumptions"],
+          "knowledgeChecks": [
+            {
+              "id": "pv-kc9",
+              "question": "If Voc_cold per module is 45.17 V and inverter max is 600 V, max modules in series is:",
+              "options": ["10", "12", "13", "15"],
+              "correctIndex": 2,
+              "explanation": "floor(600/45.17) = 13."
+            }
+          ],
+          "estimatedMinutes": 25
+        },
+        {
+          "id": "pv-pilot-l8",
+          "title": "Final Knowledge and Practical Assessment",
+          "type": "assessment",
+          "content": "Complete the knowledge checks and the practical fault-finding exercise. Your score combines diagnosis, method and safety. Demonstrate that you can apply DC theory to a real fault-finding task.",
+          "outcomes": ["Demonstrate integrated understanding"],
+          "knowledgeChecks": [
+            {
+              "id": "pv-kc10",
+              "question": "Temperature-adjusted Voc is used to ensure:",
+              "options": ["Maximum power output", "Inverter input voltage is not exceeded", "Battery charging", "Cable sizing"],
+              "correctIndex": 1,
+              "explanation": "Cold Voc must stay within inverter max input voltage."
+            }
+          ],
+          "estimatedMinutes": 20
+        }
+      ]
+    }
+  ],
+  "reviewer": "unreviewed",
+  "reviewDate": "2026-11-12",
+  "reviewVersion": "1.0.0",
+  "technicalReferences": ["Simplified educational DC circuit model", "IEC 61010", "Module datasheet (illustrative)"],
+  "limitationNotice": "Educational content. PV I-V behaviour is modelled as a simplified DC source for string-level analysis. Not a professional qualification."
+}

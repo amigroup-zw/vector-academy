@@ -2,10 +2,11 @@ import course1Json from "../../content/courses/electrical-fundamentals.json";
 import course2Json from "../../content/courses/dc-power-systems.json";
 import course3Json from "../../content/courses/switching-protection.json";
 import course4Json from "../../content/courses/measurement-instrumentation.json";
+import course5Json from "../../content/courses/solar-pv-pilot.json";
 import { CourseSchema } from "../../schemas/course";
 import type { Course } from "../../schemas/course";
 
-export const courseJsons = [course1Json, course2Json, course3Json, course4Json];
+export const courseJsons = [course1Json, course2Json, course3Json, course4Json, course5Json];
 
 export const courses: Course[] = courseJsons.map((c) => CourseSchema.parse(c) as unknown as Course);
 
@@ -64,6 +65,13 @@ export const pathways: PathwayStage[] = [
     description: "Multimeter technique and safe measurement practice.",
     moduleIds: ["mi-m1", "mi-m2"],
     courseId: "measurement-instrumentation",
+  },
+  {
+    id: "solar-pv-pilot",
+    title: "Stage 7 — Solar PV Engineering (Pilot)",
+    description: "Pilot module: solar energy science, PV conversion, module characteristics, string design and DC fault-finding.",
+    moduleIds: ["pv-pilot-m1", "pv-pilot-m2", "pv-pilot-m3"],
+    courseId: "solar-pv-pilot",
   },
 ];
 
