@@ -6,7 +6,7 @@
 ## 1. Scope and method
 - Inspected existing Vector project (`vector-learning`): VP-001 engine/lab and VP-002 platform foundation are implemented and reusable (25 automated tests passing at audit time). Research-first mission proceeds without discarding working assets.
 - Conducted live web research and opened primary sources to verify titles, publishers, URLs, dates/edition signals, and licensing/terms where visible.
-- Compiled an expanded **verified/partially verified source register** (70 sources) in `VECTOR_SOURCE_REGISTER.xlsx/.csv` and licensing register in `VECTOR_CONTENT_LICENSING_REGISTER.xlsx/.csv` (regenerated via `research/build_registers.py`).
+- Compiled an expanded **verified/partially verified source register** (80 sources) in `VECTOR_SOURCE_REGISTER.xlsx/.csv` and licensing register in `VECTOR_CONTENT_LICENSING_REGISTER.xlsx/.csv` (regenerated via `research/build_registers.py`).
 - Prioritized authoritative OER, safety/regulatory guidance, manufacturer technical education, simulators, and licensing policy relevant to electrical foundations and safe fault-finding.
 
 ## 2. Key findings by category
@@ -54,4 +54,4 @@
 
 ## 5. Evidence and limitations
 - All entries in the register include source URLs and verification/acquisition status. No standards clauses, proprietary content, or unverified programme details are fabricated.
-- This report reflects an **expanded batch (70 sources)**; target 100–150 requires continued systematic discovery and verification across all mandated categories and jurisdictions (notably three-phase/machines/power, EU/ZA/ZW safety/vocational sources, manufacturer document-level indexes with terms, and standards public guidance). See `VECTOR_SOURCE_GAPS.md` and `VECTOR_PROGRESS_REGISTER.md`.
+- This report reflects an **expanded batch (80 sources)**; target 100–150 requires continued systematic discovery and verification across all mandated categories and jurisdictions (notably three-phase/machines/power, EU/ZA/ZW safety/vocational sources, manufacturer document-level indexes with terms, and standards public guidance). See `VECTOR_SOURCE_GAPS.md` and `VECTOR_PROGRESS_REGISTER.md`.
