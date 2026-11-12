@@ -6,15 +6,17 @@
 ## 1. Scope and method
 - Inspected existing Vector project (`vector-learning`): VP-001 engine/lab and VP-002 platform foundation are implemented and reusable (25 automated tests passing at audit time). Research-first mission proceeds without discarding working assets.
 - Conducted live web research and opened primary sources to verify titles, publishers, URLs, dates/edition signals, and licensing/terms where visible.
-- Compiled an expanded **verified/partially verified source register** (100 sources) in `VECTOR_SOURCE_REGISTER.xlsx/.csv` and licensing register in `VECTOR_CONTENT_LICENSING_REGISTER.xlsx/.csv` (regenerated via `research/build_registers.py`). Minimum target of 100 met.
+- Compiled an expanded **verified/partially verified source register** (100 unique sources) in `VECTOR_SOURCE_REGISTER.xlsx/.csv` and licensing register in `VECTOR_CONTENT_LICENSING_REGISTER.xlsx/.csv` (regenerated via `research/build_registers.py`). Minimum target of 100 met.
+- **Deduplication:** after batch expansion, eight exact-duplicate rows (same title/publisher/URL) and two near-duplicates were identified. They were replaced with distinct verified sources (MIT 6.685/6.622/18.03, OpenStax Calculus, IEC 61010-1, IEC 61850, IEC 62443, WorkSafe NZ, ESCO, EQF), so the register now holds 100 distinct entries with no double counting.
 - Prioritized authoritative OER, safety/regulatory guidance, manufacturer technical education, simulators, and licensing policy relevant to electrical foundations and safe fault-finding.
 
 ## 2. Key findings by category
 
 ### A. University and open educational resources
-- **MIT OpenCourseWare** provides structured EE courses (e.g., *Circuits and Electronics 6.002*, Spring 2007, Prof. Anant Agarwal) with lectures, notes, labs, assignments, exams. **License:** CC BY-NC-SA 4.0 per OCW Terms (verified). Strong for Level 1 foundations; redistribution/modification allowed with attribution, NC, SA.
+- **MIT OpenCourseWare** provides structured EE courses: *Circuits and Electronics 6.002* (Spring 2007, Prof. Anant Agarwal) with lectures, notes, labs, assignments and exams; *Electric Machines 6.685* (Fall 2013, Prof. James L. Kirtley Jr.); *Power Electronics 6.622* (Spring 2023, Prof. David Perreault); and *Differential Equations 18.03* (Spring 2010) for engineering mathematics. **License:** CC BY-NC-SA 4.0 per OCW Terms (verified). Strong for theory across Levels 1–2 and 6; redistribution/modification allowed with attribution, NC, SA.
 - **LibreTexts Engineering** hosts open textbooks by James M. Fiore: *DC Electrical Circuit Analysis – A Practical Approach* and *AC Electrical Circuit Analysis – A Practical Approach*, both tagged CC BY-NC-SA 4.0 (verified page metadata). Suitable for DC/AC theory, analysis methods, and practice.
-- **Gaps:** Need broader verified coverage (three-phase, machines, power, measurements/instrumentation, control/automation labs) from complete courses with explicit licenses (Open AGH, European universities, additional open textbooks).
+- **OpenStax** *Calculus Volume 1* and *University Physics* volumes verified under CC BY-NC-SA / CC BY (per book page). Supports the mathematics and physics prerequisites.
+- **Gaps:** Need verified three-phase power, instrumentation/measurement and control/automation **lab** material from complete courses with explicit licenses (Open AGH, European universities, additional open textbooks). Theory coverage is stronger than practical-lab coverage.
 
 ### B. Electrical safety and professional institutions
 - **OSHA (US)**: Control of Hazardous Energy (LOTO) topic page and linked standards/guidance verified. Authoritative for hazardous energy control concepts; U.S. regulatory context. Public information but verify per-document reuse terms.
