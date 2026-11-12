@@ -1,106 +1,255 @@
 {
   "id": "dc-power-systems",
   "title": "DC Power Systems and Batteries",
-  "description": "Deepen DC circuit analysis with multiple sources, battery behaviour, internal resistance, series and parallel networks.",
+  "description": "Rigorous DC circuit analysis: Kirchhoff's laws, nodal and mesh methods, Thevenin/Norton equivalents, maximum power transfer, real battery electrochemistry, series-parallel bank design, and DC distribution.",
   "difficulty": "intermediate",
   "outcomes": [
-    "Analyse series and parallel resistor networks",
-    "Explain battery internal resistance and terminal voltage",
-    "Calculate power dissipation in multi-component circuits",
-    "Predict the effect of adding or removing parallel branches",
-    "Apply Ohm's law to combined networks"
+    "Apply KCL and KVL to multi-node DC networks",
+    "Solve networks using nodal and mesh analysis",
+    "Derive Thevenin and Norton equivalents and apply maximum power transfer",
+    "Model real batteries including internal resistance, Peukert behaviour and thermal limits",
+    "Design series-parallel battery banks with balancing and protection",
+    "Calculate DC cable voltage drop and select conductor size",
+    "Analyse multi-source circuits by superposition"
   ],
-  "prerequisites": ["Electrical Fundamentals and Safe Fault-Finding (Module 1-2)"],
-  "estimatedHours": 5,
+  "prerequisites": ["Electrical Fundamentals and Safe Fault-Finding (Modules 1-2)", "Basic algebra"],
+  "estimatedHours": 12,
   "modules": [
     {
       "id": "dc2-m1",
-      "title": "Module 1 — Series and Parallel Networks",
-      "description": "Combining resistances and analysing multi-branch circuits.",
+      "title": "Module 1 — Network Analysis Methods",
+      "description": "Kirchhoff's laws, nodal analysis, mesh analysis and superposition.",
       "lessons": [
         {
           "id": "dc2-l1",
-          "title": "Series and Parallel Resistance",
+          "title": "Kirchhoff's Current and Voltage Laws",
           "type": "lesson",
-          "content": "Resistors in series add directly: R_total = R1 + R2 + ... . Resistors in parallel combine reciprocally: 1/R_total = 1/R1 + 1/R2 + ... . Most real circuits mix both.\n\nA series path has one current; parallel branches share the same voltage.",
-          "outcomes": ["Calculate series resistance", "Calculate parallel resistance", "Identify mixed networks"],
+          "content": "KCL: the algebraic sum of currents at any node is zero (charge conservation). KVL: the algebraic sum of voltages around any closed loop is zero (energy conservation). These are the foundation of all DC network analysis.\n\nSign convention: current entering a node is positive; voltage rise in the direction of travel is positive. For a node with currents I1 (in), I2 (out), I3 (out): I1 - I2 - I3 = 0.\n\nFor a loop with source E and resistors R1, R2: E - I*R1 - I*R2 = 0, so I = E/(R1+R2). KCL and KVL are independent of component linearity but assume lumped elements.",
+          "outcomes": ["State KCL and KVL with sign conventions", "Apply KCL at a node", "Apply KVL around a loop"],
           "knowledgeChecks": [
             {
               "id": "dc2-kc1",
-              "question": "Two 10 ohm resistors in parallel have equivalent resistance:",
-              "options": ["20 ohm", "10 ohm", "5 ohm", "0.5 ohm"],
-              "correctIndex": 2,
-              "explanation": "1/R = 1/10 + 1/10 = 0.2, so R = 5 ohm."
+              "question": "At a node, currents 4 A in, 1.5 A out, 2.5 A out. KCL residual is:",
+              "options": ["0 A", "4 A", "-4 A", "8 A"],
+              "correctIndex": 0,
+              "explanation": "4 - 1.5 - 2.5 = 0."
+            },
+            {
+              "id": "dc2-kc2",
+              "question": "KVL around a loop with a 12 V source and drops 5 V and 7 V gives residual:",
+              "options": ["0 V", "12 V", "-12 V", "5 V"],
+              "correctIndex": 0,
+              "explanation": "12 - 5 - 7 = 0."
             }
           ],
-          "estimatedMinutes": 15
+          "estimatedMinutes": 20
         },
         {
           "id": "dc2-l2",
-          "title": "Voltage and Current Division",
+          "title": "Nodal Analysis",
           "type": "lesson",
-          "content": "In a series circuit, voltage divides in proportion to resistance. In a parallel circuit, current divides in proportion to conductance (inverse resistance).\n\nVoltage divider: V_out = V_in * R2 / (R1 + R2). Current divider: I_branch = I_total * R_other / (R_branch + R_other).",
-          "outcomes": ["Apply voltage divider", "Apply current divider"],
+          "content": "Nodal analysis solves for node voltages using KCL at each non-reference node. Choose a reference (ground). For each node: sum of conductances to adjacent nodes times (V_node - V_adjacent) = sum of current sources entering.\n\nMatrix form: G * V = I, where G is the conductance matrix. Solve by Gaussian elimination. Nodal analysis is preferred when there are many parallel branches or current sources.\n\nExample: node 1 connected to ground via 4 Ω and to node 2 via 6 Ω; node 2 connected to ground via 12 Ω. With 24 V source from node 1 to ground: G11=1/4+1/6=0.4167, G12=-1/6=-0.1667, G22=1/6+1/12=0.25. Solve G*V=I.",
+          "outcomes": ["Set up nodal equations", "Build conductance matrix", "Solve for node voltages"],
           "knowledgeChecks": [
             {
-              "id": "dc2-kc2",
-              "question": "A 12 V source feeds two series resistors 4 ohm and 8 ohm. Voltage across the 8 ohm resistor is:",
-              "options": ["4 V", "6 V", "8 V", "12 V"],
-              "correctIndex": 2,
-              "explanation": "V = 12 * 8/(4+8) = 8 V."
+              "id": "dc2-kc3",
+              "question": "Nodal analysis primarily uses which law?",
+              "options": ["KVL", "KCL", "Ohm's law only", "Faraday's law"],
+              "correctIndex": 1,
+              "explanation": "Nodal analysis applies KCL at each node."
             }
           ],
-          "estimatedMinutes": 15
+          "estimatedMinutes": 25
         },
         {
           "id": "dc2-l3",
-          "title": "Mixed Network Analysis",
+          "title": "Mesh Analysis",
           "type": "lesson",
-          "content": "To analyse a mixed network: reduce parallel groups to equivalents, then treat as series. Work from the load back to the source. Keep track of which nodes are shared.\n\nAlways verify by checking that total current equals sum of branch currents.",
-          "outcomes": ["Reduce mixed networks", "Verify by KCL"],
-          "knowledgeChecks": [],
+          "content": "Mesh analysis solves for mesh currents using KVL around each independent loop. A mesh is a loop with no other loop inside. For each mesh: sum of resistances in mesh * I_mesh - sum of shared resistances * I_adjacent = sum of voltage sources in mesh.\n\nMatrix form: R * I = V. Mesh analysis is preferred for planar circuits with many series elements or voltage sources.\n\nSupermesh: when a current source lies on a shared branch, combine the two meshes and add a constraint equation. Supernode: when a voltage source connects two non-reference nodes, combine the two nodes.",
+          "outcomes": ["Identify meshes", "Set up mesh equations", "Handle supermesh/supernode"],
+          "knowledgeChecks": [
+            {
+              "id": "dc2-kc4",
+              "question": "Mesh analysis primarily uses which law?",
+              "options": ["KCL", "KVL", "Ohm's law only", "Ampere's law"],
+              "correctIndex": 1,
+              "explanation": "Mesh analysis applies KVL around each mesh."
+            }
+          ],
+          "estimatedMinutes": 25
+        },
+        {
+          "id": "dc2-l4",
+          "title": "Superposition",
+          "type": "lesson",
+          "content": "In a linear circuit, the response (voltage or current) to multiple independent sources is the sum of responses to each source acting alone, with all other independent sources deactivated (voltage sources shorted, current sources opened).\n\nSuperposition is valid only for linear elements. It is useful for multi-source analysis and for finding contributions, but not for power (power is quadratic).",
+          "outcomes": ["Apply superposition", "Deactivate sources correctly", "Recognise linearity requirement"],
+          "knowledgeChecks": [
+            {
+              "id": "dc2-kc5",
+              "question": "When applying superposition, a voltage source is replaced by:",
+              "options": ["An open circuit", "A short circuit", "Its internal resistance only", "A current source"],
+              "correctIndex": 1,
+              "explanation": "Voltage sources are shorted (0 V) when deactivated."
+            }
+          ],
           "estimatedMinutes": 20
         }
       ]
     },
     {
       "id": "dc2-m2",
-      "title": "Module 2 — Batteries and Internal Resistance",
-      "description": "Real battery behaviour and multi-source circuits.",
+      "title": "Module 2 — Thevenin, Norton and Power Transfer",
+      "description": "Equivalent circuits and maximum power transfer.",
       "lessons": [
         {
-          "id": "dc2-l4",
-          "title": "Battery Internal Resistance",
+          "id": "dc2-l5",
+          "title": "Thevenin and Norton Equivalents",
           "type": "lesson",
-          "content": "A real battery has internal resistance r. Terminal voltage V_t = E - I*r under load, where E is emf. As load current rises, terminal voltage falls.\n\nA battery with high internal resistance cannot deliver high current without large voltage drop.",
-          "outcomes": ["Explain internal resistance", "Calculate terminal voltage under load"],
+          "content": "Any linear two-terminal network can be replaced by a Thevenin equivalent (V_th in series with R_th) or Norton equivalent (I_N in parallel with R_N), where R_th = R_N and V_th = I_N * R_th.\n\nFind V_th = open-circuit voltage at terminals. Find R_th = resistance seen from terminals with all independent sources deactivated. Thevenin/Norton simplifies load analysis: V_load = V_th * R_load / (R_th + R_load).",
+          "outcomes": ["Derive Thevenin equivalent", "Derive Norton equivalent", "Convert between them"],
           "knowledgeChecks": [
             {
-              "id": "dc2-kc3",
-              "question": "A 12 V battery (r = 0.1 ohm) delivers 10 A. Terminal voltage is approximately:",
-              "options": ["12.0 V", "11.0 V", "10.0 V", "1.0 V"],
+              "id": "dc2-kc6",
+              "question": "Thevenin resistance is found by:",
+              "options": ["Measuring open-circuit voltage", "Deactivating sources and finding resistance at terminals", "Shorting the load", "Applying maximum current"],
               "correctIndex": 1,
-              "explanation": "V_t = 12 - 10*0.1 = 11.0 V."
+              "explanation": "Deactivate independent sources, then find equivalent resistance at the terminals."
             }
           ],
-          "estimatedMinutes": 15
-        },
-        {
-          "id": "dc2-l5",
-          "title": "Batteries in Series and Parallel",
-          "type": "lesson",
-          "content": "Batteries in series add voltages (same current). Batteries in parallel (matched) add capacity (same voltage). Mismatched batteries in parallel can circulate current and should be avoided.\n\nInternal resistance limits both configurations.",
-          "outcomes": ["Compare series vs parallel battery banks", "Identify mismatch hazards"],
-          "knowledgeChecks": [],
-          "estimatedMinutes": 15
+          "estimatedMinutes": 25
         },
         {
           "id": "dc2-l6",
-          "title": "Multi-Source Circuits",
+          "title": "Maximum Power Transfer",
           "type": "lesson",
-          "content": "Circuits with multiple voltage sources require superposition or nodal analysis. Each source contributes; the net current in a branch is the algebraic sum of contributions.\n\nIn this simulator, multiple batteries are solved simultaneously by the DC solver.",
-          "outcomes": ["Explain superposition concept", "Recognise multi-source analysis"],
-          "knowledgeChecks": [],
+          "content": "Maximum power is delivered to a load when R_load = R_th (Thevenin resistance). Maximum power P_max = V_th^2 / (4 * R_th). \n\nEfficiency at maximum power transfer is only 50%. For power systems, loads are usually designed for much lower current than maximum power transfer to improve efficiency. Maximum power transfer is relevant for signal/communication circuits, not power distribution.",
+          "outcomes": ["State maximum power transfer condition", "Calculate P_max", "Distinguish signal vs power applications"],
+          "knowledgeChecks": [
+            {
+              "id": "dc2-kc7",
+              "question": "Maximum power transfer occurs when:",
+              "options": ["R_load = 0", "R_load = R_th", "R_load >> R_th", "R_load is infinite"],
+              "correctIndex": 1,
+              "explanation": "R_load = R_th maximises power delivered to the load."
+            }
+          ],
+          "estimatedMinutes": 20
+        }
+      ]
+    },
+    {
+      "id": "dc2-m3",
+      "title": "Module 3 — Real Batteries",
+      "description": "Electrochemistry, internal resistance, Peukert and thermal behaviour.",
+      "lessons": [
+        {
+          "id": "dc2-l7",
+          "title": "Battery Electrochemistry",
+          "type": "lesson",
+          "content": "A battery converts chemical energy to electrical energy via redox reactions. Lead-acid: Pb + PbO2 + 2H2SO4 ↔ 2PbSO4 + 2H2O (E° ≈ 2.04 V/cell, 6 cells = 12 V). Lithium-ion: intercalation of Li+ into graphite anode and metal-oxide cathode (E° ≈ 3.6-3.7 V/cell).\n\nState of charge (SOC) relates to open-circuit voltage. Depth of discharge (DOD) affects cycle life. A 12 V lead-acid battery at 50% SOC measures ~12.2 V OCV.",
+          "outcomes": ["Describe redox in lead-acid and Li-ion", "Relate SOC to OCV", "Define DOD"],
+          "knowledgeChecks": [
+            {
+              "id": "dc2-kc8",
+              "question": "A fully charged 12 V lead-acid battery has approximately:",
+              "options": ["10.5 V", "12.0 V", "12.6-12.8 V", "14.4 V"],
+              "correctIndex": 2,
+              "explanation": "Fully charged lead-acid OCV is ~12.6-12.8 V."
+            }
+          ],
+          "estimatedMinutes": 25
+        },
+        {
+          "id": "dc2-l8",
+          "title": "Internal Resistance and Peukert's Law",
+          "type": "lesson",
+          "content": "Internal resistance r rises with age, low SOC and low temperature. Terminal voltage V_t = E - I*r. Peukert's law: C_p = I^k * t, where k (Peukert exponent) is 1.1-1.3 for lead-acid. Higher discharge rates reduce available capacity.\n\nA battery rated 100 Ah at 5 A may deliver only ~70 Ah at 20 A discharge. Always size for the actual discharge rate.",
+          "outcomes": ["Calculate terminal voltage", "Apply Peukert's law", "Size for discharge rate"],
+          "knowledgeChecks": [
+            {
+              "id": "dc2-kc9",
+              "question": "Peukert's law implies that at higher discharge rates:",
+              "options": ["Capacity increases", "Capacity decreases", "Voltage increases", "Internal resistance decreases"],
+              "correctIndex": 1,
+              "explanation": "Higher discharge rates reduce available capacity."
+            }
+          ],
+          "estimatedMinutes": 25
+        },
+        {
+          "id": "dc2-l9",
+          "title": "Thermal Behaviour and Safety",
+          "type": "lesson",
+          "content": "Battery charging generates heat (I²r + reaction enthalpy). Li-ion thermal runaway: if temperature exceeds ~60-80 °C, exothermic decomposition accelerates, potentially causing fire. Protection: BMS (over/under voltage, overcurrent, temperature), fuses, ventilation, spacing.\n\nLead-acid produces hydrogen gas during charging; requires ventilation to prevent explosive mixtures (4% H2 in air).",
+          "outcomes": ["Explain thermal runaway", "State protection requirements", "Identify ventilation needs"],
+          "knowledgeChecks": [
+            {
+              "id": "dc2-kc10",
+              "question": "Li-ion thermal runaway is triggered primarily by:",
+              "options": ["Low temperature", "Excessive temperature", "Slow charging", "Low SOC"],
+              "correctIndex": 1,
+              "explanation": "Excessive temperature triggers thermal runaway."
+            }
+          ],
+          "estimatedMinutes": 20
+        }
+      ]
+    },
+    {
+      "id": "dc2-m4",
+      "title": "Module 4 — Battery Bank and DC Distribution Design",
+      "description": "Series-parallel banks, balancing, cabling and protection.",
+      "lessons": [
+        {
+          "id": "dc2-l10",
+          "title": "Series-Parallel Bank Design",
+          "type": "lesson",
+          "content": "Series strings set voltage; parallel strings set capacity. A 48 V bank from 12 V batteries: 4 series. Capacity scales with parallel strings. Use matched batteries (same age, SOC, capacity) to avoid circulating currents.\n\nBalancing: passive (resistive) or active (switched) balancing prevents cell divergence. Without balancing, the weakest cell limits the whole bank.",
+          "outcomes": ["Design series-parallel banks", "Explain balancing", "Identify mismatch risks"],
+          "knowledgeChecks": [
+            {
+              "id": "dc2-kc11",
+              "question": "To build a 48 V bank from 12 V batteries, how many in series?",
+              "options": ["2", "3", "4", "6"],
+              "correctIndex": 2,
+              "explanation": "48/12 = 4 in series."
+            }
+          ],
+          "estimatedMinutes": 20
+        },
+        {
+          "id": "dc2-l11",
+          "title": "DC Cable Sizing and Voltage Drop",
+          "type": "lesson",
+          "content": "Cable cross-section is chosen for ampacity (thermal) and voltage drop. Voltage drop ΔV = I * R_cable = I * (ρ * L / A) for both conductors (go and return). For DC, typically limit drop to 3-5% of nominal.\n\nExample: 12 V, 20 A, 10 m run (20 m total conductor), copper (ρ=0.0175 Ω·mm²/m). For 3% drop (0.36 V): A = ρ*L*I/ΔV = 0.0175*20*20/0.36 = 19.4 mm² → use 25 mm².",
+          "outcomes": ["Calculate voltage drop", "Select conductor cross-section", "State typical drop limits"],
+          "knowledgeChecks": [
+            {
+              "id": "dc2-kc12",
+              "question": "DC voltage drop calculation must account for:",
+              "options": ["One conductor only", "Both go and return conductors", "Insulation thickness", "Cable colour"],
+              "correctIndex": 1,
+              "explanation": "Total conductor length is go plus return."
+            }
+          ],
+          "estimatedMinutes": 25
+        },
+        {
+          "id": "dc2-l12",
+          "title": "DC Protection and Coordination",
+          "type": "lesson",
+          "content": "DC protection: fuses and circuit breakers rated for DC (arc interruption is harder in DC — no zero crossing). Breaking capacity must exceed prospective fault current. Coordination: upstream device must not trip before downstream for a fault downstream (selectivity).\n\nTime-current curves: fuse (fast), MCB (thermal-magnetic), MCCB (adjustable). DC systems (battery, PV) can deliver very high fault currents; protection must be rated accordingly.",
+          "outcomes": ["Explain DC arc interruption difficulty", "State coordination principle", "Recognise high fault current"],
+          "knowledgeChecks": [
+            {
+              "id": "dc2-kc13",
+              "question": "DC circuit breakers are harder to design than AC because:",
+              "options": ["DC voltage is lower", "There is no zero crossing to extinguish the arc", "DC current is always constant", "DC has no resistance"],
+              "correctIndex": 1,
+              "explanation": "No zero crossing makes arc extinction harder in DC."
+            }
+          ],
           "estimatedMinutes": 20
         }
       ]
@@ -109,6 +258,6 @@
   "reviewer": "unreviewed",
   "reviewDate": "2026-11-12",
   "reviewVersion": "1.0.0",
-  "technicalReferences": ["Simplified educational DC circuit model"],
+  "technicalReferences": ["Simplified educational DC circuit model", "IEC 60364", "BS 7671"],
   "limitationNotice": "Educational content. Not a professional qualification."
 }
