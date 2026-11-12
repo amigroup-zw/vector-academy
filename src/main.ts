@@ -1,6 +1,8 @@
 import "./styles/vector.css";
 import { renderLampLab } from "./views/labLamp";
 import { renderPvLab } from "./views/labPv";
+import { renderElectronicsLab } from "./views/labElectronics";
+import { renderLabDocs } from "./views/labDocs";
 import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
 import { CourseSchema } from "../schemas/course";
 import type { Course } from "../schemas/course";
@@ -264,8 +266,13 @@ function route(): void | Promise<void> {
   if (path === "#/library") return renderLibrary();
   if (path === "#/paths") return renderPaths();
   if (path === "#/labs") return renderLabs();
-  if (path === "#/lab" || path.startsWith("#/lab/")) return renderLab(params.get("id") || "lamp-12v-open-fuse");
+  if (path === "#/lab" || path.startsWith("#/lab/")) {
+    const labId = params.get("id") || "lamp-12v-open-fuse";
+    if (labId === "electronics" || labId === "electronics-lab") return renderElectronicsLab(view);
+    return renderLab(labId);
+  }
   if (path === "#/lab-pv") return renderLabPv();
+  if (path === "#/lab-docs" || path === "#/missions") return renderLabDocs(view);
   if (path === "#/projects") return renderProjects();
   if (path === "#/project") return renderProject(params.get("id") || "");
   if (path === "#/studio") return renderStudio();
@@ -353,11 +360,11 @@ function renderHome(): void {
         </article>
 
         <article class="card">
-          <div class="card-header"><div><h2 class="card-title">Recommended investigation</h2><p class="card-sub">Open-fuse DC lab</p></div><span data-nav-icon="flask"></span></div>
-          <p class="muted">${labs[0]?.objectives.join(" · ") ?? ""}</p>
+          <div class="card-header"><div><h2 class="card-title">Electronics Lab 001 (New)</h2><p class="card-sub">Ohm's Law — Source-grounded</p></div><span data-nav-icon="flask"></span></div>
+          <p class="muted">Complete workflow A–J with predictions, calculations, simulation, investigation, transfer. Source: Electronics Laboratory.pdf</p>
           <div class="row">
-            <a class="btn" href="#/lab?id=lamp-12v-open-fuse">Start investigation</a>
-            <a class="btn btn-secondary" href="#/assessments">Assessment status</a>
+            <a class="btn" href="#/lab?id=electronics">Open Electronics Lab</a>
+            <a class="btn btn-secondary" href="#/lab-docs">All Missions & Docs</a>
           </div>
         </article>
 
@@ -885,6 +892,10 @@ async function renderLesson(id: string): Promise<void> {
 
 function renderLab(id: string): void {
   const scenarioId = id || "lamp-12v-open-fuse";
+  if (id === "electronics" || id === "electronics-lab" || id === "dc-circuit-investigation") {
+    renderElectronicsLab(view);
+    return;
+  }
   view.innerHTML = `<div id="labRoot"></div>`;
   const root = document.getElementById("labRoot");
   if (root) renderLampLab(root);
@@ -1145,9 +1156,22 @@ function renderLabs(): void {
           <h1 class="page-title">Practice laboratories</h1>
           <p class="page-sub">Interactive DC fault-finding environments backed by the Vector simulation engine.</p>
         </div>
-        <a class="btn" href="#/lab?id=lamp-12v-open-fuse">Start lab</a>
+        <div class="row">
+          <a class="btn" href="#/lab-docs">All Missions & Docs</a>
+          <a class="btn btn-secondary" href="#/lab?id=electronics">Electronics Lab 001</a>
+          <a class="btn" href="#/lab?id=lamp-12v-open-fuse">Start lab</a>
+        </div>
       </div>
       <div class="grid grid-3">
+        <article class="card">
+          <div class="card-header"><div><h2 class="card-title">Vector Electronics Lab 001 — Ohm's Law Investigation</h2><p class="card-sub">Source-grounded · Electronics Laboratory.pdf</p></div><span data-nav-icon="flask"></span></div>
+          <p class="muted">Beginner · ~45 min · SIMULATED</p>
+          <p>Complete workflow A–J: theory, predictions, construction, calculation, simulation, measurement, comparison, investigation, report, transfer</p>
+          <div class="row">
+            <a class="btn" href="#/lab?id=electronics">Open electronics lab</a>
+            <span class="badge badge-info">MNA Solver</span>
+          </div>
+        </article>
         ${labs.map((lab) => `
           <article class="card">
             <div class="card-header"><div><h2 class="card-title">${lab.title}</h2><p class="card-sub">Scenario ${lab.scenarioId}</p></div><span data-nav-icon="flask"></span></div>

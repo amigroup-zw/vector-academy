@@ -1673,6 +1673,68 @@ body {
   .studio-header-actions .btn { flex: 1 1 auto; }
 }
 
+/* ------------------------------------------------------------------ Electronics laboratory
+   A ten-stage workflow (A–J) for the Ohm's Law investigation. The stage rail
+   is the spine of the lab: it shows where the learner is, what is still
+   outstanding and what has been recorded. */
+
+.studio-stage-rail {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 8px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.studio-stage {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.studio-stage:hover { background: #f2f6f8; color: var(--text); }
+.studio-stage.is-current { background: var(--cyan-light); color: #0d2a38; border-color: #bfe6f5; }
+.studio-stage.is-done .studio-stage-key { background: var(--success); color: #fff; }
+.studio-stage-key {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--surface-inset);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.studio-stage.is-current .studio-stage-key { background: var(--cyan); color: #fff; }
+.studio-stage-title { font-weight: 600; }
+
+.report-sheet {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  max-height: 340px;
+  overflow: auto;
+  color: var(--text);
+}
+
+.lab-log { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow: auto; }
+.lab-log-row { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px dotted var(--border); padding-bottom: 3px; }
+
 /* ------------------------------------------------------------------ Reduced motion (updated) */
 @media (prefers-reduced-motion: reduce) {
   .card:hover { transform: none; }
