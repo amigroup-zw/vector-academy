@@ -75,7 +75,26 @@ teach AC analysis, transient behavior, three-phase systems, or non-linear
 electronics. Competency statements should be scoped to "DC circuits and safe
 fault-finding on resistive networks."
 
-## 4. Related
+## 4. Photovoltaic model (separate module: `engine/pv.ts`)
+Vector also ships a **photovoltaic single-diode model**, which is a *different*
+model from the DC resistive solver and is documented separately:
+
+- Equation: `I = Iph - I0*(exp((V + I*Rs)/(n*Ns*Vt)) - 1) - (V + I*Rs)/Rsh`.
+- `I0` and `Rs` are calibrated from the datasheet so the model reproduces Voc,
+  Isc and Vmp at STC; `Rsh` is an explicit assumption.
+- Temperature: `Iph(T)`, `Voc(T)` follow datasheet coefficients; `I0(T)` is
+  derived so datasheet behaviour is preserved.
+- Strings: series/parallel combination, per-module partial shading, optional
+  bypass-diode behaviour.
+- What it does NOT model: MPPT control loops, inverter AC-side behaviour and
+  efficiency, battery dynamics, hot-spot and intra-string current sharing.
+- All Vector PV module data is **illustrative**, not manufacturer data.
+
+See `engine/pv.ts` and `docs/VIRTUAL_LAB_ARCHITECTURE.md` for equations,
+assumptions, operating limits and validation tests.
+
+## 5. Related
 - `docs/ENGINE_FINDINGS.md` — known engine limitations/bugs.
+- `docs/VIRTUAL_LAB_ARCHITECTURE.md` — simulation scope and transparency rules.
 - `engine/solver.ts`, `engine/multimeter.ts`, `engine/safety.ts`,
-  `engine/circuit.ts`, `engine/assessment.ts`.
+  `engine/circuit.ts`, `engine/assessment.ts`, `engine/pv.ts`.

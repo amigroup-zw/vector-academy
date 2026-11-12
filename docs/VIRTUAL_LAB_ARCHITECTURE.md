@@ -25,13 +25,23 @@ Every simulation must have a **documented model, equations, assumptions, operati
 - Protection (fuse/breaker) behaviour.
 - Fault diagnosis on DC networks.
 
+### Implemented — photovoltaic single-diode model (`engine/pv.ts`)
+Implemented and validated (20 tests, `tests/pv.test.ts`):
+- Single-diode equation with I₀ and R_s **calibrated from the datasheet** so the model reproduces Voc, Isc and Vmp at STC.
+- Temperature-scaled I_ph, V_oc and I₀ (reproduces datasheet temperature coefficients).
+- I–V and P–V sweeps, maximum power point, resistive-load operating point.
+- Series/parallel string evaluation, per-module partial shading, bypass-diode behaviour.
+- Inverter DC window compatibility check (max Voc, min MPPT, max current).
+- Cell temperature estimate from ambient, irradiance, NOCT and wind.
+- Module data used by Vector is **illustrative**, not manufacturer data, and is labelled as such in the UI.
+
+Validation tests confirm: datasheet reproduction at STC, monotonic I–V, irradiance/temperature trends, series/parallel scaling, shading power loss, bypass detection and inverter window flagging.
+
 ### Requires new models (not yet implemented)
-- PV cell/module I-V curve (single-diode model: I = Iph - I0[exp((V+IRs)/nVt)-1] - (V+IRs)/Rsh).
-- Irradiance and temperature effects on Iph, Voc, Isc.
-- MPPT (maximum power point tracking) algorithm behaviour.
-- Inverter input voltage window and efficiency.
-- Battery charge/discharge (SOC, Peukert, internal resistance).
-- Shading and mismatch (bypass diodes).
+- MPPT control-loop behaviour (the maximum power point is found numerically from the I–V curve, not by simulating a tracker).
+- Inverter efficiency curves, AC-side behaviour and anti-islanding.
+- Battery charge/discharge dynamics (SOC, Peukert, BMS) beyond the DC resistive model.
+- Hot-spot and intra-string current-sharing effects.
 
 These require non-linear solvers and are **not** in the current engine. They must be implemented as documented models with validation tests, or provided as transparent guided demonstrations with clearly stated assumptions.
 

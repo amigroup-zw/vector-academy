@@ -1,5 +1,6 @@
 import "./styles/vector.css";
 import { renderLampLab } from "./views/labLamp";
+import { renderPvLab } from "./views/labPv";
 import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
 import { CourseSchema } from "../schemas/course";
 import type { Course } from "../schemas/course";
@@ -8,7 +9,7 @@ import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNot
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
 import { icon, type IconName } from "./ui/icons";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
-import { engineeringCompetencies, labs, pathways } from "./data/program";
+import { engineeringCompetencies, labs, virtualLabs, pathways } from "./data/program";
 
 const app = document.getElementById("app")!;
 const view = document.getElementById("view")!;
@@ -54,6 +55,12 @@ function courseForModule(moduleId: string): Course | null {
     if (c.modules.some((m) => m.id === moduleId)) return c;
   }
   return null;
+}
+function labHref(labId: string | undefined): string | null {
+  if (!labId) return null;
+  const virtual = virtualLabs.find((l) => l.id === labId);
+  if (virtual) return virtual.route;
+  return `#/lab?id=${labId}`;
 }
 
 function setActiveNav(route: string): void {
@@ -244,6 +251,7 @@ function route(): void | Promise<void> {
   if (path === "#/paths") return renderPaths();
   if (path === "#/labs") return renderLabs();
   if (path === "#/lab" || path.startsWith("#/lab/")) return renderLab(params.get("id") || "lamp-12v-open-fuse");
+  if (path === "#/lab-pv") return renderLabPv();
   if (path === "#/lesson") return renderLesson(params.get("id") || "");
   if (path === "#/module") return renderModule(params.get("id") || "");
   if (path === "#/course") return renderCourse(params.get("id") || "electrical-fundamentals");
@@ -495,7 +503,7 @@ function renderModule(id: string): void {
           <article class="card">
             <div class="card-header"><div><h2 class="card-title">${l.title}</h2><p class="card-sub">${l.type}${l.estimatedMinutes ? ` · ~${l.estimatedMinutes} min` : ""}</p></div>${isLessonComplete(l.id) ? badgeHtml("Complete", "success") : badgeHtml("Pending", "neutral")}</div>
             <p class="muted">${l.content.split("\n")[0]}</p>
-            <div class="row"><a class="btn btn-secondary" href="#/lesson?id=${l.id}">Open lesson</a>${l.type === "lab" && l.labId ? `<a class="btn" href="#/lab?id=${l.labId}">Open lab</a>` : ""}</div>
+            <div class="row"><a class="btn btn-secondary" href="#/lesson?id=${l.id}">Open lesson</a>${l.type === "lab" && l.labId ? `<a class="btn" href="${labHref(l.labId) ?? "#/labs"}">Open lab</a>` : ""}</div>
           </article>`).join("")}
       </div>
     </section>
@@ -558,7 +566,7 @@ function renderLesson(id: string): void {
           <p class="page-sub">${lesson.type.replaceAll("_", " ")} · ~${lesson.estimatedMinutes ?? 0} min · ${isLessonComplete(lesson.id) ? "Completed" : "In progress"}</p>
         </div>
         <div class="row">
-          ${lesson.type === "lab" && lesson.labId ? `<a class="btn" href="#/lab?id=${lesson.labId}">Open laboratory</a>` : ""}
+          ${lesson.type === "lab" && lesson.labId ? `<a class="btn" href="${labHref(lesson.labId) ?? "#/labs"}">Open laboratory</a>` : ""}
           <a class="btn btn-secondary" href="#/learning">My learning</a>
         </div>
       </div>
@@ -630,6 +638,12 @@ function renderLab(id: string): void {
   if (root) renderLampLab(root);
 }
 
+function renderLabPv(): void {
+  view.innerHTML = `<div id="labRoot"></div>`;
+  const root = document.getElementById("labRoot");
+  if (root) renderPvLab(root);
+}
+
 function renderLabs(): void {
   view.innerHTML = `
     <section class="page">
@@ -650,6 +664,16 @@ function renderLabs(): void {
             <div class="row">
               <a class="btn" href="#/lab?id=${lab.id}">Open investigation</a>
               ${progress.completedLabs.includes(lab.id) ? badgeHtml("Completed", "success") : badgeHtml("Available", "info")}
+            </div>
+          </article>`).join("")}
+        ${virtualLabs.map((lab) => `
+          <article class="card">
+            <div class="card-header"><div><h2 class="card-title">${lab.title}</h2><p class="card-sub">Virtual laboratory · single-diode PV model</p></div><span data-nav-icon="cpu"></span></div>
+            <p class="muted">${lab.difficulty} · ~${lab.minutes} min</p>
+            <p>${lab.objectives.join(" · ")}</p>
+            <div class="row">
+              <a class="btn" href="${lab.route}">Open virtual lab</a>
+              ${badgeHtml("Model-based simulation", "info")}
             </div>
           </article>`).join("")}
       </div>

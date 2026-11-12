@@ -116,3 +116,19 @@ export const labs = [
     objectives: courses[0].modules[2]?.lessons[0]?.outcomes ?? [],
   },
 ];
+
+export const virtualLabs = [
+  {
+    id: "pv-lab",
+    title: "PV Module and String Characterisation",
+    route: "#/lab-pv",
+    difficulty: "Intermediate" as const,
+    minutes: 40,
+    objectives: [
+      "Observe how irradiance and cell temperature change module characteristics",
+      "Compare series and parallel configurations",
+      "Investigate partial shading and bypass diode behaviour",
+      "Locate the maximum power point and check inverter compatibility",
+    ],
+  },
+];
