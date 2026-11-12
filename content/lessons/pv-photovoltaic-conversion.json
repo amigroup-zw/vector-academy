@@ -1,0 +1,710 @@
+{
+    "id":  "pv-photovoltaic-conversion",
+    "courseId":  "solar-pv-pilot",
+    "moduleId":  "pv-pilot-m1",
+    "title":  "Photovoltaic Conversion",
+    "subtitle":  "Semiconductor physics, the I-V characteristic, and what actually limits a cell\u0027s output",
+    "estimatedMinutes":  70,
+    "prerequisites":  [
+                          "Solar Irradiance and Insolation (resource physics, units, STC)",
+                          "Electrical Fundamentals and Safe Fault-Finding (Module 1-2)"
+                      ],
+    "objectives":  [
+                       {
+                           "id":  "pvc-obj-1",
+                           "statement":  "Explain the photovoltaic effect in terms of photon energy, band gap and charge separation at the p-n junction.",
+                           "kind":  "know"
+                       },
+                       {
+                           "id":  "pvc-obj-2",
+                           "statement":  "Interpret the I-V characteristic of a module, including Isc, Voc, the maximum power point and the fill factor, and explain how the load determines the operating point.",
+                           "kind":  "do"
+                       },
+                       {
+                           "id":  "pvc-obj-3",
+                           "statement":  "Quantify how irradiance and cell temperature change module voltage, current and power.",
+                           "kind":  "do"
+                       },
+                       {
+                           "id":  "pvc-obj-4",
+                           "statement":  "Use the single-diode model to predict module behaviour and state where the model departs from measured behaviour.",
+                           "kind":  "do"
+                       },
+                       {
+                           "id":  "pvc-obj-5",
+                           "statement":  "Identify common degradation mechanisms and the signature each leaves in system performance data.",
+                           "kind":  "prove"
+                       }
+                   ],
+    "blocks":  [
+                   {
+                       "id":  "pvc-b01",
+                       "type":  "explanation",
+                       "heading":  "1. Learning context and prerequisites",
+                       "paragraphs":  [
+                                          "A PV module is a current source in series with a diode, sitting on a very large resistive element. Every datasheet rating, every string design constraint and every performance anomaly follows from that structure. This lesson develops the physics that makes the module behave that way, and the mathematics that lets you predict its behaviour before you build it.",
+                                          "You are assumed to have completed Solar Irradiance and Insolation (resource physics and units) and to be comfortable with series/parallel circuit analysis and Ohm\u0027s law. No semiconductor device course is assumed; the physics is developed from the photon model upwards to the level needed for engineering decisions."
+                                      ],
+                       "keyPoints":  [
+                                         "The cell is a current source, not a voltage source â€” that single fact explains most of its behaviour.",
+                                         "Nearly all rated power is lost to thermalisation and recombination; the losses are not defects.",
+                                         "Temperature and irradiance act on voltage and current differently, which is why string sizing must check both."
+                                     ]
+                   },
+                   {
+                       "id":  "pvc-b02",
+                       "type":  "terminology",
+                       "heading":  "2. Terminology, symbols and units",
+                       "terms":  [
+                                     {
+                                         "term":  "Band gap",
+                                         "symbol":  "Eg",
+                                         "unit":  "eV",
+                                         "meaning":  "Minimum photon energy required to free an electron in a semiconductor. Silicon: approximately 1.12 eV."
+                                     },
+                                     {
+                                         "term":  "Photon energy",
+                                         "symbol":  "E = hÎ½",
+                                         "unit":  "J or eV",
+                                         "meaning":  "Energy carried by one photon, set by its wavelength."
+                                     },
+                                     {
+                                         "term":  "Short-circuit current",
+                                         "symbol":  "Isc",
+                                         "unit":  "A",
+                                         "meaning":  "Current at zero terminal voltage; proportional to photon flux, so almost linear in irradiance."
+                                     },
+                                     {
+                                         "term":  "Open-circuit voltage",
+                                         "symbol":  "Voc",
+                                         "unit":  "V",
+                                         "meaning":  "Voltage at zero current; logarithmic in irradiance, strongly temperature dependent."
+                                     },
+                                     {
+                                         "term":  "Maximum power point",
+                                         "symbol":  "MPP",
+                                         "unit":  "â€”",
+                                         "meaning":  "Operating point of maximum power on the I-V curve; the target of MPPT control."
+                                     },
+                                     {
+                                         "term":  "Fill factor",
+                                         "symbol":  "FF",
+                                         "unit":  "â€”",
+                                         "meaning":  "Ratio of actual maximum power to the product Voc Ã— Isc; measures curve \u0027squareness\u0027."
+                                     },
+                                     {
+                                         "term":  "Ideality factor",
+                                         "symbol":  "n",
+                                         "unit":  "â€”",
+                                         "meaning":  "Diode non-ideality parameter; typically 1.0-1.5 for a silicon cell."
+                                     },
+                                     {
+                                         "term":  "Series resistance",
+                                         "symbol":  "Rs",
+                                         "unit":  "Î©",
+                                         "meaning":  "Ohmic resistance of the cell, contacts and interconnect; causes a slope at the MPP."
+                                     },
+                                     {
+                                         "term":  "Shunt resistance",
+                                         "symbol":  "Rsh",
+                                         "unit":  "Î©",
+                                         "meaning":  "Parallel leakage path; finite but large (hundreds of Î© to kÎ©)."
+                                     },
+                                     {
+                                         "term":  "Dark current",
+                                         "symbol":  "I0",
+                                         "unit":  "A",
+                                         "meaning":  "Reverse saturation current of the junction; strongly temperature dependent."
+                                     },
+                                     {
+                                         "term":  "Spectral response",
+                                         "unit":  "â€”",
+                                         "meaning":  "Wavelength-dependent efficiency of conversion, weighted by the incident spectrum."
+                                     }
+                                 ]
+                   },
+                   {
+                       "id":  "pvc-b03",
+                       "type":  "explanation",
+                       "heading":  "3. The photovoltaic effect",
+                       "paragraphs":  [
+                                          "Pure silicon has a filled valence band and an empty conduction band separated by a band gap of about 1.12 eV. A photon with energy above the gap is absorbed and promotes an electron across the gap, leaving a mobile hole behind. The pair is not yet useful current: it must be separated and collected.",
+                                          "That separation is the job of the p-n junction. The built-in electric field across the depletion region sweeps electrons towards the n-type contact and holes towards the p-type contact. If the contacts are connected through an external circuit, electrons flow in one direction and a current is delivered. This is the photovoltaic effect.",
+                                          "Two losses follow immediately. Photons with energy below the gap pass through or are reflected, contributing no pair at all. Photons with energy well above the gap create a pair with excess energy that is lost to thermalisation as heat. A silicon cell therefore converts only a fraction of the incident energy, and the losses are physics rather than manufacturing defect."
+                                      ]
+                   },
+                   {
+                       "id":  "pvc-b04",
+                       "type":  "equation",
+                       "symbol":  "EÎ³",
+                       "expression":  "EÎ³ = hÂ·Î½ = hÂ·c/Î»",
+                       "unit":  "J (or eV)",
+                       "kind":  "definition",
+                       "description":  "Energy of a single photon of wavelength Î». A useful conversion requires EÎ³ â‰¥ Eg.",
+                       "assumptions":  [
+                                           "Î» is the wavelength in vacuum.",
+                                           "Planck\u0027s constant h = 6.626Ã—10â»Â³â´ JÂ·s and c = 2.998Ã—10â¸ m/s."
+                                       ]
+                   },
+                   {
+                       "id":  "pvc-b05",
+                       "type":  "explanation",
+                       "heading":  "4. The single-diode model",
+                       "paragraphs":  [
+                                          "A PV cell is modelled electrically as an ideal current source (the photocurrent) in parallel with a diode (the junction) and a shunt resistance (leakage), in series with a series resistance (cell, contact and interconnect resistance). The diode accounts for the voltage dependence of the current; the resistances account for the losses that tilt the I-V curve.",
+                                          "This model reproduces the observed behaviour of a cell remarkably well over its normal operating range, and it is the model used by Vector\u0027s virtual laboratory. It is a model of the module, not of the semiconductor: it does not describe recombination mechanisms, junction depth, or cell-to-cell variation."
+                                      ]
+                   },
+                   {
+                       "id":  "pvc-b06",
+                       "type":  "equation",
+                       "symbol":  "I",
+                       "expression":  "I = Iph âˆ’ I0Â·[exp((V + IÂ·Rs)/(nÂ·NsÂ·Vt)) âˆ’ 1] âˆ’ (V + IÂ·Rs)/Rsh",
+                       "unit":  "A",
+                       "kind":  "relationship",
+                       "description":  "The single-diode equation for a module of Ns cells in series at temperature T, where Vt = kT/q is the thermal voltage.",
+                       "assumptions":  [
+                                           "The module is at a uniform cell temperature.",
+                                           "Irradiance and spectrum are uniform across the module.",
+                                           "Diode ideality, series and shunt parameters are constant with bias.",
+                                           "The module is unshaded and the cells are matched."
+                                       ]
+                   },
+                   {
+                       "id":  "pvc-b07",
+                       "type":  "diagram",
+                       "kind":  "irradiance-profile",
+                       "heading":  "5. The I-V characteristic and its operating points",
+                       "caption":  "Schematic of a module I-V characteristic with the short-circuit, maximum power and open-circuit points, and the constant-power locus on which an MPPT tracker operates.",
+                       "description":  "The operating point of a module is set by the load it drives. A direct-connected load sits on the I-V curve; an MPPT tracker moves the load so that the module operates at the maximum power point."
+                   },
+                   {
+                       "id":  "pvc-b08",
+                       "type":  "explanation",
+                       "heading":  "6. Reading the I-V characteristic",
+                       "paragraphs":  [
+                                          "At zero voltage the module delivers its short-circuit current. As the terminal voltage rises, the current falls only slightly â€” the characteristic is nearly rectangular near Isc â€” and then falls steeply as the junction diode begins to conduct. At zero current the module presents its open-circuit voltage.",
+                                          "The maximum power point lies between them. The fill factor measures how close the curve comes to the ideal rectangle defined by Voc and Isc: FF = Pmax/(VocÂ·Isc). Typical crystalline silicon modules achieve 0.70-0.85; a low fill factor indicates either significant resistive losses (Rs too high), shunt leakage (Rsh too low), or cell mismatch.",
+                                          "The operating point is the intersection of the module curve with the load line. A direct-connected resistive load of R Î© intersects where I = V/R. A load with too high a resistance leaves the module near Voc, wasting power; too low a resistance holds it near Isc. An inverter with MPPT control actively tracks the load so the module sits at the maximum power point."
+                                      ],
+                       "keyPoints":  [
+                                         "The load, not the module, determines the operating point.",
+                                         "FF below about 0.70 warrants investigation of Rs, Rsh and cell matching.",
+                                         "MPPT is not optional on a partially shaded or mismatched array."
+                                     ]
+                   },
+                   {
+                       "id":  "pvc-b09",
+                       "type":  "equation",
+                       "symbol":  "FF",
+                       "expression":  "FF = Pmp / (Voc Ã— Isc)",
+                       "unit":  "â€”",
+                       "kind":  "definition",
+                       "description":  "Fill factor. A measure of the \u0027squareness\u0027 of the I-V curve and therefore of resistive and recombination losses within the module.",
+                       "assumptions":  [
+                                           "Voc, Isc and Pmp are quoted at the same reference conditions (normally STC).",
+                                           "The curve is smooth, without multiple local maxima (which occur when shading or mismatch is present)."
+                                       ]
+                   },
+                   {
+                       "id":  "pvc-b10",
+                       "type":  "workedExample",
+                       "heading":  "7. Worked example â€” analysing a module\u0027s I-V curve",
+                       "given":  [
+                                     {
+                                         "label":  "Module ratings at STC",
+                                         "value":  "Voc 41.0 V, Isc 9.5 A, Pmp 306 W"
+                                     },
+                                     {
+                                         "label":  "Implied fill factor",
+                                         "value":  "calculated"
+                                     },
+                                     {
+                                         "label":  "Irradiance",
+                                         "value":  "800 W/mÂ²"
+                                     },
+                                     {
+                                         "label":  "Cell temperature",
+                                         "value":  "45 Â°C"
+                                     },
+                                     {
+                                         "label":  "Î² (Voc)",
+                                         "value":  "-0.29 %/Â°C"
+                                     },
+                                     {
+                                         "label":  "Î± (Isc)",
+                                         "value":  "+0.05 %/Â°C"
+                                     },
+                                     {
+                                         "label":  "Power coefficient",
+                                         "value":  "-0.35 %/Â°C"
+                                     }
+                                 ],
+                       "unknown":  "Fill factor, and the expected power at the stated conditions",
+                       "method":  [
+                                      "Step 1 â€” fill factor: FF = 306 / (41.0 Ã— 9.5) = 306 / 389.5 = 0.786. This is within the normal range for crystalline silicon.",
+                                      "Step 2 â€” current at 800 W/mÂ²: Isc scales almost linearly with irradiance: Isc = 9.5 Ã— (800/1000) Ã— (1 + 0.0005 Ã— (45 - 25)) = 9.5 Ã— 0.8 Ã— 1.01 = 7.68 A.",
+                                      "Step 3 â€” voltage at 45 Â°C: Voc = 41.0 Ã— (1 + (-0.0029) Ã— 20) = 41.0 Ã— 0.942 = 38.62 V.",
+                                      "Step 4 â€” power derate: P = 306 Ã— (800/1000) Ã— (1 + (-0.0035) Ã— 20) = 306 Ã— 0.8 Ã— 0.93 = 227.7 W.",
+                                      "Step 5 â€” cross-check against the ideal estimate: A = 1.72 mÂ², Î· = 306/1720 = 17.8 %, so P_incident = 800 Ã— 1.72 = 1376 W and P_ideal = 1376 Ã— 0.178 = 244.9 W. The derated value of 227.7 W is about 7 % below the ideal, consistent with the fill-factor and shunt losses at reduced irradiance.",
+                                      "Step 6 â€” interpret: the module is producing about three-quarters of its rated power in warm conditions at moderate irradiance, which is normal."
+                                  ],
+                       "result":  "FF = 0.786 (normal). Expected output at 800 W/mÂ² and 45 Â°C cell temperature is approximately 228 W, against an ideal efficiency-based estimate of 245 W.",
+                       "unitCheck":  "Isc scales with a dimensionless irradiance ratio; Voc and power are multiplied by dimensionless temperature factors; the result stays in watts.",
+                       "assumptions":  [
+                                           "Temperature coefficients are applied linearly to Voc and Isc, and the power coefficient to power directly.",
+                                           "The module is unshaded, matched and operating at its maximum power point.",
+                                           "All coefficient values are the illustrative module values."
+                                       ],
+                       "limitations":  [
+                                           "A single linear power coefficient is an approximation: the actual power response is the product of separate voltage and current responses.",
+                                           "Degradation is not included; a module that has been in service will produce less than this.",
+                                           "Soiling and reflection losses are excluded."
+                                       ]
+                   },
+                   {
+                       "id":  "pvc-b11",
+                       "type":  "table",
+                       "heading":  "8. How the parameters respond",
+                       "caption":  "Directional response of the main module parameters to the two variables that matter most in the field. Coefficients are typical of crystalline silicon; the illustrative module uses the values in the datasheet extract.",
+                       "illustrative":  true,
+                       "columns":  [
+                                       "Variable change",
+                                       "Isc",
+                                       "Voc",
+                                       "Pmp",
+                                       "Engineering consequence"
+                                   ],
+                       "rows":  [
+                                    [
+                                        "Irradiance up",
+                                        "rises ~linearly",
+                                        "rises ~logarithmically",
+                                        "rises ~linearly",
+                                        "Current-limited in practice"
+                                    ],
+                                    [
+                                        "Cell temperature up",
+                                        "rises slightly",
+                                        "falls ~-0.3 %/Â°C",
+                                        "falls ~-0.35 %/Â°C",
+                                        "Cold-morning string voltage rises"
+                                    ],
+                                    [
+                                        "Low irradiance (heavy cloud)",
+                                        "falls with G",
+                                        "falls less than proportionally",
+                                        "falls faster than linearly",
+                                        "Inverter may clip; fill factor falls"
+                                    ],
+                                    [
+                                        "Partial shading",
+                                        "string current limited",
+                                        "may fall via bypass",
+                                        "falls far more than shaded area",
+                                        "Bypass diodes, MPPT and string layout"
+                                    ],
+                                    [
+                                        "Cell mismatch",
+                                        "weakest cell limits current",
+                                        "varies",
+                                        "falls disproportionately",
+                                        "Module-level electronics or careful sorting"
+                                    ]
+                                ]
+                   },
+                   {
+                       "id":  "pvc-b12",
+                       "type":  "explanation",
+                       "heading":  "9. Spectral response and the blue-sky effect",
+                       "paragraphs":  [
+                                          "A cell\u0027s conversion efficiency is wavelength dependent, and silicon is most efficient at shorter wavelengths. When the sun is high and the sky is blue, the spectrum is enriched in short wavelengths and the module produces slightly more current than the same total irradiance under a whitish spectrum. The effect is worth a few per cent and is sometimes described as the blue-sky bonus.",
+                                          "Under overcast conditions the spectrum is also blue-rich but the absolute level is low, so the effect is irrelevant in practice. The engineering point is not to apply a spectral correction to an energy forecast: the correction is small, sign-changing with conditions, and dwarfed by temperature and shading."
+                                      ]
+                   },
+                   {
+                       "id":  "pvc-b13",
+                       "type":  "explanation",
+                       "heading":  "10. Degradation mechanisms and their signatures",
+                       "paragraphs":  [
+                                          "Modules degrade through several mechanisms, each of which leaves a different fingerprint in the operating data. Recognising the fingerprint is the practical skill: it separates a resource problem from a system problem.",
+                                          "Potential-induced degradation arises when a module at negative potential relative to ground accumulates charge at the frame. It is associated with leakage current to ground, is common on long high-voltage strings, and produces a gradual loss of power, sometimes of shunt resistance.",
+                                          "Hot spots form where a cell is shaded or resistive while the rest of the string runs hot. They cause local cell damage, visible in thermal imaging, and eventually a bypass diode failure.",
+                                          "Delamination, micro-cracks and corrosion reduce performance gradually. PID and hot spots are the two mechanisms that produce sudden, large losses; the rest are slow and are handled by monitoring trends rather than by inspection."
+                                      ],
+                       "keyPoints":  [
+                                         "A drop in output with an unchanged resource indicates a system problem, not a weather problem.",
+                                         "Thermal imaging during operation is the fastest route to hot spots and connector faults.",
+                                         "Sudden step changes point to bypass diode, connector or isolation faults, not to gradual ageing."
+                                     ]
+                   },
+                   {
+                       "id":  "pvc-b14",
+                       "type":  "practical",
+                       "heading":  "11. Practical activity â€” characterising a module",
+                       "objective":  "Measure or model a module\u0027s I-V characteristic and identify its operating point and fill factor.",
+                       "steps":  [
+                                     "Open the PV virtual laboratory and record Voc, Isc and the maximum power point at STC conditions.",
+                                     "Reduce irradiance in 100 W/mÂ² steps to 200 W/mÂ², recording Voc, Isc and Pmax each time.",
+                                     "Plot the three recorded quantities against irradiance and identify the functional form of each.",
+                                     "Calculate the fill factor at each irradiance and explain any trend.",
+                                     "Raise cell temperature at fixed irradiance and repeat the fill-factor calculation.",
+                                     "Write a short statement identifying which parameter limits output in each regime and what that means for system design."
+                                 ],
+                       "safety":  [
+                                      "This activity is a simulation and involves no live electrical work.",
+                                      "If repeated on real equipment, the array must be isolated and proved dead before any probe is applied, and probes must never be connected across a live DC conductor."
+                                  ],
+                       "evidence":  [
+                                        "A table of irradiance, cell temperature, Voc, Isc and Pmax.",
+                                        "The calculated fill factor at each point.",
+                                        "A statement of which parameter dominates in each regime."
+                                    ],
+                       "labId":  "pv-lab"
+                   },
+                   {
+                       "id":  "pvc-b15",
+                       "type":  "misconceptions",
+                       "heading":  "12. Common misconceptions",
+                       "items":  [
+                                     {
+                                         "claim":  "A PV cell is a voltage source.",
+                                         "correction":  "It is fundamentally a current source with a diode in parallel. Its voltage is a consequence of the load it drives, which is why the load determines the operating point."
+                                     },
+                                     {
+                                         "claim":  "Efficiency falls because manufacturers use poor silicon.",
+                                         "correction":  "Most of the loss is intrinsic: photons below the band gap and excess energy above it. The theoretical limit for a single-junction silicon cell is roughly 30 % at STC, and commercial modules are within a few points of it."
+                                     },
+                                     {
+                                         "claim":  "A hot module is producing more because it is hotter.",
+                                         "correction":  "Voltage falls with temperature, so a hot module produces less power. Heat is a loss, not a gain."
+                                     },
+                                     {
+                                         "claim":  "If the array output is down, the modules have failed.",
+                                         "correction":  "Output loss has many causes: resource, temperature, soiling, shading, mismatch, bypass diodes, connections, inverter settings and ageing. A performance-ratio calculation with measured irradiance is the only way to separate them."
+                                     }
+                                 ]
+                   },
+                   {
+                       "id":  "pvc-b16",
+                       "type":  "questionSet",
+                       "heading":  "13. Knowledge assessment",
+                       "questions":  [
+                                         {
+                                             "id":  "pvc-q1",
+                                             "question":  "The open-circuit voltage of a module:",
+                                             "options":  [
+                                                             "Increases linearly with irradiance",
+                                                             "Increases logarithmically with irradiance and decreases with temperature",
+                                                             "Is independent of irradiance and temperature",
+                                                             "Is set only by the fill factor"
+                                                         ],
+                                             "correctIndex":  1,
+                                             "explanation":  "Voc depends on the junction voltage: it rises roughly logarithmically with photon flux and falls by the temperature coefficient (about -0.29 %/Â°C for silicon).",
+                                             "hints":  [
+                                                           "Consider the diode equation: Voc appears in an exponential term.",
+                                                           "A logarithmic dependence means doubling irradiance does not double Voc.",
+                                                           "The datasheet temperature coefficient for Voc is negative."
+                                                       ],
+                                             "misconceptions":  {
+                                                                    "0":  "That is the behaviour of Isc, not Voc.",
+                                                                    "2":  "Voc varies with both variables; it is a key design constraint for string sizing.",
+                                                                    "3":  "The fill factor describes the curve shape, not the open-circuit voltage."
+                                                                },
+                                             "assesses":  [
+                                                              "pvc-obj-3"
+                                                          ]
+                                         },
+                                         {
+                                             "id":  "pvc-q2",
+                                             "question":  "A module has Voc 41.0 V, Isc 9.5 A and Pmp 306 W. Its fill factor is:",
+                                             "options":  [
+                                                             "0.79",
+                                                             "0.95",
+                                                             "1.05",
+                                                             "It cannot be calculated from these values"
+                                                         ],
+                                             "correctIndex":  0,
+                                             "explanation":  "FF = Pmp/(Voc Ã— Isc) = 306/(41.0 Ã— 9.5) = 306/389.5 = 0.786 â‰ˆ 0.79.",
+                                             "hints":  [
+                                                           "FF is the ratio of actual maximum power to the product of the two axis intercepts.",
+                                                           "Multiply Voc by Isc first, then divide Pmp by that product.",
+                                                           "A value near 0.8 is normal for crystalline silicon."
+                                                       ],
+                                             "misconceptions":  {
+                                                                    "1":  "A fill factor above 0.95 is not physically achievable for a real module.",
+                                                                    "2":  "FF greater than 1 would imply more power than the Voc-Isc rectangle allows.",
+                                                                    "3":  "All three values are needed and sufficient."
+                                                                },
+                                             "assesses":  [
+                                                              "pvc-obj-2"
+                                                          ]
+                                         },
+                                         {
+                                             "id":  "pvc-q3",
+                                             "question":  "A string of modules is shaded at one end. Without bypass diodes, the string current is:",
+                                             "options":  [
+                                                             "Unaffected, because the unshaded modules supply more current",
+                                                             "Limited to what the shaded module can supply",
+                                                             "Zero, because the string is open",
+                                                             "Increased, because the shaded cells act as a boost converter"
+                                                         ],
+                                             "correctIndex":  1,
+                                             "explanation":  "All modules in a series string carry the same current. The shaded module cannot supply the current its neighbours demand, so the string current falls to the shaded module\u0027s capability and the whole string\u0027s power collapses.",
+                                             "hints":  [
+                                                           "What is the defining property of a series connection?",
+                                                           "Which component limits the current available to the whole string?",
+                                                           "The unshaded modules cannot force more current through a shaded module."
+                                                       ],
+                                             "misconceptions":  {
+                                                                    "0":  "This ignores the current-sharing constraint of a series connection.",
+                                                                    "2":  "The string is not open; a shaded module still conducts, at reduced current.",
+                                                                    "3":  "A shaded cell does not boost; it dissipates."
+                                                                },
+                                             "assesses":  [
+                                                              "pvc-obj-2",
+                                                              "pvc-obj-5"
+                                                          ]
+                                         },
+                                         {
+                                             "id":  "pvc-q4",
+                                             "question":  "A module\u0027s power falls by about 0.35 % for every kelvin its cell temperature rises above 25 Â°C. A module is 25 K above rating on a hot day:",
+                                             "options":  [
+                                                             "It produces about 91 % of rated power",
+                                                             "It produces about 75 % of rated power",
+                                                             "It produces about 112 % of rated power",
+                                                             "Temperature has no effect on rated power"
+                                                         ],
+                                             "correctIndex":  0,
+                                             "explanation":  "0.35 %/Â°C Ã— 25 K = 8.75 % reduction, so the module produces about 91 % of its rated power before any other loss.",
+                                             "hints":  [
+                                                           "Multiply the coefficient by the temperature difference.",
+                                                           "A derate of 8.75 % is not the same as a 25 % loss.",
+                                                           "The output is a fraction of rated power, not a percentage of the temperature difference."
+                                                       ],
+                                             "misconceptions":  {
+                                                                    "1":  "That treats the coefficient as if it were 1 %/Â°C.",
+                                                                    "2":  "A negative coefficient reduces output as temperature rises.",
+                                                                    "3":  "The coefficient is precisely the reason the derate exists."
+                                                                },
+                                             "assesses":  [
+                                                              "pvc-obj-3"
+                                                          ]
+                                         },
+                                         {
+                                             "id":  "pvc-q0",
+                                             "question":  "In a photovoltaic cell, what creates the electric field that separates the photogenerated charge carriers?",
+                                             "options":  [
+                                                             "The metallisation grid on the front surface",
+                                                             "The built-in field across the p-n junction depletion region",
+                                                             "The glass encapsulation",
+                                                             "The external load connected to the cell"
+                                                         ],
+                                             "correctIndex":  1,
+                                             "explanation":  "The junction depletion region carries a built-in electric field. Photogenerated electrons are swept towards the n-type contact and holes towards the p-type contact, which is what makes a current flow through an external circuit.",
+                                             "hints":  [
+                                                           "Consider what happens at the junction between the two doped layers.",
+                                                           "The field exists before any light falls on the cell — it is created by the doping.",
+                                                           "The depletion region at the junction is where the field is strongest."
+                                                       ],
+                                             "misconceptions":  {
+                                                                    "2":  "The glass is a protective and optical layer, not the charge-separating mechanism.",
+                                                                    "3":  "The load receives current; it does not create the field that produced it.",
+                                                                    "0":  "The grid collects charge; it does not separate it."
+                                                                },
+                                             "assesses":  [
+                                                              "pvc-obj-1"
+                                                          ]
+                                         },
+                                         {
+                                             "id":  "pvc-q5",
+                                             "question":  "In the single-diode model, a module with a higher series resistance Rs will:",
+                                             "options":  [
+                                                             "Show a lower open-circuit voltage",
+                                                             "Show a tilted I-V curve near the knee and a lower fill factor",
+                                                             "Show a higher short-circuit current",
+                                                             "Operate at a higher band gap"
+                                                         ],
+                                             "correctIndex":  1,
+                                             "explanation":  "Series resistance causes a voltage drop that increases with current. Its effect is therefore visible where the current is high — the knee of the curve — which reduces the maximum power point and the fill factor, while Voc and Isc are largely unchanged.",
+                                             "hints":  [
+                                                           "Consider where in the curve the current is large enough for the drop to matter.",
+                                                           "Rs causes a drop proportional to current.",
+                                                           "At open circuit there is no current, so no drop."
+                                                       ],
+                                             "misconceptions":  {
+                                                                    "2":  "Isc is limited by the parallel path and the photocurrent, not by series resistance.",
+                                                                    "3":  "The band gap is a property of the semiconductor and does not change with resistance.",
+                                                                    "0":  "Voc is set by the diode and the saturation current, not by series resistance."
+                                                                },
+                                             "assesses":  [
+                                                              "pvc-obj-4"
+                                                          ]
+                                         }
+                                     ]
+                   },
+                   {
+                       "id":  "pvc-b17",
+                       "type":  "openResponse",
+                       "heading":  "14. Applied engineering assessment",
+                       "prompt":  "A 40-module array has produced 12 % less energy than modelled over the last six months, with no change in recorded irradiance. Write a short technical assessment: list the candidate causes in order of likelihood, state the specific check that would discriminate between each pair, and state what you would change to prevent recurrence. State explicitly what evidence would be needed to conclude that the modules themselves have degraded rather than the installation.",
+                       "assesses":  [
+                                        "pvc-obj-5",
+                                        "pvc-obj-2"
+                                    ],
+                       "criteria":  [
+                                        "Separates resource, temperature, soiling, shading, mismatch, bypass diode, connection, inverter and ageing causes rather than naming modules first.",
+                                        "For each candidate, names a discriminating check â€” including thermal imaging and string-level comparison â€” and says what result would confirm or eliminate it.",
+                                        "Uses measured irradiance and the performance ratio to bound the problem before dismantling anything.",
+                                        "Identifies step changes versus gradual trends as the discriminator between sudden faults and ageing.",
+                                        "Proposes proportionate prevention: cleaning regime, monitoring thresholds, string layout or module-level electronics.",
+                                        "States what evidence would be required to attribute loss to module degradation, including comparison with an unfaded reference or a warranty test."
+                                    ],
+                       "minWords":  150
+                   },
+                   {
+                       "id":  "pvc-b18",
+                       "type":  "references",
+                       "heading":  "15. Technical references and further reading",
+                       "items":  [
+                                     {
+                                         "author":  "Kalogirou, S.",
+                                         "title":  "Solar Energy Engineering: Processes and Systems",
+                                         "publisher":  "Academic Press (Elsevier)",
+                                         "year":  "2009",
+                                         "access":  "library",
+                                         "verified":  "title-verified",
+                                         "note":  "Cell physics, module characteristics and system performance modelling."
+                                     },
+                                     {
+                                         "author":  "Duffie, S. M. and Beckman, W. A.",
+                                         "title":  "Solar Engineering of Thermal Processes",
+                                         "edition":  "4th edition",
+                                         "publisher":  "John Wiley \u0026 Sons",
+                                         "year":  "2013",
+                                         "access":  "library",
+                                         "verified":  "title-verified"
+                                     },
+                                     {
+                                         "author":  "International Electrotechnical Commission",
+                                         "title":  "IEC 60904-1, Photovoltaic devices â€” Part 1: Measurement of photovoltaic current-voltage characteristics",
+                                         "access":  "standards-body",
+                                         "verified":  "title-verified",
+                                         "note":  "Defines the measurement conditions and the reference test conditions used for module ratings."
+                                     },
+                                     {
+                                         "author":  "International Electrotechnical Commission",
+                                         "title":  "IEC 60904-5, Photovoltaic devices â€” Part 5: Measurement of cell temperature",
+                                         "access":  "standards-body",
+                                         "verified":  "title-verified"
+                                     },
+                                     {
+                                         "author":  "National Renewable Energy Laboratory",
+                                         "title":  "Best Practices in Photovoltaic System Operations and Maintenance",
+                                         "edition":  "2nd edition",
+                                         "access":  "open",
+                                         "verified":  "title-verified",
+                                         "note":  "Monitoring, performance ratio and fault detection practice."
+                                     }
+                                 ]
+                   },
+                   {
+                       "id":  "pvc-b19",
+                       "type":  "summary",
+                       "heading":  "16. Learning summary",
+                       "points":  [
+                                      "A PV cell is a current source with a diode in parallel and resistances in series; almost all of its behaviour follows from that structure.",
+                                      "Photons below the band gap produce no pair; energy above it is lost to thermalisation â€” the losses are physics, not defects.",
+                                      "Voc rises logarithmically with irradiance and falls with temperature; Isc rises nearly linearly with irradiance. Power therefore follows neither exactly.",
+                                      "The load determines the operating point; MPPT exists to keep the module at the maximum power point.",
+                                      "Fill factor is a practical diagnostic for resistive losses, shunt leakage and mismatch.",
+                                      "Performance loss must be separated into resource, temperature, soiling, shading, mismatch, protection, connections, inverter and ageing before any module is blamed."
+                                  ],
+                       "nextSteps":  [
+                                         "Complete the module characterisation activity and record the fill-factor trend.",
+                                         "Continue with Module Datasheet Interpretation, then String Sizing and Inverter Compatibility."
+                                     ]
+                   },
+                   {
+                       "id":  "pvc-b20",
+                       "type":  "competencyEvidence",
+                       "heading":  "17. Competency evidence and progression",
+                       "items":  [
+                                     {
+                                         "competencyId":  "c1",
+                                         "objectiveIds":  [
+                                                              "pvc-obj-1"
+                                                          ],
+                                         "evidenceType":  "knowledge",
+                                         "note":  "Explanation of device physics and system behaviour."
+                                     },
+                                     {
+                                         "competencyId":  "c2",
+                                         "objectiveIds":  [
+                                                              "pvc-obj-2",
+                                                              "pvc-obj-3"
+                                                          ],
+                                         "evidenceType":  "knowledge",
+                                         "note":  "Quantitative analysis of the I-V characteristic and parameter response."
+                                     },
+                                     {
+                                         "competencyId":  "c3",
+                                         "objectiveIds":  [
+                                                              "pvc-obj-4"
+                                                          ],
+                                         "evidenceType":  "simulated",
+                                         "note":  "Module characterisation in the PV virtual laboratory."
+                                     },
+                                     {
+                                         "competencyId":  "c5",
+                                         "objectiveIds":  [
+                                                              "pvc-obj-5"
+                                                          ],
+                                         "evidenceType":  "simulated",
+                                         "note":  "Fault hypothesis and discriminating-test reasoning in the applied assessment."
+                                     }
+                                 ]
+                   }
+               ],
+    "references":  [
+                       {
+                           "author":  "Kalogirou, S.",
+                           "title":  "Solar Energy Engineering: Processes and Systems",
+                           "publisher":  "Academic Press (Elsevier)",
+                           "year":  "2009",
+                           "access":  "library",
+                           "verified":  "title-verified"
+                       }
+                   ],
+    "review":  {
+                   "reviewer":  "unreviewed",
+                   "reviewDate":  "2026-11-12",
+                   "reviewVersion":  "1.0.0",
+                   "status":  "unreviewed"
+               },
+    "integrity":  {
+                      "establishedPrinciples":  [
+                                                    "Photon energy E = hÎ½ and the requirement E â‰¥ Eg for electron-hole pair creation.",
+                                                    "Silicon band gap of approximately 1.12 eV and the resulting intrinsic conversion loss (sub-band-gap transmission and above-gap thermalisation).",
+                                                    "Single-diode cell equivalent circuit: photocurrent source, parallel diode, shunt resistance, series resistance.",
+                                                    "Diode current-voltage relationship and its temperature dependence.",
+                                                    "Voc rising logarithmically and Isc approximately linearly with irradiance; module power coefficient negative with temperature."
+                                                ],
+                      "educationalModels":  [
+                                                "Lumped single-diode model with datasheet-calibrated I0 and Rs.",
+                                                "Linear application of temperature coefficients to Voc, Isc and power for a first-order estimate.",
+                                                "Constant fill factor assumed when a quick derate is required."
+                                            ],
+                      "illustrativeData":  [
+                                               "Illustrative module ratings (41.0 V Voc, 9.5 A Isc, 34.0 V Vmp, 9.0 A Imp, 306 W) and derived efficiency.",
+                                               "Temperature coefficients used in the worked example.",
+                                               "Directional response table in section 8."
+                                           ],
+                      "manufacturerData":  [
+
+                                           ],
+                      "engineeringRequirements":  [
+                                                      "Reference test conditions for module rating as defined by the photovoltaic device measurement standards referenced below."
+                                                  ]
+                  }
+}

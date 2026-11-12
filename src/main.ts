@@ -11,7 +11,7 @@ import { icon, type IconName } from "./ui/icons";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
 import { engineeringCompetencies, labs, virtualLabs, pathways } from "./data/program";
 import { engineeringProjects, projectById, type EngineeringProject } from "./data/projects";
-import { lessonDocument, assessedObjectives, unassessedObjectives } from "./data/lessonContent";
+import { lessonDocument, lessonDocuments, assessedObjectives, unassessedObjectives } from "./data/lessonContent";
 import { renderBlocks, activateLessonBlocks } from "./ui/lessonBlocks";
 import type { LessonContentDocument } from "../schemas/content";
 
@@ -264,6 +264,7 @@ function route(): void | Promise<void> {
   if (path === "#/lab-pv") return renderLabPv();
   if (path === "#/projects") return renderProjects();
   if (path === "#/project") return renderProject(params.get("id") || "");
+  if (path === "#/studio") return renderStudio();
   if (path === "#/lesson") return renderLesson(params.get("id") || "");
   if (path === "#/module") return renderModule(params.get("id") || "");
   if (path === "#/course") return renderCourse(params.get("id") || "electrical-fundamentals");
@@ -679,6 +680,110 @@ function renderStructuredLesson(lesson: { id: string; title: string; type: strin
 function renderIntegrityGroup(title: string, items: string[]): string {
   if (!items.length) return "";
   return `<p class="small" style="margin-top:8px"><strong>${title}</strong></p><ul class="small clean">${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+}
+
+function renderStudio(): void {
+  const docs = lessonDocuments;
+  const structuredLessons = courses.flatMap((c) => c.modules.flatMap((m) => m.lessons)).filter((l) => !!l.contentRef);
+  const legacyLessons = courses.flatMap((c) => c.modules.flatMap((m) => m.lessons)).filter((l) => !l.contentRef);
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Content studio</span>
+          <h1 class="page-title">Lesson content register</h1>
+          <p class="page-sub">Structured lesson documents, their validation state, objective coverage and technical integrity record. Documents are plain JSON files under <span class="mono">content/lessons/</span>, so a subject expert can contribute without editing application code.</p>
+        </div>
+        <a class="btn btn-secondary" href="#/learning">Learner view</a>
+      </div>
+
+      <div class="grid grid-3">
+        <article class="card">
+          <h2 class="card-title">Pipeline status</h2>
+          <dl class="dl">
+            <div><dt>Structured lesson documents</dt><dd class="mono">${docs.length}</dd></div>
+            <div><dt>Lessons using structured content</dt><dd class="mono">${structuredLessons.length}</dd></div>
+            <div><dt>Lessons still using legacy text</dt><dd class="mono">${legacyLessons.length}</dd></div>
+            <div><dt>Block types available</dt><dd class="mono">18</dd></div>
+          </dl>
+          <p class="small muted">Every document is validated against the content schema at build time: an invalid block fails the build rather than rendering broken.</p>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">Validation and review</h2>
+          <div class="stack">
+            ${docs.map((d) => {
+              const assessed = assessedObjectives(d).length;
+              const gap = unassessedObjectives(d).length;
+              return `<div class="row-between">
+                <div><strong>${d.title}</strong><p class="small muted">${d.blocks.length} blocks · ${d.objectives.length} objectives · ${assessed} assessed${gap ? ` · ${gap} unassessed` : ""}</p></div>
+                ${badgeHtml(d.review.status === "approved" ? "Approved" : d.review.status === "in-review" ? "In review" : "Unreviewed", d.review.status === "approved" ? "success" : "warning")}
+              </div>`;
+            }).join("")}
+          </div>
+        </article>
+
+        <article class="card">
+          <h2 class="card-title">Contribution workflow</h2>
+          <ol class="small">
+            <li>Export a document as JSON from the register below.</li>
+            <li>Edit the content in any text editor; every block is schema-validated.</li>
+            <li>Place the file in <span class="mono">content/lessons/</span> and register it in <span class="mono">src/data/lessonContent.ts</span>.</li>
+            <li>Run <span class="mono">npm test</span> — the content tests validate blocks, objective coverage and integrity metadata.</li>
+          </ol>
+          <p class="small muted">A lesson is linked to a course by adding <span class="mono">contentRef</span> to the course lesson entry.</p>
+        </article>
+      </div>
+
+      ${docs.map((d) => `
+        <article class="card">
+          <div class="card-header">
+            <div><h2 class="card-title">${d.title}</h2><p class="card-sub">${d.id} · ${d.courseId} / ${d.moduleId} · ~${d.estimatedMinutes} min · v${d.review.reviewVersion}</p></div>
+            <div class="row">
+              ${badgeHtml(`${d.objectives.length} objectives`, "info")}
+              <button class="btn btn-sm btn-secondary" data-studio-export="${d.id}" type="button">Export JSON</button>
+            </div>
+          </div>
+          <div class="grid grid-2">
+            <div>
+              <p class="small"><strong>Learning objectives</strong></p>
+              <ul class="clean small">
+                ${d.objectives.map((o) => `<li><span class="mono small">${o.id}</span> — ${o.statement} <span class="badge">${o.kind}</span></li>`).join("")}
+              </ul>
+            </div>
+            <div>
+              <p class="small"><strong>Technical integrity record</strong></p>
+              ${renderIntegrityGroup("Established principles", d.integrity.establishedPrinciples)}
+              ${renderIntegrityGroup("Simplified educational models", d.integrity.educationalModels)}
+              ${renderIntegrityGroup("Illustrative data", d.integrity.illustrativeData)}
+              ${renderIntegrityGroup("Manufacturer data", d.integrity.manufacturerData)}
+              ${renderIntegrityGroup("Engineering requirements", d.integrity.engineeringRequirements)}
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Block</th><th>Type</th><th>Heading</th></tr></thead>
+              <tbody>${d.blocks.map((b) => `<tr><td class="mono small">${b.id}</td><td>${b.type}</td><td class="small">${"heading" in b && b.heading ? b.heading : "—"}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
+        </article>`).join("")}
+    </section>
+  `;
+
+  document.querySelectorAll<HTMLButtonElement>("[data-studio-export]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const id = button.getAttribute("data-studio-export") || "";
+      const doc = lessonDocument(id);
+      if (!doc) return;
+      const blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${id}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  });
 }
 
 function renderLesson(id: string): void {

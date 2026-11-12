@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { CourseSchema, KnowledgeCheckSchema } from "../schemas/course";
+import { lessonDocuments } from "../src/data/lessonContent";
 import c2 from "../content/courses/dc-power-systems.json";
 import c3 from "../content/courses/switching-protection.json";
 import c4 from "../content/courses/measurement-instrumentation.json";
@@ -40,13 +41,18 @@ describe("knowledge check reasoning metadata", () => {
     expect(parsed.reasoningCriteria).toEqual([]);
   });
 
-  it("pilot course contains checks with progressive hints", () => {
-    const course = CourseSchema.parse(c5);
-    const checks = course.modules.flatMap((m) => m.lessons).flatMap((l) => l.knowledgeChecks);
-    const withHints = checks.filter((c) => c.hints.length > 0);
-    const withMisconceptions = checks.filter((c) => Object.keys(c.misconceptions).length > 0);
-    expect(withHints.length).toBeGreaterThan(0);
-    expect(withMisconceptions.length).toBeGreaterThan(0);
-    expect(checks.some((c) => !!c.reasoningPrompt)).toBe(true);
+  it("structured pilot lessons contain checks with progressive hints and misconceptions", () => {
+    const docs = lessonDocuments;
+    expect(docs.length).toBeGreaterThanOrEqual(4);
+    const withHints = docs.filter((d) =>
+      d.blocks.some((b) => b.type === "questionSet" && b.questions.some((q) => q.hints.length > 0)),
+    );
+    const withMisconceptions = docs.filter((d) =>
+      d.blocks.some((b) => b.type === "questionSet" && b.questions.some((q) => Object.keys(q.misconceptions).length > 0)),
+    );
+    expect(withHints.length).toBe(docs.length);
+    expect(withMisconceptions.length).toBe(docs.length);
+    const withReasoning = docs.filter((d) => d.blocks.some((b) => b.type === "openResponse"));
+    expect(withReasoning.length).toBe(docs.length);
   });
 });

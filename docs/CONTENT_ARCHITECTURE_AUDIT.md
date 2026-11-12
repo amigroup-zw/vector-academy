@@ -231,9 +231,44 @@ P_dc ≈ P_STC × (G/1000) × f_T × f_loss.
 | Working renderer + interactions | Complete (`src/ui/lessonBlocks.ts`, wired in `src/main.ts`) |
 | Objective → assessment traceability | Complete (`assessedObjectives()`, `unassessedObjectives()`, surfaced in the lesson rail) |
 | Progress capture for demonstrated objectives and responses | Complete (`progress.demonstratedObjectives`, `progress.responses`) |
-| Automated tests | Complete (`tests/contentBlocks.test.ts`, 14 tests) |
+| Automated tests | Complete (`tests/contentBlocks.test.ts`) |
 | References and validation record | This document, Part 6 |
-| Remaining programme converted to the new model | **Not started** — pilot first, then expansion |
+| Remaining programme converted to the new model | **In progress** — see Part 7 |
+
+---
+
+## Part 7 — Programme conversion status and the Content Studio
+
+### 7.1 Structured lessons delivered
+| Document | Lesson | Content |
+|---|---|---|
+| `solar-irradiance-and-insolation` | `pv-pilot-l1` | Resource physics, geometry, irradiation, output estimation, limits of linear models (33 blocks) |
+| `pv-photovoltaic-conversion` | `pv-pilot-l2` | Photovoltaic effect, single-diode model, I-V interpretation, temperature and irradiance response, degradation signatures (21 blocks) |
+| `pv-array-faults` | `pv-pilot-l3` | Datasheet interpretation and tolerances, shading/mismatch/bypass behaviour, fault signatures, diagnostic method (16 blocks) |
+| `pv-string-sizing` | `pv-pilot-l4` | String voltage and current, cold/hot limits, inverter window checks, DC cable sizing, configuration judgement (18 blocks) |
+
+Each document carries its own objectives, assessments, integrity record and
+references, and every objective in every document is demonstrated by at least
+one assessment (enforced by test).
+
+### 7.2 Content Studio (`#/studio`)
+A content register and contribution view, not a WYSIWYG editor:
+- Pipeline status: structured documents, lessons using structured content, lessons still on legacy text.
+- Per-document validation state, objective coverage and review status.
+- Full block inventory per document, objectives and technical integrity record.
+- JSON export of any document so a subject expert can edit it and contribute it
+  back as a file under `content/lessons/`.
+
+This satisfies the requirement that a subject expert can contribute content
+without editing application code: content is a data file, validated by schema at
+build time and checked by the content test suite.
+
+### 7.3 Deliberately not done in this phase
+- A full in-browser authoring editor (WYSIWYG) — the file-based contribution
+  workflow with schema validation is the agreed route for now.
+- Conversion of the remaining 45 legacy lessons across the other courses; the
+  Solar PV pilot is converted first to validate the standard, as agreed.
+- No change to the visual design tokens or the engine.
 
 ---
 

@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { LessonContentDocumentSchema, ContentBlockSchema } from "../schemas/content";
 import { lessonDocuments, lessonDocument, assessedObjectives, unassessedObjectives } from "../src/data/lessonContent";
 import { renderBlock, renderBlocks } from "../src/ui/lessonBlocks";
+import courseJson from "../content/courses/solar-pv-pilot.json";
+import { CourseSchema } from "../schemas/course";
 
 const doc = lessonDocument("solar-irradiance-and-insolation");
 
@@ -9,6 +11,52 @@ describe("structured lesson content model", () => {
   it("the irradiance lesson loads and validates", () => {
     expect(doc).toBeTruthy();
     expect(LessonContentDocumentSchema.safeParse(doc).success).toBe(true);
+  });
+
+  it("every document in the register validates", () => {
+    expect(lessonDocuments.length).toBeGreaterThanOrEqual(4);
+    for (const d of lessonDocuments) {
+      expect(LessonContentDocumentSchema.safeParse(d).success, d.id).toBe(true);
+    }
+  });
+
+  it("every document covers a broad range of block types", () => {
+    for (const d of lessonDocuments) {
+      const types = new Set(d.blocks.map((b) => b.type));
+      expect(types.size, `${d.id} block type variety: ${[...types].join(",")}`).toBeGreaterThanOrEqual(8);
+      for (const required of ["explanation", "equation", "workedExample", "questionSet", "references", "summary", "competencyEvidence"]) {
+        expect(types.has(required as never), `${d.id} missing ${required}`).toBe(true);
+      }
+    }
+  });
+
+  it("every objective in every document is demonstrated by an assessment", () => {
+    for (const d of lessonDocuments) {
+      expect(unassessedObjectives(d), `${d.id} unassessed objectives`).toEqual([]);
+    }
+  });
+
+  it("every document carries an integrity record and auditable references", () => {
+    for (const d of lessonDocuments) {
+      expect(d.integrity.establishedPrinciples.length, d.id).toBeGreaterThan(0);
+      expect(d.integrity.educationalModels.length, d.id).toBeGreaterThan(0);
+      expect(d.integrity.manufacturerData.length, d.id).toBe(0);
+      expect(d.references.length, d.id).toBeGreaterThan(0);
+      for (const r of d.references) {
+        expect(r.title.length).toBeGreaterThan(3);
+        expect(r.access).toBeTruthy();
+        expect(r.verified).toBeTruthy();
+      }
+    }
+  });
+
+  it("pilot course lessons reference registered documents", () => {
+    const course = CourseSchema.parse(courseJson);
+    const lessons = course.modules.flatMap((m) => m.lessons).filter((l) => !!l.contentRef);
+    expect(lessons.length).toBeGreaterThanOrEqual(4);
+    for (const l of lessons) {
+      expect(lessonDocument(l.contentRef as string), `missing document for ${l.id}`).toBeTruthy();
+    }
   });
 
   it("every block validates against the block schema", () => {

@@ -7,8 +7,11 @@
 
 import { LessonContentDocumentSchema, type LessonContentDocument } from "../../schemas/content";
 import irradianceJson from "../../content/lessons/solar-irradiance-and-insolation.json";
+import conversionJson from "../../content/lessons/pv-photovoltaic-conversion.json";
+import stringSizingJson from "../../content/lessons/pv-string-sizing.json";
+import arrayFaultsJson from "../../content/lessons/pv-array-faults.json";
 
-const documents: unknown[] = [irradianceJson];
+const documents: unknown[] = [irradianceJson, conversionJson, stringSizingJson, arrayFaultsJson];
 
 export const lessonDocuments: LessonContentDocument[] = documents.map((d) =>
   LessonContentDocumentSchema.parse(d) as LessonContentDocument,
