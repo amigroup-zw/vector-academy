@@ -194,3 +194,25 @@ All gates green at end of each phase (tsc, build, test).
   verify / pending / reject) with an auditable evidence trail.
 - Competency evidence is included in learner-data export/import.
 - Tests: `tests/competency.test.ts` (8 tests).
+
+## Phase 13 — Content Studio (complete)
+- `src/ui/studio.ts`: the in-app authoring and technical-review workspace.
+  Curriculum tree with review status, learner-accurate preview, a generic
+  editor generated from one declarative field specification covering all 18
+  block types, document metadata editing, quality checks, and the review
+  workflow (submit / approve / request changes / revert) with a named reviewer
+  and an audit trail.
+- Publication rule: **only an approved revision replaces published content**
+  (`src/data/publishedContent.ts`). A draft, a submitted revision or one with
+  changes requested is invisible to learners; the learner page labels a
+  locally revised lesson explicitly.
+- Storage: `contentDrafts` and `contentReviews` stores (DB v8, schema v4),
+  draft API and review audit trail, with the upgrade handler creating any
+  missing store so an interrupted upgrade cannot lose one.
+- Content quarantine: a document that does not meet the content schema is
+  never rendered; it is reported in the console and in the studio with the
+  exact reasons. `npm run content:validate` (`build/validate-content.mjs`)
+  checks the whole set strictly.
+- Tests: `tests/studio.test.ts` (21 tests) covering field-specification
+  coverage, draft round-trip, audit trail, the publication rule and the
+  quarantine.

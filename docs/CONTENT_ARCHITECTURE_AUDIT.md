@@ -252,16 +252,31 @@ references, and every objective in every document is demonstrated by at least
 one assessment (enforced by test).
 
 ### 7.2 Content Studio (`#/studio`)
-A content register and contribution view, not a WYSIWYG editor:
-- Pipeline status: structured documents, lessons using structured content, lessons still on legacy text.
-- Per-document validation state, objective coverage and review status.
-- Full block inventory per document, objectives and technical integrity record.
-- JSON export of any document so a subject expert can edit it and contribute it
-  back as a file under `content/lessons/`.
+Replaced in Phase 13 by the full in-app authoring and technical-review
+workspace described in `docs/CONTENT_STUDIO_REQUIREMENTS.md`. What changed:
 
-This satisfies the requirement that a subject expert can contribute content
-without editing application code: content is a data file, validated by schema at
-build time and checked by the content test suite.
+- **No JSON required.** The reviewer browses the curriculum tree, reads the
+  lesson in the learner rendering, edits any field of any block inline, runs
+  the quality checks and records a decision — all in the browser. JSON export
+  is no longer part of the reviewer's workflow.
+- **Every block type is editable** from one declarative field specification, so
+  there is a single generic editor rather than one editor per block type.
+- **Review decisions are recorded**: submit, approve, request changes, revert.
+  Each carries a named reviewer, a note, a timestamp and an audit-trail entry.
+- **Only an approved revision replaces published content.** The learner route
+  resolves the document through `resolveLessonDocument()`; a draft, a
+  submitted revision or one with changes requested is invisible to learners.
+  The learner page labels a locally revised lesson explicitly.
+- **Schema problems are surfaced, not hidden.** A document that does not meet
+  the content schema is quarantined by the loader: it is never rendered, it is
+  reported in the console and it appears in the studio with the exact reasons.
+  `npm run content:validate` checks the whole set and exits non-zero.
+
+The original register view (pipeline status, per-document validation state,
+block inventory and JSON export) is retained in substance: the same
+information is now presented as the studio's tree status chips and the
+Quality panel, and the JSON export remains available for committing a change
+to the shared content repository.
 
 ### 7.3 Programme-wide migration (Phase 10)
 
@@ -339,11 +354,14 @@ Fundamentals), **32 migrated and enriched** documents pending review, 43
 structured lessons, 6 legacy laboratory and assessment lessons.
 
 ### 7.6 Deliberately not done in this phase
-- A full in-browser authoring editor (WYSIWYG) — the file-based contribution
-  workflow with schema validation is the agreed route for now.
-- The content upgrade of the remaining **32 migrated documents** (DC Power
-  Systems, Switching and Protection, Measurement and Instrumentation, and the
-  design exercise). These are queued for the same authored treatment.
+- A full in-browser authoring editor (WYSIWYG) — **delivered in Phase 13**
+  (`docs/CONTENT_STUDIO_REQUIREMENTS.md`). The file-based contribution workflow
+  remains for committing an approved revision to the shared content repository.
+- The technical sign-off itself. The studio provides the review workflow and
+  the audit trail, but no document is marked reviewed until a named reviewer
+  approves it in the application.
+- A scenario builder, an assessment builder and a media library. These are
+  recorded as not implemented rather than stubbed.
 - No change to the visual design tokens or the engine.
 
 ---

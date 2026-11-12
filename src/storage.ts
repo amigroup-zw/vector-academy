@@ -16,7 +16,7 @@ import type { IDBPDatabase } from "idb";
 import type { AttemptRecord } from "../engine/types";
 
 const DB_NAME = "vector-learning";
-const DB_VERSION = 5;
+const DB_VERSION = 8;
 
 const STORE_ATTEMPTS = "attempts";
 const STORE_SESSIONS = "sessions";
@@ -26,10 +26,33 @@ const STORE_PREFERENCES = "preferences";
 const STORE_META = "meta";
 const STORE_COMPETENCIES = "competencies";
 const STORE_PROJECTS = "projects";
+const STORE_DRAFTS = "contentDrafts";
+const STORE_REVIEWS = "contentReviews";
 
-const ALL_STORES = [STORE_ATTEMPTS, STORE_SESSIONS, STORE_PROGRESS, STORE_NOTES, STORE_PREFERENCES, STORE_META, STORE_COMPETENCIES, STORE_PROJECTS];
+const ALL_STORES = [
+  STORE_ATTEMPTS, STORE_SESSIONS, STORE_PROGRESS, STORE_NOTES, STORE_PREFERENCES,
+  STORE_META, STORE_COMPETENCIES, STORE_PROJECTS, STORE_DRAFTS, STORE_REVIEWS,
+];
 
-const CURRENT_SCHEMA_VERSION = 3;
+/**
+ * Key path of every store. The upgrade handler creates any store that is
+ * missing, whatever the previous version was, so a store can never be lost by
+ * an interrupted upgrade.
+ */
+const STORE_KEY_PATHS: Record<string, string> = {
+  [STORE_ATTEMPTS]: "attemptId",
+  [STORE_SESSIONS]: "sessionId",
+  [STORE_PROGRESS]: "id",
+  [STORE_NOTES]: "id",
+  [STORE_PREFERENCES]: "id",
+  [STORE_META]: "key",
+  [STORE_COMPETENCIES]: "competencyId",
+  [STORE_PROJECTS]: "projectId",
+  [STORE_DRAFTS]: "docId",
+  [STORE_REVIEWS]: "docId",
+};
+
+const CURRENT_SCHEMA_VERSION = 4;
 const EXPORT_FORMAT = "vector-export";
 const EXPORT_VERSION = 1;
 
@@ -176,24 +199,11 @@ let dbPromise: Promise<IDBPDatabase> | null = null;
 async function openDb(): Promise<IDBPDatabase> {
   if (dbPromise) return dbPromise;
   dbPromise = openDB(DB_NAME, DB_VERSION, {
-    upgrade(db, oldVersion) {
-      if (!db.objectStoreNames.contains(STORE_ATTEMPTS)) {
-        db.createObjectStore(STORE_ATTEMPTS, { keyPath: "attemptId" });
-      }
-      if (oldVersion < 2 && !db.objectStoreNames.contains(STORE_SESSIONS)) {
-        db.createObjectStore(STORE_SESSIONS, { keyPath: "sessionId" });
-      }
-      if (oldVersion < 3) {
-        if (!db.objectStoreNames.contains(STORE_PROGRESS)) db.createObjectStore(STORE_PROGRESS, { keyPath: "id" });
-        if (!db.objectStoreNames.contains(STORE_NOTES)) db.createObjectStore(STORE_NOTES, { keyPath: "id" });
-        if (!db.objectStoreNames.contains(STORE_PREFERENCES)) db.createObjectStore(STORE_PREFERENCES, { keyPath: "id" });
-        if (!db.objectStoreNames.contains(STORE_META)) db.createObjectStore(STORE_META, { keyPath: "key" });
-      }
-      if (oldVersion < 4) {
-        if (!db.objectStoreNames.contains(STORE_COMPETENCIES)) db.createObjectStore(STORE_COMPETENCIES, { keyPath: "competencyId" });
-      }
-      if (oldVersion < 5) {
-        if (!db.objectStoreNames.contains(STORE_PROJECTS)) db.createObjectStore(STORE_PROJECTS, { keyPath: "projectId" });
+    upgrade(db) {
+      for (const [store, keyPath] of Object.entries(STORE_KEY_PATHS)) {
+        if (!db.objectStoreNames.contains(store)) {
+          db.createObjectStore(store, { keyPath });
+        }
       }
     },
   });
@@ -722,6 +732,222 @@ export async function resetProject(projectId: string): Promise<ProjectRecord> {
   const db = await openDb();
   await db.put(STORE_PROJECTS, rec);
   return rec;
+}
+
+// ---------------------------------------------------------------------------
+// Content studio: drafts, review status and audit trail
+//
+// Model
+// -----
+// A *draft* is a local working copy of a lesson document. Its status decides
+// what learners see:
+//
+//   draft             work in progress — never shown to learners
+//   in_review         submitted for review — never shown to learners
+//   changes_requested reviewer asked for changes — never shown to learners
+//   approved          approved and published locally — shown to learners
+//
+// A *review* record carries the reviewer-facing status and the audit trail.
+// The two stores are kept in step by this module: `recordReviewEvent` with a
+// status also moves the draft's status, so there is a single source of truth
+// for what is published.
+// ---------------------------------------------------------------------------
+
+export const ContentDraftStatusSchema = z.enum(["draft", "in_review", "approved", "changes_requested"]);
+export type ContentDraftStatus = z.infer<typeof ContentDraftStatusSchema>;
+
+export const ContentDraftSchema = z.object({
+  docId: z.string().min(1),
+  /** The working copy of the lesson document. Validated by the caller. */
+  document: z.unknown(),
+  updatedAt: z.string(),
+  updatedBy: z.string().default(""),
+  status: ContentDraftStatusSchema.default("draft"),
+  approvedBy: z.string().optional(),
+  approvedAt: z.string().optional(),
+  notes: z.string().optional(),
+  version: z.number().int().default(1),
+});
+
+export const ContentReviewEventSchema = z.object({
+  id: z.string(),
+  docId: z.string(),
+  at: z.string(),
+  actor: z.string(),
+  action: z.enum(["edited", "submitted", "approved", "changes_requested", "published", "reverted"]),
+  note: z.string().optional(),
+});
+
+export const ContentReviewSchema = z.object({
+  docId: z.string().min(1),
+  status: z.enum(["unreviewed", "in_review", "approved", "changes_requested"]).default("unreviewed"),
+  notes: z.string().optional(),
+  history: z.array(ContentReviewEventSchema).default([]),
+});
+
+export type ContentDraft = z.infer<typeof ContentDraftSchema>;
+export type ContentReview = z.infer<typeof ContentReviewSchema>;
+export type ContentReviewEvent = z.infer<typeof ContentReviewEventSchema>;
+
+/** Map a review status onto the parallel draft status. */
+function draftStatusForReview(status: ContentReview["status"]): ContentDraftStatus {
+  switch (status) {
+    case "approved": return "approved";
+    case "in_review": return "in_review";
+    case "changes_requested": return "changes_requested";
+    default: return "draft";
+  }
+}
+
+export async function getDraft(docId: string): Promise<ContentDraft | undefined> {
+  const db = await openDb();
+  const rec = await db.get(STORE_DRAFTS, docId);
+  return rec ? ContentDraftSchema.parse(rec) : undefined;
+}
+
+export async function listDrafts(): Promise<ContentDraft[]> {
+  const db = await openDb();
+  const all = await db.getAll(STORE_DRAFTS);
+  return all.map((d) => ContentDraftSchema.parse(d));
+}
+
+/**
+ * Store a working copy. The status is always reset to `draft` unless it is
+ * given explicitly: editing an approved document must not silently change
+ * what learners see until it has been reviewed again.
+ */
+export async function saveDraft(
+  docId: string,
+  document: unknown,
+  actor: string,
+  options: { status?: ContentDraftStatus; notes?: string } = {},
+): Promise<ContentDraft> {
+  const db = await openDb();
+  const existing = await getDraft(docId);
+  const draft = ContentDraftSchema.parse({
+    docId,
+    document,
+    updatedAt: new Date().toISOString(),
+    updatedBy: actor,
+    status: options.status ?? "draft",
+    approvedBy: existing?.approvedBy,
+    approvedAt: existing?.approvedAt,
+    notes: options.notes ?? existing?.notes,
+    version: (existing?.version ?? 0) + 1,
+  });
+  await db.put(STORE_DRAFTS, draft);
+  return draft;
+}
+
+/** Move a stored draft to a new publication state without changing content. */
+export async function setDraftStatus(
+  docId: string,
+  status: ContentDraftStatus,
+  options: { approvedBy?: string; approvedAt?: string; notes?: string } = {},
+): Promise<ContentDraft | undefined> {
+  const db = await openDb();
+  const existing = await getDraft(docId);
+  if (!existing) return undefined;
+  const next = ContentDraftSchema.parse({
+    ...existing,
+    status,
+    updatedAt: new Date().toISOString(),
+    approvedBy: options.approvedBy ?? existing.approvedBy,
+    approvedAt: options.approvedAt ?? existing.approvedAt,
+    notes: options.notes ?? existing.notes,
+  });
+  await db.put(STORE_DRAFTS, next);
+  return next;
+}
+
+export async function deleteDraft(docId: string): Promise<void> {
+  const db = await openDb();
+  await db.delete(STORE_DRAFTS, docId);
+}
+
+export async function getReview(docId: string): Promise<ContentReview> {
+  const db = await openDb();
+  const rec = await db.get(STORE_REVIEWS, docId);
+  return rec ? ContentReviewSchema.parse(rec) : ContentReviewSchema.parse({ docId, status: "unreviewed", history: [] });
+}
+
+export async function listReviews(): Promise<ContentReview[]> {
+  const db = await openDb();
+  const all = await db.getAll(STORE_REVIEWS);
+  return all.map((r) => ContentReviewSchema.parse(r));
+}
+
+/**
+ * The review state implied by an action, when the caller does not state one.
+ * An edit invalidates a previous approval: the content changed, so it must be
+ * reviewed again.
+ */
+function statusForAction(action: ContentReviewEvent["action"], current: ContentReview["status"]): ContentReview["status"] {
+  switch (action) {
+    case "approved": return "approved";
+    case "changes_requested": return "changes_requested";
+    case "submitted": return "in_review";
+    case "reverted": return "unreviewed";
+    case "edited": return current === "approved" ? "unreviewed" : current;
+    default: return current;
+  }
+}
+
+/**
+ * Append an audit event and, when a status is supplied, move the draft into
+ * that state as well so the published view and the audit trail agree.
+ */
+export async function recordReviewEvent(
+  docId: string,
+  action: ContentReviewEvent["action"],
+  actor: string,
+  note?: string,
+  status?: ContentReview["status"],
+): Promise<ContentReview> {
+  const db = await openDb();
+  const current = await getReview(docId);
+  const event: ContentReviewEvent = {
+    id: `rev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+    docId,
+    at: new Date().toISOString(),
+    actor: actor || "Reviewer",
+    action,
+    note,
+  };
+  const nextStatus = status ?? statusForAction(action, current.status);
+  const next = ContentReviewSchema.parse({
+    docId,
+    status: nextStatus,
+    notes: note ?? current.notes,
+    history: [...current.history, event],
+  });
+  await db.put(STORE_REVIEWS, next);
+
+  await syncDraftStatusFromReview(docId, nextStatus, actor, note);
+  return next;
+}
+
+/** Keep the draft store aligned with a review decision. */
+async function syncDraftStatusFromReview(
+  docId: string,
+  status: ContentReview["status"],
+  actor: string,
+  note?: string,
+): Promise<void> {
+  const db = await openDb();
+  const existing = await getDraft(docId);
+  if (!existing) return;
+  const draftStatus = draftStatusForReview(status);
+  const next = ContentDraftSchema.parse({
+    ...existing,
+    status: draftStatus,
+    updatedAt: new Date().toISOString(),
+    updatedBy: actor || existing.updatedBy,
+    notes: note ?? existing.notes,
+    approvedBy: draftStatus === "approved" ? actor || existing.approvedBy : existing.approvedBy,
+    approvedAt: draftStatus === "approved" ? new Date().toISOString() : existing.approvedAt,
+  });
+  await db.put(STORE_DRAFTS, next);
 }
 
 // ---------------------------------------------------------------------------

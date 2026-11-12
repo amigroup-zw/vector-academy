@@ -78,7 +78,7 @@ describe("storage - migration v0 (localStorage) -> v1", () => {
   it("preserves bookmarks opaquely under meta", async () => {
     localStorage.setItem("vector_bookmarks", JSON.stringify([{ id: "b1" }]));
     await initStorage();
-    const db = await openDB(DB_NAME, 5);
+    const db = await openDB(DB_NAME, 8);
     const rec = await db.get("meta", "legacy_bookmarks");
     expect(rec).toBeTruthy();
     expect(JSON.parse((rec as any).value)).toEqual([{ id: "b1" }]);
@@ -96,7 +96,7 @@ describe("storage - migration v0 (localStorage) -> v1", () => {
     // notes imported
     expect(getNotes().a.text).toBe("ok");
     // migration issues recorded
-    const db = await openDB(DB_NAME, 5);
+    const db = await openDB(DB_NAME, 8);
     const issues = await db.get("meta", "migration_issues");
     expect(issues).toBeTruthy();
   });
@@ -278,9 +278,9 @@ describe("storage - migration edge cases", () => {
 
   it("schema version is set to current after migration", async () => {
     await initStorage();
-    const db = await openDB(DB_NAME, 5);
+    const db = await openDB(DB_NAME, 8);
     const rec = await db.get("meta", "schemaVersion");
-    expect((rec as any)?.value).toBe(3);
+    expect((rec as any)?.value).toBe(4);
   });
 
   it("corrupted preferences leaves source key", async () => {

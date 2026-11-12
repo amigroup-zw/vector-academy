@@ -1,45 +1,107 @@
-# Vector — Content Studio Requirements
+# Vector — Content Studio
 
-**Status:** Phase 4 deliverable.
+**Status:** Phase 13 deliverable — implemented in the application.
 
 ## 1. Purpose
 
-A professional publishing and engineering documentation environment for developing and maintaining Vector's educational content. Separate from the learner interface. Never mix authoring controls into the learner UI.
+A technical-review and authoring environment for Vector's educational
+content, inside the application itself. It is separate from the learner
+interface and never mixes authoring controls into a lesson.
 
-## 2. Required capabilities
+The design premise: **a subject-matter reviewer must never have to open a JSON
+file.** The studio provides the whole loop in the browser — read the lesson as
+the learner sees it, edit any field of any block, run the quality checks, and
+record a review decision with a named reviewer and an audit trail.
 
-- **Curriculum explorer:** manage curriculum structure (modules, lessons, prerequisites).
-- **Learning pathway editor:** create and arrange learning pathways.
-- **Course editor:** create/modify courses (metadata, outcomes, modules).
-- **Module editor:** structure modules and lessons.
-- **Lesson editor:** create structured lessons (content, outcomes, knowledge checks, labs).
-- **Resource repository:** manage acquired educational resources (source, author, edition, licence).
-- **Resource importer:** import authorised external resources.
-- **Source verification:** verify authorship, origin, provenance.
-- **Licensing review:** review usage and redistribution permissions.
-- **Scenario builder:** create practical engineering scenarios (circuit, fault, assessment, model solution).
-- **Scenario evidence editor:** configure progressive evidence disclosure.
-- **Assessment builder:** build knowledge and practical assessments.
-- **Question bank:** manage reusable questions.
-- **Media/diagram library:** manage supporting media.
-- **Content preview:** preview learner-facing content.
-- **Technical review:** technical approval workflow.
-- **Publication management:** approve, publish, version content.
+## 2. What is implemented
 
-## 3. Editing workspace layout
+| Capability | Status |
+| --- | --- |
+| Curriculum explorer (course → module → lesson, with status) | Implemented |
+| Lesson preview using the learner renderer | Implemented |
+| Inline editing of every field of all 18 block types | Implemented |
+| Document metadata editing (title, duration, objectives, integrity record) | Implemented |
+| Quality checks (objective coverage, reference verification, review flag, integrity record) | Implemented |
+| Technical review workflow (submit / approve / request changes / revert) | Implemented |
+| Audit trail of review decisions | Implemented |
+| Draft storage and publication state | Implemented |
+| Schema issues surfaced for documents that do not validate | Implemented |
+| Learning-pathway editor | Not implemented (pathways are data-only today) |
+| Course / module editor | Not implemented (courses are data-only today) |
+| Scenario builder, assessment builder, question bank, media library | Not implemented |
+| Resource repository, importer, licensing review | Not implemented (no external resources are bundled) |
 
-- Left: navigation tree.
-- Centre: main content editor.
-- Right: properties and metadata.
-- Top: version, review and publication status.
+The unimplemented items are recorded here rather than stubbed: there is no
+dead UI and no faked feature.
 
-## 4. Content integrity
+## 3. Layout
 
-- All technical claims verified; references recorded with edition/date/licence.
-- Technical review workflow before publication.
-- Versioning and change history.
-- No invented citations, standard clauses, or measured data.
+- **Left** — curriculum tree with a filter and a review-status chip per lesson,
+  plus the staged documents (not linked to a course) and any document rejected
+  by the content schema.
+- **Centre** — the lesson itself: `Read` shows the learner rendering with
+  interactions disabled (a review must never record learner evidence);
+  `Edit fields` shows a form for every field of every block.
+- **Right** — `Properties` (document metadata and the integrity record),
+  `Quality` (coverage and validation checks), `Review` (decision, note and
+  audit trail).
+- **Top** — version, review status and the decision actions.
 
-## 5. Implementation status
+## 4. Editing model
 
-Not implemented. This is a future phase (Phase 4+). The current release has no content studio; content is authored as JSON files in `content/`.
+Every block type is described by a declarative field specification
+(`BLOCK_FIELD_SPECS` in `src/ui/studio.ts`). The editor is generated from that
+specification, so there is one editor rather than eighteen bespoke ones, and a
+test proves that no schema field is left without an editor.
+
+Supported field kinds: text, long text, number, boolean, enum, string list,
+number list, object list (nested), matrix (table rows) and record (the
+distractor-feedback map on a knowledge check).
+
+## 5. Publication rule
+
+A draft has one of four states, and the state decides what learners see:
+
+| State | Visible to learners |
+| --- | --- |
+| `draft` | No |
+| `in_review` | No |
+| `changes_requested` | No |
+| `approved` | **Yes** — this device serves the approved revision |
+
+The learner route resolves the document through `resolveLessonDocument()`:
+an approved revision replaces the published document; anything else does not.
+The learner page shows an **Approved local revision** badge and states who
+approved it and when, so a locally revised lesson is never passed off as the
+shipped one.
+
+Editing an approved document resets it to `draft`: content cannot change under
+an existing approval.
+
+## 6. Content integrity
+
+- A document is validated against the content schema before it can be saved,
+  submitted or approved. The decision is refused, and the reasons are listed in
+  the Quality panel.
+- The approval records the reviewer, the date, the note and the resulting
+  version; the audit trail is append-only and is shown in the Review panel.
+- A document that does not meet the schema is quarantined by the loader: it is
+  never rendered, it is reported in the console and it appears in the studio
+  with the exact reasons, so one broken file cannot take the platform down and
+  cannot be missed. `npm run content:validate` checks the whole content set
+  and exits non-zero on any problem.
+- No citation, standard clause or measured value is generated by the studio.
+  It edits what an author wrote; it does not author technical claims.
+
+## 7. Files
+
+- `src/ui/studio.ts` — the studio: field specifications, generic editor, tree,
+  quality checks, review actions, audit trail.
+- `src/data/publishedContent.ts` — resolves the document a learner sees, and
+  exposes the published-programme document set.
+- `src/storage.ts` — `contentDrafts` and `contentReviews` stores (DB v8,
+  schema v4), the draft API and the review audit trail.
+- `src/styles/vector.css` — studio layout and components.
+- `tests/studio.test.ts` — field-specification coverage, draft round-trip,
+  audit trail, publication rule and content quarantine.
+- `build/validate-content.mjs` — strict validation of the whole content set.

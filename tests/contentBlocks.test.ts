@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { LessonContentDocumentSchema, ContentBlockSchema } from "../schemas/content";
 import { lessonDocuments, lessonDocument, assessedObjectives, unassessedObjectives } from "../src/data/lessonContent";
+import { publishedDocumentIds } from "../src/data/publishedContent";
 import { renderBlock, renderBlocks } from "../src/ui/lessonBlocks";
 import courseJson from "../content/courses/solar-pv-pilot.json";
 import efJson from "../content/courses/electrical-fundamentals.json";
@@ -18,6 +19,12 @@ const courseJsonRaw: Record<string, { modules: { lessons: { id: string; contentR
 
 const doc = lessonDocument("solar-irradiance-and-insolation");
 
+/** The documents that make up the published programme (linked to a course). */
+function publishedDocuments() {
+  const published = publishedDocumentIds();
+  return lessonDocuments.filter((d) => published.has(d.id));
+}
+
 describe("structured lesson content model", () => {
   it("the irradiance lesson loads and validates", () => {
     expect(doc).toBeTruthy();
@@ -32,7 +39,7 @@ describe("structured lesson content model", () => {
   });
 
   it("every document covers a broad range of block types", () => {
-    for (const d of lessonDocuments) {
+    for (const d of publishedDocuments()) {
       const types = new Set(d.blocks.map((b) => b.type));
       const minimum = d.provenance.origin === "authored" ? 8 : 4;
       expect(types.size, `${d.id} block type variety: ${[...types].join(",")}`).toBeGreaterThanOrEqual(minimum);
@@ -43,9 +50,17 @@ describe("structured lesson content model", () => {
     }
   });
 
-  it("every objective in every document is demonstrated by an assessment", () => {
-    for (const d of lessonDocuments) {
+  it("every objective in every published document is demonstrated by an assessment", () => {
+    for (const d of publishedDocuments()) {
       expect(unassessedObjectives(d), `${d.id} unassessed objectives`).toEqual([]);
+    }
+  });
+
+  it("staged documents are explicitly marked as not yet reviewed", () => {
+    const published = publishedDocumentIds();
+    const staged = lessonDocuments.filter((d) => !published.has(d.id));
+    for (const d of staged) {
+      expect(d.review.status, `${d.id} staged document must not claim to be reviewed`).not.toBe("approved");
     }
   });
 

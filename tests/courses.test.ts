@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { CourseSchema, KnowledgeCheckSchema } from "../schemas/course";
 import { lessonDocuments } from "../src/data/lessonContent";
+import { publishedDocumentIds } from "../src/data/publishedContent";
 import c2 from "../content/courses/dc-power-systems.json";
 import c3 from "../content/courses/switching-protection.json";
 import c4 from "../content/courses/measurement-instrumentation.json";
@@ -42,7 +43,8 @@ describe("knowledge check reasoning metadata", () => {
   });
 
   it("authored structured lessons contain checks with progressive hints and misconceptions", () => {
-    const authored = lessonDocuments.filter((d) => d.provenance.origin === "authored");
+    const published = publishedDocumentIds();
+    const authored = lessonDocuments.filter((d) => published.has(d.id) && d.provenance.origin === "authored");
     expect(authored.length).toBeGreaterThanOrEqual(4);
     const withHints = authored.filter((d) =>
       d.blocks.some((b) => b.type === "questionSet" && b.questions.some((q) => q.hints.length > 0)),

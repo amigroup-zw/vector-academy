@@ -11,8 +11,10 @@ import { icon, type IconName } from "./ui/icons";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
 import { engineeringCompetencies, labs, virtualLabs, pathways } from "./data/program";
 import { engineeringProjects, projectById, type EngineeringProject } from "./data/projects";
-import { lessonDocument, lessonDocuments, assessedObjectives, unassessedObjectives } from "./data/lessonContent";
+import { lessonDocument, lessonDocuments, assessedObjectives, unassessedObjectives, invalidLessonDocuments } from "./data/lessonContent";
+import { resolveLessonDocument } from "./data/publishedContent";
 import { renderBlocks, activateLessonBlocks } from "./ui/lessonBlocks";
+import { mountStudio, unmountStudio } from "./ui/studio";
 import type { LessonContentDocument } from "../schemas/content";
 
 const app = document.getElementById("app")!;
@@ -255,6 +257,8 @@ function route(): void | Promise<void> {
   const params = new URLSearchParams(query || "");
   setActiveNav(path);
   setTopbar(path, query);
+  view.classList.toggle("is-studio", path === "#/studio");
+  if (path !== "#/studio") unmountStudio();
   if (path === "#/home") return renderHome();
   if (path === "#/learning") return renderLearning();
   if (path === "#/library") return renderLibrary();
@@ -587,11 +591,16 @@ function renderCourse(id: string): void {
   `;
 }
 
-function renderStructuredLesson(lesson: { id: string; title: string; type: string; estimatedMinutes?: number }, doc: LessonContentDocument): void {
+function renderStructuredLesson(
+  lesson: { id: string; title: string; type: string; estimatedMinutes?: number },
+  doc: LessonContentDocument,
+  resolved?: { source: "published" | "approved-revision"; version?: number; approvedBy?: string; approvedAt?: string },
+): void {
   const course = courseById(doc.courseId);
   const assessed = new Set(assessedObjectives(doc));
   const unassessed = unassessedObjectives(doc);
   const demonstrated = new Set(progress.demonstratedObjectives ?? []);
+  const localRevision = resolved?.source === "approved-revision";
 
   view.innerHTML = `
     <section class="page">
@@ -604,12 +613,20 @@ function renderStructuredLesson(lesson: { id: string; title: string; type: strin
         <div class="row">
           ${badgeHtml(`${doc.estimatedMinutes} min`, "neutral")}
           ${badgeHtml(doc.review.status === "approved" ? "Reviewed" : "Unreviewed", doc.review.status === "approved" ? "success" : "warning")}
+          ${localRevision ? badgeHtml("Approved local revision", "info") : ""}
           <a class="btn btn-secondary" href="#/learning">My learning</a>
         </div>
       </div>
 
       <div class="lesson-layout">
         <article class="card lesson-body">
+          ${localRevision
+            ? alert({
+                tone: "info",
+                title: "Showing an approved local revision",
+                body: `This device is serving the revision approved by ${resolved?.approvedBy ?? "a reviewer"}${resolved?.approvedAt ? ` on ${new Date(resolved.approvedAt).toLocaleDateString()}` : ""}. The published lesson is unchanged until the revision is committed to the shared content set.`,
+              })
+            : ""}
           ${doc.provenance.requiresReview
             ? alert({
                 tone: "warning",
@@ -689,121 +706,27 @@ function renderIntegrityGroup(title: string, items: string[]): string {
   return `<p class="small" style="margin-top:8px"><strong>${title}</strong></p><ul class="small clean">${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
 }
 
-function renderStudio(): void {
-  const docs = lessonDocuments;
-  const structuredLessons = courses.flatMap((c) => c.modules.flatMap((m) => m.lessons)).filter((l) => !!l.contentRef);
-  const legacyLessons = courses.flatMap((c) => c.modules.flatMap((m) => m.lessons)).filter((l) => !l.contentRef);
-  view.innerHTML = `
-    <section class="page">
-      <div class="page-header">
-        <div>
-          <span class="eyebrow">Content studio</span>
-          <h1 class="page-title">Lesson content register</h1>
-          <p class="page-sub">Structured lesson documents, their validation state, objective coverage and technical integrity record. Documents are plain JSON files under <span class="mono">content/lessons/</span>, so a subject expert can contribute without editing application code.</p>
-        </div>
-        <a class="btn btn-secondary" href="#/learning">Learner view</a>
-      </div>
-
-      <div class="grid grid-3">
-        <article class="card">
-          <h2 class="card-title">Pipeline status</h2>
-          <dl class="dl">
-            <div><dt>Structured lesson documents</dt><dd class="mono">${docs.length}</dd></div>
-            <div><dt>Authored (reviewed standard)</dt><dd class="mono">${docs.filter((d) => d.provenance.origin === "authored").length}</dd></div>
-            <div><dt>Migrated (pending review)</dt><dd class="mono">${docs.filter((d) => d.provenance.origin === "migrated").length}</dd></div>
-            <div><dt>Lessons using structured content</dt><dd class="mono">${structuredLessons.length}</dd></div>
-            <div><dt>Lessons still using legacy text</dt><dd class="mono">${legacyLessons.length}</dd></div>
-            <div><dt>Block types available</dt><dd class="mono">18</dd></div>
-          </dl>
-          <p class="small muted">Every document is validated against the content schema at build time: an invalid block fails the build rather than rendering broken.</p>
-        </article>
-
-        <article class="card">
-          <h2 class="card-title">Validation and review</h2>
-          <div class="stack">
-            ${docs.map((d) => {
-              const assessed = assessedObjectives(d).length;
-              const gap = unassessedObjectives(d).length;
-              return `<div class="row-between">
-                <div><strong>${d.title}</strong><p class="small muted">${d.blocks.length} blocks · ${d.objectives.length} objectives · ${assessed} assessed${gap ? ` · ${gap} unassessed` : ""}</p></div>
-                ${badgeHtml(d.review.status === "approved" ? "Approved" : d.review.status === "in-review" ? "In review" : "Unreviewed", d.review.status === "approved" ? "success" : "warning")}
-              </div>`;
-            }).join("")}
-          </div>
-        </article>
-
-        <article class="card">
-          <h2 class="card-title">Contribution workflow</h2>
-          <ol class="small">
-            <li>Export a document as JSON from the register below.</li>
-            <li>Edit the content in any text editor; every block is schema-validated.</li>
-            <li>Place the file in <span class="mono">content/lessons/</span> — it is discovered automatically, with no code change required.</li>
-            <li>Link it to a course with <span class="mono">contentRef</span> on the course lesson entry.</li>
-            <li>Run <span class="mono">npm test</span> — the content tests validate blocks, objective coverage and integrity metadata.</li>
-            <li>Convert remaining legacy lessons with <span class="mono">npm run content:migrate</span>, then upgrade each migrated document to the authored standard and clear its review flag.</li>
-          </ol>
-          <p class="small muted">Migrated documents are automatically flagged <strong>review required</strong> and are labelled as such in the learner view: a mechanical conversion cannot classify technical claims, so the reviewer must do that before publication.</p>
-        </article>
-      </div>
-
-      ${docs.map((d) => `
-        <article class="card">
-          <div class="card-header">
-            <div><h2 class="card-title">${d.title}</h2><p class="card-sub">${d.id} · ${d.courseId} / ${d.moduleId} · ~${d.estimatedMinutes} min · v${d.review.reviewVersion}</p></div>
-            <div class="row">
-              ${badgeHtml(`${d.objectives.length} objectives`, "info")}
-              ${badgeHtml(d.provenance.origin === "authored" ? "Authored" : "Migrated", d.provenance.origin === "authored" ? "success" : "warning")}
-              ${d.provenance.requiresReview ? badgeHtml("Review required", "warning") : ""}
-              <button class="btn btn-sm btn-secondary" data-studio-export="${d.id}" type="button">Export JSON</button>
-            </div>
-          </div>
-          <div class="grid grid-2">
-            <div>
-              <p class="small"><strong>Learning objectives</strong></p>
-              <ul class="clean small">
-                ${d.objectives.map((o) => `<li><span class="mono small">${o.id}</span> — ${o.statement} <span class="badge">${o.kind}</span></li>`).join("")}
-              </ul>
-            </div>
-            <div>
-              <p class="small"><strong>Technical integrity record</strong></p>
-              ${renderIntegrityGroup("Established principles", d.integrity.establishedPrinciples)}
-              ${renderIntegrityGroup("Simplified educational models", d.integrity.educationalModels)}
-              ${renderIntegrityGroup("Illustrative data", d.integrity.illustrativeData)}
-              ${renderIntegrityGroup("Manufacturer data", d.integrity.manufacturerData)}
-              ${renderIntegrityGroup("Engineering requirements", d.integrity.engineeringRequirements)}
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="table">
-              <thead><tr><th>Block</th><th>Type</th><th>Heading</th></tr></thead>
-              <tbody>${d.blocks.map((b) => `<tr><td class="mono small">${b.id}</td><td>${b.type}</td><td class="small">${"heading" in b && b.heading ? b.heading : "—"}</td></tr>`).join("")}</tbody>
-            </table>
-          </div>
-        </article>`).join("")}
-    </section>
-  `;
-
-  document.querySelectorAll<HTMLButtonElement>("[data-studio-export]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const id = button.getAttribute("data-studio-export") || "";
-      const doc = lessonDocument(id);
-      if (!doc) return;
-      const blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${id}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
+/**
+ * Content Studio — in-app authoring and technical review.
+ *
+ * The reviewer never edits a JSON file: they browse the curriculum, read the
+ * lesson as the learner sees it, edit any block field inline and record a
+ * review decision. An approved revision is published to this device and the
+ * learner view then serves it instead of the shipped document.
+ */
+async function renderStudio(): Promise<void> {
+  await mountStudio(view, {
+    courses,
+    documents: lessonDocuments,
+    invalidDocuments: invalidLessonDocuments,
+    onToast: (message, tone) => showToast(message, tone ?? "success"),
   });
 }
-
-function renderLesson(id: string): void {
+async function renderLesson(id: string): Promise<void> {
   const lesson = lessonById(id);
   if (!lesson) { view.innerHTML = `<div class="card">${alert({ tone: "warning", title: "Lesson not found", body: `No lesson with id ${id}.` })}<a class="btn" href="#/learning">Back to learning</a></div>`; return; }
-  const doc = lesson.contentRef ? lessonDocument(lesson.contentRef) : null;
-  if (doc) { renderStructuredLesson(lesson, doc); return; }
+  const resolved = lesson.contentRef ? await resolveLessonDocument(lesson.contentRef) : null;
+  if (resolved) { renderStructuredLesson(lesson, resolved.doc, resolved); return; }
   const module = courses.flatMap((c) => c.modules).find((m) => m.lessons.some((l) => l.id === lesson.id))!;
   const index = allLessons().findIndex((l) => l.id === lesson.id);
   const next = allLessons()[index + 1] ?? null;

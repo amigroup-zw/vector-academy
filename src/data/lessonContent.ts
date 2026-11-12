@@ -4,7 +4,13 @@
 // Documents are discovered from content/lessons/*.json with an eager glob, so a
 // subject expert can add a file and have it appear in the platform without
 // editing application code. Every document is validated against
-// schemas/content.ts at load time: an invalid document fails the build.
+// schemas/content.ts at load time.
+//
+// A document that does not meet the schema is NOT rendered: it is quarantined
+// and reported (console + Content Studio quality panel) so that a single
+// work-in-progress file cannot take the platform down, and so the author can
+// see exactly what is wrong with it. Run `npm run content:validate` to check
+// the whole content set and fail on any invalid document.
 
 import { LessonContentDocumentSchema, type LessonContentDocument } from "../../schemas/content";
 
@@ -13,19 +19,45 @@ const modules = import.meta.glob("../../content/lessons/*.json", {
   import: "default",
 }) as Record<string, unknown>;
 
-export const lessonDocuments: LessonContentDocument[] = Object.entries(modules)
-  .map(([path, raw]) => {
-    const parsed = LessonContentDocumentSchema.safeParse(raw);
-    if (!parsed.success) {
-      throw new Error(
-        `Invalid lesson content document ${path}: ${parsed.error.issues
-          .map((i) => `${i.path.join(".")} ${i.message}`)
-          .join("; ")}`,
-      );
-    }
-    return parsed.data as LessonContentDocument;
-  })
-  .sort((a, b) => a.id.localeCompare(b.id));
+/** A document that failed schema validation, with the reasons why. */
+export interface InvalidLessonDocument {
+  /** Source path relative to the project root. */
+  path: string;
+  id: string | null;
+  title: string | null;
+  issues: string[];
+}
+
+const invalid: InvalidLessonDocument[] = [];
+const valid: LessonContentDocument[] = [];
+
+for (const [path, raw] of Object.entries(modules)) {
+  const parsed = LessonContentDocumentSchema.safeParse(raw);
+  if (!parsed.success) {
+    const meta = (raw ?? {}) as { id?: unknown; title?: unknown };
+    invalid.push({
+      path: path.replace(/^.*content\/lessons\//, "content/lessons/"),
+      id: typeof meta.id === "string" ? meta.id : null,
+      title: typeof meta.title === "string" ? meta.title : null,
+      issues: parsed.error.issues.map((i) => `${i.path.join(".") || "document"} ${i.message}`),
+    });
+    continue;
+  }
+  valid.push(parsed.data as LessonContentDocument);
+}
+
+if (invalid.length) {
+  console.error(
+    `Vector content: ${invalid.length} lesson document(s) did not meet the content schema and were quarantined:\n` +
+      invalid.map((d) => `  ${d.path} — ${d.issues.join("; ")}`).join("\n"),
+  );
+}
+
+/** Documents that meet the content schema and are published. */
+export const lessonDocuments: LessonContentDocument[] = valid.sort((a, b) => a.id.localeCompare(b.id));
+
+/** Documents that failed validation. They are never rendered. */
+export const invalidLessonDocuments: InvalidLessonDocument[] = invalid;
 
 const byId = new Map(lessonDocuments.map((d) => [d.id, d]));
 
