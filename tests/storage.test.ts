@@ -233,3 +233,52 @@ describe("storage - export/import round trip", () => {
     expect(res.ok).toBe(false);
   });
 });
+
+describe("storage - migration edge cases", () => {
+  it("v2 database preserves sessions and adds stores", async () => {
+    const v2 = await openDB(DB_NAME, 2, {
+      upgrade(db) {
+        if (!db.objectStoreNames.contains("attempts")) db.createObjectStore("attempts", { keyPath: "attemptId" });
+        if (!db.objectStoreNames.contains("sessions")) db.createObjectStore("sessions", { keyPath: "sessionId" });
+      },
+    });
+    await v2.put("sessions", { sessionId: "s1", scenarioVersion: "1.0.0", attempt: { status: "in_progress" } });
+    v2.close();
+
+    __resetDbHandle();
+    await initStorage();
+
+    const sess = await getLabSession("s1");
+    expect(sess?.sessionId).toBe("s1");
+  });
+
+  it("migration is idempotent (re-running init does not duplicate)", async () => {
+    localStorage.setItem("vector_progress", JSON.stringify({ completedLessons: ["l1"], completedLabs: [], lastRoute: "#/home" }));
+    await initStorage();
+    expect(getProgress().completedLessons).toEqual(["l1"]);
+    // second init (no localStorage left) should keep data
+    __resetDbHandle();
+    await initStorage();
+    expect(getProgress().completedLessons).toEqual(["l1"]);
+  });
+
+  it("schema version is set to current after migration", async () => {
+    await initStorage();
+    const db = await openDB(DB_NAME, 3);
+    const rec = await db.get("meta", "schemaVersion");
+    expect((rec as any)?.value).toBe(1);
+  });
+
+  it("corrupted preferences leaves source key", async () => {
+    localStorage.setItem("vector_preferences", "{bad");
+    await initStorage();
+    expect(localStorage.getItem("vector_preferences")).toBe("{bad");
+  });
+
+  it("valid preferences imported and cleared", async () => {
+    localStorage.setItem("vector_preferences", JSON.stringify({ a: "b" }));
+    await initStorage();
+    expect(getPreferences()).toEqual({ a: "b" });
+    expect(localStorage.getItem("vector_preferences")).toBeNull();
+  });
+});

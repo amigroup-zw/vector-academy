@@ -153,3 +153,24 @@ Before starting Phase 1, confirm:
 ---
 
 **Phase 0 complete. Awaiting confirmation to proceed to Phase 1.**
+
+---
+
+## Phase completion status
+
+- **Phase 0 (Audit):** Complete. This document.
+- **Phase 1 (Storage consolidation + migrations):** Complete. Single typed
+  storage module (`src/storage.ts`), v2→v3 migration with verify-before-clear,
+  export/import with preview, tests in `tests/storage.test.ts`.
+- **Phase 2 (Engine verification):** Complete. Property-based solver tests,
+  exhaustive safety state-machine tests, multimeter scenario tests, plus
+  `docs/ENGINE_MODEL.md` and `docs/ENGINE_FINDINGS.md`.
+- **Phase 3 (F-001 fix + additional tests + docs):** Complete.
+  - F-001 resolved: shorted probe paths now report `0 Ω` / continuity beep
+    via `areProbesShorted` in `engine/multimeter.ts`.
+  - Added `tests/assessment.edge.test.ts`, `tests/circuit.test.ts`, and migration
+    edge cases in `tests/storage.test.ts`.
+  - Updated `docs/ENGINE_FINDINGS.md` (F-001 resolved), `docs/ENGINE_MODEL.md`,
+    and this plan.
+
+All gates green at end of each phase (tsc, build, test).

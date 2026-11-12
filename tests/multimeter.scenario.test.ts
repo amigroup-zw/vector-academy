@@ -72,15 +72,12 @@ describe("multimeter - lamp scenario (open fuse)", () => {
       expect(m.overload).toBe(false);
       expect(m.value).toBeCloseTo(12 * 12 / 21, 2);
     });
-    it("TP2 to TP3 (closed switch) cannot be resolved by test-source method (valid:false)", () => {
+    it("TP2 to TP3 (closed switch) reads 0 Ω", () => {
       const c = makeCircuit();
       const m = measureResistance(c, tp("TP2"), tp("TP3"));
-      // The two probes land on the same supernode (closed switch is an ideal
-      // short), so the 1 V test source is degenerate and the solver returns
-      // null. The multimeter reports this as invalid rather than NaN.
-      // See docs/ENGINE_FINDINGS.md (F-001).
-      expect(m.valid).toBe(false);
-      expect(Number.isFinite(m.value as number) || m.value === null).toBe(true);
+      expect(m.valid).toBe(true);
+      expect(m.overload).toBe(false);
+      expect(m.value).toBeCloseTo(0, 6);
     });
     it("TP1 to TP2 (open fuse) is OL", () => {
       const c = makeCircuit();
@@ -110,12 +107,12 @@ describe("multimeter - lamp scenario (open fuse)", () => {
       expect(m.beep).toBe(true);
       expect(m.overload).toBe(false);
     });
-    it("TP2 to TP3 (closed switch) cannot be resolved (invalid, no beep)", () => {
+    it("TP2 to TP3 (closed switch) reads 0 Ω and beeps", () => {
       const c = makeCircuit();
       const m = measureContinuity(c, tp("TP2"), tp("TP3"));
-      // See F-001: shorted probe path is singular.
-      expect(m.valid).toBe(false);
-      expect(m.beep).toBe(false);
+      expect(m.valid).toBe(true);
+      expect(m.beep).toBe(true);
+      expect(m.resistance).toBeCloseTo(0, 6);
     });
     it("TP1 to TP2 does not beep (open fuse)", () => {
       const c = makeCircuit();

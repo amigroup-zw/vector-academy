@@ -32,7 +32,8 @@ Vector is a **DC resistive circuit simulator** using Modified Nodal Analysis
 - **DC voltage**: voltmeter modeled as 10 MΩ load between probe nodes;
   solve with sources enabled.
 - **Resistance**: 1 V test source between probe nodes, sources disabled;
-  `R = 1 / |I_test|`. Open circuit → overload (OL).
+  `R = 1 / |I_test|`. Open circuit → overload (OL). Shorted (zero-resistance)
+  path between probes → `0 Ω` (see `areProbesShorted`).
 - **Continuity**: resistance measurement compared against a threshold
   (default 50 Ω); beep if `R <= threshold`.
 
