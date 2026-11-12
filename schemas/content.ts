@@ -300,6 +300,16 @@ export const LessonContentDocumentSchema = z.object({
   objectives: z.array(LessonObjectiveSchema).min(1),
   blocks: z.array(ContentBlockSchema).min(1),
   references: z.array(ReferenceItemSchema).default([]),
+  provenance: z
+    .object({
+      origin: z.enum(["authored", "migrated"]).default("authored"),
+      sourceLessonId: z.string().optional(),
+      migratedAt: z.string().optional(),
+      /** True when the document still needs a subject-matter review. */
+      requiresReview: z.boolean().default(false),
+      note: z.string().optional(),
+    })
+    .default({ origin: "authored", requiresReview: false }),
   review: z.object({
     reviewer: z.string().default("unreviewed"),
     reviewDate: z.string().optional(),

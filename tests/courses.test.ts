@@ -41,18 +41,27 @@ describe("knowledge check reasoning metadata", () => {
     expect(parsed.reasoningCriteria).toEqual([]);
   });
 
-  it("structured pilot lessons contain checks with progressive hints and misconceptions", () => {
-    const docs = lessonDocuments;
-    expect(docs.length).toBeGreaterThanOrEqual(4);
-    const withHints = docs.filter((d) =>
+  it("authored structured lessons contain checks with progressive hints and misconceptions", () => {
+    const authored = lessonDocuments.filter((d) => d.provenance.origin === "authored");
+    expect(authored.length).toBeGreaterThanOrEqual(4);
+    const withHints = authored.filter((d) =>
       d.blocks.some((b) => b.type === "questionSet" && b.questions.some((q) => q.hints.length > 0)),
     );
-    const withMisconceptions = docs.filter((d) =>
+    const withMisconceptions = authored.filter((d) =>
       d.blocks.some((b) => b.type === "questionSet" && b.questions.some((q) => Object.keys(q.misconceptions).length > 0)),
     );
-    expect(withHints.length).toBe(docs.length);
-    expect(withMisconceptions.length).toBe(docs.length);
-    const withReasoning = docs.filter((d) => d.blocks.some((b) => b.type === "openResponse"));
-    expect(withReasoning.length).toBe(docs.length);
+    expect(withHints.length).toBe(authored.length);
+    expect(withMisconceptions.length).toBe(authored.length);
+    const withReasoning = authored.filter((d) => d.blocks.some((b) => b.type === "openResponse"));
+    expect(withReasoning.length).toBe(authored.length);
+  });
+
+  it("migrated lessons are flagged for technical review", () => {
+    const migrated = lessonDocuments.filter((d) => d.provenance.origin === "migrated");
+    expect(migrated.length).toBeGreaterThan(0);
+    for (const d of migrated) {
+      expect(d.provenance.requiresReview, d.id).toBe(true);
+      expect(d.review.status, d.id).not.toBe("approved");
+    }
   });
 });

@@ -1,21 +1,31 @@
 // src/data/lessonContent.ts
-// Structured lesson content documents, loaded from content/lessons/.
+// Structured lesson content register.
 //
-// Content lives in data files so that subject experts can contribute lessons
-// without editing presentation or application code. Documents are validated
-// against schemas/content.ts at load time.
+// Documents are discovered from content/lessons/*.json with an eager glob, so a
+// subject expert can add a file and have it appear in the platform without
+// editing application code. Every document is validated against
+// schemas/content.ts at load time: an invalid document fails the build.
 
 import { LessonContentDocumentSchema, type LessonContentDocument } from "../../schemas/content";
-import irradianceJson from "../../content/lessons/solar-irradiance-and-insolation.json";
-import conversionJson from "../../content/lessons/pv-photovoltaic-conversion.json";
-import stringSizingJson from "../../content/lessons/pv-string-sizing.json";
-import arrayFaultsJson from "../../content/lessons/pv-array-faults.json";
 
-const documents: unknown[] = [irradianceJson, conversionJson, stringSizingJson, arrayFaultsJson];
+const modules = import.meta.glob("../../content/lessons/*.json", {
+  eager: true,
+  import: "default",
+}) as Record<string, unknown>;
 
-export const lessonDocuments: LessonContentDocument[] = documents.map((d) =>
-  LessonContentDocumentSchema.parse(d) as LessonContentDocument,
-);
+export const lessonDocuments: LessonContentDocument[] = Object.entries(modules)
+  .map(([path, raw]) => {
+    const parsed = LessonContentDocumentSchema.safeParse(raw);
+    if (!parsed.success) {
+      throw new Error(
+        `Invalid lesson content document ${path}: ${parsed.error.issues
+          .map((i) => `${i.path.join(".")} ${i.message}`)
+          .join("; ")}`,
+      );
+    }
+    return parsed.data as LessonContentDocument;
+  })
+  .sort((a, b) => a.id.localeCompare(b.id));
 
 const byId = new Map(lessonDocuments.map((d) => [d.id, d]));
 
@@ -42,4 +52,9 @@ export function assessedObjectives(doc: LessonContentDocument): string[] {
 export function unassessedObjectives(doc: LessonContentDocument): string[] {
   const assessed = new Set(assessedObjectives(doc));
   return doc.objectives.map((o) => o.id).filter((id) => !assessed.has(id));
+}
+
+/** Documents that still need subject-matter review. */
+export function documentsRequiringReview(): LessonContentDocument[] {
+  return lessonDocuments.filter((d) => d.provenance.requiresReview || d.review.status !== "approved");
 }

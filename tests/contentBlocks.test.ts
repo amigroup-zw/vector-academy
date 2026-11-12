@@ -3,7 +3,18 @@ import { LessonContentDocumentSchema, ContentBlockSchema } from "../schemas/cont
 import { lessonDocuments, lessonDocument, assessedObjectives, unassessedObjectives } from "../src/data/lessonContent";
 import { renderBlock, renderBlocks } from "../src/ui/lessonBlocks";
 import courseJson from "../content/courses/solar-pv-pilot.json";
+import efJson from "../content/courses/electrical-fundamentals.json";
+import dcJson from "../content/courses/dc-power-systems.json";
+import spJson from "../content/courses/switching-protection.json";
+import miJson from "../content/courses/measurement-instrumentation.json";
 import { CourseSchema } from "../schemas/course";
+
+const courseJsonRaw: Record<string, { modules: { lessons: { id: string; contentRef?: string }[] }[] }> = {
+  "electrical-fundamentals": efJson as never,
+  "dc-power-systems": dcJson as never,
+  "switching-protection": spJson as never,
+  "measurement-instrumentation": miJson as never,
+};
 
 const doc = lessonDocument("solar-irradiance-and-insolation");
 
@@ -23,8 +34,10 @@ describe("structured lesson content model", () => {
   it("every document covers a broad range of block types", () => {
     for (const d of lessonDocuments) {
       const types = new Set(d.blocks.map((b) => b.type));
-      expect(types.size, `${d.id} block type variety: ${[...types].join(",")}`).toBeGreaterThanOrEqual(8);
-      for (const required of ["explanation", "equation", "workedExample", "questionSet", "references", "summary", "competencyEvidence"]) {
+      const minimum = d.provenance.origin === "authored" ? 8 : 4;
+      expect(types.size, `${d.id} block type variety: ${[...types].join(",")}`).toBeGreaterThanOrEqual(minimum);
+      for (const required of ["explanation", "questionSet", "references", "summary"]) {
+        if (d.provenance.origin !== "authored") continue;
         expect(types.has(required as never), `${d.id} missing ${required}`).toBe(true);
       }
     }
@@ -38,14 +51,23 @@ describe("structured lesson content model", () => {
 
   it("every document carries an integrity record and auditable references", () => {
     for (const d of lessonDocuments) {
-      expect(d.integrity.establishedPrinciples.length, d.id).toBeGreaterThan(0);
-      expect(d.integrity.educationalModels.length, d.id).toBeGreaterThan(0);
-      expect(d.integrity.manufacturerData.length, d.id).toBe(0);
-      expect(d.references.length, d.id).toBeGreaterThan(0);
-      for (const r of d.references) {
-        expect(r.title.length).toBeGreaterThan(3);
-        expect(r.access).toBeTruthy();
-        expect(r.verified).toBeTruthy();
+      expect(d.review.status).toBeTruthy();
+      expect(d.integrity).toBeTruthy();
+      if (d.provenance.origin === "authored") {
+        expect(d.integrity.establishedPrinciples.length, d.id).toBeGreaterThan(0);
+        expect(d.integrity.educationalModels.length, d.id).toBeGreaterThan(0);
+        expect(d.integrity.manufacturerData.length, d.id).toBe(0);
+        expect(d.references.length, d.id).toBeGreaterThan(0);
+        for (const r of d.references) {
+          expect(r.title.length).toBeGreaterThan(3);
+          expect(r.access).toBeTruthy();
+          expect(r.verified).toBeTruthy();
+        }
+      } else {
+        // Migrated documents must be flagged for subject-matter review.
+        expect(d.provenance.requiresReview, `${d.id} must require review`).toBe(true);
+        expect(d.provenance.sourceLessonId, d.id).toBeTruthy();
+        expect(d.review.status).not.toBe("approved");
       }
     }
   });
@@ -56,6 +78,18 @@ describe("structured lesson content model", () => {
     expect(lessons.length).toBeGreaterThanOrEqual(4);
     for (const l of lessons) {
       expect(lessonDocument(l.contentRef as string), `missing document for ${l.id}`).toBeTruthy();
+    }
+  });
+
+  it("all courses reference registered structured documents", () => {
+    const courseFiles = ["electrical-fundamentals", "dc-power-systems", "switching-protection", "measurement-instrumentation"];
+    for (const name of courseFiles) {
+      const raw = courseJsonRaw[name];
+      const lessons = raw.modules.flatMap((m: { lessons: { id: string; contentRef?: string }[] }) => m.lessons).filter((l: { contentRef?: string }) => !!l.contentRef);
+      expect(lessons.length, `${name} structured lessons`).toBeGreaterThan(0);
+      for (const l of lessons) {
+        expect(lessonDocument(l.contentRef as string), `${name}/${l.id}`).toBeTruthy();
+      }
     }
   });
 

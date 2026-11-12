@@ -610,6 +610,13 @@ function renderStructuredLesson(lesson: { id: string; title: string; type: strin
 
       <div class="lesson-layout">
         <article class="card lesson-body">
+          ${doc.provenance.requiresReview
+            ? alert({
+                tone: "warning",
+                title: "Lesson pending technical review",
+                body: doc.provenance.note ?? "This lesson was migrated from the legacy content set and has not yet been restructured and classified by a subject-matter reviewer.",
+              })
+            : ""}
           ${doc.prerequisites.length ? `<section class="lesson-section"><h2>Prerequisites</h2><ul class="key-points">${doc.prerequisites.map((p) => `<li>${p}</li>`).join("")}</ul></section>` : ""}
           <section class="lesson-section">
             <h2>Learning objectives</h2>
@@ -702,6 +709,8 @@ function renderStudio(): void {
           <h2 class="card-title">Pipeline status</h2>
           <dl class="dl">
             <div><dt>Structured lesson documents</dt><dd class="mono">${docs.length}</dd></div>
+            <div><dt>Authored (reviewed standard)</dt><dd class="mono">${docs.filter((d) => d.provenance.origin === "authored").length}</dd></div>
+            <div><dt>Migrated (pending review)</dt><dd class="mono">${docs.filter((d) => d.provenance.origin === "migrated").length}</dd></div>
             <div><dt>Lessons using structured content</dt><dd class="mono">${structuredLessons.length}</dd></div>
             <div><dt>Lessons still using legacy text</dt><dd class="mono">${legacyLessons.length}</dd></div>
             <div><dt>Block types available</dt><dd class="mono">18</dd></div>
@@ -728,10 +737,12 @@ function renderStudio(): void {
           <ol class="small">
             <li>Export a document as JSON from the register below.</li>
             <li>Edit the content in any text editor; every block is schema-validated.</li>
-            <li>Place the file in <span class="mono">content/lessons/</span> and register it in <span class="mono">src/data/lessonContent.ts</span>.</li>
+            <li>Place the file in <span class="mono">content/lessons/</span> — it is discovered automatically, with no code change required.</li>
+            <li>Link it to a course with <span class="mono">contentRef</span> on the course lesson entry.</li>
             <li>Run <span class="mono">npm test</span> — the content tests validate blocks, objective coverage and integrity metadata.</li>
+            <li>Convert remaining legacy lessons with <span class="mono">npm run content:migrate</span>, then upgrade each migrated document to the authored standard and clear its review flag.</li>
           </ol>
-          <p class="small muted">A lesson is linked to a course by adding <span class="mono">contentRef</span> to the course lesson entry.</p>
+          <p class="small muted">Migrated documents are automatically flagged <strong>review required</strong> and are labelled as such in the learner view: a mechanical conversion cannot classify technical claims, so the reviewer must do that before publication.</p>
         </article>
       </div>
 
@@ -741,6 +752,8 @@ function renderStudio(): void {
             <div><h2 class="card-title">${d.title}</h2><p class="card-sub">${d.id} · ${d.courseId} / ${d.moduleId} · ~${d.estimatedMinutes} min · v${d.review.reviewVersion}</p></div>
             <div class="row">
               ${badgeHtml(`${d.objectives.length} objectives`, "info")}
+              ${badgeHtml(d.provenance.origin === "authored" ? "Authored" : "Migrated", d.provenance.origin === "authored" ? "success" : "warning")}
+              ${d.provenance.requiresReview ? badgeHtml("Review required", "warning") : ""}
               <button class="btn btn-sm btn-secondary" data-studio-export="${d.id}" type="button">Export JSON</button>
             </div>
           </div>

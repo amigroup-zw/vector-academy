@@ -11,7 +11,10 @@
     "Perform insulation resistance and earth resistance testing",
     "Select instrument category and safe measurement practice"
   ],
-  "prerequisites": ["Electrical Fundamentals and Safe Fault-Finding (Modules 1-2)", "Basic algebra"],
+  "prerequisites": [
+    "Electrical Fundamentals and Safe Fault-Finding (Modules 1-2)",
+    "Basic algebra"
+  ],
   "estimatedHours": 8,
   "modules": [
     {
@@ -23,59 +26,94 @@
           "id": "mi-l1",
           "title": "DMM Architecture and ADC",
           "type": "lesson",
-          "content": "A digital multimeter (DMM) uses an analogue-to-digital converter (ADC) with a reference. Voltage measurement: input divider + ADC. Current: shunt resistor + ADC, measuring voltage across the shunt. Resistance: constant current source + ADC measuring voltage across the unknown.\n\nResolution is determined by ADC bits (e.g., 4.5 digit = 20000 counts). Accuracy is specified as % of reading + % of range + counts. Sampling rate and integration time (NPLC) affect noise rejection.",
-          "outcomes": ["Describe DMM architecture", "Explain ADC resolution", "Interpret accuracy specification"],
+          "content": "",
+          "outcomes": [
+            "Describe DMM architecture",
+            "Explain ADC resolution",
+            "Interpret accuracy specification"
+          ],
           "knowledgeChecks": [
             {
               "id": "mi-kc1",
               "question": "A 4.5-digit DMM on 20 V range has resolution approximately:",
-              "options": ["0.001 V", "0.0001 V", "0.01 V", "0.1 V"],
+              "options": [
+                "0.001 V",
+                "0.0001 V",
+                "0.01 V",
+                "0.1 V"
+              ],
               "correctIndex": 0,
               "explanation": "20000 counts over 20 V = 0.001 V per count."
             },
             {
               "id": "mi-kc2",
               "question": "Accuracy stated as '0.5% + 2 counts' means:",
-              "options": ["Only percentage error", "Percentage of reading plus fixed counts", "Only fixed counts", "Resolution"],
+              "options": [
+                "Only percentage error",
+                "Percentage of reading plus fixed counts",
+                "Only fixed counts",
+                "Resolution"
+              ],
               "correctIndex": 1,
               "explanation": "Percentage of reading plus fixed digit counts."
             }
           ],
-          "estimatedMinutes": 20
+          "estimatedMinutes": 20,
+          "contentRef": "measurement-instrumentation-mi-l1"
         },
         {
           "id": "mi-l2",
           "title": "Input Impedance and Burden Voltage",
           "type": "lesson",
-          "content": "Voltage mode input impedance (typically 10 MΩ) forms a divider with the source resistance. Measured voltage V_m = V_s * R_m / (R_s + R_m). Error is significant when R_s is comparable to R_m.\n\nCurrent mode burden voltage: the voltage drop across the shunt at full scale (e.g., 0.2 V at 10 A). Burden voltage affects the circuit under test and can cause errors in low-voltage circuits.",
-          "outcomes": ["Calculate loading error", "Explain burden voltage", "Identify when loading matters"],
+          "content": "",
+          "outcomes": [
+            "Calculate loading error",
+            "Explain burden voltage",
+            "Identify when loading matters"
+          ],
           "knowledgeChecks": [
             {
               "id": "mi-kc3",
               "question": "A voltmeter with 10 MΩ input impedance measuring a 1 MΩ source gives:",
-              "options": ["No error", "Significant loading error (~9%)", "Infinite voltage", "Zero voltage"],
+              "options": [
+                "No error",
+                "Significant loading error (~9%)",
+                "Infinite voltage",
+                "Zero voltage"
+              ],
               "correctIndex": 1,
               "explanation": "V_m = V_s * 10/(1+10) = 0.909 V_s, ~9.1% error."
             }
           ],
-          "estimatedMinutes": 20
+          "estimatedMinutes": 20,
+          "contentRef": "measurement-instrumentation-mi-l2"
         },
         {
           "id": "mi-l3",
           "title": "True RMS vs Averaging",
           "type": "lesson",
-          "content": "Averaging meters assume sinusoidal waveforms and measure average rectified value scaled by 1.11. True RMS meters compute the root-mean-square of the actual waveform. For non-sinusoidal waveforms (VFD output, switched supplies), averaging meters give incorrect results.\n\nCrest factor (peak/RMS) indicates waveform distortion. A meter's crest factor rating (e.g., 3:1) limits accurate measurement of distorted waveforms.",
-          "outcomes": ["Distinguish True RMS from averaging", "Explain crest factor", "Identify when averaging fails"],
+          "content": "",
+          "outcomes": [
+            "Distinguish True RMS from averaging",
+            "Explain crest factor",
+            "Identify when averaging fails"
+          ],
           "knowledgeChecks": [
             {
               "id": "mi-kc4",
               "question": "For a square wave, an averaging meter (sinusoidal scaling) will:",
-              "options": ["Read correctly", "Read low", "Read high", "Read zero"],
+              "options": [
+                "Read correctly",
+                "Read low",
+                "Read high",
+                "Read zero"
+              ],
               "correctIndex": 1,
               "explanation": "Averaging meters underestimate non-sinusoidal waveforms."
             }
           ],
-          "estimatedMinutes": 15
+          "estimatedMinutes": 15,
+          "contentRef": "measurement-instrumentation-mi-l3"
         }
       ]
     },
@@ -88,52 +126,82 @@
           "id": "mi-l4",
           "title": "2-Wire vs 4-Wire (Kelvin) Resistance",
           "type": "lesson",
-          "content": "2-wire measurement includes lead and contact resistance in the result. For low resistances (< 1 Ω), this error is significant. 4-wire (Kelvin) measurement uses separate current-carrying and voltage-sensing leads; lead resistance is eliminated.\n\nKelvin clips connect both current and voltage contacts at the same point on the device under test. Essential for measuring shunts, busbars and cable joints.",
-          "outcomes": ["Explain 2-wire error", "Explain 4-wire principle", "Identify when Kelvin is needed"],
+          "content": "",
+          "outcomes": [
+            "Explain 2-wire error",
+            "Explain 4-wire principle",
+            "Identify when Kelvin is needed"
+          ],
           "knowledgeChecks": [
             {
               "id": "mi-kc5",
               "question": "4-wire measurement eliminates:",
-              "options": ["Temperature effects", "Lead and contact resistance", "Source resistance", "Meter calibration error"],
+              "options": [
+                "Temperature effects",
+                "Lead and contact resistance",
+                "Source resistance",
+                "Meter calibration error"
+              ],
               "correctIndex": 1,
               "explanation": "Separate sense leads eliminate lead/contact resistance."
             }
           ],
-          "estimatedMinutes": 20
+          "estimatedMinutes": 20,
+          "contentRef": "measurement-instrumentation-mi-l4"
         },
         {
           "id": "mi-l5",
           "title": "Insulation Resistance Testing",
           "type": "lesson",
-          "content": "Insulation resistance (IR) testing applies a DC voltage (typically 250/500/1000 V) and measures leakage current. Result in MΩ. Minimum acceptable values depend on voltage rating and standard (e.g., > 1 MΩ for low voltage). \n\nPolarisation index (PI) = IR at 10 min / IR at 1 min; PI > 2 indicates good insulation. Factors: temperature, humidity, contamination. Never test live circuits.",
-          "outcomes": ["Explain IR testing", "Interpret MΩ values", "Define polarisation index"],
+          "content": "",
+          "outcomes": [
+            "Explain IR testing",
+            "Interpret MΩ values",
+            "Define polarisation index"
+          ],
           "knowledgeChecks": [
             {
               "id": "mi-kc6",
               "question": "Polarisation index (PI) is the ratio of:",
-              "options": ["Voltage to current", "IR at 10 min to IR at 1 min", "Resistance to capacitance", "Temperature to humidity"],
+              "options": [
+                "Voltage to current",
+                "IR at 10 min to IR at 1 min",
+                "Resistance to capacitance",
+                "Temperature to humidity"
+              ],
               "correctIndex": 1,
               "explanation": "PI = IR(10min)/IR(1min)."
             }
           ],
-          "estimatedMinutes": 20
+          "estimatedMinutes": 20,
+          "contentRef": "measurement-instrumentation-mi-l5"
         },
         {
           "id": "mi-l6",
           "title": "Earth Resistance Testing",
           "type": "lesson",
-          "content": "Earth (ground) electrode resistance is measured by fall-of-potential method: inject current between the electrode under test and a remote current electrode; measure voltage between the test electrode and a potential electrode at 62% of the distance. Result should be < 1 Ω (or per standard, e.g., < 5 Ω for TT systems).\n\nClamp-on earth testers measure without disconnecting. Soil resistivity (Wenner method) informs electrode design.",
-          "outcomes": ["Describe fall-of-potential method", "State acceptable earth resistance", "Explain clamp-on method"],
+          "content": "",
+          "outcomes": [
+            "Describe fall-of-potential method",
+            "State acceptable earth resistance",
+            "Explain clamp-on method"
+          ],
           "knowledgeChecks": [
             {
               "id": "mi-kc7",
               "question": "In fall-of-potential testing, the potential electrode is placed at approximately:",
-              "options": ["10% of the distance", "38% of the distance", "62% of the distance", "90% of the distance"],
+              "options": [
+                "10% of the distance",
+                "38% of the distance",
+                "62% of the distance",
+                "90% of the distance"
+              ],
               "correctIndex": 2,
               "explanation": "Potential electrode at ~62% of the current electrode distance."
             }
           ],
-          "estimatedMinutes": 20
+          "estimatedMinutes": 20,
+          "contentRef": "measurement-instrumentation-mi-l6"
         }
       ]
     },
@@ -146,44 +214,69 @@
           "id": "mi-l7",
           "title": "Measurement Uncertainty",
           "type": "lesson",
-          "content": "Uncertainty combines Type A (statistical, from repeated measurements) and Type B (from specifications, calibration). Combined uncertainty u_c = sqrt(u_A² + u_B²). Expanded uncertainty U = k * u_c (k=2 for 95% confidence).\n\nError propagation: for R = V/I, relative uncertainty u_R/R = sqrt((u_V/V)² + (u_I/I)²). Always state measurement result with uncertainty.",
-          "outcomes": ["Define Type A and Type B uncertainty", "Calculate combined and expanded uncertainty", "Propagate uncertainty"],
+          "content": "",
+          "outcomes": [
+            "Define Type A and Type B uncertainty",
+            "Calculate combined and expanded uncertainty",
+            "Propagate uncertainty"
+          ],
           "knowledgeChecks": [
             {
               "id": "mi-kc8",
               "question": "Expanded uncertainty with k=2 corresponds to approximately:",
-              "options": ["68% confidence", "90% confidence", "95% confidence", "99% confidence"],
+              "options": [
+                "68% confidence",
+                "90% confidence",
+                "95% confidence",
+                "99% confidence"
+              ],
               "correctIndex": 2,
               "explanation": "k=2 gives ~95% confidence."
             }
           ],
-          "estimatedMinutes": 20
+          "estimatedMinutes": 20,
+          "contentRef": "measurement-instrumentation-mi-l7"
         },
         {
           "id": "mi-l8",
           "title": "Instrument Safety and Category Ratings",
           "type": "lesson",
-          "content": "IEC 61010 categories (CAT I-IV) define transient withstand capability. CAT III (distribution) and CAT IV (origin/utility) require higher energy withstand. Using an underrated meter on a high-energy circuit can cause arc flash and meter destruction.\n\nFuse protection in the meter (HRC fuses) protects against overcurrent. Inspect leads for damage; never use damaged leads.",
-          "outcomes": ["State CAT I-IV", "Match meter to category", "Recognise arc flash risk"],
+          "content": "",
+          "outcomes": [
+            "State CAT I-IV",
+            "Match meter to category",
+            "Recognise arc flash risk"
+          ],
           "knowledgeChecks": [
             {
               "id": "mi-kc9",
               "question": "A meter used at a main distribution board should be rated at least:",
-              "options": ["CAT I", "CAT II", "CAT III", "CAT IV"],
+              "options": [
+                "CAT I",
+                "CAT II",
+                "CAT III",
+                "CAT IV"
+              ],
               "correctIndex": 2,
               "explanation": "Distribution boards require CAT III or higher."
             }
           ],
-          "estimatedMinutes": 15
+          "estimatedMinutes": 15,
+          "contentRef": "measurement-instrumentation-mi-l8"
         },
         {
           "id": "mi-l9",
           "title": "Calibration and Traceability",
           "type": "lesson",
-          "content": "Calibration compares an instrument against a standard of known accuracy. Traceability links the standard to national/international standards (e.g., via accredited labs). Calibration intervals depend on usage, environment and criticality.\n\nAdjustment (trimming) is separate from calibration (comparison). A calibration certificate states as-found and as-left values.",
-          "outcomes": ["Explain calibration", "Define traceability", "Distinguish calibration from adjustment"],
+          "content": "",
+          "outcomes": [
+            "Explain calibration",
+            "Define traceability",
+            "Distinguish calibration from adjustment"
+          ],
           "knowledgeChecks": [],
-          "estimatedMinutes": 15
+          "estimatedMinutes": 15,
+          "contentRef": "measurement-instrumentation-mi-l9"
         }
       ]
     }
@@ -191,6 +284,10 @@
   "reviewer": "unreviewed",
   "reviewDate": "2026-11-12",
   "reviewVersion": "1.0.0",
-  "technicalReferences": ["IEC 61010", "GUM (Guide to Uncertainty in Measurement)", "Simplified educational DC circuit model"],
+  "technicalReferences": [
+    "IEC 61010",
+    "GUM (Guide to Uncertainty in Measurement)",
+    "Simplified educational DC circuit model"
+  ],
   "limitationNotice": "Educational content. Not a professional qualification."
 }

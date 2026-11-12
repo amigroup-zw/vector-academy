@@ -263,11 +263,39 @@ This satisfies the requirement that a subject expert can contribute content
 without editing application code: content is a data file, validated by schema at
 build time and checked by the content test suite.
 
-### 7.3 Deliberately not done in this phase
+### 7.3 Programme-wide migration (Phase 10)
+
+A reproducible, idempotent migration tool (`build/migrate-legacy-content.mjs`,
+run with `npm run content:migrate`, dry-run with `npm run content:migrate:dry`)
+converts every remaining legacy text lesson into a structured document:
+
+- **39 documents migrated**, taking the total register to **43** (4 authored,
+  39 migrated). Only laboratory and assessment lessons remain on the legacy
+  path (6 lessons), because they are practical or assessed activities rather
+  than prose.
+- Each migrated document carries objectives derived from the lesson outcomes, an
+  explanation block from the legacy body, a question set from the existing
+  knowledge checks (mapped to objectives), an applied open response with
+  criteria, a summary, and a references block from the course-level reference
+  list.
+- **Provenance is recorded, and the review requirement is visible.** Every
+  migrated document is marked `provenance.origin = "migrated"` and
+  `provenance.requiresReview = true`, and the learner view shows a
+  "Lesson pending technical review" banner. A mechanical conversion cannot
+  classify claims into principles, models and illustrative data, so the
+  reviewer must do that before a migrated document may be published.
+- **Content discovery no longer requires a code change.** The register uses an
+  eager `import.meta.glob` over `content/lessons/*.json`, so dropping a file
+  into the folder registers it. Every document is schema-validated at load, so
+  an invalid document fails the build.
+
+### 7.4 Deliberately not done in this phase
 - A full in-browser authoring editor (WYSIWYG) — the file-based contribution
   workflow with schema validation is the agreed route for now.
-- Conversion of the remaining 45 legacy lessons across the other courses; the
-  Solar PV pilot is converted first to validate the standard, as agreed.
+- The **content upgrade** of the 39 migrated documents to the authored standard
+  (restructured foundations, mathematics, worked examples, misconceptions,
+  classified integrity records, verified references). That is subject-matter
+  review work, queued behind this mechanical conversion.
 - No change to the visual design tokens or the engine.
 
 ---
