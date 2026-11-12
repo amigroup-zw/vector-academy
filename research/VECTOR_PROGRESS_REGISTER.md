@@ -6,8 +6,8 @@
 |---|---|---|
 | Existing project audit (VP-001/VP-002) | **Verified and completed** | Engine, PWA shell, course/lab prototype, schemas, 25 tests passing; preserved as foundation. |
 | Initial execution plan | **Verified and completed** | `research/VECTOR_INITIAL_EXECUTION_PLAN.md` |
-| Phase 1 source discovery (broad, all categories) | **Partially completed** | Expanded verified batch (30 sources) across OER (DC/AC circuits, physics, textbooks), safety (OSHA, HSE, ESF, EU/CENELEC overview), manufacturer refs (Siemens, Schneider, Fluke), standards context (IEC 60034/60947/60364 overviews), simulators (Falstad, PhET, Tinkercad, OpenPLC v3/v4), and licensing policy; see register. |
-| `VECTOR_SOURCE_REGISTER.xlsx` / CSV | **Partially completed** | 30 verified/partially verified entries in `research/` and `research/data/`. Target 100–150 not yet reached. |
+| Phase 1 source discovery (broad, all categories) | **Partially completed** | Expanded verified batch (40 sources) across OER (DC/AC circuits, physics, textbooks), safety (OSHA, HSE, ESF, EU/CENELEC overview), vocational (UK City & Guilds, Zimbabwe polytechnics), manufacturer refs (Siemens, Schneider, Fluke, Eaton, ABB, Rockwell), standards overviews (IEC 60034/60947/60204/60364/60479), simulators (Falstad, PhET, Tinkercad, OpenPLC v3/v4), and licensing policy; see register. |
+| `VECTOR_SOURCE_REGISTER.xlsx` / CSV | **Partially completed** | 40 verified/partially verified entries in `research/` and `research/data/`. Target 100–150 not yet reached. |
 | `VECTOR_RESEARCH_REPORT.md` | **Partially completed** | Findings updated with additional verified sources (AC OER, HSG85, ESF BPGs, PhET licensing, IEC 60364 overview, SITRAIN/SEU landscape). |
 | `VECTOR_COMPETITOR_ANALYSIS.md` | **Partially completed** | Initial landscape; additional vendor training portals noted; pricing/depth features partly unverified. |
 | `VECTOR_CONTENT_LICENSING_REGISTER.xlsx` / CSV | **Partially completed** | Categories A/B/C assigned for expanded batch; per-document/simulation-version verification ongoing. |
