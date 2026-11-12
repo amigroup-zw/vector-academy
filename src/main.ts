@@ -11,13 +11,13 @@ import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNot
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
 import { icon, type IconName } from "./ui/icons";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
-import { engineeringCompetencies, labs, virtualLabs, pathways } from "./data/program";
+import { engineeringCompetencies, labs, virtualLabs, pathways, subjectRegister } from "./data/program";
 import { engineeringProjects, projectById, type EngineeringProject } from "./data/projects";
 import { lessonDocument, lessonDocuments, assessedObjectives, unassessedObjectives, invalidLessonDocuments } from "./data/lessonContent";
 import { resolveLessonDocument } from "./data/publishedContent";
-import { renderBlocks, activateLessonBlocks } from "./ui/lessonBlocks";
+import { renderBlocks, activateLessonBlocks, labHref as resolveLabHref } from "./ui/lessonBlocks";
 import { mountStudio, unmountStudio } from "./ui/studio";
-import type { LessonContentDocument } from "../schemas/content";
+import type { LessonContentDocument, ReferenceItem } from "../schemas/content";
 
 const app = document.getElementById("app")!;
 const view = document.getElementById("view")!;
@@ -58,6 +58,29 @@ function moduleById(moduleId: string) {
   return null;
 }
 function courseById(id: string): Course | null { return courses.find((c) => c.id === id) ?? null; }
+
+/**
+ * The references of a lesson, de-duplicated.
+ *
+ * A document-level reference and a references block may carry the same item.
+ * The learner should be told how many distinct sources there are, not how
+ * many times the list repeats one.
+ */
+function distinctReferences(doc: LessonContentDocument): ReferenceItem[] {
+  const all: ReferenceItem[] = [
+    ...doc.references,
+    ...doc.blocks.flatMap((b) => (b.type === "references" ? b.items : [])),
+  ];
+  const seen = new Set<string>();
+  const out: ReferenceItem[] = [];
+  for (const r of all) {
+    const key = `${r.title}|${r.identifier ?? ""}|${r.edition ?? ""}|${r.year ?? ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(r);
+  }
+  return out;
+}
 function courseForLesson(lessonId: string): Course | null {
   for (const c of courses) {
     if (c.modules.some((m) => m.lessons.some((l) => l.id === lessonId))) return c;
@@ -72,9 +95,7 @@ function courseForModule(moduleId: string): Course | null {
 }
 function labHref(labId: string | undefined): string | null {
   if (!labId) return null;
-  const virtual = virtualLabs.find((l) => l.id === labId);
-  if (virtual) return virtual.route;
-  return `#/lab?id=${labId}`;
+  return resolveLabHref(labId);
 }
 
 function setActiveNav(route: string): void {
@@ -265,6 +286,7 @@ function route(): void | Promise<void> {
   if (path === "#/learning") return renderLearning();
   if (path === "#/library") return renderLibrary();
   if (path === "#/paths") return renderPaths();
+  if (path === "#/programme") return renderProgramme();
   if (path === "#/labs") return renderLabs();
   if (path === "#/lab" || path.startsWith("#/lab/")) {
     const labId = params.get("id") || "lamp-12v-open-fuse";
@@ -334,7 +356,7 @@ function renderHome(): void {
           ${next && nextIndex >= 0 ? progressText(((nextIndex + 1) / lessons.length) * 100, isLessonComplete(next.id)) : ""}
           <div class="row">
             <a class="btn" href="${nextHref}">${next?.type === "lab" && next.labId ? "Start laboratory" : "Continue lesson"}</a>
-            <a class="btn btn-secondary" href="#/module?id=m3">Module overview</a>
+            <a class="btn btn-secondary" href="#/module?id=ef-m3">Module overview</a>
             <a class="btn btn-ghost" href="#/paths">Path status</a>
           </div>
         </article>
@@ -352,7 +374,7 @@ function renderHome(): void {
           <div class="card-header"><div><h2 class="card-title">Practical readiness</h2><p class="card-sub">Safety sequence</p></div><span data-nav-icon="shield"></span></div>
           <div class="stack">
             ${["Identify supply", "Isolate supply", "Verify isolation"].map((step, i) => {
-              const complete = progress.completedLessons.includes(["l1", "l5", "l6", "l7"][i] ?? "");
+              const complete = progress.completedLessons.includes(["ef-l1", "ef-l5", "ef-l6", "ef-l7"][i] ?? "");
               return `<div class="row-between"><span>${step}</span>${badgeHtml(complete ? "Ready" : "Pending", complete ? "success" : "warning")}</div>`;
             }).join("")}
           </div>
@@ -529,9 +551,120 @@ function renderPaths(): void {
           const complete = p.moduleIds.every((id) => { const m = moduleById(id); return m?.lessons.every((l) => isLessonComplete(l.id)); });
           const total = p.moduleIds.reduce((n, id) => n + (moduleById(id)?.lessons.length ?? 0), 0);
           const done = p.moduleIds.reduce((n, id) => n + (moduleById(id)?.lessons.filter((l) => isLessonComplete(l.id)).length ?? 0), 0);
-          return `<article class="card"><div class="card-header"><div><h2 class="card-title">${p.title}</h2><p class="card-sub">${p.description}</p></div>${badgeHtml(complete ? "Complete" : done ? "In progress" : "Available", complete ? "success" : done ? "warning" : "info")}</div><p class="small muted">${done}/${total} activities complete</p>${progressBar((done / Math.max(1, total)) * 100)}<div class="row"><a class="btn btn-secondary" href="#/learning">Open learning</a></div></article>`;
+          return `<article class="card"><div class="card-header"><div><h2 class="card-title">${p.title}</h2><p class="card-sub">${p.description}</p></div>${badgeHtml(complete ? "Complete" : done ? "In progress" : "Available", complete ? "success" : done ? "warning" : "info")}</div><p class="small muted">Level ${p.level} · ${done}/${total} activities complete</p>${progressBar((done / Math.max(1, total)) * 100)}<div class="row"><a class="btn btn-secondary" href="#/learning">Open learning</a></div></article>`;
         }).join("")}
       </div>
+    </section>
+  `;
+}
+
+/**
+ * The VECTOR programme page.
+ *
+ * Shows the whole programme as one structure: the courses that are taught,
+ * the curriculum level and strand each one occupies, the learning pathway
+ * that runs through them, and the subject register that describes the source
+ * library the programme is built from - including the subjects that are
+ * mapped but not yet authored.
+ */
+function renderProgramme(): void {
+  const totals = subjectRegister.totals;
+  const byLevel = new Map<number, Course[]>();
+  for (const c of courses) {
+    const level = c.vector.level;
+    if (!byLevel.has(level)) byLevel.set(level, []);
+    byLevel.get(level)!.push(c);
+  }
+  const levels = [...byLevel.keys()].sort((a, b) => a - b);
+  const levelNames: Record<number, string> = {
+    1: "Foundation",
+    2: "Equipment and components",
+    3: "Safe work practices",
+    4: "Installation and systems",
+    5: "Fault diagnosis and repair",
+    6: "Advanced industrial systems",
+  };
+
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Curriculum architecture</span>
+          <h1 class="page-title">The VECTOR programme</h1>
+          <p class="page-sub">Every course declares the VECTOR curriculum level and strand it occupies, the blueprint modules it delivers, the delivery tier that determines what it can evidence, and the source documents it was built from.</p>
+        </div>
+        <a class="btn btn-secondary" href="#/library">Course library</a>
+      </div>
+
+      <div class="grid grid-3">
+        <article class="card">
+          <h2 class="card-title">Programme coverage</h2>
+          <ul class="clean">
+            <li><strong>${courses.length}</strong> courses published</li>
+            <li><strong>${allLessons().length}</strong> learning activities</li>
+            <li><strong>${engineeringCompetencies.length}</strong> competencies addressed</li>
+            <li><strong>${pathways.length}</strong> pathway stages</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h2 class="card-title">Source library</h2>
+          <ul class="clean">
+            <li><strong>${totals.subjects}</strong> subjects</li>
+            <li><strong>${totals.documents}</strong> source documents</li>
+            <li><strong>${totals.pages.toLocaleString()}</strong> pages</li>
+            <li><strong>${totals.extractedDocuments}</strong> documents with extracted text</li>
+          </ul>
+          <p class="small muted">${totals.authoredSubjects} subjects are taught, ${totals.mappedSubjects} are mapped and awaiting authoring.</p>
+        </article>
+        <article class="card">
+          <h2 class="card-title">Delivery tiers</h2>
+          <ul class="clean">
+            ${[...new Set(courses.map((c) => c.vector.deliveryTier))].map((t) => `<li>${t}</li>`).join("")}
+          </ul>
+          <p class="small muted">A delivery tier sets the limit of what a course can evidence. Simulation evidences simulated competence only.</p>
+        </article>
+      </div>
+
+      ${levels.map((level) => `
+        <article class="card">
+          <div class="card-header">
+            <div><h2 class="card-title">Level ${level} — ${levelNames[level] ?? "Programme"}</h2><p class="card-sub">${byLevel.get(level)!.length} course(s) at this level</p></div>
+          </div>
+          <div class="stack">
+            ${byLevel.get(level)!.map((c) => `
+              <div class="row-between" style="align-items:flex-start">
+                <div>
+                  <strong><a href="#/course?id=${c.id}">${c.title}</a></strong>
+                  <p class="small muted">${c.vector.strand} · ${c.vector.deliveryTier}</p>
+                  <p class="small muted">Blueprint modules: ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"}</p>
+                </div>
+                ${badgeHtml(`${c.modules.length} modules`, "neutral")}
+              </div>
+            `).join("")}
+          </div>
+        </article>
+      `).join("")}
+
+      <article class="card">
+        <div class="card-header">
+          <div><h2 class="card-title">VECTOR subject register</h2><p class="card-sub">${totals.subjects} subjects in the source library, ${totals.documents} documents, ${totals.pages.toLocaleString()} pages</p></div>
+        </div>
+        <div class="stack">
+          ${subjectRegister.subjects.map((s) => `
+            <div class="row-between" style="align-items:flex-start">
+              <div>
+                <strong>${s.title}</strong>
+                <p class="small muted">${s.documents} documents · ${s.pages.toLocaleString()} pages · ${s.extractedDocuments} extracted · ${s.laboratoryHandouts} laboratory handouts · ${s.assessmentDocuments} assessment documents</p>
+                <p class="small muted">${s.note}</p>
+              </div>
+              <div class="row">
+                ${s.courseId ? `<a class="btn btn-sm btn-secondary" href="#/course?id=${s.courseId}">Open course</a>` : ""}
+                ${badgeHtml(s.status === "authored" ? "Taught" : s.status === "partially-authored" ? "Partly taught" : "Mapped", s.status === "authored" ? "success" : s.status === "partially-authored" ? "warning" : "neutral")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </article>
     </section>
   `;
 }
@@ -550,7 +683,7 @@ function renderModule(id: string): void {
         ${module.lessons.map((l) => `
           <article class="card">
             <div class="card-header"><div><h2 class="card-title">${l.title}</h2><p class="card-sub">${l.type}${l.estimatedMinutes ? ` · ~${l.estimatedMinutes} min` : ""}</p></div>${isLessonComplete(l.id) ? badgeHtml("Complete", "success") : badgeHtml("Pending", "neutral")}</div>
-            <p class="muted">${l.content.split("\n")[0]}</p>
+            <p class="muted">${l.content.split("\n")[0] || l.outcomes[0] || ""}</p>
             <div class="row"><a class="btn btn-secondary" href="#/lesson?id=${l.id}">Open lesson</a>${l.type === "lab" && l.labId ? `<a class="btn" href="${labHref(l.labId) ?? "#/labs"}">Open lab</a>` : ""}</div>
           </article>`).join("")}
       </div>
@@ -579,6 +712,43 @@ function renderCourse(id: string): void {
         <article class="card"><h2 class="card-title">Prerequisites</h2><p>${c.prerequisites.join(", ")}</p><h2 class="card-title" style="margin-top:8px">Technical references</h2><p class="muted">${c.technicalReferences.join(", ")}</p></article>
         <article class="card"><h2 class="card-title">Review status</h2><p>Reviewer ${c.reviewer} · ${c.reviewDate} · v${c.reviewVersion}</p><p class="small muted">${c.limitationNotice ?? ""}</p></article>
       </div>
+      <article class="card">
+        <div class="card-header">
+          <div><h2 class="card-title">VECTOR curriculum metadata</h2><p class="card-sub">Where this course sits in the programme architecture</p></div>
+          ${badgeHtml(`Level ${c.vector.level}`, "info")}
+        </div>
+        <div class="grid grid-2">
+          <ul class="clean">
+            <li><strong>Curriculum level</strong> — ${c.vector.level}</li>
+            <li><strong>Strand</strong> — ${c.vector.strand}</li>
+            <li><strong>Blueprint modules</strong> — ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"}</li>
+            <li><strong>Delivery tier</strong> — ${c.vector.deliveryTier}</li>
+            <li><strong>Licensing category</strong> — ${c.vector.licensingCategory}</li>
+            <li><strong>Competencies addressed</strong> — ${c.vector.competencyIds.join(", ")}</li>
+          </ul>
+          <div>
+            <h3 class="card-title">Jurisdiction note</h3>
+            <p class="small">${c.vector.jurisdictionNote}</p>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-header">
+          <div><h2 class="card-title">Source documents</h2><p class="card-sub">The VECTOR source library material this course was built from, identified by SHA-256</p></div>
+          ${badgeHtml(`${c.vector.sourceDocuments.length} document(s)`, "neutral")}
+        </div>
+        <div class="stack">
+          ${c.vector.sourceDocuments.map((d) => `
+            <div class="row-between" style="align-items:flex-start">
+              <div>
+                <strong>${d.filename}</strong>
+                <p class="small muted">${d.subject} · ${d.usage.replace(/-/g, " ")} · ${d.verified.replace(/-/g, " ")}</p>
+                <p class="small muted mono">${d.documentId} · sha256 ${d.sha256.slice(0, 24)}…</p>
+              </div>
+            </div>
+          `).join("") || '<p class="small muted">No source documents declared.</p>'}
+        </div>
+      </article>
       <article class="card">
         <h2 class="card-title">Modules</h2>
         <div class="stack">
@@ -659,7 +829,7 @@ function renderStructuredLesson(
               <div><dt>Blocks</dt><dd>${doc.blocks.length}</dd></div>
               <div><dt>Objectives</dt><dd>${doc.objectives.length}</dd></div>
               <div><dt>Assessed objectives</dt><dd>${assessed.size} of ${doc.objectives.length}</dd></div>
-              <div><dt>References</dt><dd>${doc.references.length + doc.blocks.filter((b) => b.type === "references").reduce((n, b) => n + (b.type === "references" ? b.items.length : 0), 0)}</dd></div>
+              <div><dt>References</dt><dd>${distinctReferences(doc).length}</dd></div>
               <div><dt>Review status</dt><dd>${doc.review.reviewer} · ${doc.review.reviewDate ?? "—"} · v${doc.review.reviewVersion}</dd></div>
             </dl>
             ${unassessed.length ? `<p class="small" style="color:var(--warning)">Objectives without an assessment: ${unassessed.join(", ")}</p>` : `<p class="small" style="color:var(--success)">Every objective is demonstrated by at least one assessment.</p>`}
@@ -1211,7 +1381,7 @@ async function renderAssessments(): Promise<void> {
         <a class="btn" href="#/lab?id=lamp-12v-open-fuse">Practical assessment</a>
       </div>
       <div class="grid grid-2">
-        <article class="card"><h2 class="card-title">Final knowledge and practical assessment</h2><p>Complete Module 3 Lesson 10 knowledge checks and the open-fuse practical lab.</p><div class="row"><a class="btn" href="#/lesson?id=l10">Open assessment lesson</a><a class="btn btn-secondary" href="#/lab?id=lamp-12v-open-fuse">Open lab</a></div></article>
+        <article class="card"><h2 class="card-title">Final knowledge and practical assessment</h2><p>Complete Module 3 Lesson 10 knowledge checks and the open-fuse practical lab.</p><div class="row"><a class="btn" href="#/lesson?id=ef-l10">Open assessment lesson</a><a class="btn btn-secondary" href="#/lab?id=lamp-12v-open-fuse">Open lab</a></div></article>
         <article class="card"><h2 class="card-title">Practical evidence</h2><p>${passed ? "A passing practical attempt has been recorded locally." : "No passing practical attempt recorded yet."}</p><div class="row"><a class="btn btn-secondary" href="#/competencies">Review competencies</a></div></article>
       </div>
       <article class="card">
@@ -1275,7 +1445,7 @@ async function renderCompetencies(): Promise<void> {
           const rec = records[i] ?? getCompetencyRecord(spec.id);
           return `<article class="card" id="competency-${spec.id}">
             <div class="card-header">
-              <div><h2 class="card-title">${spec.name}</h2><p class="card-sub">${spec.category}${spec.requiresVerifiedPerformance ? " · supervised practical required" : ""}</p></div>
+              <div><h2 class="card-title">${spec.name}</h2><p class="card-sub"><span class="mono">${spec.id}</span> · ${spec.domain}${spec.requiresVerifiedPerformance ? " · supervised practical required" : ""}</p></div>
               ${badgeHtml(competencyHeadline(spec, rec), competencyTone(spec, rec))}
             </div>
             <div class="stack">
@@ -1371,7 +1541,7 @@ async function renderInstructor(): Promise<void> {
             const pre = rec.knowledge.status === "demonstrated" && rec.simulated.status === "demonstrated";
             return `<article class="card" style="background:var(--surface-subtle)">
               <div class="row-between">
-                <div><strong>${spec.name}</strong><p class="small muted">${spec.category} · knowledge ${rec.knowledge.status} · simulated ${rec.simulated.status}</p></div>
+                <div><strong>${spec.name}</strong><p class="small muted"><span class="mono">${spec.id}</span> · ${spec.domain} · knowledge ${rec.knowledge.status} · simulated ${rec.simulated.status}</p></div>
                 ${channelBadge(rec.verified.status)}
               </div>
               ${spec.requiresVerifiedPerformance && !pre ? `<p class="small muted" style="color:var(--warning)">Supervised practical verification requires prior knowledge and simulated evidence.</p>` : ""}

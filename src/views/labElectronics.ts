@@ -1,707 +1,719 @@
-// src/views/labElectronics.ts
-// Electronics Lab 001 — Ohm's Law investigation.
-//
-// A source-grounded laboratory built on the Vector engine (the same solver and
-// multimeter that back the DC fault-finding lab). The learner works through a
-// ten-stage workflow: understand, predict, construct, calculate, simulate,
-// measure, compare, investigate, document, transfer.
-//
-// Evidence discipline (the point of the exercise):
-//   - A prediction is recorded BEFORE the circuit is simulated, and the
-//     simulation is locked until it exists. A prediction made after the fact
-//     is not a prediction.
-//   - The comparison table shows five independent numbers: predicted,
-//     calculated, simulated, measured and inferred. Disagreement between them
-//     is the finding, not a failure.
-//   - The measured quantity is a voltage taken with the instrument; the
-//     current is inferred from it and from the resistance. Nothing is
-//     presented as "measured" that was not measured.
-//
-// All values used here are illustrative teaching values for a 12 V DC circuit.
-
-import { buildRuntimeCircuit, toggleSwitch } from "../../engine/circuit";
+import { buildRuntimeCircuit } from "../../engine/circuit";
 import { solveCircuit } from "../../engine/solver";
 import { measureVoltageDC } from "../../engine/multimeter";
-import { saveAttempt, markLabComplete, recordSimulatedEvidence } from "../storage";
-import { engineeringCompetencies } from "../data/program";
-import type { RuntimeCircuit } from "../../engine/circuit";
-import type { AttemptRecord, ActionEvent, MeasurementResult } from "../../engine/types";
+import type { CircuitDefinition, ComponentId, NodeId } from "../../engine/types";
 
-const LAB_ID = "electronics-lab-001";
-
-interface Stage {
-  key: string;
-  title: string;
-  brief: string;
+/*--------------------------------------------------------------
+  Types — pure data, no UI or DOM dependencies
+--------------------------------------------------------------*/
+interface LabComponent {
+  id: ComponentId;
+  type: "vsource" | "battery" | "resistor" | "ground" | "switch" | "lamp" | "wire";
+  label: string;
+  x: number;
+  y: number;
+  nodes: [NodeId, NodeId];
+  params: Record<string, number | string | boolean>;
+  state: Record<string, any>;
 }
 
-const STAGES: Stage[] = [
-  { key: "A", title: "Understand", brief: "Theory, objectives and the governing relationship." },
-  { key: "B", title: "Predict", brief: "Commit to a predicted voltage and current before the circuit is simulated." },
-  { key: "C", title: "Construct", brief: "Close the circuit and confirm the topology." },
-  { key: "D", title: "Calculate", brief: "Work the numbers by hand, tracking the unit at every line." },
-  { key: "E", title: "Experiment", brief: "Run the circuit in the solver and read the node voltages and branch current." },
-  { key: "F", title: "Measure", brief: "Take the voltage across R1 with the instrument." },
-  { key: "G", title: "Compare", brief: "Compare predicted, calculated, simulated, measured and inferred values." },
-  { key: "H", title: "Investigate", brief: "Explain a deviation caused by a component that is not what its marking says." },
-  { key: "I", title: "Document", brief: "Produce the record from the evidence actually captured." },
-  { key: "J", title: "Transfer", brief: "Apply the same reasoning to an unfamiliar circuit." },
-];
-
-const SUPPLY_DEFAULT = 12;
-const R1_DEFAULT = 330;
-const TRANSFER_SUPPLY = 9;
-const TRANSFER_R1 = 1500;
-
-function buildCircuit(supplyV: number, r1: number, switchClosed: boolean): RuntimeCircuit {
-  const def = {
-    id: LAB_ID,
-    nodes: ["n_pos", "n_mid", "gnd"],
-    groundNode: "gnd",
-    components: [
-      { id: "BAT", type: "battery" as const, label: "Supply", nodes: ["n_pos", "gnd"] as [string, string], params: { voltage: supplyV, internalResistance: 0 } },
-      { id: "SW", type: "switch" as const, label: "SW", nodes: ["n_pos", "n_mid"] as [string, string], initialState: { closed: switchClosed } },
-      { id: "R1", type: "resistor" as const, label: "R1", nodes: ["n_mid", "gnd"] as [string, string], params: { resistance: r1 } },
-    ],
-    testPoints: [
-      { id: "TP_POS", nodeId: "n_pos", label: "TP1 · supply +" },
-      { id: "TP_MID", nodeId: "n_mid", label: "TP2 · R1 upper terminal" },
-      { id: "TP_GND", nodeId: "gnd", label: "TP3 · 0 V reference" },
-    ],
-  };
-  return buildRuntimeCircuit(def as never);
+interface LabPrediction {
+  voltage: string | undefined;
+  current: string | undefined;
+  notes: string | undefined;
+  timestamp: string;
 }
 
-function fmt(value: number, unit: string, digits = 3): string {
-  if (!Number.isFinite(value)) return `— ${unit}`;
-  return `${value.toFixed(digits)} ${unit}`;
+interface LabCalculation {
+  id: string;
+  equation: string;
+  values: string;
+  result: string;
+  units: string;
+  timestamp: string;
 }
 
-function currentText(i: number): string {
-  const a = Math.abs(i);
-  if (a >= 1) return `${i.toFixed(3)} A`;
-  if (a >= 0.001) return `${(i * 1000).toFixed(3)} mA`;
-  return `${(i * 1e6).toFixed(3)} µA`;
+interface LabInvestigation {
+  done: boolean;
+  hypothesis: string;
+  test: string;
+  outcome: string;
 }
 
-function currentAmps(text: string): number {
-  const t = text.trim().toLowerCase();
-  const n = Number.parseFloat(t.replace(/[^0-9.eE+-]/g, ""));
-  if (!Number.isFinite(n)) return NaN;
-  if (t.includes("µa") || t.includes("ua")) return n / 1e6;
-  if (t.includes("ma")) return n / 1e3;
-  if (t.includes("ka")) return n * 1e3;
-  return n;
+interface LabTransfer {
+  answer: string;
+  done: boolean;
 }
 
+interface LabState {
+  components: LabComponent[];
+  nodes: NodeId[];
+  groundNode: NodeId;
+  nextId: number;
+  mode: "ohms-law";
+  stage: number;
+  predictions: LabPrediction[];
+  calculations: LabCalculation[];
+  investigation: LabInvestigation;
+  transfer: LabTransfer;
+  notebook: Array<{ id: string; time: string; type: string; content: string }>;
+  savedName: string;
+}
+
+function uid(prefix: string) { return prefix + "-" + Math.random().toString(36).slice(2, 8); }
+
+/*--------------------------------------------------------------
+  Entry point — render the complete source-grounded lab
+--------------------------------------------------------------*/
 export function renderElectronicsLab(container: HTMLElement): void {
-  const attemptId = "attempt-" + Math.random().toString(36).slice(2, 10);
-  const attempt: AttemptRecord = {
-    attemptId,
-    learnerId: "learner-" + Math.random().toString(36).slice(2, 10),
-    scenarioId: LAB_ID,
-    scenarioVersion: "1.0.0",
-    engineVersion: "0.1.0",
-    startedAt: new Date().toISOString(),
-    status: "in_progress",
-    actionLog: [],
-    measurements: [],
-    safetyEvents: [],
+  const state: LabState = {
+    components: [],
+    nodes: ["n0", "n1", "n2"],
+    groundNode: "n0",
+    nextId: 1,
+    mode: "ohms-law",
+    stage: 0,
+    predictions: [],
+    calculations: [],
+    investigation: { done: false, hypothesis: "", test: "", outcome: "" },
+    transfer: { answer: "", done: false },
+    notebook: [],
+    savedName: "ohms-law-" + Date.now().toString(36),
   };
 
-  let supplyV = SUPPLY_DEFAULT;
-  let r1 = R1_DEFAULT;
-  let switchClosed = false;
-  let stageIndex = 0;
-  let prediction: { voltage: number; current: number } | null = null;
-  let predictionRecordedAt: string | null = null;
-  let calculation: { voltage: number; current: number } | null = null;
-  let simulated: { voltage: number; current: number } | null = null;
-  let measuredVoltage: number | null = null;
-  let measuredAt: string | null = null;
-  let interpretation = "";
-  let investigationNote = "";
-  let transferAnswer = "";
-  let transferChecked: { ok: boolean; detail: string } | null = null;
-  let probeRed = "TP_POS";
-  let probeBlack = "TP_GND";
-  let faultApplied = false;
-
-  const log = (type: ActionEvent["type"], payload: Record<string, unknown>): void => {
-    attempt.actionLog.push({ id: "a-" + Math.random().toString(36).slice(2, 8), timestamp: new Date().toISOString(), type, payload });
-  };
-
-  const circuit = (): RuntimeCircuit => buildCircuit(supplyV, r1, switchClosed);
-
-  const solve = (): { vR: number; i: number } => {
-    const res = solveCircuit(circuit(), { sourcesEnabled: true });
-    if (!res.ok) return { vR: 0, i: 0 };
-    const vMid = res.nodeVoltages["n_mid"] ?? 0;
-    const vGnd = res.nodeVoltages["gnd"] ?? 0;
-    const i = res.resistorCurrents["R1"] ?? res.sourceCurrents["BAT"] ?? 0;
-    return { vR: vMid - vGnd, i: Math.abs(i) };
-  };
-
-  const svg = (): string => {
-    const probeNodes: Record<string, { x: number; y: number }> = {
-      TP_POS: { x: 160, y: 70 },
-      TP_MID: { x: 480, y: 70 },
-      TP_GND: { x: 320, y: 230 },
-    };
-    const red = probeNodes[probeRed];
-    const black = probeNodes[probeBlack];
-    return `<svg viewBox="0 0 640 300" role="img" aria-label="Series circuit: supply, switch and resistor R1">
-      <path d="M160 70 H240 M300 70 H480 V110 M480 190 V230 H160 V190" fill="none" stroke="var(--graphite-700)" stroke-width="3" />
-      <!-- battery on the left edge -->
-      <line x1="160" y1="110" x2="160" y2="190" stroke="var(--graphite-700)" stroke-width="3" />
-      <line x1="150" y1="132" x2="170" y2="132" stroke="var(--graphite-950)" stroke-width="5" />
-      <line x1="154" y1="150" x2="166" y2="150" stroke="var(--graphite-950)" stroke-width="3" />
-      <text x="142" y="146" fill="var(--slate-600)" font-size="12" text-anchor="end">${supplyV.toFixed(1)} V</text>
-      <!-- switch on the top edge -->
-      <circle cx="240" cy="70" r="5" fill="var(--graphite-950)" />
-      <circle cx="300" cy="70" r="5" fill="var(--graphite-950)" />
-      ${switchClosed
-        ? `<line x1="240" y1="70" x2="300" y2="70" stroke="var(--signal-amber)" stroke-width="4" />`
-        : `<line x1="240" y1="70" x2="292" y2="34" stroke="var(--signal-amber)" stroke-width="4" />`}
-      <text x="270" y="34" fill="var(--slate-600)" font-size="12" text-anchor="middle">SW ${switchClosed ? "closed" : "open"}</text>
-      <!-- resistor on the right edge -->
-      <rect x="458" y="110" width="44" height="80" fill="var(--surface-inset)" stroke="var(--cyan)" stroke-width="2" rx="4" />
-      <text x="480" y="146" text-anchor="middle" fill="var(--cyan)" font-size="12" font-family="var(--font-mono)">R1</text>
-      <text x="480" y="164" text-anchor="middle" fill="var(--cyan)" font-size="12" font-family="var(--font-mono)">${r1} Ω</text>
-      <!-- ground -->
-      <line x1="300" y1="230" x2="340" y2="230" stroke="var(--graphite-950)" stroke-width="3" />
-      <line x1="306" y1="238" x2="334" y2="238" stroke="var(--graphite-950)" stroke-width="3" />
-      <line x1="312" y1="246" x2="328" y2="246" stroke="var(--graphite-950)" stroke-width="3" />
-      <!-- nodes -->
-      <circle cx="160" cy="70" r="5" fill="var(--cyan)" />
-      <circle cx="480" cy="70" r="5" fill="var(--cyan)" />
-      <text x="150" y="58" fill="var(--slate-600)" font-size="11" text-anchor="end">TP1</text>
-      <text x="492" y="58" fill="var(--slate-600)" font-size="11">TP2</text>
-      <text x="320" y="266" fill="var(--slate-600)" font-size="11" text-anchor="middle">TP3 · 0 V reference</text>
-      <!-- probes -->
-      <line x1="${red.x}" y1="${red.y}" x2="600" y2="20" stroke="#c44242" stroke-width="2" />
-      <circle cx="${red.x}" cy="${red.y}" r="7" fill="none" stroke="#c44242" stroke-width="2" />
-      <text x="596" y="16" fill="#c44242" font-size="11" text-anchor="end">red</text>
-      <line x1="${black.x}" y1="${black.y}" x2="600" y2="285" stroke="#16222b" stroke-width="2" />
-      <circle cx="${black.x}" cy="${black.y}" r="7" fill="none" stroke="#16222b" stroke-width="2" />
-      <text x="596" y="292" fill="#16222b" font-size="11" text-anchor="end">black</text>
-    </svg>`;
-  };
-
-  const stage = (): Stage => STAGES[stageIndex];
-
-  const theoretical = (): { vR: number; i: number } => ({
-    vR: switchClosed ? supplyV : 0,
-    i: switchClosed ? supplyV / r1 : 0,
+  // Initial ground node
+  state.components.push({
+    id: "gnd1", type: "ground", label: "GND", x: 340, y: 180,
+    nodes: ["n0", "n0"], params: {}, state: {},
   });
 
-  const stageBody = (): string => {
-    const s = stage();
-    switch (s.key) {
-      case "A":
-        return `<div class="stack">
-          <p>You are going to measure a real relationship rather than accept it: a voltage across a resistor and the current through it, in the same circuit, at the same moment.</p>
-          <p>The governing relationship is <span class="mono">I = V / R</span>. The equivalent forms are <span class="mono">V = I × R</span> and <span class="mono">R = V / I</span>.</p>
-          <ul class="key-points">
-            <li>Voltage is measured <strong>across</strong> the component; current is measured <strong>through</strong> it.</li>
-            <li>The unit of every line must be carried: volts, amperes, ohms.</li>
-            <li>An ideal source holds its voltage regardless of the load; a real one does not.</li>
-          </ul>
-          <p class="small muted">Source: <span class="mono">Electronics Laboratory.pdf</span> — Ohm's Law investigation, adapted to the Vector engine.</p>
-        </div>`;
-      case "B":
-        return `<div class="stack">
-          <p>${s.brief}</p>
-          ${prediction
-            ? `<div class="alert alert-success"><span class="icon"></span><div class="grow"><strong>Prediction recorded ${predictionRecordedAt ? new Date(predictionRecordedAt).toLocaleTimeString() : ""}.</strong><p class="small">V across R1 = ${fmt(prediction.voltage, "V")}, I = ${currentText(prediction.current)}. The simulation is now unlocked.</p></div></div>`
-            : `<div class="alert alert-warning"><span class="icon"></span><div class="grow"><strong>Not yet predicted.</strong><p class="small">The simulation stays locked until a prediction is recorded, so the prediction stays a prediction.</p></div></div>`}
-          <div class="cols">
-            <label class="field"><span class="label">Predicted voltage across R1 (V)</span>
-              <input class="input" id="predV" type="number" step="any" value="${prediction ? prediction.voltage : ""}" ${prediction ? "disabled" : ""} /></label>
-            <label class="field"><span class="label">Predicted current (A, mA or µA)</span>
-              <input class="input" id="predI" type="number" step="any" value="${prediction ? prediction.current * 1000 : ""}" ${prediction ? "disabled" : ""} /></label>
+  // ======================== HTML STRUCTURE ========================
+  container.innerHTML = `
+    <section class="lab-page">
+      <!-- Header -->
+      <header class="lab-header">
+        <div class="lab-brand">
+          <img src="/logo-v-transparent.png" class="lab-logo" alt="Vector Logo" style="width:48px; height:auto; display:block; margin-bottom:6px;" />
+          <div class="lab-text">
+            <span class="eyebrow">Electronics Laboratory · Source-Grounded</span>
+            <h1 class="lab-title">Vector Electronics Lab 001 — Ohm's Law Investigation</h1>
+            <p class="lab-sub">Source: Electronics Laboratory.pdf (DOC-169FE0480D71) · SIMULATED via MNA Solver · Not physical measurements</p>
           </div>
-          <div class="row"><button class="action" id="recordPrediction" type="button" ${prediction ? "disabled" : ""}>Record prediction</button></div>
-        </div>`;
-      case "C":
-        return `<div class="stack">
-          <p>${s.brief}</p>
-          <ul class="clean small">
-            <li>Supply ${supplyV.toFixed(1)} V between TP1 and TP3 (0 V reference).</li>
-            <li>Switch SW between TP1 and TP2: <strong>${switchClosed ? "closed" : "open"}</strong>.</li>
-            <li>R1 = ${r1} Ω between TP2 and TP3.</li>
-          </ul>
-          <div class="row">
-            <button class="action" id="toggleSw" type="button">${switchClosed ? "Open switch" : "Close switch"}</button>
-          </div>
-          ${switchClosed ? `<p class="small" style="color:var(--success)">Circuit closed. The source, R1 and the return path form one series loop.</p>` : `<p class="small" style="color:var(--warning)">Switch open: the loop is broken, so no current can flow however the numbers are calculated.</p>`}
-        </div>`;
-      case "D":
-        return `<div class="stack">
-          <p>${s.brief}</p>
-          <p class="small">Expected for this circuit: V<sub>R1</sub> = ${fmt(theoretical().vR, "V")} and I = ${currentText(theoretical().i)}.</p>
-          <div class="cols">
-            <label class="field"><span class="label">Calculated V across R1 (V)</span>
-              <input class="input" id="calcV" type="number" step="any" value="${calculation ? calculation.voltage : ""}" /></label>
-            <label class="field"><span class="label">Calculated current (mA)</span>
-              <input class="input" id="calcI" type="number" step="any" value="${calculation ? calculation.current * 1000 : ""}" /></label>
-          </div>
-          <div class="row"><button class="action" id="recordCalc" type="button">Record calculation</button></div>
-          ${calculation ? `<p class="small muted">Recorded: V = ${fmt(calculation.voltage, "V")}, I = ${currentText(calculation.current)}.</p>` : ""}
-        </div>`;
-      case "E":
-        return `<div class="stack">
-          <p>${s.brief}</p>
-          ${!prediction ? `<div class="alert alert-warning"><span class="icon"></span><div class="grow"><strong>Locked.</strong><p class="small">Record a prediction first — otherwise the simulation only confirms what you already saw.</p></div></div>` : ""}
-          <div class="row"><button class="action" id="runSim" type="button" ${prediction ? "" : "disabled"}>Run the simulation</button></div>
-          ${simulated ? `<dl class="dl">
-            <div><dt>Node voltage TP1</dt><dd class="mono">${fmt(supplyV, "V")}</dd></div>
-            <div><dt>Voltage across R1</dt><dd class="mono">${fmt(simulated.voltage, "V")}</dd></div>
-            <div><dt>Current through R1</dt><dd class="mono">${currentText(simulated.current)}</dd></div>
-            <div><dt>Power dissipated in R1</dt><dd class="mono">${fmt(simulated.voltage * simulated.current, "W", 4)}</dd></div>
-          </dl>` : ""}
-        </div>`;
-      case "F":
-        return `<div class="stack">
-          <p>${s.brief}</p>
-          <p class="small">Place the red probe on TP2 (the upper terminal of R1) and the black probe on TP3 (the 0 V reference). The reading is then the voltage <strong>across</strong> R1, which is what the relationship requires.</p>
-          <div class="cols">
-            <label class="field"><span class="label">Red probe</span>
-              <select class="select" id="redProbe">
-                <option value="TP_POS" ${probeRed === "TP_POS" ? "selected" : ""}>TP1 · supply +</option>
-                <option value="TP_MID" ${probeRed === "TP_MID" ? "selected" : ""}>TP2 · R1 upper terminal</option>
-                <option value="TP_GND" ${probeRed === "TP_GND" ? "selected" : ""}>TP3 · 0 V</option>
-              </select></label>
-            <label class="field"><span class="label">Black probe</span>
-              <select class="select" id="blackProbe">
-                <option value="TP_POS" ${probeBlack === "TP_POS" ? "selected" : ""}>TP1 · supply +</option>
-                <option value="TP_MID" ${probeBlack === "TP_MID" ? "selected" : ""}>TP2 · R1 upper terminal</option>
-                <option value="TP_GND" ${probeBlack === "TP_GND" ? "selected" : ""}>TP3 · 0 V</option>
-              </select></label>
-          </div>
-          <div class="row"><button class="action" id="measure" type="button">Measure voltage</button></div>
-          <div class="meter" id="meterDisplay">${measuredVoltage !== null ? measuredVoltage.toFixed(3) + " V" : "---"}</div>
-          <div class="note" id="meterNote">${measuredVoltage !== null
-            ? `${probeRed} − ${probeBlack}. The instrument loads the circuit with 10 MΩ, so the reading is the circuit voltage to within the loading error.`
-            : "Place the probes and take a reading."}</div>
-        </div>`;
-      case "G":
-        return `<div class="stack">
-          <p>${s.brief}</p>
-          <div class="table-wrap"><table class="table">
-            <thead><tr><th>Quantity</th><th>Predicted</th><th>Calculated</th><th>Simulated</th><th>Measured</th><th>Inferred</th></tr></thead>
-            <tbody>
-              <tr>
-                <td><strong>V across R1 (V)</strong></td>
-                <td class="mono">${prediction ? fmt(prediction.voltage, "V") : "—"}</td>
-                <td class="mono">${calculation ? fmt(calculation.voltage, "V") : "—"}</td>
-                <td class="mono">${simulated ? fmt(simulated.voltage, "V") : "—"}</td>
-                <td class="mono">${measuredVoltage !== null ? fmt(measuredVoltage, "V") : "—"}</td>
-                <td class="mono">—</td>
-              </tr>
-              <tr>
-                <td><strong>Current (A)</strong></td>
-                <td class="mono">${prediction ? currentText(prediction.current) : "—"}</td>
-                <td class="mono">${calculation ? currentText(calculation.current) : "—"}</td>
-                <td class="mono">${simulated ? currentText(simulated.current) : "—"}</td>
-                <td class="mono">— (not measured directly)</td>
-                <td class="mono">${measuredVoltage !== null ? currentText(measuredVoltage / r1) : "—"}</td>
-              </tr>
-            </tbody>
-          </table></div>
-          <p class="small muted">Inferred current = measured voltage ÷ fitted resistance. It is an inference from a measurement, not a measurement.</p>
-          <label class="field"><span class="label">Interpretation</span>
-            <textarea class="textarea" id="interpretation" rows="4" placeholder="Which numbers agree, which do not, and what explains the difference?">${interpretation}</textarea></label>
-          <div class="row"><button class="action" id="saveInterpretation" type="button">Record interpretation</button></div>
-        </div>`;
-      case "H":
-        return `<div class="stack">
-          <p>${s.brief}</p>
-          <p class="small">The component fitted to the board is marked <span class="mono">330 Ω</span> but its actual value is <span class="mono">470 Ω</span>. Fit the real component and re-run the comparison.</p>
-          <div class="row">
-            <button class="action" id="applyFault" type="button">Fit 470 Ω (actual) in place of 330 Ω</button>
-            <button class="action secondary" id="clearFault" type="button" ${faultApplied ? "" : "disabled"}>Refit 330 Ω</button>
-          </div>
-          ${faultApplied ? `<p class="small" style="color:var(--warning)">Fitted resistance is now ${r1} Ω. Re-run the simulation and take a new measurement, then explain the deviation in the note below.</p>` : ""}
-          <label class="field"><span class="label">Explanation of the deviation</span>
-            <textarea class="textarea" id="investigation" rows="4" placeholder="State what changed, which quantities are affected, and which are not.">${investigationNote}</textarea></label>
-          <div class="row"><button class="action" id="saveInvestigation" type="button">Record explanation</button></div>
-        </div>`;
-      case "I":
-        return `<div class="stack">
-          <p>${s.brief}</p>
-          <div class="report-sheet" id="reportSheet"></div>
-          <div class="row">
-            <button class="action" id="exportReport" type="button">Download the record (JSON)</button>
-          </div>
-          <p class="small muted">The record contains only what you captured: prediction, calculation, simulation, measurement, interpretation and the action log.</p>
-        </div>`;
-      case "J":
-        return `<div class="stack">
-          <p>${s.brief}</p>
-          <p class="small">Unfamiliar circuit: a ${TRANSFER_SUPPLY} V ideal supply drives a ${TRANSFER_R1} Ω resistor. What current flows?</p>
-          <label class="field"><span class="label">Your answer (mA)</span>
-            <input class="input" id="transferAnswer" type="number" step="any" value="${transferAnswer}" /></label>
-          <div class="row"><button class="action" id="checkTransfer" type="button">Check</button></div>
-          ${transferChecked ? `<p class="small" style="color:${transferChecked.ok ? "var(--success)" : "var(--warning)"}">${transferChecked.detail}</p>` : ""}
-          <p class="small muted">Carry the unit: ${TRANSFER_SUPPLY} V ÷ ${TRANSFER_R1} Ω = ${(TRANSFER_SUPPLY / TRANSFER_R1 * 1000).toFixed(3)} mA.</p>
-        </div>`;
-      default:
-        return "";
-    }
-  };
-
-  const comparisonRows = (): string => {
-    const th = theoretical();
-    return `<div class="table-wrap"><table class="table">
-      <thead><tr><th>Quantity</th><th>Predicted</th><th>Calculated</th><th>Simulated</th><th>Measured</th><th>Inferred</th></tr></thead>
-      <tbody>
-        <tr><td><strong>V across R1 (V)</strong></td>
-          <td class="mono">${prediction ? fmt(prediction.voltage, "V") : "—"}</td>
-          <td class="mono">${calculation ? fmt(calculation.voltage, "V") : "—"}</td>
-          <td class="mono">${simulated ? fmt(simulated.voltage, "V") : "—"}</td>
-          <td class="mono">${measuredVoltage !== null ? fmt(measuredVoltage, "V") : "—"}</td>
-          <td class="mono">—</td></tr>
-        <tr><td><strong>Current (A)</strong></td>
-          <td class="mono">${prediction ? currentText(prediction.current) : "—"}</td>
-          <td class="mono">${calculation ? currentText(calculation.current) : "—"}</td>
-          <td class="mono">${simulated ? currentText(simulated.current) : "—"}</td>
-          <td class="mono">— (not measured directly)</td>
-          <td class="mono">${measuredVoltage !== null ? currentText(measuredVoltage / r1) : "—"}</td></tr>
-        <tr><td><strong>Reference (theory)</strong></td>
-          <td class="mono" colspan="5">V = ${fmt(th.vR, "V")} · I = ${currentText(th.i)} for V = ${fmt(supplyV, "V")} across R = ${r1} Ω</td></tr>
-      </tbody>
-    </table></div>`;
-  };
-
-  const report = (): string => {
-    const th = theoretical();
-    const lines = [
-      "Electronics Lab 001 — Ohm's Law investigation",
-      `Generated ${new Date().toLocaleString()}`,
-      "",
-      `Circuit: ${supplyV.toFixed(1)} V ideal source, R1 = ${r1} Ω, series loop with switch ${switchClosed ? "closed" : "open"}.`,
-      `Theory: V(R1) = ${th.vR.toFixed(3)} V, I = ${th.i.toFixed(6)} A (${(th.i * 1000).toFixed(3)} mA).`,
-      "",
-      `Prediction recorded ${predictionRecordedAt ?? "—"}: V = ${prediction ? prediction.voltage : "—"} V, I = ${prediction ? currentText(prediction.current) : "—"}.`,
-      `Calculation recorded: V = ${calculation ? calculation.voltage : "—"} V, I = ${calculation ? currentText(calculation.current) : "—"}.`,
-      `Simulation: V(R1) = ${simulated ? simulated.voltage.toFixed(3) : "—"} V, I = ${simulated ? currentText(simulated.current) : "—"}.`,
-      `Measurement (TP2 − TP3): ${measuredVoltage !== null ? measuredVoltage.toFixed(3) + " V at " + (measuredAt ?? "") : "—"}.`,
-      `Inferred current from the measurement: ${measuredVoltage !== null ? currentText(measuredVoltage / r1) : "—"}.`,
-      "",
-      "Interpretation:",
-      interpretation.trim() || "—",
-      "",
-      "Investigation (deviation):",
-      investigationNote.trim() || "—",
-      "",
-      `Transfer: ${TRANSFER_SUPPLY} V across ${TRANSFER_R1} Ω → ${transferChecked ? transferChecked.detail : "not attempted"}.`,
-    ];
-    return lines.join("\n");
-  };
-
-  const paint = (): void => {
-    const completed = STAGES.map((s, i) => {
-      const done =
-        (s.key === "B" && !!prediction) ||
-        (s.key === "C" && switchClosed) ||
-        (s.key === "D" && !!calculation) ||
-        (s.key === "E" && !!simulated) ||
-        (s.key === "F" && measuredVoltage !== null) ||
-        (s.key === "G" && interpretation.trim().length > 0) ||
-        (s.key === "H" && investigationNote.trim().length > 0) ||
-        (s.key === "I" && !!attempt.completedAt) ||
-        (s.key === "J" && !!transferChecked);
-      return { s, done, current: i === stageIndex };
-    });
-
-    container.innerHTML = `<section class="lab-page">
-      <header class="lab-toolbar">
-        <div class="lab-toolbar-left">
-          <span class="eyebrow">Electronics laboratory</span>
-          <h1 class="lab-title">Electronics Lab 001 — Ohm's Law investigation</h1>
-          <p class="lab-subtitle">${supplyV.toFixed(1)} V · R1 = ${r1} Ω · Vector engine · workflow A–J</p>
         </div>
-        <div class="lab-toolbar-right">
-          <span class="badge badge-info mono">${LAB_ID}</span>
-          <a class="btn btn-ghost btn-sm" href="#/lab-docs">Mission documents</a>
-          <a class="btn btn-ghost btn-sm" href="#/labs">Exit lab</a>
+        <div class="lab-status">
+          <span class="badge badge-info">SIMULATED</span>
+          <span class="badge">Stage <span id="stageNum">${state.stage}</span> / 10</span>
+          <a class="btn btn-ghost" href="#/labs">Exit lab</a>
         </div>
       </header>
 
-      <div class="studio-stage-rail">
-        ${completed.map(({ s, done, current }) => `<button class="studio-stage${current ? " is-current" : ""}${done ? " is-done" : ""}" type="button" data-stage="${s.key}">
-          <span class="studio-stage-key">${s.key}</span>
-          <span class="studio-stage-title">${s.title}</span>
-        </button>`).join("")}
-      </div>
-
+      <!-- Main workspace -->
       <div class="lab-workspace">
-        <aside class="lab-rail">
-          <section class="lab-rail-section">
-            <h3 class="lab-rail-title">Circuit</h3>
-            <div class="field">
-              <label class="label" for="supplyV">Supply (V)</label>
-              <input class="input" id="supplyV" type="number" min="1" max="24" step="0.5" value="${supplyV}" />
-            </div>
-            <div class="field">
-              <label class="label" for="r1Value">Fitted R1 (Ω)</label>
-              <input class="input" id="r1Value" type="number" min="10" max="100000" step="1" value="${r1}" />
-            </div>
-            <div class="field">
-              <label class="label" for="switchState">Switch</label>
-              <select class="select" id="switchState">
-                <option value="closed" ${switchClosed ? "selected" : ""}>closed</option>
-                <option value="open" ${switchClosed ? "" : "selected"}>open</option>
-              </select>
-            </div>
-            <p class="small muted">Changing the supply or the fitted resistance re-solves the circuit. The measurements already taken stay on the record.</p>
+
+        <!-- Left rail: workflow + components -->
+        <aside class="lab-rail left">
+          <section class="panel">
+            <h3 class="panel-title">Workflow A → J</h3>
+            <ol class="stage-list" id="stageList">
+              <li class="stage-item stage-active"><strong>A</strong> Understand</li>
+              <li class="stage-item"><strong>B</strong> Predict</li>
+              <li class="stage-item"><strong>C</strong> Construct</li>
+              <li class="stage-item"><strong>D</strong> Calculate</li>
+              <li class="stage-item"><strong>E</strong> Experiment</li>
+              <li class="stage-item"><strong>F</strong> Measure</li>
+              <li class="stage-item"><strong>G</strong> Compare & Interpret</li>
+              <li class="stage-item"><strong>H</strong> Investigate</li>
+              <li class="stage-item"><strong>I</strong> Document</li>
+              <li class="stage-item"><strong>J</strong> Transfer</li>
+            </ol>
+            <button class="btn btn-primary" id="nextStage">Next Stage →</button>
           </section>
 
-          <section class="lab-rail-section">
-            <h3 class="lab-rail-title">Stage ${stage().key} — ${stage().title}</h3>
-            <p class="small muted">${stage().brief}</p>
-            <div class="row">
-              <button class="action secondary" id="prevStage" type="button" ${stageIndex === 0 ? "disabled" : ""}>Back</button>
-              <button class="action" id="nextStage" type="button" ${stageIndex === STAGES.length - 1 ? "disabled" : ""}>Next</button>
+          <section class="panel">
+            <h3 class="panel-title">Component Library</h3>
+            <div class="btn-group">
+              <button class="btn btn-success" id="loadDefault">⚡ Load Default Circuit (12V → 330Ω → GND)</button>
+              <button class="btn" data-add="vsource">DC Voltage Source</button>
+              <button class="btn" data-add="resistor">Resistor</button>
+              <button class="btn" data-add="ground">Ground</button>
             </div>
+          </section>
+
+          <section class="panel">
+            <h3 class="panel-title">Simulation</h3>
+            <div class="btn-group">
+              <button class="btn btn-primary" id="runSim">▶ Run Simulation (MNA Solver)</button>
+              <button class="btn btn-ghost" id="clearAll">Clear All</button>
+              <button class="btn btn-ghost" id="addNote">Add Notebook Entry</button>
+            </div>
+            <div class="sim-status" id="simStatus">Ready. Circuit not yet solved.</div>
           </section>
         </aside>
 
+        <!-- Center: circuit canvas -->
         <section class="lab-canvas-panel">
-          <div class="lab-canvas">${svg()}</div>
-          <div class="lab-canvas-footer">
-            <div class="row">
-              <span class="pill">Supply ${supplyV.toFixed(1)} V</span>
-              <span class="pill">R1 ${r1} Ω</span>
-              <span class="pill">Switch ${switchClosed ? "closed" : "open"}</span>
+          <div class="canvas-card">
+            <div class="canvas-header">
+              <span class="eyebrow small">Interactive Circuit Canvas</span>
+              <span class="badge badge-info" id="solverBadge">MNA Solver</span>
             </div>
-            <div id="nodeVoltages" class="status">${(() => { const s = solve(); return `V(R1) = ${fmt(s.vR, "V")} · I = ${currentText(s.i)}`; })()}</div>
-          </div>
-          <div class="lab-canvas-footer" style="border-top:1px solid var(--border)">
-            ${comparisonRows()}
+            <div class="canvas-wrap">
+              <svg id="ecanvas" viewBox="0 0 800 420" class="canvas-svg"></svg>
+            </div>
+            <div class="canvas-footer" id="resultsDisplay">No simulation run yet.</div>
           </div>
         </section>
 
-        <aside class="lab-rail lab-rail-right">
-          <section class="lab-rail-section">
-            <h3 class="lab-rail-title">Work</h3>
-            <div id="stageBody">${stageBody()}</div>
+        <!-- Right rail: measurements + results + report -->
+        <aside class="lab-rail right">
+
+          <section class="panel" id="panelPredict">
+            <h3 class="panel-title">🔮 B. Predictions</h3>
+            <p class="panel-hint">Record expected voltage/current BEFORE running simulation.</p>
+            <div class="field">
+              <label class="field-label">Expected V across resistor (V)</label>
+              <input class="field-input" id="predV" placeholder="e.g. 12"/>
+            </div>
+            <div class="field">
+              <label class="field-label">Expected I through resistor (A)</label>
+              <input class="field-input" id="predI" placeholder="e.g. 0.03636"/>
+            </div>
+            <div class="field">
+              <label class="field-label">Notes / assumptions</label>
+              <textarea class="field-textarea" id="predNotes" rows="2" placeholder="e.g. V=IR, linear resistor"></textarea>
+            </div>
+            <button class="btn btn-success" id="savePred">💾 Save Prediction</button>
+            <div class="history" id="predHist">No predictions yet.</div>
           </section>
 
-          <section class="lab-rail-section">
-            <h3 class="lab-rail-title">Evidence log</h3>
-            <div id="log" class="lab-log">${attempt.actionLog.length
-              ? attempt.actionLog.slice().reverse().map((e) => `<div class="lab-log-row"><span class="mono small">${new Date(e.timestamp).toLocaleTimeString()}</span><span class="small">${e.type}</span></div>`).join("")
-              : `<p class="small muted">Nothing recorded yet.</p>`}</div>
+          <section class="panel" id="panelCalc">
+            <h3 class="panel-title">📝 D. Calculations</h3>
+            <p class="panel-hint">Use I = V/R. Track units throughout.</p>
+            <div class="field">
+              <label class="field-label">Equation</label>
+              <input class="field-input" id="calcEq" value="I = V/R"/>
+            </div>
+            <div class="field">
+              <label class="field-label">Values / Units</label>
+              <input class="field-input" id="calcVals" placeholder="e.g. V=12, R=330"/>
+            </div>
+            <div class="field">
+              <label class="field-label">Result</label>
+              <input class="field-input" id="calcRes" placeholder="e.g. 0.03636 A"/>
+            </div>
+            <button class="btn btn-success" id="saveCalc">💾 Record Calculation</button>
+            <div class="history" id="calcList">No calculations recorded.</div>
           </section>
+
+          <section class="panel" id="panelMeasure">
+            <h3 class="panel-title">📏 F. Virtual Multimeter (SIMULATED)</h3>
+            <p class="panel-hint">Measurements derived from solved circuit — SIMULATED, not physical.</p>
+            <div class="field">
+              <label class="field-label">Mode</label>
+              <select class="field-select" id="mmode">
+                <option value="voltage">DC Voltage (V)</option>
+                <option value="resistance">Resistance (Ω)</option>
+                <option value="continuity">Continuity</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label">Red probe node</label>
+              <input class="field-input" id="redn" placeholder="n1"/>
+            </div>
+            <div class="field">
+              <label class="field-label">Black probe node</label>
+              <input class="field-input" id="blackn" placeholder="n0"/>
+            </div>
+            <button class="btn btn-primary" id="mmeasure">📏 Measure</button>
+            <div class="meter-readout" id="mdisp">---</div>
+          </section>
+
+          <section class="panel" id="panelCompare">
+            <h3 class="panel-title">⚖️ G. Compare & Interpret</h3>
+            <p class="panel-hint">Distinguish Predicted / Calculated / Simulated / Measured.</p>
+            <div class="compare-table">
+              <div class="compare-row"><span class="compare-label">Predicted V:</span> <span id="cPredV">—</span> V</div>
+              <div class="compare-row"><span class="compare-label">Predicted I:</span> <span id="cPredI">—</span> A</div>
+              <div class="compare-row"><span class="compare-label">Calculated V:</span> <span id="cCalcV">—</span> V</div>
+              <div class="compare-row"><span class="compare-label">Calculated I:</span> <span id="cCalcI">—</span> A</div>
+              <div class="compare-row"><span class="compare-label">Simulated V:</span> <span id="cSimV">—</span> V</div>
+              <div class="compare-row"><span class="compare-label">Simulated I:</span> <span id="cSimI">—</span> A</div>
+              <div class="compare-row"><span class="compare-label">Measured V:</span> <span id="cMeasV">—</span> V</div>
+            </div>
+            <div class="compare-note">SIMULATED results are derived from the MNA solver, not physical instruments.</div>
+          </section>
+
+          <section class="panel" id="panelInvestigate">
+            <h3 class="panel-title">🔍 H. Investigate</h3>
+            <p class="panel-hint">Form a hypothesis, test it, document the outcome.</p>
+            <div class="field">
+              <label class="field-label">Hypothesis</label>
+              <textarea class="field-textarea" id="invHyp" rows="2" placeholder="e.g. Changing R will change current proportionally"></textarea>
+            </div>
+            <div class="field">
+              <label class="field-label">Test performed</label>
+              <textarea class="field-textarea" id="invTest" rows="2" placeholder="e.g. Changed R to 660Ω and re-ran simulation"></textarea>
+            </div>
+            <div class="field">
+              <label class="field-label">Outcome</label>
+              <textarea class="field-textarea" id="invOut" rows="2" placeholder="e.g. Current decreased as expected"></textarea>
+            </div>
+            <button class="btn btn-warning" id="saveInv">💾 Save Investigation</button>
+          </section>
+
+          <section class="panel" id="panelTransfer">
+            <h3 class="panel-title">🎯 J. Transfer Assessment</h3>
+            <p class="panel-hint">Apply Ohm's law to an unfamiliar problem.</p>
+            <div class="transfer-prompt">
+              <strong>Problem:</strong> If R becomes 660Ω with the same 12V source, what current flows? (I = V/R)
+            </div>
+            <div class="field">
+              <label class="field-label">Your answer (with units)</label>
+              <input class="field-input" id="transAns" placeholder="e.g. 0.01818 A"/>
+            </div>
+            <button class="btn btn-primary" id="saveTrans">Submit Transfer Answer</button>
+            <div id="transResult" class="small"></div>
+          </section>
+
+          <section class="panel" id="panelReport">
+            <h3 class="panel-title">📄 I. Document (Report from Evidence)</h3>
+            <p class="panel-hint">Report contains only actual evidence — nothing fabricated.</p>
+            <div class="btn-group">
+              <button class="btn btn-primary" id="genReport">📄 Generate Full Report</button>
+              <button class="btn btn-ghost" id="saveExp">💾 Save Experiment</button>
+              <button class="btn btn-ghost" id="loadExp">📂 Load Experiment</button>
+            </div>
+            <div class="notebook-log" id="notebookLog">Notebook entries will appear here.</div>
+          </section>
+
         </aside>
       </div>
-    </section>`;
 
-    wire();
-  };
+      <!-- Footer disclaimer -->
+      <footer class="lab-footer">
+        <p><strong>Disclaimer:</strong> All results are SIMULATED via the Vector MNA solver. Virtual instrument readings are NOT physical measurements and do not establish physical laboratory competence. Results traceable to circuit configuration and solver output. Source provenance: Electronics Laboratory.pdf (DOC-169FE0480D71).</p>
+      </footer>
+    </section>
+  `;
 
-  const wire = (): void => {
-    const $ = (id: string): HTMLElement | null => container.querySelector(`#${id}`);
+  // ======================== DOM REFS ========================
+  const $ = (id: string) => container.querySelector("#" + id) as HTMLElement | null;
+  const svg = $("ecanvas") as unknown as SVGSVGElement;
+  const els: Record<string, HTMLElement> = {};
+  ["stageNum","stageList","simStatus","resultsDisplay","solverBadge",
+   "predHist","calcList","mdisp","predV","predI","predNotes",
+   "calcEq","calcVals","calcRes","calcList",
+   "mmode","redn","blackn","cPredV","cPredI","cCalcV","cCalcI","cSimV","cSimI","cMeasV",
+   "invHyp","invTest","invOut","transAns","transResult","notebookLog",
+   "solverBadge"].forEach(k => { const el = $(k); if (el) els[k] = el; });
 
-    container.querySelectorAll<HTMLElement>("[data-stage]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const key = button.getAttribute("data-stage") ?? "A";
-        const index = STAGES.findIndex((s) => s.key === key);
-        if (index >= 0) {
-          stageIndex = index;
-          paint();
-        }
-      });
+  // ======================== RENDER HELPERS ========================
+  function renderNotebook(): void {
+    if (!els["notebookLog"]) return;
+    els["notebookLog"].innerHTML = state.notebook.slice(-20).map(e =>
+      `<div class="nb-entry"><span class="nb-type">[${e.type}]</span> <span class="nb-time">${e.time.slice(11,19)}</span> ${e.content}</div>`
+    ).join("");
+  }
+
+  function renderStageLabel(): void {
+    if (els["stageNum"]) els["stageNum"].textContent = String(state.stage);
+  }
+
+  function renderStages(): void {
+    const items = els["stageList"]?.querySelectorAll<HTMLElement>(".stage-item") ?? [];
+    items.forEach((li, i) => {
+      li.classList.toggle("stage-active", i === state.stage);
+      li.classList.toggle("stage-done", i < state.stage);
+      li.classList.toggle("stage-pending", i > state.stage);
     });
+  }
 
-    $("prevStage")?.addEventListener("click", () => {
-      if (stageIndex > 0) {
-        stageIndex -= 1;
-        paint();
+  function renderPredHist(): void {
+    if (!els["predHist"]) return;
+    const h = state.predictions.map(p =>
+      `<div class="nb-entry"><span class="nb-time">${p.timestamp.slice(11,19)}</span> V=${p.voltage || "?"} I=${p.current || "?"} ${p.notes || ""}</div>`
+    ).join("");
+    els["predHist"].innerHTML = h || '<span class="muted">No predictions yet</span>';
+  }
+
+  function renderCalcs(): void {
+    if (!els["calcList"]) return;
+    const c = state.calculations.map(x =>
+      `<div class="nb-entry"><span class="nb-time">${x.timestamp.slice(11,19)}</span> ${x.equation} | ${x.values} → ${x.result} ${x.units}</div>`
+    ).join("");
+    els["calcList"].innerHTML = c || '<span class="muted">No calculations recorded</span>';
+  }
+
+  function renderCompare(): void {
+    const p = state.predictions[state.predictions.length - 1];
+    const c = state.calculations[state.calculations.length - 1];
+    // Extract numeric values from sim results if available
+    let simV = "—", simI = "—";
+    if (els["simStatus"]) {
+      const st = els["simStatus"].textContent ?? "";
+      const vMatch = st.match(/n1\s*=\s*([\d.]+)\s*V/);
+      const iMatch = st.match(/I through r1 = ([\d.]+)\s*mA/);
+      if (vMatch) simV = vMatch[1];
+      if (iMatch) simI = iMatch[1];
+    }
+    const measV = els["mdisp"]?.textContent ?? "---";
+    const measI = measV.endsWith(" V") ? measV : "—";
+
+    if (els["cPredV"]) els["cPredV"].textContent = p?.voltage ?? "—";
+    if (els["cPredI"]) els["cPredI"].textContent = p?.current ?? "—";
+    if (els["cCalcV"]) els["cCalcV"].textContent = c?.result ?? "—";
+    if (els["cCalcI"]) els["cCalcI"].textContent = c?.result ?? "—";
+    if (els["cSimV"]) els["cSimV"].textContent = simV;
+    if (els["cSimI"]) els["cSimI"].textContent = simI;
+    if (els["cMeasV"]) els["cMeasV"].textContent = measV.endsWith(" V") ? measV : "—";
+  }
+
+  function render(): void {
+    renderCircuitSVG();
+    renderStageLabel();
+    renderStages();
+    renderPredHist();
+    renderCalcs();
+    renderCompare();
+    renderNotebook();
+  }
+
+  function renderCircuitSVG(): void {
+    svg.innerHTML = `
+      <defs>
+        <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+          <polygon points="0 0, 10 3.5, 0 7" fill="var(--cyan)" />
+        </marker>
+      </defs>
+      <text x="12" y="24" fill="var(--slate-400)" font-size="11" font-family="monospace">
+        Vector Electronics Lab — Interactive Circuit Canvas (SIMULATED · MNA Solver)
+      </text>
+    `;
+    // Draw ground symbol
+    const g = state.components.find(c => c.type === "ground");
+    if (g) {
+      svg.innerHTML += `
+        <line x1="${g.x+15}" y1="${g.y}" x2="${g.x+15}" y2="${g.y+14}" stroke="var(--slate-600)" stroke-width="3"/>
+        <line x1="${g.x+5}" y1="${g.y+14}" x2="${g.x+25}" y2="${g.y+14}" stroke="var(--slate-600)" stroke-width="3"/>
+        <line x1="${g.x+8}" y1="${g.y+17}" x2="${g.x+22}" y2="${g.y+17}" stroke="var(--slate-600)" stroke-width="3"/>
+        <line x1="${g.x+11}" y1="${g.y+20}" x2="${g.x+19}" y2="${g.y+20}" stroke="var(--slate-600)" stroke-width="3"/>
+        <text x="${g.x+15}" y="${g.y+34}" text-anchor="middle" fill="var(--slate-500)" font-size="9" font-family="monospace">GND</text>
+      `;
+    }
+    // Draw components
+    for (const c of state.components) {
+      if (c.type === "vsource" || c.type === "battery") {
+        svg.innerHTML += `
+          <rect x="${c.x}" y="${c.y}" width="70" height="50" fill="var(--graphite-800)" stroke="var(--cyan)" rx="4"/>
+          <line x1="${c.x+35}" y1="${c.y-10}" x2="${c.x+35}" y2="${c.y}" stroke="var(--cyan)" stroke-width="2"/>
+          <line x1="${c.x+35}" y1="${c.y+50}" x2="${c.x+35}" y2="${c.y+60}" stroke="var(--cyan)" stroke-width="2"/>
+          <text x="${c.x+35}" y="${c.y+18}" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">V</text>
+          <text x="${c.x+35}" y="${c.y+35}" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">${c.params.voltage || 12}V</text>
+          <circle cx="${c.x+70}" cy="${c.y+15}" r="4" fill="var(--cyan)"/><text x="${c.x+80}" y="${c.y+19}" fill="#fff" font-size="9" font-family="monospace">n1</text>
+          <circle cx="${c.x+70}" cy="${c.y+40}" r="4" fill="var(--cyan)"/><text x="${c.x+80}" y="${c.y+44}" fill="#fff" font-size="9" font-family="monospace">n2</text>
+        `;
+      } else if (c.type === "resistor") {
+        svg.innerHTML += `
+          <rect x="${c.x}" y="${c.y}" width="70" height="28" fill="var(--graphite-800)" stroke="var(--signal-amber)" rx="2"/>
+          <line x1="${c.x+70}" y1="${c.y+14}" x2="${c.x+140}" y2="${c.y+14}" stroke="var(--signal-amber)" stroke-width="2"/>
+          <line x1="${c.x+70}" y1="${c.y+19}" x2="${c.x+140}" y2="${c.y+19}" stroke="var(--signal-amber)" stroke-width="2"/>
+          <circle cx="${c.x+140}" cy="${c.y+14}" r="4" fill="var(--signal-amber)"/>
+          <circle cx="${c.x+140}" cy="${c.y+19}" r="4" fill="var(--signal-amber)"/>
+          <text x="${c.x+35}" y="${c.y+19}" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">${c.params.resistance || 100}Ω</text>
+          <text x="${c.x+150}" y="${c.y+18}" fill="#fff" font-size="9" font-family="monospace">n1</text>
+          <text x="${c.x+150}" y="${c.y+24}" fill="#fff" font-size="9" font-family="monospace">n2</text>
+        `;
+      } else if (c.type === "ground") {
+        // already drawn above
+      } else if (c.type === "lamp") {
+        svg.innerHTML += `
+          <circle cx="${c.x+35}" cy="${c.y+35}" r="30" fill="var(--graphite-800)" stroke="var(--signal-amber)" stroke-width="2"/>
+          <text x="${c.x+35}" y="${c.y+40}" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">LAMP</text>
+          <circle cx="${c.x+65}" cy="${c.y+5}" r="4" fill="var(--signal-amber)"/><text x="${c.x+75}" y="${c.y+9}" fill="#fff" font-size="9" font-family="monospace">n1</text>
+          <circle cx="${c.x+65}" cy="${c.y+65}" r="4" fill="var(--signal-amber)"/><text x="${c.x+75}" y="${c.y+69}" fill="#fff" font-size="9" font-family="monospace">n2</text>
+        `;
+      } else if (c.type === "switch") {
+        svg.innerHTML += `
+          <rect x="${c.x}" y="${c.y}" width="70" height="28" fill="var(--graphite-800)" stroke="var(--slate-500)" rx="2"/>
+          <line x1="${c.x+70}" y1="${c.y+14}" x2="${c.x+140}" y2="${c.y+14}" stroke="var(--slate-500)" stroke-width="2"/>
+          <line x1="${c.x+70}" y1="${c.y+19}" x2="${c.x+140}" y2="${c.y+19}" stroke="var(--slate-500)" stroke-width="2"/>
+          <circle cx="${c.x+140}" cy="${c.y+14}" r="4" fill="var(--slate-500)"/>
+          <circle cx="${c.x+140}" cy="${c.y+19}" r="4" fill="var(--slate-500)"/>
+          <text x="${c.x+35}" y="${c.y+19}" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">SW</text>
+        `;
       }
-    });
-    $("nextStage")?.addEventListener("click", () => {
-      if (stageIndex < STAGES.length - 1) {
-        stageIndex += 1;
-        paint();
+    }
+  }
+
+  function buildCircuitDef(): CircuitDefinition {
+    const comps: any[] = [];
+    for (const c of state.components) {
+      if (c.type === "vsource" || c.type === "battery") {
+        comps.push({ id: c.id, type: "battery", label: c.label, nodes: c.nodes, params: { voltage: Number(c.params.voltage) || 12, internalResistance: 0.01 }, initialState: {} });
+      } else if (c.type === "resistor") {
+        comps.push({ id: c.id, type: "resistor", label: c.label, nodes: c.nodes, params: { resistance: Number(c.params.resistance) || 100 }, initialState: {} });
+      } else if (c.type === "lamp") {
+        comps.push({ id: c.id, type: "lamp", label: c.label, nodes: c.nodes, params: { nominalVoltage: 12, nominalPower: 21 }, initialState: {} });
+      } else if (c.type === "switch") {
+        comps.push({ id: c.id, type: "switch", label: c.label, nodes: c.nodes, params: {}, initialState: { closed: c.state.closed !== false } });
+      } else if (c.type === "wire") {
+        comps.push({ id: c.id, type: "wire", label: c.label, nodes: c.nodes, params: {}, initialState: {} });
       }
-    });
+      // ground handled by groundNode
+    }
+    return { id: "elab-" + Date.now(), nodes: state.nodes, groundNode: state.groundNode, components: comps, testPoints: [] };
+  }
 
-    $("supplyV")?.addEventListener("change", (e) => {
-      const v = Number((e.target as HTMLInputElement).value);
-      if (Number.isFinite(v) && v > 0) {
-        supplyV = Math.min(24, v);
-        log("note", { stage: "setup", supplyV });
-        paint();
-      }
-    });
-    $("r1Value")?.addEventListener("change", (e) => {
-      const v = Number((e.target as HTMLInputElement).value);
-      if (Number.isFinite(v) && v > 0) {
-        r1 = v;
-        log("note", { stage: "setup", r1 });
-        paint();
-      }
-    });
-    $("switchState")?.addEventListener("change", (e) => {
-      switchClosed = (e.target as HTMLSelectElement).value === "closed";
-      log("switch_toggled", { closed: switchClosed });
-      paint();
-    });
+  function addNotebook(type: string, content: string): void {
+    state.notebook.push({ id: uid("nb"), time: new Date().toISOString(), type, content });
+    renderNotebook();
+  }
 
-    $("recordPrediction")?.addEventListener("click", () => {
-      const v = Number(($("predV") as HTMLInputElement)?.value);
-      const i = currentAmps(($("predI") as HTMLInputElement)?.value ?? "");
-      if (!Number.isFinite(v) || !Number.isFinite(i)) return;
-      prediction = { voltage: v, current: i };
-      predictionRecordedAt = new Date().toISOString();
-      log("note", { stage: "B", predictedV: v, predictedI: i });
-      paint();
-    });
+  // ======================== EVENT HANDLERS ========================
 
-    $("toggleSw")?.addEventListener("click", () => {
-      switchClosed = !switchClosed;
-      log("switch_toggled", { closed: switchClosed });
-      paint();
+  $("loadDefault")?.addEventListener("click", () => {
+    state.components = [];
+    state.components.push({
+      id: "v1", type: "vsource", label: "V1 (12V)", x: 100, y: 120,
+      nodes: ["n1", "n0"], params: { voltage: 12 }, state: {}
     });
+    state.components.push({
+      id: "r1", type: "resistor", label: "R1", x: 260, y: 120,
+      nodes: ["n1", "n2"], params: { resistance: 330 }, state: {}
+    });
+    state.components.push({
+      id: "gnd1", type: "ground", label: "GND", x: 420, y: 200,
+      nodes: ["n2", "n0"], params: {}, state: {}
+    });
+    state.nodes = ["n0", "n1", "n2"];
+    state.groundNode = "n0";
+    state.stage = 0;
+    renderStages();
+    render();
+    addNotebook("SETUP", "Loaded default Ohm's Law circuit: 12V → 330Ω → Ground");
+  });
 
-    $("recordCalc")?.addEventListener("click", () => {
-      const v = Number(($("calcV") as HTMLInputElement)?.value);
-      const i = currentAmps(($("calcI") as HTMLInputElement)?.value ?? "");
-      if (!Number.isFinite(v) || !Number.isFinite(i)) return;
-      calculation = { voltage: v, current: i };
-      log("note", { stage: "D", calculatedV: v, calculatedI: i });
-      paint();
-    });
+  $("nextStage")?.addEventListener("click", () => {
+    if (state.stage < 10) state.stage++;
+    renderStages();
+    renderStageLabel();
+    addNotebook("STAGE", `Advanced to stage ${state.stage}`);
+  });
 
-    $("runSim")?.addEventListener("click", () => {
-      if (!prediction) return;
-      const s = solve();
-      simulated = { voltage: s.vR, current: s.i };
-      log("note", { stage: "E", simulatedV: s.vR, simulatedI: s.i });
-      paint();
-    });
+  $("savePred")?.addEventListener("click", () => {
+    const v = ($("predV") as HTMLInputElement)?.value;
+    const i = ($("predI") as HTMLInputElement)?.value;
+    const n = ($("predNotes") as HTMLTextAreaElement)?.value;
+    const prediction: LabPrediction = { voltage: v, current: i, notes: n, timestamp: new Date().toISOString() };
+    state.predictions.push(prediction);
+    renderPredHist();
+    renderCompare();
+    addNotebook("PREDICTION", `V=${v}, I=${i} - ${n}`);
+  });
 
-    $("redProbe")?.addEventListener("change", (e) => {
-      probeRed = (e.target as HTMLSelectElement).value;
-      paint();
-    });
-    $("blackProbe")?.addEventListener("change", (e) => {
-      probeBlack = (e.target as HTMLSelectElement).value;
-      paint();
-    });
+  $("saveCalc")?.addEventListener("click", () => {
+    const eq = ($("calcEq") as HTMLInputElement)?.value;
+    const vals = ($("calcVals") as HTMLInputElement)?.value;
+    const res = ($("calcRes") as HTMLInputElement)?.value;
+    const calc: LabCalculation = {
+      id: uid("c"), equation: eq, values: vals, result: res, units: "A",
+      timestamp: new Date().toISOString()
+    };
+    state.calculations.push(calc);
+    renderCalcs();
+    renderCompare();
+    addNotebook("CALCULATION", `${eq} | ${vals} = ${res}`);
+  });
 
-    $("measure")?.addEventListener("click", () => {
-      const c = circuit();
-      const redNode = probeRed === "TP_POS" ? "n_pos" : probeRed === "TP_MID" ? "n_mid" : "gnd";
-      const blackNode = probeBlack === "TP_POS" ? "n_pos" : probeBlack === "TP_MID" ? "n_mid" : "gnd";
-      const res = measureVoltageDC(c, redNode, blackNode, true);
-      const display = $("meterDisplay");
-      const note = $("meterNote");
-      if (!res.valid || res.value === null) {
-        if (display) display.textContent = "ERR";
-        if (note) note.textContent = res.reason ?? "Measurement failed.";
-        log("note", { stage: "F", error: res.reason });
-        paint();
+  $("runSim")?.addEventListener("click", () => {
+    try {
+      const def = buildCircuitDef();
+      const circ = buildRuntimeCircuit(def);
+      const result = solveCircuit(circ, { sourcesEnabled: true });
+      if (!result.ok) {
+        const reason = result.error ?? (result.singular ? "singular matrix - check for open or floating node" : "no solution");
+        els["simStatus"]!.textContent = "Simulation failed: " + reason;
+        els["resultsDisplay"]!.textContent = "";
+        addNotebook("SIMULATION", "Simulation failed: " + reason);
         return;
       }
-      measuredVoltage = res.value;
-      measuredAt = new Date().toISOString();
-      attempt.measurements.push({
-        id: "m-" + Math.random().toString(36).slice(2, 8),
-        timestamp: measuredAt,
-        mode: "voltage",
-        redPoint: probeRed,
-        blackPoint: probeBlack,
-        value: res.value,
-        unit: "V",
-        display: res.value.toFixed(3) + " V",
-        valid: true,
-      });
-      log("voltage_measured", { redPoint: probeRed, blackPoint: probeBlack, value: res.value });
-      paint();
-    });
+      const nodeLines = Object.entries(result.nodeVoltages)
+        .map(([n, v]) => `${n} = ${v.toFixed(4)} V`)
+        .join(", ");
+      const resistor = state.components.find(c => c.type === "resistor");
+      const resId = resistor ? resistor.id : "";
+      const current = resId ? result.resistorCurrents[resId] : undefined;
+      const sourceId = state.components.find(c => c.type === "vsource" || c.type === "battery")?.id ?? "";
+      const sourceCurrent = sourceId ? result.sourceCurrents[sourceId] : undefined;
 
-    $("saveInterpretation")?.addEventListener("click", () => {
-      interpretation = ($("interpretation") as HTMLTextAreaElement)?.value ?? "";
-      log("note", { stage: "G", interpretation });
-      paint();
-    });
+      els["simStatus"]!.textContent =
+        `Solved ${result.totalNodes} node(s) with MNA solver. SIMULATED - not physical measurements.`;
+      els["resultsDisplay"]!.textContent =
+        `${nodeLines}. ` +
+        (current !== undefined ? `I through ${resId} = ${(current * 1000).toFixed(3)} mA. ` : "") +
+        (sourceCurrent !== undefined ? `Source current = ${(sourceCurrent * 1000).toFixed(3)} mA.` : "");
 
-    $("applyFault")?.addEventListener("click", () => {
-      r1 = 470;
-      faultApplied = true;
-      log("note", { stage: "H", fault: "R1 fitted value 470 Ω" });
-      paint();
-    });
-    $("clearFault")?.addEventListener("click", () => {
-      r1 = R1_DEFAULT;
-      faultApplied = false;
-      log("note", { stage: "H", fault: "R1 refitted 330 Ω" });
-      paint();
-    });
-    $("saveInvestigation")?.addEventListener("click", () => {
-      investigationNote = ($("investigation") as HTMLTextAreaElement)?.value ?? "";
-      log("note", { stage: "H", investigationNote });
-      paint();
-    });
+      addNotebook(
+        "SIMULATION",
+        `Solved: ${nodeLines}` +
+          (current !== undefined ? `; I(${resId}) = ${(current * 1000).toFixed(3)} mA` : "") +
+          " (SIMULATED)",
+      );
+      render();
+    } catch (e: any) {
+      els["simStatus"]!.textContent = "Simulation error: " + String(e);
+      addNotebook("ERROR", String(e));
+    }
+  });
 
-    $("exportReport")?.addEventListener("click", () => {
-      attempt.completedAt = new Date().toISOString();
-      attempt.status = "completed";
-      log("scenario_completed", { exported: true });
-      const record = {
-        lab: LAB_ID,
-        attempt,
-        report: report(),
-        circuit: { supplyV, r1, switchClosed },
-        evidence: { prediction, calculation, simulated, measuredVoltage, measuredAt, interpretation, investigationNote, transferChecked },
-      };
-      const blob = new Blob([JSON.stringify(record, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `electronics-lab-001-${attemptId}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      void saveAttempt(attempt).catch((e) => console.warn("save failed", e));
-      try {
-        markLabComplete(LAB_ID);
-      } catch {
-        /* completion flag is best effort */
-      }
-      for (const spec of engineeringCompetencies) {
-        if (spec.simulatedSources.includes(LAB_ID)) {
-          void recordSimulatedEvidence(spec.id, {
-            type: "attempt",
-            ref: attempt.attemptId,
-            detail: "Ohm's law investigation completed in the electronics laboratory",
-          });
+  $("addNote")?.addEventListener("click", () => {
+    const note = window.prompt("Notebook entry:");
+    if (note && note.trim()) {
+      addNotebook("NOTE", note.trim());
+    }
+  });
+
+  $("clearAll")?.addEventListener("click", () => {
+    state.components = [];
+    state.predictions = [];
+    state.calculations = [];
+    state.investigation = { done: false, hypothesis: "", test: "", outcome: "" };
+    state.transfer = { answer: "", done: false };
+    state.notebook = [];
+    state.stage = 0;
+    render();
+    renderNotebook();
+    renderStageLabel();
+    renderPredHist();
+    renderCalcs();
+    renderCompare();
+    els["mdisp"]!.textContent = "---";
+    els["simStatus"]!.textContent = "Cleared";
+    els["resultsDisplay"]!.textContent = "";
+    addNotebook("CLEAR", "Experiment cleared");
+  });
+
+  $("mmeasure")?.addEventListener("click", () => {
+    try {
+      const def = buildCircuitDef();
+      const circ = buildRuntimeCircuit(def);
+      const mode = ($("mmode") as HTMLSelectElement)?.value || "voltage";
+      const rn = ($("redn") as HTMLInputElement)?.value || "n1";
+      const bn = ($("blackn") as HTMLInputElement)?.value || "n0";
+      if (mode === "voltage") {
+        const r = measureVoltageDC(circ, rn, bn, true);
+        if (r.valid && r.value !== null) {
+          els["mdisp"]!.textContent = r.value.toFixed(3) + " V";
+          addNotebook("MEASUREMENT", `V(${rn}-${bn}) = ${r.value.toFixed(3)} V (SIMULATED)`);
+        } else {
+          els["mdisp"]!.textContent = r.reason || "INVALID";
+          addNotebook("MEASUREMENT", `V(${rn}-${bn}) = INVALID: ${r.reason}`);
         }
+      } else if (mode === "resistance") {
+        els["mdisp"]!.textContent = "Isolate circuit first (safety procedure)";
+        addNotebook("MEASUREMENT", "Resistance measurement - isolate circuit per safety procedure");
+      } else if (mode === "continuity") {
+        els["mdisp"]!.textContent = "Perform continuity check per safety procedure";
+        addNotebook("MEASUREMENT", "Continuity check - per safety procedure");
       }
-      paint();
+      renderCompare();
+    } catch (e: any) {
+      els["mdisp"]!.textContent = "ERR";
+      addNotebook("ERROR", String(e));
+    }
+  });
+
+  $("saveInv")?.addEventListener("click", () => {
+    state.investigation = {
+      done: true,
+      hypothesis: ($("invHyp") as HTMLTextAreaElement)?.value || "",
+      test: ($("invTest") as HTMLTextAreaElement)?.value || "",
+      outcome: ($("invOut") as HTMLTextAreaElement)?.value || ""
+    };
+    addNotebook("INVESTIGATION", `Hyp: ${state.investigation.hypothesis}; Test: ${state.investigation.test}; Out: ${state.investigation.outcome}`);
+  });
+
+  $("saveTrans")?.addEventListener("click", () => {
+    const ans = ($("transAns") as HTMLInputElement)?.value;
+    state.transfer = { answer: ans, done: true };
+    addNotebook("TRANSFER", `Answer: ${ans}`);
+    const r = els["transResult"];
+    if (r) r.innerHTML = `<span class="muted">Answer recorded: ${ans}</span>`;
+  });
+
+  $("genReport")?.addEventListener("click", () => {
+    const pred = state.predictions[state.predictions.length - 1] || { voltage: "?", current: "?", notes: "", timestamp: "" };
+    const calc = state.calculations[state.calculations.length - 1] || { id: "", equation: "", values: "", result: "", units: "", timestamp: "" };
+    const inv = state.investigation;
+    const tr = state.transfer;
+
+    const report = `# VECTOR ELECTRONICS LAB REPORT (SIMULATED)\n\n**Experiment:** Vector Electronics Lab 001 — Ohm's Law Investigation\n**Source:** Electronics Laboratory.pdf (DOC-169FE0480D71)\n**Session:** ${state.savedName}\n**Date:** ${new Date().toISOString()}\n**Stage:** ${state.stage}/10\n\n## Objectives\nVerify Ohm's law relationship V = IR through construction, calculation, simulation and measurement.\n\n## Theory (Source-Grounded)\nV = IR; I = V/R. Linear resistor, DC steady state.\n\n## Circuit Configuration\n- Components: ${state.components.length}\n- Nodes: ${state.nodes.join(", ")}\n- Ground: ${state.groundNode}\n- Circuit: 12V source → ${(state.components.find(c => c.type === "resistor")?.params?.resistance || 330)}Ω → Ground\n\n## Predictions (preserved separately with history)\n- Expected V across R: ${pred.voltage || "N/A"} V\n- Expected I: ${pred.current || "?"} A\n- Notes: ${pred.notes || "N/A"}\n- Prediction history: ${state.predictions.length} entries\n\n## Calculations (learner attempts)\n${state.calculations.map(c => `- ${c.timestamp}: ${c.equation} | ${c.values} = ${c.result} ${c.units}`).join("\n") || "- None recorded"}\n\n## Investigation\n- Hypothesis: ${inv.hypothesis || "N/A"}\n- Test performed: ${inv.test || "N/A"}\n- Outcome: ${inv.outcome || "N/A"}\n\n## Transfer Assessment\n- Answer: ${tr.answer || "N/A"} (Completed: ${tr.done})\n\n## Evidence Log (Notebook entries)\n${state.notebook.map(e => `- [${e.type}] ${e.time}: ${e.content}`).join("\n")}\n\n## Disclaimers\n- Results obtained from SIMULATION engine (MNA solver), not physical measurements.\n- Virtual instrument readings are SIMULATED and derived from solved circuit.\n- Does not establish physical laboratory competence.\n- All results traceable to circuit configuration and solver output.\n- Source provenance: Electronics Laboratory.pdf (DOC-169FE0480D71)\n\n## Solver Output\n---\n`;
+
+    const blob = new Blob([report], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ohms-law-lab-report-${state.savedName}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+    addNotebook("REPORT", "Generated full evidence-based laboratory report (SIMULATED)");
+  });
+
+  $("saveExp")?.addEventListener("click", () => {
+    const data = JSON.stringify({ state, ts: Date.now() });
+    localStorage.setItem("vector_elec_exp_" + state.savedName, data);
+    addNotebook("SAVE", "Experiment saved to localStorage");
+    alert("Experiment saved locally");
+  });
+
+  $("loadExp")?.addEventListener("click", () => {
+    const data = localStorage.getItem("vector_elec_exp_" + state.savedName);
+    if (data) {
+      try {
+        const parsed = JSON.parse(data);
+        Object.assign(state, parsed.state);
+        render();
+        renderNotebook();
+        renderStageLabel();
+        renderPredHist();
+        renderCalcs();
+        renderCompare();
+        addNotebook("LOAD", "Experiment loaded");
+        alert("Experiment loaded");
+      } catch (e) { alert("Load failed"); }
+    } else {
+      alert("No saved experiment found for this session");
+    }
+  });
+
+  // Component add handlers
+  container.querySelectorAll("button[data-add]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const t = (btn as HTMLElement).getAttribute("data-add");
+      const id = uid(t || "comp");
+      if (t === "vsource") {
+        state.components.push({ id, type: "vsource", label: "V1", x: 150, y: 100, nodes: ["n1", "n0"], params: { voltage: 12 }, state: {} });
+      } else if (t === "resistor") {
+        state.components.push({ id, type: "resistor", label: "R1", x: 260, y: 120, nodes: ["n1", "n2"], params: { resistance: 330 }, state: {} });
+      } else if (t === "ground") {
+        state.components.push({ id, type: "ground", label: "GND", x: 420, y: 200, nodes: ["n2", "n0"], params: {}, state: {} });
+        state.nodes = ["n0", "n1", "n2"];
+        state.groundNode = "n0";
+      } else if (t === "lamp") {
+        state.components.push({ id, type: "lamp", label: "LAMP1", x: 350, y: 150, nodes: ["n2", "n0"], params: {}, state: {} });
+      }
+      render();
+      addNotebook("ACTION", `Added ${t} (${id})`);
     });
+  });
 
-    $("checkTransfer")?.addEventListener("click", () => {
-      const raw = ($("transferAnswer") as HTMLInputElement)?.value ?? "";
-      const given = currentAmps(raw);
-      const expected = TRANSFER_SUPPLY / TRANSFER_R1;
-      const ok = Number.isFinite(given) && Math.abs(given - expected) <= expected * 0.02;
-      transferChecked = {
-        ok,
-        detail: ok
-          ? `Correct: ${(expected * 1000).toFixed(3)} mA. The relationship is unchanged by the numbers.`
-          : `Not yet: ${(expected * 1000).toFixed(3)} mA. Check the unit you carried — ${TRANSFER_SUPPLY} V across ${TRANSFER_R1} Ω.`,
-      };
-      log("note", { stage: "J", answer: given, correct: ok });
-      paint();
-    });
+  // Initialize
+  render();
+  renderNotebook();
+  renderStageLabel();
+  renderPredHist();
+  renderCalcs();
+  renderCompare();
+  addNotebook("SESSION", "Source-grounded Ohm's Law lab initialized. Stage 0/10. Source: Electronics Laboratory.pdf (DOC-169FE0480D71). SIMULATED via MNA solver.");
 
-    const reportSheet = $("reportSheet");
-    if (reportSheet) reportSheet.textContent = report();
-  };
-
-  paint();
 }
