@@ -1,6 +1,6 @@
 # VECTOR Progress Register
 
-**Date:** 2026-11-12 (Phase 2 update)
+**Date:** 2026-11-12 (Phase 3 update)
 
 ## 1. Phase status
 
@@ -21,7 +21,7 @@
 | Phase 2 assessment framework | **Completed (design baseline)** | `research/VECTOR_ASSESSMENT_FRAMEWORK.md`; methods, blueprints, rubrics, safety gate, decision rules, integrity/offline rules. |
 | Phase 2 jurisdictional safety/legal matrix | **Partially completed** | `research/VECTOR_JURISDICTIONAL_SAFETY_MATRIX.md`; EU/UK verified at overview level; ZA partial; ZW unverified/blocked. |
 | Phase 2 expert/legal review | **Proposed** | Required before content authoring; named technical, safety, educational and jurisdictional reviewers not yet assigned. |
-| Phase 3 learning experience/specs/architecture docs | **Completed (design baseline)** | `VECTOR_LEARNING_EXPERIENCE_SPEC.md`, `VECTOR_SCENARIO_ENGINE_SPEC.md`, `VECTOR_OFFLINE_ARCHITECTURE_SPEC.md`, `VECTOR_INTEGRATION_SPEC.md`, `VECTOR_PLATFORM_SPEC.md`; review and implementation not started. |
+| Phase 3 learning experience/specs/architecture docs | **Completed (design baseline)** | `VECTOR_LEARNING_EXPERIENCE_SPEC.md`, `VECTOR_SCENARIO_ENGINE_SPEC.md`, `VECTOR_OFFLINE_ARCHITECTURE_SPEC.md`, `VECTOR_INTEGRATION_SPEC.md`, `VECTOR_PLATFORM_SPEC.md`; review not started. One VP-002 gap (lab session resume) was implemented alongside the design work. |
 | Phase 3 expert/accessibility/security review | **Proposed** | Required before implementation; named reviewers not assigned. |
 | Phase 4 first complete pathway | **Proposed** | Not started; recommended vertical slice FND-01 + FND-05 + SAF-01/02 + DIA-01. |
 | Phase 5 implementation roadmap proposal | **Proposed** | Not started; requires prior phase review. |
@@ -31,8 +31,8 @@
 | Gap | Status | Notes |
 |---|---|---|
 | Formal airplane-mode end-to-end evidence/screenshots | **Open** | Requires a documented offline run (install, navigate, complete lab, export attempt) with evidence. |
-| Lab session resume across reload | **Open** | Session persistence exists but resume behaviour needs end-to-end verification. |
-| “Download” semantics | **Open** | Clarify that download means local bundled install, not remote fetch at runtime. |
+| Lab session resume across reload | **Implemented; verification pending** | `src/views/labLamp.ts` persists circuit, faults, safety state/events, attempt log/measurements and UI selections to IndexedDB; resume is gated by scenario version and in-progress status via `src/sessionPolicy.ts` (5 tests). End-to-end reload evidence still to capture. |
+| “Download” semantics | **Documented** | “Download” means install bundled content locally; no remote fetch at runtime. See `VECTOR_OFFLINE_ARCHITECTURE_SPEC.md` §6.1/§6.4. |
 | Learner-journey evidence | **Open** | Capture representative journeys for foundation and maintenance pathways. |
 
 ## 3. Verification and access blockers

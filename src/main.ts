@@ -204,7 +204,7 @@ function renderLabs(): void {
         <button class="action" onclick="location.hash='#/lab?id=lamp-12v-open-fuse'">Start New Session</button>
         <button class="action secondary" onclick="location.hash='#/competencies'">Review Attempts</button>
       </div>
-      <p class="note">Unfinished in-page sessions are not auto-restored after navigation; completed attempts are saved and exportable.</p>
+      <p class="note">In-progress sessions are saved locally and resume automatically when you return to this lab (same scenario version). “Start over” in the lab clears the saved session.</p>
     </div>
   `));
 }

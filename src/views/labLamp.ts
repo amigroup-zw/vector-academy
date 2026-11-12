@@ -7,7 +7,8 @@ import {
 } from "../../engine/multimeter";
 import { SafetyController } from "../../engine/safety";
 import { scoreAttempt } from "../../engine/assessment";
-import { saveAttempt } from "../storage";
+import { saveAttempt, saveLabSession, getLabSession, deleteLabSession } from "../storage";
+import { shouldResumeSession } from "../sessionPolicy";
 import type { Scenario, AttemptRecord, ActionEvent, MeasurementResult } from "../../engine/types";
 
 export function renderLampLab(container: HTMLElement): void {
@@ -18,17 +19,22 @@ export function renderLampLab(container: HTMLElement): void {
   const safety = new SafetyController();
   const attemptId = "attempt-" + Math.random().toString(36).slice(2, 10);
   const learnerId = "learner-" + Math.random().toString(36).slice(2, 10);
-  const attempt: AttemptRecord = {
+  let attempt: AttemptRecord = {
     attemptId, learnerId, scenarioId: scenario.scenarioId, scenarioVersion: scenario.version,
     engineVersion, startedAt: new Date().toISOString(), status: "in_progress",
     actionLog: [], measurements: [], safetyEvents: [],
   };
 
   let sourcesEnabled = true;
+  let restoring = true;
 
   container.innerHTML = `
     <div class="card">
       <h2>12 V DC Lamp — Fault-Finding Laboratory</h2>
+      <div id="resumeNotice" class="note" style="display:none">
+        <span id="resumeText"></span>
+        <button class="action secondary" id="startOver" style="margin-left:8px">Start over</button>
+      </div>
       <div id="symptom" class="status"></div>
       <svg id="circuit" viewBox="0 0 640 260"></svg>
       <div class="row">
@@ -135,6 +141,93 @@ export function renderLampLab(container: HTMLElement): void {
     const o = document.createElement("option"); o.value = c.id; o.textContent = `${c.id} - ${c.label}`; diagComp.appendChild(o);
   }
 
+  function snapshot(): Record<string, unknown> {
+    const val = (id: string) => ($(id) as HTMLSelectElement | HTMLTextAreaElement | null)?.value;
+    return {
+      sessionId: scenario.scenarioId,
+      scenarioId: scenario.scenarioId,
+      scenarioVersion: scenario.version,
+      updatedAt: new Date().toISOString(),
+      sourcesEnabled,
+      safety: {
+        state: safety.state,
+        supplyIdentified: safety.supplyIdentified,
+        isolated: safety.isolated,
+        verified: safety.verified,
+        events: safety.events,
+      },
+      circuit: {
+        components: circuit.components.map((c) => ({
+          ...c,
+          nodes: [c.nodes[0], c.nodes[1]] as [string, string],
+          params: { ...c.params },
+          state: { ...c.state },
+        })),
+        appliedFaults: [...circuit.appliedFaults],
+      },
+      attempt,
+      ui: {
+        meterMode: val("meterMode"),
+        redProbe: redSel.value,
+        blackProbe: blackSel.value,
+        diagComponent: val("diagComponent"),
+        diagFault: val("diagFault"),
+        diagNotes: val("diagNotes"),
+      },
+    };
+  }
+
+  function persist(): void {
+    if (restoring) return;
+    saveLabSession(snapshot()).catch((e) => console.warn("session save failed", e));
+  }
+
+  function restoreSession(s: any): void {
+    if (typeof s.sourcesEnabled === "boolean") sourcesEnabled = s.sourcesEnabled;
+    if (s.safety) {
+      safety.state = s.safety.state ?? "energised";
+      safety.supplyIdentified = !!s.safety.supplyIdentified;
+      safety.isolated = !!s.safety.isolated;
+      safety.verified = !!s.safety.verified;
+      safety.events = Array.isArray(s.safety.events) ? s.safety.events : [];
+    }
+    if (s.circuit?.components) {
+      for (const saved of s.circuit.components) {
+        const idx = circuit.components.findIndex((c) => c.id === saved.id);
+        if (idx === -1) continue;
+        circuit.components[idx] = {
+          ...saved,
+          nodes: [saved.nodes[0], saved.nodes[1]],
+          params: { ...(saved.params ?? {}) },
+          state: { ...(saved.state ?? {}) },
+        };
+      }
+      circuit.appliedFaults = new Set(Array.isArray(s.circuit.appliedFaults) ? s.circuit.appliedFaults : []);
+    }
+    if (s.attempt) {
+      attempt = s.attempt;
+      attempt.actionLog = Array.isArray(attempt.actionLog) ? attempt.actionLog : [];
+      attempt.measurements = Array.isArray(attempt.measurements) ? attempt.measurements : [];
+      attempt.safetyEvents = Array.isArray(attempt.safetyEvents) ? attempt.safetyEvents : [];
+    }
+    if (s.ui) {
+      const set = (id: string, v: unknown) => {
+        const el = $(id) as HTMLSelectElement | HTMLTextAreaElement | null;
+        if (el && typeof v === "string") el.value = v;
+      };
+      set("meterMode", s.ui.meterMode);
+      set("redProbe", s.ui.redProbe);
+      set("blackProbe", s.ui.blackProbe);
+      set("diagComponent", s.ui.diagComponent);
+      set("diagFault", s.ui.diagFault);
+      set("diagNotes", s.ui.diagNotes);
+    }
+    renderSafety();
+    renderCircuit();
+    renderLog();
+    renderScore();
+  }
+
   function renderCircuit(): void {
     const svg = $("circuit") as unknown as SVGSVGElement;
     const sw = circuit.components.find((c) => c.id === "sw1");
@@ -170,8 +263,8 @@ export function renderLampLab(container: HTMLElement): void {
   }
 
   // event wiring
-  ($("identifySupply") as HTMLElement).addEventListener("click", () => { safety.identifySupply({ componentId: "bat1" }); logEvent("supply_identified", { componentId: "bat1" }); renderSafety(); });
-  ($("isolateSupply") as HTMLElement).addEventListener("click", () => { safety.isolateSupply({}); sourcesEnabled = false; logEvent("supply_isolated", {}); renderSafety(); renderCircuit(); });
+  ($("identifySupply") as HTMLElement).addEventListener("click", () => { safety.identifySupply({ componentId: "bat1" }); logEvent("supply_identified", { componentId: "bat1" }); renderSafety(); persist(); });
+  ($("isolateSupply") as HTMLElement).addEventListener("click", () => { safety.isolateSupply({}); sourcesEnabled = false; logEvent("supply_isolated", {}); renderSafety(); renderCircuit(); persist(); });
   ($("verifyIsolation") as HTMLElement).addEventListener("click", () => {
     const vals: number[] = [];
     for (const tp of ["TP1", "TP2", "TP3"]) {
@@ -181,17 +274,19 @@ export function renderLampLab(container: HTMLElement): void {
     const ok = safety.verifyIsolation(vals.length ? vals : [999]);
     logEvent("isolation_verified", { measured: vals, result: ok });
     renderSafety();
+    persist();
   });
-  ($("reenergise") as HTMLElement).addEventListener("click", () => { sourcesEnabled = true; safety.state = "energised"; safety.isolated = false; safety.verified = false; logEvent("scenario_opened", { action: "reenergised" }); renderSafety(); renderCircuit(); });
-  ($("toggleSwitch") as HTMLElement).addEventListener("click", () => { const comp = circuit.components.find((c) => c.id === "sw1")!; const nowClosed = !comp.state.closed; toggleSwitch(circuit, "sw1", nowClosed); logEvent("switch_toggled", { closed: nowClosed }); renderCircuit(); });
+  ($("reenergise") as HTMLElement).addEventListener("click", () => { sourcesEnabled = true; safety.state = "energised"; safety.isolated = false; safety.verified = false; logEvent("scenario_opened", { action: "reenergised" }); renderSafety(); renderCircuit(); persist(); });
+  ($("toggleSwitch") as HTMLElement).addEventListener("click", () => { const comp = circuit.components.find((c) => c.id === "sw1")!; const nowClosed = !comp.state.closed; toggleSwitch(circuit, "sw1", nowClosed); logEvent("switch_toggled", { closed: nowClosed }); renderCircuit(); persist(); });
   ($("replaceFuse") as HTMLElement).addEventListener("click", () => {
     const newComp = { id: "fuse1", type: "fuse", label: "Fuse 5 A (new)", nodes: ["n1", "n2"] as [string, string], params: { resistance: 0.1 }, state: {} };
     replaceComponent(circuit, "fuse1", newComp as any);
     circuit.appliedFaults.delete(scenario.fault.id);
     logEvent("repair_performed", { componentId: "fuse1", action: "replace" });
     renderCircuit();
+    persist();
   });
-  ($("inspectFuse") as HTMLElement).addEventListener("click", () => { logEvent("component_inspected", { componentId: "fuse1" }); });
+  ($("inspectFuse") as HTMLElement).addEventListener("click", () => { logEvent("component_inspected", { componentId: "fuse1" }); persist(); });
 
   ($("measure") as HTMLElement).addEventListener("click", () => {
     const mode = ($("meterMode") as HTMLSelectElement).value;
@@ -240,6 +335,7 @@ export function renderLampLab(container: HTMLElement): void {
       logEvent("continuity_measured", { redPoint: redTp, blackPoint: blackTp, resistance: r.resistance, beep: r.beep });
       attempt.measurements.push({ id: "m-" + Math.random().toString(36).slice(2, 8), timestamp: new Date().toISOString(), mode: "continuity", redPoint: redTp, blackPoint: blackTp, value: r.resistance, unit: "Ω", display, valid: r.valid, reason: r.reason });
     }
+    persist();
   });
 
   ($("measureAll") as HTMLElement).addEventListener("click", () => {
@@ -255,6 +351,7 @@ export function renderLampLab(container: HTMLElement): void {
     }
     renderMeterDisplay(vals.join("  "));
     renderLog();
+    persist();
   });
 
   ($("submitDiagnosis") as HTMLElement).addEventListener("click", () => {
@@ -266,6 +363,7 @@ export function renderLampLab(container: HTMLElement): void {
     attempt.score = scoreAttempt(scenario, attempt);
     renderScore();
     saveAttempt(attempt).catch((e) => console.warn("save failed", e));
+    persist();
   });
 
   ($("exportAttempt") as HTMLElement).addEventListener("click", () => {
@@ -276,6 +374,7 @@ export function renderLampLab(container: HTMLElement): void {
     attempt.score = scoreAttempt(scenario, attempt);
     renderScore();
     saveAttempt(attempt).catch((e) => console.warn("save failed", e));
+    deleteLabSession(scenario.scenarioId).catch((e) => console.warn("session cleanup failed", e));
     const blob = new Blob([JSON.stringify(attempt, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -296,10 +395,42 @@ export function renderLampLab(container: HTMLElement): void {
     renderLog();
   });
 
+  // Persist UI selections so a resumed session restores the learner's context.
+  for (const id of ["meterMode", "redProbe", "blackProbe", "diagComponent", "diagFault"]) {
+    ($(id) as HTMLElement).addEventListener("change", () => persist());
+  }
+  ($("diagNotes") as HTMLElement).addEventListener("input", () => persist());
+
+  ($("startOver") as HTMLElement).addEventListener("click", async () => {
+    if (!confirm("Start over? Measurements, safety steps and notes for this lab will be cleared.")) return;
+    try { await deleteLabSession(scenario.scenarioId); } catch (e) { console.warn("session delete failed", e); }
+    window.location.reload();
+  });
+
   renderSymptom();
   renderSafety();
   renderCircuit();
   renderMeterDisplay("---");
   renderLog();
-  logEvent("scenario_opened", { scenarioId: scenario.scenarioId });
+
+  // Resume an in-progress session only if it matches this scenario version.
+  void (async () => {
+    try {
+      const saved = await getLabSession(scenario.scenarioId);
+      if (shouldResumeSession(saved, scenario.version)) {
+        restoreSession(saved);
+        const notice = $("resumeNotice");
+        notice.style.display = "block";
+        ($("resumeText") as HTMLElement).textContent =
+          `Resumed in-progress session saved ${new Date(saved.updatedAt).toLocaleString()}.`;
+        restoring = false;
+        return;
+      }
+    } catch (e) {
+      console.warn("session restore failed", e);
+    }
+    restoring = false;
+    logEvent("scenario_opened", { scenarioId: scenario.scenarioId });
+    persist();
+  })();
 }

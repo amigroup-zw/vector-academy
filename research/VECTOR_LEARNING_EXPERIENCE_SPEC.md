@@ -72,7 +72,7 @@ Role separation is a design requirement, not a security boundary in the offline 
 ### 4.4 Return visit
 
 - Home shows the last activity and a single resume action.
-- In-progress lab sessions resume with circuit, safety and measurement state intact (target behaviour; not yet implemented).
+- In-progress lab sessions resume with circuit, safety and measurement state intact. Implemented for the sample lab: the session is saved locally, resumes only when the scenario version matches and the attempt is still in progress, and “Start over” clears it.
 - If a package version changed, the learner is told what changed and whether their in-progress attempt can continue.
 
 ## 5. Screen inventory

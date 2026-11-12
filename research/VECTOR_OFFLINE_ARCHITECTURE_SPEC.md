@@ -42,6 +42,7 @@ Out of scope: multi-tenant cloud infrastructure, real-time collaboration, and in
 | Attempt saving | Full | IndexedDB |
 | Progress saving | Full | localStorage |
 | Package install/remove | Full (local bundled install) | IndexedDB + SHA-256 |
+| In-progress lab session resume | Full for the sample lab | IndexedDB `sessions`, scenario-version gated |
 | Package integrity check | Full | Implemented |
 | Export attempt/evidence | Full | JSON export |
 | Instructor import/review | Full (local file) | Implemented |
@@ -56,7 +57,7 @@ Out of scope: multi-tenant cloud infrastructure, real-time collaboration, and in
 | App shell cache | Service worker `CacheStorage` | HTML, JS, CSS, icons, manifest | Until update | Precached at build |
 | Content packages | IndexedDB `vector-packages` | Course + scenarios + manifest | Until removed | Integrity-checked |
 | Attempts | IndexedDB `vector-learning` / `attempts` | Completed and in-progress attempt records | Until cleared/exported | Keyed by `attemptId` |
-| Sessions | IndexedDB `vector-learning` / `sessions` | In-progress lab state | Until completed/abandoned | Currently defined but unused |
+| Sessions | IndexedDB `vector-learning` / `sessions` | In-progress lab state | Until completed/abandoned | Implemented for the sample lab; keyed by scenario ID |
 | Progress | `localStorage` `vector_progress` | Lesson/module completion, next activity | Until cleared | Small, synchronous |
 | Preferences | `localStorage` | Jurisdiction profile, language, reduced motion, hints | Until cleared | Proposed |
 | Evidence records | IndexedDB (proposed `evidence`) | Competency evidence items | Until cleared/exported | Append-only |
@@ -149,6 +150,16 @@ Rules:
 - Reinstall/update: keep learner records; mark attempts with the package version they used.
 - Storage estimate is shown before install.
 
+### 6.4 Resume and download semantics (current prototype)
+
+- **Download** installs the content bundled in the app into local storage. It does not fetch content from a remote server at runtime.
+- **Session save** is triggered by every lab action that changes evidence or state: safety steps, switch/fuse actions, measurements, diagnosis submission, and UI selection changes.
+- **Resume** happens automatically when the learner returns to the lab, but only if the saved session has the same scenario version and its attempt is still `in_progress`. A notice states when the session was saved and offers **Start over**.
+- **Start over** deletes the saved session after confirmation and reloads a fresh lab.
+- **Export** finalises the attempt, saves it to the attempts store, downloads the JSON file and deletes the saved session.
+- **Version change** never resumes an old session silently: the learner starts fresh rather than inheriting state that may no longer match the scenario's faults, safety steps or assessment rules.
+- **Storage failure** during save is logged as a warning; the lab remains usable in memory, but the learner is not told the session is durable when it is not. Surfacing this in the UI is still outstanding.
+
 ## 7. Optional sync
 
 Sync is not required for Phase 3 delivery, but the data model must not prevent it.
@@ -224,7 +235,7 @@ This test closes a known VP-002 gap. It must be executed and recorded, not asser
 | 5 | Reload app | App shell and content load from cache | Screenshot |
 | 6 | Complete a lesson + knowledge check | Progress saves; feedback works | Screenshot |
 | 7 | Launch lab; isolate, measure, diagnose | Engine works; attempt saves | Screenshot of score/review |
-| 8 | Reload mid-lab | Session resumes (target) or documented behaviour | Screenshot + note |
+| 8 | Reload mid-lab | Session resumes with circuit, safety and evidence state intact | Screenshot + note |
 | 9 | Export attempt JSON | File downloads locally | Exported file + screenshot |
 | 10 | Restart browser/device, stay offline | Content and records persist | Screenshot |
 | 11 | Re-enable network | No data loss; sync state shown if enabled | Screenshot |
@@ -236,7 +247,7 @@ Pass criteria:
 - Exported attempt contains measurements, safety events and score.
 - The evidence bundle (screenshots, logs, export) is stored with the release record.
 
-Current status: **not yet executed as a formal evidence run**. The prototype supports most steps but session resume and screenshots are outstanding.
+Current status: **not yet executed as a formal evidence run**. The prototype supports steps 1–10 in principle and step 8 (session resume) is now implemented for the sample lab, but screenshots, logs and the exported evidence bundle are outstanding.
 
 ## 12. Security and privacy
 
