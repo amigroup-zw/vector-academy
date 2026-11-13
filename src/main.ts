@@ -1,4 +1,4 @@
-import "./styles/vector.css";
+﻿import "./styles/vector.css";
 import "./styles/premium.css";
 import { renderLampLab } from "./views/labLamp";
 import { renderPvLab } from "./views/labPv";
@@ -278,13 +278,13 @@ function renderSearchResults(query: string): void {
   for (const c of courses) all.push({ id: c.id, title: c.title, type: "course", route: `#/course?id=${c.id}`, group: "Course" });
   const filtered = q ? all.filter((x) => `${x.title} ${x.group} ${x.type}`.toLowerCase().includes(q)) : all;
   if (!filtered.length) {
-    results.innerHTML = `<div class="empty"><strong>No results</strong><p>Try a broader term such as “fuse”, “safety” or “measurement”.</p></div>`;
+    results.innerHTML = `<div class="empty"><strong>No results</strong><p>Try a broader term such as â€œfuseâ€, â€œsafetyâ€ or â€œmeasurementâ€.</p></div>`;
     return;
   }
   results.innerHTML = `<div class="stack">${filtered.slice(0, 10).map((x) => `
     <button class="command-result" type="button" data-search-route="${x.route}">
       <span data-nav-icon="book"></span>
-      <span class="grow"><strong>${x.title}</strong><span class="small muted block">${x.group} · ${x.type}</span></span>
+      <span class="grow"><strong>${x.title}</strong><span class="small muted block">${x.group} Â· ${x.type}</span></span>
       <span class="small muted">Open</span>
     </button>`).join("")}</div>`;
 }
@@ -436,7 +436,7 @@ function renderHome(): void {
             <div>
               <span class="eyebrow">Primary action</span>
               <h2 class="card-title">Continue learning</h2>
-              <p class="card-sub">${module ? module.title : "Electrical Fundamentals module"} · ${next ? next.title : "No activity selected"}</p>
+              <p class="card-sub">${module ? module.title : "Electrical Fundamentals module"} Â· ${next ? next.title : "No activity selected"}</p>
             </div>
             ${badgeHtml(completedLab ? "Practical complete" : next ? "Next activity" : "Complete", completedLab ? "success" : "info")}
           </div>
@@ -469,8 +469,8 @@ function renderHome(): void {
         </article>
 
         <article class="card">
-          <div class="card-header"><div><h2 class="card-title">Electronics Lab 001 (New)</h2><p class="card-sub">Ohm's Law — Source-grounded</p></div><span data-nav-icon="flask"></span></div>
-          <p class="muted">Complete workflow A–J with predictions, calculations, simulation, investigation, transfer. Source: Electronics Laboratory.pdf</p>
+          <div class="card-header"><div><h2 class="card-title">Electronics Lab 001 (New)</h2><p class="card-sub">Ohm's Law â€” Source-grounded</p></div><span data-nav-icon="flask"></span></div>
+          <p class="muted">Complete workflow Aâ€“J with predictions, calculations, simulation, investigation, transfer. Source: Electronics Laboratory.pdf</p>
           <div class="row">
             <a class="btn" href="#/lab?id=electronics">Open Electronics Lab</a>
             <a class="btn btn-secondary" href="#/lab-docs">All Missions & Docs</a>
@@ -480,7 +480,7 @@ function renderHome(): void {
         <article class="card">
           <div class="card-header"><div><h2 class="card-title">Course position</h2><p class="card-sub">Electrical Fundamentals</p></div></div>
           ${progressBar(pct)}
-          <p class="small muted">${done}/${lessons.length} activities complete · ${courseCompleted() ? "Course content complete" : "In progress"}</p>
+          <p class="small muted">${done}/${lessons.length} activities complete Â· ${courseCompleted() ? "Course content complete" : "In progress"}</p>
           <a class="btn btn-secondary" href="#/learning">Review my learning</a>
         </article>
       </div>
@@ -504,7 +504,7 @@ async function recordProjectEvidence(projectId: string, record: ProjectRecord): 
   const project = projectById(projectId);
   if (!project) return;
   const answered = project.tasks.filter((t) => (record.answers[t.id] ?? "").trim().length > 0).length;
-  const detail = `Project ${project.code} (${project.title}) — ${answered}/${project.tasks.length} tasks evidenced`;
+  const detail = `Project ${project.code} (${project.title}) â€” ${answered}/${project.tasks.length} tasks evidenced`;
   for (const spec of engineeringCompetencies) {
     const related = project.relatedLessonIds.some((l) => spec.knowledgeRefs.includes(l));
     if (!related) continue;
@@ -527,7 +527,7 @@ function renderLearning(): void {
       </div>
       <div class="grid grid-3">
         <article class="card span-2">
-          <div class="card-header"><div><h2 class="card-title">All courses</h2><p class="card-sub">${courses.length} courses · ${lessons.length} activities</p></div></div>
+          <div class="card-header"><div><h2 class="card-title">All courses</h2><p class="card-sub">${courses.length} courses Â· ${lessons.length} activities</p></div></div>
           ${progressBar(pct)}
           <p class="small muted">${progress.completedLessons.length}/${lessons.length} activities complete</p>
         </article>
@@ -559,7 +559,7 @@ function renderLearning(): void {
                 <div class="row-between" style="align-items:flex-start; padding-left:12px">
                   <div>
                     <a href="#/lesson?id=${l.id}"><strong>${l.title}</strong></a>
-                    <p class="small muted">${l.type}${l.estimatedMinutes ? ` · ~${l.estimatedMinutes} min` : ""}</p>
+                    <p class="small muted">${l.type}${l.estimatedMinutes ? ` Â· ~${l.estimatedMinutes} min` : ""}</p>
                   </div>
                   ${isLessonComplete(l.id) ? badgeHtml("Complete", "success") : badgeHtml("Pending", "neutral")}
                 </div>`).join("")}
@@ -618,7 +618,7 @@ async function renderLibrary(): Promise<void> {
   const remove = document.getElementById("removeCourse");
   install?.addEventListener("click", async () => {
     const result = await installCoursePackage();
-    showToast(`Package installed. Integrity ${result.integrity.slice(0, 12)}…`);
+    showToast(`Package installed. Integrity ${result.integrity.slice(0, 12)}â€¦`);
   });
   remove?.addEventListener("click", async () => { await removeCoursePackage(); showToast("Local course package removed", "info"); });
 }
@@ -638,7 +638,7 @@ function renderPaths(): void {
           const complete = p.moduleIds.every((id) => { const m = moduleById(id); return m?.lessons.every((l) => isLessonComplete(l.id)); });
           const total = p.moduleIds.reduce((n, id) => n + (moduleById(id)?.lessons.length ?? 0), 0);
           const done = p.moduleIds.reduce((n, id) => n + (moduleById(id)?.lessons.filter((l) => isLessonComplete(l.id)).length ?? 0), 0);
-          return `<article class="card"><div class="card-header"><div><h2 class="card-title">${p.title}</h2><p class="card-sub">${p.description}</p></div>${badgeHtml(complete ? "Complete" : done ? "In progress" : "Available", complete ? "success" : done ? "warning" : "info")}</div><p class="small muted">Level ${p.level} · ${done}/${total} activities complete</p>${progressBar((done / Math.max(1, total)) * 100)}<div class="row"><a class="btn btn-secondary" href="#/learning">Open learning</a></div></article>`;
+          return `<article class="card"><div class="card-header"><div><h2 class="card-title">${p.title}</h2><p class="card-sub">${p.description}</p></div>${badgeHtml(complete ? "Complete" : done ? "In progress" : "Available", complete ? "success" : done ? "warning" : "info")}</div><p class="small muted">Level ${p.level} Â· ${done}/${total} activities complete</p>${progressBar((done / Math.max(1, total)) * 100)}<div class="row"><a class="btn btn-secondary" href="#/learning">Open learning</a></div></article>`;
         }).join("")}
       </div>
     </section>
@@ -796,7 +796,7 @@ function renderProgramme(): void {
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Level ${level} — ${levelNames[level] ?? "Programme"}</h2>
+              <h2 class="card-title">Level ${level} â€” ${levelNames[level] ?? "Programme"}</h2>
               <p class="card-sub">${levelPurpose[level] ?? ""}</p>
             </div>
             ${badgeHtml(`${byLevel.get(level)!.length} course${byLevel.get(level)!.length === 1 ? "" : "s"}`, "neutral")}
@@ -811,10 +811,10 @@ function renderProgramme(): void {
               <div class="row-between" style="align-items:flex-start">
                 <div>
                   <strong><a href="#/course?id=${c.id}">${c.title}</a></strong>
-                  <p class="small muted">${c.vector.strand} · ${c.estimatedHours} hours · ${c.difficulty}</p>
+                  <p class="small muted">${c.vector.strand} Â· ${c.estimatedHours} hours Â· ${c.difficulty}</p>
                   ${
                     staff
-                      ? `<p class="small muted">Blueprint modules: ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"} · ${c.vector.deliveryTier}</p>`
+                      ? `<p class="small muted">Blueprint modules: ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"} Â· ${c.vector.deliveryTier}</p>`
                       : `<p class="small muted">${done} of ${total} activities complete</p>`
                   }
                 </div>
@@ -833,7 +833,7 @@ function renderProgramme(): void {
           ? `<article class="card">
         <div class="card-header">
           <div><h2 class="card-title">VECTOR subject register</h2><p class="card-sub">${totals.subjects} subjects in the source library, ${totals.documents} documents, ${totals.pages.toLocaleString()} pages</p></div>
-          ${badgeHtml(`${totals.authoredSubjects} taught · ${totals.mappedSubjects} mapped`, "neutral")}
+          ${badgeHtml(`${totals.authoredSubjects} taught Â· ${totals.mappedSubjects} mapped`, "neutral")}
         </div>
         <div class="stack">
           ${subjectRegister.subjects
@@ -842,7 +842,7 @@ function renderProgramme(): void {
             <div class="row-between" style="align-items:flex-start">
               <div>
                 <strong>${s.title}</strong>
-                <p class="small muted">${s.documents} documents · ${s.pages.toLocaleString()} pages · ${s.extractedDocuments} extracted · ${s.laboratoryHandouts} laboratory handouts · ${s.assessmentDocuments} assessment documents</p>
+                <p class="small muted">${s.documents} documents Â· ${s.pages.toLocaleString()} pages Â· ${s.extractedDocuments} extracted Â· ${s.laboratoryHandouts} laboratory handouts Â· ${s.assessmentDocuments} assessment documents</p>
                 <p class="small muted">${s.note}</p>
               </div>
               <div class="row">
@@ -874,7 +874,7 @@ function renderModule(id: string): void {
       <div class="grid grid-2">
         ${module.lessons.map((l) => `
           <article class="card">
-            <div class="card-header"><div><h2 class="card-title">${l.title}</h2><p class="card-sub">${l.type}${l.estimatedMinutes ? ` · ~${l.estimatedMinutes} min` : ""}</p></div>${isLessonComplete(l.id) ? badgeHtml("Complete", "success") : badgeHtml("Pending", "neutral")}</div>
+            <div class="card-header"><div><h2 class="card-title">${l.title}</h2><p class="card-sub">${l.type}${l.estimatedMinutes ? ` Â· ~${l.estimatedMinutes} min` : ""}</p></div>${isLessonComplete(l.id) ? badgeHtml("Complete", "success") : badgeHtml("Pending", "neutral")}</div>
             <p class="muted">${l.content.split("\n")[0] || l.outcomes[0] || ""}</p>
             <div class="row"><a class="btn btn-secondary" href="#/lesson?id=${l.id}">Open lesson</a>${l.type === "lab" && l.labId ? `<a class="btn" href="${labHref(l.labId) ?? "#/labs"}">Open lab</a>` : ""}</div>
           </article>`).join("")}
@@ -902,7 +902,7 @@ function renderCourse(id: string): void {
       <div class="grid grid-3">
         <article class="card"><h2 class="card-title">Outcomes</h2><ul class="clean">${c.outcomes.map((o) => `<li>${o}</li>`).join("")}</ul></article>
         <article class="card"><h2 class="card-title">Prerequisites</h2><p>${c.prerequisites.join(", ")}</p><h2 class="card-title" style="margin-top:8px">Technical references</h2><p class="muted">${c.technicalReferences.join(", ")}</p></article>
-        <article class="card"><h2 class="card-title">Review status</h2><p>Reviewer ${c.reviewer} · ${c.reviewDate} · v${c.reviewVersion}</p><p class="small muted">${c.limitationNotice ?? ""}</p></article>
+        <article class="card"><h2 class="card-title">Review status</h2><p>Reviewer ${c.reviewer} Â· ${c.reviewDate} Â· v${c.reviewVersion}</p><p class="small muted">${c.limitationNotice ?? ""}</p></article>
       </div>
 
       <article class="card">
@@ -911,26 +911,26 @@ function renderCourse(id: string): void {
           ${badgeHtml(`Level ${c.vector.level}`, "info")}
         </div>
         <ul class="clean">
-          ${c.code ? `<li><strong>Course code</strong> — ${c.code}</li>` : ""}
-          ${c.subjectCategory ? `<li><strong>Subject category</strong> — ${c.subjectCategory}</li>` : ""}
-          ${c.academicLevel ? `<li><strong>Academic level</strong> — ${c.academicLevel}</li>` : ""}
-          ${c.requiredEquipment?.length ? `<li><strong>Required equipment</strong> — ${c.requiredEquipment.join(", ")}</li>` : ""}
-          ${c.assessmentMethodology ? `<li><strong>Assessment methodology</strong> — ${c.assessmentMethodology}</li>` : ""}
-          <li><strong>Curriculum level</strong> — ${c.vector.level} (${c.vector.level === 1 ? "Foundation" : c.vector.level === 2 ? "Equipment and components" : c.vector.level === 3 ? "Safe work practices" : c.vector.level === 4 ? "Installation and systems" : c.vector.level === 5 ? "Fault diagnosis and repair" : "Advanced industrial systems"})</li>
-          <li><strong>Strand</strong> — ${c.vector.strand}</li>
-          <li><strong>Estimated time</strong> — ${c.estimatedHours} hours across ${c.modules.length} modules and ${c.modules.reduce((n, m) => n + m.lessons.length, 0)} activities</li>
-          <li><strong>Difficulty</strong> — ${c.difficulty}</li>
+          ${c.code ? `<li><strong>Course code</strong> â€” ${c.code}</li>` : ""}
+          ${c.subjectCategory ? `<li><strong>Subject category</strong> â€” ${c.subjectCategory}</li>` : ""}
+          ${c.academicLevel ? `<li><strong>Academic level</strong> â€” ${c.academicLevel}</li>` : ""}
+          ${c.requiredEquipment?.length ? `<li><strong>Required equipment</strong> â€” ${c.requiredEquipment.join(", ")}</li>` : ""}
+          ${c.assessmentMethodology ? `<li><strong>Assessment methodology</strong> â€” ${c.assessmentMethodology}</li>` : ""}
+          <li><strong>Curriculum level</strong> â€” ${c.vector.level} (${c.vector.level === 1 ? "Foundation" : c.vector.level === 2 ? "Equipment and components" : c.vector.level === 3 ? "Safe work practices" : c.vector.level === 4 ? "Installation and systems" : c.vector.level === 5 ? "Fault diagnosis and repair" : "Advanced industrial systems"})</li>
+          <li><strong>Strand</strong> â€” ${c.vector.strand}</li>
+          <li><strong>Estimated time</strong> â€” ${c.estimatedHours} hours across ${c.modules.length} modules and ${c.modules.reduce((n, m) => n + m.lessons.length, 0)} activities</li>
+          <li><strong>Difficulty</strong> â€” ${c.difficulty}</li>
         </ul>
         ${
           canSee("curriculum-internals")
             ? `<details style="margin-top:10px">
           <summary class="small muted" style="cursor:pointer">Programme structure (staff)</summary>
           <ul class="clean" style="margin-top:8px">
-            <li><strong>Blueprint modules</strong> — ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"}</li>
-            <li><strong>Delivery tier</strong> — ${c.vector.deliveryTier}</li>
-            <li><strong>Licensing category</strong> — ${c.vector.licensingCategory}</li>
-            <li><strong>Competencies addressed</strong> — ${c.vector.competencyIds.join(", ")}</li>
-            <li><strong>Jurisdiction note</strong> — ${c.vector.jurisdictionNote}</li>
+            <li><strong>Blueprint modules</strong> â€” ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"}</li>
+            <li><strong>Delivery tier</strong> â€” ${c.vector.deliveryTier}</li>
+            <li><strong>Licensing category</strong> â€” ${c.vector.licensingCategory}</li>
+            <li><strong>Competencies addressed</strong> â€” ${c.vector.competencyIds.join(", ")}</li>
+            <li><strong>Jurisdiction note</strong> â€” ${c.vector.jurisdictionNote}</li>
           </ul>
         </details>`
             : ""
@@ -951,8 +951,8 @@ function renderCourse(id: string): void {
             <div class="row-between" style="align-items:flex-start">
               <div>
                 <strong>${title}</strong>
-                <p class="small muted">${d.subject} · ${d.usage.replace(/-/g, " ")} · ${d.verified.replace(/-/g, " ")}</p>
-                <p class="small muted mono">${d.documentId} · sha256 ${d.sha256.slice(0, 24)}…</p>
+                <p class="small muted">${d.subject} Â· ${d.usage.replace(/-/g, " ")} Â· ${d.verified.replace(/-/g, " ")}</p>
+                <p class="small muted mono">${d.documentId} Â· sha256 ${d.sha256.slice(0, 24)}â€¦</p>
               </div>
             </div>`;
               }
@@ -969,14 +969,14 @@ function renderCourse(id: string): void {
             <div class="inset">
               <div class="row-between" style="align-items:flex-start">
                 <div>
-                  <strong>Module ${m.number} — ${m.title}</strong>
+                  <strong>Module ${m.number} â€” ${m.title}</strong>
                   <p class="small muted">${m.description}</p>
-                  <p class="small muted">${m.topics.length} topics · ${m.estimatedMinutes ?? 0} min</p>
+                  <p class="small muted">${m.topics.length} topics Â· ${m.estimatedMinutes ?? 0} min</p>
                 </div>
                 ${badgeHtml(m.dependencies.length ? `Depends on ${m.dependencies.join(", ")}` : "No dependencies", "neutral")}
               </div>
               <ul class="clean" style="margin-top:8px">
-                ${m.topics.map((t) => `<li><strong>${t.number} ${t.title}</strong><span class="small muted block">${t.subtopics.join(" · ")}</span></li>`).join("")}
+                ${m.topics.map((t) => `<li><strong>${t.number} ${t.title}</strong><span class="small muted block">${t.subtopics.join(" Â· ")}</span></li>`).join("")}
               </ul>
             </div>
           `).join("")}
@@ -1076,7 +1076,7 @@ function renderStructuredLesson(
               <div><dt>Objectives</dt><dd>${doc.objectives.length}</dd></div>
               <div><dt>Assessed objectives</dt><dd>${assessed.size} of ${doc.objectives.length}</dd></div>
               <div><dt>References</dt><dd>${distinctReferences(doc).length}</dd></div>
-              <div><dt>Review status</dt><dd>${doc.review.reviewer} · ${doc.review.reviewDate ?? "—"} · v${doc.review.reviewVersion}</dd></div>
+              <div><dt>Review status</dt><dd>${doc.review.reviewer} Â· ${doc.review.reviewDate ?? "â€”"} Â· v${doc.review.reviewVersion}</dd></div>
             </dl>
             ${unassessed.length ? `<p class="small" style="color:var(--warning)">Objectives without an assessment: ${unassessed.join(", ")}</p>` : `<p class="small" style="color:var(--success)">Every objective is demonstrated by at least one assessment.</p>`}
             <div class="row">
@@ -1157,7 +1157,7 @@ function renderIntegrityGroup(title: string, items: string[]): string {
 }
 
 /**
- * Content Studio — in-app authoring and technical review.
+ * Content Studio â€” in-app authoring and technical review.
  *
  * The reviewer never edits a JSON file: they browse the curriculum, read the
  * lesson as the learner sees it, edit any block field inline and record a
@@ -1187,7 +1187,7 @@ async function renderLesson(id: string): Promise<void> {
         <div>
           <span class="eyebrow">${courseForLesson(lesson.id)?.title ?? module.title}</span>
           <h1 class="page-title">${lesson.title}</h1>
-          <p class="page-sub">${lesson.type.replaceAll("_", " ")} · ~${lesson.estimatedMinutes ?? 0} min · ${isLessonComplete(lesson.id) ? "Completed" : "In progress"}</p>
+          <p class="page-sub">${lesson.type.replaceAll("_", " ")} Â· ~${lesson.estimatedMinutes ?? 0} min Â· ${isLessonComplete(lesson.id) ? "Completed" : "In progress"}</p>
         </div>
         <div class="row">
           ${lesson.type === "lab" && lesson.labId ? `<a class="btn" href="${labHref(lesson.labId) ?? "#/labs"}">Open laboratory</a>` : ""}
@@ -1259,7 +1259,7 @@ async function renderLesson(id: string): Promise<void> {
       if (!selected) {
         if (result) {
           result.className = "kc-result";
-          result.innerHTML = "<p>Select an answer before checking. If you are unsure, use the hint — it will not give you the answer.</p>";
+          result.innerHTML = "<p>Select an answer before checking. If you are unsure, use the hint â€” it will not give you the answer.</p>";
         }
         return;
       }
@@ -1292,7 +1292,7 @@ async function renderLesson(id: string): Promise<void> {
       const nextHint = hintList[revealed];
       if (result) {
         result.className = "kc-result kc-incorrect";
-        result.innerHTML = `<p><strong>Not correct — keep working.</strong></p>` +
+        result.innerHTML = `<p><strong>Not correct â€” keep working.</strong></p>` +
           (misconception ? `<p><strong>The reasoning behind that option:</strong> ${misconception}</p>` : "") +
           `<p>Re-read the governing relationship, state your assumptions, and check whether your result is plausible before answering again.</p>`;
       }
@@ -1352,7 +1352,7 @@ function renderLabPv(): void {
 
 function projectReportMarkdown(project: EngineeringProject, record: ProjectRecord): string {
   const lines: string[] = [];
-  lines.push(`# Project ${project.code} — ${project.title}`);
+  lines.push(`# Project ${project.code} â€” ${project.title}`);
   lines.push("");
   lines.push(`**Level:** ${project.level}`);
   lines.push(`**Generated:** ${new Date().toISOString()}`);
@@ -1380,7 +1380,7 @@ function projectReportMarkdown(project: EngineeringProject, record: ProjectRecor
   lines.push("## Self-assessment against rubric");
   for (const r of project.rubric) {
     const state = record.selfAssessment[r.id] ?? "not_assessed";
-    lines.push(`- **${r.title}** — ${r.description} → _${state.replaceAll("_", " ")}_`);
+    lines.push(`- **${r.title}** â€” ${r.description} â†’ _${state.replaceAll("_", " ")}_`);
   }
   lines.push("");
   lines.push("## Deliverables");
@@ -1410,11 +1410,11 @@ async function renderProjects(): Promise<void> {
           const tone = rec?.status === "submitted" ? "success" : done > 0 ? "warning" : "neutral";
           return `<article class="card">
             <div class="card-header">
-              <div><h2 class="card-title">Project ${p.code} — ${p.title}</h2><p class="card-sub">${p.level}</p></div>
+              <div><h2 class="card-title">Project ${p.code} â€” ${p.title}</h2><p class="card-sub">${p.level}</p></div>
               ${badgeHtml(status, tone)}
             </div>
             <p class="muted">${p.brief}</p>
-            <p class="small muted">${done}/${p.tasks.length} tasks evidenced · ${p.deliverables.length} deliverables</p>
+            <p class="small muted">${done}/${p.tasks.length} tasks evidenced Â· ${p.deliverables.length} deliverables</p>
             <div class="row"><a class="btn" href="#/project?id=${p.id}">Open project</a></div>
           </article>`;
         }).join("")}
@@ -1434,7 +1434,7 @@ async function renderProject(id: string): Promise<void> {
     <section class="page">
       <div class="page-header">
         <div>
-          <span class="eyebrow">Project ${project.code} · ${project.level}</span>
+          <span class="eyebrow">Project ${project.code} Â· ${project.level}</span>
           <h1 class="page-title">${project.title}</h1>
           <p class="page-sub">${project.brief}</p>
         </div>
@@ -1591,45 +1591,55 @@ async function renderProject(id: string): Promise<void> {
 }
 
 function renderLabs(): void {
+  const totalLabs = 1 + labs.length + virtualLabs.length;
+  const completedCount = labs.filter((l) => progress.completedLabs.includes(l.id)).length;
   view.innerHTML = `
-    <section class="page">
+    <section class="page page-labs">
       <div class="page-header">
         <div>
           <span class="eyebrow">Practical engineering</span>
           <h1 class="page-title">Practice laboratories</h1>
-          <p class="page-sub">Interactive DC fault-finding environments backed by the Vector simulation engine.</p>
+          <p class="page-sub">Hands-on simulations and guided investigations for building practical understanding and evidence.</p>
         </div>
         <div class="row">
-          <a class="btn" href="#/lab-docs">All Missions & Docs</a>
-          <a class="btn btn-secondary" href="#/lab?id=electronics">Electronics Lab 001</a>
-          <a class="btn" href="#/lab?id=lamp-12v-open-fuse">Start lab</a>
+          <a class="btn btn-secondary" href="#/lab-docs">Missions & Docs</a>
+          <a class="btn" href="#/lab?id=electronics">Open Electronics Lab</a>
         </div>
       </div>
+
       <div class="grid grid-3">
-        <article class="card">
-          <div class="card-header"><div><h2 class="card-title">Vector Electronics Lab 001 — Ohm's Law Investigation</h2><p class="card-sub">Source-grounded · Electronics Laboratory.pdf</p></div><span data-nav-icon="flask"></span></div>
-          <p class="muted">Beginner · ~45 min · SIMULATED</p>
-          <p>Complete workflow A–J: theory, predictions, construction, calculation, simulation, measurement, comparison, investigation, report, transfer</p>
+        <article class="card stat-card"><p class="small muted">Available labs</p><div class="metric-value">${totalLabs}</div><p class="small muted">simulated and virtual environments</p></article>
+        <article class="card stat-card"><p class="small muted">Completed</p><div class="metric-value">${completedCount}</div><p class="small muted">scenario labs finished locally</p></article>
+        <article class="card stat-card"><p class="small muted">Focus</p><div class="metric-value" style="font-size:22px">Practice</div><p class="small muted">measurement, diagnosis, and reasoning</p></article>
+      </div>
+
+      <div class="grid grid-3">
+        <article class="card card-primary">
+          <div class="card-header"><div><span class="eyebrow">Featured lab</span><h2 class="card-title">Vector Electronics Lab 001 — Ohm's Law Investigation</h2><p class="card-sub">Source-grounded · Electronics Laboratory.pdf</p></div><span data-nav-icon="flask"></span></div>
+          <div class="row" style="margin-bottom:4px">${badgeHtml("Beginner", "info")}<span class="badge badge-neutral">~45 min</span>${badgeHtml("SIMULATED", "neutral")}${badgeHtml("MNA Solver", "info")}</div>
+          <p class="muted">Complete workflow A–J: theory, predictions, construction, calculation, simulation, measurement, comparison, investigation, report, and transfer.</p>
           <div class="row">
             <a class="btn" href="#/lab?id=electronics">Open electronics lab</a>
-            <span class="badge badge-info">MNA Solver</span>
+            <a class="btn btn-secondary" href="#/lab-docs">View mission docs</a>
           </div>
         </article>
+
         ${labs.map((lab) => `
           <article class="card">
             <div class="card-header"><div><h2 class="card-title">${lab.title}</h2><p class="card-sub">Scenario ${lab.scenarioId}</p></div><span data-nav-icon="flask"></span></div>
-            <p class="muted">Beginner · ~${lab.minutes} min</p>
-            <p>${(lab.objectives ?? []).join(" · ")}</p>
+            <div class="row" style="margin-bottom:4px">${badgeHtml("Beginner", "info")}<span class="badge badge-neutral">~${lab.minutes} min</span></div>
+            <p class="muted">${(lab.objectives ?? []).slice(0, 3).join(" · ")}${(lab.objectives ?? []).length > 3 ? "…" : ""}</p>
             <div class="row">
               <a class="btn" href="#/lab?id=${lab.id}">Open investigation</a>
               ${progress.completedLabs.includes(lab.id) ? badgeHtml("Completed", "success") : badgeHtml("Available", "info")}
             </div>
           </article>`).join("")}
+
         ${virtualLabs.map((lab) => `
           <article class="card">
             <div class="card-header"><div><h2 class="card-title">${lab.title}</h2><p class="card-sub">Virtual laboratory · single-diode PV model</p></div><span data-nav-icon="cpu"></span></div>
-            <p class="muted">${lab.difficulty} · ~${lab.minutes} min</p>
-            <p>${lab.objectives.join(" · ")}</p>
+            <div class="row" style="margin-bottom:4px">${badgeHtml(lab.difficulty, "info")}<span class="badge badge-neutral">~${lab.minutes} min</span></div>
+            <p class="muted">${lab.objectives.slice(0, 3).join(" · ")}${lab.objectives.length > 3 ? "…" : ""}</p>
             <div class="row">
               <a class="btn" href="${lab.route}">Open virtual lab</a>
               ${badgeHtml("Model-based simulation", "info")}
@@ -1678,7 +1688,7 @@ function channelBadge(status: string): string {
 
 function evidenceList(refs: { type: string; ref: string; detail: string; at: string }[], emptyText: string): string {
   if (!refs.length) return `<p class="small muted">${emptyText}</p>`;
-  return `<ul class="clean">${refs.map((r) => `<li><span class="mono small">${r.type}</span> — ${r.detail || r.ref}<br /><span class="small muted">${formatDateTime(r.at)}</span></li>`).join("")}</ul>`;
+  return `<ul class="clean">${refs.map((r) => `<li><span class="mono small">${r.type}</span> â€” ${r.detail || r.ref}<br /><span class="small muted">${formatDateTime(r.at)}</span></li>`).join("")}</ul>`;
 }
 
 function competencyHeadline(spec: typeof engineeringCompetencies[number], rec: CompetencyRecord): string {
@@ -1703,44 +1713,61 @@ function competencyTone(spec: typeof engineeringCompetencies[number], rec: Compe
 async function renderCompetencies(): Promise<void> {
   const attempts = await listAttempts().catch(() => [] as any[]);
   const records = await loadCompetencies(engineeringCompetencies.map((c) => c.id));
+  const evidenced = records.filter((r, i) => competencyHeadline(engineeringCompetencies[i], r) !== "Not evidenced").length;
+  const verified = records.filter((r) => r.verified.status === "verified").length;
+  const simulated = records.filter((r) => r.simulated.status === "demonstrated").length;
   view.innerHTML = `
-    <section class="page">
+    <section class="page page-progress">
       <div class="page-header">
         <div>
-          <span class="eyebrow">Competency profile</span>
-          <h1 class="page-title">Competencies and evidence</h1>
-          <p class="page-sub">Knowledge, simulated performance and verified practical competence are tracked as independent evidence channels.</p>
+          <span class="eyebrow">Progress & Evidence</span>
+          <h1 class="page-title">Competency profile</h1>
+          <p class="page-sub">Track knowledge, simulated performance, and verified practical competence as separate evidence channels.</p>
         </div>
+        <div class="row"><a class="btn btn-secondary" href="#/assessments">Assessments</a><a class="btn" href="#/labs">Practice labs</a></div>
       </div>
-      ${alert({ tone: "info", title: "Competence is not awarded from reading or quiz scores", body: "Only an authorised assessor can set verified practical competence. Simulation scores evidence simulated performance only." })}
+
+      <div class="grid grid-3">
+        <article class="card stat-card"><p class="small muted">Competencies evidenced</p><div class="metric-value">${evidenced}</div><p class="small muted">of ${engineeringCompetencies.length} tracked competencies</p></article>
+        <article class="card stat-card"><p class="small muted">Simulated evidence</p><div class="metric-value">${simulated}</div><p class="small muted">demonstrated in simulation</p></article>
+        <article class="card stat-card"><p class="small muted">Verified practical</p><div class="metric-value">${verified}</div><p class="small muted">assessor-verified competencies</p></article>
+      </div>
+
+      ${alert({ tone: "info", title: "Evidence is channel-specific", body: "Reading and quiz results do not by themselves verify practical competence. Simulation demonstrates simulated performance only; verified practical competence requires assessor confirmation." })}
+
       <div class="grid grid-2">
         ${engineeringCompetencies.map((spec, i) => {
           const rec = records[i] ?? getCompetencyRecord(spec.id);
           return `<article class="card" id="competency-${spec.id}">
             <div class="card-header">
-              <div><h2 class="card-title">${spec.name}</h2><p class="card-sub"><span class="mono">${spec.id}</span> · ${spec.domain}${spec.requiresVerifiedPerformance ? " · supervised practical required" : ""}</p></div>
+              <div>
+                <span class="eyebrow">${spec.domain}</span>
+                <h2 class="card-title">${spec.name}</h2>
+                <p class="card-sub"><span class="mono">${spec.id}</span>${spec.requiresVerifiedPerformance ? " · supervised practical required" : ""}</p>
+              </div>
               ${badgeHtml(competencyHeadline(spec, rec), competencyTone(spec, rec))}
             </div>
-            <div class="stack">
-              <div>
-                <div class="row-between"><strong class="small">KNOW — theoretical understanding</strong>${channelBadge(rec.knowledge.status)}</div>
+            <div class="stack" style="gap:12px">
+              <div class="inset" style="padding:12px">
+                <div class="row-between"><strong class="small">KNOW · Theoretical understanding</strong>${channelBadge(rec.knowledge.status)}</div>
                 ${evidenceList(rec.knowledge.evidence, "No lesson or knowledge-check evidence recorded.")}
               </div>
-              <div>
-                <div class="row-between"><strong class="small">DO — simulated performance</strong>${channelBadge(rec.simulated.status)}</div>
+              <div class="inset" style="padding:12px">
+                <div class="row-between"><strong class="small">DO · Simulated performance</strong>${channelBadge(rec.simulated.status)}</div>
                 ${evidenceList(rec.simulated.evidence, "No simulated attempt recorded.")}
               </div>
-              <div>
-                <div class="row-between"><strong class="small">PROVE — verified practical competence</strong>${channelBadge(rec.verified.status)}</div>
+              <div class="inset" style="padding:12px">
+                <div class="row-between"><strong class="small">PROVE · Verified practical competence</strong>${channelBadge(rec.verified.status)}</div>
                 ${evidenceList(rec.verified.evidence, rec.verified.assessor ? `Assessor: ${rec.verified.assessor}${rec.verified.notes ? " — " + rec.verified.notes : ""}` : "No assessor verification recorded.")}
               </div>
             </div>
           </article>`;
         }).join("")}
       </div>
+
       <article class="card">
-        <h2 class="card-title">Local assessment records</h2>
-        ${attempts.length ? attempts.map((a) => `<article class="card" style="background:var(--surface-subtle)"><div class="row-between"><div><strong>${a.attemptId}</strong><p class="muted">Scenario ${a.scenarioId} · ${a.status}</p></div><p>${a.score ? a.score.total + "/100" : "n/a"}</p></div></article>`).join("") : `<div class="empty"><strong>No attempts yet</strong><p>Run the practical investigation to create assessment evidence.</p></div>`}
+        <div class="card-header"><div><h2 class="card-title">Local assessment records</h2><p class="card-sub">Stored attempts and scores from this device</p></div></div>
+        ${attempts.length ? `<div class="stack">${attempts.map((a) => `<div class="inset row-between" style="padding:12px"><div><strong>${a.attemptId}</strong><p class="small muted" style="margin:2px 0 0">Scenario ${a.scenarioId} · ${a.status}</p></div><div class="row">${badgeHtml(a.score ? a.score.total + "/100" : "n/a", a.score && a.score.total >= 70 ? "success" : "neutral")}</div></div>`).join("")}</div>` : `<div class="empty"><strong>No attempts yet</strong><p>Complete a practical investigation or assessment to create local evidence records.</p><a class="btn" href="#/assessments">Go to assessments</a></div>`}
       </article>
     </section>
   `;
@@ -1814,7 +1841,7 @@ async function renderInstructor(): Promise<void> {
             const pre = rec.knowledge.status === "demonstrated" && rec.simulated.status === "demonstrated";
             return `<article class="card" style="background:var(--surface-subtle)">
               <div class="row-between">
-                <div><strong>${spec.name}</strong><p class="small muted"><span class="mono">${spec.id}</span> · ${spec.domain} · knowledge ${rec.knowledge.status} · simulated ${rec.simulated.status}</p></div>
+                <div><strong>${spec.name}</strong><p class="small muted"><span class="mono">${spec.id}</span> Â· ${spec.domain} Â· knowledge ${rec.knowledge.status} Â· simulated ${rec.simulated.status}</p></div>
                 ${channelBadge(rec.verified.status)}
               </div>
               ${spec.requiresVerifiedPerformance && !pre ? `<p class="small muted" style="color:var(--warning)">Supervised practical verification requires prior knowledge and simulated evidence.</p>` : ""}
@@ -1896,12 +1923,67 @@ function renderNotes(): void {
 
 function renderProfile(): void {
   const prefs = getPreferences();
+  const lessons = allLessons();
+  const done = progress.completedLessons.length;
+  const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
   view.innerHTML = `
-    <section class="page">
-      <div class="page-header"><div><span class="eyebrow">Personal</span><h1 class="page-title">Personal profile</h1><p class="page-sub">Local learner identity and learning preferences.</p></div></div>
+    <section class="page page-profile">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Account</span>
+          <h1 class="page-title">Your profile</h1>
+          <p class="page-sub">Manage your local learner identity, preferences, and see a snapshot of your progress.</p>
+        </div>
+        <div class="row"><a class="btn btn-secondary" href="#/settings">Settings</a><a class="btn" href="#/learning">My learning</a></div>
+      </div>
+
+      <div class="grid grid-3">
+        <article class="card card-primary" style="grid-column: span 2;">
+          <div class="card-header">
+            <div class="row" style="align-items:center; gap:14px">
+              <div class="avatar" style="width:52px;height:52px;font-size:16px;border-radius:14px">EN</div>
+              <div>
+                <h2 class="card-title" style="margin:0">Field Engineer Learner</h2>
+                <p class="card-sub">Learner Â· Vector Technical Academy</p>
+              </div>
+            </div>
+            ${badgeHtml("Local profile", "info")}
+          </div>
+          <div class="grid grid-3" style="margin-top:4px">
+            <div class="inset"><p class="small muted" style="margin:0">Activities complete</p><div class="home-metric-value">${done}</div></div>
+            <div class="inset"><p class="small muted" style="margin:0">Overall progress</p><div class="home-metric-value">${pct}%</div></div>
+            <div class="inset"><p class="small muted" style="margin:0">Labs completed</p><div class="home-metric-value">${progress.completedLabs.length}</div></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header"><div><h2 class="card-title">Quick actions</h2><p class="card-sub">Common destinations</p></div></div>
+          <div class="stack" style="gap:8px">
+            <a class="btn btn-secondary" href="#/notes" style="justify-content:flex-start">Reading notes</a>
+            <a class="btn btn-secondary" href="#/competencies" style="justify-content:flex-start">Progress & evidence</a>
+            <a class="btn btn-secondary" href="#/assessments" style="justify-content:flex-start">Assessments</a>
+          </div>
+        </article>
+      </div>
+
       <div class="grid grid-2">
-        <article class="card"><h2 class="card-title">Learner</h2><dl class="dl"><div><dt>Display name</dt><dd>Field Engineer Learner</dd></div><div><dt>Role</dt><dd>Learner</dd></div><div><dt>Organisation</dt><dd>Vector Technical Academy</dd></div></dl></article>
-        <article class="card"><h2 class="card-title">Learning preferences</h2><label class="field"><span class="label">Experience level</span><select class="select" id="profileExperience"><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select></label><label class="field"><span class="label">Interests</span><select class="select" id="profileInterest"><option value="DC circuits">DC circuits</option><option value="Industrial maintenance">Industrial maintenance</option><option value="Power systems">Power systems</option></select></label></article>
+        <article class="card">
+          <div class="card-header"><div><h2 class="card-title">Learner details</h2><p class="card-sub">Stored locally on this device</p></div></div>
+          <div class="stack" style="gap:10px">
+            <div class="row-between inset" style="padding:12px"><span class="muted">Display name</span><strong>Field Engineer Learner</strong></div>
+            <div class="row-between inset" style="padding:12px"><span class="muted">Role</span><strong>Learner</strong></div>
+            <div class="row-between inset" style="padding:12px"><span class="muted">Organisation</span><strong>Vector Technical Academy</strong></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header"><div><h2 class="card-title">Learning preferences</h2><p class="card-sub">Personalize your experience</p></div></div>
+          <div class="stack">
+            <label class="field"><span class="label">Experience level</span><select class="select" id="profileExperience"><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select></label>
+            <label class="field"><span class="label">Primary interest</span><select class="select" id="profileInterest"><option value="DC circuits">DC circuits</option><option value="Industrial maintenance">Industrial maintenance</option><option value="Power systems">Power systems</option></select></label>
+            <p class="small muted" style="margin:0">Preferences are saved locally and used to tailor recommendations where available.</p>
+          </div>
+        </article>
       </div>
     </section>
   `;
@@ -2008,7 +2090,7 @@ function renderSettings(): void {
       }
       if (preview) {
         preview.style.display = "block";
-        preview.innerHTML = `<strong>Import preview</strong><p>Progress: ${res.preview.progress ? "yes" : "no"} · Notes: ${res.preview.notes} · Preferences: ${res.preview.preferences ? "yes" : "no"} · Attempts: ${res.preview.attempts} · Sessions: ${res.preview.sessions} · Packages: ${res.preview.packages}</p><div class="row" style="margin-top:8px"><button class="btn" id="confirmImport" type="button">Confirm import (overwrites local data)</button><button class="btn btn-secondary" id="cancelImport" type="button">Cancel</button></div>`;
+        preview.innerHTML = `<strong>Import preview</strong><p>Progress: ${res.preview.progress ? "yes" : "no"} Â· Notes: ${res.preview.notes} Â· Preferences: ${res.preview.preferences ? "yes" : "no"} Â· Attempts: ${res.preview.attempts} Â· Sessions: ${res.preview.sessions} Â· Packages: ${res.preview.packages}</p><div class="row" style="margin-top:8px"><button class="btn" id="confirmImport" type="button">Confirm import (overwrites local data)</button><button class="btn btn-secondary" id="cancelImport" type="button">Cancel</button></div>`;
       }
       document.getElementById("confirmImport")?.addEventListener("click", async () => {
         await applyImport(res.payload);
@@ -2037,7 +2119,7 @@ async function renderOffline(): Promise<void> {
       <div class="grid grid-3">
         <article class="card"><h2 class="card-title">Connectivity</h2><p>${online ? "Online" : "Offline"}</p><p class="small muted">The PWA shell and bundled content are available without a network request.</p></article>
         <article class="card"><h2 class="card-title">Local course package</h2><p>${pkg ? "Installed" : "Bundled"}</p><p class="small muted">SHA-256 integrity can be checked from the course library.</p></article>
-        <article class="card"><h2 class="card-title">Local activity</h2><p>${progress.completedLessons.length} lessons · ${progress.completedLabs.length} labs</p><a class="btn btn-secondary" href="#/competencies">Review evidence</a></article>
+        <article class="card"><h2 class="card-title">Local activity</h2><p>${progress.completedLessons.length} lessons Â· ${progress.completedLabs.length} labs</p><a class="btn btn-secondary" href="#/competencies">Review evidence</a></article>
       </div>
       <article class="card">
         <h2 class="card-title">Learner data portability</h2>
@@ -2076,7 +2158,7 @@ async function renderOffline(): Promise<void> {
       }
       if (offPreview) {
         offPreview.style.display = "block";
-        offPreview.innerHTML = `<strong>Import preview</strong><p>Progress: ${res.preview.progress ? "yes" : "no"} · Notes: ${res.preview.notes} · Preferences: ${res.preview.preferences ? "yes" : "no"} · Attempts: ${res.preview.attempts} · Sessions: ${res.preview.sessions} · Packages: ${res.preview.packages}</p><div class="row" style="margin-top:8px"><button class="btn" id="offlineConfirmImport" type="button">Confirm import</button><button class="btn btn-secondary" id="offlineCancelImport" type="button">Cancel</button></div>`;
+        offPreview.innerHTML = `<strong>Import preview</strong><p>Progress: ${res.preview.progress ? "yes" : "no"} Â· Notes: ${res.preview.notes} Â· Preferences: ${res.preview.preferences ? "yes" : "no"} Â· Attempts: ${res.preview.attempts} Â· Sessions: ${res.preview.sessions} Â· Packages: ${res.preview.packages}</p><div class="row" style="margin-top:8px"><button class="btn" id="offlineConfirmImport" type="button">Confirm import</button><button class="btn btn-secondary" id="offlineCancelImport" type="button">Cancel</button></div>`;
       }
       document.getElementById("offlineConfirmImport")?.addEventListener("click", async () => {
         await applyImport(res.payload);

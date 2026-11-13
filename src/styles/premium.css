@@ -1087,3 +1087,49 @@ body::after {
   .grid > .card { animation: none !important; }
   body::before, body::after { display: none; }
 }
+/* Dashboard/stat-card polish for Home, Courses, Labs, Progress, Profile */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 18px;
+  background:
+    radial-gradient(220px 80px at 100% 0%, rgba(37,99,235,0.10), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.96) 100%);
+}
+.stat-card::after {
+  content: "";
+  position: absolute;
+  left: 16px; right: 16px; bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(37,99,235,0.0), rgba(37,99,235,0.35), rgba(14,165,164,0.25), rgba(14,165,164,0.0));
+  opacity: 0.8;
+}
+.stat-card .metric-value {
+  font-size: 30px;
+  line-height: 1.05;
+  margin: 4px 0 4px;
+}
+.stat-card p { margin: 0; }
+.home-stats .stat-card, .page-courses .stat-card, .page-labs .stat-card, .page-progress .stat-card {
+  min-height: 118px;
+}
+.page-home .home-header, .page-courses .page-header, .page-labs .page-header, .page-progress .page-header, .page-profile .page-header {
+  margin-bottom: 2px;
+}
+.page-home .home-hero { gap: 18px; }
+.page-home .home-continue .card-sub { font-size: 14px; }
+.page-profile .avatar { box-shadow: 0 10px 24px rgba(15,23,42,0.18), inset 0 0 0 1px rgba(255,255,255,0.08); }
+.page-profile .inset .home-metric-value { font-size: 26px; margin-top: 2px; }
+.page-courses .inset .stack .row-between,
+.page-progress .inset .row-between { gap: 10px; }
+.page-progress .card .inset { background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%); }
+.page-labs .card-primary .muted { max-width: 72ch; }
+
+@media (max-width: 1180px) {
+  .home-stats.grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .home-stats.grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .stat-card { min-height: auto; }
+  .stat-card .metric-value { font-size: 28px; }
+}
