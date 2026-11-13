@@ -47,6 +47,8 @@ export const ModuleSchema = z.object({
 export const SourceDocumentSchema = z.object({
   /** VECTOR inventory id, e.g. DOC-1D8197A36CC3. */
   documentId: z.string(),
+  /** A human-readable title for the document. */
+  label: z.string().optional(),
   filename: z.string(),
   /** VECTOR subject folder the document belongs to. */
   subject: z.string(),

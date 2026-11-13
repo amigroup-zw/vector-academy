@@ -333,6 +333,43 @@ export const BLOCK_FIELD_SPECS: Record<ContentBlockType, FieldSpec[]> = {
       },
     },
   ],
+  provenanceReport: [
+    { kind: "text", path: "heading", label: "Heading" },
+    {
+      kind: "objectList",
+      path: "suppliedMaterials",
+      label: "Supplied materials consulted",
+      item: {
+        fields: [
+          { kind: "text", path: "source", label: "Source" },
+          { kind: "text", path: "documentId", label: "Document id" },
+          { kind: "text", path: "sha256", label: "SHA-256" },
+          { kind: "text", path: "pagesOrSections", label: "Pages or sections" },
+          { kind: "long", path: "contribution", label: "Contribution" },
+        ],
+        labelField: "source",
+      },
+    },
+    {
+      kind: "objectList",
+      path: "externalSources",
+      label: "External sources consulted",
+      item: {
+        fields: [
+          { kind: "text", path: "source", label: "Source" },
+          { kind: "text", path: "identifier", label: "Identifier" },
+          { kind: "text", path: "url", label: "URL" },
+          { kind: "text", path: "accessed", label: "Accessed" },
+          { kind: "text", path: "verification", label: "Verification" },
+          { kind: "long", path: "contribution", label: "Contribution" },
+        ],
+        labelField: "source",
+      },
+    },
+    { kind: "stringList", path: "synthesisNotes", label: "Original Vector synthesis" },
+    { kind: "stringList", path: "claimsRequiringVerification", label: "Claims requiring verification" },
+    { kind: "long", path: "gapAnalysis", label: "Gap analysis note" },
+  ],
 };
 
 /** Editable description of the document-level metadata. */

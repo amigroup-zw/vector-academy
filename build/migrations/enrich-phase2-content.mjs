@@ -642,8 +642,8 @@ function referenceFor(id) {
   if (!entry) throw new Error(`Unknown source document ${id}`);
   return {
     author: "VECTOR source library",
-    title: entry.filename,
-    identifier: `${entry.documentId} (sha256 ${entry.sha256.slice(0, 16)}...)`,
+    title: entry.label ?? entry.filename,
+    identifier: `${entry.filename} — ${entry.documentId} (sha256 ${entry.sha256.slice(0, 16)}...)`,
     access: entry.access,
     verified: entry.verified,
     note: `Subject: ${entry.subject}.`,

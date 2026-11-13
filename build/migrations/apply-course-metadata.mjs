@@ -43,6 +43,7 @@ function resolveSource(id) {
   }
   return {
     documentId: entry.documentId,
+    label: entry.label,
     filename: entry.filename,
     subject: entry.subject,
     sha256: entry.sha256,

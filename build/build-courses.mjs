@@ -71,8 +71,10 @@ function resolveReference(ref) {
   const { source, note, ...overrides } = ref;
   return {
     author: "VECTOR source library",
-    title: entry.filename,
-    identifier: `${entry.documentId} (sha256 ${entry.sha256.slice(0, 16)}...)`,
+    // The label is what a reader sees. The exact file name and the hash are
+    // kept in the identifier, which is an audit field rather than a title.
+    title: entry.label ?? entry.filename,
+    identifier: `${entry.filename} — ${entry.documentId} (sha256 ${entry.sha256.slice(0, 16)}...)`,
     access: entry.access,
     verified: entry.verified,
     note: note ?? `Subject: ${entry.subject}.`,
@@ -135,6 +137,7 @@ const BLOCK_ORDER = [
   "summary",
   "competencyEvidence",
   "references",
+  "provenanceReport",
 ];
 
 function orderBlocks(blocks) {
@@ -200,7 +203,13 @@ function buildLessonDocument(course, module, lesson) {
     sourceLessonId: lesson.id,
     migratedAt: REVIEW_DATE,
     requiresReview: true,
+    suppliedMaterials: [],
+    externalSources: [],
+    synthesis: [],
+    verificationNotes: [],
+    ...(lesson.provenance ?? {}),
     note:
+      lesson.provenance?.note ??
       lesson.provenanceNote ??
       `Authored for the VECTOR programme from the ${course.vector.strand} strand. ` +
         `Awaiting subject-matter review before release.`,
@@ -345,8 +354,29 @@ function qualityIssues(doc) {
     ...refBlocks.flatMap((b) => b.items),
   ];
   if (allRefs.length === 0) issues.push("no references at all");
-  if (allRefs.every((r) => r.verified === "pending-review")) {
+  const acceptableVerification = new Set([
+    "title-verified",
+    "full-text-verified",
+    "retrieved",
+    "access-unavailable",
+  ]);
+  if (allRefs.every((r) => !acceptableVerification.has(r.verified))) {
     issues.push("every reference is still pending review");
+  }
+
+  // Demonstration of integrated knowledge: lessons rebuilt under the correction
+  // workflow must declare both supplied materials and external sources (or an
+  // explicit, honest external-research limitation) in structured provenance.
+  if (doc.provenance?.correctionWorkflow === true) {
+    if ((doc.provenance.suppliedMaterials ?? []).length === 0) {
+      issues.push("correction workflow lesson has no supplied materials recorded");
+    }
+    if ((doc.provenance.externalSources ?? []).length === 0) {
+      issues.push("correction workflow lesson has no external source records");
+    }
+    if (!blocks.some((b) => b.type === "provenanceReport")) {
+      issues.push("correction workflow lesson has no provenance report block");
+    }
   }
 
   return issues;

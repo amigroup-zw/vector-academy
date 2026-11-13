@@ -31,7 +31,7 @@
             <a class="nav-item" href="#/learning" data-route="#/learning"><span data-nav-icon="book"></span>My Learning</a>
             <a class="nav-item" href="#/library" data-route="#/library"><span data-nav-icon="grid"></span>Course Library</a>
             <a class="nav-item" href="#/paths" data-route="#/paths"><span data-nav-icon="layers"></span>Learning Paths</a>
-            <a class="nav-item" href="#/programme" data-route="#/programme"><span data-nav-icon="grid"></span>VECTOR Programme</a>
+            <a class="nav-item" href="#/programme" data-route="#/programme"><span data-nav-icon="layers"></span>Programme</a>
           </div>
           <div class="nav-group">
             <p class="nav-label">Practice</p>
@@ -40,8 +40,10 @@
             <a class="nav-item" href="#/assessments" data-route="#/assessments"><span data-nav-icon="file-text"></span>Assessments</a>
             <a class="nav-item" href="#/competencies" data-route="#/competencies"><span data-nav-icon="activity"></span>Competencies</a>
           </div>
-          <div class="nav-group">
-            <p class="nav-label">Operations</p>
+          <!-- Staff tools. Hidden unless the workspace is in staff mode;
+               see src/data/visibility.ts. -->
+          <div class="nav-group" data-audience="staff" hidden>
+            <p class="nav-label">Staff tools</p>
             <a class="nav-item" href="#/instructor" data-route="#/instructor"><span data-nav-icon="user"></span>Instructor Workspace</a>
             <a class="nav-item" href="#/studio" data-route="#/studio"><span data-nav-icon="file-text"></span>Content Studio</a>
           </div>
@@ -75,6 +77,9 @@
           </button>
           <div class="topbar-actions">
             <span class="badge badge-neutral" id="offlinePill" style="margin-right:4px"><span class="dot"></span>Online</span>
+            <button class="workspace-chip" id="workspaceChip" type="button" aria-haspopup="menu" aria-controls="workspaceMenu" title="Switch between the learner and staff workspaces">
+              <span class="mono" id="workspaceChipLabel">Learner</span>
+            </button>
             <button class="icon-btn" id="notificationButton" type="button" aria-label="Notifications and alerts">
               <span data-nav-icon="bell"></span>
             </button>
@@ -93,6 +98,19 @@
             </div>
           </div>
         </header>
+
+        <!-- Workspace switch. The learner workspace is the default; the staff
+             workspace reveals the authoring and review tools and the internal
+             programme structure. -->
+        <div class="user-menu workspace-menu" id="workspaceMenu" role="menu" hidden>
+          <div class="menu-header">Workspace</div>
+          <button class="menu-item" type="button" data-audience-choice="learner">
+            <strong>Learner</strong><br /><span class="small muted">Courses, practice and assessment</span>
+          </button>
+          <button class="menu-item" type="button" data-audience-choice="staff">
+            <strong>Staff</strong><br /><span class="small muted">Authoring, review and programme structure</span>
+          </button>
+        </div>
 
         <main class="content" id="view">
           <section class="page" aria-label="Vector learning workspace">

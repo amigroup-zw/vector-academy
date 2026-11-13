@@ -13,6 +13,15 @@ import { icon, type IconName } from "./ui/icons";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
 import { engineeringCompetencies, labs, virtualLabs, pathways, subjectRegister } from "./data/program";
 import { engineeringProjects, projectById, type EngineeringProject } from "./data/projects";
+import {
+  canSee,
+  currentAudience,
+  isStaff,
+  routeCapability,
+  setAudience,
+  type Audience,
+  type Capability,
+} from "./data/visibility";
 import { lessonDocument, lessonDocuments, assessedObjectives, unassessedObjectives, invalidLessonDocuments } from "./data/lessonContent";
 import { resolveLessonDocument } from "./data/publishedContent";
 import { renderBlocks, activateLessonBlocks, labHref as resolveLabHref } from "./ui/lessonBlocks";
@@ -105,6 +114,42 @@ function setActiveNav(route: string): void {
     b.classList.toggle("active", !!r && active);
     if (b instanceof HTMLAnchorElement) b.setAttribute("aria-current", active ? "page" : "false");
   });
+}
+
+/**
+ * Shows or hides the parts of the interface the current audience may not see.
+ *
+ * The markup marks staff-only regions with `data-audience="staff"`. This is
+ * the single place that decides whether they are present, so that a view can
+ * never leak an internal region by forgetting a check.
+ */
+function syncAudienceVisibility(): void {
+  const staff = isStaff();
+  document.querySelectorAll<HTMLElement>("[data-audience]").forEach((el) => {
+    const required = el.getAttribute("data-audience");
+    el.hidden = required === "staff" ? !staff : required === "learner" ? staff : false;
+  });
+  const chip = document.getElementById("workspaceChipLabel");
+  if (chip) chip.textContent = staff ? "Staff" : "Learner";
+  const chipButton = document.getElementById("workspaceChip");
+  chipButton?.classList.toggle("is-staff", staff);
+  const menu = document.getElementById("workspaceMenu");
+  menu?.querySelectorAll<HTMLElement>("[data-audience-choice]").forEach((item) => {
+    item.classList.toggle("is-current", item.getAttribute("data-audience-choice") === currentAudience());
+  });
+}
+
+/** Applies an audience change and re-renders the current view. */
+async function applyAudience(audience: Audience): Promise<void> {
+  setAudience(audience);
+  syncAudienceVisibility();
+  await route();
+  showToast(
+    audience === "staff"
+      ? "Staff workspace: authoring tools and programme structure are available."
+      : "Learner workspace: staff tools and programme internals are hidden.",
+    "info",
+  );
 }
 
 function setTopbar(path: string, query: string): void {
@@ -264,6 +309,27 @@ async function handleGlobalClicks(event: Event): Promise<void> {
     return;
   }
   if (searchResult) { handleSearchRouteClick(event); return; }
+  const workspaceChip = target.closest<HTMLButtonElement>("#workspaceChip");
+  if (workspaceChip) {
+    event.preventDefault();
+    const menu = document.getElementById("workspaceMenu") as HTMLElement | null;
+    if (menu) menu.hidden = !menu.hidden;
+    return;
+  }
+  const audienceChoice = target.closest<HTMLButtonElement>("[data-audience-choice]");
+  if (audienceChoice) {
+    event.preventDefault();
+    const choice = audienceChoice.getAttribute("data-audience-choice") as Audience;
+    const menu = document.getElementById("workspaceMenu") as HTMLElement | null;
+    if (menu) menu.hidden = true;
+    void applyAudience(choice);
+    return;
+  }
+  const closeWorkspaceMenu = (event.target as HTMLElement).closest("#workspaceMenu");
+  if (!closeWorkspaceMenu && !target.closest("#workspaceChip")) {
+    const m = document.getElementById("workspaceMenu") as HTMLElement | null;
+    if (m && !m.hidden) m.hidden = true;
+  }
   if (menuItem?.dataset.userAction === "reset") {
     event.preventDefault();
     if (confirm("Reset local Vector progress, notes and preferences?")) {
@@ -291,8 +357,15 @@ function route(): void | Promise<void> {
   const params = new URLSearchParams(query || "");
   setActiveNav(path);
   setTopbar(path, query);
+  syncAudienceVisibility();
   view.classList.toggle("is-studio", path === "#/studio");
   if (path !== "#/studio") unmountStudio();
+
+  // Staff-only routes are refused to the learner workspace rather than
+  // rendered and hidden, so that the view cannot be reached by typing the
+  // route either.
+  const required = routeCapability(path);
+  if (required && !canSee(required)) return renderStaffOnly(required, path);
   if (path === "#/home") return renderHome();
   if (path === "#/learning") return renderLearning();
   if (path === "#/library") return renderLibrary();
@@ -570,16 +643,72 @@ function renderPaths(): void {
 }
 
 /**
- * The VECTOR programme page.
+ * The page shown when a learner reaches a staff-only route.
  *
- * Shows the whole programme as one structure: the courses that are taught,
- * the curriculum level and strand each one occupies, the learning pathway
- * that runs through them, and the subject register that describes the source
- * library the programme is built from - including the subjects that are
- * mapped but not yet authored.
+ * It says plainly what the tool is and why it is not part of the learner
+ * workspace, rather than failing silently or pretending the route does not
+ * exist. Switching to the staff workspace is one click away, and is an
+ * explicit act.
+ */
+function renderStaffOnly(capability: Capability, path: string): void {
+  const tool =
+    capability === "content-studio"
+      ? {
+          name: "Content Studio",
+          what: "browse, edit, review and approve lesson content",
+        }
+      : {
+          name: "Instructor Workspace",
+          what: "review learner attempts, measurement logs and safety records",
+        };
+  view.innerHTML = `
+    <section class="page">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Staff tools</span>
+          <h1 class="page-title">${tool.name}</h1>
+          <p class="page-sub">This is a staff tool for ${tool.what}. It is not part of the learner workspace.</p>
+        </div>
+        <a class="btn btn-secondary" href="#/home">Back to learning</a>
+      </div>
+      <article class="card">
+        <h2 class="card-title">Why it is hidden</h2>
+        <p class="muted">
+          The learner workspace shows what a learner needs: the courses, the practice, the assessment and
+          the evidence. The authoring and review tools work on the content itself, and the internal
+          programme structure that supports them - blueprint module mapping, source licensing and the
+          document register - is not learner material.
+        </p>
+        <p class="muted">
+          The platform has no accounts and no server, so the workspace mode is a local setting on this
+          device. Switching is deliberate and is remembered.
+        </p>
+        <div class="row">
+          <button class="btn" id="switchToStaff" type="button">Open the staff workspace</button>
+          <a class="btn btn-secondary" href="#/settings">Workspace settings</a>
+        </div>
+      </article>
+    </section>
+  `;
+  document.getElementById("switchToStaff")?.addEventListener("click", async () => {
+    setAudience("staff");
+    location.hash = path;
+    await applyAudience("staff");
+  });
+}
+
+/**
+ * The programme page.
+ *
+ * A learner sees the curriculum as a map: the levels, the courses at each
+ * level, where their own progress sits and what the programme is built from
+ * at a glance. Staff additionally see the internal structure that the
+ * authoring tools work against - blueprint module mapping, delivery tier,
+ * licensing category and the subject register.
  */
 function renderProgramme(): void {
   const totals = subjectRegister.totals;
+  const staff = isStaff();
   const byLevel = new Map<number, Course[]>();
   for (const c of courses) {
     const level = c.vector.level;
@@ -595,6 +724,14 @@ function renderProgramme(): void {
     5: "Fault diagnosis and repair",
     6: "Advanced industrial systems",
   };
+  const levelPurpose: Record<number, string> = {
+    1: "The quantities, laws and instruments every later level depends on.",
+    2: "The equipment, components and systems that the work is done on.",
+    3: "The hazards, the controls and the duties that apply to the work.",
+    4: "Putting the equipment into service correctly and safely.",
+    5: "Finding what is wrong and putting it right.",
+    6: "The digital, control and protection systems that sit above the equipment.",
+  };
 
   view.innerHTML = `
     <section class="page">
@@ -602,7 +739,11 @@ function renderProgramme(): void {
         <div>
           <span class="eyebrow">Curriculum architecture</span>
           <h1 class="page-title">The VECTOR programme</h1>
-          <p class="page-sub">Every course declares the VECTOR curriculum level and strand it occupies, the blueprint modules it delivers, the delivery tier that determines what it can evidence, and the source documents it was built from.</p>
+          <p class="page-sub">${
+            staff
+              ? "Every course declares the curriculum level and strand it occupies, the blueprint modules it delivers, the delivery tier that determines what it can evidence, and the source documents it was built from."
+              : "The programme is organised in six levels. This page shows what each level covers, the courses that sit in it, and where your own progress stands."
+          }</p>
         </div>
         <a class="btn btn-secondary" href="#/library">Course library</a>
       </div>
@@ -618,50 +759,83 @@ function renderProgramme(): void {
           </ul>
         </article>
         <article class="card">
-          <h2 class="card-title">Source library</h2>
+          <h2 class="card-title">Built on real teaching material</h2>
           <ul class="clean">
-            <li><strong>${totals.subjects}</strong> subjects</li>
+            <li><strong>${totals.subjects}</strong> disciplines in the source library</li>
             <li><strong>${totals.documents}</strong> source documents</li>
-            <li><strong>${totals.pages.toLocaleString()}</strong> pages</li>
-            <li><strong>${totals.extractedDocuments}</strong> documents with extracted text</li>
+            <li><strong>${totals.pages.toLocaleString()}</strong> pages of lecture notes, laboratory handbooks and examination papers</li>
           </ul>
-          <p class="small muted">${totals.authoredSubjects} subjects are taught, ${totals.mappedSubjects} are mapped and awaiting authoring.</p>
+          <p class="small muted">Every lesson records the source material it was written from, and what it does and does not establish.</p>
         </article>
-        <article class="card">
+        ${
+          staff
+            ? `<article class="card">
           <h2 class="card-title">Delivery tiers</h2>
           <ul class="clean">
             ${[...new Set(courses.map((c) => c.vector.deliveryTier))].map((t) => `<li>${t}</li>`).join("")}
           </ul>
           <p class="small muted">A delivery tier sets the limit of what a course can evidence. Simulation evidences simulated competence only.</p>
-        </article>
+        </article>`
+            : `<article class="card">
+          <h2 class="card-title">What completion means</h2>
+          <p class="muted">
+            Working through a course evidences your understanding and your simulated performance.
+            It does not by itself prove that you can do the work unsupervised in the field.
+          </p>
+          <p class="small muted">Practical competence is recorded separately, by an assessor who has observed you.</p>
+        </article>`
+        }
       </div>
 
-      ${levels.map((level) => `
+      ${levels
+        .map(
+          (level) => `
         <article class="card">
           <div class="card-header">
-            <div><h2 class="card-title">Level ${level} — ${levelNames[level] ?? "Programme"}</h2><p class="card-sub">${byLevel.get(level)!.length} course(s) at this level</p></div>
+            <div>
+              <h2 class="card-title">Level ${level} — ${levelNames[level] ?? "Programme"}</h2>
+              <p class="card-sub">${levelPurpose[level] ?? ""}</p>
+            </div>
+            ${badgeHtml(`${byLevel.get(level)!.length} course${byLevel.get(level)!.length === 1 ? "" : "s"}`, "neutral")}
           </div>
           <div class="stack">
-            ${byLevel.get(level)!.map((c) => `
+            ${byLevel
+              .get(level)!
+              .map((c) => {
+                const done = c.modules.flatMap((m) => m.lessons).filter((l) => isLessonComplete(l.id)).length;
+                const total = c.modules.flatMap((m) => m.lessons).length;
+                return `
               <div class="row-between" style="align-items:flex-start">
                 <div>
                   <strong><a href="#/course?id=${c.id}">${c.title}</a></strong>
-                  <p class="small muted">${c.vector.strand} · ${c.vector.deliveryTier}</p>
-                  <p class="small muted">Blueprint modules: ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"}</p>
+                  <p class="small muted">${c.vector.strand} · ${c.estimatedHours} hours · ${c.difficulty}</p>
+                  ${
+                    staff
+                      ? `<p class="small muted">Blueprint modules: ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"} · ${c.vector.deliveryTier}</p>`
+                      : `<p class="small muted">${done} of ${total} activities complete</p>`
+                  }
                 </div>
-                ${badgeHtml(`${c.modules.length} modules`, "neutral")}
-              </div>
-            `).join("")}
+                ${badgeHtml(done === total && total > 0 ? "Complete" : done ? "In progress" : "Not started", done === total && total > 0 ? "success" : done ? "warning" : "neutral")}
+              </div>`;
+              })
+              .join("")}
           </div>
         </article>
-      `).join("")}
+      `,
+        )
+        .join("")}
 
-      <article class="card">
+      ${
+        staff
+          ? `<article class="card">
         <div class="card-header">
           <div><h2 class="card-title">VECTOR subject register</h2><p class="card-sub">${totals.subjects} subjects in the source library, ${totals.documents} documents, ${totals.pages.toLocaleString()} pages</p></div>
+          ${badgeHtml(`${totals.authoredSubjects} taught · ${totals.mappedSubjects} mapped`, "neutral")}
         </div>
         <div class="stack">
-          ${subjectRegister.subjects.map((s) => `
+          ${subjectRegister.subjects
+            .map(
+              (s) => `
             <div class="row-between" style="align-items:flex-start">
               <div>
                 <strong>${s.title}</strong>
@@ -673,9 +847,13 @@ function renderProgramme(): void {
                 ${badgeHtml(s.status === "authored" ? "Taught" : s.status === "partially-authored" ? "Partly taught" : "Mapped", s.status === "authored" ? "success" : s.status === "partially-authored" ? "warning" : "neutral")}
               </div>
             </div>
-          `).join("")}
+          `,
+            )
+            .join("")}
         </div>
-      </article>
+      </article>`
+          : ""
+      }
     </section>
   `;
 }
@@ -723,43 +901,59 @@ function renderCourse(id: string): void {
         <article class="card"><h2 class="card-title">Prerequisites</h2><p>${c.prerequisites.join(", ")}</p><h2 class="card-title" style="margin-top:8px">Technical references</h2><p class="muted">${c.technicalReferences.join(", ")}</p></article>
         <article class="card"><h2 class="card-title">Review status</h2><p>Reviewer ${c.reviewer} · ${c.reviewDate} · v${c.reviewVersion}</p><p class="small muted">${c.limitationNotice ?? ""}</p></article>
       </div>
+
       <article class="card">
         <div class="card-header">
-          <div><h2 class="card-title">VECTOR curriculum metadata</h2><p class="card-sub">Where this course sits in the programme architecture</p></div>
+          <div><h2 class="card-title">About this course</h2><p class="card-sub">Where it sits in the programme and how it is delivered</p></div>
           ${badgeHtml(`Level ${c.vector.level}`, "info")}
         </div>
-        <div class="grid grid-2">
-          <ul class="clean">
-            <li><strong>Curriculum level</strong> — ${c.vector.level}</li>
-            <li><strong>Strand</strong> — ${c.vector.strand}</li>
+        <ul class="clean">
+          <li><strong>Curriculum level</strong> — ${c.vector.level} (${c.vector.level === 1 ? "Foundation" : c.vector.level === 2 ? "Equipment and components" : c.vector.level === 3 ? "Safe work practices" : c.vector.level === 4 ? "Installation and systems" : c.vector.level === 5 ? "Fault diagnosis and repair" : "Advanced industrial systems"})</li>
+          <li><strong>Strand</strong> — ${c.vector.strand}</li>
+          <li><strong>Estimated time</strong> — ${c.estimatedHours} hours across ${c.modules.length} modules and ${c.modules.reduce((n, m) => n + m.lessons.length, 0)} activities</li>
+          <li><strong>Difficulty</strong> — ${c.difficulty}</li>
+        </ul>
+        ${
+          canSee("curriculum-internals")
+            ? `<details style="margin-top:10px">
+          <summary class="small muted" style="cursor:pointer">Programme structure (staff)</summary>
+          <ul class="clean" style="margin-top:8px">
             <li><strong>Blueprint modules</strong> — ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"}</li>
             <li><strong>Delivery tier</strong> — ${c.vector.deliveryTier}</li>
             <li><strong>Licensing category</strong> — ${c.vector.licensingCategory}</li>
             <li><strong>Competencies addressed</strong> — ${c.vector.competencyIds.join(", ")}</li>
+            <li><strong>Jurisdiction note</strong> — ${c.vector.jurisdictionNote}</li>
           </ul>
-          <div>
-            <h3 class="card-title">Jurisdiction note</h3>
-            <p class="small">${c.vector.jurisdictionNote}</p>
-          </div>
-        </div>
+        </details>`
+            : ""
+        }
       </article>
+
       <article class="card">
         <div class="card-header">
-          <div><h2 class="card-title">Source documents</h2><p class="card-sub">The VECTOR source library material this course was built from, identified by SHA-256</p></div>
+          <div><h2 class="card-title">Source material</h2><p class="card-sub">${canSee("source-register") ? "The VECTOR source library material this course was built from, identified by SHA-256" : "The teaching material this course is grounded in"}</p></div>
           ${badgeHtml(`${c.vector.sourceDocuments.length} document(s)`, "neutral")}
         </div>
         <div class="stack">
-          ${c.vector.sourceDocuments.map((d) => `
+          ${c.vector.sourceDocuments
+            .map((d) => {
+              const title = d.label ?? d.filename;
+              if (canSee("provenance-identifiers")) {
+                return `
             <div class="row-between" style="align-items:flex-start">
               <div>
-                <strong>${d.filename}</strong>
+                <strong>${title}</strong>
                 <p class="small muted">${d.subject} · ${d.usage.replace(/-/g, " ")} · ${d.verified.replace(/-/g, " ")}</p>
                 <p class="small muted mono">${d.documentId} · sha256 ${d.sha256.slice(0, 24)}…</p>
               </div>
-            </div>
-          `).join("") || '<p class="small muted">No source documents declared.</p>'}
+            </div>`;
+              }
+              return `<div><strong>${title}</strong><p class="small muted">${d.subject}</p></div>`;
+            })
+            .join("") || '<p class="small muted">No source documents declared.</p>'}
         </div>
       </article>
+
       <article class="card">
         <h2 class="card-title">Modules</h2>
         <div class="stack">
@@ -1663,6 +1857,15 @@ function renderSettings(): void {
           <label class="field"><span class="label">Accessibility</span><select class="select" id="preferenceAccessibility"><option value="Standard">Standard</option><option value="Reduced motion">Reduced motion</option><option value="Screen reader">Screen reader</option></select></label>
         </article>
         <article class="card">
+          <h2 class="card-title">Workspace mode</h2>
+          <p class="muted">The learner workspace is the default. The staff workspace reveals the authoring and review tools and the internal programme structure, including the source register.</p>
+          <label class="field"><span class="label">Mode</span><select class="select" id="preferenceAudience"><option value="learner">Learner</option><option value="staff">Staff</option></select></label>
+          <div class="row" style="margin-top:8px">
+            <button class="btn btn-secondary" id="applyAudience" type="button">Apply</button>
+            <span class="small muted" id="audienceStatus"></span>
+          </div>
+        </article>
+        <article class="card">
           <h2 class="card-title">Local data</h2>
           <p class="muted">Progress, notes, preferences, attempts and sessions are stored locally in this browser.</p>
           <div class="row">
@@ -1682,6 +1885,24 @@ function renderSettings(): void {
   if (pa && prefs.accessibility) pa.value = prefs.accessibility;
   pc?.addEventListener("change", () => setPreference("contentType", pc.value));
   pa?.addEventListener("change", () => setPreference("accessibility", pa.value));
+
+  const audienceSelect = document.getElementById("preferenceAudience") as HTMLSelectElement | null;
+  const audienceStatus = document.getElementById("audienceStatus") as HTMLElement | null;
+  if (audienceSelect) audienceSelect.value = currentAudience();
+  if (audienceStatus) {
+    audienceStatus.textContent =
+      currentAudience() === "staff"
+        ? "Staff workspace is active."
+        : "Learner workspace is active.";
+  }
+  document.getElementById("applyAudience")?.addEventListener("click", async () => {
+    const choice = (audienceSelect?.value === "staff" ? "staff" : "learner") as Audience;
+    await applyAudience(choice);
+    if (audienceStatus) {
+      audienceStatus.textContent =
+        choice === "staff" ? "Staff workspace is active." : "Learner workspace is active.";
+    }
+  });
 
   document.getElementById("clearLocalData")?.addEventListener("click", async () => {
     if (!confirm("Clear local progress, notes and preferences?")) return;
@@ -1867,6 +2088,7 @@ async function main(): Promise<void> {
   await loadCompetencies(engineeringCompetencies.map((c) => c.id));
   await loadProjects(engineeringProjects.map((p) => p.id));
   loadProgressFromStore();
+  syncAudienceVisibility();
   document.addEventListener("click", handleGlobalClicks);
   await render();
   window.addEventListener("hashchange", () => { Promise.resolve(route()).catch((e) => { console.error(e); view.innerHTML = `<div class="card">${alert({ tone: "error", title: "Unable to load workspace", body: String(e) })}</div>`; }); });

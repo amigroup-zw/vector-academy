@@ -12,6 +12,7 @@ import {
 } from "../../engine/pv";
 import type { ContentBlock, LessonContentDocument } from "../../schemas/content";
 import { virtualLabs } from "../data/program";
+import { canSee } from "../data/visibility";
 
 /**
  * Resolves a laboratory identifier to the route that opens it.
@@ -409,12 +410,32 @@ function renderReferences(block: Extract<ContentBlock, { type: "references" }>):
       ${block.items
         .map(
           (r) => `<li>
-            <span class="ref-main">${r.author ? `${escapeText(r.author)}. ` : ""}${escapeText(r.title)}${r.edition ? `, ${escapeText(r.edition)}` : ""}${r.publisher ? `. ${escapeText(r.publisher)}` : ""}${r.year ? `, ${escapeText(r.year)}` : ""}${r.identifier ? `. ${escapeText(r.identifier)}` : ""}</span>
-            <span class="ref-meta mono">${escapeText(r.access ?? "—")} · ${escapeText(r.verified)}${r.note ? ` · ${escapeText(r.note)}` : ""}</span>
+            <span class="ref-main">${r.author ? `${escapeText(r.author)}. ` : ""}${escapeText(r.title)}${r.edition ? `, ${escapeText(r.edition)}` : ""}${r.publisher ? `. ${escapeText(r.publisher)}` : ""}${r.year ? `, ${escapeText(r.year)}` : ""}${canSee("provenance-identifiers") && r.identifier ? `. ${escapeText(r.identifier)}` : ""}${r.doi ? `. doi:${escapeText(r.doi)}` : ""}${r.isbn ? `. ISBN ${escapeText(r.isbn)}` : ""}</span>
+            <span class="ref-meta mono">${escapeText(r.sourceType ?? "reference")} · ${escapeText(r.access ?? "—")} · ${escapeText(r.verified)}${r.pagesOrSections ? ` · ${escapeText(r.pagesOrSections)}` : ""}${r.accessed ? ` · accessed ${escapeText(r.accessed)}` : ""}${r.url ? ` · <a href="${escapeText(r.url)}" target="_blank" rel="noopener noreferrer">link</a>` : ""}${r.supports ? ` · supports: ${escapeText(r.supports)}` : ""}${r.note ? ` · ${escapeText(r.note)}` : ""}</span>
           </li>`,
         )
         .join("")}
     </ol>
+  </section>`;
+}
+
+function renderProvenanceReport(block: Extract<ContentBlock, { type: "provenanceReport" }>): string {
+  const list = (items: string[]) => (items.length ? `<ul class="small">${items.map((i) => `<li>${escapeText(i)}</li>`).join("")}</ul>` : `<p class="small muted">None recorded.</p>`);
+  const materials = block.suppliedMaterials
+    .map((m) => `<li><strong>${escapeText(m.source)}</strong>${m.documentId ? ` <span class="mono">(${escapeText(m.documentId)})</span>` : ""}${m.pagesOrSections ? ` — ${escapeText(m.pagesOrSections)}` : ""}${m.sha256 ? ` <span class="mono small muted">sha256 ${escapeText(m.sha256.slice(0, 16))}…</span>` : ""}<br><span class="small">${escapeText(m.contribution)}</span></li>`)
+    .join("");
+  const externals = block.externalSources
+    .map((s) => `<li><strong>${escapeText(s.source)}</strong>${s.identifier ? ` <span class="mono">(${escapeText(s.identifier)})</span>` : ""}${s.url ? ` — <a href="${escapeText(s.url)}" target="_blank" rel="noopener noreferrer">link</a>` : ""}${s.accessed ? ` <span class="small muted">(accessed ${escapeText(s.accessed)})</span>` : ""}${s.verification ? ` <span class="badge badge-neutral">${escapeText(s.verification)}</span>` : ""}<br><span class="small">${escapeText(s.contribution)}</span></li>`)
+    .join("");
+  return `<section class="lesson-section provenance-report" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : "<h2>Source provenance and traceability</h2>"}
+    <div class="provenance-grid">
+      <div><h3>Supplied materials consulted</h3>${block.suppliedMaterials.length ? `<ul class="small">${materials}</ul>` : `<p class="small muted">None recorded.</p>`}</div>
+      <div><h3>External sources consulted</h3>${block.externalSources.length ? `<ul class="small">${externals}</ul>` : `<p class="small muted">No external sources consulted or retrieval unavailable; see gap/verification notes.</p>`}</div>
+    </div>
+    <h3>Original Vector synthesis</h3>${list(block.synthesisNotes)}
+    <h3>Claims requiring further verification</h3>${list(block.claimsRequiringVerification)}
+    ${block.gapAnalysis ? `<h3>Gap analysis note</h3><p class="small">${escapeText(block.gapAnalysis)}</p>` : ""}
   </section>`;
 }
 
@@ -483,6 +504,7 @@ export function renderBlock(block: ContentBlock): string {
     case "rubric": return renderRubric(block);
     case "summary": return renderSummary(block);
     case "competencyEvidence": return renderCompetencyEvidence(block);
+    case "provenanceReport": return renderProvenanceReport(block);
     default: return "";
   }
 }
@@ -505,7 +527,7 @@ const CAL = calibrateModule(ILLUSTRATIVE_PV_MODULE);
  * numeric arithmetic grammar and evaluated with no scope other than the input
  * values themselves, so nothing outside the calculation can be reached.
  */
-const RECOMPUTE_ALLOWED = /^[0-9A-Za-z_+\-*/().\s]*$/;
+const RECOMPUTE_ALLOWED = /^[0-9A-Za-z_+\-*/().,\s]*$/;
 
 export function recomputeReference(
   block: Extract<ContentBlock, { type: "guidedCalculation" }>,
@@ -522,9 +544,30 @@ export function recomputeReference(
   }
 
   try {
+    // Provide common math helpers for content-authored expressions while keeping
+    // scope limited to numeric inputs and pure math functions.
     // eslint-disable-next-line no-new-func
-    const fn = new Function(...names, `"use strict"; return (${block.recompute});`);
-    const result = fn(...names.map((n) => inputs[n] ?? 0));
+    const fn = new Function(
+      ...names,
+      "log",
+      "exp",
+      "sqrt",
+      "pow",
+      "abs",
+      "min",
+      "max",
+      `"use strict"; return (${block.recompute});`,
+    );
+    const result = fn(
+      ...names.map((n) => inputs[n] ?? 0),
+      Math.log,
+      Math.exp,
+      Math.sqrt,
+      Math.pow,
+      Math.abs,
+      Math.min,
+      Math.max,
+    );
     return typeof result === "number" && Number.isFinite(result) ? result : undefined;
   } catch {
     return undefined;

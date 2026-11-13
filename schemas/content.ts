@@ -213,14 +213,49 @@ export const MisconceptionsBlockSchema = z.object({
 });
 
 export const ReferenceItemSchema = z.object({
+  /** Stable local id for traceability (e.g. EXT-001, DOC-...). */
+  id: z.string().optional(),
   author: z.string().optional(),
   title: z.string().min(1),
   edition: z.string().optional(),
   publisher: z.string().optional(),
   year: z.string().optional(),
+  /** ISBN, DOI, standard number, report number, or library document id/hash. */
   identifier: z.string().optional(),
+  url: z.string().optional(),
+  doi: z.string().optional(),
+  isbn: z.string().optional(),
+  /** ISO date when the source was accessed/consulted, if applicable. */
+  accessed: z.string().optional(),
+  /** Page(s) or section(s) relied upon. */
+  pagesOrSections: z.string().optional(),
+  /** What kind of source this is. */
+  sourceType: z
+    .enum([
+      "uploaded-material",
+      "textbook",
+      "peer-reviewed",
+      "standard",
+      "datasheet",
+      "application-note",
+      "university-material",
+      "technical-reference",
+      "original-synthesis",
+      "other",
+    ])
+    .optional(),
   access: z.enum(["publisher", "open", "library", "manufacturer", "standards-body"]).optional(),
-  verified: z.enum(["title-verified", "full-text-verified", "pending-review"]).default("pending-review"),
+  verified: z
+    .enum([
+      "title-verified",
+      "full-text-verified",
+      "retrieved",
+      "access-unavailable",
+      "pending-review",
+    ])
+    .default("pending-review"),
+  /** Short statement of what this source supports in the lesson. */
+  supports: z.string().optional(),
   note: z.string().optional(),
 });
 
@@ -267,6 +302,43 @@ export const CompetencyEvidenceBlockSchema = z.object({
   ).min(1),
 });
 
+/**
+ * Transparent provenance for a lesson: which supplied materials and external
+ * sources contributed, what is original synthesis, and what remains to verify.
+ * This is rendered to learners/instructors so traceability is inspectable.
+ */
+export const ProvenanceReportBlockSchema = z.object({
+  ...base,
+  type: z.literal("provenanceReport"),
+  heading: z.string().optional(),
+  suppliedMaterials: z
+    .array(
+      z.object({
+        source: z.string().min(1),
+        documentId: z.string().optional(),
+        sha256: z.string().optional(),
+        pagesOrSections: z.string().optional(),
+        contribution: z.string().min(1),
+      }),
+    )
+    .default([]),
+  externalSources: z
+    .array(
+      z.object({
+        source: z.string().min(1),
+        identifier: z.string().optional(),
+        url: z.string().optional(),
+        accessed: z.string().optional(),
+        verification: z.string().optional(),
+        contribution: z.string().min(1),
+      }),
+    )
+    .default([]),
+  synthesisNotes: z.array(z.string()).default([]),
+  claimsRequiringVerification: z.array(z.string()).default([]),
+  gapAnalysis: z.string().optional(),
+});
+
 export const ContentBlockSchema = z.discriminatedUnion("type", [
   ExplanationBlockSchema,
   TerminologyBlockSchema,
@@ -286,6 +358,7 @@ export const ContentBlockSchema = z.discriminatedUnion("type", [
   RubricBlockSchema,
   SummaryBlockSchema,
   CompetencyEvidenceBlockSchema,
+  ProvenanceReportBlockSchema,
 ]);
 
 export type ContentBlock = z.infer<typeof ContentBlockSchema>;
@@ -316,6 +389,39 @@ export const LessonContentDocumentSchema = z.object({
       /** True when the document still needs a subject-matter review. */
       requiresReview: z.boolean().default(false),
       note: z.string().optional(),
+      /** Structured traceability: uploaded materials that contributed. */
+      suppliedMaterials: z
+        .array(
+          z.object({
+            source: z.string(),
+            documentId: z.string().optional(),
+            sha256: z.string().optional(),
+            pagesOrSections: z.string().optional(),
+            contribution: z.string().optional(),
+          }),
+        )
+        .default([]),
+      /** Structured traceability: external/independent sources consulted. */
+      externalSources: z
+        .array(
+          z.object({
+            source: z.string(),
+            identifier: z.string().optional(),
+            url: z.string().optional(),
+            accessed: z.string().optional(),
+            verification: z.string().optional(),
+            contribution: z.string().optional(),
+          }),
+        )
+        .default([]),
+      /** What Vector authored as original synthesis (distinct from sources). */
+      synthesis: z.array(z.string()).default([]),
+      /** Claims or areas that still need verification/review. */
+      verificationNotes: z.array(z.string()).default([]),
+      /** Reference to a gap-analysis artifact, if any. */
+      gapAnalysisRef: z.string().optional(),
+      /** Marks lessons rebuilt under the knowledge-integration correction workflow. */
+      correctionWorkflow: z.boolean().optional(),
     })
     .default({ origin: "authored", requiresReview: false }),
   review: z.object({
