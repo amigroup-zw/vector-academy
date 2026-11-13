@@ -1,4 +1,5 @@
 import "./styles/vector.css";
+import "./styles/premium.css";
 import { renderLampLab } from "./views/labLamp";
 import { renderPvLab } from "./views/labPv";
 import { renderElectronicsLab } from "./views/labElectronics";
@@ -25,6 +26,7 @@ import {
 import { lessonDocument, lessonDocuments, assessedObjectives, unassessedObjectives, invalidLessonDocuments } from "./data/lessonContent";
 import { resolveLessonDocument } from "./data/publishedContent";
 import { renderBlocks, activateLessonBlocks, labHref as resolveLabHref } from "./ui/lessonBlocks";
+import { renderExperienceView } from "./ui/experienceView";
 import { mountStudio, unmountStudio } from "./ui/studio";
 import type { LessonContentDocument, ReferenceItem } from "../schemas/content";
 
@@ -351,6 +353,7 @@ function closeSidebar(): void {
 }
 
 function route(): void | Promise<void> {
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
   const hash = location.hash || "#/home";
   progress.lastRoute = hash; saveProgress(progress);
   const [path, query] = hash.split("?");
@@ -908,6 +911,11 @@ function renderCourse(id: string): void {
           ${badgeHtml(`Level ${c.vector.level}`, "info")}
         </div>
         <ul class="clean">
+          ${c.code ? `<li><strong>Course code</strong> — ${c.code}</li>` : ""}
+          ${c.subjectCategory ? `<li><strong>Subject category</strong> — ${c.subjectCategory}</li>` : ""}
+          ${c.academicLevel ? `<li><strong>Academic level</strong> — ${c.academicLevel}</li>` : ""}
+          ${c.requiredEquipment?.length ? `<li><strong>Required equipment</strong> — ${c.requiredEquipment.join(", ")}</li>` : ""}
+          ${c.assessmentMethodology ? `<li><strong>Assessment methodology</strong> — ${c.assessmentMethodology}</li>` : ""}
           <li><strong>Curriculum level</strong> — ${c.vector.level} (${c.vector.level === 1 ? "Foundation" : c.vector.level === 2 ? "Equipment and components" : c.vector.level === 3 ? "Safe work practices" : c.vector.level === 4 ? "Installation and systems" : c.vector.level === 5 ? "Fault diagnosis and repair" : "Advanced industrial systems"})</li>
           <li><strong>Strand</strong> — ${c.vector.strand}</li>
           <li><strong>Estimated time</strong> — ${c.estimatedHours} hours across ${c.modules.length} modules and ${c.modules.reduce((n, m) => n + m.lessons.length, 0)} activities</li>
@@ -954,6 +962,26 @@ function renderCourse(id: string): void {
         </div>
       </article>
 
+      ${c.syllabus ? `<article class="card">
+        <div class="card-header"><div><h2 class="card-title">Syllabus</h2><p class="card-sub">Academic structure, topics and progression</p></div>${badgeHtml(`${c.syllabus.modules.length} modules`, "info")}</div>
+        <div class="stack">
+          ${c.syllabus.modules.map((m) => `
+            <div class="inset">
+              <div class="row-between" style="align-items:flex-start">
+                <div>
+                  <strong>Module ${m.number} — ${m.title}</strong>
+                  <p class="small muted">${m.description}</p>
+                  <p class="small muted">${m.topics.length} topics · ${m.estimatedMinutes ?? 0} min</p>
+                </div>
+                ${badgeHtml(m.dependencies.length ? `Depends on ${m.dependencies.join(", ")}` : "No dependencies", "neutral")}
+              </div>
+              <ul class="clean" style="margin-top:8px">
+                ${m.topics.map((t) => `<li><strong>${t.number} ${t.title}</strong><span class="small muted block">${t.subtopics.join(" · ")}</span></li>`).join("")}
+              </ul>
+            </div>
+          `).join("")}
+        </div>
+      </article>` : ""}
       <article class="card">
         <h2 class="card-title">Modules</h2>
         <div class="stack">
@@ -983,9 +1011,10 @@ function renderStructuredLesson(
   const unassessed = unassessedObjectives(doc);
   const demonstrated = new Set(progress.demonstratedObjectives ?? []);
   const localRevision = resolved?.source === "approved-revision";
+  const hasExperiences = Array.isArray((doc as any).experiences) && (doc as any).experiences.length > 0;
 
   view.innerHTML = `
-    <section class="page">
+    <section class="page ${hasExperiences ? "page-journey" : ""}">
       <div class="page-header">
         <div>
           <span class="eyebrow">${course ? course.title : "Technical lesson"}</span>
@@ -994,33 +1023,45 @@ function renderStructuredLesson(
         </div>
         <div class="row">
           ${badgeHtml(`${doc.estimatedMinutes} min`, "neutral")}
-          ${badgeHtml(doc.review.status === "approved" ? "Reviewed" : "Unreviewed", doc.review.status === "approved" ? "success" : "warning")}
+          ${badgeHtml(
+            doc.review.status === "approved"
+              ? "Reviewed"
+              : doc.provenance.origin === "migrated"
+                ? "Legacy - pending review"
+                : doc.provenance.requiresReview
+                  ? "Draft - pending review"
+                  : "Unreviewed",
+            doc.review.status === "approved" ? "success" : "warning",
+          )}
           ${localRevision ? badgeHtml("Approved local revision", "info") : ""}
+          ${hasExperiences ? badgeHtml("Journey experience", "info") : ""}
           <a class="btn btn-secondary" href="#/learning">My learning</a>
         </div>
       </div>
 
+      ${localRevision
+        ? alert({
+            tone: "info",
+            title: "Showing an approved local revision",
+            body: `This device is serving the revision approved by ${resolved?.approvedBy ?? "a reviewer"}${resolved?.approvedAt ? ` on ${new Date(resolved.approvedAt).toLocaleDateString()}` : ""}. The published lesson is unchanged until the revision is committed to the shared content set.`,
+          })
+        : ""}
+      ${doc.provenance.requiresReview
+        ? alert({
+            tone: "warning",
+            title: "Lesson pending technical review",
+            body: "This lesson is awaiting technical review. Some content may change before final publication.",
+          })
+        : ""}
+
+      ${hasExperiences ? `<div id="journeyMount"></div>` : `
       <div class="lesson-layout">
         <article class="card lesson-body">
-          ${localRevision
-            ? alert({
-                tone: "info",
-                title: "Showing an approved local revision",
-                body: `This device is serving the revision approved by ${resolved?.approvedBy ?? "a reviewer"}${resolved?.approvedAt ? ` on ${new Date(resolved.approvedAt).toLocaleDateString()}` : ""}. The published lesson is unchanged until the revision is committed to the shared content set.`,
-              })
-            : ""}
-          ${doc.provenance.requiresReview
-            ? alert({
-                tone: "warning",
-                title: "Lesson pending technical review",
-                body: doc.provenance.note ?? "This lesson was migrated from the legacy content set and has not yet been restructured and classified by a subject-matter reviewer.",
-              })
-            : ""}
           ${doc.prerequisites.length ? `<section class="lesson-section"><h2>Prerequisites</h2><ul class="key-points">${doc.prerequisites.map((p) => `<li>${p}</li>`).join("")}</ul></section>` : ""}
           <section class="lesson-section">
             <h2>Learning objectives</h2>
             <ul class="objective-list">
-              ${doc.objectives.map((o) => `<li><span class="badge ${demonstrated.has(o.id) ? "badge-success" : "badge-neutral"}">${demonstrated.has(o.id) ? "Demonstrated" : o.kind.toUpperCase()}</span><span>${o.statement}</span><span class="mono small muted">${o.id}</span></li>`).join("")}
+              ${doc.objectives.map((o) => `<li><span class="badge ${demonstrated.has(o.id) ? "badge-success" : "badge-neutral"}">${demonstrated.has(o.id) ? "Demonstrated" : o.kind.toUpperCase()}</span><span>${o.statement}</span></li>`).join("")}
             </ul>
           </section>
           ${renderBlocks(doc.blocks)}
@@ -1052,7 +1093,12 @@ function renderStructuredLesson(
             ${renderIntegrityGroup("Engineering requirements", doc.integrity.engineeringRequirements)}
           </article>
         </aside>
-      </div>
+      </div>`}
+
+      ${hasExperiences ? `<div class="row" style="margin-top:12px; gap:8px; flex-wrap:wrap;">
+        <button class="btn ${isLessonComplete(lesson.id) ? "btn-secondary" : ""}" id="markLessonComplete" type="button">${isLessonComplete(lesson.id) ? "Completed" : "Mark lesson complete"}</button>
+        <span class="small muted">Objectives demonstrated: ${progress.demonstratedObjectives?.filter((o)=>doc.objectives.some(x=>x.id===o)).length ?? 0} / ${doc.objectives.length}</span>
+      </div>` : ""}
     </section>
   `;
 
@@ -1063,24 +1109,46 @@ function renderStructuredLesson(
     route();
   });
 
-  const root = view;
-  activateLessonBlocks(root, doc, {
-    onObjectivesDemonstrated(ids, evidence) {
+  const handlers = {
+    onObjectivesDemonstrated(ids: string[], evidence: string) {
       if (ids.length) {
         addDemonstratedObjectives(ids);
         recordLessonEvidence(lesson.id, evidence);
         loadProgressFromStore();
+        // refresh competence indicator text cheaply by rerendering count on next interactions/page state
       }
     },
-    onExperimentRecorded(_blockId, payload) {
+    onExperimentRecorded(_blockId: string, payload: Record<string, unknown>) {
       recordLessonEvidence(lesson.id, `Experiment observation: ${JSON.stringify(payload).slice(0, 200)}`);
       showToast("Observation recorded with your progress", "success");
     },
-    onOpenResponseSaved(blockId, text) {
+    onOpenResponseSaved(blockId: string, text: string) {
       setLessonResponse(blockId, text);
       loadProgressFromStore();
     },
-  });
+  };
+
+  if (hasExperiences) {
+    const mount = document.getElementById("journeyMount");
+    if (mount) {
+      renderExperienceView(mount, doc, {
+        ...handlers,
+        onComplete() {
+          markLessonComplete(lesson.id);
+          recordLessonEvidence(lesson.id, `Journey completed: ${doc.title}`);
+          loadProgressFromStore();
+          showToast("Journey completed and recorded", "success");
+        },
+      }, {
+        isComplete: isLessonComplete(lesson.id),
+        demonstratedCount: (progress.demonstratedObjectives ?? []).filter((o) => doc.objectives.some((x) => x.id === o)).length,
+        totalObjectives: doc.objectives.length,
+      });
+    }
+  } else {
+    const root = view;
+    activateLessonBlocks(root, doc, handlers);
+  }
 }
 
 function renderIntegrityGroup(title: string, items: string[]): string {

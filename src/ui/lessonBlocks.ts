@@ -28,6 +28,7 @@ export function labHref(labId: string): string {
 
 type DiagramBlock = Extract<ContentBlock, { type: "diagram" }>;
 type ExperimentBlock = Extract<ContentBlock, { type: "experiment" }>;
+type SimulationBlock = Extract<ContentBlock, { type: "simulation" }>;
 type GuidedCalculationBlock = Extract<ContentBlock, { type: "guidedCalculation" }>;
 type QuestionSetBlock = Extract<ContentBlock, { type: "questionSet" }>;
 type OpenResponseBlock = Extract<ContentBlock, { type: "openResponse" }>;
@@ -150,6 +151,38 @@ function diagramSvg(kind: string): string {
           <text x="360" y="168" text-anchor="middle" fill="var(--slate-400)" font-size="11">clipping, availability, grid constraints and temperature also bound the delivered energy</text>
           <text x="360" y="192" text-anchor="middle" fill="var(--slate-400)" font-size="11">a defensible estimate states the loss schedule and the resource data source</text>
         </svg>`;
+    case "ohms-law-analogy":
+      return `
+        <svg viewBox="0 0 640 220" role="img" aria-label="Analogy for voltage, current and resistance">
+          <rect x="40" y="90" width="120" height="50" rx="6" fill="rgba(242,169,0,0.15)" stroke="var(--signal-amber)" />
+          <text x="100" y="112" text-anchor="middle" fill="#f2c879" font-size="13">Voltage</text>
+          <text x="100" y="130" text-anchor="middle" fill="var(--slate-400)" font-size="11">push (potential)</text>
+          <path d="M160 115 L260 115" stroke="var(--slate-500)" stroke-width="3" marker-end="url(#arrow)" />
+          <rect x="260" y="70" width="120" height="90" rx="8" fill="rgba(0,166,199,0.12)" stroke="var(--cyan)" />
+          <text x="320" y="102" text-anchor="middle" fill="#8fe8f7" font-size="13">Resistance</text>
+          <text x="320" y="120" text-anchor="middle" fill="var(--slate-400)" font-size="11">opposition</text>
+          <text x="320" y="148" text-anchor="middle" fill="var(--slate-400)" font-size="10">narrows/eases flow</text>
+          <path d="M380 115 L480 115" stroke="var(--slate-500)" stroke-width="3" />
+          <rect x="480" y="90" width="120" height="50" rx="6" fill="rgba(63,191,122,0.15)" stroke="#3fbf7a" />
+          <text x="540" y="112" text-anchor="middle" fill="#9fe3b8" font-size="13">Current</text>
+          <text x="540" y="130" text-anchor="middle" fill="var(--slate-400)" font-size="11">resulting flow</text>
+          <text x="320" y="190" text-anchor="middle" fill="var(--slate-400)" font-size="11">More push or less opposition → more flow. I = V / R, P = V × I.</text>
+        </svg>`;
+    case "ohms-law-circuit":
+      return `
+        <svg viewBox="0 0 640 240" role="img" aria-label="Simple DC circuit with source, resistance and current">
+          <rect x="90" y="60" width="460" height="120" rx="10" fill="none" stroke="var(--graphite-700)" stroke-width="2" />
+          <rect x="70" y="100" width="40" height="40" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" />
+          <text x="90" y="125" text-anchor="middle" fill="var(--signal-amber)" font-size="12">V</text>
+          <line x1="250" y1="60" x2="250" y2="40" stroke="var(--graphite-700)" />
+          <line x1="250" y1="40" x2="390" y2="40" stroke="var(--graphite-700)" />
+          <line x1="390" y1="40" x2="390" y2="60" stroke="var(--graphite-700)" />
+          <polyline points="250,60 270,50 290,70 310,50 330,70 350,50 370,70 390,60" fill="none" stroke="var(--cyan)" stroke-width="3" />
+          <text x="320" y="92" text-anchor="middle" fill="var(--cyan)" font-size="12">R (load)</text>
+          <path d="M140 180 L500 180" stroke="#3fbf7a" stroke-width="2" />
+          <polygon points="500,180 490,175 490,185" fill="#3fbf7a" />
+          <text x="320" y="205" text-anchor="middle" fill="#9fe3b8" font-size="12">Conventional current I = V / R, power dissipated P = V × I</text>
+        </svg>`;
     case "irradiance-profile":
       return `
         <svg viewBox="0 0 640 240" role="img" aria-label="Daily irradiance profile showing the area under the curve equals daily irradiation">
@@ -208,6 +241,7 @@ function renderEquation(block: Extract<ContentBlock, { type: "equation" }>): str
       ${block.unit ? `<span class="equation-unit">[${escapeText(block.unit)}]</span>` : ""}
     </div>
     ${block.description ? `<p>${escapeText(block.description)}</p>` : ""}
+    ${block.steps && block.steps.length ? `<details class="derivation"><summary class="small"><strong>Derivation (step by step)</strong></summary><ol class="small">${block.steps.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ol></details>` : ""}
     ${block.assumptions.length ? `<div class="assumption-box"><p class="small"><strong>Assumptions</strong></p><ul class="small">${block.assumptions.map((a) => `<li>${escapeText(a)}</li>`).join("")}</ul></div>` : ""}
   </section>`;
 }
@@ -231,6 +265,8 @@ function renderWorkedExample(block: Extract<ContentBlock, { type: "workedExample
     </div>
     ${block.assumptions.length ? `<div class="assumption-box"><p class="small"><strong>Assumptions</strong></p><ul class="small">${block.assumptions.map((a) => `<li>${escapeText(a)}</li>`).join("")}</ul></div>` : ""}
     ${block.limitations.length ? `<div class="limitation-box"><p class="small"><strong>Limitations of this method</strong></p><ul class="small">${block.limitations.map((a) => `<li>${escapeText(a)}</li>`).join("")}</ul></div>` : ""}
+    ${block.stages ? `<p class="small muted">Instructional stage: ${escapeText(block.stages)}</p>` : ""}
+    ${block.selfExplanationPrompt ? `<div class="self-explain"><p class="small"><strong>Explain to yourself:</strong> ${escapeText(block.selfExplanationPrompt)}</p></div>` : ""}
   </section>`;
 }
 
@@ -290,6 +326,33 @@ function renderExperiment(block: ExperimentBlock): string {
   </section>`;
 }
 
+function renderSimulation(block: SimulationBlock): string {
+  const controls = block.parameters
+    .map(
+      (p) => `<label class="field"><span class="label">${escapeText(p.label)} <span class="mono" data-sim-label="${escapeText(p.key)}">${p.initial} ${escapeText(p.unit)}</span></span>
+          <input class="pv-range" type="range" data-sim-input="${escapeText(p.key)}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.initial}" /></label>`,
+    )
+    .join("");
+  return `<section class="lesson-section" data-block="${block.id}">
+    ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    <div class="experiment simulation" data-simulation="${block.id}" data-kind="${block.kind}">
+      <p>${escapeText(block.prompt)}</p>
+      ${block.instructions.length ? `<ol class="small">${block.instructions.map((i) => `<li>${escapeText(i)}</li>`).join("")}</ol>` : ""}
+      <div class="experiment-controls simulation-controls">${controls}</div>
+      <div class="experiment-readouts simulation-readouts">
+        <div class="exp-readout"><span class="small muted">Current (I)</span><strong class="mono" data-sim-out="current">—</strong></div>
+        <div class="exp-readout"><span class="small muted">Power (P)</span><strong class="mono" data-sim-out="power">—</strong></div>
+        <div class="exp-readout"><span class="small muted">Relationship</span><strong class="mono" data-sim-out="relation">—</strong></div>
+      </div>
+      ${block.observationPrompts.length ? `<p class="small"><strong>Investigate and explain:</strong></p><ul class="small observation-prompts">${block.observationPrompts.map((o) => `<li>${escapeText(o)}</li>`).join("")}</ul>` : ""}
+      <textarea class="textarea" data-sim-notes="${block.id}" rows="3" placeholder="Record what you varied, what changed, and why (use V, I, R, P)."></textarea>
+      <div class="row"><button class="action" data-sim-save="${block.id}" type="button">Record investigation</button>
+      ${block.labId ? `<a class="action secondary" href="${labHref(block.labId)}">Open the laboratory</a>` : ""}</div>
+      <div class="kc-result" data-sim-result="${block.id}"></div>
+    </div>
+  </section>`;
+}
+
 function renderGuidedCalculation(block: GuidedCalculationBlock): string {
   return `<section class="lesson-section" data-block="${block.id}">
     ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
@@ -321,6 +384,7 @@ function renderQuestionSet(block: QuestionSetBlock): string {
         .map(
           (q) => `<div class="knowledge-check" data-kc="${escapeText(q.id)}" data-assesses="${escapeText(q.assesses.join(","))}">
             <p><strong>${escapeText(q.question)}</strong></p>
+            ${q.secondTier ? `<p class="small muted"><strong>Why?</strong> ${escapeText(q.secondTier)}</p>` : ""}
             <div class="options">
               ${q.options.map((o, i) => `<label><input type="radio" name="${escapeText(q.id)}" value="${i}">${escapeText(o)}</label>`).join("")}
             </div>
@@ -382,6 +446,8 @@ function renderPractical(block: Extract<ContentBlock, { type: "practical" }>): s
       <ol class="small">${block.steps.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ol>
       ${block.safety.length ? `<div class="safety-box"><p class="small"><strong>Safety</strong></p><ul class="small">${block.safety.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ul></div>` : ""}
       ${block.evidence.length ? `<div class="assumption-box"><p class="small"><strong>Evidence to record</strong></p><ul class="small">${block.evidence.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ul></div>` : ""}
+      ${block.predictions && block.predictions.length ? `<div class="assumption-box"><p class="small"><strong>Predict before measuring</strong></p><ul class="small">${block.predictions.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ul></div>` : ""}
+      ${block.acceptanceCriteria && block.acceptanceCriteria.length ? `<div class="assumption-box"><p class="small"><strong>Acceptance criteria (pass)</strong></p><ul class="small">${block.acceptanceCriteria.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ul></div>` : ""}
       ${block.labId ? `<div class="row"><a class="btn" href="${labHref(block.labId)}">Open the virtual laboratory</a></div>` : ""}
     </div>
   </section>`;
@@ -494,6 +560,7 @@ export function renderBlock(block: ContentBlock): string {
     case "table": return renderTable(block);
     case "datasheet": return renderDatasheet(block);
     case "experiment": return renderExperiment(block);
+    case "simulation": return renderSimulation(block);
     case "guidedCalculation": return renderGuidedCalculation(block);
     case "questionSet": return renderQuestionSet(block);
     case "openResponse": return renderOpenResponse(block);
@@ -632,6 +699,52 @@ export function activateLessonBlocks(root: HTMLElement, doc: LessonContentDocume
           result.className = "kc-result kc-correct";
           result.innerHTML = "<p><strong>Observation recorded.</strong> It is stored with your progress and included in the evidence you export.</p>";
         }
+      });
+    });
+  });
+
+  // --- Simulations -----------------------------------------------------
+  root.querySelectorAll<HTMLElement>("[data-simulation]").forEach((container) => {
+    const kind = container.getAttribute("data-kind") || "ohms-law";
+    const getVal = (key: string, fallback: number): number => {
+      const input = container.querySelector(`[data-sim-input="${key}"]`) as HTMLInputElement | null;
+      const v = Number(input?.value ?? fallback);
+      return Number.isFinite(v) ? v : fallback;
+    };
+    const update = (): void => {
+      if (kind === "ohms-law") {
+        const v = getVal("voltage", getVal("v", 12));
+        const rRaw = getVal("resistance", getVal("r", 10));
+        const r = Math.max(rRaw, 0.001);
+        const i = v / r;
+        const p = v * i;
+        const setOut = (key: string, text: string) => { const el = container.querySelector(`[data-sim-out="${key}"]`); if (el) el.textContent = text; };
+        setOut("current", `${i.toFixed(3)} A`);
+        setOut("power", `${p.toFixed(2)} W`);
+        setOut("relation", `I=V/R, P=V×I`);
+        container.querySelectorAll<HTMLInputElement>("[data-sim-input]").forEach((input) => {
+          const k = input.getAttribute("data-sim-input") || "";
+          const label = container.querySelector(`[data-sim-label="${k}"]`);
+          if (label) label.textContent = `${input.value} ${k === "voltage" || k === "v" ? "V" : k === "resistance" || k === "r" ? "Ω" : ""}`.trim();
+        });
+      }
+    };
+    container.querySelectorAll<HTMLInputElement>("[data-sim-input]").forEach((input) => input.addEventListener("input", update));
+    update();
+    container.querySelectorAll<HTMLButtonElement>("[data-sim-save]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const blockId = button.getAttribute("data-sim-save") || "";
+        const notes = container.querySelector(`[data-sim-notes="${blockId}"]`) as HTMLTextAreaElement | null;
+        const result = container.querySelector(`[data-sim-result="${blockId}"]`) as HTMLElement | null;
+        const text = (notes?.value ?? "").trim();
+        if (!text) {
+          if (result) { result.className = "kc-result kc-incorrect"; result.innerHTML = "<p>Record what you observed before saving: state what you changed and how current and power responded.</p>"; }
+          return;
+        }
+        const v = getVal("voltage", getVal("v", 12));
+        const r = Math.max(getVal("resistance", getVal("r", 10)), 0.001);
+        handlers.onExperimentRecorded(blockId, { kind, voltage: v, resistance: r, current: v / r, power: (v * v) / r, observation: text });
+        if (result) { result.className = "kc-result kc-correct"; result.innerHTML = "<p><strong>Investigation recorded.</strong> Your observation is stored as learning evidence.</p>"; }
       });
     });
   });

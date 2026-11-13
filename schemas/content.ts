@@ -53,6 +53,8 @@ export const EquationBlockSchema = z.object({
   description: z.string().optional(),
   assumptions: z.array(z.string()).default([]),
   kind: z.enum(["definition", "relationship", "derivation", "approximation"]).default("relationship"),
+  /** Optional step-by-step derivation lines shown when expanded. */
+  steps: z.array(z.string()).optional(),
 });
 
 export const DiagramKindSchema = z.enum([
@@ -61,6 +63,8 @@ export const DiagramKindSchema = z.enum([
   "atmospheric-attenuation",
   "pv-energy-chain",
   "irradiance-profile",
+  "ohms-law-analogy",
+  "ohms-law-circuit",
 ]);
 
 export const DiagramBlockSchema = z.object({
@@ -83,6 +87,10 @@ export const WorkedExampleBlockSchema = z.object({
   unitCheck: z.string().optional(),
   assumptions: z.array(z.string()).default([]),
   limitations: z.array(z.string()).default([]),
+  /** Fading stage: full example, example with blanks, or independent problem. */
+  stages: z.enum(["full", "faded", "independent"]).optional(),
+  /** Prompt asking the learner to explain a step before continuing. */
+  selfExplanationPrompt: z.string().optional(),
 });
 
 export const TechnicalTableBlockSchema = z.object({
@@ -115,6 +123,40 @@ export const ExperimentBlockSchema = z.object({
   prompt: z.string().min(1),
   instructions: z.array(z.string()).min(1),
   observationPrompts: z.array(z.string()).default([]),
+  labId: z.string().optional(),
+});
+
+/**
+ * A parameter of an interactive simulation: one quantity the learner can vary.
+ * The renderer draws a slider and the model recomputes the readouts from the
+ * current values, so the learner is experimenting with the relationship rather
+ * than typing into a fixed calculator.
+ */
+export const SimulationParameterSchema = z.object({
+  key: z.string().min(1),
+  label: z.string().min(1),
+  min: z.number(),
+  max: z.number(),
+  step: z.number().positive(),
+  initial: z.number(),
+  unit: z.string().min(1),
+});
+
+/**
+ * An interactive simulation investigation. The learner varies the parameters,
+ * observes the consequences on a live diagram and readouts, and records what
+ * they find. This is distinct from a guided calculation (one numeric answer)
+ * and from a practical activity (a physical procedure).
+ */
+export const SimulationBlockSchema = z.object({
+  ...base,
+  type: z.literal("simulation"),
+  heading: z.string().optional(),
+  kind: z.enum(["ohms-law"]).default("ohms-law"),
+  prompt: z.string().min(1),
+  instructions: z.array(z.string()).min(1),
+  observationPrompts: z.array(z.string()).default([]),
+  parameters: z.array(SimulationParameterSchema).min(1),
   labId: z.string().optional(),
 });
 
@@ -163,6 +205,10 @@ export const QuestionSetBlockSchema = z.object({
       hints: z.array(z.string()).default([]),
       misconceptions: z.record(z.string()).default({}),
       assesses: z.array(ObjectiveIdSchema).default([]),
+      /** Whether a confidence rating is collected with the answer. */
+      confidence: z.boolean().optional(),
+      /** Optional second-tier prompt asking why the answer was chosen. */
+      secondTier: z.string().optional(),
     }),
   ).min(1),
 });
@@ -203,6 +249,10 @@ export const PracticalBlockSchema = z.object({
   safety: z.array(z.string()).default([]),
   evidence: z.array(z.string()).default([]),
   labId: z.string().optional(),
+  /** Predictions the learner records before measuring. */
+  predictions: z.array(z.string()).optional(),
+  /** Acceptance criteria for a pass. */
+  acceptanceCriteria: z.array(z.string()).optional(),
 });
 
 export const MisconceptionsBlockSchema = z.object({
@@ -303,6 +353,55 @@ export const CompetencyEvidenceBlockSchema = z.object({
 });
 
 /**
+ * The teaching modes a learning experience can use. Each mode is a distinct
+ * instructional approach with its own presentation: a concept exploration is
+ * not a derivation, a simulation is not a worked problem, and a fault-finding
+ * investigation is not a knowledge check.
+ */
+export const ExperienceModeSchema = z.enum([
+  "concept",
+  "derivation",
+  "worked-problem",
+  "simulation",
+  "laboratory",
+  "case-study",
+  "design-challenge",
+  "fault-finding",
+  "assessment",
+  "competency",
+]);
+
+/**
+ * One designed step in a learner's journey through a lesson.
+ *
+ * A lesson document may declare its journey explicitly. When it does, the
+ * renderer presents these experiences in order, each with the presentation its
+ * mode calls for. When it does not, the renderer derives a sensible journey
+ * from the block sequence, so existing content is unaffected.
+ *
+ * `blockIds` names the content blocks that make up the experience, in order.
+ * The blocks remain the single source of truth: an experience is a way of
+ * teaching them, not a copy of them.
+ */
+export const LearningExperienceSchema = z.object({
+  id: z.string().min(1),
+  mode: ExperienceModeSchema,
+  title: z.string().min(1),
+  /** Why this experience exists: the educational purpose, not a heading. */
+  purpose: z.string().optional(),
+  blockIds: z.array(z.string()).min(1),
+  /** A short narrative that frames the experience before the first block. */
+  framing: z.string().optional(),
+  /** What the learner will do, shown as a clear task. */
+  learnerTask: z.string().optional(),
+  /** What the learner must have done or understood before moving on. */
+  exitCriteria: z.array(z.string()).default([]),
+});
+
+export type LearningExperience = z.infer<typeof LearningExperienceSchema>;
+export type ExperienceMode = z.infer<typeof ExperienceModeSchema>;
+
+/**
  * Transparent provenance for a lesson: which supplied materials and external
  * sources contributed, what is original synthesis, and what remains to verify.
  * This is rendered to learners/instructors so traceability is inspectable.
@@ -348,6 +447,7 @@ export const ContentBlockSchema = z.discriminatedUnion("type", [
   TechnicalTableBlockSchema,
   DatasheetBlockSchema,
   ExperimentBlockSchema,
+  SimulationBlockSchema,
   GuidedCalculationBlockSchema,
   QuestionSetBlockSchema,
   OpenResponseBlockSchema,
@@ -378,8 +478,12 @@ export const LessonContentDocumentSchema = z.object({
   subtitle: z.string().optional(),
   estimatedMinutes: z.number().int().nonnegative(),
   prerequisites: z.array(z.string()).default([]),
+  /** Declared instructional pattern for this lesson (see docs/academic-transformation/04). */
+  instructionalPattern: z.string().optional(),
   objectives: z.array(LessonObjectiveSchema).min(1),
   blocks: z.array(ContentBlockSchema).min(1),
+  /** The designed learner journey. Optional: derived from blocks when absent. */
+  experiences: z.array(LearningExperienceSchema).optional(),
   references: z.array(ReferenceItemSchema).default([]),
   provenance: z
     .object({
