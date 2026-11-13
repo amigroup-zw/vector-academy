@@ -1,0 +1,385 @@
+{
+  "id": "semiconductor-diode-foundations-sdf-l1",
+  "courseId": "semiconductor-diode-foundations",
+  "moduleId": "sdf-m1",
+  "title": "PN Junction Formation, Depletion Region, and Biasing",
+  "subtitle": "How doping, diffusion, and drift create a junction that rectifies — and how bias changes it",
+  "estimatedMinutes": 60,
+  "prerequisites": [
+    "Basic circuit quantities (V, I, R, P) and SI units",
+    "Ohm's law and simple DC circuit analysis",
+    "Introductory idea of charge carriers in materials (reviewed in this lesson)"
+  ],
+  "objectives": [
+    { "id": "sdf-l1-obj1", "statement": "Describe P-type and N-type doping and identify majority/minority carriers in each region.", "kind": "know" },
+    { "id": "sdf-l1-obj2", "statement": "Explain how carrier diffusion and the resulting electric field form a depletion region and barrier at equilibrium.", "kind": "know" },
+    { "id": "sdf-l1-obj3", "statement": "Predict qualitatively how forward and reverse bias change depletion width, barrier, and current.", "kind": "do" },
+    { "id": "sdf-l1-obj4", "statement": "Analyze a junction or test scenario using assumptions and evidence, identifying likely behavior and diagnostic limits.", "kind": "prove" }
+  ],
+  "blocks": [
+    {
+      "id": "sdf-l1-b01",
+      "type": "explanation",
+      "heading": "Introduction and conceptual foundation",
+      "paragraphs": [
+        "A semiconductor diode relies on a PN junction: a boundary between P-type and N-type regions within a semiconductor crystal. The junction's ability to conduct strongly in one direction and weakly in the other arises from carrier transport (diffusion and drift), electrostatics (space charge and electric field), and the way an external bias perturbs equilibrium. This lesson builds that foundation so later quantitative models (I-V characteristics, small-signal resistance) are grounded in physical meaning rather than memorized formulas.",
+        "Supplied VECTOR material on PN diodes (DOC-6B84F8297FED, uploaded library, full-text-verified extract consulted) introduces junction diffusion, depletion-region formation, and the qualitative effects of forward and reverse bias. Independently consulted external sources — including a retrieved overview of the Shockley diode equation (Wikipedia, accessed 2026-11-13) and title-verified device/circuit textbooks (Streetman & Banerjee; Sedra & Smith) — reinforce the same core mechanisms and motivate careful treatment of assumptions and model limits. Where supplied extracts are fragmented, this lesson provides original Vector synthesis and states what remains to be verified.",
+        "Unless stated otherwise, explanations use idealized, uniform regions in steady state. Real devices exhibit additional effects (recombination-generation in the depletion region, high-level injection, series resistance, temperature dependence, and breakdown mechanisms) that modify details; these are flagged as limits and developed further in subsequent lessons."
+      ],
+      "keyPoints": [
+        "Doping determines majority carriers; joining P and N regions triggers diffusion and space-charge formation.",
+        "At equilibrium, drift due to the built-in field balances diffusion, producing zero net current but not zero microscopic motion.",
+        "Bias reduces or increases the effective barrier, changing depletion width and current in predictable qualitative ways below breakdown."
+      ],
+      "note": "Knowledge lesson: explains principles and models; it does not certify practical competence on live systems."
+    },
+    {
+      "id": "sdf-l1-b02",
+      "type": "explanation",
+      "heading": "Detailed theoretical explanation: doping, diffusion, drift, and equilibrium",
+      "paragraphs": [
+        "In intrinsic semiconductors, thermally generated electrons and holes appear in pairs. Doping alters carrier populations: donor impurities (N-type) contribute electrons as majority carriers, while acceptor impurities (P-type) create holes as majority carriers. Minority carriers exist in both regions due to thermal generation. These are established semiconductor concepts used in standard curricula and consistent with the supplied PN-diode material.",
+        "When P and N regions form a junction, concentration gradients drive majority electrons to diffuse from N to P and majority holes from P to N. Diffusing carriers recombine near the boundary and leave behind uncovered, ionized dopant atoms fixed in the lattice (positive on the N side, negative on the P side). This immobile space charge creates an electric field pointing from N toward P that opposes further majority-carrier diffusion. The region with reduced mobile carriers and significant space charge is the depletion (space-charge) region.",
+        "As the field builds, drift currents increase. Equilibrium (open-circuit, no external bias) occurs when the drift tendency exactly balances diffusion for carriers so that net current is zero. The associated electrostatic potential difference is the built-in potential V_bi. V_bi depends on material, doping, and temperature; it is not a universal constant and device-specific values must be sourced from appropriate models or data when needed.",
+        "Under forward bias (P driven positive relative to N), the external field opposes the built-in field across the junction, lowering the effective barrier and narrowing the depletion region. More carriers can cross the junction, and current rises rapidly with voltage. Under reverse bias, the external field reinforces the barrier, widening depletion and suppressing majority-carrier injection; only small leakage/reverse currents flow in idealized models until breakdown mechanisms dominate at sufficiently high reverse voltage."
+      ],
+      "keyPoints": [
+        "Diffusion responds to gradients; drift responds to electric field — their balance defines equilibrium.",
+        "Depletion width is dynamic: it narrows in forward bias and widens in reverse bias.",
+        "Breakdown is a separate regime with device-specific mechanisms and ratings (treated as a limit here)."
+      ]
+    },
+    {
+      "id": "sdf-l1-b03",
+      "type": "terminology",
+      "heading": "Definitions, symbols, and units",
+      "terms": [
+        { "term": "Semiconductor", "meaning": "Material with conductivity between conductors and insulators, strongly influenced by doping and temperature." },
+        { "term": "Doping", "meaning": "Intentional impurity addition to control carrier type and concentration." },
+        { "term": "Majority carriers", "meaning": "Carrier type in greatest concentration in a doped region (electrons in N-type, holes in P-type)." },
+        { "term": "Minority carriers", "meaning": "Carrier type in lower concentration in a doped region, present due to thermal generation." },
+        { "term": "Depletion region", "meaning": "Space-charge region near the junction depleted of mobile carriers, containing ionized dopants and an electric field." },
+        { "term": "Built-in potential", "symbol": "V_bi", "unit": "V", "meaning": "Equilibrium potential difference across the depletion region balancing diffusion and drift." },
+        { "term": "Forward bias", "meaning": "Bias polarity reducing the junction barrier (P more positive than N for a PN diode)." },
+        { "term": "Reverse bias", "meaning": "Bias polarity increasing the junction barrier and widening depletion (below breakdown)." },
+        { "term": "Thermal voltage", "symbol": "V_T", "unit": "V", "meaning": "V_T = kT/q, a temperature-dependent scale appearing in junction/device models (≈25.85 mV at 300 K)." }
+      ]
+    },
+    {
+      "id": "sdf-l1-b04",
+      "type": "equation",
+      "heading": "Gauss's law (one-dimensional depletion approximation)",
+      "symbol": "dE/dx",
+      "expression": "dE/dx = ρ(x) / ε",
+      "unit": "V/m^2 equivalent; with E in V/m, ρ in C/m^3, ε in F/m",
+      "description": "Relates the spatial rate of change of electric field to charge density. In the depletion approximation, ρ is dominated by fixed ionized dopant charge inside the depletion region.",
+      "kind": "relationship",
+      "assumptions": ["One-dimensional, steady-state electrostatics", "Depletion approximation (mobile carrier charge neglected inside depletion region)", "Uniform permittivity ε in the region considered"]
+    },
+    {
+      "id": "sdf-l1-b05",
+      "type": "equation",
+      "heading": "Built-in potential for an ideal abrupt junction (teaching model)",
+      "symbol": "V_bi",
+      "expression": "V_bi = V_T · ln((N_A · N_D) / n_i^2)",
+      "unit": "V",
+      "description": "Standard equilibrium result linking built-in potential to doping concentrations (N_A, N_D), intrinsic carrier concentration (n_i), and thermal voltage (V_T).",
+      "kind": "derivation",
+      "assumptions": ["Thermal equilibrium", "Non-degenerate doping and Boltzmann statistics", "Abrupt junction, uniform regions", "Material- and temperature-dependent n_i and V_T"]
+    },
+    {
+      "id": "sdf-l1-b06",
+      "type": "equation",
+      "heading": "Thermal voltage",
+      "symbol": "V_T",
+      "expression": "V_T = kT / q",
+      "unit": "V",
+      "description": "Thermal voltage appears in exponential junction models and in equilibrium relations such as V_bi.",
+      "kind": "definition",
+      "assumptions": ["T is absolute temperature in kelvin", "k Boltzmann constant, q elementary charge magnitude"]
+    },
+    {
+      "id": "sdf-l1-b07",
+      "type": "diagram",
+      "heading": "Conceptual process diagram (junction formation and bias)",
+      "kind": "pv-energy-chain",
+      "caption": "Conceptual sequence: doping establishes carriers → diffusion at contact → space charge and field → equilibrium barrier; external bias perturbs barrier and depletion width.",
+      "description": "Teaching aid for causal reasoning. For device-specific band diagrams and physical cross-sections, consult the supplied PN diode figures in DOC-6B84F8297FED and standard device-physics texts."
+    },
+    {
+      "id": "sdf-l1-b08",
+      "type": "workedExample",
+      "heading": "Worked example 1: qualitative bias analysis",
+      "given": [
+        { "label": "Junction", "value": "Silicon PN diode, idealized" },
+        { "label": "Case A", "value": "Anode +0.25 V relative to cathode (forward bias)" },
+        { "label": "Case B", "value": "Cathode +3 V relative to anode (reverse bias, below breakdown)" }
+      ],
+      "unknown": "Depletion width, barrier trend, and expected current trend",
+      "method": [
+        "Recall equilibrium: depletion region and barrier balance diffusion and drift (net current zero).",
+        "Case A (forward): applied field opposes built-in field → effective barrier reduced, depletion narrows → carrier injection increases → current increases (quantified in Lesson 2).",
+        "Case B (reverse): applied field reinforces built-in field → effective barrier increased, depletion widens → majority-carrier current suppressed; small leakage in idealized view.",
+        "State assumptions: below breakdown, steady state, no dominant series resistance or thermal effects in this qualitative step."
+      ],
+      "result": "Case A: narrower depletion, lower barrier, higher forward current trend. Case B: wider depletion, higher barrier, very small reverse current trend (idealized).",
+      "unitCheck": "Qualitative reasoning step; no unit conversion required.",
+      "assumptions": ["Idealized junction, below breakdown", "Constant temperature"],
+      "limitations": ["Does not yield numeric current", "Ignores breakdown, capacitance, and non-ideal leakage details"]
+    },
+    {
+      "id": "sdf-l1-b09",
+      "type": "workedExample",
+      "heading": "Worked example 2: illustrative built-in potential calculation",
+      "given": [
+        { "label": "V_T", "value": "0.02585 V (300 K)" },
+        { "label": "N_A", "value": "1.0×10^16 cm^-3" },
+        { "label": "N_D", "value": "1.0×10^16 cm^-3" },
+        { "label": "n_i (Si, illustrative)", "value": "1.0×10^10 cm^-3" }
+      ],
+      "unknown": "V_bi",
+      "method": [
+        "Write V_bi = V_T · ln((N_A N_D) / n_i^2).",
+        "Compute ratio: (10^16 × 10^16) / (10^10)^2 = 10^32 / 10^20 = 10^12.",
+        "Compute ln(10^12) = 12·ln(10) ≈ 12 × 2.302585 = 27.631.",
+        "Multiply: V_bi = 0.02585 × 27.631 ≈ 0.714 V."
+      ],
+      "result": "V_bi ≈ 0.714 V (illustrative).",
+      "unitCheck": "Volts × dimensionless = volts.",
+      "assumptions": ["Ideal abrupt junction, Boltzmann statistics, equilibrium", "Illustrative n_i and symmetric doping"],
+      "limitations": ["Not a datasheet value; real V_bi varies with doping profile, material, and temperature."]
+    },
+    {
+      "id": "sdf-l1-b10",
+      "type": "table",
+      "heading": "Summary table: equilibrium and bias (idealized)",
+      "caption": "Qualitative behavior of an ideal PN junction below breakdown.",
+      "columns": ["Condition", "Effective barrier", "Depletion width", "Current tendency"],
+      "rows": [
+        ["Equilibrium (V=0)", "≈ V_bi", "Reference", "Net zero (drift = diffusion)"],
+        ["Forward bias", "Decreases", "Narrows", "Increases strongly with V"],
+        ["Reverse bias", "Increases", "Widens", "Small leakage (idealized)"]
+      ],
+      "illustrative": true,
+      "source": "Original teaching summary consistent with supplied PN-diode material (DOC-6B84F8297FED) and standard models."
+    },
+    {
+      "id": "sdf-l1-b11",
+      "type": "practical",
+      "heading": "Practical and industrial applications",
+      "objective": "Relate junction principles to real component use and diagnostics.",
+      "steps": [
+        "Identify diode role: rectification, steering, clamping/protection, reference, or signal shaping.",
+        "Relate expected bias state in the circuit to observed behavior (orientation, forward drop, leakage, heating).",
+        "Use datasheets for ratings (reverse voltage, forward current, thermal limits) and verified test conditions; treat lesson numbers as illustrative unless sourced.",
+        "Separate device faults (open/short/leakage/damage) from circuit/context causes during troubleshooting."
+      ],
+      "safety": [
+        "Do not test or modify energized or unsafe circuits without authorization, isolation, and procedures required by local practice.",
+        "Overvoltage, reverse breakdown, and overheating can damage components and create hazards."
+      ],
+      "evidence": [
+        "Written prediction with assumptions for a given bias/test scenario.",
+        "Recorded observations and the principle/model supporting interpretation."
+      ]
+    },
+    {
+      "id": "sdf-l1-b12",
+      "type": "misconceptions",
+      "heading": "Common misconceptions and failure modes",
+      "items": [
+        { "claim": "The depletion region is empty space with no charges and no field.", "correction": "It is depleted of mobile carriers but contains ionized dopants (space charge) and an electric field; that field is essential to equilibrium." },
+        { "claim": "Forward bias means the diode has no voltage drop.", "correction": "Forward conduction involves a non-linear voltage-current relationship and a finite drop; 'zero drop' is only a rough approximation in some contexts." },
+        { "claim": "Reverse bias always means zero current in all real situations.", "correction": "Small leakage exists and increases with temperature; beyond breakdown, current can rise sharply depending on device and conditions." },
+        { "claim": "You can measure V_bi directly with a standard voltmeter across the terminals of an isolated diode.", "correction": "V_bi is an internal equilibrium potential; terminal measurements involve contact/interface effects and do not read V_bi as a simple emf." }
+      ]
+    },
+    {
+      "id": "sdf-l1-b13",
+      "type": "questionSet",
+      "heading": "Knowledge checks",
+      "questions": [
+        {
+          "id": "sdf-l1-q1",
+          "question": "At equilibrium in an unbiased PN junction, net current is zero because:",
+          "options": ["there are no mobile carriers", "drift and diffusion effects balance", "the depletion region is conductive", "external wiring prevents flow"],
+          "correctIndex": 1,
+          "explanation": "Diffusion driven by concentration gradients is balanced by drift driven by the built-in electric field, giving zero net current.",
+          "hints": ["Identify the two opposing transport mechanisms.", "The built-in field arises from ionized dopants."],
+          "misconceptions": { "0": "Carriers exist in bulk regions; equilibrium is a balance, not absence.", "2": "Depletion has reduced mobile carriers and supports a field.", "3": "The balance is internal to the junction." },
+          "assesses": ["sdf-l1-obj2"]
+        },
+        {
+          "id": "sdf-l1-q2",
+          "question": "Forward bias of a PN junction (below high-injection/series limits) typically:",
+          "options": ["widens depletion and increases barrier", "narrows depletion and reduces effective barrier", "removes all ionized dopants", "makes current independent of voltage"],
+          "correctIndex": 1,
+          "explanation": "Forward bias opposes the built-in barrier, narrowing depletion and enabling much larger current.",
+          "hints": ["Compare applied polarity to the built-in field direction.", "Think what happens to carrier injection."],
+          "misconceptions": { "0": "That describes reverse bias tendency.", "2": "Dopant ions remain; mobile carrier populations and fields change.", "3": "Diode I-V is strongly non-linear." },
+          "assesses": ["sdf-l1-obj3"]
+        },
+        {
+          "id": "sdf-l1-q3",
+          "question": "In the depletion approximation, the space-charge region is modeled as containing mainly:",
+          "options": ["mobile electrons only", "fixed ionized donor and acceptor charges", "no electric field", "metallic bonds"],
+          "correctIndex": 1,
+          "explanation": "Mobile carriers are assumed depleted, leaving uncovered ionized dopants that create the electric field.",
+          "hints": ["Why is it called a space-charge region?", "Consider what remains after carriers diffuse away."],
+          "misconceptions": { "0": "Both carrier types are reduced there in this approximation.", "2": "Separated charge produces an electric field.", "3": "This is semiconductor physics, not metallic bonding." },
+          "assesses": ["sdf-l1-obj1", "sdf-l1-obj2"]
+        }
+      ]
+    },
+    {
+      "id": "sdf-l1-b14",
+      "type": "guidedCalculation",
+      "heading": "Guided exercise: estimate V_bi (illustrative)",
+      "prompt": "Using V_bi = V_T · ln((N_A·N_D)/n_i^2), estimate V_bi for the default illustrative inputs at 300 K. Then explain qualitatively how forward bias affects the effective barrier.",
+      "inputs": [
+        { "key": "VT", "label": "Thermal voltage V_T", "value": 0.02585, "unit": "V" },
+        { "key": "NA", "label": "Acceptor concentration N_A", "value": 10000000000000000, "unit": "cm^-3" },
+        { "key": "ND", "label": "Donor concentration N_D", "value": 10000000000000000, "unit": "cm^-3" },
+        { "key": "ni", "label": "Intrinsic concentration n_i", "value": 10000000000, "unit": "cm^-3" }
+      ],
+      "steps": [
+        "Compute R = (N_A·N_D)/n_i^2.",
+        "Compute ln(R).",
+        "Compute V_bi = V_T·ln(R).",
+        "Qualitative: forward bias reduces the effective barrier (teaching approximation), increasing carrier injection."
+      ],
+      "answer": "For defaults, R=10^12, ln(R)≈27.631, so V_bi≈0.714 V (illustrative). Forward bias lowers the effective barrier, narrowing depletion and increasing current tendency.",
+      "numericAnswer": 0.714,
+      "toleranceValue": 0.01,
+      "answerUnit": "V",
+      "tolerance": "Accept within ±0.01 V.",
+      "recompute": "VT * log((NA * ND) / (ni * ni))"
+    },
+    {
+      "id": "sdf-l1-b15",
+      "type": "scenario",
+      "heading": "Independent problem-solving activity",
+      "title": "Diode-test interpretation (analytical)",
+      "context": "On a de-energized board, a multimeter in diode-test mode shows 0.68 V in one direction and 'OL' in the other for a two-terminal device expected to be a silicon PN diode.",
+      "data": [
+        { "label": "Reading A", "value": "0.68 V" },
+        { "label": "Reading B", "value": "OL" }
+      ],
+      "tasks": [
+        { "id": "sdf-l1-t1", "prompt": "Infer likely anode/cathode orientation and justify using junction bias behavior.", "assesses": ["sdf-l1-obj3"], "guidance": ["Forward bias lowers barrier and allows conduction", "Reverse bias widens depletion and blocks in idealized test"] },
+        { "id": "sdf-l1-t2", "prompt": "Give two limitations of this test for confirming device health under operating conditions and one additional safe check.", "assesses": ["sdf-l1-obj4"], "guidance": ["Consider leakage at rated reverse voltage, forward drop at load current, temperature, in-circuit paths"] }
+      ]
+    },
+    {
+      "id": "sdf-l1-b16",
+      "type": "openResponse",
+      "heading": "Independent reasoning (assessed)",
+      "prompt": "Explain PN junction formation at equilibrium and the effects of forward and reverse bias (below breakdown). Include: (1) diffusion and drift roles, (2) depletion region and barrier meaning, (3) how bias changes barrier/depletion width, and (4) at least one model limitation or non-ideality.",
+      "assesses": ["sdf-l1-obj1", "sdf-l1-obj2", "sdf-l1-obj3", "sdf-l1-obj4"],
+      "criteria": [
+        "Correct description of P/N doping and majority carriers.",
+        "Clear explanation of diffusion, ionized space charge, electric field, and equilibrium balance.",
+        "Correct qualitative effects of forward and reverse bias on barrier and depletion width/current.",
+        "At least one valid limitation/non-ideality stated.",
+        "Technically clear language with no fabricated measurements."
+      ],
+      "minWords": 120
+    },
+    {
+      "id": "sdf-l1-b17",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        { "competencyId": "C1.2", "objectiveIds": ["sdf-l1-obj1", "sdf-l1-obj2"], "evidenceType": "knowledge", "note": "Explains junction structure and equilibrium principles." },
+        { "competencyId": "C2.4", "objectiveIds": ["sdf-l1-obj2", "sdf-l1-obj3"], "evidenceType": "knowledge", "note": "Relates physical principles to bias behavior." },
+        { "competencyId": "C6.2", "objectiveIds": ["sdf-l1-obj3", "sdf-l1-obj4"], "evidenceType": "knowledge", "note": "Applies reasoning to test interpretation and diagnostic limits." }
+      ]
+    },
+    {
+      "id": "sdf-l1-b18",
+      "type": "references",
+      "heading": "References and further reading",
+      "items": [
+        { "id": "DOC-6B84F8297FED", "author": "VECTOR source library", "title": "PN diodes-3.pdf", "identifier": "DOC-6B84F8297FED (sha256 6b84f8297fedae84…)", "pagesOrSections": "pp. 2–9, 10, 13–16", "sourceType": "uploaded-material", "access": "library", "verified": "full-text-verified", "supports": "Primary uploaded material for diffusion, depletion, bias and characteristics." },
+        { "id": "EXT-WIKI-SHOCKLEY", "author": "Wikipedia contributors", "title": "Shockley diode equation", "url": "https://en.wikipedia.org/wiki/Shockley_diode_equation", "accessed": "2026-11-13", "sourceType": "technical-reference", "access": "open", "verified": "retrieved", "supports": "External orientation for model terms/limits used in later lessons." },
+        { "id": "EXT-MITOCW-6012", "author": "Clifton Fonstad", "title": "Microelectronic Devices and Circuits (6.012)", "publisher": "MIT OpenCourseWare", "url": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/", "accessed": "2026-11-13", "sourceType": "university-material", "access": "open", "verified": "retrieved", "supports": "Reputable external curriculum reference (landing page retrieved)." },
+        { "id": "EXT-STREETMAN-BANERJEE", "author": "Streetman, B. G.; Banerjee, S.", "title": "Solid State Electronic Devices", "publisher": "Pearson", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Device physics textbook reference (title-verified)." },
+        { "id": "EXT-SEDRA-SMITH", "author": "Sedra, A. S.; Smith, K. C.", "title": "Microelectronic Circuits", "publisher": "Oxford University Press", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Circuit/modeling textbook reference (title-verified)." }
+      ]
+    },
+    {
+      "id": "sdf-l1-b19",
+      "type": "provenanceReport",
+      "heading": "Source provenance and traceability",
+      "suppliedMaterials": [
+        { "source": "PN diodes-3.pdf", "documentId": "DOC-6B84F8297FED", "sha256": "6b84f8297fedae847b338ad943cb6368e02d0d8b8e20ebe06bed4cb8b1ec7a73", "pagesOrSections": "pp. 2–9, 10, 13–16 (metadata/indexed); extracted text consulted", "contribution": "Primary uploaded evidence for diffusion, depletion formation, bias effects, and characteristic context." }
+      ],
+      "externalSources": [
+        { "source": "Wikipedia: Shockley diode equation", "identifier": "EXT-WIKI-SHOCKLEY", "url": "https://en.wikipedia.org/wiki/Shockley_diode_equation", "accessed": "2026-11-13", "verification": "retrieved", "contribution": "Independent model/limitations framing (retrieved)." },
+        { "source": "MIT OpenCourseWare 6.012 (landing)", "identifier": "EXT-MITOCW-6012", "url": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/", "accessed": "2026-11-13", "verification": "retrieved-landing-page", "contribution": "External university curriculum reference." },
+        { "source": "Streetman & Banerjee, Solid State Electronic Devices", "identifier": "EXT-STREETMAN-BANERJEE", "verification": "title-verified", "contribution": "Standard device-physics textbook reference." },
+        { "source": "Sedra & Smith, Microelectronic Circuits", "identifier": "EXT-SEDRA-SMITH", "verification": "title-verified", "contribution": "Standard circuits/modeling textbook reference." }
+      ],
+      "synthesisNotes": [
+        "Original Vector explanations, worked examples, guided calculation, scenario, and assessment prompts.",
+        "Illustrative values are labeled; no proprietary content reproduced.",
+        "Epistemic categories surfaced via integrity fields and provenance."
+      ],
+      "claimsRequiringVerification": [
+        "Device-specific numerical parameters require datasheet/measurement verification.",
+        "Advanced non-ideal and breakdown treatments require deeper sourced review.",
+        "Lesson is unreviewed pending subject-matter approval."
+      ],
+      "gapAnalysis": "See research/gap-analysis/semiconductor-diode-gap-analysis.md (gaps in depth, derivations, applications, diagnostics, and traceability addressed in this rebuild)."
+    },
+    {
+      "id": "sdf-l1-b20",
+      "type": "summary",
+      "heading": "Summary and next steps",
+      "points": [
+        "PN junction equilibrium arises from balanced diffusion and drift, producing a depletion region, space charge, and built-in potential.",
+        "Forward bias lowers the effective barrier and narrows depletion; reverse bias raises the barrier and widens depletion below breakdown.",
+        "Idealized models are useful but bounded; always state assumptions and seek verified evidence for real-device decisions."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 2 for quantitative I-V modeling (Shockley equation), parameter meaning, and limitations.",
+        "Practice mapping each equation or claim to its assumptions and supporting sources."
+      ]
+    }
+  ],
+  "references": [
+    { "id": "DOC-6B84F8297FED", "author": "VECTOR source library", "title": "PN diodes-3.pdf", "pagesOrSections": "pp. 2–9, 10, 13–16", "sourceType": "uploaded-material", "access": "library", "verified": "full-text-verified", "supports": "Junction formation and bias." },
+    { "id": "EXT-WIKI-SHOCKLEY", "author": "Wikipedia contributors", "title": "Shockley diode equation", "url": "https://en.wikipedia.org/wiki/Shockley_diode_equation", "accessed": "2026-11-13", "sourceType": "technical-reference", "access": "open", "verified": "retrieved", "supports": "Model framing." },
+    { "id": "EXT-MITOCW-6012", "author": "Clifton Fonstad", "title": "Microelectronic Devices and Circuits (6.012)", "publisher": "MIT OpenCourseWare", "url": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/", "accessed": "2026-11-13", "sourceType": "university-material", "access": "open", "verified": "retrieved", "supports": "Curriculum reference." },
+    { "id": "EXT-STREETMAN-BANERJEE", "author": "Streetman, B. G.; Banerjee, S.", "title": "Solid State Electronic Devices", "publisher": "Pearson", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Device physics reference." },
+    { "id": "EXT-SEDRA-SMITH", "author": "Sedra, A. S.; Smith, K. C.", "title": "Microelectronic Circuits", "publisher": "Oxford University Press", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Modeling reference." }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "sdf-l1",
+    "migratedAt": "2026-11-13",
+    "requiresReview": true,
+    "note": "Demonstration lesson rebuilt under knowledge-integration correction workflow; pending subject-matter review.",
+    "correctionWorkflow": true,
+    "suppliedMaterials": [
+      { "source": "PN diodes-3.pdf", "documentId": "DOC-6B84F8297FED", "sha256": "6b84f8297fedae847b338ad943cb6368e02d0d8b8e20ebe06bed4cb8b1ec7a73", "pagesOrSections": "pp. 2–9, 10, 13–16", "contribution": "Junction formation, depletion, bias." }
+    ],
+    "externalSources": [
+      { "source": "Wikipedia: Shockley diode equation", "identifier": "EXT-WIKI-SHOCKLEY", "url": "https://en.wikipedia.org/wiki/Shockley_diode_equation", "accessed": "2026-11-13", "verification": "retrieved", "contribution": "Model context." },
+      { "source": "MIT OpenCourseWare 6.012 (landing)", "identifier": "EXT-MITOCW-6012", "url": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/", "accessed": "2026-11-13", "verification": "retrieved-landing-page", "contribution": "Curriculum reference." },
+      { "source": "Streetman & Banerjee, Solid State Electronic Devices", "identifier": "EXT-STREETMAN-BANERJEE", "verification": "title-verified", "contribution": "Textbook reference." },
+      { "source": "Sedra & Smith, Microelectronic Circuits", "identifier": "EXT-SEDRA-SMITH", "verification": "title-verified", "contribution": "Textbook reference." }
+    ],
+    "synthesis": ["Original structured explanations, examples, exercises, and assessments."],
+    "verificationNotes": ["Illustrative numerics; subject-matter review required."],
+    "gapAnalysisRef": "research/gap-analysis/semiconductor-diode-gap-analysis.md"
+  },
+  "review": { "reviewer": "unreviewed", "reviewDate": "2026-11-13", "reviewVersion": "1.0.0", "status": "unreviewed" },
+  "integrity": {
+    "establishedPrinciples": ["Diffusion and drift in semiconductors", "PN junction depletion/space-charge and equilibrium balance", "Bias effects on barrier and depletion below breakdown"],
+    "educationalModels": ["Depletion approximation", "Ideal abrupt-junction V_bi relation", "Qualitative equilibrium abstraction"],
+    "illustrativeData": ["V_bi worked/guided example values", "Qualitative summary table"],
+    "manufacturerData": [],
+    "engineeringRequirements": ["Follow applicable safety and procedural requirements for any practical work"]
+  }
+}

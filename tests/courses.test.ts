@@ -11,6 +11,7 @@ import c6 from "../content/courses/network-analysis-dc-phase2.json";
 import c7 from "../content/courses/electronic-components.json";
 import c8 from "../content/courses/microcontrollers-embedded.json";
 import c9 from "../content/courses/telecommunications-fundamentals.json";
+import c10 from "../content/courses/semiconductor-diode-foundations.json";
 
 const ALL_COURSE_JSONS = [
   ["electrical-fundamentals", undefined],
@@ -22,6 +23,7 @@ const ALL_COURSE_JSONS = [
   ["electronic-components", c7],
   ["microcontrollers-embedded", c8],
   ["telecommunications-fundamentals", c9],
+  ["semiconductor-diode-foundations", c10],
 ] as const;
 
 describe("new courses schema", () => {
@@ -33,6 +35,7 @@ describe("new courses schema", () => {
   it("electronic-components valid", () => { expect(CourseSchema.safeParse(c7).success).toBe(true); });
   it("microcontrollers-embedded valid", () => { expect(CourseSchema.safeParse(c8).success).toBe(true); });
   it("telecommunications-fundamentals valid", () => { expect(CourseSchema.safeParse(c9).success).toBe(true); });
+  it("semiconductor-diode-foundations valid", () => { expect(CourseSchema.safeParse(c10).success).toBe(true); });
 });
 
 describe("programme structure", () => {

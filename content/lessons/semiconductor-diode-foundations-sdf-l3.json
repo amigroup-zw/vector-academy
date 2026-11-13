@@ -1,0 +1,410 @@
+{
+  "id": "semiconductor-diode-foundations-sdf-l3",
+  "courseId": "semiconductor-diode-foundations",
+  "moduleId": "sdf-m2",
+  "title": "Static and Dynamic Resistance, Measurement Analysis, and Fault-Aware Applications",
+  "subtitle": "Operating-point resistance, small-signal behavior, interpreting reference I-V data, and evidence-based diagnostics",
+  "estimatedMinutes": 75,
+  "prerequisites": [
+    "sdf-l1: PN junction formation, depletion region, and biasing",
+    "sdf-l2: Diode I-V characteristics, Shockley model, and limitations",
+    "Differentiation concept (slope) and basic algebra"
+  ],
+  "objectives": [
+    { "id": "sdf-l3-obj1", "statement": "Define and compute static (DC) and dynamic (small-signal) resistance of a diode at an operating point.", "kind": "do" },
+    { "id": "sdf-l3-obj2", "statement": "Derive and apply r_d ≈ nV_T/I_D for the ideal exponential forward region with stated assumptions.", "kind": "know" },
+    { "id": "sdf-l3-obj3", "statement": "Analyze reference I-V data to extract resistances, compare with model expectations, and discuss uncertainty/non-idealities.", "kind": "prove" },
+    { "id": "sdf-l3-obj4", "statement": "Apply diode understanding to practical applications and identify plausible faults using safe, evidence-based reasoning.", "kind": "do" }
+  ],
+  "blocks": [
+    {
+      "id": "sdf-l3-b01",
+      "type": "explanation",
+      "heading": "Introduction and conceptual foundation",
+      "paragraphs": [
+        "Because a diode is non-linear, 'its resistance' depends on definition and operating point. The supplied non-linear elements laboratory (DOC-12F5D4A7B9E6, uploaded, full-text-verified) defines static resistance R_ST = U_D/I_D and dynamic resistance r_d = ΔU_D/ΔI_D and tasks learners to obtain I-V data, compute both, and study r_d as a function related to current. This lesson rebuilds that material into a comprehensive, traceable treatment integrated with the Shockley model and independently consulted external references.",
+        "Static resistance is a DC ratio at a point; dynamic resistance is the local incremental slope (small-signal). They answer different questions: biasing/power vs how a small perturbation propagates. Confusing them leads to incorrect circuit and signal analysis.",
+        "All datasets in this lesson are illustrative reference data for analysis practice unless otherwise stated. No claim is made of measurements performed in this environment; real characterization requires verified instruments, conditions, and records."
+      ],
+      "keyPoints": [
+        "Always specify operating point and definition (R_ST vs r_d).",
+        "In the ideal exponential region, r_d decreases as I_D increases.",
+        "Data interpretation must include conditions, uncertainty, and model limits."
+      ]
+    },
+    {
+      "id": "sdf-l3-b02",
+      "type": "terminology",
+      "heading": "Definitions, symbols, and units",
+      "terms": [
+        { "term": "Operating point (Q-point)", "meaning": "DC bias condition (V_D, I_D) for analysis." },
+        { "term": "Static resistance", "symbol": "R_ST", "unit": "Ω", "meaning": "R_ST = V_D / I_D at the operating point." },
+        { "term": "Dynamic resistance", "symbol": "r_d", "unit": "Ω", "meaning": "r_d = dV_D/dI_D ≈ ΔV_D/ΔI_D for small perturbations." },
+        { "term": "Small-signal linearization", "meaning": "Approximating non-linear behavior by its tangent/slope around the operating point." },
+        { "term": "Load line", "meaning": "Circuit constraint relating V and I; intersection with device curve gives operating point." }
+      ]
+    },
+    {
+      "id": "sdf-l3-b03",
+      "type": "equation",
+      "heading": "Static resistance",
+      "symbol": "R_ST",
+      "expression": "R_ST = V_D / I_D",
+      "unit": "Ω",
+      "description": "DC ratio at an operating point.",
+      "kind": "definition",
+      "assumptions": ["I_D ≠ 0"]
+    },
+    {
+      "id": "sdf-l3-b04",
+      "type": "equation",
+      "heading": "Dynamic resistance",
+      "symbol": "r_d",
+      "expression": "r_d = dV_D/dI_D ≈ ΔV_D/ΔI_D",
+      "unit": "Ω",
+      "description": "Incremental (small-signal) resistance at an operating point.",
+      "kind": "definition",
+      "assumptions": ["Small perturbations, locally smooth behavior"]
+    },
+    {
+      "id": "sdf-l3-b05",
+      "type": "equation",
+      "heading": "Ideal exponential-region approximation",
+      "symbol": "r_d",
+      "expression": "r_d ≈ n V_T / I_D  (for I_D >> I_S)",
+      "unit": "Ω",
+      "description": "Derived from Shockley model under forward-bias approximation.",
+      "kind": "derivation",
+      "assumptions": ["I_D = I_S(exp(V_D/(nV_T))−1)", "exp(V_D/(nV_T)) >> 1", "Constant parameters, negligible series resistance"]
+    },
+    {
+      "id": "sdf-l3-b06",
+      "type": "explanation",
+      "heading": "Derivation and interpretation of r_d ≈ nV_T/I_D",
+      "paragraphs": [
+        "From I_D = I_S(exp(V_D/(nV_T))−1), differentiate: dI_D/dV_D = (I_S/(nV_T))exp(V_D/(nV_T)). For I_D >> I_S, exp(V_D/(nV_T)) ≈ I_D/I_S, so dI_D/dV_D ≈ I_D/(nV_T). Inverting gives r_d = dV_D/dI_D ≈ nV_T/I_D.",
+        "This result links small-signal resistance to bias current: higher I_D → lower r_d (steeper I-V curve). It is widely used in small-signal diode/transistor modeling, but only within the model's validity. At very low currents, high currents (series resistance/heating), or in reverse/breakdown regions, the approximation fails.",
+        "Static resistance R_ST = V_D/I_D is generally much larger than r_d in forward bias because it is the secant ratio to the origin, not the local slope. Both are correct for their respective questions."
+      ],
+      "keyPoints": [
+        "Derivation assumes the exponential model and forward approximation.",
+        "r_d is bias-dependent and temperature-dependent through V_T and device behavior.",
+        "Use finite differences on measured data when model parameters are unknown or invalid."
+      ]
+    },
+    {
+      "id": "sdf-l3-b07",
+      "type": "workedExample",
+      "heading": "Worked example 1: R_ST and r_d at an operating point",
+      "given": [
+        { "label": "V_D", "value": "0.65 V" },
+        { "label": "I_D", "value": "5.0 mA" },
+        { "label": "n", "value": "1.8 (illustrative)" },
+        { "label": "V_T", "value": "25.85 mV" }
+      ],
+      "unknown": "R_ST and r_d",
+      "method": [
+        "R_ST = V_D/I_D = 0.65/0.005 = 130 Ω.",
+        "r_d ≈ nV_T/I_D = (1.8×0.02585)/0.005 = 0.04653/0.005 ≈ 9.31 Ω."
+      ],
+      "result": "R_ST = 130 Ω, r_d ≈ 9.3 Ω (illustrative).",
+      "unitCheck": "Volts/amps = ohms.",
+      "assumptions": ["Ideal forward exponential region"],
+      "limitations": ["Real devices deviate at high current/temperature; parameters illustrative."]
+    },
+    {
+      "id": "sdf-l3-b08",
+      "type": "workedExample",
+      "heading": "Worked example 2: r_d from finite differences (reference data)",
+      "given": [
+        { "label": "Point 1", "value": "V1=0.640 V, I1=4.0 mA" },
+        { "label": "Point 2", "value": "V2=0.660 V, I2=6.2 mA" }
+      ],
+      "unknown": "Incremental resistance estimate",
+      "method": [
+        "ΔV = 0.020 V.",
+        "ΔI = 2.2 mA = 0.0022 A.",
+        "r_d ≈ ΔV/ΔI = 0.020/0.0022 ≈ 9.09 Ω."
+      ],
+      "result": "r_d ≈ 9.1 Ω (finite-difference estimate).",
+      "unitCheck": "V/A = Ω.",
+      "assumptions": ["Nearby points approximate local slope"],
+      "limitations": ["Depends on spacing, noise, and device stability; uncertainty should be considered in real measurements."]
+    },
+    {
+      "id": "sdf-l3-b09",
+      "type": "workedExample",
+      "heading": "Worked example 3: comparing model and data estimates",
+      "given": [
+        { "label": "Operating point (approx.)", "value": "I_D ≈ 5 mA" },
+        { "label": "Model estimate", "value": "r_d ≈ 9.3 Ω (n=1.8, V_T=25.85 mV)" },
+        { "label": "Finite-difference estimate", "value": "r_d ≈ 9.1 Ω (from nearby points)" }
+      ],
+      "unknown": "Interpretation of agreement/discrepancy",
+      "method": [
+        "Compare magnitudes: 9.3 Ω vs 9.1 Ω are close (~2% difference).",
+        "List plausible reasons for small differences: rounding, finite point spacing, parameter n uncertainty, temperature differences, and measurement resolution in real data.",
+        "State conclusion: estimates are consistent within reasonable assumptions here, but neither is a universal device constant."
+      ],
+      "result": "Consistent estimates under stated assumptions; differences must be explained by evidence and model limits in real work.",
+      "unitCheck": "Both ohms.",
+      "assumptions": ["Illustrative parameters and points"],
+      "limitations": ["Close agreement in an example does not guarantee model validity in all regimes."]
+    },
+    {
+      "id": "sdf-l3-b10",
+      "type": "table",
+      "heading": "Illustrative reference I-V dataset (teaching data)",
+      "caption": "Forward-bias points for analysis practice (silicon small-signal diode, approximately constant temperature). Not measured in this environment; not a datasheet.",
+      "columns": ["Point", "V_D (V)", "I_D (mA)", "R_ST (Ω)", "Notes"],
+      "rows": [
+        ["A", "0.580", "1.0", "580", "Low-current point"],
+        ["B", "0.620", "2.5", "248", "Moderate forward bias"],
+        ["C", "0.650", "5.0", "130", "Useful operating region for small-signal analysis"],
+        ["D", "0.670", "7.5", "89.3", "Slope steepens"],
+        ["E", "0.690", "11.0", "62.7", "Higher current; series/heating effects may appear in real devices"]
+      ],
+      "illustrative": true,
+      "source": "Illustrative teaching dataset synthesized consistently with supplied lab objectives (DOC-12F5D4A7B9E6) and standard diode behavior."
+    },
+    {
+      "id": "sdf-l3-b11",
+      "type": "experiment",
+      "heading": "Guided laboratory-style analysis (reference data / simulation-aware)",
+      "kind": "irradiance-output",
+      "prompt": "Perform a diode characterization analysis aligned with DOC-12F5D4A7B9E6 objectives using the illustrative reference dataset (and any available Vector lab instrumentation/data in your environment).",
+      "instructions": [
+        "Tabulate V_D, I_D and compute R_ST for at least three operating points.",
+        "Estimate r_d between adjacent points (ΔV/ΔI) and, where assumptions hold, compute r_d ≈ nV_T/I_D using stated parameters.",
+        "Discuss how r_d varies with I_D and compare to the theoretical inverse relationship.",
+        "Identify at least three sources of uncertainty or non-ideality (measurement, temperature, parameter, model region).",
+        "Summarize conclusions with explicit evidence and limitations."
+      ],
+      "observationPrompts": [
+        "How do R_ST and r_d differ at the same operating point?",
+        "What happens to r_d as I_D increases?",
+        "Which deviations would you attribute to model limits vs measurement conditions?"
+      ]
+    },
+    {
+      "id": "sdf-l3-b12",
+      "type": "practical",
+      "heading": "Practical and industrial applications",
+      "objective": "Use resistance and I-V reasoning in design, measurement, and diagnostics.",
+      "steps": [
+        "Use r_d for small-signal loading/gain and incremental effects around a bias point.",
+        "Use R_ST and full I-V/power relations for DC operating conditions and loss/thermal considerations.",
+        "Interpret forward-drop tests in context of test current and temperature; do not over-claim device health from a single reading.",
+        "In fault-finding, form hypotheses (open, short, leakage, wrong orientation, thermal damage, circuit path) and test safely with evidence."
+      ],
+      "safety": [
+        "Test only within safe, authorized conditions; de-energize/isolate as required.",
+        "Observe ratings and thermal risks; suspect devices may fail unpredictably."
+      ],
+      "evidence": [
+        "Calculated R_ST/r_d with stated assumptions and units.",
+        "Diagnostic log: symptom, tests, results, interpretation, and remaining uncertainty."
+      ]
+    },
+    {
+      "id": "sdf-l3-b13",
+      "type": "misconceptions",
+      "heading": "Common misconceptions and failure modes",
+      "items": [
+        { "claim": "R_ST and r_d are the same for a diode.", "correction": "R_ST is V/I at a point; r_d is the local slope. For non-linear devices they differ and serve different analyses." },
+        { "claim": "r_d is a fixed datasheet constant.", "correction": "r_d depends on operating point (and temperature/model validity), e.g. ≈ nV_T/I_D in the ideal forward region." },
+        { "claim": "A single diode-test value fully verifies device health.", "correction": "It checks limited behavior at one test condition; leakage, breakdown, high-current drop, and in-circuit behavior may differ." },
+        { "claim": "If data deviates from the ideal equation, the data is useless.", "correction": "Deviations carry information about non-idealities and conditions; interpret them with appropriate models and evidence." }
+      ]
+    },
+    {
+      "id": "sdf-l3-b14",
+      "type": "questionSet",
+      "heading": "Knowledge checks",
+      "questions": [
+        {
+          "id": "sdf-l3-q1",
+          "question": "At V_D=0.70 V and I_D=10 mA, R_ST equals:",
+          "options": ["7 Ω", "70 Ω", "700 Ω", "0.07 Ω"],
+          "correctIndex": 1,
+          "explanation": "R_ST = 0.70/0.010 = 70 Ω.",
+          "hints": ["Use R_ST = V_D/I_D.", "Convert mA to A."],
+          "misconceptions": { "0": "Decimal error.", "2": "Current value misread.", "3": "Ratio inverted." },
+          "assesses": ["sdf-l3-obj1"]
+        },
+        {
+          "id": "sdf-l3-q2",
+          "question": "If I_D increases (ideal forward region, constant n,V_T), r_d ≈ nV_T/I_D will:",
+          "options": ["increase", "decrease", "stay constant", "equal R_ST"],
+          "correctIndex": 1,
+          "explanation": "r_d is inversely proportional to I_D in this approximation.",
+          "hints": ["Inspect 1/I_D dependence.", "Steeper curve means smaller dV/dI."],
+          "misconceptions": { "0": "Inverse relation.", "2": "Only constant if I_D constant.", "3": "Different definitions." },
+          "assesses": ["sdf-l3-obj2"]
+        },
+        {
+          "id": "sdf-l3-q3",
+          "question": "Best practice when interpreting diode measurements is to:",
+          "options": ["assume ideal behavior always", "report conditions, assumptions, uncertainty, and compare with appropriate models", "ignore temperature effects", "discard non-ideal results"],
+          "correctIndex": 1,
+          "explanation": "Trustworthy analysis is evidence-based and explicit about limits and assumptions.",
+          "hints": ["Think traceability and validity.", "Models have regions of applicability."],
+          "misconceptions": { "0": "Unrealistic.", "2": "Temperature can be significant.", "3": "Deviations can be informative." },
+          "assesses": ["sdf-l3-obj3", "sdf-l3-obj4"]
+        }
+      ]
+    },
+    {
+      "id": "sdf-l3-b15",
+      "type": "guidedCalculation",
+      "heading": "Guided exercise: dynamic resistance estimate",
+      "prompt": "Compute r_d ≈ nV_T/I_D for I_D=8 mA, n=1.6, V_T=26 mV.",
+      "inputs": [
+        { "key": "n", "label": "n", "value": 1.6, "unit": "—" },
+        { "key": "VT", "label": "V_T", "value": 0.026, "unit": "V" },
+        { "key": "ID", "label": "I_D", "value": 0.008, "unit": "A" }
+      ],
+      "steps": ["Multiply n×V_T.", "Divide by I_D."],
+      "answer": "r_d = (1.6×0.026)/0.008 = 0.0416/0.008 = 5.2 Ω (illustrative).",
+      "numericAnswer": 5.2,
+      "toleranceValue": 0.1,
+      "answerUnit": "Ω",
+      "tolerance": "±0.1 Ω",
+      "recompute": "(n * VT) / ID"
+    },
+    {
+      "id": "sdf-l3-b16",
+      "type": "scenario",
+      "heading": "Independent problem-solving: fault-aware diagnostics",
+      "title": "Unexpected bidirectional conduction reading",
+      "context": "A clamping diode reads ~0.67 V forward and ~0.66 V reverse in diode-test mode on a de-energized board; the circuit shows intermittent distortion.",
+      "data": [
+        { "label": "Forward reading", "value": "0.67 V" },
+        { "label": "Reverse reading", "value": "0.66 V" },
+        { "label": "Symptom", "value": "Intermittent distortion" }
+      ],
+      "tasks": [
+        { "id": "sdf-l3-t1", "prompt": "Explain why these readings are inconsistent with a healthy rectifying PN junction and state plausible fault hypotheses.", "assesses": ["sdf-l3-obj4"], "guidance": ["Compare to expected one-way conduction", "Treat hypotheses as tentative pending further tests"] },
+        { "id": "sdf-l3-t2", "prompt": "Propose at least three safe next diagnostic steps and what evidence would confirm or refute each hypothesis.", "assesses": ["sdf-l3-obj3", "sdf-l3-obj4"], "guidance": ["Include isolation/out-of-circuit checks and condition documentation"] }
+      ]
+    },
+    {
+      "id": "sdf-l3-b17",
+      "type": "openResponse",
+      "heading": "Independent applied assessment",
+      "prompt": "Using the illustrative reference dataset (or a clearly specified equivalent): (1) compute R_ST at two operating points and r_d by finite difference, (2) compute r_d at one point using r_d ≈ nV_T/I_D with stated parameters, (3) compare estimates and explain plausible reasons for differences, and (4) explain two practical decisions (one DC/power, one small-signal/diagnostic) informed by R_ST vs r_d. State assumptions, units, and limitations.",
+      "assesses": ["sdf-l3-obj1", "sdf-l3-obj2", "sdf-l3-obj3", "sdf-l3-obj4"],
+      "criteria": [
+        "Correct computations and units for R_ST and r_d.",
+        "Clear methods, points, and parameters stated.",
+        "Reasoned comparison with at least two plausible causes for discrepancy.",
+        "Two appropriate practical applications of R_ST and r_d.",
+        "Explicit assumptions/limitations; no fabricated measurements."
+      ],
+      "minWords": 180
+    },
+    {
+      "id": "sdf-l3-b18",
+      "type": "rubric",
+      "heading": "Assessment rubric (applied response)",
+      "criteria": [
+        { "id": "rubric-calc", "title": "Quantitative correctness and units", "description": "Accuracy of calculations and units.", "levels": [ { "level": "Emerging", "descriptor": "Major errors." }, { "level": "Developing", "descriptor": "Partial correctness with issues." }, { "level": "Proficient", "descriptor": "Mostly correct with clear units/assumptions." }, { "level": "Exemplary", "descriptor": "Correct, well-documented, and checked." } ] },
+        { "id": "rubric-model", "title": "Model use and comparison", "description": "Use of model and data-based estimates.", "levels": [ { "level": "Emerging", "descriptor": "No valid comparison." }, { "level": "Developing", "descriptor": "Weak comparison." }, { "level": "Proficient", "descriptor": "Clear comparison with assumptions." }, { "level": "Exemplary", "descriptor": "Insightful, evidence-linked comparison." } ] },
+        { "id": "rubric-application", "title": "Application and evidence-based reasoning", "description": "Practical interpretation and diagnostics.", "levels": [ { "level": "Emerging", "descriptor": "Unsupported claims." }, { "level": "Developing", "descriptor": "Limited justification." }, { "level": "Proficient", "descriptor": "Sound, evidence-aware reasoning." }, { "level": "Exemplary", "descriptor": "Nuanced, safe, and limitation-aware." } ] }
+      ]
+    },
+    {
+      "id": "sdf-l3-b19",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        { "competencyId": "C1.4", "objectiveIds": ["sdf-l3-obj1", "sdf-l3-obj2"], "evidenceType": "knowledge", "note": "Quantitative calculations and model application." },
+        { "competencyId": "C6.2", "objectiveIds": ["sdf-l3-obj3", "sdf-l3-obj4"], "evidenceType": "knowledge", "note": "Data analysis and diagnostic reasoning." },
+        { "competencyId": "C2.4", "objectiveIds": ["sdf-l3-obj4"], "evidenceType": "knowledge", "note": "Application to practice and troubleshooting." }
+      ]
+    },
+    {
+      "id": "sdf-l3-b20",
+      "type": "references",
+      "heading": "References and further reading",
+      "items": [
+        { "id": "DOC-12F5D4A7B9E6", "author": "VECTOR source library", "title": "05 - Non-linear elements .pdf", "pagesOrSections": "pp. 1–4", "sourceType": "uploaded-material", "access": "library", "verified": "full-text-verified", "supports": "Primary lab objectives/definitions for R_ST and r_d." },
+        { "id": "DOC-6B84F8297FED", "author": "VECTOR source library", "title": "PN diodes-3.pdf", "pagesOrSections": "pp. 6–10, 13–16", "sourceType": "uploaded-material", "access": "library", "verified": "full-text-verified", "supports": "Characteristic context." },
+        { "id": "EXT-WIKI-SHOCKLEY", "author": "Wikipedia contributors", "title": "Shockley diode equation", "url": "https://en.wikipedia.org/wiki/Shockley_diode_equation", "accessed": "2026-11-13", "sourceType": "technical-reference", "access": "open", "verified": "retrieved", "supports": "Model basis for r_d derivation." },
+        { "id": "EXT-MITOCW-6012", "author": "Clifton Fonstad", "title": "Microelectronic Devices and Circuits (6.012)", "publisher": "MIT OpenCourseWare", "url": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/", "accessed": "2026-11-13", "sourceType": "university-material", "access": "open", "verified": "retrieved", "supports": "Curriculum context." },
+        { "id": "EXT-SEDRA-SMITH", "author": "Sedra, A. S.; Smith, K. C.", "title": "Microelectronic Circuits", "publisher": "Oxford University Press", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Small-signal models." },
+        { "id": "EXT-BOYLESTAD", "author": "Boylestad, R. L.", "title": "Introductory Circuit Analysis", "publisher": "Pearson", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Circuit analysis/load-line context." },
+        { "id": "EXT-HOROWITZ-HILL", "author": "Horowitz, P.; Hill, W.", "title": "The Art of Electronics", "edition": "3rd ed.", "publisher": "Cambridge University Press", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Practical considerations." }
+      ]
+    },
+    {
+      "id": "sdf-l3-b21",
+      "type": "provenanceReport",
+      "heading": "Source provenance and traceability",
+      "suppliedMaterials": [
+        { "source": "05 - Non-linear elements .pdf", "documentId": "DOC-12F5D4A7B9E6", "sha256": "12f5d4a7b9e643db59345bc948b9b37d85561303dd7d814d3aefe798f121762e", "pagesOrSections": "pp. 1–4", "contribution": "R_ST/r_d definitions, I-V characterization objectives, and analysis tasks." },
+        { "source": "PN diodes-3.pdf", "documentId": "DOC-6B84F8297FED", "sha256": "6b84f8297fedae847b338ad943cb6368e02d0d8b8e20ebe06bed4cb8b1ec7a73", "pagesOrSections": "pp. 6–10, 13–16", "contribution": "Characteristic behavior context." }
+      ],
+      "externalSources": [
+        { "source": "Wikipedia: Shockley diode equation", "identifier": "EXT-WIKI-SHOCKLEY", "url": "https://en.wikipedia.org/wiki/Shockley_diode_equation", "accessed": "2026-11-13", "verification": "retrieved", "contribution": "Retrieved model basis/limitations." },
+        { "source": "MIT OpenCourseWare 6.012 (landing)", "identifier": "EXT-MITOCW-6012", "url": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/", "accessed": "2026-11-13", "verification": "retrieved-landing-page", "contribution": "Curriculum context." },
+        { "source": "Sedra & Smith, Microelectronic Circuits", "identifier": "EXT-SEDRA-SMITH", "verification": "title-verified", "contribution": "Small-signal reference." },
+        { "source": "Boylestad, Introductory Circuit Analysis", "identifier": "EXT-BOYLESTAD", "verification": "title-verified", "contribution": "Circuit analysis reference." },
+        { "source": "Horowitz & Hill, The Art of Electronics", "identifier": "EXT-HOROWITZ-HILL", "verification": "title-verified", "contribution": "Practical reference." }
+      ],
+      "synthesisNotes": ["Original derivation narrative, illustrative dataset, worked comparisons, scenarios, rubric, and assessment.", "No fabricated measurements; evidence limits stated."],
+      "claimsRequiringVerification": ["Reference dataset is illustrative; real measurements/datasheets required for device-specific claims.", "Subject-matter review required."],
+      "gapAnalysis": "research/gap-analysis/semiconductor-diode-gap-analysis.md"
+    },
+    {
+      "id": "sdf-l3-b22",
+      "type": "summary",
+      "heading": "Summary and next steps",
+      "points": [
+        "R_ST and r_d are distinct, operating-point-dependent measures for non-linear devices.",
+        "r_d ≈ nV_T/I_D follows from the ideal exponential model under stated assumptions and must be applied within its validity region.",
+        "Evidence-based engineering combines models, data, assumptions, and safety-aware diagnostics."
+      ],
+      "nextSteps": ["Apply these concepts in circuit design/analysis with verified device data.", "Extend the knowledge-integration workflow to other topics and obtain subject-matter review."]
+    }
+  ],
+  "references": [
+    { "id": "DOC-12F5D4A7B9E6", "author": "VECTOR source library", "title": "05 - Non-linear elements .pdf", "pagesOrSections": "pp. 1–4", "sourceType": "uploaded-material", "access": "library", "verified": "full-text-verified", "supports": "R_ST/r_d objectives and methods." },
+    { "id": "DOC-6B84F8297FED", "author": "VECTOR source library", "title": "PN diodes-3.pdf", "pagesOrSections": "pp. 6–10, 13–16", "sourceType": "uploaded-material", "access": "library", "verified": "full-text-verified", "supports": "Characteristics." },
+    { "id": "EXT-WIKI-SHOCKLEY", "author": "Wikipedia contributors", "title": "Shockley diode equation", "url": "https://en.wikipedia.org/wiki/Shockley_diode_equation", "accessed": "2026-11-13", "sourceType": "technical-reference", "access": "open", "verified": "retrieved", "supports": "Model basis." },
+    { "id": "EXT-MITOCW-6012", "author": "Clifton Fonstad", "title": "Microelectronic Devices and Circuits (6.012)", "publisher": "MIT OpenCourseWare", "url": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/", "accessed": "2026-11-13", "sourceType": "university-material", "access": "open", "verified": "retrieved", "supports": "Curriculum context." },
+    { "id": "EXT-SEDRA-SMITH", "author": "Sedra, A. S.; Smith, K. C.", "title": "Microelectronic Circuits", "publisher": "Oxford University Press", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Small-signal models." },
+    { "id": "EXT-BOYLESTAD", "author": "Boylestad, R. L.", "title": "Introductory Circuit Analysis", "publisher": "Pearson", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Analysis context." },
+    { "id": "EXT-HOROWITZ-HILL", "author": "Horowitz, P.; Hill, W.", "title": "The Art of Electronics", "edition": "3rd ed.", "publisher": "Cambridge University Press", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Practical considerations." }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "sdf-l3",
+    "migratedAt": "2026-11-13",
+    "requiresReview": true,
+    "note": "Demonstration lesson rebuilt under knowledge-integration correction workflow; pending subject-matter review.",
+    "correctionWorkflow": true,
+    "suppliedMaterials": [
+      { "source": "05 - Non-linear elements .pdf", "documentId": "DOC-12F5D4A7B9E6", "sha256": "12f5d4a7b9e643db59345bc948b9b37d85561303dd7d814d3aefe798f121762e", "pagesOrSections": "pp. 1–4", "contribution": "R_ST/r_d definitions and lab objectives." },
+      { "source": "PN diodes-3.pdf", "documentId": "DOC-6B84F8297FED", "sha256": "6b84f8297fedae847b338ad943cb6368e02d0d8b8e20ebe06bed4cb8b1ec7a73", "pagesOrSections": "pp. 6–10, 13–16", "contribution": "I-V context." }
+    ],
+    "externalSources": [
+      { "source": "Wikipedia: Shockley diode equation", "identifier": "EXT-WIKI-SHOCKLEY", "url": "https://en.wikipedia.org/wiki/Shockley_diode_equation", "accessed": "2026-11-13", "verification": "retrieved", "contribution": "Model basis/limitations." },
+      { "source": "MIT OpenCourseWare 6.012 (landing)", "identifier": "EXT-MITOCW-6012", "url": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/", "accessed": "2026-11-13", "verification": "retrieved-landing-page", "contribution": "Curriculum context." },
+      { "source": "Sedra & Smith, Microelectronic Circuits", "identifier": "EXT-SEDRA-SMITH", "verification": "title-verified", "contribution": "Small-signal reference." },
+      { "source": "Boylestad, Introductory Circuit Analysis", "identifier": "EXT-BOYLESTAD", "verification": "title-verified", "contribution": "Analysis context." },
+      { "source": "Horowitz & Hill, The Art of Electronics", "identifier": "EXT-HOROWITZ-HILL", "verification": "title-verified", "contribution": "Practical reference." }
+    ],
+    "synthesis": ["Original derivations, reference dataset analysis, scenarios, rubric, and assessment."],
+    "verificationNotes": ["Illustrative data; subject-matter review required."],
+    "gapAnalysisRef": "research/gap-analysis/semiconductor-diode-gap-analysis.md"
+  },
+  "review": { "reviewer": "unreviewed", "reviewDate": "2026-11-13", "reviewVersion": "1.0.0", "status": "unreviewed" },
+  "integrity": {
+    "establishedPrinciples": ["R_ST = V/I at a point", "r_d = dV/dI as local slope", "Shockley-based r_d ≈ nV_T/I_D under assumptions"],
+    "educationalModels": ["Ideal exponential small-signal approximation", "Finite-difference slope estimation", "Reference-data analysis workflow"],
+    "illustrativeData": ["Illustrative I-V dataset and numeric examples"],
+    "manufacturerData": [],
+    "engineeringRequirements": ["Safe, authorized, procedure-compliant measurement and diagnostics"]
+  }
+}

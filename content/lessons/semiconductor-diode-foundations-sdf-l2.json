@@ -1,0 +1,368 @@
+{
+  "id": "semiconductor-diode-foundations-sdf-l2",
+  "courseId": "semiconductor-diode-foundations",
+  "moduleId": "sdf-m1",
+  "title": "Diode I-V Characteristics, Shockley Model, and Limitations",
+  "subtitle": "Reading the curve, using the exponential model responsibly, and knowing where it fails",
+  "estimatedMinutes": 70,
+  "prerequisites": [
+    "sdf-l1: PN junction formation, depletion region, and biasing",
+    "Exponential functions and natural logarithms (basic use)"
+  ],
+  "objectives": [
+    { "id": "sdf-l2-obj1", "statement": "Interpret forward, reverse, and breakdown regions of a diode I-V characteristic and relate them to physical behavior.", "kind": "know" },
+    { "id": "sdf-l2-obj2", "statement": "Apply the Shockley diode equation with correct terms, units, and stated assumptions to estimate I or V.", "kind": "do" },
+    { "id": "sdf-l2-obj3", "statement": "Explain thermal voltage and ideality factor and describe key limitations and non-idealities of the ideal model.", "kind": "know" },
+    { "id": "sdf-l2-obj4", "statement": "Analyze an application scenario to choose appropriate assumptions and identify evidence needed for real decisions.", "kind": "prove" }
+  ],
+  "blocks": [
+    {
+      "id": "sdf-l2-b01",
+      "type": "explanation",
+      "heading": "Introduction and conceptual foundation",
+      "paragraphs": [
+        "The terminal I-V characteristic summarizes how a diode responds to applied voltage. Supplied VECTOR materials (DOC-6B84F8297FED, DOC-12F5D4A7B9E6) present characteristic curves and the Shockley equation form. This lesson integrates those materials with independently consulted external knowledge (Wikipedia: Shockley diode equation, retrieved 2026-11-13; MIT OCW 6.012 curriculum context; title-verified textbooks) to provide a deeper, traceable treatment: definitions, derivation context as a published model, worked calculations, applications, and explicit limits.",
+        "A model is useful when its assumptions match the operating region. The Shockley equation is a steady-state model for moderate forward and reverse bias below breakdown; it does not capture series resistance roll-off, breakdown mechanisms, transient/capacitive behavior, or all temperature effects. Treating it as universally exact leads to design and diagnostic errors.",
+        "This lesson distinguishes established definitions/models, illustrative calculations, and original synthesis so learners can see what is known, assumed, or still requiring verification."
+      ],
+      "keyPoints": [
+        "Identify the operating region before applying equations.",
+        "Shockley model: I_D = I_S(exp(V_D/(nV_T))−1), V_T = kT/q; parameters are condition/device dependent.",
+        "Breakdown and many non-idealities require separate models/data."
+      ]
+    },
+    {
+      "id": "sdf-l2-b02",
+      "type": "terminology",
+      "heading": "Definitions, symbols, and units",
+      "terms": [
+        { "term": "Diode current", "symbol": "I_D", "unit": "A", "meaning": "Current through the diode (forward-positive convention)." },
+        { "term": "Diode voltage", "symbol": "V_D", "unit": "V", "meaning": "Anode-to-cathode voltage (forward-positive convention)." },
+        { "term": "Reverse saturation current", "symbol": "I_S", "unit": "A", "meaning": "Model scale current; small and strongly temperature dependent." },
+        { "term": "Thermal voltage", "symbol": "V_T", "unit": "V", "meaning": "V_T = kT/q (≈25.85 mV at 300 K)." },
+        { "term": "Ideality factor", "symbol": "n", "unit": "—", "meaning": "Empirical factor (often ~1–2) reflecting recombination/transport non-idealities." },
+        { "term": "Breakdown voltage", "symbol": "V_BR", "unit": "V", "meaning": "Reverse voltage region of rapid current increase; device-specific." }
+      ]
+    },
+    {
+      "id": "sdf-l2-b03",
+      "type": "equation",
+      "heading": "Shockley diode equation",
+      "symbol": "I_D",
+      "expression": "I_D = I_S ( exp(V_D / (n V_T)) - 1 )",
+      "unit": "A",
+      "description": "Steady-state diode I-V model for moderate forward/reverse bias below breakdown.",
+      "kind": "relationship",
+      "assumptions": ["DC/steady state", "Constant parameters at operating condition", "Negligible series resistance (or internal junction voltage)", "No breakdown"]
+    },
+    {
+      "id": "sdf-l2-b04",
+      "type": "equation",
+      "heading": "Thermal voltage",
+      "symbol": "V_T",
+      "expression": "V_T = kT / q",
+      "unit": "V",
+      "description": "Sets exponential scale in junction models.",
+      "kind": "definition",
+      "assumptions": ["Absolute temperature T in kelvin"]
+    },
+    {
+      "id": "sdf-l2-b05",
+      "type": "explanation",
+      "heading": "Detailed theory: regions, parameters, and temperature effects",
+      "paragraphs": [
+        "Forward bias (moderate): the exponential term dominates for sufficient V_D, so current increases rapidly. The apparent 'knee' depends on device type, current level, temperature, and n; it is not a universal constant. At high currents, series resistance and self-heating cause departure from the ideal exponential (curve leveling/bending).",
+        "Reverse bias (below breakdown): exp(V_D/(nV_T)) becomes very small for negative V_D, so I_D approaches −I_S in the ideal model. Real devices exhibit leakage that varies with temperature, surface condition, and device structure; datasheets specify reverse leakage under stated conditions.",
+        "Breakdown: beyond a device-specific reverse stress, current rises sharply due to breakdown mechanisms (e.g. avalanche or Zener/tunneling behavior depending on design). The Shockley equation does not model this regime. Some devices are intended for controlled breakdown operation (Zener diodes) within ratings; others may be damaged.",
+        "Temperature: V_T increases linearly with T, but I_S typically varies much more strongly with temperature. Net effect: forward voltage at a given current often decreases with increasing temperature for silicon diodes (a practical consideration for thermal stability), while leakage increases. Always consult device data for quantitative design."
+      ],
+      "keyPoints": [
+        "n captures non-idealities; fitted parameters are empirical within a region.",
+        "Model validity is regional, not global.",
+        "Thermal behavior requires device-specific evidence."
+      ]
+    },
+    {
+      "id": "sdf-l2-b06",
+      "type": "workedExample",
+      "heading": "Worked example 1: forward current estimate",
+      "given": [
+        { "label": "I_S", "value": "10 nA (1.0×10^-8 A), illustrative" },
+        { "label": "n", "value": "1.8" },
+        { "label": "V_T", "value": "25.85 mV" },
+        { "label": "V_D", "value": "0.62 V" }
+      ],
+      "unknown": "I_D",
+      "method": [
+        "x = V_D/(nV_T) = 0.62/(1.8×0.02585) = 0.62/0.04653 ≈ 13.33.",
+        "exp(x) ≈ 6.16×10^5.",
+        "I_D = I_S(exp(x)−1) ≈ 1.0×10^-8 × 6.16×10^5 ≈ 6.16 mA."
+      ],
+      "result": "I_D ≈ 6.2 mA (illustrative).",
+      "unitCheck": "Exponent dimensionless (V/V); result in amperes.",
+      "assumptions": ["Moderate forward bias, constant parameters, no series resistance"],
+      "limitations": ["Highly sensitive to V_D, n, temperature; not a precise prediction without characterization."]
+    },
+    {
+      "id": "sdf-l2-b07",
+      "type": "workedExample",
+      "heading": "Worked example 2: voltage for a target current",
+      "given": [
+        { "label": "I_S", "value": "10 nA (illustrative)" },
+        { "label": "n", "value": "1.8" },
+        { "label": "V_T", "value": "25.85 mV" },
+        { "label": "I_D", "value": "2 mA" }
+      ],
+      "unknown": "V_D (approximate)",
+      "method": [
+        "For I_D >> I_S: V_D ≈ n V_T ln(I_D/I_S).",
+        "I_D/I_S = 0.002 / 1.0×10^-8 = 2.0×10^5.",
+        "ln(2.0×10^5) ≈ 12.206.",
+        "V_D ≈ 1.8 × 0.02585 × 12.206 ≈ 0.568 V."
+      ],
+      "result": "V_D ≈ 0.57 V (illustrative).",
+      "unitCheck": "Volts.",
+      "assumptions": ["Forward region approximation valid"],
+      "limitations": ["Invalid near 0 V, reverse, breakdown, or high-current ohmic regions."]
+    },
+    {
+      "id": "sdf-l2-b08",
+      "type": "workedExample",
+      "heading": "Worked example 3: reverse-bias order-of-magnitude reasoning",
+      "given": [
+        { "label": "I_S", "value": "10 nA (illustrative model parameter)" },
+        { "label": "V_D", "value": "-5 V" },
+        { "label": "nV_T", "value": "≈ 46.5 mV (example)" }
+      ],
+      "unknown": "Approximate I_D from ideal model",
+      "method": [
+        "Compute exponent: V_D/(nV_T) ≈ -5 / 0.0465 ≈ -107.5.",
+        "exp(-107.5) is effectively ~0 for engineering purposes.",
+        "Thus I_D ≈ I_S(0 − 1) = −I_S."
+      ],
+      "result": "I_D ≈ −10 nA (idealized model magnitude).",
+      "unitCheck": "Amperes.",
+      "assumptions": ["Below breakdown, ideal model"],
+      "limitations": ["Real reverse leakage can be larger and temperature dependent; breakdown not represented."]
+    },
+    {
+      "id": "sdf-l2-b09",
+      "type": "table",
+      "heading": "Model vs real behavior (teaching summary)",
+      "caption": "Key deviations relevant to practice.",
+      "columns": ["Aspect", "Shockley/ideal view", "Real device consideration"],
+      "rows": [
+        ["High forward current", "Exponential trend continues", "Series resistance, heating, high-level injection cause deviation"],
+        ["Reverse leakage", "≈ −I_S", "Depends on temperature, device, surface; specified in datasheets"],
+        ["Breakdown", "Not modeled", "Avalanche/Zener mechanisms; ratings critical"],
+        ["Switching/dynamics", "Static equation", "Capacitances and reverse recovery matter"],
+        ["Temperature", "V_T explicit", "I_S and V_F shift; thermal design needed"]
+      ],
+      "illustrative": true,
+      "source": "Synthesized from supplied materials and retrieved external limitations (EXT-WIKI-SHOCKLEY)."
+    },
+    {
+      "id": "sdf-l2-b10",
+      "type": "practical",
+      "heading": "Practical and industrial applications",
+      "objective": "Apply I-V understanding to rectification, protection, and selection decisions.",
+      "steps": [
+        "Rectifiers: estimate peak inverse voltage, current, forward loss (I·V_F), and thermal margins; verify with datasheet ratings.",
+        "Clamping/protection: identify intended conduction region and energy/current limits; do not assume breakdown behavior without device-specific data.",
+        "Signal circuits: account for non-linear drop, temperature drift, and dynamic effects where relevant.",
+        "Document assumptions and cite evidence (datasheet, measured data, validated simulation) for real decisions."
+      ],
+      "safety": [
+        "Respect voltage/current/power ratings and thermal limits; breakdown and overheating can be hazardous.",
+        "High-energy or mains-connected work requires qualified procedures beyond this lesson."
+      ],
+      "evidence": [
+        "Calculation sheet with assumptions and parameter sources.",
+        "Comparison of modeled expectation vs datasheet/measured values where available."
+      ]
+    },
+    {
+      "id": "sdf-l2-b11",
+      "type": "misconceptions",
+      "heading": "Common misconceptions and failure modes",
+      "items": [
+        { "claim": "The Shockley equation is exact for all diodes and conditions.", "correction": "It is a regional model with assumptions; real devices require parameters and often additional effects." },
+        { "claim": "A silicon diode always drops 0.7 V.", "correction": "Forward drop varies with current, temperature, device type, and n; 0.7 V is only a rough heuristic in limited cases." },
+        { "claim": "If reverse current is tiny, reverse voltage is always safe.", "correction": "Exceeding V_BR or reverse ratings can cause breakdown and damage." },
+        { "claim": "Temperature only matters through V_T.", "correction": "I_S and overall characteristics shift strongly with temperature; thermal effects can dominate behavior." }
+      ]
+    },
+    {
+      "id": "sdf-l2-b12",
+      "type": "questionSet",
+      "heading": "Knowledge checks",
+      "questions": [
+        {
+          "id": "sdf-l2-q1",
+          "question": "Thermal voltage V_T = kT/q at 300 K is approximately:",
+          "options": ["2.585 mV", "25.85 mV", "258.5 mV", "2.585 V"],
+          "correctIndex": 1,
+          "explanation": "At ~300 K, V_T ≈ 25.85 mV (a standard value consistent with retrieved external reference).",
+          "hints": ["Use order of magnitude kT/q at room temperature.", "It is tens of millivolts, not volts."],
+          "misconceptions": { "0": "Off by factor 10.", "2": "Off by factor 10.", "3": "Far too large for thermal voltage." },
+          "assesses": ["sdf-l2-obj3"]
+        },
+        {
+          "id": "sdf-l2-q2",
+          "question": "In the ideal Shockley model, for sufficiently negative V_D below breakdown, I_D approaches:",
+          "options": ["0", "−I_S", "+I_S", "−∞"],
+          "correctIndex": 1,
+          "explanation": "The exponential term tends to zero, leaving I_D ≈ I_S(0−1)=−I_S.",
+          "hints": ["Evaluate exp(V_D/(nV_T)) for large negative V_D.", "Subtract 1."],
+          "misconceptions": { "0": "Model gives a small finite magnitude.", "2": "Sign is negative in forward-positive convention.", "3": "It saturates in the ideal model, not diverge." },
+          "assesses": ["sdf-l2-obj1", "sdf-l2-obj2"]
+        },
+        {
+          "id": "sdf-l2-q3",
+          "question": "Which is outside the basic Shockley equation's valid scope?",
+          "options": ["Moderate forward bias DC estimate", "Reverse leakage below breakdown", "Avalanche breakdown region", "Parameter-fitted curve in valid region"],
+          "correctIndex": 2,
+          "explanation": "Breakdown mechanisms are not modeled by the basic Shockley equation.",
+          "hints": ["Recall exclusions stated with the model.", "Breakdown is a different regime."],
+          "misconceptions": { "0": "Within intended scope when assumptions hold.", "1": "Modeled approximately below breakdown.", "3": "Common use when valid." },
+          "assesses": ["sdf-l2-obj3", "sdf-l2-obj4"]
+        }
+      ]
+    },
+    {
+      "id": "sdf-l2-b13",
+      "type": "guidedCalculation",
+      "heading": "Guided exercise: voltage for target current",
+      "prompt": "Estimate V_D for I_D = 1 mA given I_S = 5 nA, n = 2.0, V_T = 26 mV using V_D ≈ nV_T ln(I_D/I_S).",
+      "inputs": [
+        { "key": "IS", "label": "I_S", "value": 0.000000005, "unit": "A" },
+        { "key": "ID", "label": "I_D", "value": 0.001, "unit": "A" },
+        { "key": "n", "label": "n", "value": 2.0, "unit": "—" },
+        { "key": "VT", "label": "V_T", "value": 0.026, "unit": "V" }
+      ],
+      "steps": ["Compute I_D/I_S.", "Compute ln(I_D/I_S).", "Compute V_D = n·V_T·ln(I_D/I_S)."],
+      "answer": "V_D ≈ 0.052 × ln(200000) ≈ 0.635 V (illustrative).",
+      "numericAnswer": 0.635,
+      "toleranceValue": 0.01,
+      "answerUnit": "V",
+      "tolerance": "±0.01 V",
+      "recompute": "n * VT * log(ID / IS)"
+    },
+    {
+      "id": "sdf-l2-b14",
+      "type": "scenario",
+      "heading": "Independent problem-solving: rectifier reasoning",
+      "title": "Half-wave rectifier stress and model limits",
+      "context": "A 12 V RMS, 50 Hz sinusoidal secondary feeds a half-wave rectifier stage. Analyze stresses and modeling needs qualitatively/quantitatively at order-of-magnitude level.",
+      "data": [{ "label": "V_RMS", "value": "12 V" }, { "label": "f", "value": "50 Hz" }],
+      "tasks": [
+        { "id": "sdf-l2-t1", "prompt": "Estimate peak secondary voltage and explain why diode reverse voltage rating must exceed expected peak reverse stress.", "assesses": ["sdf-l2-obj1", "sdf-l2-obj4"], "guidance": ["V_peak = V_RMS√2 for sinusoid", "Consider non-conducting half-cycle stress"] },
+        { "id": "sdf-l2-t2", "prompt": "Identify two non-ideal factors affecting real performance and state what datasheet/measurement evidence is required.", "assesses": ["sdf-l2-obj3", "sdf-l2-obj4"], "guidance": ["Forward drop/loss, leakage, recovery, thermal limits, etc."] }
+      ]
+    },
+    {
+      "id": "sdf-l2-b15",
+      "type": "openResponse",
+      "heading": "Independent reasoning (assessed)",
+      "prompt": "Respond to the claim: 'The Shockley equation predicts diode current exactly at any voltage, so datasheets are unnecessary.' Include: (1) equation and term definitions, (2) at least three validity limits/non-idealities, (3) distinction between model estimates and verified device data, and (4) evidence needed for real design decisions.",
+      "assesses": ["sdf-l2-obj1", "sdf-l2-obj2", "sdf-l2-obj3", "sdf-l2-obj4"],
+      "criteria": [
+        "Correct equation/terms with units.",
+        "At least three valid limitations stated.",
+        "Clear model vs evidence distinction.",
+        "Practical evidence recommendations for design.",
+        "No fabricated citations or certainty claims."
+      ],
+      "minWords": 140
+    },
+    {
+      "id": "sdf-l2-b16",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        { "competencyId": "C1.4", "objectiveIds": ["sdf-l2-obj2", "sdf-l2-obj3"], "evidenceType": "knowledge", "note": "Applies quantitative model with correct units and parameter interpretation." },
+        { "competencyId": "C2.4", "objectiveIds": ["sdf-l2-obj1", "sdf-l2-obj4"], "evidenceType": "knowledge", "note": "Interprets regions and relates to applications." },
+        { "competencyId": "C8.2", "objectiveIds": ["sdf-l2-obj3", "sdf-l2-obj4"], "evidenceType": "knowledge", "note": "Evaluates limitations and evidence needs." }
+      ]
+    },
+    {
+      "id": "sdf-l2-b17",
+      "type": "references",
+      "heading": "References and further reading",
+      "items": [
+        { "id": "DOC-6B84F8297FED", "author": "VECTOR source library", "title": "PN diodes-3.pdf", "pagesOrSections": "pp. 6–10, 13–17", "sourceType": "uploaded-material", "access": "library", "verified": "full-text-verified", "supports": "Characteristics and parameter context." },
+        { "id": "DOC-12F5D4A7B9E6", "author": "VECTOR source library", "title": "05 - Non-linear elements .pdf", "pagesOrSections": "pp. 1–2", "sourceType": "uploaded-material", "access": "library", "verified": "full-text-verified", "supports": "Shockley equation and lab framing." },
+        { "id": "EXT-WIKI-SHOCKLEY", "author": "Wikipedia contributors", "title": "Shockley diode equation", "url": "https://en.wikipedia.org/wiki/Shockley_diode_equation", "accessed": "2026-11-13", "sourceType": "technical-reference", "access": "open", "verified": "retrieved", "supports": "Equation terms, V_T, ideality factor, and limitations (retrieved)." },
+        { "id": "EXT-MITOCW-6012", "author": "Clifton Fonstad", "title": "Microelectronic Devices and Circuits (6.012)", "publisher": "MIT OpenCourseWare", "url": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/", "accessed": "2026-11-13", "sourceType": "university-material", "access": "open", "verified": "retrieved", "supports": "Curriculum-level reference." },
+        { "id": "EXT-SEDRA-SMITH", "author": "Sedra, A. S.; Smith, K. C.", "title": "Microelectronic Circuits", "publisher": "Oxford University Press", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Diode modeling (title-verified)." },
+        { "id": "EXT-HOROWITZ-HILL", "author": "Horowitz, P.; Hill, W.", "title": "The Art of Electronics", "edition": "3rd ed.", "publisher": "Cambridge University Press", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Practical non-idealities (title-verified)." }
+      ]
+    },
+    {
+      "id": "sdf-l2-b18",
+      "type": "provenanceReport",
+      "heading": "Source provenance and traceability",
+      "suppliedMaterials": [
+        { "source": "PN diodes-3.pdf", "documentId": "DOC-6B84F8297FED", "sha256": "6b84f8297fedae847b338ad943cb6368e02d0d8b8e20ebe06bed4cb8b1ec7a73", "pagesOrSections": "pp. 6–10, 13–17", "contribution": "Supplied I-V characteristics and parameter context." },
+        { "source": "05 - Non-linear elements .pdf", "documentId": "DOC-12F5D4A7B9E6", "sha256": "12f5d4a7b9e643db59345bc948b9b37d85561303dd7d814d3aefe798f121762e", "pagesOrSections": "pp. 1–2", "contribution": "Supplied Shockley equation framing." }
+      ],
+      "externalSources": [
+        { "source": "Wikipedia: Shockley diode equation", "identifier": "EXT-WIKI-SHOCKLEY", "url": "https://en.wikipedia.org/wiki/Shockley_diode_equation", "accessed": "2026-11-13", "verification": "retrieved", "contribution": "Independent definitions and limitations (retrieved)." },
+        { "source": "MIT OpenCourseWare 6.012 (landing)", "identifier": "EXT-MITOCW-6012", "url": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/", "accessed": "2026-11-13", "verification": "retrieved-landing-page", "contribution": "Curriculum reference." },
+        { "source": "Sedra & Smith, Microelectronic Circuits", "identifier": "EXT-SEDRA-SMITH", "verification": "title-verified", "contribution": "Textbook reference." },
+        { "source": "Horowitz & Hill, The Art of Electronics", "identifier": "EXT-HOROWITZ-HILL", "verification": "title-verified", "contribution": "Practical reference." }
+      ],
+      "synthesisNotes": ["Original explanations, worked examples, applications, and assessment tasks.", "Illustrative calculations clearly labeled."],
+      "claimsRequiringVerification": ["Device parameters require datasheet/measurement.", "Subject-matter review required."],
+      "gapAnalysis": "research/gap-analysis/semiconductor-diode-gap-analysis.md"
+    },
+    {
+      "id": "sdf-l2-b19",
+      "type": "summary",
+      "heading": "Summary and next steps",
+      "points": [
+        "Diode behavior is region-dependent; Shockley model applies under stated assumptions below breakdown.",
+        "V_T = kT/q and n shape the exponential; parameters and temperature effects are device-specific.",
+        "Use models for insight but rely on verified evidence for real engineering decisions."
+      ],
+      "nextSteps": ["Proceed to Lesson 3 for static/dynamic resistance, data analysis, and fault-aware application.", "Compare model predictions with datasheet curves when available."]
+    }
+  ],
+  "references": [
+    { "id": "DOC-6B84F8297FED", "author": "VECTOR source library", "title": "PN diodes-3.pdf", "pagesOrSections": "pp. 6–10, 13–17", "sourceType": "uploaded-material", "access": "library", "verified": "full-text-verified", "supports": "Characteristics." },
+    { "id": "DOC-12F5D4A7B9E6", "author": "VECTOR source library", "title": "05 - Non-linear elements .pdf", "pagesOrSections": "pp. 1–2", "sourceType": "uploaded-material", "access": "library", "verified": "full-text-verified", "supports": "Equation framing." },
+    { "id": "EXT-WIKI-SHOCKLEY", "author": "Wikipedia contributors", "title": "Shockley diode equation", "url": "https://en.wikipedia.org/wiki/Shockley_diode_equation", "accessed": "2026-11-13", "sourceType": "technical-reference", "access": "open", "verified": "retrieved", "supports": "Definitions/limitations." },
+    { "id": "EXT-MITOCW-6012", "author": "Clifton Fonstad", "title": "Microelectronic Devices and Circuits (6.012)", "publisher": "MIT OpenCourseWare", "url": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/", "accessed": "2026-11-13", "sourceType": "university-material", "access": "open", "verified": "retrieved", "supports": "Curriculum context." },
+    { "id": "EXT-SEDRA-SMITH", "author": "Sedra, A. S.; Smith, K. C.", "title": "Microelectronic Circuits", "publisher": "Oxford University Press", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Modeling." },
+    { "id": "EXT-HOROWITZ-HILL", "author": "Horowitz, P.; Hill, W.", "title": "The Art of Electronics", "edition": "3rd ed.", "publisher": "Cambridge University Press", "sourceType": "textbook", "access": "publisher", "verified": "title-verified", "supports": "Practical behavior." }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "sdf-l2",
+    "migratedAt": "2026-11-13",
+    "requiresReview": true,
+    "note": "Demonstration lesson rebuilt under knowledge-integration correction workflow; pending subject-matter review.",
+    "correctionWorkflow": true,
+    "suppliedMaterials": [
+      { "source": "PN diodes-3.pdf", "documentId": "DOC-6B84F8297FED", "sha256": "6b84f8297fedae847b338ad943cb6368e02d0d8b8e20ebe06bed4cb8b1ec7a73", "pagesOrSections": "pp. 6–10, 13–17", "contribution": "Characteristics and parameters." },
+      { "source": "05 - Non-linear elements .pdf", "documentId": "DOC-12F5D4A7B9E6", "sha256": "12f5d4a7b9e643db59345bc948b9b37d85561303dd7d814d3aefe798f121762e", "pagesOrSections": "pp. 1–2", "contribution": "Equation framing." }
+    ],
+    "externalSources": [
+      { "source": "Wikipedia: Shockley diode equation", "identifier": "EXT-WIKI-SHOCKLEY", "url": "https://en.wikipedia.org/wiki/Shockley_diode_equation", "accessed": "2026-11-13", "verification": "retrieved", "contribution": "Definitions/limitations." },
+      { "source": "MIT OpenCourseWare 6.012 (landing)", "identifier": "EXT-MITOCW-6012", "url": "https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2009/", "accessed": "2026-11-13", "verification": "retrieved-landing-page", "contribution": "Curriculum context." },
+      { "source": "Sedra & Smith, Microelectronic Circuits", "identifier": "EXT-SEDRA-SMITH", "verification": "title-verified", "contribution": "Modeling reference." },
+      { "source": "Horowitz & Hill, The Art of Electronics", "identifier": "EXT-HOROWITZ-HILL", "verification": "title-verified", "contribution": "Practical reference." }
+    ],
+    "synthesis": ["Original explanations, examples, and assessments."],
+    "verificationNotes": ["Illustrative numerics; review required."],
+    "gapAnalysisRef": "research/gap-analysis/semiconductor-diode-gap-analysis.md"
+  },
+  "review": { "reviewer": "unreviewed", "reviewDate": "2026-11-13", "reviewVersion": "1.0.0", "status": "unreviewed" },
+  "integrity": {
+    "establishedPrinciples": ["Shockley diode equation form as a standard model", "Thermal voltage V_T=kT/q", "Distinct breakdown regime"],
+    "educationalModels": ["Steady-state exponential model with ideality factor", "Region-based interpretation", "Neglect of series resistance/dynamics in basic calculations"],
+    "illustrativeData": ["All numerical example and exercise values unless sourced to verified data"],
+    "manufacturerData": [],
+    "engineeringRequirements": ["Use verified ratings/datasheets and applicable procedures for real applications"]
+  }
+}

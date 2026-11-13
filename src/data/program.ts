@@ -7,6 +7,7 @@ import course6Json from "../../content/courses/network-analysis-dc-phase2.json";
 import course7Json from "../../content/courses/electronic-components.json";
 import course8Json from "../../content/courses/microcontrollers-embedded.json";
 import course9Json from "../../content/courses/telecommunications-fundamentals.json";
+import course10Json from "../../content/courses/semiconductor-diode-foundations.json";
 import subjectRegisterJson from "../../content/subjects/vector-subjects.json";
 import { CourseSchema } from "../../schemas/course";
 import type { Course } from "../../schemas/course";
@@ -21,6 +22,7 @@ export const courseJsons = [
   course7Json,
   course8Json,
   course9Json,
+  course10Json,
 ];
 
 export const courses: Course[] = courseJsons.map((c) => CourseSchema.parse(c) as unknown as Course);
@@ -186,6 +188,14 @@ export const pathways: PathwayStage[] = [
     description: "Information and coding, the channel, modulation, multiple access, cellular operation and optical transmission.",
     moduleIds: ["tel-m1", "tel-m2", "tel-m3", "tel-m4", "tel-m5"],
     courseId: "telecommunications-fundamentals",
+    level: 2,
+  },
+  {
+    id: "stage-demo-diode-foundations",
+    title: "Demonstration — Semiconductor Diode Foundations",
+    description: "Proof-of-quality rebuilt course integrating uploaded materials and independently consulted external sources with structured provenance and gap analysis.",
+    moduleIds: ["sdf-m1", "sdf-m2"],
+    courseId: "semiconductor-diode-foundations",
     level: 2,
   },
 ];
