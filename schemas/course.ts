@@ -30,6 +30,39 @@ export const LessonSchema = z.object({
   estimatedMinutes: z.number().optional(),
   reviewer: z.string().optional(),
   reviewDate: z.string().optional(),
+  /** Mobile-first academic extensions (optional, backward compatible). */
+  topicId: z.string().optional(),
+  sequence: z.number().int().positive().optional(),
+  prerequisites: z.array(z.string()).default([]),
+  assessmentRefs: z.array(z.string()).default([]),
+  sourceRefs: z.array(z.string()).default([]),
+});
+
+export const SyllabusTopicSchema = z.object({
+  id: z.string(),
+  number: z.string(),
+  title: z.string(),
+  subtopics: z.array(z.string()).default([]),
+  lessonIds: z.array(z.string()).default([]),
+  estimatedMinutes: z.number().optional(),
+  assessmentRefs: z.array(z.string()).default([]),
+  sourceRefs: z.array(z.string()).default([]),
+});
+
+export const SyllabusModuleSchema = z.object({
+  number: z.number().int().positive(),
+  title: z.string(),
+  description: z.string(),
+  estimatedMinutes: z.number().optional(),
+  topics: z.array(SyllabusTopicSchema).default([]),
+  practicalActivities: z.array(z.string()).default([]),
+  assessments: z.array(z.string()).default([]),
+  dependencies: z.array(z.string()).default([]),
+  outcomes: z.array(z.string()).default([]),
+});
+
+export const SyllabusSchema = z.object({
+  modules: z.array(SyllabusModuleSchema).default([]),
 });
 
 export const ModuleSchema = z.object({
@@ -37,6 +70,8 @@ export const ModuleSchema = z.object({
   title: z.string(),
   description: z.string(),
   lessons: z.array(LessonSchema),
+  /** Optional topic-level grouping for the mobile-first syllabus. */
+  topics: z.array(SyllabusTopicSchema).default([]),
 });
 
 /**
@@ -108,6 +143,14 @@ export const CourseSchema = z.object({
   limitationNotice: z.string().optional(),
   /** Where this course sits in the VECTOR curriculum architecture. */
   vector: VectorCurriculumSchema,
+  /** Mobile-first academic identity extensions (optional, backward compatible). */
+  code: z.string().optional(),
+  subjectCategory: z.string().optional(),
+  academicLevel: z.string().optional(),
+  requiredEquipment: z.array(z.string()).default([]),
+  requiredSoftware: z.array(z.string()).default([]),
+  assessmentMethodology: z.string().optional(),
+  syllabus: SyllabusSchema.optional(),
 });
 
 export type Course = z.infer<typeof CourseSchema>;

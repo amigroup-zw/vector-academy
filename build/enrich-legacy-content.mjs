@@ -66,6 +66,8 @@ async function main() {
       const doc = JSON.parse(await readFile(lessonPath, "utf8"));
       if (doc.courseId !== bank.courseId) continue;
       if (doc.provenance?.origin !== "migrated") continue;
+      // Do not overwrite lessons that have been rebuilt under the correction workflow.
+      if (doc.provenance?.correctionWorkflow === true) continue;
 
       const entry =
         bank.lessons?.[doc.id] ??
@@ -125,11 +127,12 @@ async function main() {
           engineeringRequirements: entry.integrity.engineeringRequirements ?? [],
         };
       }
+      // Idempotent: replace (not append) the note so repeated runs do not
+      // accumulate duplicate migration/enrichment notices.
       doc.provenance = {
         ...doc.provenance,
         note:
-          (doc.provenance?.note ?? "") +
-          " Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
+          "Mechanically migrated from the legacy lesson body. Enriched from the curated course content bank (terminology, equations, worked example, misconceptions, practical activity, question feedback and a classified integrity record). Subject-matter review is still required before publication.",
         enriched: true,
       };
 

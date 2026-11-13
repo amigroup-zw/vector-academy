@@ -1,0 +1,519 @@
+{
+  "id": "electrical-fundamentals-l1-conceptual-foundations",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m1",
+  "title": "Electric Charge, Voltage and Current: Physical Foundations",
+  "subtitle": "What voltage, current and charge actually are, before any formula",
+  "estimatedMinutes": 20,
+  "prerequisites": [
+    "Basic algebra and unit conversion",
+    "Idea that matter is made of atoms"
+  ],
+  "objectives": [
+    {
+      "id": "cf1-obj-1",
+      "statement": "Define electric charge and state its unit, sign and conservation.",
+      "kind": "know"
+    },
+    {
+      "id": "cf1-obj-2",
+      "statement": "Define potential difference (voltage) as energy transferred per unit charge.",
+      "kind": "know"
+    },
+    {
+      "id": "cf1-obj-3",
+      "statement": "Define electric current as the rate of flow of charge and apply I = Q/t.",
+      "kind": "do"
+    },
+    {
+      "id": "cf1-obj-4",
+      "statement": "State the conservation of charge in a circuit (Kirchhoff's current law) and use it to reason about a series path.",
+      "kind": "know"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "cf1-b01",
+      "type": "explanation",
+      "heading": "1. Why this lesson exists",
+      "paragraphs": [
+        "Every later result in this course - Ohm's law, power, fault signatures - rests on three ideas: charge, voltage and current. This lesson builds those ideas from their physical meaning. No formula is used before its meaning is established.",
+        "You are assumed to be comfortable with basic algebra and unit conversion. No prior electrical experience is assumed."
+      ],
+      "keyPoints": [
+        "Charge is a property of matter; voltage is energy per charge; current is charge per second.",
+        "A circuit is a closed path; charge is conserved around it.",
+        "Formulas are introduced only after their physical meaning."
+      ]
+    },
+    {
+      "id": "cf1-b02",
+      "type": "terminology",
+      "heading": "2. Symbols and units",
+      "terms": [
+        {
+          "term": "Electric charge",
+          "symbol": "Q",
+          "unit": "coulomb (C)",
+          "meaning": "A fundamental property of matter; the quantity that interacts with electric fields."
+        },
+        {
+          "term": "Potential difference (voltage)",
+          "symbol": "V",
+          "unit": "volt (V) = joule per coulomb",
+          "meaning": "Energy transferred per unit charge between two points."
+        },
+        {
+          "term": "Electric current",
+          "symbol": "I",
+          "unit": "ampere (A) = coulomb per second",
+          "meaning": "Rate of flow of electric charge through a cross-section."
+        },
+        {
+          "term": "Energy",
+          "symbol": "W",
+          "unit": "joule (J)",
+          "meaning": "Capacity to do work; here, the energy carried by charge."
+        },
+        {
+          "term": "Elementary charge",
+          "symbol": "e",
+          "unit": "coulomb (C)",
+          "meaning": "Magnitude of charge on one proton or electron: approximately 1.602 x 10^-19 C."
+        }
+      ]
+    },
+    {
+      "id": "cf1-b03",
+      "type": "explanation",
+      "heading": "3. Electric charge",
+      "paragraphs": [
+        "Charge is a property of matter, like mass. It comes in two kinds, called positive and negative. Like charges repel, opposite charges attract. The electron carries one unit of negative charge; the proton carries one unit of positive charge.",
+        "Charge is conserved: it cannot be created or destroyed, only moved. In any closed system the total charge is constant. This is not an approximation; it is one of the most accurately tested statements in physics.",
+        "The smallest freely transferable amount of charge is the elementary charge e, approximately 1.602 x 10^-19 C. Macroscopic charges are always whole multiples of e, but in circuit work we treat charge as continuous because the numbers involved are enormous."
+      ],
+      "keyPoints": [
+        "Charge is conserved; it is moved, not consumed.",
+        "The coulomb is a large unit: 1 C is about 6.24 x 10^18 elementary charges."
+      ]
+    },
+    {
+      "id": "cf1-b04",
+      "type": "equation",
+      "symbol": "Q",
+      "expression": "Q = n * e",
+      "unit": "C",
+      "kind": "definition",
+      "description": "Charge as a count of elementary charges.",
+      "assumptions": [
+        "n is an integer count of elementary charges.",
+        "The charge is at rest or in a conductor; this expression does not describe relativistic regimes."
+      ]
+    },
+    {
+      "id": "cf1-b05",
+      "type": "explanation",
+      "heading": "4. Potential difference (voltage)",
+      "paragraphs": [
+        "When charge is separated, work is done. The amount of work per unit charge is the potential difference, or voltage, between the two points. A volt is a joule per coulomb.",
+        "Voltage is always between two points. Saying 'the voltage at a point' is shorthand for 'the voltage between that point and a chosen reference (ground)'. This distinction matters the moment you measure a circuit.",
+        "A source such as a battery maintains a potential difference by chemical action. It does not 'contain' current; it provides the energy that makes charge move."
+      ],
+      "keyPoints": [
+        "Voltage is a difference, not a property of a single point.",
+        "1 V = 1 J / 1 C.",
+        "A source maintains a potential difference; it does not store current."
+      ]
+    },
+    {
+      "id": "cf1-b06",
+      "type": "equation",
+      "symbol": "V",
+      "expression": "V = W / Q",
+      "unit": "V",
+      "kind": "definition",
+      "description": "Potential difference as energy per unit charge.",
+      "assumptions": [
+        "W is the work done on the charge in moving between the two points.",
+        "The path does not matter in an electrostatic field; voltage is path-independent for conservative fields."
+      ]
+    },
+    {
+      "id": "cf1-b07",
+      "type": "explanation",
+      "heading": "5. Electric current",
+      "paragraphs": [
+        "Current is the rate at which charge flows through a cross-section of a conductor: I = Q / t. One ampere is one coulomb per second.",
+        "Current requires a complete path. Charge that arrives at a point must leave it (conservation of charge); if there is no return path, charge accumulates until the resulting voltage stops further flow.",
+        "By convention, current is defined as the flow of positive charge. In a metal conductor the actual moving charges are electrons, which move the opposite way. The convention is harmless as long as it is applied consistently, and it is the convention used throughout this course."
+      ],
+      "keyPoints": [
+        "I = Q / t; 1 A = 1 C / s.",
+        "Current is a flow rate, not a substance.",
+        "Conventional current is opposite to electron flow in metals."
+      ]
+    },
+    {
+      "id": "cf1-b08",
+      "type": "equation",
+      "symbol": "I",
+      "expression": "I = Q / t",
+      "unit": "A",
+      "kind": "definition",
+      "description": "Current as rate of charge flow.",
+      "assumptions": [
+        "Q is the net charge crossing the section in time t.",
+        "For steady (DC) current the rate is constant; for varying current this is the average over t."
+      ]
+    },
+    {
+      "id": "cf1-b09",
+      "type": "explanation",
+      "heading": "6. Conservation of charge in a circuit",
+      "paragraphs": [
+        "Because charge cannot accumulate at a point in steady state, the current entering any junction equals the current leaving it. This is Kirchhoff's current law (KCL).",
+        "In a single series path there is only one current: the same charge that leaves the source returns to it. This is why a break anywhere in a series path stops every component, and why an open circuit is diagnosed by finding where the current stops.",
+        "KCL is a consequence of conservation of charge, not a separate axiom. It holds for any network, including ones with branches."
+      ],
+      "keyPoints": [
+        "KCL: current in = current out at every junction.",
+        "In a series path the current is the same everywhere.",
+        "An open anywhere in a series path stops all current."
+      ]
+    },
+    {
+      "id": "cf1-b10",
+      "type": "guidedCalculation",
+      "heading": "7. Guided calculation - charge and current",
+      "prompt": "A small indicator lamp draws 0.15 A. How much charge passes through it in 2 minutes, and how long would 30 C take at that current? Change the current and check that the charge scales with it.",
+      "inputs": [
+        {
+          "key": "i",
+          "label": "Current",
+          "value": 0.15,
+          "unit": "A",
+          "options": [
+            0.05,
+            0.15,
+            0.5,
+            1.0
+          ]
+        },
+        {
+          "key": "t",
+          "label": "Time",
+          "value": 120,
+          "unit": "s"
+        },
+        {
+          "key": "q",
+          "label": "Charge",
+          "value": 30,
+          "unit": "C"
+        }
+      ],
+      "steps": [
+        "Charge: Q = I x t = 0.15 x 120 = 18 C.",
+        "Time for 30 C: t = Q / I = 30 / 0.15 = 200 s (about 3 min 20 s).",
+        "Check: doubling the current halves the time for the same charge."
+      ],
+      "answer": "Q = 18 C in 2 min; 30 C takes 200 s at 0.15 A.",
+      "numericAnswer": 18,
+      "toleranceValue": 0.01,
+      "answerUnit": "C",
+      "tolerance": "State Q = I x t and check the unit is coulombs.",
+      "recompute": "i * t"
+    },
+    {
+      "id": "cf1-b11",
+      "type": "misconceptions",
+      "heading": "8. Common misconceptions",
+      "items": [
+        {
+          "claim": "Current is used up by the components it passes through.",
+          "correction": "Current is the same everywhere in a series circuit. Voltage is dropped (converted to other forms). Charge is conserved."
+        },
+        {
+          "claim": "A battery contains current.",
+          "correction": "A battery contains chemical energy and maintains a potential difference. Current exists only when a closed path is provided."
+        },
+        {
+          "claim": "Voltage is a property of a single point.",
+          "correction": "Voltage is always between two points. 'Voltage at a point' means voltage between that point and a chosen reference."
+        },
+        {
+          "claim": "Electrons flow from positive to negative.",
+          "correction": "Conventional current is defined as positive-charge flow (positive to negative). Electron flow is the opposite; use one convention consistently."
+        }
+      ]
+    },
+    {
+      "id": "cf1-b12",
+      "type": "questionSet",
+      "heading": "9. Knowledge check",
+      "questions": [
+        {
+          "id": "cf1-q1",
+          "question": "Which statement about charge is correct?",
+          "options": [
+            "Charge can be created in a battery.",
+            "Charge is conserved; it is moved, not created.",
+            "Only negative charge exists in a circuit.",
+            "Charge is measured in volts."
+          ],
+          "correctIndex": 1,
+          "explanation": "Charge is conserved. A battery separates existing charge; it does not create it.",
+          "hints": [
+            "Think about conservation.",
+            "Charge is moved between terminals, not created.",
+            "The unit of charge is the coulomb, not the volt."
+          ],
+          "misconceptions": {
+            "0": "Batteries separate charge by chemical action; they do not create it.",
+            "2": "Both positive and negative charge exist; metals conduct by electron flow.",
+            "3": "Volts measure voltage, not charge."
+          },
+          "assesses": [
+            "cf1-obj-1"
+          ]
+        },
+        {
+          "id": "cf1-q2",
+          "question": "A charge of 6 C moves between two points with 12 J of energy transferred. The voltage between the points is:",
+          "options": [
+            "0.5 V",
+            "2 V",
+            "6 V",
+            "18 V"
+          ],
+          "correctIndex": 1,
+          "explanation": "V = W/Q = 12/6 = 2 V.",
+          "hints": [
+            "Use V = W/Q.",
+            "Divide joules by coulombs.",
+            "12 / 6 = 2."
+          ],
+          "misconceptions": {
+            "0": "That is Q/W, the reciprocal.",
+            "2": "That is the charge, not the voltage.",
+            "3": "That is W x Q, which has no meaning here."
+          },
+          "assesses": [
+            "cf1-obj-2"
+          ]
+        },
+        {
+          "id": "cf1-q3",
+          "question": "A current of 0.5 A flows for 4 s. The charge that passes is:",
+          "options": [
+            "0.125 C",
+            "2 C",
+            "8 C",
+            "0.5 C"
+          ],
+          "correctIndex": 1,
+          "explanation": "Q = I x t = 0.5 x 4 = 2 C.",
+          "hints": [
+            "Use Q = I x t.",
+            "Multiply amps by seconds.",
+            "0.5 x 4 = 2."
+          ],
+          "misconceptions": {
+            "0": "That is t/I, the reciprocal.",
+            "2": "That is I / t, wrong rearrangement.",
+            "3": "That ignores the time."
+          },
+          "assesses": [
+            "cf1-obj-3"
+          ]
+        },
+        {
+          "id": "cf1-q4",
+          "question": "In a single series path with no branches, the current:",
+          "options": [
+            "Is largest near the source.",
+            "Is the same at every point.",
+            "Is used up by each component.",
+            "Depends on each component's resistance independently."
+          ],
+          "correctIndex": 1,
+          "explanation": "Conservation of charge requires the same current everywhere in a series path.",
+          "hints": [
+            "Apply conservation of charge.",
+            "Charge cannot accumulate at a point in steady state.",
+            "What enters a junction must leave it."
+          ],
+          "misconceptions": {
+            "0": "Current does not decrease along the path.",
+            "2": "Current is not consumed; voltage is converted.",
+            "3": "In series the current is common; resistances add."
+          },
+          "assesses": [
+            "cf1-obj-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cf1-b13",
+      "type": "openResponse",
+      "heading": "10. Applied question",
+      "prompt": "A student says: 'The battery pushes current into the circuit, and the components use it up, so the current is smaller after the lamp than before it.' Explain why this is wrong, using conservation of charge and the definition of voltage, and state what actually decreases along the path.",
+      "assesses": [
+        "cf1-obj-1",
+        "cf1-obj-2",
+        "cf1-obj-4"
+      ],
+      "criteria": [
+        "States that charge is conserved and current is the same throughout a series path.",
+        "Explains that voltage (energy per charge) is converted to heat/light in the component, not current.",
+        "Distinguishes current (flow rate) from energy (what is consumed).",
+        "Does not repeat the misconception."
+      ],
+      "minWords": 80
+    },
+    {
+      "id": "cf1-b14",
+      "type": "references",
+      "heading": "11. References",
+      "items": [
+        {
+          "author": "Hayt, W. H., Kemmerly, J. E. and Durbin, S. M.",
+          "title": "Engineering Circuit Analysis",
+          "edition": "8th edition",
+          "publisher": "McGraw-Hill",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Charge, voltage, current and conservation laws."
+        },
+        {
+          "author": "Nilsson, J. W. and Riedel, S. A.",
+          "title": "Electric Circuits",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Definitions and SI units."
+        },
+        {
+          "author": "OpenStax",
+          "title": "University Physics",
+          "access": "open",
+          "verified": "title-verified",
+          "note": "OER reference for charge and potential difference."
+        }
+      ]
+    },
+    {
+      "id": "cf1-b15",
+      "type": "summary",
+      "heading": "12. Summary",
+      "points": [
+        "Charge is conserved; voltage is energy per charge; current is charge per second.",
+        "Voltage is always between two points; current is the same throughout a series path.",
+        "A source maintains a potential difference; it does not contain current.",
+        "These three ideas are the foundation for Ohm's law, power and fault diagnosis in later lessons."
+      ],
+      "nextSteps": [
+        "Continue with resistance and Ohm's law, where voltage, current and resistance are related.",
+        "Keep this lesson's definitions in mind: they are the primitives everything else is built on."
+      ]
+    },
+    {
+      "id": "cf1-b16",
+      "type": "competencyEvidence",
+      "heading": "13. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.1",
+          "objectiveIds": [
+            "cf1-obj-1",
+            "cf1-obj-2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Physical definitions of charge, voltage and current."
+        },
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "cf1-obj-3",
+            "cf1-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Application of current definition and conservation of charge."
+        }
+      ]
+    },
+    {
+      "id": "cf1-b17",
+      "type": "provenanceReport",
+      "heading": "14. Provenance",
+      "suppliedMaterials": [],
+      "externalSources": [
+        {
+          "source": "Hayt et al., Engineering Circuit Analysis",
+          "verification": "title-verified",
+          "contribution": "Definitions and conservation laws."
+        },
+        {
+          "source": "Nilsson & Riedel, Electric Circuits",
+          "verification": "title-verified",
+          "contribution": "SI units and definitions."
+        },
+        {
+          "source": "OpenStax University Physics",
+          "verification": "title-verified",
+          "contribution": "Charge and potential difference."
+        }
+      ],
+      "synthesisNotes": [
+        "Definitions rewritten in Vector's own words for this course.",
+        "No experimental data used; all quantities are definitional."
+      ],
+      "claimsRequiringVerification": [
+        "Value of elementary charge 1.602 x 10^-19 C (standard physical constant; verify edition)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "Hayt, W. H., Kemmerly, J. E. and Durbin, S. M.",
+      "title": "Engineering Circuit Analysis",
+      "edition": "8th edition",
+      "publisher": "McGraw-Hill",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Charge, voltage, current and conservation laws."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Staged demonstration lesson produced under the academic transformation programme. Not yet reviewed.",
+    "synthesis": [
+      "Conceptual lesson built from physical definitions; no source document was transformed directly."
+    ],
+    "verificationNotes": [
+      "All references title-verified only; upgrade on review."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Conservation of electric charge",
+      "Definition of potential difference as work per unit charge",
+      "Definition of current as rate of charge flow"
+    ],
+    "educationalModels": [
+      "Charge treated as continuous at macroscopic scale",
+      "Steady (DC) current assumed for Q = I t"
+    ],
+    "illustrativeData": [],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

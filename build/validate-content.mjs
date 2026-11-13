@@ -263,6 +263,22 @@ async function main() {
     seenIds.add(doc.id);
   }
 
+  // Repeated boilerplate / migration artefacts in learner-facing provenance.
+  for (const doc of documents) {
+    const note = doc.provenance?.note ?? "";
+    if (note.split("Enriched from").length - 1 > 1) {
+      problems.push(`document ${doc.id}: duplicated enrichment notice in provenance.note`);
+    }
+    if (/TODO|XXX|TBD|lorem ipsum/i.test(JSON.stringify(doc))) {
+      problems.push(`document ${doc.id}: unresolved placeholder text detected`);
+    }
+    for (const o of doc.objectives) {
+      if ((o.statement ?? "").trim().length < 8) {
+        problems.push(`document ${doc.id}: objective ${o.id} has an empty or trivial statement`);
+      }
+    }
+  }
+
   /* -- REPORT ----------------------------------------------------------- */
 
   if (problems.length) {

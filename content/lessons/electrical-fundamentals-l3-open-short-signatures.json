@@ -1,0 +1,529 @@
+{
+  "id": "electrical-fundamentals-l3-open-short-signatures",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m1",
+  "title": "Closed Paths, Open and Short Circuits",
+  "subtitle": "The two characteristic failures and how to tell them apart by measurement",
+  "estimatedMinutes": 20,
+  "instructionalPattern": "concept-to-edge-cases",
+  "prerequisites": [
+    "Resistance and Ohm's law (electrical-fundamentals-l2-ohms-law)"
+  ],
+  "objectives": [
+    {
+      "id": "os-obj-1",
+      "statement": "Explain why current requires a closed path and what happens when it is broken.",
+      "kind": "know"
+    },
+    {
+      "id": "os-obj-2",
+      "statement": "Distinguish an open circuit from a short circuit by their electrical signatures.",
+      "kind": "know"
+    },
+    {
+      "id": "os-obj-3",
+      "statement": "Locate an open element in a series circuit by measuring node voltages to ground.",
+      "kind": "do"
+    },
+    {
+      "id": "os-obj-4",
+      "statement": "State the role of protection and why it is never bypassed.",
+      "kind": "know"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "os-b01",
+      "type": "explanation",
+      "heading": "1. Why this lesson exists",
+      "paragraphs": [
+        "Most first-time faults are not exotic: a missing connection, a broken conductor, or protection that has done its job. This lesson derives the signatures of open and short circuits from conservation laws and gives a measurement method that works on any series circuit."
+      ],
+      "keyPoints": [
+        "Open circuit: no current, full supply voltage across the break.",
+        "Short circuit: excessive current, collapsed load voltage, heat at the fault.",
+        "Measure node voltages to ground to locate the open."
+      ]
+    },
+    {
+      "id": "os-b02",
+      "type": "explanation",
+      "heading": "2. Closed path requirement",
+      "paragraphs": [
+        "Current is the flow of charge. Charge cannot accumulate indefinitely at a point, so in steady state the current entering any junction equals the current leaving it (KCL). A closed path back to the source is therefore necessary for sustained current.",
+        "Remove any element of the path - source, conductor, load or return - and current stops. The circuit is then 'open'."
+      ],
+      "keyPoints": [
+        "Current requires a closed loop.",
+        "KCL: current in = current out at every junction.",
+        "An open anywhere in a series path stops all current."
+      ]
+    },
+    {
+      "id": "os-b03",
+      "type": "explanation",
+      "heading": "3. Open circuit signature",
+      "paragraphs": [
+        "An open circuit removes the conducting path. No current flows. With no current there is no voltage drop across any intact element, so the full source voltage appears across the break.",
+        "Symptom: nothing operates. Measurement signature: zero current, full supply voltage across the open element, zero voltage across everything else."
+      ],
+      "keyPoints": [
+        "Open: I = 0.",
+        "Full supply voltage appears across the break.",
+        "Zero voltage across intact elements."
+      ]
+    },
+    {
+      "id": "os-b04",
+      "type": "explanation",
+      "heading": "4. Short circuit signature",
+      "paragraphs": [
+        "A short circuit is a conducting path of negligible resistance bypassing the intended load. Current becomes very large, the voltage across the load collapses, and heat is generated at the fault.",
+        "Protection (fuse or breaker) is deliberately the weakest link: it is designed to fail predictably, removing the fault before the wiring is damaged. Protection is never bypassed."
+      ],
+      "keyPoints": [
+        "Short: very high current, collapsed load voltage, heat at the fault.",
+        "Protection is a deliberate weak link.",
+        "Never bypass protection."
+      ]
+    },
+    {
+      "id": "os-b05",
+      "type": "table",
+      "heading": "5. Node-voltage signatures for a series circuit",
+      "caption": "Battery (12 V, r = 0.05 Ω) → fuse (0.1 Ω) → switch → lamp (6.857 Ω) → ground. Switch closed unless stated. Values are the model's predictions.",
+      "illustrative": false,
+      "columns": [
+        "Fault condition",
+        "TP1 (V)",
+        "TP2 (V)",
+        "TP3 (V)",
+        "V_fuse (V)",
+        "V_lamp (V)"
+      ],
+      "rows": [
+        [
+          "No fault (normal)",
+          "11.913",
+          "11.913",
+          "11.913",
+          "0.000",
+          "11.913"
+        ],
+        [
+          "Open fuse",
+          "12.000",
+          "0.000",
+          "0.000",
+          "12.000",
+          "0.000"
+        ],
+        [
+          "Open switch",
+          "12.000",
+          "12.000",
+          "0.000",
+          "0.000",
+          "0.000"
+        ],
+        [
+          "Open lamp",
+          "12.000",
+          "12.000",
+          "12.000",
+          "0.000",
+          "12.000"
+        ],
+        [
+          "Shorted lamp",
+          "~8.0",
+          "~8.0",
+          "~0.0",
+          "~0.0",
+          "~0.0"
+        ]
+      ]
+    },
+    {
+      "id": "os-b06",
+      "type": "explanation",
+      "heading": "6. How to locate an open",
+      "paragraphs": [
+        "Measure each node voltage relative to ground (TP0). The element whose terminal voltage equals the supply voltage while no current flows is the open element. An element with zero voltage across it is intact (or upstream of the open).",
+        "Do not measure 'across the switch' to locate the fault: a closed switch has ~0 V across it in every zero-current case, so that measurement cannot discriminate. Measure node voltages to ground instead."
+      ],
+      "keyPoints": [
+        "Measure node voltages to ground, not across the switch.",
+        "The element at supply voltage with no current is the open.",
+        "Compare with the table above."
+      ]
+    },
+    {
+      "id": "os-b07",
+      "type": "workedExample",
+      "heading": "7. Worked example - lamp will not light",
+      "given": [
+        {
+          "label": "Supply",
+          "value": "12 V, internal resistance 0.05 Ω"
+        },
+        {
+          "label": "Lamp",
+          "value": "12 V, 21 W (modelled as 6.857 Ω)"
+        },
+        {
+          "label": "Switch",
+          "value": "closed"
+        },
+        {
+          "label": "Measured TP1",
+          "value": "12.0 V"
+        },
+        {
+          "label": "Measured TP2",
+          "value": "0.0 V"
+        },
+        {
+          "label": "Measured TP3",
+          "value": "0.0 V"
+        }
+      ],
+      "unknown": "The most likely fault and the evidence",
+      "method": [
+        "Step 1 - lamp resistance: R = V²/P = 12²/21 = 6.857 Ω.",
+        "Step 2 - normal current would be I = 12/(6.857+0.05) = 1.74 A.",
+        "Step 3 - TP1 = 12.0 V with TP2 = TP3 = 0.0 V means no current flows and the break is between TP1 and TP2.",
+        "Step 4 - that location is the fuse. The fuse is open.",
+        "Step 5 - verify: isolate, verify isolation, continuity-test the fuse (expect open/OL), replace, re-energise, confirm TP3 ≈ 11.91 V and lamp on."
+      ],
+      "result": "Open fuse, located by node voltages to ground and confirmed by continuity test after isolation.",
+      "unitCheck": "R = V²/P gives Ω; I = V/R gives A; node voltages are in V.",
+      "assumptions": [
+        "Lamp modelled as a fixed resistor (cold resistance differs; see limitation).",
+        "Battery internal resistance 0.05 Ω.",
+        "Measurements with high-impedance meter (10 MΩ in the simulator)."
+      ],
+      "limitations": [
+        "A degraded filament may still conduct, giving a dim lamp rather than a dark one.",
+        "A high-resistance connection is not a clean open and produces intermediate voltages."
+      ],
+      "stages": "full"
+    },
+    {
+      "id": "os-b08",
+      "type": "misconceptions",
+      "heading": "8. Common misconceptions",
+      "items": [
+        {
+          "claim": "Voltage is 'used up' by components; current is what remains.",
+          "correction": "Current is the same throughout a series circuit. Voltage (energy per charge) is converted in each component."
+        },
+        {
+          "claim": "An open circuit has no voltage anywhere.",
+          "correction": "An open circuit has no current, but the full supply voltage appears across the break."
+        },
+        {
+          "claim": "A short circuit always gives zero volts at the supply.",
+          "correction": "The terminal voltage falls, but not necessarily to zero; it depends on internal resistance and any protection in series (≈ 8 V in this model for a lamp short)."
+        },
+        {
+          "claim": "If the supply voltage is correct, the circuit is working.",
+          "correction": "A full supply voltage can appear across an open circuit. Always measure across the load."
+        }
+      ]
+    },
+    {
+      "id": "os-b09",
+      "type": "questionSet",
+      "heading": "9. Knowledge check",
+      "questions": [
+        {
+          "id": "os-q1",
+          "question": "A lamp reads 0.0 V while the supply reads 12.0 V (switch closed). The most likely fault is:",
+          "options": [
+            "Short circuit across the lamp",
+            "Open circuit in the lamp's path",
+            "Flat battery",
+            "Over-rated lamp"
+          ],
+          "correctIndex": 1,
+          "explanation": "Full supply voltage with zero load voltage means no current flows: an open circuit.",
+          "hints": [
+            "Ask what the current is doing.",
+            "No current means an open somewhere in the path.",
+            "A short would collapse the voltage and heat the fault."
+          ],
+          "misconceptions": {
+            "0": "A short would collapse the voltage and heat the fault.",
+            "2": "A flat battery would show a reduced supply voltage.",
+            "3": "The rating does not determine whether current flows."
+          },
+          "assesses": [
+            "os-obj-2"
+          ],
+          "secondTier": "Why does this measurement imply no current is flowing?"
+        },
+        {
+          "id": "os-q2",
+          "question": "In the table above, an open switch (switch open, lamp intact) gives:",
+          "options": [
+            "TP2 = 0 V, TP3 = 12 V",
+            "TP2 = 12 V, TP3 = 0 V",
+            "TP2 = 0 V, TP3 = 0 V",
+            "TP2 = 12 V, TP3 = 12 V"
+          ],
+          "correctIndex": 1,
+          "explanation": "With the switch open, TP2 stays at supply potential and TP3 is pulled to ground through the lamp (no current, so 0 V drop).",
+          "hints": [
+            "The switch is between TP2 and TP3.",
+            "With the switch open, no current flows.",
+            "TP3 connects to ground through the lamp resistance."
+          ],
+          "misconceptions": {
+            "0": "That reverses the two sides of the switch.",
+            "2": "That would be an open fuse, not an open switch.",
+            "3": "That would be an open lamp."
+          },
+          "assesses": [
+            "os-obj-3"
+          ]
+        },
+        {
+          "id": "os-q3",
+          "question": "Which measurement best locates an open element in a series circuit?",
+          "options": [
+            "Voltage across the switch",
+            "Node voltage at each test point to ground",
+            "Resistance of the whole circuit with power on",
+            "Current at the source only"
+          ],
+          "correctIndex": 1,
+          "explanation": "Node voltages to ground show where the potential stops, identifying the open element.",
+          "hints": [
+            "A closed switch always shows ~0 V across it.",
+            "You need to find where the potential drops to zero.",
+            "Measure each node relative to ground."
+          ],
+          "misconceptions": {
+            "0": "A closed switch shows ~0 V in every zero-current case.",
+            "2": "Never measure resistance with power applied.",
+            "3": "Current is zero in all open faults, so it cannot locate the break."
+          },
+          "assesses": [
+            "os-obj-3"
+          ]
+        },
+        {
+          "id": "os-q4",
+          "question": "The purpose of a fuse in a circuit is to:",
+          "options": [
+            "Increase the current",
+            " Stabilise the voltage",
+            "Be the deliberate weak link that fails predictably",
+            " Reduce the resistance of the circuit"
+          ],
+          "correctIndex": 2,
+          "explanation": "A fuse is designed to fail before the wiring, removing the fault.",
+          "hints": [
+            "Think about protection.",
+            "What should fail first in a fault?",
+            "A fuse is not there to improve performance."
+          ],
+          "misconceptions": {
+            "0": "A fuse limits current by opening, not increasing it.",
+            "1": "A fuse does not regulate voltage.",
+            "3": "A fuse adds small resistance; its job is to open."
+          },
+          "assesses": [
+            "os-obj-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "os-b10",
+      "type": "practical",
+      "heading": "10. Practical - 12 V lamp open-fault investigation",
+      "objective": "Diagnose an open fault by measurement and verify the repair.",
+      "steps": [
+        "Build or open the 12 V lamp scenario (lamp-12v-open-fuse).",
+        "Predict TP1, TP2, TP3 before measuring.",
+        "Measure TP1, TP2, TP3 to ground with the switch closed.",
+        "Compare with the prediction and identify the open element.",
+        "Isolate, verify isolation, continuity-test the fuse.",
+        "Replace the fuse, re-energise, measure TP3 and confirm the lamp is on."
+      ],
+      "safety": [
+        "Simulation only; in-simulator isolation sequence enforced before resistance/continuity measurement.",
+        "Real electrical work requires appropriate procedures, equipment, training and supervision."
+      ],
+      "evidence": [
+        "Predicted vs measured node voltages.",
+        "Diagnosis with reasoning.",
+        "Post-repair verification measurement."
+      ],
+      "predictions": [
+        "TP1 = 12.000 V, TP2 = 0.000 V, TP3 = 0.000 V",
+        "After repair TP3 ≈ 11.913 V and lamp ON"
+      ],
+      "acceptanceCriteria": [
+        "Safety steps completed before resistance/continuity measurement.",
+        "At least three voltage measurements recorded with predictions.",
+        "Correct diagnosis (open fuse).",
+        "Post-repair TP3 > 10 V."
+      ],
+      "labId": "lamp-12v-open-fuse"
+    },
+    {
+      "id": "os-b11",
+      "type": "openResponse",
+      "heading": "11. Applied question",
+      "prompt": "A lamp is dim rather than dark, and the supply reads 11.4 V instead of 12.0 V. Explain what this indicates, what measurements would discriminate a high-resistance connection from a degraded lamp, and the safety implication.",
+      "assesses": [
+        "os-obj-2",
+        "os-obj-3"
+      ],
+      "criteria": [
+        "Identifies excess series resistance rather than an open circuit.",
+        "Proposes measuring voltage across each connection and the lamp.",
+        "Distinguishes a high-resistance joint (voltage drop across the joint) from a degraded lamp (correct supply, reduced lamp voltage).",
+        "States the heating/fire risk of a high-resistance connection."
+      ],
+      "minWords": 100
+    },
+    {
+      "id": "os-b12",
+      "type": "references",
+      "heading": "12. References",
+      "items": [
+        {
+          "author": "Hughes, E. E. and Hiley, D. R.",
+          "title": "Electrical and Electronic Technology",
+          "edition": "12th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Fault-finding and circuit behaviour."
+        },
+        {
+          "author": "Floyd, T. L.",
+          "title": "Principles of Electric Circuits",
+          "edition": "9th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Open and short circuits."
+        }
+      ]
+    },
+    {
+      "id": "os-b13",
+      "type": "summary",
+      "heading": "13. Summary",
+      "points": [
+        "Current requires a closed loop; an open anywhere in a series path stops all current.",
+        "Open signature: no current, full supply voltage across the break.",
+        "Short signature: excessive current, collapsed load voltage, heat at the fault.",
+        "Locate an open by measuring node voltages to ground, not across the switch.",
+        "Protection is a deliberate weak link and is never bypassed."
+      ],
+      "nextSteps": [
+        "Practise the 12 V lamp open-fault investigation in the simulator.",
+        "Continue with non-ideal sources (internal resistance)."
+      ]
+    },
+    {
+      "id": "os-b14",
+      "type": "competencyEvidence",
+      "heading": "14. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.1",
+          "objectiveIds": [
+            "os-obj-1",
+            "os-obj-2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Fault signatures and circuit behaviour."
+        },
+        {
+          "competencyId": "C5.1",
+          "objectiveIds": [
+            "os-obj-3",
+            "os-obj-4"
+          ],
+          "evidenceType": "simulated",
+          "note": "Diagnosis of an open fault in simulation."
+        }
+      ]
+    },
+    {
+      "id": "os-b15",
+      "type": "provenanceReport",
+      "heading": "15. Provenance",
+      "suppliedMaterials": [],
+      "externalSources": [
+        {
+          "source": "Hughes & Hiley, Electrical and Electronic Technology",
+          "verification": "title-verified",
+          "contribution": "Fault-finding context."
+        },
+        {
+          "source": "Floyd, Principles of Electric Circuits",
+          "verification": "title-verified",
+          "contribution": "Open/short signatures."
+        }
+      ],
+      "synthesisNotes": [
+        "Diagnostic method corrected per technical correction report (doc 02, A1)."
+      ],
+      "claimsRequiringVerification": [
+        "Short-circuit terminal voltage ≈ 8 V uses the lesson's internal-resistance model (0.05 Ω) and fuse resistance (0.1 Ω)."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "Hughes, E. E. and Hiley, D. R.",
+      "title": "Electrical and Electronic Technology",
+      "edition": "12th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Fault-finding and circuit behaviour."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Staged demonstration lesson (series lesson 3). Corrects the diagnostic method of the original lesson.",
+    "synthesis": [
+      "Corrected fault-location method from doc 02."
+    ],
+    "verificationNotes": [
+      "References title-verified only."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Conservation of charge (KCL)",
+      "Conservation of energy (KVL)",
+      "Ohm's law for intact ohmic elements"
+    ],
+    "educationalModels": [
+      "Lamp as fixed 6.857 Ω resistor",
+      "Battery internal resistance 0.05 Ω",
+      "Fuse as 0.1 Ω resistor or open"
+    ],
+    "illustrativeData": [
+      "Node-voltage table predictions"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}
