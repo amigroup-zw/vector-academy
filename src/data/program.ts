@@ -188,14 +188,6 @@ export const pathways: PathwayStage[] = [
     courseId: "telecommunications-fundamentals",
     level: 2,
   },
-  {
-    id: "stage-demo-diode-foundations",
-    title: "Demonstration — Semiconductor Diode Foundations",
-    description: "Proof-of-quality rebuilt course integrating uploaded VECTOR materials and independently consulted external sources with structured provenance and gap analysis.",
-    moduleIds: ["sdf-m1", "sdf-m2"],
-    courseId: "semiconductor-diode-foundations",
-    level: 2,
-  },
 ];
 
 /* ---------------------------------------------------------------------------

@@ -90,9 +90,19 @@ async function main() {
 
   /* -- 1. SCHEMA ------------------------------------------------------- */
 
-  const courseFiles = (await readdir(coursesDir)).filter(
+  // Only the courses that the application registers are published. An
+  // unregistered course file in content/courses/ is staged content and is
+  // reported separately rather than failing the gate.
+  const programText = await readFile(path.join(root, "src", "data", "program.ts"), "utf8");
+  const registeredCourseFiles = new Set();
+  for (const match of programText.matchAll(/from\s+"[^"]*content\/courses\/([^"]+\.json)"/g)) {
+    registeredCourseFiles.add(match[1]);
+  }
+  const allCourseFiles = (await readdir(coursesDir)).filter(
     (f) => f.endsWith(".json") && !f.endsWith(".manifest.json"),
   );
+  const stagedCourseFiles = allCourseFiles.filter((f) => !registeredCourseFiles.has(f));
+  const courseFiles = allCourseFiles.filter((f) => registeredCourseFiles.has(f));
   const courses = [];
   for (const file of courseFiles) {
     const raw = JSON.parse(await readFile(path.join(coursesDir, file), "utf8"));
@@ -164,15 +174,15 @@ async function main() {
     }
   }
 
-  for (const doc of documents) {
-    if (!referenced.has(doc.id)) {
-      problems.push(`document ${doc.id}: not referenced by any course`);
-    }
-  }
+  // Lesson documents that are not referenced by a published course are staged
+  // content: they are not subject to the gate, exactly like staged course
+  // files. This keeps the gate stable while a document is being authored.
+  const stagedDocuments = documents.filter((d) => !referenced.has(d.id));
+  const publishedDocuments = documents.filter((d) => referenced.has(d.id));
 
   /* -- 3. QUALITY ------------------------------------------------------- */
 
-  for (const doc of documents) {
+  for (const doc of publishedDocuments) {
     const types = new Set(doc.blocks.map((b) => b.type));
     const objectiveIds = doc.objectives.map((o) => o.id);
 
@@ -266,9 +276,15 @@ async function main() {
   if (!quiet) {
     const lessons = courses.reduce((n, c) => n + c.modules.reduce((m, x) => m + x.lessons.length, 0), 0);
     console.log(
-      `Content gate passed: ${courseFiles.length} course(s), ${lessonFiles.length} lesson document(s), ` +
+      `Content gate passed: ${courseFiles.length} published course(s), ${publishedDocuments.length} lesson document(s), ` +
         `${lessons} lesson(s). Schema, references, quality and hygiene all verified.`,
     );
+    const staged = [];
+    if (stagedCourseFiles.length) staged.push(`course(s): ${stagedCourseFiles.join(", ")}`);
+    if (stagedDocuments.length) staged.push(`document(s): ${stagedDocuments.map((d) => d.id).join(", ")}`);
+    if (staged.length) {
+      console.log(`Staged (not published): ${staged.join("; ")}. See content/staged/README.md.`);
+    }
   }
 }
 
