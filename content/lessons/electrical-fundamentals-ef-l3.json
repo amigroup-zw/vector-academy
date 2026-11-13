@@ -1,0 +1,498 @@
+{
+  "id": "electrical-fundamentals-ef-l3",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m1",
+  "title": "Resistance, Resistivity and Real Components",
+  "subtitle": "Why a wire or resistor resists current: material, geometry, temperature and the resistor colour code",
+  "estimatedMinutes": 50,
+  "prerequisites": [
+    "ef-l1 (charge and current)",
+    "ef-l2 (voltage)"
+  ],
+  "objectives": [
+    {
+      "id": "ef3-obj-1",
+      "statement": "Define resistance and resistivity and state their SI units.",
+      "kind": "know"
+    },
+    {
+      "id": "ef3-obj-2",
+      "statement": "Calculate R = rho*L/A for a uniform conductor.",
+      "kind": "do"
+    },
+    {
+      "id": "ef3-obj-3",
+      "statement": "Predict the effect of a temperature change on resistance using the temperature coefficient.",
+      "kind": "do"
+    },
+    {
+      "id": "ef3-obj-4",
+      "statement": "Read a four-band resistor colour code and justify a standard value and rating.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef3-b01",
+      "type": "explanation",
+      "heading": "Where resistance comes from",
+      "paragraphs": [
+        "As free electrons drift through a conductor they collide with the vibrating atoms of the lattice, transferring energy and turning it into heat. This opposition to the flow of charge is resistance R, measured in ohm. Resistance depends on two things: the material and the shape of the conductor.",
+        "Resistivity rho is the material property that captures how strongly a material opposes current; conductivity is its reciprocal. The resistance of an actual piece combines resistivity with geometry: R = rho * L / A. Doubling the length doubles the resistance (more collisions in a longer path); doubling the cross-sectional area halves it (more carriers can pass in parallel). That is why a long, thin track has more resistance than a short, wide one.",
+        "Resistivity depends on temperature. For most metals, resistance rises with temperature because the lattice vibrates more strongly. The temperature coefficient alpha states the fractional change in resistance per degree. Some semiconductor materials have a negative coefficient, which is what makes a thermistor useful as a temperature sensor."
+      ],
+      "keyPoints": [
+        "Resistivity is a material property; resistance depends on material and geometry.",
+        "R = rho * L / A, so long thin conductors have the highest resistance.",
+        "A positive temperature coefficient means resistance rises with temperature."
+      ]
+    },
+    {
+      "id": "ef3-b02",
+      "type": "terminology",
+      "heading": "Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Resistance",
+          "symbol": "R",
+          "unit": "ohm (Ω = V/A)",
+          "meaning": "Opposition to current for a given potential difference."
+        },
+        {
+          "term": "Resistivity",
+          "symbol": "rho",
+          "unit": "ohm metre (Ω·m)",
+          "meaning": "Material property; resistance of a unit cube between opposite faces."
+        },
+        {
+          "term": "Conductivity",
+          "symbol": "sigma",
+          "unit": "siemens per metre (S/m)",
+          "meaning": "Reciprocal of resistivity; ease of current flow."
+        },
+        {
+          "term": "Temperature coefficient",
+          "symbol": "alpha",
+          "unit": "per kelvin (1/K)",
+          "meaning": "Fractional change in resistance per degree of temperature change."
+        }
+      ]
+    },
+    {
+      "id": "ef3-b03",
+      "type": "equation",
+      "heading": "Resistance of a uniform conductor",
+      "symbol": "R, rho, L, A",
+      "expression": "R = rho * L / A",
+      "unit": "Ω",
+      "kind": "relationship",
+      "description": "Resistance of a uniform conductor of length L and cross-sectional area A made of material of resistivity rho.",
+      "assumptions": [
+        "The conductor is uniform along its length.",
+        "Current is distributed evenly across the cross-section.",
+        "Contact resistance at the terminations is neglected."
+      ],
+      "steps": [
+        "Resistance scales with length L.",
+        "Resistance scales inversely with area A.",
+        "The proportionality constant is the resistivity rho.",
+        "Unit check: (Ω·m)*(m)/(m^2) = Ω."
+      ]
+    },
+    {
+      "id": "ef3-b04",
+      "type": "table",
+      "heading": "Resistor colour code (four-band)",
+      "caption": "Band 1-2 are digits, band 3 is the multiplier, band 4 is tolerance. Values are illustrative; verify against the part's datasheet.",
+      "columns": [
+        "Colour",
+        "Digit",
+        "Multiplier",
+        "Tolerance"
+      ],
+      "rows": [
+        [
+          "Black",
+          "0",
+          "x 1",
+          "—"
+        ],
+        [
+          "Brown",
+          "1",
+          "x 10",
+          "±1 %"
+        ],
+        [
+          "Red",
+          "2",
+          "x 100",
+          "±2 %"
+        ],
+        [
+          "Orange",
+          "3",
+          "x 1 000",
+          "—"
+        ],
+        [
+          "Yellow",
+          "4",
+          "x 10 000",
+          "—"
+        ],
+        [
+          "Green",
+          "5",
+          "x 100 000",
+          "±0.5 %"
+        ],
+        [
+          "Blue",
+          "6",
+          "x 1 000 000",
+          "—"
+        ],
+        [
+          "Violet",
+          "7",
+          "—",
+          "—"
+        ],
+        [
+          "Grey",
+          "8",
+          "—",
+          "—"
+        ],
+        [
+          "White",
+          "9",
+          "—",
+          "—"
+        ],
+        [
+          "Gold",
+          "—",
+          "x 0.1",
+          "±5 %"
+        ],
+        [
+          "Silver",
+          "—",
+          "x 0.01",
+          "±10 %"
+        ]
+      ],
+      "illustrative": true
+    },
+    {
+      "id": "ef3-b05",
+      "type": "guidedCalculation",
+      "heading": "Guided practice: resistance of a copper wire",
+      "prompt": "Calculate the resistance of a length of commercial copper wire from its resistivity, length and cross-sectional area. Change the inputs to see how R responds to length and area.",
+      "inputs": [
+        {
+          "key": "rho",
+          "label": "Resistivity rho",
+          "value": 1.724e-8,
+          "unit": "Ω·m"
+        },
+        {
+          "key": "len",
+          "label": "Length L",
+          "value": 10,
+          "unit": "m"
+        },
+        {
+          "key": "area",
+          "label": "Cross-sectional area A",
+          "value": 0.000001,
+          "unit": "m^2"
+        }
+      ],
+      "steps": [
+        "Substitute into R = rho * L / A.",
+        "Check the powers of ten carefully.",
+        "Judge plausibility: a metre of 1 mm^2 copper is about 0.017 Ω."
+      ],
+      "answer": "R = 1.724e-8 * 10 / 1.0e-6 = 0.1724 Ω for 10 m of 1 mm^2 copper.",
+      "numericAnswer": 0.1724,
+      "toleranceValue": 0.01,
+      "answerUnit": "Ω",
+      "recompute": "rho * len / area"
+    },
+    {
+      "id": "ef3-b06",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef3-q1",
+          "question": "A wire's length is doubled and its cross-sectional area is doubled. Its resistance:",
+          "options": [
+            "doubles",
+            "halves",
+            "stays the same",
+            "quadruples"
+          ],
+          "correctIndex": 2,
+          "explanation": "R is proportional to L and inversely proportional to A; doubling both leaves R unchanged.",
+          "hints": [
+            "R = rho*L/A.",
+            "Both L and A double.",
+            "The two effects cancel."
+          ],
+          "misconceptions": {
+            "0": "The area change also matters.",
+            "1": "The length change also matters.",
+            "3": "Doubling both cancels."
+          },
+          "assesses": [
+            "ef3-obj-2"
+          ]
+        },
+        {
+          "id": "ef3-q2",
+          "question": "Which material property determines the resistance of a unit cube of a material?",
+          "options": [
+            "Conductance",
+            "Resistivity",
+            "Resistance",
+            "Temperature"
+          ],
+          "correctIndex": 1,
+          "explanation": "Resistivity is the resistance of a unit cube between opposite faces; it is a material property.",
+          "hints": [
+            "Resistance depends on shape too.",
+            "The unit-cube resistance is a material property.",
+            "Resistivity has units of ohm-metre."
+          ],
+          "misconceptions": {
+            "0": "Conductance is the reciprocal, not the unit-cube resistance.",
+            "2": "Resistance depends on shape, not just material.",
+            "3": "Temperature affects resistivity but is not the property itself."
+          },
+          "assesses": [
+            "ef3-obj-1"
+          ]
+        },
+        {
+          "id": "ef3-q3",
+          "question": "For a typical metal, as temperature rises its resistance:",
+          "options": [
+            "falls",
+            "rises",
+            "stays constant",
+            "first rises then always falls"
+          ],
+          "correctIndex": 1,
+          "explanation": "Most metals have a positive temperature coefficient: lattice vibration increases with temperature and resistance rises.",
+          "hints": [
+            "Think of lattice vibration.",
+            "alpha is positive for metals.",
+            "Some semiconductors have negative alpha, but not metals."
+          ],
+          "misconceptions": {
+            "0": "A negative coefficient is a semiconductor behaviour, not typical metals.",
+            "2": "Temperature clearly changes resistance.",
+            "3": "Metals do not fall at high temperature."
+          },
+          "assesses": [
+            "ef3-obj-3"
+          ]
+        },
+        {
+          "id": "ef3-q4",
+          "question": "A resistor has bands brown (1), black (0), red (x100). Its value is:",
+          "options": [
+            "10 Ω",
+            "100 Ω",
+            "1000 Ω (1 kΩ)",
+            "102 Ω"
+          ],
+          "correctIndex": 2,
+          "explanation": "Brown=1, black=0 gives '10', multiplied by red (x100) = 1000 Ω.",
+          "hints": [
+            "Read digits then multiplier.",
+            "Brown-black is 10.",
+            "Red is x100."
+          ],
+          "misconceptions": {
+            "0": "Forgetting the multiplier gives 10.",
+            "1": "Using x10 instead of x100 gives 100.",
+            "3": "102 would be brown-black-red interpreted as digits, but red is the multiplier."
+          },
+          "assesses": [
+            "ef3-obj-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef3-b07",
+      "type": "openResponse",
+      "heading": "Applied reasoning: choose a conductor",
+      "prompt": "You must connect a load to a supply with a 10 m run of copper wire. Explain: (1) how you would calculate the wire's resistance and why a thicker wire has less resistance; (2) how the wire's resistance affects the voltage the load actually receives; and (3) why resistance measurements should be taken at a known temperature. Show a sample calculation for 10 m of 1 mm^2 copper (rho = 1.724e-8 ohm-metre).",
+      "assesses": [
+        "ef3-obj-1",
+        "ef3-obj-2",
+        "ef3-obj-3"
+      ],
+      "criteria": [
+        "States R = rho*L/A and computes ~0.172 Ω for the example.",
+        "Explains the inverse area dependence.",
+        "Relates wire resistance to voltage lost in the run (anticipates ef-l6).",
+        "Notes that resistivity depends on temperature."
+      ],
+      "minWords": 80
+    },
+    {
+      "id": "ef3-b08",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "Resistance is opposition to current; resistivity is the material property behind it.",
+        "R = rho*L/A: resistance grows with length and falls with area.",
+        "Most metals have a positive temperature coefficient; resistance rises when hot.",
+        "The four-band colour code encodes value, multiplier and tolerance."
+      ],
+      "nextSteps": [
+        "Continue to Ohm's law to relate voltage, current and resistance quantitatively."
+      ]
+    },
+    {
+      "id": "ef3-b09",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.1",
+          "objectiveIds": [
+            "ef3-obj-1",
+            "ef3-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Defines resistance/resistivity and predicts temperature effects."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "ef3-obj-2",
+            "ef3-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculates R = rho*L/A and reads the resistor colour code."
+        }
+      ]
+    },
+    {
+      "id": "ef3-b10",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L1: circuit fundamentals",
+          "identifier": "Electronics_L1.pdf — DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Circuit fundamentals lecture: resistance, resistivity, temperature coefficient, resistor types and colour code."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Passive electronic components",
+          "identifier": "2 Passive electronic components-2.pdf — DOC-79D7B74C0C55 (sha256 79d7b74c0c55912e...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Passive electronic components lecture."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Resistance, resistivity and the colour code."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L1: circuit fundamentals",
+      "identifier": "Electronics_L1.pdf — DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Circuit fundamentals lecture: resistance, resistivity, temperature coefficient, resistor types and colour code."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Passive electronic components",
+      "identifier": "2 Passive electronic components-2.pdf — DOC-79D7B74C0C55 (sha256 79d7b74c0c55912e...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Passive electronic components lecture."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Resistance, resistivity and the colour code."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l3",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original explanation linking resistivity to geometry and temperature.",
+      "Colour-code table reproduced from the industry convention."
+    ],
+    "verificationNotes": [
+      "0.1724 Ω for 10 m of 1 mm^2 copper recomputed (1/58 Ω per metre per mm^2).",
+      "Colour-code values are the standard four-band convention."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "R = rho*L/A.",
+      "Temperature dependence of resistivity (positive coefficient for metals)."
+    ],
+    "educationalModels": [
+      "Uniform conductor with even current distribution.",
+      "Linear temperature approximation R(T) = R0*(1 + alpha*deltaT)."
+    ],
+    "illustrativeData": [
+      "Copper rho = 1.724e-8 ohm-metre (IACS value).",
+      "The colour-code table (industry convention)."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Resistor values follow standard E-series; verify against the part's datasheet."
+    ]
+  }
+}

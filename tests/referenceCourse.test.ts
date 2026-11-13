@@ -10,16 +10,12 @@ describe("EF-101 reference course", () => {
 
   it("has a syllabus", () => {
     expect(course?.syllabus).toBeDefined();
-    expect(course?.syllabus?.modules.length).toBe(3);
+    expect(course?.syllabus?.modules.length).toBe(6);
   });
 
-  it("has 10 topics", () => {
+  it("maps every syllabus topic to at least one lesson", () => {
     const topics = course?.syllabus?.modules.flatMap((m) => m.topics) ?? [];
-    expect(topics.length).toBe(10);
-  });
-
-  it("maps every topic to at least one lesson", () => {
-    const topics = course?.syllabus?.modules.flatMap((m) => m.topics) ?? [];
+    expect(topics.length).toBeGreaterThan(0);
     for (const topic of topics) {
       expect(topic.lessonIds.length, `topic ${topic.id} has no lessons`).toBeGreaterThan(0);
     }

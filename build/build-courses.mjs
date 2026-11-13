@@ -127,6 +127,8 @@ const BLOCK_ORDER = [
   "table",
   "datasheet",
   "experiment",
+  "simulation",
+  "circuit",
   "guidedCalculation",
   "scenario",
   "practical",
@@ -225,6 +227,15 @@ function buildLessonDocument(course, module, lesson) {
     prerequisites: lesson.prerequisites ?? [],
     objectives,
     blocks: orderBlocks(blocks),
+    // A lesson may declare an explicit learning journey. When it does, the
+    // builder carries it through so the experience renderer presents the
+    // authored sequence rather than deriving one from block order. The block
+    // ids in `experiences.blockIds` are the authored ids, which ensureBlockIds
+    // preserves, so the two stay consistent by construction.
+    ...(Array.isArray(lesson.experiences) && lesson.experiences.length
+      ? { experiences: lesson.experiences }
+      : {}),
+    ...(lesson.instructionalPattern ? { instructionalPattern: lesson.instructionalPattern } : {}),
     references,
     provenance,
     review: {
@@ -279,6 +290,15 @@ function buildCourse(spec) {
       ...course.vector,
       sourceDocuments: resolveSourceDocuments(course.vector.sourceDocuments ?? []),
     },
+    // Academic-identity extensions the course page renders. Optional in the
+    // schema; carried through when the specification declares them.
+    ...(course.code ? { code: course.code } : {}),
+    ...(course.subjectCategory ? { subjectCategory: course.subjectCategory } : {}),
+    ...(course.academicLevel ? { academicLevel: course.academicLevel } : {}),
+    ...(course.requiredEquipment ? { requiredEquipment: course.requiredEquipment } : {}),
+    ...(course.requiredSoftware ? { requiredSoftware: course.requiredSoftware } : {}),
+    ...(course.assessmentMethodology ? { assessmentMethodology: course.assessmentMethodology } : {}),
+    ...(course.syllabus ? { syllabus: course.syllabus } : {}),
   };
 }
 

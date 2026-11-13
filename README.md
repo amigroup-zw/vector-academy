@@ -16,7 +16,7 @@ competencies and twelve pathway stages.
 
 | Course | Level | Strand | Lessons |
 |---|---|---|---|
-| Electrical Fundamentals and Safe Fault-Finding | 1 | Electrical science & mathematics | 10 |
+| Electrical Fundamentals | 1 | Electrical science & mathematics | 23 |
 | Network Analysis Fundamentals (DC) | 1 | Electrical science & mathematics | 8 |
 | DC Power Systems and Batteries | 1 | Fault diagnosis & repair | 12 |
 | Measurement and Instrumentation | 1 | Measurement & instrumentation | 9 |

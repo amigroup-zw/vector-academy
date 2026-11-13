@@ -1,324 +1,403 @@
 {
   "id": "electrical-fundamentals",
-  "title": "Electrical Fundamentals and Safe Fault-Finding",
-  "description": "Foundations of DC circuits, measurement technique and safe fault-finding using a 12 V lamp circuit.",
+  "title": "Electrical Fundamentals",
+  "description": "The foundation of the Vector programme: the physical meaning, mathematics and measurement practice of direct-current circuits. From charge, current, voltage and Ohm's law through series/parallel networks, Kirchhoff's laws, network theorems and safe measurement, to practical fault-finding. Built from the VECTOR 'Electronics L1/L2' lecture sequence (Boylestad) and the electronics laboratory handouts, with cross-checked textbook references.",
   "difficulty": "beginner",
   "outcomes": [
-    "Explain voltage, current, resistance and power in a DC circuit",
-    "Analyse simple series circuits",
-    "Use a multimeter correctly for voltage and continuity/resistance",
-    "Perform a simplified safe-isolation sequence before resistance testing",
-    "Diagnose an open-circuit fault using evidence",
-    "Repair and verify a simple DC circuit"
+    "Explain charge, current, voltage, resistance, conductance, power and energy physically, state their SI units, and apply Ohm's law and the power equations to resistive DC circuits",
+    "Analyse series, parallel and series-parallel DC networks, including equivalent resistance, voltage/current division and the effect of real source internal resistance",
+    "State Kirchhoff's current and voltage laws, connect them to charge and energy conservation, and apply nodal and mesh analysis to multi-loop DC circuits",
+    "Apply superposition, Thevenin's and Norton's theorems and source transformation to reduce a network for analysis",
+    "Select and use a multimeter correctly for DC voltage, current, resistance and continuity, and explain meter loading and ideal-versus-real instrument behaviour",
+    "Explain the safe-isolation sequence and state when resistance and continuity testing is valid",
+    "Recognise the measurement signatures of open, short and high-resistance faults and diagnose a simple DC fault from evidence",
+    "State assumptions, check units and plausibility, and justify engineering conclusions from calculations and measurements"
   ],
   "prerequisites": [
-    "Basic mathematics",
+    "Arithmetic, basic algebra and scientific (powers-of-ten) notation",
+    "SI units and prefixes (k, M, m, micro, n) and conversion between them",
     "No prior electrical experience required"
   ],
-  "estimatedHours": 4,
+  "estimatedHours": 28,
   "modules": [
     {
       "id": "ef-m1",
-      "title": "Module 1 — Circuit Fundamentals",
-      "description": "Core concepts and simple DC circuits.",
+      "title": "Module 1 — Electrical Quantities, Ohm's Law and Power",
+      "description": "The physical meaning of the fundamental electrical quantities, Ohm's law, and how electrical power and energy behave in a DC circuit.",
       "lessons": [
         {
           "id": "ef-l1",
-          "title": "Introduction to Electrical Circuits",
+          "title": "Charge, Current and the Closed Circuit",
           "type": "lesson",
           "content": "",
           "outcomes": [
-            "Describe the parts of a simple DC circuit",
-            "Explain why a break stops current"
+            "Define charge and current physically and state correct SI units",
+            "Calculate charge, current and time with I = Q/t",
+            "Explain why a complete conducting loop is required for sustained current"
           ],
           "knowledgeChecks": [],
-          "estimatedMinutes": 10,
-          "contentRef": "electrical-fundamentals-l1",
-          "topicId": "ef-t1-1",
-          "prerequisites": [],
-          "assessmentRefs": [],
-          "sourceRefs": [
-            "DOC-VP001-CURRICULUM",
-            "DOC-VP001-COMPETENCY",
-            "DOC-VP001-ASSESSMENT"
-          ]
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l1"
         },
         {
           "id": "ef-l2",
-          "title": "Voltage, Current, Resistance and Power",
+          "title": "Voltage, Potential Difference and Energy",
           "type": "lesson",
           "content": "",
           "outcomes": [
-            "State Ohm's law",
-            "Calculate resistance from voltage and power"
+            "Define voltage as energy per unit charge and state its unit",
+            "Calculate energy and charge with V = W/Q",
+            "Explain why voltage is measured across points, not 'through' them"
           ],
-          "knowledgeChecks": [
-            {
-              "id": "kc1",
-              "question": "A 12 V, 21 W lamp is modelled as a resistor. What is its resistance?",
-              "options": [
-                "0.57 ohm",
-                "6.86 ohm",
-                "12 ohm",
-                "252 ohm"
-              ],
-              "correctIndex": 1,
-              "explanation": "R = V^2 / P = 144 / 21 = 6.86 ohm."
-            }
-          ],
-          "estimatedMinutes": 15,
-          "contentRef": "electrical-fundamentals-l2",
-          "topicId": "ef-t1-2",
-          "prerequisites": [],
-          "assessmentRefs": [],
-          "sourceRefs": [
-            "DOC-VP001-CURRICULUM",
-            "DOC-VP001-COMPETENCY",
-            "DOC-VP001-ASSESSMENT"
-          ]
+          "knowledgeChecks": [],
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l2"
         },
         {
           "id": "ef-l3",
-          "title": "Understanding Series Circuits",
+          "title": "Resistance, Resistivity and Real Components",
           "type": "lesson",
           "content": "",
           "outcomes": [
-            "Calculate total series resistance",
-            "Explain the effect of an open component"
+            "Define resistance and resistivity and state their units",
+            "Calculate resistance from resistivity, length and area",
+            "Predict how resistance changes with temperature",
+            "Read a resistor colour code and select a standard value"
           ],
-          "knowledgeChecks": [
-            {
-              "id": "kc2",
-              "question": "In a series circuit, if one lamp filament breaks, what happens?",
-              "options": [
-                "Only that lamp stops",
-                "All components stop",
-                "Current increases",
-                "Voltage doubles"
-              ],
-              "correctIndex": 1,
-              "explanation": "An open in series breaks the only current path."
-            }
-          ],
-          "estimatedMinutes": 15,
-          "contentRef": "electrical-fundamentals-l3",
-          "topicId": "ef-t1-3",
-          "prerequisites": [],
-          "assessmentRefs": [],
-          "sourceRefs": [
-            "DOC-VP001-CURRICULUM",
-            "DOC-VP001-COMPETENCY",
-            "DOC-VP001-ASSESSMENT"
-          ]
+          "knowledgeChecks": [],
+          "estimatedMinutes": 50,
+          "contentRef": "electrical-fundamentals-ef-l3"
         },
         {
           "id": "ef-l4",
-          "title": "Understanding Electrical Components",
+          "title": "Ohm's Law and Conductance",
           "type": "lesson",
           "content": "",
           "outcomes": [
-            "Identify common DC components",
-            "Explain fuse purpose"
+            "State Ohm's law and conductance",
+            "Apply V = I*R to solve resistive circuit problems",
+            "Distinguish ohmic from non-ohmic behaviour"
           ],
           "knowledgeChecks": [],
-          "estimatedMinutes": 10,
-          "contentRef": "electrical-fundamentals-l4",
-          "topicId": "ef-t1-4",
-          "prerequisites": [],
-          "assessmentRefs": [],
-          "sourceRefs": [
-            "DOC-VP001-CURRICULUM",
-            "DOC-VP001-COMPETENCY",
-            "DOC-VP001-ASSESSMENT"
-          ]
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l4"
+        },
+        {
+          "id": "ef-l5",
+          "title": "Power, Energy and Heating",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Define power and energy and state their units",
+            "Apply P = V*I = I^2*R = V^2/R and E = P*t",
+            "Select a resistor value and power rating with derating"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l5"
         }
       ]
     },
     {
       "id": "ef-m2",
-      "title": "Module 2 — Measurement and Safety",
-      "description": "Using a multimeter and safe isolation.",
+      "title": "Module 2 — Series and Parallel Circuits",
+      "description": "Combining resistors: series, parallel and mixed networks, the divider rules, and how a real source behaves when loaded.",
       "lessons": [
         {
-          "id": "ef-l5",
-          "title": "Introduction to Voltage Measurement",
-          "type": "lesson",
-          "content": "",
-          "outcomes": [
-            "Measure DC voltage correctly",
-            "Understand meter loading"
-          ],
-          "knowledgeChecks": [
-            {
-              "id": "kc3",
-              "question": "To measure battery voltage, where should the probes go?",
-              "options": [
-                "Both on the same terminal",
-                "Red on positive, black on negative",
-                "Across the lamp only",
-                "Across an open switch"
-              ],
-              "correctIndex": 1,
-              "explanation": "Voltage is measured between positive and negative terminals."
-            }
-          ],
-          "estimatedMinutes": 15,
-          "contentRef": "electrical-fundamentals-l5",
-          "topicId": "ef-t2-1",
-          "prerequisites": [],
-          "assessmentRefs": [],
-          "sourceRefs": [
-            "DOC-VP001-CURRICULUM",
-            "DOC-VP001-COMPETENCY",
-            "DOC-VP001-ASSESSMENT"
-          ]
-        },
-        {
           "id": "ef-l6",
-          "title": "Continuity and Resistance Measurement",
+          "title": "Series Circuits and the Voltage Divider",
           "type": "lesson",
           "content": "",
           "outcomes": [
-            "Explain when resistance measurement is valid",
-            "Interpret continuity results"
+            "Calculate total series resistance",
+            "Apply the voltage divider rule",
+            "Explain the effect of an open component in series"
           ],
           "knowledgeChecks": [],
-          "estimatedMinutes": 15,
-          "contentRef": "electrical-fundamentals-l6",
-          "topicId": "ef-t2-2",
-          "prerequisites": [],
-          "assessmentRefs": [],
-          "sourceRefs": [
-            "DOC-VP001-CURRICULUM",
-            "DOC-VP001-COMPETENCY",
-            "DOC-VP001-ASSESSMENT"
-          ]
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l6"
         },
         {
           "id": "ef-l7",
-          "title": "Safe Isolation Principles",
+          "title": "Parallel Circuits and the Current Divider",
           "type": "lesson",
           "content": "",
           "outcomes": [
-            "Describe the isolation sequence",
-            "Distinguish switching off from verifying safety"
+            "Calculate equivalent resistance of parallel resistors",
+            "Apply the current divider rule",
+            "Explain how a short across a branch behaves"
           ],
-          "knowledgeChecks": [
-            {
-              "id": "kc4",
-              "question": "Which step must occur before resistance testing?",
-              "options": [
-                "Replacing the fuse",
-                "Verifying absence of voltage",
-                "Measuring lamp voltage",
-                "Closing the switch"
-              ],
-              "correctIndex": 1,
-              "explanation": "Resistance testing requires verified isolation."
-            }
+          "knowledgeChecks": [],
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l7"
+        },
+        {
+          "id": "ef-l8",
+          "title": "Series-Parallel Networks and Equivalent Resistance",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Identify series and parallel sub-networks",
+            "Reduce a mixed network to an equivalent resistance",
+            "Recover individual voltages and currents after reduction"
           ],
-          "estimatedMinutes": 15,
-          "contentRef": "electrical-fundamentals-l7",
-          "topicId": "ef-t2-3",
-          "prerequisites": [],
-          "assessmentRefs": [],
-          "sourceRefs": [
-            "DOC-VP001-CURRICULUM",
-            "DOC-VP001-COMPETENCY",
-            "DOC-VP001-ASSESSMENT"
-          ]
+          "knowledgeChecks": [],
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l8"
+        },
+        {
+          "id": "ef-l9",
+          "title": "Real Sources, Internal Resistance and Loading",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Explain EMF versus terminal voltage",
+            "Calculate terminal voltage under load",
+            "State the maximum power transfer condition"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l9"
         }
       ]
     },
     {
       "id": "ef-m3",
-      "title": "Module 3 — Practical Fault-Finding",
-      "description": "Apply skills in a simulator.",
+      "title": "Module 3 — Kirchhoff's Laws and Analysis Methods",
+      "description": "The conservation laws behind all network analysis, and the systematic nodal and mesh methods built on them.",
       "lessons": [
         {
-          "id": "ef-l8",
-          "title": "Guided 12 V DC Lamp Laboratory",
-          "type": "lab",
-          "content": "A 12 V lamp circuit has stopped working. The fault is unknown. Use measurements and safe isolation to find and repair it.",
+          "id": "ef-l10",
+          "title": "Kirchhoff's Current Law",
+          "type": "lesson",
+          "content": "",
           "outcomes": [
-            "Diagnose an open-circuit fault",
+            "State Kirchhoff's current law",
+            "Write and solve a node current equation",
+            "Connect KCL to charge conservation"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 50,
+          "contentRef": "electrical-fundamentals-ef-l10"
+        },
+        {
+          "id": "ef-l11",
+          "title": "Kirchhoff's Voltage Law",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "State Kirchhoff's voltage law",
+            "Write and solve a loop equation",
+            "Connect KVL to energy conservation"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 50,
+          "contentRef": "electrical-fundamentals-ef-l11"
+        },
+        {
+          "id": "ef-l12",
+          "title": "Nodal Analysis",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Choose a reference node and write node equations",
+            "Solve a two-node network for the node voltage",
+            "Recover branch currents from node voltages"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l12"
+        },
+        {
+          "id": "ef-l13",
+          "title": "Mesh Analysis",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Assign mesh currents to independent loops",
+            "Write and solve mesh equations",
+            "Recover branch currents from mesh currents"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l13"
+        }
+      ]
+    },
+    {
+      "id": "ef-m4",
+      "title": "Module 4 — Network Theorems",
+      "description": "Superposition for linear networks, and the equivalent-source reductions of Thevenin and Norton.",
+      "lessons": [
+        {
+          "id": "ef-l14",
+          "title": "Superposition",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "State the conditions for superposition",
+            "De-activate sources correctly",
+            "Superpose contributions to a branch quantity"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 50,
+          "contentRef": "electrical-fundamentals-ef-l14"
+        },
+        {
+          "id": "ef-l15",
+          "title": "Thevenin's Theorem",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "State Thevenin's theorem",
+            "Find the Thevenin voltage and resistance",
+            "Use the Thevenin equivalent to analyse a load"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l15"
+        },
+        {
+          "id": "ef-l16",
+          "title": "Norton's Theorem and Source Transformation",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "State Norton's theorem",
+            "Compute the Norton current and resistance",
+            "Convert between Thevenin and Norton forms"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l16"
+        }
+      ]
+    },
+    {
+      "id": "ef-m5",
+      "title": "Module 5 — Measurement and Safe Working",
+      "description": "How to measure DC quantities correctly, why meters load circuits, and the safe-isolation sequence that gates all resistance work.",
+      "lessons": [
+        {
+          "id": "ef-l17",
+          "title": "Voltage and Current Measurement and Meter Loading",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Explain voltmeter and ammeter connection",
+            "Calculate meter loading error",
+            "Explain ideal versus real instrument behaviour"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 55,
+          "contentRef": "electrical-fundamentals-ef-l17"
+        },
+        {
+          "id": "ef-l18",
+          "title": "Resistance, Continuity and the Multimeter",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Explain the ohmmeter principle",
+            "State when resistance testing is valid",
+            "Interpret continuity and resistance readings"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 50,
+          "contentRef": "electrical-fundamentals-ef-l18"
+        },
+        {
+          "id": "ef-l19",
+          "title": "Safe Isolation and Electrical Safety Principles",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Describe the safe-isolation sequence",
+            "Distinguish switching off from verifying dead",
+            "Explain the prove-test-prove method"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 50,
+          "contentRef": "electrical-fundamentals-ef-l19"
+        }
+      ]
+    },
+    {
+      "id": "ef-m6",
+      "title": "Module 6 — Practical Competence and the Engineering Challenge",
+      "description": "Two laboratories, an independent engineering challenge and the course assessment bring theory, measurement and safety together.",
+      "lessons": [
+        {
+          "id": "ef-l20",
+          "title": "Laboratory: Verify Ohm's Law and the Divider",
+          "type": "lab",
+          "content": "",
+          "outcomes": [
+            "Predict current and voltage before measuring",
+            "Compare predicted and measured values",
+            "Explain discrepancies between theory and measurement"
+          ],
+          "knowledgeChecks": [],
+          "labId": "electronics",
+          "estimatedMinutes": 60,
+          "contentRef": "electrical-fundamentals-ef-l20"
+        },
+        {
+          "id": "ef-l21",
+          "title": "Laboratory: Fault-Find an Open Circuit",
+          "type": "lab",
+          "content": "",
+          "outcomes": [
+            "Apply the safe-isolation sequence",
+            "Diagnose an open circuit from measurement evidence",
             "Repair and verify operation"
           ],
           "knowledgeChecks": [],
           "labId": "lamp-12v-open-fuse",
-          "estimatedMinutes": 30,
-          "topicId": "ef-t3-1",
-          "prerequisites": [],
-          "assessmentRefs": [],
-          "sourceRefs": [
-            "DOC-VP001-CURRICULUM",
-            "DOC-VP001-COMPETENCY",
-            "DOC-VP001-ASSESSMENT"
-          ]
+          "estimatedMinutes": 45,
+          "contentRef": "electrical-fundamentals-ef-l21"
         },
         {
-          "id": "ef-l9",
-          "title": "Independent Fault-Finding Challenge",
-          "type": "lab",
-          "content": "Repeat the fault-finding exercise with less guidance. Record your reasoning and measurements.",
+          "id": "ef-l22",
+          "title": "Final Engineering Challenge",
+          "type": "lesson",
+          "content": "",
           "outcomes": [
-            "Work independently",
-            "Justify diagnosis with evidence"
+            "Design a resistive circuit to meet a specification",
+            "Diagnose a faulty circuit from measurements",
+            "Justify engineering decisions with calculation and evidence"
           ],
           "knowledgeChecks": [],
-          "labId": "lamp-12v-open-fuse",
-          "estimatedMinutes": 25,
-          "topicId": "ef-t3-2",
-          "prerequisites": [],
-          "assessmentRefs": [],
-          "sourceRefs": [
-            "DOC-VP001-CURRICULUM",
-            "DOC-VP001-COMPETENCY",
-            "DOC-VP001-ASSESSMENT"
-          ]
+          "estimatedMinutes": 60,
+          "contentRef": "electrical-fundamentals-ef-l22"
         },
         {
-          "id": "ef-l10",
-          "title": "Final Knowledge and Practical Assessment",
+          "id": "ef-l23",
+          "title": "Course Assessment",
           "type": "assessment",
-          "content": "Complete the knowledge checks and practical assessment. Your score combines diagnosis, method and safety.",
+          "content": "",
           "outcomes": [
-            "Demonstrate integrated understanding"
+            "Demonstrate integrated understanding of DC circuit theory",
+            "Solve calculations across the course topics",
+            "Diagnose a fault and justify the conclusion"
           ],
-          "knowledgeChecks": [
-            {
-              "id": "kc5",
-              "question": "Which measurement best confirms an open fuse (after isolation)?",
-              "options": [
-                "12 V across battery",
-                "No continuity through fuse",
-                "Lamp is bright",
-                "Switch is closed"
-              ],
-              "correctIndex": 1,
-              "explanation": "An open fuse shows no continuity."
-            }
-          ],
-          "estimatedMinutes": 20,
-          "topicId": "ef-t3-3",
-          "prerequisites": [],
-          "assessmentRefs": [],
-          "sourceRefs": [
-            "DOC-VP001-CURRICULUM",
-            "DOC-VP001-COMPETENCY",
-            "DOC-VP001-ASSESSMENT"
-          ]
+          "knowledgeChecks": [],
+          "estimatedMinutes": 45,
+          "contentRef": "electrical-fundamentals-ef-l23"
         }
       ]
     }
   ],
   "reviewer": "unreviewed",
   "reviewDate": "2026-11-12",
-  "reviewVersion": "1.0.0",
+  "reviewVersion": "3.0.0",
   "technicalReferences": [
-    "Simplified educational DC circuit model"
+    "Boylestad, R. L.; Olivari, B. A. — Introductory Circuit Analysis, 14th ed., Pearson, 2023 (source of the L1/L2 lecture sequence)",
+    "Floyd, T. L.; Buchla, D. M. — Principles of Electric Circuits: Conventional Current Version, 10th ed., Pearson, 2021",
+    "Hughes, E.; Hiley, J.; Brown, K.; Smith, I. M. — Hughes Electrical and Electronic Technology, 12th ed., Pearson, 2016",
+    "VECTOR source library: Electronics L1 and L2 lectures (DOC-1D8197A36CC3, DOC-1F313557581E)"
   ],
-  "limitationNotice": "Educational content. Not a professional qualification.",
+  "limitationNotice": "Educational content derived from third-party teaching material held in the VECTOR source library and from cited textbooks. Component values used in examples are illustrative, not manufacturer specifications. Completion evidences knowledge and simulated performance only; it does not evidence practical competence and does not authorise work on live systems.",
   "vector": {
     "level": 1,
     "strand": "S1 Electrical science & mathematics",
@@ -330,21 +409,87 @@
     ],
     "deliveryTier": "Tier 1 - Vector Engine scenario",
     "licensingCategory": "B - reference/link/verify",
-    "jurisdictionNote": "This course teaches hazard recognition and the principles of safe isolation. It does not describe a binding duty in any jurisdiction and does not authorise work on live systems. Safe-isolation duties, proving dead and any permit or lockout requirement are governed by local regulation, by the standard adopted in your jurisdiction and by your employer's procedures. Confirm what applies where you work before you carry out any task described here.",
+    "jurisdictionNote": "This course teaches hazard recognition and the principles of safe isolation. It does not describe a binding duty in any jurisdiction and does not authorise work on live systems. Safe-isolation duties, proving dead, and any permit or lockout requirement are governed by local regulation, by the standard adopted in your jurisdiction and by your employer's procedures. Confirm what applies where you work before you carry out any task described here.",
     "competencyIds": [
       "C1.1",
       "C1.2",
-      "C3.2",
+      "C1.4",
+      "C1.5",
       "C5.1",
       "C5.2",
+      "C3.2",
       "C6.1",
       "C6.2",
       "C6.8"
     ],
     "sourceDocuments": [
       {
+        "documentId": "DOC-1D8197A36CC3",
+        "filename": "Electronics_L1.pdf",
+        "subject": "electronics",
+        "sha256": "1d8197a36cc3425c7954348e573e6512a1797b08f3f04c241899d10f9f733cb3",
+        "pages": [],
+        "usage": "primary-source",
+        "verified": "full-text-verified",
+        "access": "library"
+      },
+      {
+        "documentId": "DOC-1F313557581E",
+        "filename": "Electronics_L2.pdf",
+        "subject": "electronics",
+        "sha256": "1f313557581e584d171d17b032ea2f172857a299c518bb3ae221c38f1219a639",
+        "pages": [],
+        "usage": "primary-source",
+        "verified": "full-text-verified",
+        "access": "library"
+      },
+      {
+        "documentId": "DOC-169FE0480D71",
+        "filename": "Electronics Laboratory.pdf",
+        "subject": "electronics",
+        "sha256": "169fe0480d71fe67874320a161fcd0f62109ae1aecbf30e7b8fde4eb0016a75e",
+        "pages": [],
+        "usage": "reference",
+        "verified": "title-verified",
+        "access": "library"
+      },
+      {
+        "documentId": "DOC-79D7B74C0C55",
+        "filename": "2 Passive electronic components-2.pdf",
+        "subject": "Electronic Components and Sensors",
+        "sha256": "79d7b74c0c55912ec1a37f0846b7e7ebf21cdf0d530d41abf305c949d442414f",
+        "pages": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          12,
+          13,
+          14
+        ],
+        "usage": "primary-source",
+        "verified": "full-text-verified",
+        "access": "library"
+      },
+      {
+        "documentId": "DOC-12F5D4A7B9E6",
+        "filename": "05 - Non-linear elements .pdf",
+        "subject": "electronics",
+        "sha256": "12f5d4a7b9e643db59345bc948b9b37d85561303dd7d814d3aefe798f121762e",
+        "pages": [
+          1,
+          2,
+          3
+        ],
+        "usage": "laboratory-procedure",
+        "verified": "full-text-verified",
+        "access": "library"
+      },
+      {
         "documentId": "DOC-VP001-CURRICULUM",
-        "label": "VECTOR curriculum blueprint",
         "filename": "research/VECTOR_CURRICULUM_BLUEPRINT.md",
         "subject": "VECTOR Phase 1 research",
         "sha256": "42058c8deeb71ce5a2be76d58142e25faa720339fed9abc6ef9ef065b185ac81",
@@ -355,7 +500,6 @@
       },
       {
         "documentId": "DOC-VP001-COMPETENCY",
-        "label": "VECTOR competency framework",
         "filename": "research/VECTOR_COMPETENCY_FRAMEWORK.md",
         "subject": "VECTOR Phase 1 research",
         "sha256": "09d4720a39f50de6562118a29e91aa3fee3b7cb203115308625bac219c6af219",
@@ -366,10 +510,19 @@
       },
       {
         "documentId": "DOC-VP001-ASSESSMENT",
-        "label": "VECTOR assessment framework",
         "filename": "research/VECTOR_ASSESSMENT_FRAMEWORK.md",
         "subject": "VECTOR Phase 1 research",
         "sha256": "da88683ef9e92a28ed184a9ee400fa58c4c0643362be3cb71131039d84ae233d",
+        "pages": [],
+        "usage": "primary-source",
+        "verified": "full-text-verified",
+        "access": "open"
+      },
+      {
+        "documentId": "DOC-VP001-SAFETY",
+        "filename": "research/VECTOR_JURISDICTIONAL_SAFETY_MATRIX.md",
+        "subject": "VECTOR Phase 1 research",
+        "sha256": "cd83d951e7f1989a6c8f4d6a15b3d501184177ed865ac090ab9be600e94210e5",
         "pages": [],
         "usage": "primary-source",
         "verified": "full-text-verified",
@@ -378,264 +531,442 @@
     ]
   },
   "code": "EF-101",
-  "subjectCategory": "Electrical Engineering / Fundamentals",
+  "subjectCategory": "Electrical Engineering / Circuit Fundamentals",
   "academicLevel": "Foundation (Level 1)",
   "requiredEquipment": [
-    "12 V DC power supply",
-    "Digital multimeter",
-    "Lamp and fuse assembly",
-    "Connecting leads",
-    "Basic hand tools"
+    "Extra-low-voltage DC power supply (e.g. 12 V, current-limited)",
+    "Digital multimeter (voltage, current, resistance, continuity)",
+    "Resistors, lamp and fuse assembly, connecting leads",
+    "Basic hand tools (for supervised bench work only)"
   ],
   "requiredSoftware": [
     "Vector web/PWA shell"
   ],
-  "assessmentMethodology": "Knowledge checks, guided calculations, practical laboratory performance, final assessment",
+  "assessmentMethodology": "Diagnostic prerequisite check, knowledge checks with progressive hints and misconception feedback, guided calculations with recompute, interactive simulations and solver-backed circuit investigations, open responses with criteria, two scored laboratories (diagnosis/method/safety), a final engineering challenge and a course assessment.",
   "syllabus": {
     "modules": [
       {
         "number": 1,
-        "title": "Circuit Fundamentals",
-        "description": "Quantities, components and series/parallel circuit behaviour.",
-        "estimatedMinutes": 50,
+        "title": "Electrical Quantities, Ohm's Law and Power",
+        "description": "Charge, current, voltage, resistance and resistivity, Ohm's law and conductance, power and energy.",
+        "dependencies": [],
+        "outcomes": [
+          "Explain and apply the fundamental quantities and Ohm's law and power equations to DC circuits"
+        ],
         "topics": [
           {
             "id": "ef-t1-1",
             "number": "1.1",
-            "title": "Introduction to electrical circuits",
+            "title": "Charge, current and the closed circuit",
             "subtopics": [
-              "Charge, current, voltage and resistance",
-              "Circuit as a closed path"
+              "Charge and current",
+              "Conventional vs electron flow"
             ],
             "lessonIds": [
               "ef-l1"
             ],
-            "estimatedMinutes": 10,
-            "assessmentRefs": [],
             "sourceRefs": [
-              "DOC-VP001-CURRICULUM",
-              "DOC-VP001-COMPETENCY",
-              "DOC-VP001-ASSESSMENT"
+              "DOC-1D8197A36CC3"
             ]
           },
           {
             "id": "ef-t1-2",
             "number": "1.2",
-            "title": "Voltage, current, resistance and power",
+            "title": "Voltage and potential difference",
             "subtopics": [
-              "Ohm's law",
-              "Electrical power and energy"
+              "Energy per unit charge",
+              "EMF"
             ],
             "lessonIds": [
               "ef-l2"
             ],
-            "estimatedMinutes": 15,
-            "assessmentRefs": [],
             "sourceRefs": [
-              "DOC-VP001-CURRICULUM",
-              "DOC-VP001-COMPETENCY",
-              "DOC-VP001-ASSESSMENT"
+              "DOC-1D8197A36CC3"
             ]
           },
           {
             "id": "ef-t1-3",
             "number": "1.3",
-            "title": "Series circuits",
+            "title": "Resistance, resistivity and components",
             "subtopics": [
-              "Series resistance",
-              "Voltage and current in series"
+              "R = rho L/A",
+              "Temperature coefficient",
+              "Colour code"
             ],
             "lessonIds": [
               "ef-l3"
             ],
-            "estimatedMinutes": 15,
-            "assessmentRefs": [],
             "sourceRefs": [
-              "DOC-VP001-CURRICULUM",
-              "DOC-VP001-COMPETENCY",
-              "DOC-VP001-ASSESSMENT"
+              "DOC-1D8197A36CC3",
+              "DOC-79D7B74C0C55"
             ]
           },
           {
             "id": "ef-t1-4",
             "number": "1.4",
-            "title": "Electrical components",
+            "title": "Ohm's law and conductance",
             "subtopics": [
-              "Fuses, lamps, switches",
-              "Component behaviour"
+              "V = I R",
+              "Ohmic vs non-ohmic"
             ],
             "lessonIds": [
               "ef-l4"
             ],
-            "estimatedMinutes": 10,
-            "assessmentRefs": [],
             "sourceRefs": [
-              "DOC-VP001-CURRICULUM",
-              "DOC-VP001-COMPETENCY",
-              "DOC-VP001-ASSESSMENT"
+              "DOC-1D8197A36CC3"
             ]
-          }
-        ],
-        "practicalActivities": [],
-        "assessments": [],
-        "dependencies": [],
-        "outcomes": [
-          "Explain basic circuit quantities",
-          "Apply Ohm's law",
-          "Analyse simple series circuits"
-        ]
-      },
-      {
-        "number": 2,
-        "title": "Measurement and Safety",
-        "description": "Instrument technique and safe isolation.",
-        "estimatedMinutes": 45,
-        "topics": [
+          },
           {
-            "id": "ef-t2-1",
-            "number": "2.1",
-            "title": "Voltage measurement",
+            "id": "ef-t1-5",
+            "number": "1.5",
+            "title": "Power and energy",
             "subtopics": [
-              "Meter connection",
-              "Range and resolution"
+              "P = V I = I^2 R = V^2 / R",
+              "Energy and derating"
             ],
             "lessonIds": [
               "ef-l5"
             ],
-            "estimatedMinutes": 15,
-            "assessmentRefs": [],
             "sourceRefs": [
-              "DOC-VP001-CURRICULUM",
-              "DOC-VP001-COMPETENCY",
-              "DOC-VP001-ASSESSMENT"
+              "DOC-1D8197A36CC3"
+            ]
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "Series and Parallel Circuits",
+        "description": "Series circuits and the voltage divider, parallel circuits and the current divider, series-parallel reduction, real sources and loading.",
+        "dependencies": [
+          "ef-m1"
+        ],
+        "outcomes": [
+          "Analyse series, parallel and series-parallel resistive networks and the effect of source internal resistance"
+        ],
+        "topics": [
+          {
+            "id": "ef-t2-1",
+            "number": "2.1",
+            "title": "Series circuits and the voltage divider",
+            "subtopics": [
+              "Series resistance",
+              "Voltage divider rule"
+            ],
+            "lessonIds": [
+              "ef-l6"
+            ],
+            "sourceRefs": [
+              "DOC-1F313557581E"
             ]
           },
           {
             "id": "ef-t2-2",
             "number": "2.2",
-            "title": "Continuity and resistance measurement",
+            "title": "Parallel circuits and the current divider",
             "subtopics": [
-              "Continuity testing",
-              "Resistance measurement"
+              "Parallel resistance",
+              "Current divider rule"
             ],
             "lessonIds": [
-              "ef-l6"
+              "ef-l7"
             ],
-            "estimatedMinutes": 15,
-            "assessmentRefs": [],
             "sourceRefs": [
-              "DOC-VP001-CURRICULUM",
-              "DOC-VP001-COMPETENCY",
-              "DOC-VP001-ASSESSMENT"
+              "DOC-1F313557581E"
             ]
           },
           {
             "id": "ef-t2-3",
             "number": "2.3",
-            "title": "Safe isolation",
+            "title": "Series-parallel networks",
             "subtopics": [
-              "Identify, isolate, verify",
-              "Safety sequence"
-            ],
-            "lessonIds": [
-              "ef-l7"
-            ],
-            "estimatedMinutes": 15,
-            "assessmentRefs": [],
-            "sourceRefs": [
-              "DOC-VP001-CURRICULUM",
-              "DOC-VP001-COMPETENCY",
-              "DOC-VP001-ASSESSMENT"
-            ]
-          }
-        ],
-        "practicalActivities": [],
-        "assessments": [],
-        "dependencies": [
-          "ef-m1"
-        ],
-        "outcomes": [
-          "Measure voltage and resistance safely",
-          "Perform isolation sequence"
-        ]
-      },
-      {
-        "number": 3,
-        "title": "Practical Fault-Finding",
-        "description": "Apply measurement and safety in a fault-finding laboratory.",
-        "estimatedMinutes": 75,
-        "topics": [
-          {
-            "id": "ef-t3-1",
-            "number": "3.1",
-            "title": "Guided 12 V DC lamp laboratory",
-            "subtopics": [
-              "Fault location",
-              "Evidence recording"
+              "Reduction",
+              "Equivalent resistance"
             ],
             "lessonIds": [
               "ef-l8"
             ],
-            "estimatedMinutes": 30,
-            "assessmentRefs": [],
             "sourceRefs": [
-              "DOC-VP001-CURRICULUM",
-              "DOC-VP001-COMPETENCY",
-              "DOC-VP001-ASSESSMENT"
+              "DOC-1F313557581E"
             ]
           },
           {
-            "id": "ef-t3-2",
-            "number": "3.2",
-            "title": "Independent fault-finding challenge",
+            "id": "ef-t2-4",
+            "number": "2.4",
+            "title": "Real sources and loading",
             "subtopics": [
-              "Diagnosis",
-              "Reasoning"
+              "Internal resistance",
+              "Maximum power transfer"
             ],
             "lessonIds": [
               "ef-l9"
             ],
-            "estimatedMinutes": 25,
-            "assessmentRefs": [],
             "sourceRefs": [
-              "DOC-VP001-CURRICULUM",
-              "DOC-VP001-COMPETENCY",
-              "DOC-VP001-ASSESSMENT"
-            ]
-          },
-          {
-            "id": "ef-t3-3",
-            "number": "3.3",
-            "title": "Final assessment",
-            "subtopics": [
-              "Knowledge and practical assessment"
-            ],
-            "lessonIds": [
-              "ef-l10"
-            ],
-            "estimatedMinutes": 20,
-            "assessmentRefs": [],
-            "sourceRefs": [
-              "DOC-VP001-CURRICULUM",
-              "DOC-VP001-COMPETENCY",
-              "DOC-VP001-ASSESSMENT"
+              "DOC-1F313557581E"
             ]
           }
-        ],
-        "practicalActivities": [
-          "12 V lamp open-fuse fault-finding laboratory"
-        ],
-        "assessments": [
-          "Final knowledge and practical assessment"
-        ],
+        ]
+      },
+      {
+        "number": 3,
+        "title": "Kirchhoff's Laws and Analysis Methods",
+        "description": "KCL, KVL, nodal analysis and mesh analysis.",
         "dependencies": [
           "ef-m1",
           "ef-m2"
         ],
         "outcomes": [
-          "Locate a simple DC fault",
-          "Record measurement evidence",
-          "Complete an assessment"
+          "Apply Kirchhoff's laws and systematic analysis methods to multi-loop DC circuits"
+        ],
+        "topics": [
+          {
+            "id": "ef-t3-1",
+            "number": "3.1",
+            "title": "Kirchhoff's current law",
+            "subtopics": [
+              "Charge conservation",
+              "Node equations"
+            ],
+            "lessonIds": [
+              "ef-l10"
+            ],
+            "sourceRefs": [
+              "DOC-1F313557581E"
+            ]
+          },
+          {
+            "id": "ef-t3-2",
+            "number": "3.2",
+            "title": "Kirchhoff's voltage law",
+            "subtopics": [
+              "Energy conservation",
+              "Loop equations"
+            ],
+            "lessonIds": [
+              "ef-l11"
+            ],
+            "sourceRefs": [
+              "DOC-1F313557581E"
+            ]
+          },
+          {
+            "id": "ef-t3-3",
+            "number": "3.3",
+            "title": "Nodal analysis",
+            "subtopics": [
+              "Reference node",
+              "Node-voltage method"
+            ],
+            "lessonIds": [
+              "ef-l12"
+            ],
+            "sourceRefs": [
+              "DOC-1F313557581E"
+            ]
+          },
+          {
+            "id": "ef-t3-4",
+            "number": "3.4",
+            "title": "Mesh analysis",
+            "subtopics": [
+              "Mesh currents",
+              "Shared branches"
+            ],
+            "lessonIds": [
+              "ef-l13"
+            ],
+            "sourceRefs": [
+              "DOC-1F313557581E"
+            ]
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "title": "Network Theorems",
+        "description": "Superposition, Thevenin's theorem, Norton's theorem and source transformation.",
+        "dependencies": [
+          "ef-m3"
+        ],
+        "outcomes": [
+          "Reduce linear networks using superposition and equivalent-source theorems"
+        ],
+        "topics": [
+          {
+            "id": "ef-t4-1",
+            "number": "4.1",
+            "title": "Superposition",
+            "subtopics": [
+              "Linearity",
+              "Source de-activation"
+            ],
+            "lessonIds": [
+              "ef-l14"
+            ],
+            "sourceRefs": [
+              "DOC-1F313557581E"
+            ]
+          },
+          {
+            "id": "ef-t4-2",
+            "number": "4.2",
+            "title": "Thevenin's theorem",
+            "subtopics": [
+              "Open-circuit voltage",
+              "Equivalent resistance"
+            ],
+            "lessonIds": [
+              "ef-l15"
+            ],
+            "sourceRefs": [
+              "DOC-1F313557581E"
+            ]
+          },
+          {
+            "id": "ef-t4-3",
+            "number": "4.3",
+            "title": "Norton's theorem and source transformation",
+            "subtopics": [
+              "Short-circuit current",
+              "Thevenin-Norton equivalence"
+            ],
+            "lessonIds": [
+              "ef-l16"
+            ],
+            "sourceRefs": [
+              "DOC-1F313557581E"
+            ]
+          }
+        ]
+      },
+      {
+        "number": 5,
+        "title": "Measurement and Safe Working",
+        "description": "Voltage and current measurement and meter loading, resistance and continuity, safe isolation.",
+        "dependencies": [
+          "ef-m1",
+          "ef-m2"
+        ],
+        "outcomes": [
+          "Measure DC quantities correctly and safely, and apply the safe-isolation sequence"
+        ],
+        "topics": [
+          {
+            "id": "ef-t5-1",
+            "number": "5.1",
+            "title": "Voltage and current measurement",
+            "subtopics": [
+              "Meter connection",
+              "Meter loading"
+            ],
+            "lessonIds": [
+              "ef-l17"
+            ],
+            "sourceRefs": [
+              "DOC-169FE0480D71"
+            ]
+          },
+          {
+            "id": "ef-t5-2",
+            "number": "5.2",
+            "title": "Resistance and continuity",
+            "subtopics": [
+              "Ohmmeter principle",
+              "Reading interpretation"
+            ],
+            "lessonIds": [
+              "ef-l18"
+            ],
+            "sourceRefs": [
+              "DOC-169FE0480D71"
+            ]
+          },
+          {
+            "id": "ef-t5-3",
+            "number": "5.3",
+            "title": "Safe isolation",
+            "subtopics": [
+              "Identify, isolate, verify",
+              "Prove-test-prove"
+            ],
+            "lessonIds": [
+              "ef-l19"
+            ],
+            "sourceRefs": [
+              "DOC-VP001-SAFETY"
+            ]
+          }
+        ]
+      },
+      {
+        "number": 6,
+        "title": "Practical Competence and the Engineering Challenge",
+        "description": "Two laboratories, a final engineering challenge and the course assessment.",
+        "dependencies": [
+          "ef-m1",
+          "ef-m2",
+          "ef-m5"
+        ],
+        "outcomes": [
+          "Apply theory, measurement and safety to practical verification, fault-finding and an independent challenge"
+        ],
+        "topics": [
+          {
+            "id": "ef-t6-1",
+            "number": "6.1",
+            "title": "Laboratory: Ohm's law and the divider",
+            "subtopics": [
+              "Predict, measure, compare"
+            ],
+            "lessonIds": [
+              "ef-l20"
+            ],
+            "sourceRefs": [
+              "DOC-169FE0480D71"
+            ]
+          },
+          {
+            "id": "ef-t6-2",
+            "number": "6.2",
+            "title": "Laboratory: fault-finding",
+            "subtopics": [
+              "Evidence-based diagnosis"
+            ],
+            "lessonIds": [
+              "ef-l21"
+            ],
+            "sourceRefs": [
+              "DOC-VP001-SAFETY"
+            ]
+          },
+          {
+            "id": "ef-t6-3",
+            "number": "6.3",
+            "title": "Final engineering challenge",
+            "subtopics": [
+              "Design and diagnosis"
+            ],
+            "lessonIds": [
+              "ef-l22"
+            ],
+            "sourceRefs": [
+              "DOC-1F313557581E"
+            ]
+          },
+          {
+            "id": "ef-t6-4",
+            "number": "6.4",
+            "title": "Course assessment",
+            "subtopics": [
+              "Integrated assessment"
+            ],
+            "lessonIds": [
+              "ef-l23"
+            ],
+            "sourceRefs": [
+              "DOC-1D8197A36CC3",
+              "DOC-1F313557581E"
+            ]
+          }
         ]
       }
     ]

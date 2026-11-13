@@ -4,7 +4,7 @@
 // progression, tasks and feedback, while reusing existing block rendering and
 // interaction/competence handlers.
 
-import type { LessonContentDocument, LearningExperience } from "../../schemas/content";
+import type { LessonContentDocument, LearningExperience, ExperienceMode, ContentBlock } from "../../schemas/content";
 import { renderBlocks, activateLessonBlocks, escapeText } from "./lessonBlocks";
 
 export interface ExperienceHandlers {
@@ -42,16 +42,115 @@ const MODE_GLYPHS: Record<string, string> = {
   "competency": "★",
 };
 
+/**
+ * The instructional mode that best teaches a given content block. This is the
+ * bridge between the content schema (what the block *is*) and the learner
+ * experience (how it is *taught*). It lets the platform derive a coherent
+ * journey from any lesson, while authors can still override it with an
+ * explicit `experiences` array.
+ */
+function modeForBlock(block: ContentBlock): ExperienceMode {
+  switch (block.type) {
+    case "explanation":
+    case "terminology":
+    case "diagram":
+    case "table":
+    case "datasheet":
+      return "concept";
+    case "equation":
+      return block.kind === "derivation" ? "derivation" : "concept";
+    case "workedExample":
+    case "guidedCalculation":
+      return "worked-problem";
+    case "simulation":
+    case "circuit":
+    case "experiment":
+      return "simulation";
+    case "practical":
+      return "laboratory";
+    case "scenario":
+      return "case-study";
+    case "questionSet":
+    case "openResponse":
+    case "rubric":
+    case "misconceptions":
+      return "assessment";
+    case "references":
+    case "summary":
+    case "competencyEvidence":
+    case "provenanceReport":
+      return "competency";
+    default:
+      return "concept";
+  }
+}
+
+const DEFAULT_TITLES: Record<ExperienceMode, string> = {
+  "concept": "Understand the idea",
+  "derivation": "Derive the mathematics",
+  "worked-problem": "Work through a problem",
+  "simulation": "Experiment and observe",
+  "laboratory": "Investigate practically",
+  "case-study": "Apply to a scenario",
+  "design-challenge": "Make a design decision",
+  "fault-finding": "Trace a fault",
+  "assessment": "Check your understanding",
+  "competency": "Consolidate and evidence",
+};
+
+const DEFAULT_PURPOSES: Record<ExperienceMode, string> = {
+  "concept": "Build the physical or engineering idea before any formula is introduced.",
+  "derivation": "Develop the relationship step by step from principles you already hold.",
+  "worked-problem": "Follow a worked example, then apply the same reasoning yourself.",
+  "simulation": "Change the values and observe what the model does, then explain it.",
+  "laboratory": "Predict, then measure, then account for the difference.",
+  "case-study": "Reason through a realistic situation with the tools you have learned.",
+  "design-challenge": "Make and justify a real engineering selection.",
+  "fault-finding": "Use evidence to locate and explain what has gone wrong.",
+  "assessment": "Demonstrate that you can apply what you have learned independently.",
+  "competency": "Review what the lesson has evidenced and where it leads next.",
+};
+
+/**
+ * Derives a learning journey from a lesson's blocks when the author has not
+ * declared one explicitly.
+ *
+ * Consecutive blocks that share the same instructional mode are grouped into a
+ * single experience, so a document's thirteen sections become a handful of
+ * coherent steps rather than thirteen disjoint screens. Every block appears
+ * exactly once, in order; nothing is dropped or reordered.
+ */
+export function deriveExperiences(doc: LessonContentDocument): LearningExperience[] {
+  const groups: Array<{ mode: ExperienceMode; blocks: ContentBlock[] }> = [];
+  for (const block of doc.blocks) {
+    const mode = modeForBlock(block);
+    const last = groups[groups.length - 1];
+    if (last && last.mode === mode) {
+      last.blocks.push(block);
+    } else {
+      groups.push({ mode, blocks: [block] });
+    }
+  }
+  return groups.map((group, index) => {
+    const rawHeading = (group.blocks[0] as { heading?: string }).heading ?? "";
+    // Strip a legacy section number ("1.", "13.") so a derived journey does not
+    // show the old document structure's numbering to the learner.
+    const heading = rawHeading.replace(/^\d+\.\s+/, "").trim();
+    const title = heading || DEFAULT_TITLES[group.mode];
+    return {
+      id: `derived-${index + 1}`,
+      mode: group.mode,
+      title,
+      purpose: DEFAULT_PURPOSES[group.mode],
+      blockIds: group.blocks.map((b) => b.id),
+      exitCriteria: [],
+    };
+  });
+}
+
 function buildExperiences(doc: LessonContentDocument): LearningExperience[] {
   if (doc.experiences && doc.experiences.length) return doc.experiences;
-  // Backward-compatible fallback: one experience per block.
-  return doc.blocks.map((b, i) => ({
-    id: `auto-${b.id}`,
-    mode: "concept-exploration" as any,
-    title: (b as any).heading || `Step ${i + 1}`,
-    blockIds: [b.id],
-    exitCriteria: [],
-  }));
+  return deriveExperiences(doc);
 }
 
 export function renderExperienceView(

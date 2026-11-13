@@ -1,0 +1,377 @@
+{
+  "id": "electrical-fundamentals-ef-l22",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m6",
+  "title": "Final Engineering Challenge",
+  "subtitle": "Apply the whole course to an unfamiliar design-and-diagnosis problem without step-by-step guidance",
+  "estimatedMinutes": 60,
+  "prerequisites": [
+    "ef-l16",
+    "ef-l19"
+  ],
+  "objectives": [
+    {
+      "id": "ef22-obj-1",
+      "statement": "Design a voltage divider to meet a specification with stated assumptions and margin.",
+      "kind": "do"
+    },
+    {
+      "id": "ef22-obj-2",
+      "statement": "Diagnose a faulty circuit from a set of measurements using the network methods.",
+      "kind": "do"
+    },
+    {
+      "id": "ef22-obj-3",
+      "statement": "Justify engineering decisions with calculation, unit checks and evidence.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef22-b01",
+      "type": "explanation",
+      "heading": "Putting it together, independently",
+      "paragraphs": [
+        "This challenge asks you to do, without step-by-step guidance, the two things engineers do most: design a circuit to a specification, and diagnose a circuit that is not working. You will need the whole course — Ohm's law, power, dividers, source loading, Kirchhoff's laws and safe measurement.",
+        "There is more than one acceptable solution, and the marking rewards method, justification and honesty about assumptions as much as the final numbers. State your assumptions, show your working, check units and plausibility, and justify every conclusion from evidence.",
+        "This is an open problem, not a quiz. Work it like an engineer: read the specification, decide what you need to compute, choose your method, and present a defensible result."
+      ],
+      "keyPoints": [
+        "Design and diagnose independently.",
+        "Method and justification matter as much as the numbers.",
+        "State assumptions and check plausibility."
+      ]
+    },
+    {
+      "id": "ef22-b02",
+      "type": "scenario",
+      "heading": "The challenge",
+      "title": "A 5 V reference and a failing divider",
+      "context": "Part A — Design: from a 12 V supply you must produce approximately 5 V across a 10 kΩ load, using a resistor divider, with the load current much larger than the divider's own standing current. Part B — Diagnosis: a nominally identical divider in service measures 12 V at the supply but only 2 V across the load, and the load is cool. Diagnose the most likely fault and the evidence that would confirm it.",
+      "data": [
+        {
+          "label": "Supply",
+          "value": "12 V DC"
+        },
+        {
+          "label": "Required output",
+          "value": "~5 V across a 10 kΩ load"
+        },
+        {
+          "label": "Faulty reading",
+          "value": "12 V in, 2 V at the load (load cool)"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "ef22-t1",
+          "prompt": "Design the divider: choose resistor values that give about 5 V across the 10 kΩ load, and calculate the standing current, the load current and the power dissipated in each resistor. State your assumptions and choose standard values.",
+          "assesses": [
+            "ef22-obj-1"
+          ],
+          "guidance": [
+            "The load appears in parallel with the lower resistor.",
+            "Keep the standing current small compared with the load current, but not so small that loading dominates.",
+            "Check power and choose ratings."
+          ]
+        },
+        {
+          "id": "ef22-t2",
+          "prompt": "For Part B, use the measurements to form a hypothesis. What class of fault explains 12 V in and 2 V out with a cool load? State the evidence that would confirm your hypothesis and the safe measurement you would take.",
+          "assesses": [
+            "ef22-obj-2"
+          ],
+          "guidance": [
+            "Compare with what the healthy divider should give.",
+            "Consider whether the output is too low or too high and what that implies.",
+            "Plan a safe, discriminating measurement."
+          ]
+        },
+        {
+          "id": "ef22-t3",
+          "prompt": "Present your solution as a short engineering note: assumptions, calculations with units, the diagnosis, and a statement of what remains uncertain.",
+          "assesses": [
+            "ef22-obj-3"
+          ],
+          "guidance": [
+            "Show working and unit checks.",
+            "Justify the diagnosis from evidence.",
+            "State limitations honestly."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef22-b04",
+      "type": "questionSet",
+      "heading": "Conceptual checks",
+      "questions": [
+        {
+          "id": "ef22-q1",
+          "question": "For a divider to hold its output voltage when a load is connected, its standing (no-load) current should be:",
+          "options": [
+            "Much larger than the load current",
+            "Much smaller than the load current",
+            "Equal to the load current",
+            "Zero"
+          ],
+          "correctIndex": 0,
+          "explanation": "The standing current should be comfortably larger than the load current, so the load draws only a small fraction of the divider current and does not pull the output down.",
+          "hints": [
+            "The load draws current away from the lower resistor.",
+            "To keep V out steady, the divider must dominate the node.",
+            "Standing current should exceed the load current."
+          ],
+          "misconceptions": {
+            "1": "If the standing current is much smaller, the load pulls the output down badly.",
+            "2": "Equal currents sag the output noticeably.",
+            "3": "Zero standing current means no divider at all."
+          },
+          "assesses": [
+            "ef22-obj-1"
+          ]
+        },
+        {
+          "id": "ef22-q2",
+          "question": "A healthy divider gives 5 V out; the faulty one gives 2 V out with a cool load. The most likely fault is:",
+          "options": [
+            "A short across the supply",
+            "A change in the divider ratio (e.g. a wrong or drifted resistor), or excessive loading",
+            "The load is too cold",
+            "The supply is too high"
+          ],
+          "correctIndex": 1,
+          "explanation": "A low output with a cool load points to a changed divider ratio or an unintended parallel path, not a simple open.",
+          "hints": [
+            "The output is low, not zero.",
+            "Compare with the healthy 5 V.",
+            "A wrong ratio or extra loading lowers the output."
+          ],
+          "misconceptions": {
+            "0": "A supply short would collapse everything.",
+            "2": "Temperature is not the fault.",
+            "3": "Supply reads 12 V, which is normal."
+          },
+          "assesses": [
+            "ef22-obj-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef22-b05",
+      "type": "openResponse",
+      "heading": "Engineering note",
+      "prompt": "Write a short engineering note (Part A design and Part B diagnosis together). Include: assumptions, the divider calculation with units, the diagnosis with confirming evidence, and a statement of what remains uncertain.",
+      "assesses": [
+        "ef22-obj-1",
+        "ef22-obj-2",
+        "ef22-obj-3"
+      ],
+      "criteria": [
+        "States assumptions and chooses standard values.",
+        "Calculates currents and powers with units.",
+        "Diagnoses the fault and names confirming evidence.",
+        "States limitations honestly."
+      ],
+      "minWords": 120
+    },
+    {
+      "id": "ef22-b03",
+      "type": "rubric",
+      "heading": "Marking rubric",
+      "criteria": [
+        {
+          "id": "ef22-r1",
+          "title": "Design correctness",
+          "description": "The divider is dimensioned correctly to give ~5 V across the load, with load loading accounted for.",
+          "levels": [
+            {
+              "level": "Strong",
+              "descriptor": "Correctly accounts for the parallel load; values give ~5 V with clear working."
+            },
+            {
+              "level": "Adequate",
+              "descriptor": "Right idea but ignores or mis-handles the parallel load."
+            },
+            {
+              "level": "Weak",
+              "descriptor": "No coherent design or wrong relationship."
+            }
+          ]
+        },
+        {
+          "id": "ef22-r2",
+          "title": "Diagnosis",
+          "description": "The fault is correctly classified and the confirming evidence is sound.",
+          "levels": [
+            {
+              "level": "Strong",
+              "descriptor": "Correct fault class, with a discriminating measurement and justification."
+            },
+            {
+              "level": "Adequate",
+              "descriptor": "Correct class but weak evidence or reasoning."
+            },
+            {
+              "level": "Weak",
+              "descriptor": "Incorrect diagnosis or no evidence."
+            }
+          ]
+        },
+        {
+          "id": "ef22-r3",
+          "title": "Engineering rigour",
+          "description": "Units, plausibility, assumptions and honest limitations are stated.",
+          "levels": [
+            {
+              "level": "Strong",
+              "descriptor": "Units and plausibility checked; assumptions and limitations stated."
+            },
+            {
+              "level": "Adequate",
+              "descriptor": "Some checks but gaps."
+            },
+            {
+              "level": "Weak",
+              "descriptor": "No unit or plausibility checks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef22-b06",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Design and diagnosis both require method and justification.",
+        "The load in parallel with the lower divider resistor sets the output.",
+        "A wrong ratio or extra loading lowers a divider's output.",
+        "State assumptions, check units, and justify from evidence."
+      ],
+      "nextSteps": [
+        "Continue to the course assessment to demonstrate integrated competence."
+      ]
+    },
+    {
+      "id": "ef22-b07",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "ef22-obj-1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Designs a loaded divider to specification."
+        },
+        {
+          "competencyId": "C6.1",
+          "objectiveIds": [
+            "ef22-obj-2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Forms and justifies a diagnostic hypothesis from measurements."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "ef22-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Presents a rigour-checked engineering justification."
+        }
+      ]
+    },
+    {
+      "id": "ef22-b08",
+      "type": "references",
+      "heading": "References",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L2: network theorems",
+          "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Network theorems lecture: divider and network methods."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Series-parallel analysis and loaded dividers."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L2: network theorems",
+      "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Network theorems lecture: divider and network methods."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Series-parallel analysis and loaded dividers."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l22",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original open-ended design-and-diagnosis challenge."
+    ],
+    "verificationNotes": [
+      "Challenge is open-ended; rubric rewards method and justification over a single 'correct' answer."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Loaded voltage divider.",
+      "Series-parallel analysis."
+    ],
+    "educationalModels": [
+      "Ideal source; ohmic resistors; light-load assumption."
+    ],
+    "illustrativeData": [
+      "12 V supply, 10 kΩ load, ~5 V target (design exercise)."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Choose standard resistor values and adequate ratings."
+    ]
+  }
+}

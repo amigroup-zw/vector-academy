@@ -1,0 +1,379 @@
+{
+  "id": "electrical-fundamentals-ef-l17",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m5",
+  "title": "Voltage and Current Measurement and Meter Loading",
+  "subtitle": "How a meter is connected, and why a real meter changes the circuit it measures",
+  "estimatedMinutes": 55,
+  "prerequisites": [
+    "ef-l5",
+    "ef-l9"
+  ],
+  "objectives": [
+    {
+      "id": "ef17-obj-1",
+      "statement": "Explain how a voltmeter and an ammeter are connected and why.",
+      "kind": "know"
+    },
+    {
+      "id": "ef17-obj-2",
+      "statement": "Calculate the loading error introduced by a finite meter resistance.",
+      "kind": "do"
+    },
+    {
+      "id": "ef17-obj-3",
+      "statement": "Select an appropriate meter function and range for a task.",
+      "kind": "do"
+    },
+    {
+      "id": "ef17-obj-4",
+      "statement": "Explain why a high input impedance minimises voltmeter loading.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef17-b01",
+      "type": "explanation",
+      "heading": "How meters connect, and what they disturb",
+      "paragraphs": [
+        "A voltmeter measures the potential difference between two points, so it is connected in parallel with the element being measured. An ammeter measures the current through a path, so it is connected in series with it. Connecting them the wrong way is both wrong and, in the case of an ammeter across a source, dangerous (it presents a near-short).",
+        "An ideal voltmeter has infinite input resistance and draws no current; an ideal ammeter has zero resistance and drops no voltage. Real meters deviate: a voltmeter has a finite (though high) input resistance, so it draws a little current and loads the circuit, slightly reducing the voltage it reads. A real ammeter adds a little series resistance.",
+        "Loading matters most when the circuit under test has high resistance comparable to the meter's input resistance. A digital multimeter's 10 MΩ input is negligible against a 1 kΩ circuit but significant against a 1 MΩ divider, where it can change the reading by tens of percent."
+      ],
+      "keyPoints": [
+        "Voltmeter: parallel; ammeter: series.",
+        "A real voltmeter draws a little current and loads the circuit.",
+        "Loading is significant when circuit resistance approaches the meter's input resistance."
+      ]
+    },
+    {
+      "id": "ef17-b02",
+      "type": "equation",
+      "heading": "Voltmeter loading",
+      "symbol": "V_read, R_m",
+      "expression": "V_read = V * (R2 || R_m) / (R1 + (R2 || R_m))",
+      "unit": "V",
+      "kind": "relationship",
+      "description": "The voltage a real voltmeter reads across R2 in a divider, accounting for the meter's input resistance R_m in parallel with R2.",
+      "assumptions": [
+        "Divider R1 + R2.",
+        "Meter input resistance R_m.",
+        "The meter is the only loading."
+      ],
+      "steps": [
+        "The meter appears in parallel with R2: R2 || R_m.",
+        "Apply the voltage divider with this reduced resistance.",
+        "Compare with the true value V*R2/(R1+R2) to see the error."
+      ]
+    },
+    {
+      "id": "ef17-b03",
+      "type": "workedExample",
+      "heading": "Worked example: loading a high-resistance divider",
+      "given": [
+        {
+          "label": "Divider",
+          "value": "R1 = R2 = 1 MΩ across 10 V"
+        },
+        {
+          "label": "Meter input resistance",
+          "value": "1 MΩ"
+        }
+      ],
+      "unknown": "The true V2 and the reading with the meter connected",
+      "method": [
+        "True V2 = 10 * 1/(1+1) = 5 V.",
+        "With the meter, R2 || R_m = 1 MΩ || 1 MΩ = 0.5 MΩ.",
+        "V_read = 10 * 0.5/(1+0.5) = 3.33 V.",
+        "The reading is about 33 % low — the meter has loaded the circuit."
+      ],
+      "result": "True V2 = 5 V; measured 3.33 V (33 % low).",
+      "unitCheck": "MΩ || MΩ = MΩ; V.",
+      "assumptions": [
+        "Meter input resistance exactly 1 MΩ (illustrative).",
+        "No other loading."
+      ],
+      "limitations": [
+        "A typical 10 MΩ meter would show negligible error here."
+      ]
+    },
+    {
+      "id": "ef17-b04",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef17-q1",
+          "question": "A voltmeter is connected in _____ with the element being measured, and an ammeter in _____:",
+          "options": [
+            "series / parallel",
+            "parallel / series",
+            "series / series",
+            "parallel / parallel"
+          ],
+          "correctIndex": 1,
+          "explanation": "Voltmeter: parallel (same two points); ammeter: series (same current path).",
+          "hints": [
+            "Voltage is across; current is through.",
+            "Parallel for voltage.",
+            "Series for current."
+          ],
+          "misconceptions": {
+            "0": "Reversed.",
+            "2": "An ammeter in series with a series voltmeter is wrong.",
+            "3": "An ammeter must be in series."
+          },
+          "assesses": [
+            "ef17-obj-1"
+          ]
+        },
+        {
+          "id": "ef17-q2",
+          "question": "An ideal voltmeter has:",
+          "options": [
+            "Zero input resistance",
+            "Infinite input resistance",
+            "Resistance equal to the circuit",
+            "Negative resistance"
+          ],
+          "correctIndex": 1,
+          "explanation": "An ideal voltmeter draws no current, so it has infinite input resistance.",
+          "hints": [
+            "It must not load the circuit.",
+            "No current draw means infinite resistance.",
+            "Zero resistance is an ideal ammeter."
+          ],
+          "misconceptions": {
+            "0": "Zero resistance would load the circuit heavily.",
+            "2": "Matching the circuit would load it.",
+            "3": "Negative resistance is unphysical."
+          },
+          "assesses": [
+            "ef17-obj-4"
+          ]
+        },
+        {
+          "id": "ef17-q3",
+          "question": "Meter loading is most significant when the circuit resistance is:",
+          "options": [
+            "Much lower than the meter resistance",
+            "Comparable to the meter resistance",
+            "Zero",
+            "Irrelevant"
+          ],
+          "correctIndex": 1,
+          "explanation": "When circuit resistance is comparable to the meter's input resistance, the meter draws a non-negligible current and changes the reading.",
+          "hints": [
+            "Think of the divider example.",
+            "Comparable resistances load each other.",
+            "A 1 MΩ divider vs a 1 MΩ meter."
+          ],
+          "misconceptions": {
+            "0": "Then the meter is negligible.",
+            "2": "Zero resistance means no loading.",
+            "3": "It clearly matters."
+          },
+          "assesses": [
+            "ef17-obj-2"
+          ]
+        },
+        {
+          "id": "ef17-q4",
+          "question": "Connecting an ammeter directly across a voltage source is dangerous because the ammeter:",
+          "options": [
+            "Has very high resistance",
+            "Presents a near-short and draws large current",
+            "Reverses polarity",
+            "Adds capacitance"
+          ],
+          "correctIndex": 1,
+          "explanation": "An ammeter has very low resistance; across a source it draws a large current and can be damaged or cause a fault.",
+          "hints": [
+            "Ammeters are low resistance.",
+            "Low resistance across a source = large current.",
+            "This is a short-circuit situation."
+          ],
+          "misconceptions": {
+            "0": "Ammeters have low resistance.",
+            "2": "Polarity is not the hazard here.",
+            "3": "Capacitance is irrelevant."
+          },
+          "assesses": [
+            "ef17-obj-1",
+            "ef17-obj-4"
+          ]
+        },
+        {
+          "id": "ef17-q5",
+          "question": "To measure the current through a lamp you select the meter's ___ function and connect it in ___:",
+          "options": [
+            "Voltage / parallel",
+            "Current / series",
+            "Resistance / series",
+            "Current / parallel"
+          ],
+          "correctIndex": 1,
+          "explanation": "Current is measured with the current (ampere) function connected in series with the lamp.",
+          "hints": [
+            "Current is measured in series.",
+            "Select the current function.",
+            "Voltage is measured in parallel."
+          ],
+          "misconceptions": {
+            "0": "Voltage is measured in parallel.",
+            "2": "Resistance function is for a de-energised test.",
+            "3": "An ammeter goes in series, not parallel."
+          },
+          "assesses": [
+            "ef17-obj-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef17-b05",
+      "type": "openResponse",
+      "heading": "Applied reasoning: choose and interpret",
+      "prompt": "You must measure (a) the voltage across a 1 MΩ resistor in a divider, and (b) the current through a 1 kΩ load. (1) State how you would connect the meter for each and why. (2) Explain which measurement is more susceptible to loading error and why. (3) State the meter property that minimises voltmeter loading.",
+      "assesses": [
+        "ef17-obj-1",
+        "ef17-obj-2",
+        "ef17-obj-4"
+      ],
+      "criteria": [
+        "Voltmeter in parallel, ammeter in series, with reasons.",
+        "Identifies the high-resistance divider as the loading-sensitive case.",
+        "States high input impedance minimises loading."
+      ],
+      "minWords": 80
+    },
+    {
+      "id": "ef17-b06",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "Voltmeter in parallel, ammeter in series.",
+        "Real meters load the circuit; loading matters at high circuit resistance.",
+        "High input impedance (e.g. 10 MΩ) minimises voltmeter loading.",
+        "Never connect an ammeter across a source."
+      ],
+      "nextSteps": [
+        "Continue to resistance and continuity measurement, which requires a de-energised circuit."
+      ]
+    },
+    {
+      "id": "ef17-b07",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C5.1",
+          "objectiveIds": [
+            "ef17-obj-1",
+            "ef17-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explains meter connection and selects function and range."
+        },
+        {
+          "competencyId": "C5.2",
+          "objectiveIds": [
+            "ef17-obj-2",
+            "ef17-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculates loading error and explains input-impedance requirements (knowledge evidence only; physical technique is E3)."
+        }
+      ]
+    },
+    {
+      "id": "ef17-b08",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics laboratory guide",
+          "identifier": "Electronics Laboratory.pdf — DOC-169FE0480D71 (sha256 169fe0480d71fe67...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Electronics laboratory guide: measurement technique."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-FLOYD",
+          "author": "Floyd, T. L.; Buchla, D. M.",
+          "title": "Principles of Electric Circuits: Conventional Current Version",
+          "edition": "10th ed.",
+          "publisher": "Pearson",
+          "year": "2021",
+          "identifier": "ISBN 978-0-13-487948-2",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Instrument connection and meter loading."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics laboratory guide",
+      "identifier": "Electronics Laboratory.pdf — DOC-169FE0480D71 (sha256 169fe0480d71fe67...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Electronics laboratory guide: measurement technique."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-FLOYD",
+      "author": "Floyd, T. L.; Buchla, D. M.",
+      "title": "Principles of Electric Circuits: Conventional Current Version",
+      "edition": "10th ed.",
+      "publisher": "Pearson",
+      "year": "2021",
+      "identifier": "ISBN 978-0-13-487948-2",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Instrument connection and meter loading."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l17",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original loading treatment using the high-resistance divider to make loading visible."
+    ],
+    "verificationNotes": [
+      "3.33 V reading recomputed (1 MΩ || 1 MΩ = 0.5 MΩ)."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Voltmeter in parallel, ammeter in series.",
+      "Meter loading from finite input resistance."
+    ],
+    "educationalModels": [
+      "Ideal vs real instrument behaviour."
+    ],
+    "illustrativeData": [
+      "1 MΩ divider and 1 MΩ meter example (3.33 V vs 5 V)."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Use a correctly rated meter (orientation to IEC 61010-1); never connect an ammeter across a source."
+    ]
+  }
+}

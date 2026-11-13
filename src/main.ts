@@ -1,5 +1,7 @@
 ﻿import "./styles/vector.css";
 import "./styles/premium.css";
+import "./styles/mobile.css";
+import "./styles/theme.css";
 import { renderLampLab } from "./views/labLamp";
 import { renderPvLab } from "./views/labPv";
 import { renderElectronicsLab } from "./views/labElectronics";
@@ -10,7 +12,7 @@ import type { Course } from "../schemas/course";
 import { courses as allCourses, primaryCourse } from "./data/program";
 import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport, loadCompetencies, getCompetencyRecord, recordKnowledgeEvidence, recordSimulatedEvidence, setVerifiedStatus, loadProjects, getProjectRecord, saveProjectRecord, resetProject, addDemonstratedObjectives, setLessonResponse, type CompetencyRecord, type ProjectRecord } from "./storage";
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
-import { icon, type IconName } from "./ui/icons";
+import { icon, icons, type IconName } from "./ui/icons";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
 import { engineeringCompetencies, labs, virtualLabs, pathways, subjectRegister } from "./data/program";
 import { engineeringProjects, projectById, type EngineeringProject } from "./data/projects";
@@ -25,7 +27,7 @@ import {
 } from "./data/visibility";
 import { lessonDocument, lessonDocuments, assessedObjectives, unassessedObjectives, invalidLessonDocuments } from "./data/lessonContent";
 import { resolveLessonDocument } from "./data/publishedContent";
-import { renderBlocks, activateLessonBlocks, labHref as resolveLabHref } from "./ui/lessonBlocks";
+import { labHref as resolveLabHref } from "./ui/lessonBlocks";
 import { renderExperienceView } from "./ui/experienceView";
 import { mountStudio, unmountStudio } from "./ui/studio";
 import type { LessonContentDocument, ReferenceItem } from "../schemas/content";
@@ -230,16 +232,22 @@ function showToast(message: string, tone: "success" | "info" | "warning" | "erro
   window.setTimeout(() => el.remove(), 3800);
 }
 
+const knownIcons = new Set<string>(Object.keys(icons));
+
+/**
+ * Fills every `[data-nav-icon]` placeholder with its SVG. It is idempotent:
+ * a placeholder that already has an icon is left alone, so it can run on
+ * every render (and from a MutationObserver) without churn.
+ *
+ * The lookup is against the full icon register rather than a small whitelist,
+ * so every `data-nav-icon` value in the app (including `file-text`, `cpu`,
+ * `check`, `info`, …) resolves instead of silently falling back to the mark.
+ */
 function updateIcons(): void {
-  const map: Record<string, IconName> = {
-    home: "home", book: "book", grid: "grid", flask: "flask", shield: "shield", library: "library",
-    user: "user", search: "search", bell: "bell", offline: "offline", online: "online",
-    menu: "menu", activity: "activity", fileText: "file-text", layers: "layers",
-  };
-  document.querySelectorAll("[data-nav-icon]").forEach((node) => {
-    const key = (node.getAttribute("data-nav-icon") || "").replace(/[A-Z]/g, (c) => c.toLowerCase());
-    const name = (Object.keys(map) as IconName[]).find((k) => k === key) ?? "vector";
-    node.innerHTML = icon(name, 16);
+  document.querySelectorAll<HTMLElement>("[data-nav-icon]").forEach((node) => {
+    if (node.firstElementChild) return;
+    const key = node.getAttribute("data-nav-icon") || "";
+    node.innerHTML = icon(knownIcons.has(key) ? (key as IconName) : "vector", 16);
   });
 }
 
@@ -1011,10 +1019,28 @@ function renderStructuredLesson(
   const unassessed = unassessedObjectives(doc);
   const demonstrated = new Set(progress.demonstratedObjectives ?? []);
   const localRevision = resolved?.source === "approved-revision";
-  const hasExperiences = Array.isArray((doc as any).experiences) && (doc as any).experiences.length > 0;
+
+  // Every lesson renders as a learning journey. An explicit `experiences`
+  // array is an authoring override; otherwise the journey is derived from the
+  // blocks (see deriveExperiences in src/ui/experienceView.ts).
+  const hasExplicitExperiences = Array.isArray((doc as any).experiences) && (doc as any).experiences.length > 0;
+
+  const objectivesHtml = `<section class="lesson-section"><h2>Learning objectives</h2><ul class="objective-list">${doc.objectives
+    .map(
+      (o) => `<li><span class="badge ${demonstrated.has(o.id) ? "badge-success" : "badge-neutral"}">${demonstrated.has(o.id) ? "Demonstrated" : o.kind.toUpperCase()}</span><span>${o.statement}</span></li>`,
+    )
+    .join("")}</ul></section>`;
+
+  const integrityHtml = `<section class="lesson-section"><h2>Technical integrity record</h2>
+    ${renderIntegrityGroup("Established principles", doc.integrity.establishedPrinciples)}
+    ${renderIntegrityGroup("Simplified educational models", doc.integrity.educationalModels)}
+    ${renderIntegrityGroup("Illustrative data", doc.integrity.illustrativeData)}
+    ${renderIntegrityGroup("Manufacturer data", doc.integrity.manufacturerData)}
+    ${renderIntegrityGroup("Engineering requirements", doc.integrity.engineeringRequirements)}
+  </section>`;
 
   view.innerHTML = `
-    <section class="page ${hasExperiences ? "page-journey" : ""}">
+    <section class="page page-journey">
       <div class="page-header">
         <div>
           <span class="eyebrow">${course ? course.title : "Technical lesson"}</span>
@@ -1034,7 +1060,7 @@ function renderStructuredLesson(
             doc.review.status === "approved" ? "success" : "warning",
           )}
           ${localRevision ? badgeHtml("Approved local revision", "info") : ""}
-          ${hasExperiences ? badgeHtml("Journey experience", "info") : ""}
+          ${badgeHtml("Learning journey", "info")}
           <a class="btn btn-secondary" href="#/learning">My learning</a>
         </div>
       </div>
@@ -1054,51 +1080,31 @@ function renderStructuredLesson(
           })
         : ""}
 
-      ${hasExperiences ? `<div id="journeyMount"></div>` : `
-      <div class="lesson-layout">
-        <article class="card lesson-body">
+      <div id="journeyMount"></div>
+
+      <details class="lesson-meta">
+        <summary class="small"><strong>Lesson details, objectives and integrity record</strong></summary>
+        <div class="lesson-meta-body">
+          <dl class="dl">
+            <div><dt>Duration</dt><dd>~${doc.estimatedMinutes} min</dd></div>
+            <div><dt>Blocks</dt><dd>${doc.blocks.length}</dd></div>
+            <div><dt>Objectives</dt><dd>${doc.objectives.length}</dd></div>
+            <div><dt>Assessed objectives</dt><dd>${assessed.size} of ${doc.objectives.length}</dd></div>
+            <div><dt>References</dt><dd>${distinctReferences(doc).length}</dd></div>
+            <div><dt>Review status</dt><dd>${doc.review.reviewer} · ${doc.review.reviewDate ?? "—"} · v${doc.review.reviewVersion}</dd></div>
+          </dl>
+          ${unassessed.length ? `<p class="small" style="color:var(--warning)">Objectives without an assessment: ${unassessed.join(", ")}</p>` : `<p class="small" style="color:var(--success)">Every objective is demonstrated by at least one assessment.</p>`}
           ${doc.prerequisites.length ? `<section class="lesson-section"><h2>Prerequisites</h2><ul class="key-points">${doc.prerequisites.map((p) => `<li>${p}</li>`).join("")}</ul></section>` : ""}
-          <section class="lesson-section">
-            <h2>Learning objectives</h2>
-            <ul class="objective-list">
-              ${doc.objectives.map((o) => `<li><span class="badge ${demonstrated.has(o.id) ? "badge-success" : "badge-neutral"}">${demonstrated.has(o.id) ? "Demonstrated" : o.kind.toUpperCase()}</span><span>${o.statement}</span></li>`).join("")}
-            </ul>
-          </section>
-          ${renderBlocks(doc.blocks)}
-        </article>
+          ${objectivesHtml}
+          ${integrityHtml}
+        </div>
+      </details>
 
-        <aside class="lesson-rail">
-          <article class="card">
-            <h2 class="card-title">Lesson details</h2>
-            <dl class="dl">
-              <div><dt>Duration</dt><dd>~${doc.estimatedMinutes} min</dd></div>
-              <div><dt>Blocks</dt><dd>${doc.blocks.length}</dd></div>
-              <div><dt>Objectives</dt><dd>${doc.objectives.length}</dd></div>
-              <div><dt>Assessed objectives</dt><dd>${assessed.size} of ${doc.objectives.length}</dd></div>
-              <div><dt>References</dt><dd>${distinctReferences(doc).length}</dd></div>
-              <div><dt>Review status</dt><dd>${doc.review.reviewer} Â· ${doc.review.reviewDate ?? "â€”"} Â· v${doc.review.reviewVersion}</dd></div>
-            </dl>
-            ${unassessed.length ? `<p class="small" style="color:var(--warning)">Objectives without an assessment: ${unassessed.join(", ")}</p>` : `<p class="small" style="color:var(--success)">Every objective is demonstrated by at least one assessment.</p>`}
-            <div class="row">
-              <button class="btn ${isLessonComplete(lesson.id) ? "btn-secondary" : ""}" id="markLessonComplete" type="button">${isLessonComplete(lesson.id) ? "Completed" : "Mark complete"}</button>
-            </div>
-          </article>
-
-          <article class="card">
-            <h2 class="card-title">Technical integrity record</h2>
-            ${renderIntegrityGroup("Established principles", doc.integrity.establishedPrinciples)}
-            ${renderIntegrityGroup("Simplified educational models", doc.integrity.educationalModels)}
-            ${renderIntegrityGroup("Illustrative data", doc.integrity.illustrativeData)}
-            ${renderIntegrityGroup("Manufacturer data", doc.integrity.manufacturerData)}
-            ${renderIntegrityGroup("Engineering requirements", doc.integrity.engineeringRequirements)}
-          </article>
-        </aside>
-      </div>`}
-
-      ${hasExperiences ? `<div class="row" style="margin-top:12px; gap:8px; flex-wrap:wrap;">
+      <div class="row" style="margin-top:12px; gap:8px; flex-wrap:wrap;">
         <button class="btn ${isLessonComplete(lesson.id) ? "btn-secondary" : ""}" id="markLessonComplete" type="button">${isLessonComplete(lesson.id) ? "Completed" : "Mark lesson complete"}</button>
-        <span class="small muted">Objectives demonstrated: ${progress.demonstratedObjectives?.filter((o)=>doc.objectives.some(x=>x.id===o)).length ?? 0} / ${doc.objectives.length}</span>
-      </div>` : ""}
+        <span class="small muted">Objectives demonstrated: ${progress.demonstratedObjectives?.filter((o) => doc.objectives.some((x) => x.id === o)).length ?? 0} / ${doc.objectives.length}</span>
+        ${hasExplicitExperiences ? badgeHtml("Authored journey", "info") : badgeHtml("Derived journey", "neutral")}
+      </div>
     </section>
   `;
 
@@ -1128,10 +1134,12 @@ function renderStructuredLesson(
     },
   };
 
-  if (hasExperiences) {
-    const mount = document.getElementById("journeyMount");
-    if (mount) {
-      renderExperienceView(mount, doc, {
+  const mount = document.getElementById("journeyMount");
+  if (mount) {
+    renderExperienceView(
+      mount,
+      doc,
+      {
         ...handlers,
         onComplete() {
           markLessonComplete(lesson.id);
@@ -1139,15 +1147,13 @@ function renderStructuredLesson(
           loadProgressFromStore();
           showToast("Journey completed and recorded", "success");
         },
-      }, {
+      },
+      {
         isComplete: isLessonComplete(lesson.id),
         demonstratedCount: (progress.demonstratedObjectives ?? []).filter((o) => doc.objectives.some((x) => x.id === o)).length,
         totalObjectives: doc.objectives.length,
-      });
-    }
-  } else {
-    const root = view;
-    activateLessonBlocks(root, doc, handlers);
+      },
+    );
   }
 }
 
@@ -2181,6 +2187,10 @@ async function render(): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  // The view (and lab roots) are re-rendered on every route change, which
+  // drops any icons inside them. Re-run the icon pass whenever the DOM
+  // changes so icons never appear as empty placeholders.
+  new MutationObserver(() => updateIcons()).observe(document.body, { childList: true, subtree: true });
   updateIcons();
   renderNotifications();
   const offlinePill = document.getElementById("offlinePill");

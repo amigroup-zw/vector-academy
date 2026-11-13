@@ -1,0 +1,343 @@
+{
+  "id": "electrical-fundamentals-ef-l16",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m4",
+  "title": "Norton's Theorem and Source Transformation",
+  "subtitle": "The current-source equivalent, and converting between the two forms",
+  "estimatedMinutes": 55,
+  "prerequisites": [
+    "ef-l15"
+  ],
+  "objectives": [
+    {
+      "id": "ef16-obj-1",
+      "statement": "State Norton's theorem and define I_N and R_N.",
+      "kind": "know"
+    },
+    {
+      "id": "ef16-obj-2",
+      "statement": "Compute I_N (short-circuit current) and R_N from a network.",
+      "kind": "do"
+    },
+    {
+      "id": "ef16-obj-3",
+      "statement": "Convert a Thevenin source to a Norton source and back.",
+      "kind": "do"
+    },
+    {
+      "id": "ef16-obj-4",
+      "statement": "Choose the more convenient equivalent for a given load analysis.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef16-b01",
+      "type": "explanation",
+      "heading": "The dual equivalent",
+      "paragraphs": [
+        "Norton's theorem is the dual of Thevenin's: any linear two-terminal network can be replaced by a current source I_N in parallel with a resistance R_N. I_N is the short-circuit current at the terminals; R_N equals R_TH (the resistance with sources de-activated). The two forms are interchangeable: I_N = V_TH / R_TH, and V_TH = I_N * R_N.",
+        "Source transformation converts a Thevenin source (V_TH in series with R) into a Norton source (I_N = V_TH/R in parallel with the same R), and vice versa. Because both present the same open-circuit voltage and short-circuit current, they are equivalent at the terminals.",
+        "Which form to use is a matter of convenience. A current source in parallel is often easier to combine with parallel resistors, and a voltage source in series with series resistors. Choosing well shortens the algebra; choosing either gives the same answer."
+      ],
+      "keyPoints": [
+        "Norton: I_N (short-circuit) in parallel with R_N = R_TH.",
+        "I_N = V_TH/R_TH; V_TH = I_N*R_N.",
+        "Source transformation converts between the two without changing terminal behaviour."
+      ]
+    },
+    {
+      "id": "ef16-b02",
+      "type": "workedExample",
+      "heading": "Worked example: Thevenin to Norton",
+      "given": [
+        {
+          "label": "Thevenin source",
+          "value": "V_TH = 8 V, R_TH = 1.333 Ω"
+        }
+      ],
+      "unknown": "The Norton equivalent and the short-circuit current",
+      "method": [
+        "I_N = V_TH/R_TH = 8/1.333 = 6 A.",
+        "R_N = R_TH = 1.333 Ω.",
+        "The Norton source is 6 A in parallel with 1.333 Ω.",
+        "Check: the short-circuit current of the original divider is 12/2 = 6 A, confirming I_N."
+      ],
+      "result": "I_N = 6 A, R_N = 1.333 Ω.",
+      "unitCheck": "V/Ω = A; Ω.",
+      "assumptions": [
+        "Linear network; independent sources only."
+      ],
+      "limitations": [
+        "For a load, use I_L = I_N * R_N/(R_N + R_L) (current division)."
+      ]
+    },
+    {
+      "id": "ef16-mc",
+      "type": "misconceptions",
+      "heading": "Common misconceptions to correct",
+      "items": [
+        {
+          "claim": "I_N is the current that flows in the load.",
+          "correction": "I_N is the short-circuit current at the terminals; the load current is found by current division with R_N and R_L."
+        },
+        {
+          "claim": "Thevenin and Norton are two different circuits.",
+          "correction": "They are equivalent at the terminals — the same network seen two ways — and convert to each other by I_N = V_TH/R_TH."
+        }
+      ]
+    },
+    {
+      "id": "ef16-b03",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef16-q1",
+          "question": "The Norton current I_N is:",
+          "options": [
+            "The open-circuit voltage",
+            "The short-circuit current at the terminals",
+            "The load current",
+            "The source current"
+          ],
+          "correctIndex": 1,
+          "explanation": "I_N is the short-circuit current measured at the terminals.",
+          "hints": [
+            "It is measured with the terminals shorted.",
+            "Short circuit -> maximum current.",
+            "The Thevenin voltage is the open-circuit voltage."
+          ],
+          "misconceptions": {
+            "0": "That is V_TH.",
+            "2": "The load current depends on the load.",
+            "3": "It is a terminal property, not a specific source."
+          },
+          "assesses": [
+            "ef16-obj-1"
+          ]
+        },
+        {
+          "id": "ef16-q2",
+          "question": "A Thevenin source has V_TH = 12 V and R_TH = 3 Ω. Its Norton current is:",
+          "options": [
+            "36 A",
+            "4 A",
+            "0.25 A",
+            "12 A"
+          ],
+          "correctIndex": 1,
+          "explanation": "I_N = V_TH/R_TH = 12/3 = 4 A.",
+          "hints": [
+            "I_N = V_TH/R_TH.",
+            "12/3.",
+            "Units are amperes."
+          ],
+          "misconceptions": {
+            "0": "That is V*R.",
+            "2": "Inverted.",
+            "3": "Check the division."
+          },
+          "assesses": [
+            "ef16-obj-2",
+            "ef16-obj-3"
+          ]
+        },
+        {
+          "id": "ef16-q3",
+          "question": "Source transformation changes a voltage source in series with R into:",
+          "options": [
+            "A current source in parallel with R",
+            "A current source in series with R",
+            "A voltage source in parallel with R",
+            "A resistor alone"
+          ],
+          "correctIndex": 0,
+          "explanation": "A series voltage source transforms to a parallel current source of value V/R with the same R.",
+          "hints": [
+            "Voltage/series becomes current/parallel.",
+            "The resistance value is unchanged.",
+            "The configuration flips."
+          ],
+          "misconceptions": {
+            "1": "Current sources go in parallel.",
+            "2": "That would be the inverse direction.",
+            "3": "The source is retained."
+          },
+          "assesses": [
+            "ef16-obj-3"
+          ]
+        },
+        {
+          "id": "ef16-q4",
+          "question": "The Norton resistance R_N equals:",
+          "options": [
+            "V_TH",
+            "R_TH",
+            "The load resistance",
+            "I_N"
+          ],
+          "correctIndex": 1,
+          "explanation": "R_N equals R_TH: the resistance with sources de-activated.",
+          "hints": [
+            "Same resistance in both equivalents.",
+            "R_N = R_TH.",
+            "It is independent of the load."
+          ],
+          "misconceptions": {
+            "0": "That is a voltage.",
+            "2": "The load is external.",
+            "3": "That is a current."
+          },
+          "assesses": [
+            "ef16-obj-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef16-b05",
+      "type": "openResponse",
+      "heading": "Applied reasoning: choose and convert",
+      "prompt": "A network reduces to V_TH = 10 V and R_TH = 2 Ω. (1) Convert this to its Norton equivalent. (2) For a 3 Ω load, calculate the load current using the Thevenin form and again using the Norton (current-divider) form, and confirm they agree. (3) State one situation where the Norton form is more convenient.",
+      "assesses": [
+        "ef16-obj-1",
+        "ef16-obj-2",
+        "ef16-obj-3",
+        "ef16-obj-4"
+      ],
+      "criteria": [
+        "Norton: I_N = 5 A in parallel with 2 Ω.",
+        "Thevenin: I_L = 10/5 = 2 A; Norton: I_L = 5*(2/5) = 2 A.",
+        "Both agree.",
+        "Gives a sensible convenience argument (parallel combination)."
+      ],
+      "minWords": 90
+    },
+    {
+      "id": "ef16-b06",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "Norton: I_N (short-circuit) in parallel with R_N = R_TH.",
+        "I_N = V_TH/R_TH; V_TH = I_N*R_N.",
+        "Source transformation flips between series-voltage and parallel-current forms.",
+        "Choose the form that simplifies the algebra."
+      ],
+      "nextSteps": [
+        "Module 4 complete. Continue to measurement and safe working."
+      ]
+    },
+    {
+      "id": "ef16-b07",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "ef16-obj-1",
+            "ef16-obj-2",
+            "ef16-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Finds Norton equivalents and performs source transformation."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "ef16-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Chooses the convenient equivalent for a load analysis."
+        }
+      ]
+    },
+    {
+      "id": "ef16-b08",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L2: network theorems",
+          "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Network theorems lecture: Norton's theorem and source conversion."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Norton's theorem and source conversion."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L2: network theorems",
+      "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Network theorems lecture: Norton's theorem and source conversion."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Norton's theorem and source conversion."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l16",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original Norton treatment as the dual of Thevenin, with the source-transformation rule."
+    ],
+    "verificationNotes": [
+      "I_N = 6 A recomputed and confirmed as the short-circuit current 12/2 (V-11)."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Norton's theorem.",
+      "Source transformation (V/R = I)."
+    ],
+    "educationalModels": [
+      "Linear network; independent sources only."
+    ],
+    "illustrativeData": [
+      "V_TH = 8 V / R_TH = 1.333 Ω -> I_N = 6 A example."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

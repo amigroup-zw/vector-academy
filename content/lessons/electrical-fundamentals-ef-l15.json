@@ -1,0 +1,343 @@
+{
+  "id": "electrical-fundamentals-ef-l15",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m4",
+  "title": "Thevenin's Theorem",
+  "subtitle": "Reduce any linear two-terminal network to one voltage source and one resistor",
+  "estimatedMinutes": 55,
+  "prerequisites": [
+    "ef-l14",
+    "ef-l8"
+  ],
+  "objectives": [
+    {
+      "id": "ef15-obj-1",
+      "statement": "State Thevenin's theorem and what V_TH and R_TH represent.",
+      "kind": "know"
+    },
+    {
+      "id": "ef15-obj-2",
+      "statement": "Compute V_TH (open-circuit voltage) and R_TH (with sources de-activated).",
+      "kind": "do"
+    },
+    {
+      "id": "ef15-obj-3",
+      "statement": "Use the Thevenin equivalent to find the load current and voltage.",
+      "kind": "do"
+    },
+    {
+      "id": "ef15-obj-4",
+      "statement": "Justify the de-activation rule for finding R_TH.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef15-b01",
+      "type": "explanation",
+      "heading": "Two elements that replace a whole network",
+      "paragraphs": [
+        "Thevenin's theorem states that any linear two-terminal network can be replaced, as seen from those two terminals, by a single voltage source V_TH in series with a single resistance R_TH. V_TH is the open-circuit voltage at the terminals; R_TH is the resistance seen looking back into the terminals with all independent sources de-activated (voltage sources shorted, current sources opened).",
+        "The power of the theorem is that it lets you answer a family of questions at once: once you have V_TH and R_TH, the current in any load R_L is simply V_TH/(R_TH + R_L). Instead of re-analysing the whole network for each load, you analyse it once and use a two-element equivalent.",
+        "The de-activation rule for R_TH follows from the definition of the equivalent resistance: it is the resistance the terminals present when the independent sources contribute nothing. Dependent sources, if any, would be treated differently; this course works with independent sources only."
+      ],
+      "keyPoints": [
+        "Thevenin reduces a network to V_TH + R_TH.",
+        "V_TH is the open-circuit voltage; R_TH is found with sources de-activated.",
+        "Load current is V_TH/(R_TH + R_L)."
+      ]
+    },
+    {
+      "id": "ef15-b02",
+      "type": "workedExample",
+      "heading": "Worked example: a divider as a Thevenin source",
+      "given": [
+        {
+          "label": "Network",
+          "value": "12 V source with R1 = 2 Ω (top) and R2 = 4 Ω (bottom); terminals across R2"
+        }
+      ],
+      "unknown": "The Thevenin equivalent and the current in a 4 Ω load",
+      "method": [
+        "V_TH = open-circuit voltage across R2 = 12 * 4/(2+4) = 8 V.",
+        "R_TH = resistance with the 12 V source shorted = R1 || R2 = 2*4/6 = 1.333 Ω.",
+        "With R_L = 4 Ω: I_L = V_TH/(R_TH + R_L) = 8/(1.333+4) = 1.5 A.",
+        "Check by direct reduction: 12 V across (2 + (4||4)) = 12/4 = 3 A, splitting to 1.5 A in the load."
+      ],
+      "result": "V_TH = 8 V, R_TH = 1.333 Ω, I_L = 1.5 A.",
+      "unitCheck": "V; Ω; V/Ω = A.",
+      "assumptions": [
+        "Linear network; ohmic resistors; independent sources only."
+      ],
+      "limitations": [
+        "Dependent sources would require a test-source method for R_TH."
+      ]
+    },
+    {
+      "id": "ef15-mc",
+      "type": "misconceptions",
+      "heading": "Common misconceptions to correct",
+      "items": [
+        {
+          "claim": "V_TH is just the source voltage.",
+          "correction": "V_TH is the open-circuit voltage at the terminals, which equals the source voltage only in trivial circuits; in a divider it is a fraction of the source."
+        },
+        {
+          "claim": "R_TH is the total resistance of the network.",
+          "correction": "R_TH is the resistance seen looking back into the terminals with sources de-activated, not simply the sum of all resistors."
+        }
+      ]
+    },
+    {
+      "id": "ef15-b03",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef15-q1",
+          "question": "The Thevenin voltage V_TH is:",
+          "options": [
+            "The short-circuit current",
+            "The open-circuit voltage at the terminals",
+            "The load voltage",
+            "The source voltage always"
+          ],
+          "correctIndex": 1,
+          "explanation": "V_TH is the open-circuit voltage measured at the terminals.",
+          "hints": [
+            "It is measured with no load.",
+            "Open circuit means no current.",
+            "The voltage at the terminals with nothing connected."
+          ],
+          "misconceptions": {
+            "0": "Short-circuit current is the Norton current.",
+            "2": "The load voltage depends on the load.",
+            "3": "It equals the source only in trivial cases."
+          },
+          "assesses": [
+            "ef15-obj-1"
+          ]
+        },
+        {
+          "id": "ef15-q2",
+          "question": "To find R_TH, independent voltage sources are:",
+          "options": [
+            "Opened",
+            "Shorted",
+            "Left unchanged",
+            "Doubled"
+          ],
+          "correctIndex": 1,
+          "explanation": "Independent voltage sources are de-activated to short circuits when finding R_TH.",
+          "hints": [
+            "De-activate the source.",
+            "Voltage source -> short.",
+            "Current source -> open."
+          ],
+          "misconceptions": {
+            "0": "Open is for current sources.",
+            "2": "They must be de-activated.",
+            "3": "No doubling involved."
+          },
+          "assesses": [
+            "ef15-obj-4"
+          ]
+        },
+        {
+          "id": "ef15-q3",
+          "question": "A Thevenin source has V_TH = 8 V and R_TH = 1.333 Ω. The current in a 4 Ω load is:",
+          "options": [
+            "2 A",
+            "1.5 A",
+            "6 A",
+            "0.67 A"
+          ],
+          "correctIndex": 1,
+          "explanation": "I = 8/(1.333+4) = 8/5.333 = 1.5 A.",
+          "hints": [
+            "I = V_TH/(R_TH + R_L).",
+            "8 / 5.333.",
+            "Add R_TH and R_L."
+          ],
+          "misconceptions": {
+            "0": "That would be 8/4.",
+            "2": "That is the short-circuit current.",
+            "3": "Check the denominator."
+          },
+          "assesses": [
+            "ef15-obj-3"
+          ]
+        },
+        {
+          "id": "ef15-q4",
+          "question": "The main advantage of the Thevenin equivalent is:",
+          "options": [
+            "It is always simpler to draw",
+            "One equivalent answers the load question for any R_L",
+            "It removes the need for Ohm's law",
+            "It only works for two resistors"
+          ],
+          "correctIndex": 1,
+          "explanation": "Once V_TH and R_TH are known, the load current for any R_L is a single division.",
+          "hints": [
+            "It avoids re-analysing per load.",
+            "A two-element equivalent.",
+            "Ohm's law is still used."
+          ],
+          "misconceptions": {
+            "0": "Not merely drawing.",
+            "2": "Ohm's law is central to it.",
+            "3": "It works for any linear network."
+          },
+          "assesses": [
+            "ef15-obj-1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef15-b05",
+      "type": "openResponse",
+      "heading": "Applied reasoning: reduce and load",
+      "prompt": "A network's terminals have an open-circuit voltage of 10 V and a short-circuit current of 2 A. (1) State V_TH and R_TH. (2) Explain how the short-circuit current determines R_TH. (3) Calculate the current and voltage in a 5 Ω load connected to the terminals. (4) Explain why the equivalent is valid for any load value.",
+      "assesses": [
+        "ef15-obj-1",
+        "ef15-obj-2",
+        "ef15-obj-3",
+        "ef15-obj-4"
+      ],
+      "criteria": [
+        "States V_TH = 10 V, R_TH = 10/2 = 5 Ω.",
+        "Explains R_TH = V_TH/I_SC.",
+        "Computes I_L = 10/10 = 1 A and V_L = 5 V.",
+        "Explains the equivalence at the terminals."
+      ],
+      "minWords": 90
+    },
+    {
+      "id": "ef15-b06",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "Thevenin reduces a linear network to V_TH + R_TH.",
+        "V_TH is the open-circuit voltage; R_TH uses de-activated sources.",
+        "Load current is V_TH/(R_TH + R_L).",
+        "The equivalent answers the load question for any load."
+      ],
+      "nextSteps": [
+        "Continue to Norton's theorem, the current-source dual of Thevenin."
+      ]
+    },
+    {
+      "id": "ef15-b07",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "ef15-obj-1",
+            "ef15-obj-2",
+            "ef15-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Finds and applies Thevenin equivalents."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "ef15-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Justifies the de-activation rule for R_TH."
+        }
+      ]
+    },
+    {
+      "id": "ef15-b08",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L2: network theorems",
+          "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Network theorems lecture: Thevenin's theorem."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Thevenin's theorem."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L2: network theorems",
+      "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Network theorems lecture: Thevenin's theorem."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Thevenin's theorem."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l15",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original Thevenin treatment with the direct-reduction cross-check."
+    ],
+    "verificationNotes": [
+      "V_TH = 8 V and R_TH = 1.333 Ω recomputed and cross-checked by direct reduction (V-11)."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Thevenin's theorem.",
+      "V_TH (open circuit) and R_TH (sources de-activated)."
+    ],
+    "educationalModels": [
+      "Linear network; independent sources only."
+    ],
+    "illustrativeData": [
+      "The 12 V / 2 Ω / 4 Ω divider (V_TH = 8 V, R_TH = 1.333 Ω)."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

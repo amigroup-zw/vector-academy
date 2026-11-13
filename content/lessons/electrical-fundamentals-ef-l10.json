@@ -1,0 +1,323 @@
+{
+  "id": "electrical-fundamentals-ef-l10",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m3",
+  "title": "Kirchhoff's Current Law",
+  "subtitle": "Conservation of charge at a node: what enters must leave",
+  "estimatedMinutes": 50,
+  "prerequisites": [
+    "ef-l7"
+  ],
+  "objectives": [
+    {
+      "id": "ef10-obj-1",
+      "statement": "State Kirchhoff's current law and connect it to charge conservation.",
+      "kind": "know"
+    },
+    {
+      "id": "ef10-obj-2",
+      "statement": "Write and solve a node current equation with a sign convention.",
+      "kind": "do"
+    },
+    {
+      "id": "ef10-obj-3",
+      "statement": "Use KCL to check the consistency of measured or calculated branch currents.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef10-b01",
+      "type": "explanation",
+      "heading": "What enters a node must leave it",
+      "paragraphs": [
+        "Kirchhoff's current law (KCL) states that the algebraic sum of currents at any node is zero: the total current entering a node equals the total current leaving it. It is a statement of charge conservation — charge is neither created nor destroyed at a junction, so whatever flows in must flow out.",
+        "To use KCL you fix a sign convention: for example, currents entering a node are positive and currents leaving are negative (or vice versa). The choice is arbitrary; consistency is what matters. Writing the equation for each node of a network produces the constraints that determine the unknown currents.",
+        "KCL is also a powerful checking tool. If measured or calculated branch currents at a node do not sum to zero, there is an error — in the measurement, the model, or the arithmetic. This is how engineers validate their own work."
+      ],
+      "keyPoints": [
+        "KCL: sum of currents at a node = 0 (charge conservation).",
+        "Fix a sign convention; entering and leaving have opposite signs.",
+        "Use KCL to check that branch currents are consistent."
+      ]
+    },
+    {
+      "id": "ef10-b02",
+      "type": "equation",
+      "heading": "Kirchhoff's current law",
+      "symbol": "I",
+      "expression": "Sum(I_in) = Sum(I_out),   or   Sum(I) = 0 at a node",
+      "unit": "A",
+      "kind": "relationship",
+      "description": "The total current entering a node equals the total current leaving it.",
+      "assumptions": [
+        "Steady-state (DC) currents; no charge accumulation at the node."
+      ],
+      "steps": [
+        "Choose a sign convention for entering versus leaving.",
+        "Write the sum of currents at the node.",
+        "Set the sum to zero and solve."
+      ]
+    },
+    {
+      "id": "ef10-b03",
+      "type": "workedExample",
+      "heading": "Worked example: find the missing branch current",
+      "given": [
+        {
+          "label": "Node",
+          "value": "Three branches meet"
+        },
+        {
+          "label": "I1",
+          "value": "3 A entering"
+        },
+        {
+          "label": "I2",
+          "value": "1 A leaving"
+        },
+        {
+          "label": "I3",
+          "value": "unknown, leaving"
+        }
+      ],
+      "unknown": "The unknown branch current I3",
+      "method": [
+        "Choose entering = positive, leaving = negative.",
+        "KCL: +3 - 1 - I3 = 0.",
+        "Solve: I3 = 2 A leaving.",
+        "Check: entering (3 A) = leaving (1 + 2 A)."
+      ],
+      "result": "I3 = 2 A leaving the node.",
+      "unitCheck": "A.",
+      "assumptions": [
+        "Steady currents."
+      ],
+      "limitations": [
+        "In AC or transient circuits the same law holds instantaneously."
+      ]
+    },
+    {
+      "id": "ef10-b04",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef10-q1",
+          "question": "At a node, 5 A enters and 2 A leaves along one branch and 1 A leaves along a second. The current in the third branch is:",
+          "options": [
+            "2 A entering",
+            "2 A leaving",
+            "8 A leaving",
+            "3 A leaving"
+          ],
+          "correctIndex": 1,
+          "explanation": "5 entering must equal total leaving: 5 = 2 + 1 + I3, so I3 = 2 A leaving.",
+          "hints": [
+            "Entering equals leaving.",
+            "5 = 2 + 1 + I3.",
+            "Solve for I3."
+          ],
+          "misconceptions": {
+            "0": "The direction is leaving, not entering.",
+            "2": "That would exceed the entering current.",
+            "3": "Check the arithmetic."
+          },
+          "assesses": [
+            "ef10-obj-2"
+          ]
+        },
+        {
+          "id": "ef10-q2",
+          "question": "Kirchhoff's current law is fundamentally a statement of:",
+          "options": [
+            "Energy conservation",
+            "Charge conservation",
+            "Voltage balance",
+            "Power conservation"
+          ],
+          "correctIndex": 1,
+          "explanation": "KCL follows from charge conservation: charge is not created or destroyed at a junction.",
+          "hints": [
+            "What quantity cannot be created or destroyed at a node?",
+            "Charge is conserved.",
+            "Energy conservation is KVL."
+          ],
+          "misconceptions": {
+            "0": "Energy conservation is KVL.",
+            "2": "Voltage balance is KVL.",
+            "3": "Power is not conserved at a node in that sense."
+          },
+          "assesses": [
+            "ef10-obj-1"
+          ]
+        },
+        {
+          "id": "ef10-q3",
+          "question": "You measure 2.0 A and 3.0 A entering a node and 4.0 A leaving. You should conclude:",
+          "options": [
+            "The measurements are consistent",
+            "There is an unaccounted 1 A leaving the node",
+            "There is an error or an unmeasured branch",
+            "KCL does not apply"
+          ],
+          "correctIndex": 2,
+          "explanation": "2 + 3 = 5 A entering but only 4 A measured leaving; 1 A is unaccounted, so there is an error or an unmeasured branch.",
+          "hints": [
+            "Compare entering and leaving.",
+            "2 + 3 = 5, but 4 leaving.",
+            "The difference indicates a missing branch or error."
+          ],
+          "misconceptions": {
+            "0": "5 entering vs 4 leaving is inconsistent.",
+            "1": "The direction of the missing current is undetermined without more info.",
+            "3": "KCL always applies."
+          },
+          "assesses": [
+            "ef10-obj-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef10-b05",
+      "type": "openResponse",
+      "heading": "Applied reasoning: check a measurement set",
+      "prompt": "At a junction you measure I1 = 4 A entering, I2 = 1.5 A leaving and I3 = 2.5 A leaving. (1) Write the KCL equation with your sign convention and show it balances. (2) Explain what it would mean physically if the three readings did not balance. (3) State why a consistent sign convention is essential even though its direction is arbitrary.",
+      "assesses": [
+        "ef10-obj-1",
+        "ef10-obj-2",
+        "ef10-obj-3"
+      ],
+      "criteria": [
+        "Writes 4 = 1.5 + 2.5 and shows balance.",
+        "Explains imbalance implies error or an unmeasured branch.",
+        "Explains the role of the sign convention."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "ef10-b06",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "KCL: the sum of currents at a node is zero.",
+        "It follows from conservation of charge.",
+        "A sign convention (entering vs leaving) makes the equation well-defined.",
+        "KCL checks whether branch currents are consistent."
+      ],
+      "nextSteps": [
+        "Continue to Kirchhoff's voltage law, the energy-conservation counterpart."
+      ]
+    },
+    {
+      "id": "ef10-b07",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "ef10-obj-1",
+            "ef10-obj-2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "States KCL and solves node current equations."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "ef10-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Uses KCL to check measurement consistency."
+        }
+      ]
+    },
+    {
+      "id": "ef10-b08",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L2: network theorems",
+          "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Network theorems lecture: Kirchhoff's current law."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Kirchhoff's current law."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L2: network theorems",
+      "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Network theorems lecture: Kirchhoff's current law."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Kirchhoff's current law."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l10",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original treatment of KCL as both a law and a checking tool."
+    ],
+    "verificationNotes": [
+      "Node-current arithmetic recomputed independently."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Kirchhoff's current law (charge conservation)."
+    ],
+    "educationalModels": [
+      "Steady DC currents."
+    ],
+    "illustrativeData": [
+      "3 A / 1 A / 2 A node example."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

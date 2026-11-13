@@ -1,0 +1,362 @@
+{
+  "id": "electrical-fundamentals-ef-l8",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m2",
+  "title": "Series-Parallel Networks and Equivalent Resistance",
+  "subtitle": "Reducing a mixed network step by step to a single equivalent resistance",
+  "estimatedMinutes": 55,
+  "prerequisites": [
+    "ef-l6",
+    "ef-l7"
+  ],
+  "objectives": [
+    {
+      "id": "ef8-obj-1",
+      "statement": "Identify which parts of a mixed network are in series and which are in parallel.",
+      "kind": "know"
+    },
+    {
+      "id": "ef8-obj-2",
+      "statement": "Reduce a series-parallel network to a single equivalent resistance.",
+      "kind": "do"
+    },
+    {
+      "id": "ef8-obj-3",
+      "statement": "Recover branch currents and voltages after reduction.",
+      "kind": "do"
+    },
+    {
+      "id": "ef8-obj-4",
+      "statement": "Recognise when two nodes are at the same potential and simplify accordingly.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef8-b01",
+      "type": "explanation",
+      "heading": "Reduce, then expand",
+      "paragraphs": [
+        "Real circuits are rarely purely series or purely parallel; they mix both. The standard method is reduction: repeatedly replace a pure-series or pure-parallel sub-network with its equivalent resistance, working inward from the terminals of interest, until a single equivalent resistance remains.",
+        "Reduction is a terminal property: the equivalent resistance is the single resistor that draws the same current from the source. It does not exist as a physical component — it is a tool for analysis. After finding the source current, you expand back outward, recovering each branch voltage and current with Ohm's law and the divider rules.",
+        "A useful check is to identify nodes that are actually the same electrical point (connected by an ideal wire with no component between them). Recognising which components share the same two nodes is what distinguishes a parallel group from a series group, and it prevents most reduction mistakes."
+      ],
+      "keyPoints": [
+        "Reduce pure-series and pure-parallel groups step by step.",
+        "Equivalent resistance is a terminal property, not a physical part.",
+        "Identify same-node pairs to spot parallel groups."
+      ]
+    },
+    {
+      "id": "ef8-b02",
+      "type": "workedExample",
+      "heading": "Worked example: a ladder network",
+      "given": [
+        {
+          "label": "Network",
+          "value": "R1 = 6 Ω in series with a parallel pair of R2 = 12 Ω and R3 = 4 Ω"
+        },
+        {
+          "label": "Supply",
+          "value": "24 V"
+        }
+      ],
+      "unknown": "Equivalent resistance, source current, and the current through R2",
+      "method": [
+        "Reduce the parallel pair: R23 = 12*4/(12+4) = 48/16 = 3 Ω.",
+        "Add the series R1: R_total = 6 + 3 = 9 Ω.",
+        "Source current I = 24/9 = 2.67 A.",
+        "Voltage across the parallel pair: V23 = I*R23 = 2.67*3 = 8 V.",
+        "I2 = V23/R2 = 8/12 = 0.667 A."
+      ],
+      "result": "R_total = 9 Ω, I = 2.67 A, I2 = 0.667 A.",
+      "unitCheck": "Ω; V/Ω = A; A*Ω = V.",
+      "assumptions": [
+        "Ideal source.",
+        "Ohmic resistors."
+      ],
+      "limitations": [
+        "More complex networks may need systematic methods (Module 3)."
+      ]
+    },
+    {
+      "id": "ef8-b03",
+      "type": "guidedCalculation",
+      "heading": "Guided practice: reduce a parallel pair then a series chain",
+      "prompt": "Compute the equivalent resistance of two parallel resistors, then add a series resistor. Change the values to see how each step changes the total.",
+      "inputs": [
+        {
+          "key": "r1",
+          "label": "R1 (series)",
+          "value": 6,
+          "unit": "Ω"
+        },
+        {
+          "key": "r2",
+          "label": "R2 (parallel)",
+          "value": 12,
+          "unit": "Ω"
+        },
+        {
+          "key": "r3",
+          "label": "R3 (parallel)",
+          "value": 4,
+          "unit": "Ω"
+        }
+      ],
+      "steps": [
+        "Parallel pair: Rp = r2*r3/(r2+r3).",
+        "Add series: R_total = r1 + Rp.",
+        "Check: Rp is always below the smaller of r2 and r3."
+      ],
+      "answer": "Rp = 3 Ω, R_total = 9 Ω.",
+      "numericAnswer": 9,
+      "toleranceValue": 0.1,
+      "answerUnit": "Ω",
+      "recompute": "r1 + (r2 * r3) / (r2 + r3)"
+    },
+    {
+      "id": "ef8-b04",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef8-q1",
+          "question": "Two resistors are in parallel if:",
+          "options": [
+            "They share the same current",
+            "They share the same two nodes",
+            "They are drawn side by side",
+            "They have equal resistance"
+          ],
+          "correctIndex": 1,
+          "explanation": "Parallel components connect between the same two nodes (same voltage).",
+          "hints": [
+            "Parallel = same two connection points.",
+            "Same voltage, not necessarily same current.",
+            "Drawing position is irrelevant."
+          ],
+          "misconceptions": {
+            "0": "Parallel shares voltage; series shares current.",
+            "2": "Physical drawing is not the criterion.",
+            "3": "Equal resistance is not required."
+          },
+          "assesses": [
+            "ef8-obj-1"
+          ]
+        },
+        {
+          "id": "ef8-q2",
+          "question": "A 4 Ω resistor is in series with a parallel pair of 6 Ω and 3 Ω. The total resistance is:",
+          "options": [
+            "13 Ω",
+            "6 Ω",
+            "2 Ω",
+            "9 Ω"
+          ],
+          "correctIndex": 1,
+          "explanation": "6∥3 = 2 Ω; 4 + 2 = 6 Ω.",
+          "hints": [
+            "Reduce the parallel pair first.",
+            "6*3/(6+3) = 2.",
+            "Then add the series 4."
+          ],
+          "misconceptions": {
+            "0": "This adds everything in series.",
+            "2": "Only the parallel pair.",
+            "3": "Check the parallel reduction."
+          },
+          "assesses": [
+            "ef8-obj-2"
+          ]
+        },
+        {
+          "id": "ef8-q3",
+          "question": "The equivalent resistance of a network is best described as:",
+          "options": [
+            "A physical component in the circuit",
+            "The single resistor that draws the same current from the source",
+            "The sum of all resistors",
+            "The average resistor value"
+          ],
+          "correctIndex": 1,
+          "explanation": "Equivalent resistance is a terminal property: the single value that draws the same source current.",
+          "hints": [
+            "It is a tool, not a physical part.",
+            "It preserves the terminal behaviour.",
+            "It is not simply the sum in mixed networks."
+          ],
+          "misconceptions": {
+            "0": "It is not a real component.",
+            "2": "Sum applies only to pure series.",
+            "3": "It is not an average."
+          },
+          "assesses": [
+            "ef8-obj-1"
+          ]
+        },
+        {
+          "id": "ef8-q4",
+          "question": "Two points connected by an ideal wire (no component) are:",
+          "options": [
+            "At different potentials",
+            "At the same potential (the same node)",
+            "Always at 0 V",
+            "An open circuit"
+          ],
+          "correctIndex": 1,
+          "explanation": "An ideal wire has no voltage drop, so its ends are the same node at the same potential.",
+          "hints": [
+            "An ideal wire has zero resistance.",
+            "Zero resistance means zero drop.",
+            "Same potential means same node."
+          ],
+          "misconceptions": {
+            "0": "No drop means the same potential.",
+            "2": "Same potential, but not necessarily 0 V.",
+            "3": "A wire is a short, not an open."
+          },
+          "assesses": [
+            "ef8-obj-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef8-b05",
+      "type": "openResponse",
+      "heading": "Applied reasoning: reduce and recover",
+      "prompt": "A 24 V supply feeds a network: R1 = 8 Ω in series with a parallel pair of R2 = 12 Ω and R3 = 6 Ω. (1) Reduce to an equivalent resistance. (2) Find the source current. (3) Find the voltage across the parallel pair and each branch current. (4) Explain which node-recognition step you used and why reduction is valid.",
+      "assesses": [
+        "ef8-obj-1",
+        "ef8-obj-2",
+        "ef8-obj-3"
+      ],
+      "criteria": [
+        "Reduces 12∥6 = 4 Ω then 8+4 = 12 Ω.",
+        "Computes I = 2 A.",
+        "Computes V = 8 V, I2 = 0.667 A, I3 = 1.33 A.",
+        "Explains the same-node identification."
+      ],
+      "minWords": 90
+    },
+    {
+      "id": "ef8-b06",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "Reduce pure-series and pure-parallel groups step by step.",
+        "Equivalent resistance is a terminal property used for analysis.",
+        "After reduction, expand back to recover individual voltages and currents.",
+        "Identify same-node pairs to spot parallel groups reliably."
+      ],
+      "nextSteps": [
+        "Continue to real sources and loading, where the source itself has internal resistance."
+      ]
+    },
+    {
+      "id": "ef8-b07",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "ef8-obj-1",
+            "ef8-obj-2",
+            "ef8-obj-3",
+            "ef8-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Reduces series-parallel networks and recovers branch quantities."
+        }
+      ]
+    },
+    {
+      "id": "ef8-b08",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L2: network theorems",
+          "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Network theorems lecture: series and parallel reduction."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Series-parallel dc circuits."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L2: network theorems",
+      "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Network theorems lecture: series and parallel reduction."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Series-parallel dc circuits."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l8",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original reduction-and-expand treatment with node-recognition guidance."
+    ],
+    "verificationNotes": [
+      "Reduction arithmetic recomputed independently."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Series and parallel reduction.",
+      "Equivalent resistance as a terminal property."
+    ],
+    "educationalModels": [
+      "Ideal source; ohmic resistors."
+    ],
+    "illustrativeData": [
+      "6/12/4 and 8/12/6 ladder examples."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

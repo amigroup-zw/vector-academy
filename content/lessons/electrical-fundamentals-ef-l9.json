@@ -1,0 +1,403 @@
+{
+  "id": "electrical-fundamentals-ef-l9",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m2",
+  "title": "Real Sources, Internal Resistance and Loading",
+  "subtitle": "Why a battery's terminal voltage sags under load, and the condition for maximum power transfer",
+  "estimatedMinutes": 55,
+  "prerequisites": [
+    "ef-l6",
+    "ef-l5"
+  ],
+  "objectives": [
+    {
+      "id": "ef9-obj-1",
+      "statement": "Distinguish EMF from terminal voltage and explain internal resistance.",
+      "kind": "know"
+    },
+    {
+      "id": "ef9-obj-2",
+      "statement": "Calculate terminal voltage V_T = E - I*r for a loaded source.",
+      "kind": "do"
+    },
+    {
+      "id": "ef9-obj-3",
+      "statement": "State and apply the maximum power transfer condition R_L = R_TH.",
+      "kind": "do"
+    },
+    {
+      "id": "ef9-obj-4",
+      "statement": "Explain why a heavily loaded source sags and judge when loading matters.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef9-b01",
+      "type": "explanation",
+      "heading": "The source is not ideal",
+      "paragraphs": [
+        "An ideal source maintains its voltage regardless of the current it supplies. A real source has internal resistance r: when current flows, some voltage is dropped across r, and the voltage available at the terminals is reduced. The terminal voltage is V_T = E - I*r, where E is the electromotive force (the open-circuit voltage) and I the load current.",
+        "When no load is connected, I = 0 and the terminal voltage equals the EMF. As the load draws more current, the internal drop I*r grows and the terminal voltage sags. This explains why a battery that reads 12 V unloaded may deliver noticeably less when a heavy load is connected — and why measuring the sag is a way to detect a weak (high-internal-resistance) battery.",
+        "Loading also matters for instruments: a voltmeter draws a small current, and if the circuit being measured has high resistance, that current changes the reading. A high-input-impedance meter (typically 10 MΩ) minimises this effect. The maximum power a source can deliver to a load occurs when the load resistance equals the source resistance, R_L = r, and is P_max = E^2/(4r)."
+      ],
+      "keyPoints": [
+        "V_T = E - I*r; terminal voltage sags under load.",
+        "Unloaded, V_T = E; the sag reveals internal resistance.",
+        "Maximum power transfer at R_L = r; meters must have high input impedance."
+      ]
+    },
+    {
+      "id": "ef9-b02",
+      "type": "equation",
+      "heading": "Terminal voltage and maximum power",
+      "symbol": "V_T, E, r, P_max",
+      "expression": "V_T = E - I * r,   P_max = E^2 / (4 * r)  (at R_L = r)",
+      "unit": "V, W",
+      "kind": "relationship",
+      "description": "Terminal voltage is the EMF minus the internal drop; maximum load power occurs when the load equals the source resistance.",
+      "assumptions": [
+        "Source modelled as an ideal EMF in series with a fixed resistance r.",
+        "Resistive load.",
+        "The maximum-power condition holds for a fixed source resistance."
+      ],
+      "steps": [
+        "Model the source as E in series with r.",
+        "Loop current I = E/(r + R_L).",
+        "Terminal voltage V_T = E - I*r = E*R_L/(r+R_L).",
+        "Maximise P_L = I^2*R_L with respect to R_L; the maximum is at R_L = r."
+      ]
+    },
+    {
+      "id": "ef9-b04",
+      "type": "workedExample",
+      "heading": "Worked example: a sagging battery",
+      "given": [
+        {
+          "label": "EMF",
+          "value": "12 V"
+        },
+        {
+          "label": "Internal resistance",
+          "value": "1 Ω"
+        },
+        {
+          "label": "Load",
+          "value": "5 Ω"
+        }
+      ],
+      "unknown": "Load current, terminal voltage and load power",
+      "method": [
+        "I = E/(r+R) = 12/(1+5) = 2 A.",
+        "V_T = E - I*r = 12 - 2*1 = 10 V.",
+        "P_load = I^2*R = 4*5 = 20 W.",
+        "Check: V_T = I*R = 2*5 = 10 V."
+      ],
+      "result": "I = 2 A, V_T = 10 V, P_load = 20 W.",
+      "unitCheck": "V/Ω = A; V - A*Ω = V; A^2*Ω = W.",
+      "assumptions": [
+        "Fixed internal resistance.",
+        "Resistive load."
+      ],
+      "limitations": [
+        "Real battery internal resistance rises as it discharges and with temperature."
+      ]
+    },
+    {
+      "id": "ef9-b03",
+      "type": "circuit",
+      "heading": "Explore source loading (solver-backed)",
+      "prompt": "Model the source as an ideal EMF with internal resistance r (upper element) feeding a load R (lower element). Watch the terminal voltage across the load sag as you change r and R.",
+      "instructions": [
+        "Set r = 1 Ω and R = 5 Ω at E = 12 V. Note the load voltage and current.",
+        "Increase R and observe how the load voltage approaches the EMF.",
+        "Reduce R toward r and observe the sag; check the load power."
+      ],
+      "observationPrompts": [
+        "Why does the load voltage rise as R increases?",
+        "What is the load voltage when R is much larger than r, and why?",
+        "At what load value is the load power greatest, and how does that compare with r?"
+      ],
+      "supply": {
+        "label": "EMF E",
+        "voltage": 12,
+        "min": 6,
+        "max": 24,
+        "step": 1
+      },
+      "elements": [
+        {
+          "id": "ef9-r",
+          "label": "Internal resistance r",
+          "role": "upper",
+          "resistance": 1,
+          "min": 0.5,
+          "max": 10,
+          "step": 0.5
+        },
+        {
+          "id": "ef9-rl",
+          "label": "Load R",
+          "role": "lower",
+          "resistance": 5,
+          "min": 0.5,
+          "max": 20,
+          "step": 0.5
+        }
+      ],
+      "showPower": true
+    },
+    {
+      "id": "ef9-b05",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef9-q1",
+          "question": "A battery has EMF 12 V and internal resistance 1 Ω. With no load connected, its terminal voltage is:",
+          "options": [
+            "0 V",
+            "11 V",
+            "12 V",
+            "1 V"
+          ],
+          "correctIndex": 2,
+          "explanation": "With no current, I*r = 0, so V_T = E = 12 V.",
+          "hints": [
+            "No load means no current.",
+            "V_T = E - I*r.",
+            "I = 0."
+          ],
+          "misconceptions": {
+            "0": "No load does not mean zero voltage.",
+            "1": "Only under load does it sag.",
+            "3": "1 V is the internal drop under 1 A."
+          },
+          "assesses": [
+            "ef9-obj-1"
+          ]
+        },
+        {
+          "id": "ef9-q2",
+          "question": "A source of EMF 12 V and r = 2 Ω feeds a 4 Ω load. The terminal voltage is:",
+          "options": [
+            "12 V",
+            "8 V",
+            "6 V",
+            "4 V"
+          ],
+          "correctIndex": 1,
+          "explanation": "I = 12/6 = 2 A; V_T = 12 - 2*2 = 8 V.",
+          "hints": [
+            "Find the loop current first.",
+            "I = E/(r+R).",
+            "Then V_T = E - I*r."
+          ],
+          "misconceptions": {
+            "0": "Sags under load.",
+            "2": "Check r+R.",
+            "3": "That is the load's own drop only in a different circuit."
+          },
+          "assesses": [
+            "ef9-obj-2"
+          ]
+        },
+        {
+          "id": "ef9-q3",
+          "question": "Maximum power is transferred to a load when:",
+          "options": [
+            "The load is as large as possible",
+            "The load equals the source resistance",
+            "The load is zero",
+            "The load is as small as possible"
+          ],
+          "correctIndex": 1,
+          "explanation": "For a fixed source resistance, maximum load power occurs at R_L = r.",
+          "hints": [
+            "There is an optimum, not an extreme.",
+            "At R_L = r.",
+            "Zero load means zero power."
+          ],
+          "misconceptions": {
+            "0": "Very large load gives low current and low power.",
+            "2": "Zero load gives no power.",
+            "3": "Very small load gives low voltage and low power."
+          },
+          "assesses": [
+            "ef9-obj-3"
+          ]
+        },
+        {
+          "id": "ef9-q4",
+          "question": "A voltmeter should have:",
+          "options": [
+            "Very low input resistance",
+            "Very high input resistance",
+            "Zero resistance",
+            "Resistance equal to the circuit"
+          ],
+          "correctIndex": 1,
+          "explanation": "A high input impedance draws negligible current, so it does not load (alter) the circuit being measured.",
+          "hints": [
+            "The meter should not change the circuit.",
+            "High impedance means small current draw.",
+            "Typical digital meters are 10 MΩ."
+          ],
+          "misconceptions": {
+            "0": "Low resistance would load the circuit.",
+            "2": "Zero resistance is an ammeter, not a voltmeter.",
+            "3": "Matching the circuit would load it."
+          },
+          "assesses": [
+            "ef9-obj-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef9-b06",
+      "type": "openResponse",
+      "heading": "Applied reasoning: diagnose a weak battery",
+      "prompt": "A battery reads 12.0 V unloaded but only 9.0 V when connected to a 3 Ω load. (1) Calculate the load current. (2) Calculate the battery's internal resistance. (3) Explain why the unloaded reading looked healthy and why the sag reveals a weak battery. (4) State the load for maximum power transfer and the power it would receive.",
+      "assesses": [
+        "ef9-obj-1",
+        "ef9-obj-2",
+        "ef9-obj-3",
+        "ef9-obj-4"
+      ],
+      "criteria": [
+        "Computes I = 3 A from V/R.",
+        "Computes r = (12-9)/3 = 1 Ω.",
+        "Explains internal drop under load.",
+        "States R_L = r = 1 Ω and P_max = 12^2/(4*1) = 36 W."
+      ],
+      "minWords": 90
+    },
+    {
+      "id": "ef9-b07",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "Real sources have internal resistance; V_T = E - I*r.",
+        "Unloaded, V_T = E; the sag under load reveals internal resistance.",
+        "Maximum power transfer occurs at R_L = r.",
+        "High-impedance meters minimise loading error."
+      ],
+      "nextSteps": [
+        "Module 2 complete. Continue to Kirchhoff's laws to analyse circuits systematically."
+      ]
+    },
+    {
+      "id": "ef9-b08",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "ef9-obj-1",
+            "ef9-obj-2",
+            "ef9-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculates terminal voltage and maximum power transfer."
+        },
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "ef9-obj-4"
+          ],
+          "evidenceType": "simulated",
+          "note": "Explores source loading in the solver-backed circuit block."
+        }
+      ]
+    },
+    {
+      "id": "ef9-b09",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L2: network theorems",
+          "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Network theorems lecture: internal resistance and source conversion."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Internal resistance and maximum power transfer."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L2: network theorems",
+      "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Network theorems lecture: internal resistance and source conversion."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Internal resistance and maximum power transfer."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l9",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original source-loading treatment connecting sag to weak-battery diagnosis."
+    ],
+    "verificationNotes": [
+      "Terminal-voltage and maximum-power arithmetic recomputed independently."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "V_T = E - I*r.",
+      "Maximum power transfer at R_L = R_TH.",
+      "P_max = E^2/(4r)."
+    ],
+    "educationalModels": [
+      "Source as ideal EMF in series with fixed r."
+    ],
+    "illustrativeData": [
+      "12 V / 1 Ω / 5 Ω battery example; 12 V / 2 Ω / 4 Ω check."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

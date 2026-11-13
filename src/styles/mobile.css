@@ -1,0 +1,185 @@
+/* ======================================================================
+   VECTOR — mobile & touch layer
+   Loaded last (after premium.css) so it wins over the base styles.
+
+   Purpose: make the app fully usable on a phone. It fixes the pieces the
+   desktop-oriented shell leaves behind on a small touch screen:
+
+     1. A real fixed bottom tab bar (the previous .bottom-nav had no layout,
+        so it rendered as a static block at the foot of the page).
+     2. Minimum 44px touch targets.
+     3. Safe-area insets for notched phones and the home indicator.
+     4. Search reachable on mobile (it was display:none below 1024px).
+     5. Consistent scroll clearance so no control is hidden behind the tab bar.
+   ====================================================================== */
+
+/* ----------------------------------------------------------------------
+   1. Bottom tab bar
+   ---------------------------------------------------------------------- */
+
+.bottom-nav {
+  display: none; /* wide screens use the sidebar */
+}
+
+@media (max-width: 1023px) {
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 2px;
+    padding: 5px max(6px, env(safe-area-inset-left))
+      calc(5px + env(safe-area-inset-bottom))
+      max(6px, env(safe-area-inset-right));
+    background: rgba(255, 255, 255, 0.94);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    border-top: 1px solid rgba(226, 232, 240, 0.9);
+    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  .bottom-nav a {
+    flex: 1 1 0;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .bottom-nav a svg {
+    width: 22px;
+    height: 22px;
+    flex: none;
+  }
+
+  .bottom-nav a:hover { text-decoration: none; }
+  .bottom-nav a.active,
+  .bottom-nav a:hover {
+    color: var(--cyan-dark);
+    background: #eff6ff;
+  }
+  .bottom-nav a:active { background: #dbeafe; }
+}
+
+/* ----------------------------------------------------------------------
+   2. Scroll clearance for the fixed tab bar
+   ---------------------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .content {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  .toast-region {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 767px) {
+  /* The old shell reserved room twice (once on .content, once on .page).
+     Keep a single clearance on .content only. */
+  .page { padding-bottom: 0; }
+  .content {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ----------------------------------------------------------------------
+   3. Touch targets
+   ---------------------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .btn { min-height: 44px; }
+  .btn-sm { min-height: 40px; }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+  .menu-toggle {
+    width: 44px;
+    height: 44px;
+  }
+  .workspace-chip {
+    min-height: 38px;
+    padding: 0 14px;
+  }
+
+  /* iOS zooms the page when a focused input is smaller than 16px. */
+  .input, .select, .textarea,
+  .field-input, .field-select, .field-textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 767px) {
+  /* On a phone the topbar is crowded; the workspace switch stays available
+     under Settings → Workspace mode. */
+  #workspaceChip { display: none; }
+}
+
+/* ----------------------------------------------------------------------
+   4. Search reachable on mobile
+   The full search field is hidden below 1024px; show a compact icon button
+   that still opens the command palette.
+   ---------------------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .topbar-search {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-subtle);
+  }
+  .topbar-search .grow,
+  .topbar-search .mono { display: none; }
+}
+
+/* ----------------------------------------------------------------------
+   5. Notch & home-indicator clearance for the chrome itself
+   ---------------------------------------------------------------------- */
+
+.topbar {
+  height: calc(var(--topbar-height) + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}
+
+.sidebar-brand {
+  height: calc(64px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}
+
+/* ----------------------------------------------------------------------
+   6. Native-feeling taps
+   ---------------------------------------------------------------------- */
+
+a, button, [role="button"], label, .nav-item, .bottom-nav a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a, button {
+  touch-action: manipulation;
+}

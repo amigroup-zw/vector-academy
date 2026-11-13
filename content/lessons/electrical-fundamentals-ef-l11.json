@@ -1,0 +1,316 @@
+{
+  "id": "electrical-fundamentals-ef-l11",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m3",
+  "title": "Kirchhoff's Voltage Law",
+  "subtitle": "Conservation of energy around a loop: rises equal drops",
+  "estimatedMinutes": 50,
+  "prerequisites": [
+    "ef-l6",
+    "ef-l10"
+  ],
+  "objectives": [
+    {
+      "id": "ef11-obj-1",
+      "statement": "State Kirchhoff's voltage law and connect it to energy conservation.",
+      "kind": "know"
+    },
+    {
+      "id": "ef11-obj-2",
+      "statement": "Write and solve a loop equation with a sign convention.",
+      "kind": "do"
+    },
+    {
+      "id": "ef11-obj-3",
+      "statement": "Use KVL to find an unknown voltage drop in a loop.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef11-b01",
+      "type": "explanation",
+      "heading": "Rises and drops around a loop",
+      "paragraphs": [
+        "Kirchhoff's voltage law (KVL) states that the algebraic sum of voltages around any closed loop is zero: the sum of the voltage rises (sources) equals the sum of the voltage drops (loads). It is a statement of energy conservation — a charge travelling around a closed loop returns to the same potential, so the net energy gained and lost around the loop must be zero.",
+        "As with KCL, KVL requires a sign convention: choose a direction around the loop, treat a voltage rise (traversing a source from negative to positive) as positive and a drop (across a resistor in the direction of current) as negative. Any consistent convention gives the correct answer; changing the convention changes intermediate signs but not the physics.",
+        "KVL is the workhorse for finding an unknown drop: if you know the source voltage and all but one drop in a loop, the missing drop is whatever makes the sum zero. It also explains the voltage divider and the open-circuit signature you saw earlier, as special cases."
+      ],
+      "keyPoints": [
+        "KVL: sum of voltages around a loop = 0 (energy conservation).",
+        "Choose a loop direction and a rise/drop convention.",
+        "The missing drop is whatever makes the loop sum to zero."
+      ]
+    },
+    {
+      "id": "ef11-b02",
+      "type": "equation",
+      "heading": "Kirchhoff's voltage law",
+      "symbol": "V",
+      "expression": "Sum(V_rises) = Sum(V_drops),   or   Sum(V) = 0 around a loop",
+      "unit": "V",
+      "kind": "relationship",
+      "description": "The sum of voltage rises equals the sum of voltage drops around any closed loop.",
+      "assumptions": [
+        "Closed loop.",
+        "Lumped circuit elements; the loop returns to the same potential."
+      ],
+      "steps": [
+        "Choose a direction around the loop.",
+        "Assign signs to rises and drops.",
+        "Sum and set to zero, then solve for the unknown."
+      ]
+    },
+    {
+      "id": "ef11-b03",
+      "type": "workedExample",
+      "heading": "Worked example: the missing drop",
+      "given": [
+        {
+          "label": "Loop",
+          "value": "12 V source and two series resistors R1 = 4 Ω, R2 = 8 Ω"
+        }
+      ],
+      "unknown": "The current and the two voltage drops, confirming KVL",
+      "method": [
+        "KVL: 12 - V1 - V2 = 0, so V1 + V2 = 12 V.",
+        "In series the current is the same: I = 12/(4+8) = 1 A.",
+        "V1 = I*R1 = 4 V; V2 = I*R2 = 8 V.",
+        "Check: 4 + 8 = 12 V, satisfying KVL."
+      ],
+      "result": "I = 1 A, V1 = 4 V, V2 = 8 V, and KVL is satisfied.",
+      "unitCheck": "V.",
+      "assumptions": [
+        "Ideal source.",
+        "Ohmic resistors."
+      ],
+      "limitations": [
+        "More loops need simultaneous equations (nodal/mesh)."
+      ]
+    },
+    {
+      "id": "ef11-b04",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef11-q1",
+          "question": "A loop contains a 10 V source and three resistors dropping 2 V, 3 V and 4 V. There is one more resistor; its drop is:",
+          "options": [
+            "1 V",
+            "9 V",
+            "10 V",
+            "Cannot tell"
+          ],
+          "correctIndex": 0,
+          "explanation": "The drops must sum to the 10 V rise: 2+3+4 = 9, so the remaining drop is 1 V.",
+          "hints": [
+            "Rises equal drops.",
+            "2 + 3 + 4 = 9.",
+            "10 - 9 = 1."
+          ],
+          "misconceptions": {
+            "1": "That would exceed the source.",
+            "2": "The drops sum to the rise, not equal it all at once.",
+            "3": "It can be found from KVL."
+          },
+          "assesses": [
+            "ef11-obj-2",
+            "ef11-obj-3"
+          ]
+        },
+        {
+          "id": "ef11-q2",
+          "question": "Kirchhoff's voltage law is fundamentally a statement of:",
+          "options": [
+            "Charge conservation",
+            "Energy conservation",
+            "Current balance",
+            "Resistance balance"
+          ],
+          "correctIndex": 1,
+          "explanation": "KVL follows from energy conservation: net energy change around a closed loop is zero.",
+          "hints": [
+            "A charge returns to the same potential.",
+            "Energy is conserved around a loop.",
+            "Charge conservation is KCL."
+          ],
+          "misconceptions": {
+            "0": "That is KCL.",
+            "2": "KVL concerns voltage, not current.",
+            "3": "Resistance is not conserved."
+          },
+          "assesses": [
+            "ef11-obj-1"
+          ]
+        },
+        {
+          "id": "ef11-q3",
+          "question": "The sign of a voltage in KVL depends on:",
+          "options": [
+            "The direction chosen around the loop",
+            "The absolute polarity of the source",
+            "The physical location of the resistor",
+            "Whether current is AC or DC"
+          ],
+          "correctIndex": 0,
+          "explanation": "The sign follows the chosen loop direction and the rise/drop convention; the direction is arbitrary but must be consistent.",
+          "hints": [
+            "The convention is a choice.",
+            "Consistency matters, not the absolute sign.",
+            "Reversing the loop direction flips all signs."
+          ],
+          "misconceptions": {
+            "1": "Polarity is relative to the loop direction.",
+            "2": "Location does not set the sign.",
+            "3": "KVL applies in DC and AC alike."
+          },
+          "assesses": [
+            "ef11-obj-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef11-b05",
+      "type": "openResponse",
+      "heading": "Applied reasoning: find the unknown drop",
+      "prompt": "A 9 V battery drives a series loop containing a 2 Ω resistor, a 4 Ω resistor and an unknown resistor. The current is 1 A. (1) Use KVL to find the total drop across the resistors. (2) Find the drop across the 2 Ω and 4 Ω resistors. (3) Deduce the unknown resistance. (4) Explain how KVL connects to energy conservation.",
+      "assesses": [
+        "ef11-obj-1",
+        "ef11-obj-2",
+        "ef11-obj-3"
+      ],
+      "criteria": [
+        "Total drop = 9 V.",
+        "Drops 2 V and 4 V.",
+        "Unknown = 3 Ω (remaining 3 V at 1 A).",
+        "Explains energy conservation."
+      ],
+      "minWords": 80
+    },
+    {
+      "id": "ef11-b06",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "KVL: the sum of voltages around a loop is zero.",
+        "It follows from conservation of energy.",
+        "A loop direction and rise/drop convention make the equation well-defined.",
+        "KVL finds the missing drop in a loop."
+      ],
+      "nextSteps": [
+        "Continue to nodal analysis, the systematic method built on KCL."
+      ]
+    },
+    {
+      "id": "ef11-b07",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "ef11-obj-1",
+            "ef11-obj-2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "States KVL and solves loop equations."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "ef11-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Finds an unknown drop using KVL."
+        }
+      ]
+    },
+    {
+      "id": "ef11-b08",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L2: network theorems",
+          "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Network theorems lecture: Kirchhoff's voltage law."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Kirchhoff's voltage law."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L2: network theorems",
+      "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Network theorems lecture: Kirchhoff's voltage law."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Kirchhoff's voltage law."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l11",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original KVL treatment as the generalisation of the voltage divider."
+    ],
+    "verificationNotes": [
+      "Loop arithmetic recomputed independently."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Kirchhoff's voltage law (energy conservation)."
+    ],
+    "educationalModels": [
+      "Ideal source; ohmic resistors; single loop."
+    ],
+    "illustrativeData": [
+      "12 V / 4 Ω / 8 Ω and 9 V / 2 Ω / 4 Ω loops."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

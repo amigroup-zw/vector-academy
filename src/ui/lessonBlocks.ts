@@ -13,6 +13,7 @@ import {
 import type { ContentBlock, LessonContentDocument } from "../../schemas/content";
 import { virtualLabs } from "../data/program";
 import { canSee } from "../data/visibility";
+import { renderCircuitBlock, activateCircuitBlock } from "./circuitBlock";
 
 /**
  * Resolves a laboratory identifier to the route that opens it.
@@ -561,6 +562,7 @@ export function renderBlock(block: ContentBlock): string {
     case "datasheet": return renderDatasheet(block);
     case "experiment": return renderExperiment(block);
     case "simulation": return renderSimulation(block);
+    case "circuit": return renderCircuitBlock(block as Extract<ContentBlock, { type: "circuit" }>);
     case "guidedCalculation": return renderGuidedCalculation(block);
     case "questionSet": return renderQuestionSet(block);
     case "openResponse": return renderOpenResponse(block);
@@ -746,6 +748,15 @@ export function activateLessonBlocks(root: HTMLElement, doc: LessonContentDocume
         handlers.onExperimentRecorded(blockId, { kind, voltage: v, resistance: r, current: v / r, power: (v * v) / r, observation: text });
         if (result) { result.className = "kc-result kc-correct"; result.innerHTML = "<p><strong>Investigation recorded.</strong> Your observation is stored as learning evidence.</p>"; }
       });
+    });
+  });
+
+  // --- Interactive circuit explorations ----------------------------------
+  root.querySelectorAll<HTMLElement>("[data-circuit]").forEach((container) => {
+    const block = doc.blocks.find((b) => b.id === container.getAttribute("data-circuit"));
+    if (!block || block.type !== "circuit") return;
+    activateCircuitBlock(container, block, {
+      onExperimentRecorded: handlers.onExperimentRecorded,
     });
   });
 

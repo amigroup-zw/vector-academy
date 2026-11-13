@@ -113,5 +113,5 @@ export const icons: Record<IconName, string> = {
 };
 
 export function icon(name: IconName, size = 16): string {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" ${Object.entries(base).map(([k, v]) => `${k === "viewBox" ? "" : `${k}="${v}"`}`).join(" ")}>${icons[name]}</svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" ${Object.entries(base).map(([k, v]) => `${k === "viewBox" ? "" : `${k}="${v}"`}`).join(" ")} aria-hidden="true">${icons[name]}</svg>`;
 }

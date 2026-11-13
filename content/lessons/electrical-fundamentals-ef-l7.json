@@ -1,0 +1,360 @@
+{
+  "id": "electrical-fundamentals-ef-l7",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m2",
+  "title": "Parallel Circuits and the Current Divider",
+  "subtitle": "The same voltage across branches, and how the current is shared between them",
+  "estimatedMinutes": 55,
+  "prerequisites": [
+    "ef-l4",
+    "ef-l6"
+  ],
+  "objectives": [
+    {
+      "id": "ef7-obj-1",
+      "statement": "Calculate the equivalent resistance of parallel resistors (two and several).",
+      "kind": "do"
+    },
+    {
+      "id": "ef7-obj-2",
+      "statement": "Apply the current divider rule to find branch currents.",
+      "kind": "do"
+    },
+    {
+      "id": "ef7-obj-3",
+      "statement": "Explain why branches share a common voltage and the smallest resistance draws the largest current.",
+      "kind": "know"
+    },
+    {
+      "id": "ef7-obj-4",
+      "statement": "Explain the consequence of a short circuit across a parallel branch.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef7-b01",
+      "type": "explanation",
+      "heading": "Many paths, one voltage",
+      "paragraphs": [
+        "In a parallel circuit the components are connected between the same two nodes, so every branch sees the same voltage. Charge conservation at the nodes means the source current splits among the branches: the total current equals the sum of the branch currents (an early form of Kirchhoff's current law).",
+        "The equivalent resistance of parallel resistors is found from reciprocals: 1/R_total = 1/R1 + 1/R2 + ... . For two resistors the product-over-sum form is convenient: R_total = R1*R2/(R1+R2). The equivalent resistance is always less than the smallest branch, because each added branch provides another path for current.",
+        "The current divider rule is the dual of the voltage divider: I_x = I * R_total / R_x. Notice the resistor appears in the denominator, so the smallest resistance draws the largest current. This matters for fault-finding: a low-resistance (short) branch steals most of the current, collapses the shared voltage, and can trip protection."
+      ],
+      "keyPoints": [
+        "Parallel branches share the same voltage; currents add.",
+        "1/R_total = sum of 1/R; equivalent resistance is below the smallest branch.",
+        "CDR: I_x = I*R_total/R_x; the smallest R draws the largest current."
+      ]
+    },
+    {
+      "id": "ef7-b02",
+      "type": "equation",
+      "heading": "Parallel resistance and the current divider",
+      "symbol": "R_total, I_x",
+      "expression": "1/R_total = 1/R1 + 1/R2 + ...,   I_x = I * R_total / R_x",
+      "unit": "Ω, A",
+      "kind": "relationship",
+      "description": "Parallel resistances combine by reciprocals; the branch current is the total current times the ratio of total resistance to the branch resistance.",
+      "assumptions": [
+        "Branches share the same two nodes (same voltage).",
+        "Total current I enters the parallel combination."
+      ],
+      "steps": [
+        "Add the reciprocal resistances to get 1/R_total.",
+        "Invert to get R_total.",
+        "The voltage across the combination is V = I*R_total.",
+        "Each branch current is I_x = V/R_x = I*R_total/R_x."
+      ]
+    },
+    {
+      "id": "ef7-b03",
+      "type": "workedExample",
+      "heading": "Worked example: a two-branch divider",
+      "given": [
+        {
+          "label": "Supply",
+          "value": "12 V"
+        },
+        {
+          "label": "R1",
+          "value": "6 Ω"
+        },
+        {
+          "label": "R2",
+          "value": "3 Ω"
+        }
+      ],
+      "unknown": "Equivalent resistance, total current, and each branch current",
+      "method": [
+        "R_total = 6*3/(6+3) = 18/9 = 2 Ω.",
+        "I_total = 12/2 = 6 A.",
+        "I1 = V/R1 = 12/6 = 2 A; I2 = V/R2 = 12/3 = 4 A.",
+        "Check with CDR: I2 = 6*2/3 = 4 A; and I1 + I2 = 2 + 4 = 6 A."
+      ],
+      "result": "R_total = 2 Ω, I_total = 6 A, I1 = 2 A, I2 = 4 A.",
+      "unitCheck": "1/Ω summed and inverted = Ω; V/Ω = A.",
+      "assumptions": [
+        "Ideal source.",
+        "Ohmic branches."
+      ],
+      "limitations": [
+        "More than two branches use the reciprocal form directly."
+      ]
+    },
+    {
+      "id": "ef7-b04",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef7-q1",
+          "question": "Two 10 Ω resistors are in parallel. The equivalent resistance is:",
+          "options": [
+            "20 Ω",
+            "10 Ω",
+            "5 Ω",
+            "0.1 Ω"
+          ],
+          "correctIndex": 2,
+          "explanation": "10*10/(10+10) = 100/20 = 5 Ω. Equal resistors halve.",
+          "hints": [
+            "Product over sum.",
+            "10*10/(10+10).",
+            "Equal resistors halve in parallel."
+          ],
+          "misconceptions": {
+            "0": "That is series.",
+            "1": "Parallel is lower than either branch.",
+            "3": "Inverted."
+          },
+          "assesses": [
+            "ef7-obj-1"
+          ]
+        },
+        {
+          "id": "ef7-q2",
+          "question": "A 12 V supply feeds 6 Ω in parallel with 3 Ω. The current through the 3 Ω resistor is:",
+          "options": [
+            "2 A",
+            "4 A",
+            "6 A",
+            "8 A"
+          ],
+          "correctIndex": 1,
+          "explanation": "I = V/R = 12/3 = 4 A.",
+          "hints": [
+            "Same 12 V across each branch.",
+            "I = V/R.",
+            "12 / 3."
+          ],
+          "misconceptions": {
+            "0": "That is the 6 ohm branch.",
+            "2": "That is the total current.",
+            "3": "Check the arithmetic."
+          },
+          "assesses": [
+            "ef7-obj-2",
+            "ef7-obj-3"
+          ]
+        },
+        {
+          "id": "ef7-q3",
+          "question": "Adding another resistor in parallel to an existing network:",
+          "options": [
+            "Increases total resistance",
+            "Decreases total resistance",
+            "Leaves it unchanged",
+            "Doubles it"
+          ],
+          "correctIndex": 1,
+          "explanation": "Each added branch provides another current path, lowering the equivalent resistance.",
+          "hints": [
+            "More paths = more current.",
+            "Equivalent resistance falls.",
+            "It is always below the smallest branch."
+          ],
+          "misconceptions": {
+            "0": "That is series behaviour.",
+            "2": "It clearly changes.",
+            "3": "Only series doubles; parallel lowers."
+          },
+          "assesses": [
+            "ef7-obj-3"
+          ]
+        },
+        {
+          "id": "ef7-q4",
+          "question": "A short circuit develops across one branch of a parallel network. The most likely consequence is:",
+          "options": [
+            "Current falls to zero everywhere",
+            "Very large current and operation of protection",
+            "The voltage rises",
+            "Nothing changes"
+          ],
+          "correctIndex": 1,
+          "explanation": "A short is a near-zero resistance branch, drawing very large current and typically operating a fuse or breaker.",
+          "hints": [
+            "A short is near-zero resistance.",
+            "The branch draws huge current.",
+            "Protection responds to the overcurrent."
+          ],
+          "misconceptions": {
+            "0": "Current rises, not falls.",
+            "2": "The shared voltage collapses toward zero.",
+            "3": "A short is a major change."
+          },
+          "assesses": [
+            "ef7-obj-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef7-b05",
+      "type": "openResponse",
+      "heading": "Applied reasoning: branch currents and a short",
+      "prompt": "A 12 V supply feeds three parallel resistors: 12 Ω, 6 Ω and 4 Ω. (1) Calculate the equivalent resistance and total current. (2) Calculate each branch current and confirm they sum to the total. (3) Explain what happens to the voltage and current if the 4 Ω branch becomes a near-zero resistance short, and why protective devices are important here.",
+      "assesses": [
+        "ef7-obj-1",
+        "ef7-obj-2",
+        "ef7-obj-4"
+      ],
+      "criteria": [
+        "Computes R_total = 2 Ω and I_total = 6 A.",
+        "Computes 1 A, 2 A, 3 A branch currents summing to 6 A.",
+        "Explains voltage collapse and large short-circuit current.",
+        "Relates the hazard to protection."
+      ],
+      "minWords": 90
+    },
+    {
+      "id": "ef7-b06",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "Parallel branches share a common voltage; currents add.",
+        "1/R_total = sum of 1/R; equivalent resistance is below the smallest branch.",
+        "CDR: the smallest resistance draws the largest current.",
+        "A short branch draws large current and operates protection."
+      ],
+      "nextSteps": [
+        "Continue to series-parallel networks, which combine both reduction rules."
+      ]
+    },
+    {
+      "id": "ef7-b07",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "ef7-obj-1",
+            "ef7-obj-2",
+            "ef7-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Analyses parallel circuits and applies the current divider."
+        },
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "ef7-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explains the short-circuit consequence and protection role."
+        }
+      ]
+    },
+    {
+      "id": "ef7-b08",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L2: network theorems",
+          "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Network theorems lecture: parallel resistors and the current divider rule."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Parallel dc circuits and the current divider."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L2: network theorems",
+      "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Network theorems lecture: parallel resistors and the current divider rule."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Parallel dc circuits and the current divider."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l7",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original parallel treatment with the short-circuit hazard connected to protection."
+    ],
+    "verificationNotes": [
+      "Parallel and divider arithmetic recomputed independently."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Parallel resistance by reciprocals.",
+      "Current divider rule.",
+      "Common branch voltage (parallel definition)."
+    ],
+    "educationalModels": [
+      "Ideal source; ohmic branches."
+    ],
+    "illustrativeData": [
+      "6 Ω ∥ 3 Ω and 12/6/4 Ω examples."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Overcurrent protection responds to short-circuit current (good practice)."
+    ]
+  }
+}

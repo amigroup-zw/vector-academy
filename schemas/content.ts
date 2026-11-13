@@ -160,6 +160,60 @@ export const SimulationBlockSchema = z.object({
   labId: z.string().optional(),
 });
 
+/**
+ * One adjustable element of an interactive circuit exploration. The `role`
+ * places the element in the model topology: `upper` and `lower` are the two
+ * series elements of a divider, and `load` is an optional element connected
+ * across the lower one (which turns the divider into a loaded divider).
+ */
+export const CircuitElementSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  role: z.enum(["upper", "lower", "load"]),
+  resistance: z.number().positive(),
+  min: z.number().positive().optional(),
+  max: z.number().positive().optional(),
+  step: z.number().positive().optional(),
+});
+
+/**
+ * An interactive DC circuit exploration driven by the Vector MNA solver.
+ *
+ * Every readout is recomputed from the solver for the learner's current
+ * component values — nothing is hardcoded. The model is a series chain (an
+ * upper and a lower element) across a DC supply, with an optional load across
+ * the lower element and an optional openable connection in the path. This one
+ * topology is enough to teach: the single-current series path, voltage
+ * division, the loaded-divider departure, and the open-circuit consequence.
+ *
+ * The engine is a DC resistive linear solver. A `circuit` block is a
+ * simplified model, not a full real-world instrument, and the renderer labels
+ * it SIMULATED everywhere it appears.
+ */
+export const CircuitBlockSchema = z.object({
+  ...base,
+  type: z.literal("circuit"),
+  heading: z.string().optional(),
+  prompt: z.string().min(1),
+  instructions: z.array(z.string()).default([]),
+  observationPrompts: z.array(z.string()).default([]),
+  supply: z.object({
+    label: z.string().default("Supply voltage"),
+    voltage: z.number().positive(),
+    min: z.number().positive().optional(),
+    max: z.number().positive().optional(),
+    step: z.number().positive().optional(),
+  }),
+  elements: z.array(CircuitElementSchema).min(1),
+  /** When true the learner can open a connection in the series path. */
+  allowOpen: z.boolean().default(false),
+  /** When true the learner can connect a load across the lower element. */
+  allowLoad: z.boolean().default(false),
+  /** When true, per-element power readouts are shown. */
+  showPower: z.boolean().default(false),
+  labId: z.string().optional(),
+});
+
 export const GuidedCalculationBlockSchema = z.object({
   ...base,
   type: z.literal("guidedCalculation"),
@@ -448,6 +502,7 @@ export const ContentBlockSchema = z.discriminatedUnion("type", [
   DatasheetBlockSchema,
   ExperimentBlockSchema,
   SimulationBlockSchema,
+  CircuitBlockSchema,
   GuidedCalculationBlockSchema,
   QuestionSetBlockSchema,
   OpenResponseBlockSchema,

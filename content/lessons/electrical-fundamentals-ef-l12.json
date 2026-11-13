@@ -1,0 +1,344 @@
+{
+  "id": "electrical-fundamentals-ef-l12",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m3",
+  "title": "Nodal Analysis",
+  "subtitle": "Writing KCL at every node to solve for node voltages systematically",
+  "estimatedMinutes": 55,
+  "prerequisites": [
+    "ef-l10",
+    "ef-l11"
+  ],
+  "objectives": [
+    {
+      "id": "ef12-obj-1",
+      "statement": "Choose a reference node and write KCL equations at the other nodes.",
+      "kind": "do"
+    },
+    {
+      "id": "ef12-obj-2",
+      "statement": "Solve a two-node network for the unknown node voltage.",
+      "kind": "do"
+    },
+    {
+      "id": "ef12-obj-3",
+      "statement": "Recover branch currents from node voltages.",
+      "kind": "do"
+    },
+    {
+      "id": "ef12-obj-4",
+      "statement": "Verify a nodal solution against KCL at every node.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef12-b01",
+      "type": "explanation",
+      "heading": "Voltages first, currents after",
+      "paragraphs": [
+        "Nodal analysis solves a circuit by writing Kirchhoff's current law at each node. First choose a reference node at 0 V (usually the common or ground node). For a network of N nodes, the remaining N-1 node voltages are the unknowns, and writing KCL at each gives N-1 equations.",
+        "For each node, express every branch current in terms of the node voltages using Ohm's law: the current through a resistor between two nodes is (V_a - V_b)/R. Summing the currents to zero and solving the simultaneous equations gives the node voltages, from which every branch current follows.",
+        "Nodal analysis is systematic and general — the Vector MNA engine used by the platform's circuit blocks is a modified nodal analysis solver. Learning the method by hand is what makes the solver's answers meaningful rather than a black box."
+      ],
+      "keyPoints": [
+        "Choose a reference (0 V) node.",
+        "Write KCL at each of the other nodes.",
+        "Express branch currents as (V_a - V_b)/R and solve.",
+        "Recover branch currents from the node voltages."
+      ]
+    },
+    {
+      "id": "ef12-b02",
+      "type": "workedExample",
+      "heading": "Worked example: a two-source network",
+      "given": [
+        {
+          "label": "Network",
+          "value": "V1 = 12 V (node A), V2 = 6 V (node B); R1 = 3 Ω from A to X, R2 = 6 Ω from X to ground, R3 = 3 Ω from X to B"
+        }
+      ],
+      "unknown": "The node voltage V_X and the three branch currents",
+      "method": [
+        "Choose ground as the reference (0 V).",
+        "KCL at X: (V_X - 12)/3 + V_X/6 + (V_X - 6)/3 = 0.",
+        "Multiply by 6: 2(V_X-12) + V_X + 2(V_X-6) = 0 -> 5*V_X = 36 -> V_X = 7.2 V.",
+        "I_R1 = (12 - 7.2)/3 = 1.6 A; I_R2 = 7.2/6 = 1.2 A; I_R3 = (7.2 - 6)/3 = 0.4 A.",
+        "Check KCL: 1.6 = 1.2 + 0.4."
+      ],
+      "result": "V_X = 7.2 V; I_R1 = 1.6 A, I_R2 = 1.2 A, I_R3 = 0.4 A.",
+      "unitCheck": "V; (V - V)/Ω = A.",
+      "assumptions": [
+        "Ideal sources; ohmic resistors."
+      ],
+      "limitations": [
+        "Three or more unknown nodes produce larger linear systems; the method is unchanged."
+      ]
+    },
+    {
+      "id": "ef12-mc",
+      "type": "misconceptions",
+      "heading": "Common misconceptions to correct",
+      "items": [
+        {
+          "claim": "Nodal analysis only works for series circuits.",
+          "correction": "Nodal analysis works for any linear network; it is the general method the solver itself uses."
+        },
+        {
+          "claim": "The reference node must be the negative battery terminal.",
+          "correction": "Any node can be chosen as the 0 V reference; the choice is a convenience, and the branch currents are the same regardless."
+        }
+      ]
+    },
+    {
+      "id": "ef12-b03",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef12-q1",
+          "question": "In nodal analysis, the first step is to:",
+          "options": [
+            "Choose a reference node at 0 V",
+            "Short all sources",
+            "Solve for currents directly",
+            "Add all resistors"
+          ],
+          "correctIndex": 0,
+          "explanation": "Nodal analysis begins by choosing a reference (0 V) node; the other node voltages are then the unknowns.",
+          "hints": [
+            "You need a reference for voltages.",
+            "Node voltages are measured against it.",
+            "The other nodes are the unknowns."
+          ],
+          "misconceptions": {
+            "1": "That is Thevenin source de-activation.",
+            "2": "Nodal finds voltages first, then currents.",
+            "3": "Reduction is a different method."
+          },
+          "assesses": [
+            "ef12-obj-1"
+          ]
+        },
+        {
+          "id": "ef12-q2",
+          "question": "A network has 4 nodes. How many independent node-voltage equations does nodal analysis produce?",
+          "options": [
+            "1",
+            "3",
+            "4",
+            "5"
+          ],
+          "correctIndex": 1,
+          "explanation": "One node is the reference, so N-1 = 3 node equations remain.",
+          "hints": [
+            "One node is the reference.",
+            "N-1 equations.",
+            "4 - 1 = 3."
+          ],
+          "misconceptions": {
+            "0": "Only for a single-node circuit.",
+            "2": "The reference node is not an unknown.",
+            "3": "There is no fifth node."
+          },
+          "assesses": [
+            "ef12-obj-1"
+          ]
+        },
+        {
+          "id": "ef12-q3",
+          "question": "The current through a resistor between nodes at 10 V and 4 V, of resistance 3 Ω, is:",
+          "options": [
+            "2 A",
+            "3.33 A",
+            "2 A in a direction that depends on convention",
+            "0.5 A"
+          ],
+          "correctIndex": 2,
+          "explanation": "I = (10-4)/3 = 2 A, flowing from the higher to the lower potential.",
+          "hints": [
+            "Use (V_a - V_b)/R.",
+            "(10-4)/3.",
+            "Direction is from high to low potential."
+          ],
+          "misconceptions": {
+            "0": "Direction is ambiguous without convention; magnitude is 2 A.",
+            "1": "Check the arithmetic.",
+            "3": "Inverted."
+          },
+          "assesses": [
+            "ef12-obj-3"
+          ]
+        },
+        {
+          "id": "ef12-q4",
+          "question": "After solving a nodal analysis, a good check is to:",
+          "options": [
+            "Verify KCL holds at every node",
+            "Add all the node voltages",
+            "Ignore the reference node",
+            "Multiply the node voltages"
+          ],
+          "correctIndex": 0,
+          "explanation": "The definitive check is that the branch currents at each node satisfy KCL (sum to zero).",
+          "hints": [
+            "The laws must be satisfied.",
+            "KCL at each node.",
+            "Consistency is the check."
+          ],
+          "misconceptions": {
+            "1": "Summing voltages is meaningless.",
+            "2": "The reference node must also be checked.",
+            "3": "Multiplying is not a check."
+          },
+          "assesses": [
+            "ef12-obj-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef12-b05",
+      "type": "openResponse",
+      "heading": "Applied reasoning: solve a two-node network",
+      "prompt": "A 10 V source feeds node X through R1 = 5 Ω; node X connects to ground through R2 = 10 Ω and to a 4 V source through R3 = 10 Ω. (1) Write the KCL equation at X. (2) Solve for V_X. (3) Compute each branch current and verify KCL.",
+      "assesses": [
+        "ef12-obj-1",
+        "ef12-obj-2",
+        "ef12-obj-3",
+        "ef12-obj-4"
+      ],
+      "criteria": [
+        "Writes (V_X-10)/5 + V_X/10 + (V_X-4)/10 = 0.",
+        "Solves V_X = 6 V.",
+        "Computes 0.8 A, 0.6 A, 0.2 A and verifies KCL (0.8 = 0.6+0.2).",
+        "Shows the reference-node choice."
+      ],
+      "minWords": 90
+    },
+    {
+      "id": "ef12-b06",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "Nodal analysis: choose a reference node, write KCL at the others.",
+        "Branch currents are expressed as (V_a - V_b)/R.",
+        "Solving gives node voltages; currents follow from Ohm's law.",
+        "Verify by checking KCL at every node."
+      ],
+      "nextSteps": [
+        "Continue to mesh analysis, the loop-based counterpart."
+      ]
+    },
+    {
+      "id": "ef12-b07",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "ef12-obj-1",
+            "ef12-obj-2",
+            "ef12-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Solves two-node networks by nodal analysis."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "ef12-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Verifies a nodal solution against KCL."
+        }
+      ]
+    },
+    {
+      "id": "ef12-b08",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L2: network theorems",
+          "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Network theorems lecture: nodal analysis."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Nodal analysis."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L2: network theorems",
+      "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Network theorems lecture: nodal analysis."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Nodal analysis."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l12",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original nodal treatment; both examples independently verified (see verification-records.md V-9)."
+    ],
+    "verificationNotes": [
+      "The 7.2 V and 6 V node voltages and branch currents recomputed independently and cross-checked by mesh analysis."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Nodal analysis from KCL and Ohm's law."
+    ],
+    "educationalModels": [
+      "Ideal sources; ohmic resistors; reference node."
+    ],
+    "illustrativeData": [
+      "The two-source network (V_X = 7.2 V) and the 10 V / 4 V example (V_X = 6 V)."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

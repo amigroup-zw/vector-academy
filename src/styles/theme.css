@@ -1,0 +1,527 @@
+/* ======================================================================
+   VECTOR — theme layer ("clean modern instrument")
+   Loaded last so it is the single source of visual truth.
+
+   The base stylesheet had accumulated three competing looks (dark graphite,
+   light enterprise, glassmorphism) layered on top of each other, which is
+   why the UI felt busy, inconsistent and dated. This file collapses all of
+   that into one coherent system:
+
+     • One accent (electric blue) — no more scattered teal/orange accents.
+     • Flat, calm surfaces — heavy gradients, inset glows and decorative
+       pseudo-elements are removed.
+     • A dark navigation rail for clear hierarchy against light content.
+     • Larger, more readable type for the long-form technical lessons.
+
+   It only changes *visual* properties (colour, spacing, type, shadow,
+   radius, background). Layout and behaviour stay in vector.css / mobile.css.
+   ====================================================================== */
+
+/* ----------------------------------------------------------------------
+   0. Tokens — the single palette and type scale
+   ---------------------------------------------------------------------- */
+
+:root {
+  /* Accent (single source of brand colour). */
+  --accent: #2563eb;
+  --accent-strong: #1d4ed8;
+  --accent-deep: #1e40af;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+
+  /* Neutrals (slate). */
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-faint: #64748b;
+
+  /* Semantic states. */
+  --success: #059669;
+  --success-bg: #ecfdf5;
+  --warning: #b45309;
+  --warning-bg: #fffbeb;
+  --error: #dc2626;
+  --error-bg: #fef2f2;
+  --info: #0369a1;
+  --info-bg: #f0f9ff;
+
+  /* Sidebar (dark rail). */
+  --rail: #0b1220;
+  --rail-2: #111a2c;
+  --rail-text: #cbd5e1;
+  --rail-text-muted: #8ea0b5;
+  --rail-border: rgba(148, 163, 184, 0.14);
+
+  /* Geometry. */
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-xs: 8px;
+
+  /* Depth (one calm shadow, one raised shadow). */
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+  --shadow-raised: 0 20px 45px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+
+  --focus-ring: 0 0 0 4px rgba(37, 99, 235, 0.18);
+
+  /* Type. */
+  --text-page-title: 30px;
+  --text-section-heading: 19px;
+  --text-panel-heading: 15px;
+  --text-body: 15px;
+  --text-meta: 12.5px;
+}
+
+/* ----------------------------------------------------------------------
+   1. Global surface & type
+   ---------------------------------------------------------------------- */
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "IBM Plex Sans", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.6;
+  letter-spacing: -0.005em;
+}
+
+/* Kill the decorative gradient blobs. */
+body::before,
+body::after {
+  content: none !important;
+}
+
+h1, h2, h3, h4 {
+  color: var(--text);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+h1, .page-title { font-size: var(--text-page-title); }
+h2, .section-title { font-size: var(--text-section-heading); }
+h3, .card-title { font-size: var(--text-panel-heading); }
+
+/* Remove the gradient-clipped page title (causes invisible text if unsupported). */
+.page-title {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: var(--text);
+}
+
+a { color: var(--accent-strong); }
+a:hover { color: var(--accent-deep); }
+
+.muted { color: var(--text-muted); }
+.eyebrow {
+  color: var(--accent-strong);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-size: 11px;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 6px;
+}
+
+::selection { background: rgba(37, 99, 235, 0.16); }
+
+/* ----------------------------------------------------------------------
+   2. Navigation rail (dark) + topbar
+   ---------------------------------------------------------------------- */
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: linear-gradient(180deg, var(--rail-2) 0%, var(--rail) 100%);
+  color: var(--rail-text);
+  border-right: 1px solid var(--rail-border);
+  box-shadow: none;
+}
+
+.sidebar-brand {
+  background: transparent;
+  border-bottom: 1px solid var(--rail-border);
+}
+.brand-name { color: #f8fafc; font-weight: 700; letter-spacing: 0.06em; }
+.brand-tag { color: var(--rail-text-muted); }
+
+.nav-label { color: var(--rail-text-muted); font-weight: 650; }
+.nav-item {
+  color: #a9bac9;
+  border-radius: var(--radius-xs);
+  font-weight: 550;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #eaf2f8;
+}
+.nav-item.active {
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.32), rgba(37, 99, 235, 0.18));
+  border-color: rgba(96, 165, 250, 0.25);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.nav-item.active::before {
+  background: var(--accent);
+  box-shadow: none;
+}
+.nav-item [data-nav-icon] { opacity: 1; }
+
+.sidebar-footer { background: transparent; border-top: 1px solid var(--rail-border); }
+.sidebar-status {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid var(--rail-border);
+  color: var(--rail-text-muted);
+  box-shadow: none;
+}
+.sidebar-status strong { color: #e2e8f0; }
+
+.topbar {
+  height: var(--topbar-height);
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+}
+.topbar-title { color: var(--text); font-weight: 650; }
+.topbar-crumb { color: var(--text-faint); }
+.topbar-search {
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  color: var(--text-faint);
+  box-shadow: none;
+}
+.topbar-search:hover { background: var(--surface); border-color: var(--border-strong); }
+
+.workspace-chip {
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-weight: 650;
+}
+.workspace-chip:hover { color: var(--text); border-color: var(--border-strong); }
+.workspace-chip.is-staff {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-strong);
+}
+
+.avatar {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* ----------------------------------------------------------------------
+   3. Content & cards
+   ---------------------------------------------------------------------- */
+
+.content { padding-top: 24px; }
+
+.page { gap: 20px; }
+
+.page-header {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px 22px;
+}
+/* Remove the old accent bar and gradient wash. */
+.page-header::before { content: none; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+/* Remove decorative pseudo-elements and hover lift. */
+.card::before,
+.card::after { content: none; }
+.card:hover {
+  transform: none;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+.card-primary {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow);
+}
+.card-primary::after { content: none; }
+
+.card-title { color: var(--text); font-weight: 650; }
+.card-sub { color: var(--text-muted); font-size: 13px; }
+
+.inset {
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  border-radius: var(--radius-sm);
+}
+
+.panel {
+  background: var(--rail);
+  border: 1px solid #1e293b;
+  border-radius: var(--radius-sm);
+  color: var(--rail-text);
+}
+.panel .muted { color: #94a3b8; }
+
+/* ----------------------------------------------------------------------
+   4. Buttons
+   ---------------------------------------------------------------------- */
+
+.btn {
+  height: 40px;
+  border-radius: var(--radius-sm);
+  padding: 0 16px;
+  font-size: 13.5px;
+  font-weight: 650;
+  background: var(--accent);
+  border: 1px solid transparent;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+/* Remove the gloss overlay. */
+.btn::after { content: none; }
+.btn:hover {
+  transform: none;
+  background: var(--accent-strong);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+}
+.btn:active { transform: translateY(1px); box-shadow: none; }
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+  box-shadow: none;
+}
+.btn-secondary:hover { background: var(--surface-2); border-color: var(--accent); color: var(--accent-strong); box-shadow: none; }
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--accent-strong);
+  box-shadow: none;
+}
+.btn-ghost:hover { background: var(--accent-soft); color: var(--accent-deep); box-shadow: none; }
+
+.btn-danger { background: var(--error); }
+.btn-danger:hover { background: #b91c1c; }
+
+.icon-btn {
+  border-radius: var(--radius-xs);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+}
+.icon-btn:hover { background: var(--surface-3); color: var(--text); border-color: var(--border); }
+
+/* ----------------------------------------------------------------------
+   5. Badges, pills, progress
+   ---------------------------------------------------------------------- */
+
+.badge {
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 650;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+.badge .dot { width: 6px; height: 6px; }
+.badge-info { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-strong); }
+.badge-success { background: var(--success-bg); border-color: #a7f3d0; color: #047857; }
+.badge-warning { background: var(--warning-bg); border-color: #fde68a; color: var(--warning); }
+.badge-error { background: var(--error-bg); border-color: #fecaca; color: #b91c1c; }
+.badge-neutral { background: var(--surface-3); border-color: var(--border); color: var(--text-muted); }
+
+.status-pill { border-radius: 999px; border: 1px solid var(--border); background: var(--surface); box-shadow: none; }
+
+.progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.progress-bar {
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: none;
+}
+.progress-bar.complete { background: var(--success); }
+
+/* ----------------------------------------------------------------------
+   6. Forms
+   ---------------------------------------------------------------------- */
+
+.input, .select, .textarea,
+.field-input, .field-select, .field-textarea {
+  min-height: 42px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
+}
+.input:focus, .select:focus, .textarea:focus,
+.field-input:focus, .field-select:focus, .field-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+  background: #fff;
+}
+.label, .field-label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+
+/* ----------------------------------------------------------------------
+   7. Tables, tabs, alerts, empty states
+   ---------------------------------------------------------------------- */
+
+.table-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: none;
+  overflow: hidden;
+}
+.table th {
+  background: var(--surface-2);
+  color: var(--text-faint);
+  font-weight: 650;
+  border-bottom: 1px solid var(--border);
+}
+.table td { border-bottom: 1px solid var(--surface-3); color: var(--text-muted); }
+.table tbody tr:hover td { background: var(--surface-2); }
+
+.tabs { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.tab { color: var(--text-muted); font-weight: 650; }
+.tab.active { background: var(--surface); color: var(--text); box-shadow: none; border: 1px solid var(--border); }
+
+.alert { border-radius: var(--radius-sm); border-width: 1px; }
+.empty {
+  border-radius: var(--radius);
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+.empty::after { content: none; }
+.empty strong { color: var(--text); }
+
+/* ----------------------------------------------------------------------
+   8. Reading / lesson content (readability focus)
+   ---------------------------------------------------------------------- */
+
+.article p, .article li {
+  font-size: 16px;
+  line-height: 1.75;
+  color: #334155;
+}
+.article h2 { font-size: 20px; }
+.article h3 { font-size: 16px; font-weight: 650; }
+.article code {
+  background: #eef2ff;
+  color: #1e293b;
+  border: 1px solid #c7d2fe;
+}
+.article pre {
+  background: var(--rail);
+  color: #e2e8f0;
+  border: 1px solid #1e293b;
+}
+
+.lesson-section p { font-size: 15.5px; line-height: 1.75; color: #334155; }
+.lesson-section h2 { font-size: 19px; }
+
+.key-points li {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  color: var(--text);
+}
+.key-points li::before { background: var(--accent); }
+
+.equation {
+  background: var(--rail);
+  border: 1px solid #1e293b;
+  border-radius: var(--radius-sm);
+  color: #dbe6ee;
+}
+
+/* ----------------------------------------------------------------------
+   9. Overlays & menus
+   ---------------------------------------------------------------------- */
+
+.overlay-backdrop { background: rgba(15, 23, 42, 0.5); backdrop-filter: none; }
+.command-palette { border-radius: var(--radius); box-shadow: var(--shadow-raised); }
+.modal { border-radius: var(--radius); box-shadow: var(--shadow-raised); }
+.user-menu, .notification-menu {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-raised);
+}
+.menu-header { background: var(--surface-2); color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.06em; }
+.menu-item { color: var(--text-muted); }
+.menu-item:hover { background: var(--surface-2); color: var(--text); }
+
+.toast {
+  background: var(--rail);
+  color: #fff;
+  border: 1px solid #1e293b;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-raised);
+}
+
+/* ----------------------------------------------------------------------
+   10. Bottom tab bar (colours — layout lives in mobile.css)
+   ---------------------------------------------------------------------- */
+
+.bottom-nav {
+  background: rgba(255, 255, 255, 0.94);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.06);
+}
+.bottom-nav a { color: var(--text-faint); }
+.bottom-nav a.active,
+.bottom-nav a:hover { color: var(--accent-strong); background: var(--accent-soft); }
+
+/* ----------------------------------------------------------------------
+   11. Misc cleanup
+   ---------------------------------------------------------------------- */
+
+.meter {
+  background: var(--rail);
+  border: 1px solid #1e293b;
+  color: #60a5fa;
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+.log {
+  background: var(--rail);
+  border: 1px solid #1e293b;
+  border-radius: var(--radius-sm);
+}
+.kbd {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.skeleton { border-radius: var(--radius-sm); }

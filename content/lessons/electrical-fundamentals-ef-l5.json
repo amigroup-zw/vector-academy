@@ -1,0 +1,456 @@
+{
+  "id": "electrical-fundamentals-ef-l5",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m1",
+  "title": "Power, Energy and Heating",
+  "subtitle": "The rate and total of energy transfer, and how to rate a component so it does not overheat",
+  "estimatedMinutes": 55,
+  "prerequisites": [
+    "ef-l1",
+    "ef-l2",
+    "ef-l4"
+  ],
+  "objectives": [
+    {
+      "id": "ef5-obj-1",
+      "statement": "Define power and energy and distinguish them with correct units.",
+      "kind": "know"
+    },
+    {
+      "id": "ef5-obj-2",
+      "statement": "Apply P = V*I = I^2*R = V^2/R and E = P*t to compute power and energy.",
+      "kind": "do"
+    },
+    {
+      "id": "ef5-obj-3",
+      "statement": "Select a resistor power rating with an appropriate derating factor.",
+      "kind": "do"
+    },
+    {
+      "id": "ef5-obj-4",
+      "statement": "Judge overheating risk in a resistive element from current and resistance.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef5-b01",
+      "type": "explanation",
+      "heading": "Power is rate, energy is total",
+      "paragraphs": [
+        "Electrical power is the rate at which energy is transferred, measured in watt (W = J/s). In a circuit, power is the product of voltage across an element and current through it: P = V * I. Because energy is power accumulated over time, E = P * t for constant power, measured in joule (or watt-hour for larger amounts).",
+        "For a resistor, substituting Ohm's law gives three equivalent forms: P = V*I, P = I^2*R, and P = V^2/R. The form P = I^2*R is especially important because it shows that heating grows with the square of the current: double the current and the heating quadruples. This is why overloaded conductors and connectors overheat so rapidly.",
+        "A component's power rating is a capacity, not a consumption. The circuit decides how much power is dissipated; the rating decides how much the part can safely handle. Good practice derates: choose a rating comfortably above the calculated dissipation so temperature and reliability are acceptable."
+      ],
+      "keyPoints": [
+        "P = V*I = I^2*R = V^2/R; E = P*t.",
+        "Heating scales with I^2, so current overloads are dangerous.",
+        "Power rating is a capacity; dissipation is set by the circuit. Derate for reliability."
+      ]
+    },
+    {
+      "id": "ef5-b02",
+      "type": "terminology",
+      "heading": "Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Power",
+          "symbol": "P",
+          "unit": "watt (W = J/s)",
+          "meaning": "Rate of energy transfer or conversion."
+        },
+        {
+          "term": "Energy",
+          "symbol": "E",
+          "unit": "joule (J), watt-hour (Wh)",
+          "meaning": "Total energy transferred over time."
+        },
+        {
+          "term": "Power rating",
+          "symbol": "—",
+          "unit": "watt",
+          "meaning": "Maximum power a component can dissipate safely."
+        },
+        {
+          "term": "Derating factor",
+          "symbol": "—",
+          "unit": "dimensionless (0-1)",
+          "meaning": "The fraction of rated power used, kept below 1 for margin."
+        }
+      ]
+    },
+    {
+      "id": "ef5-b03",
+      "type": "equation",
+      "heading": "Power and energy relationships",
+      "symbol": "P, E, V, I, R",
+      "expression": "P = V * I = I^2 * R = V^2 / R,   E = P * t",
+      "unit": "W, J",
+      "kind": "derivation",
+      "description": "Power is the product of voltage and current; the three resistive forms follow by substituting Ohm's law; energy is power over time.",
+      "assumptions": [
+        "V is across and I through the same element.",
+        "The resistive forms require V = I*R at the operating point.",
+        "E = P*t assumes constant power."
+      ],
+      "steps": [
+        "From V = W/Q and I = Q/t, power = energy/time = V*I.",
+        "Substitute V = I*R: P = I^2*R.",
+        "Substitute I = V/R: P = V^2/R.",
+        "Unit check: V*A = W; A^2*Ω = W; V^2/Ω = W; W*s = J."
+      ]
+    },
+    {
+      "id": "ef5-b04",
+      "type": "workedExample",
+      "heading": "Worked example: the lamp at rating",
+      "given": [
+        {
+          "label": "Lamp rating",
+          "value": "12 V, 21 W (resistive model at rated condition)"
+        }
+      ],
+      "unknown": "The lamp's operating current and its modelled resistance",
+      "method": [
+        "Use I = P/V.",
+        "I = 21 / 12 = 1.75 A.",
+        "Use R = V^2/P (or R = V/I).",
+        "R = 12^2 / 21 = 144/21 = 6.86 Ω.",
+        "Check: P = I^2*R = 1.75^2 * 6.86 = 21 W."
+      ],
+      "result": "I = 1.75 A, R = 6.86 Ω (model-dependent).",
+      "unitCheck": "W/V = A; V^2/W = Ω.",
+      "assumptions": [
+        "Lamp modelled resistively at its rated operating point.",
+        "The cold-filament resistance is lower; this value is the hot resistance."
+      ],
+      "limitations": [
+        "A real filament's resistance changes with temperature; this is a rating-point model."
+      ]
+    },
+    {
+      "id": "ef5-b05",
+      "type": "guidedCalculation",
+      "heading": "Guided practice: size a resistor and its rating",
+      "prompt": "A 12 V supply feeds a component that must see 5.0 V at 20 mA in a simple series arrangement. Calculate the resistor voltage, resistance, power and a derated rating. Change the inputs to see how power responds.",
+      "inputs": [
+        {
+          "key": "vs",
+          "label": "Supply voltage V_s",
+          "value": 12,
+          "unit": "V"
+        },
+        {
+          "key": "vload",
+          "label": "Load voltage V_load",
+          "value": 5,
+          "unit": "V"
+        },
+        {
+          "key": "i",
+          "label": "Series current I",
+          "value": 0.02,
+          "unit": "A",
+          "options": [
+            0.01,
+            0.02,
+            0.05,
+            0.1
+          ]
+        },
+        {
+          "key": "derate",
+          "label": "Derating factor",
+          "value": 0.5,
+          "unit": "(0-1)"
+        }
+      ],
+      "steps": [
+        "Resistor voltage V_R = V_s - V_load.",
+        "Resistance R = V_R / I.",
+        "Resistor power P_R = V_R * I.",
+        "Minimum rated power = P_R / derate; choose the next standard rating above it.",
+        "Plausibility: power rises with the square of current."
+      ],
+      "answer": "For 12 V, 5 V, 20 mA: V_R = 7 V, R = 350 Ω, P_R = 0.14 W. With derating 0.5, minimum rating = 0.28 W, so select 0.5 W (or greater, with tolerance).",
+      "numericAnswer": 350,
+      "toleranceValue": 2,
+      "answerUnit": "Ω",
+      "recompute": "(vs - vload) / i"
+    },
+    {
+      "id": "ef5-b06",
+      "type": "misconceptions",
+      "heading": "Common misconceptions to correct",
+      "items": [
+        {
+          "claim": "A higher-rated resistor dissipates more power.",
+          "correction": "The circuit sets the dissipation; the rating only sets the safe capacity."
+        },
+        {
+          "claim": "Power and energy are the same thing.",
+          "correction": "Power is a rate (W); energy is the total (J). A device can draw high power briefly or low power for a long time."
+        },
+        {
+          "claim": "Voltage alone determines heating.",
+          "correction": "Resistive heating is P = I^2*R; the current matters, and it depends on both voltage and resistance."
+        }
+      ]
+    },
+    {
+      "id": "ef5-b07",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef5-q1",
+          "question": "A 12 V, 21 W lamp modelled resistively has what resistance?",
+          "options": [
+            "0.57 Ω",
+            "1.75 Ω",
+            "6.86 Ω",
+            "252 Ω"
+          ],
+          "correctIndex": 2,
+          "explanation": "R = V^2/P = 144/21 = 6.86 Ω.",
+          "hints": [
+            "Use R = V^2/P.",
+            "144 / 21.",
+            "The unit is ohm."
+          ],
+          "misconceptions": {
+            "0": "Check the formula.",
+            "1": "1.75 A is the current, not the resistance.",
+            "3": "This is V*P; use V^2/P."
+          },
+          "assesses": [
+            "ef5-obj-2"
+          ]
+        },
+        {
+          "id": "ef5-q2",
+          "question": "A resistor carries 2 A and has 4 Ω resistance. The power dissipated is:",
+          "options": [
+            "2 W",
+            "8 W",
+            "16 W",
+            "32 W"
+          ],
+          "correctIndex": 2,
+          "explanation": "P = I^2*R = 4 * 4 = 16 W.",
+          "hints": [
+            "Use P = I^2*R.",
+            "2^2 = 4, then times 4.",
+            "The square matters."
+          ],
+          "misconceptions": {
+            "0": "Forgetting the square gives I*R.",
+            "1": "I^2*R = 16, not 8.",
+            "3": "Check the arithmetic."
+          },
+          "assesses": [
+            "ef5-obj-2"
+          ]
+        },
+        {
+          "id": "ef5-q3",
+          "question": "A 60 W lamp runs for 2 hours. The energy used is:",
+          "options": [
+            "30 Wh",
+            "60 Wh",
+            "120 Wh",
+            "120 J"
+          ],
+          "correctIndex": 2,
+          "explanation": "E = P*t = 60 W * 2 h = 120 Wh.",
+          "hints": [
+            "E = P*t.",
+            "60 * 2.",
+            "The unit is watt-hour."
+          ],
+          "misconceptions": {
+            "0": "That is P/t.",
+            "1": "That is one hour only.",
+            "3": "120 J is far too small; time is in hours."
+          },
+          "assesses": [
+            "ef5-obj-1",
+            "ef5-obj-2"
+          ]
+        },
+        {
+          "id": "ef5-q4",
+          "question": "A resistor dissipates 0.18 W. With a derating factor of 0.5, the minimum rating to choose is:",
+          "options": [
+            "0.125 W",
+            "0.25 W",
+            "0.5 W",
+            "1 W"
+          ],
+          "correctIndex": 2,
+          "explanation": "Required = 0.18/0.5 = 0.36 W, so choose the next standard rating above it: 0.5 W.",
+          "hints": [
+            "Divide dissipated power by the derating factor.",
+            "0.18 / 0.5 = 0.36 W.",
+            "Pick the next rating above 0.36 W."
+          ],
+          "misconceptions": {
+            "0": "Below the required 0.36 W.",
+            "1": "0.25 W is below 0.36 W.",
+            "3": "1 W is safe but not the minimum suitable."
+          },
+          "assesses": [
+            "ef5-obj-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef5-b08",
+      "type": "openResponse",
+      "heading": "Applied reasoning: judge overheating risk",
+      "prompt": "A connector in a circuit carries 3 A and has developed 0.5 Ω of resistance at a corroded joint. (1) Calculate the power dissipated at the joint. (2) Explain why this localised heating is a hazard even though the overall circuit still 'works'. (3) Using the I^2 form, explain what would happen to the heating if the current doubled to 6 A.",
+      "assesses": [
+        "ef5-obj-2",
+        "ef5-obj-4"
+      ],
+      "criteria": [
+        "Computes P = I^2*R = 4.5 W at the joint.",
+        "Explains localised heating and fire/damage risk.",
+        "Uses the square law: doubling current quadruples heating (to 18 W).",
+        "Connects heating to resistance, not just voltage."
+      ],
+      "minWords": 80
+    },
+    {
+      "id": "ef5-b09",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "Power is the rate of energy transfer (W); energy is the total (J or Wh).",
+        "P = V*I = I^2*R = V^2/R; E = P*t.",
+        "Heating scales with I^2, so overloads overheat quickly.",
+        "Choose a power rating above the calculated dissipation with derating margin."
+      ],
+      "nextSteps": [
+        "Module 1 complete. Continue to Module 2 to combine resistors in series and parallel."
+      ]
+    },
+    {
+      "id": "ef5-b10",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.1",
+          "objectiveIds": [
+            "ef5-obj-1",
+            "ef5-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Defines power/energy and judges resistive heating risk."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "ef5-obj-2",
+            "ef5-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applies the power equations and selects a derated rating."
+        }
+      ]
+    },
+    {
+      "id": "ef5-b11",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L1: circuit fundamentals",
+          "identifier": "Electronics_L1.pdf — DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Circuit fundamentals lecture: power and energy."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Power and energy relationships."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L1: circuit fundamentals",
+      "identifier": "Electronics_L1.pdf — DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Circuit fundamentals lecture: power and energy."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Power and energy relationships."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l5",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original treatment of power as rate and the I^2 overheating hazard.",
+      "Resistor derating practice adapted from the existing ef-l1 material."
+    ],
+    "verificationNotes": [
+      "Lamp 6.86 Ω / 1.75 A and the derating arithmetic recomputed independently."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "P = V*I = I^2*R = V^2/R.",
+      "E = P*t for constant power.",
+      "Resistive heating proportional to I^2."
+    ],
+    "educationalModels": [
+      "Lamp modelled resistively at rating.",
+      "Constant power over time for E = P*t."
+    ],
+    "illustrativeData": [
+      "12 V / 21 W lamp; 12 V / 5 V / 20 mA resistor sizing; 60 W / 2 h energy example."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Component power ratings should be derated for temperature and reliability (good practice)."
+    ]
+  }
+}

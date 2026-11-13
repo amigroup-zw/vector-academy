@@ -43,10 +43,10 @@ export function statusPill(state: string): string {
   return `<span class="status-pill ${tone}"><span class="dot"></span>${escapeHtml(state)}</span>`;
 }
 
-export function progressBar(value: number, complete = false): string {
+export function progressBar(value: number, complete = false, label = "Progress"): string {
   const width = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0));
   const state = complete ? "complete" : "";
-  return `<div class="progress" role="progressbar" aria-valuenow="${Math.round(width)}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar ${state}" style="width:${width}%"></div></div>`;
+  return `<div class="progress" role="progressbar" aria-label="${escapeHtml(label)}" aria-valuenow="${Math.round(width)}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar ${state}" style="width:${width}%"></div></div>`;
 }
 
 export function progressText(value: number, complete = false): string {

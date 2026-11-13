@@ -1,0 +1,343 @@
+{
+  "id": "electrical-fundamentals-ef-l13",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m3",
+  "title": "Mesh Analysis",
+  "subtitle": "Writing KVL around each loop to solve for mesh currents",
+  "estimatedMinutes": 55,
+  "prerequisites": [
+    "ef-l11",
+    "ef-l12"
+  ],
+  "objectives": [
+    {
+      "id": "ef13-obj-1",
+      "statement": "Assign mesh currents to the independent loops of a planar circuit.",
+      "kind": "do"
+    },
+    {
+      "id": "ef13-obj-2",
+      "statement": "Write and solve mesh (KVL) equations for a two-loop circuit.",
+      "kind": "do"
+    },
+    {
+      "id": "ef13-obj-3",
+      "statement": "Recover branch currents from mesh currents, including a shared branch.",
+      "kind": "do"
+    },
+    {
+      "id": "ef13-obj-4",
+      "statement": "Compare mesh and nodal results to confirm a solution.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef13-b01",
+      "type": "explanation",
+      "heading": "Currents around loops",
+      "paragraphs": [
+        "Mesh analysis assigns a circulating current to each independent loop (mesh) of a planar circuit and writes Kirchhoff's voltage law around each. The unknowns are the mesh currents; a resistor shared by two meshes carries the difference of the two mesh currents.",
+        "The sign convention is the heart of the method and the main source of error. With both mesh currents chosen clockwise, a shared resistor appears in both loop equations with opposite signs, reflecting that the two mesh currents oppose through it. Consistency of direction — not the particular choice — is what makes the algebra correct.",
+        "Mesh analysis is the loop-based complement to nodal analysis. They must agree on every branch current; comparing the two is a powerful verification. The two-source example in this lesson is the same network solved by nodal analysis in the previous lesson, so you can see the two methods produce identical results."
+      ],
+      "keyPoints": [
+        "Assign a mesh current to each independent loop.",
+        "Write KVL around each mesh.",
+        "A shared branch carries the difference of the mesh currents.",
+        "Mesh and nodal analysis must agree."
+      ]
+    },
+    {
+      "id": "ef13-b02",
+      "type": "workedExample",
+      "heading": "Worked example: the same two-source network",
+      "given": [
+        {
+          "label": "Network",
+          "value": "V1 = 12 V, V2 = 6 V; R1 = 3 Ω (left), R2 = 6 Ω (shared to ground), R3 = 3 Ω (right)"
+        }
+      ],
+      "unknown": "The mesh currents and the shared-branch current",
+      "method": [
+        "Assign i1 clockwise in the left loop, i2 clockwise in the right loop.",
+        "Left mesh: 12 - 3*i1 - 6*(i1 - i2) = 0 -> 3*i1 - 2*i2 = 4.",
+        "Right mesh: -6*(i2 - i1) - 3*i2 + 6 = 0 -> 2*i1 - 3*i2 = 2.",
+        "Solve: i1 = 1.6 A, i2 = 0.4 A.",
+        "Shared branch current I_R2 = i1 - i2 = 1.2 A, matching the nodal result."
+      ],
+      "result": "i1 = 1.6 A, i2 = 0.4 A, I_R2 = 1.2 A.",
+      "unitCheck": "A.",
+      "assumptions": [
+        "Planar circuit; ohmic resistors; ideal sources."
+      ],
+      "limitations": [
+        "Non-planar circuits need a different (loop) formulation; the principle is unchanged."
+      ]
+    },
+    {
+      "id": "ef13-mc",
+      "type": "misconceptions",
+      "heading": "Common misconceptions to correct",
+      "items": [
+        {
+          "claim": "Mesh currents are the actual currents in the wires.",
+          "correction": "A branch shared by two meshes carries the difference of the two mesh currents, not a single mesh current."
+        },
+        {
+          "claim": "Mesh currents must be chosen anti-clockwise.",
+          "correction": "Any consistent direction works; clockwise is the convention. Consistency, not the choice, is what matters."
+        }
+      ]
+    },
+    {
+      "id": "ef13-b03",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef13-q1",
+          "question": "A resistor is shared by two meshes whose clockwise mesh currents are i1 and i2. The current through that resistor is:",
+          "options": [
+            "i1 + i2",
+            "i1 - i2",
+            "i1",
+            "i2"
+          ],
+          "correctIndex": 1,
+          "explanation": "The shared branch carries the difference of the two mesh currents (their directions oppose).",
+          "hints": [
+            "The two mesh currents oppose through the shared branch.",
+            "Subtract them.",
+            "Direction convention determines the sign."
+          ],
+          "misconceptions": {
+            "0": "That would double-count.",
+            "2": "Only for an unshared branch.",
+            "3": "Only for an unshared branch."
+          },
+          "assesses": [
+            "ef13-obj-3"
+          ]
+        },
+        {
+          "id": "ef13-q2",
+          "question": "Mesh analysis writes Kirchhoff's voltage law around:",
+          "options": [
+            "Each node",
+            "Each independent loop",
+            "The reference node",
+            "Each resistor"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mesh analysis assigns a current to each independent loop and writes KVL around each.",
+          "hints": [
+            "It is a loop-based method.",
+            "KVL is a loop law.",
+            "Nodes are the domain of nodal analysis."
+          ],
+          "misconceptions": {
+            "0": "That is nodal analysis.",
+            "2": "The reference node is a nodal concept.",
+            "3": "Resistors are not loops."
+          },
+          "assesses": [
+            "ef13-obj-1"
+          ]
+        },
+        {
+          "id": "ef13-q3",
+          "question": "The most common source of error in mesh analysis is:",
+          "options": [
+            "Adding resistances wrong",
+            "Inconsistent sign conventions on shared branches",
+            "Using too many equations",
+            "Choosing the wrong reference node"
+          ],
+          "correctIndex": 1,
+          "explanation": "The sign convention on shared branches is where most errors occur; consistency of loop direction is essential.",
+          "hints": [
+            "Signs matter most on shared branches.",
+            "Consistency of direction.",
+            "The reference node is a nodal concept."
+          ],
+          "misconceptions": {
+            "0": "Sign convention, not arithmetic, is the classic error.",
+            "2": "The number of equations is set by the meshes.",
+            "3": "Mesh analysis has no reference node."
+          },
+          "assesses": [
+            "ef13-obj-1"
+          ]
+        },
+        {
+          "id": "ef13-q4",
+          "question": "Mesh and nodal analysis applied to the same circuit should:",
+          "options": [
+            "Give different currents",
+            "Give identical branch currents",
+            "Only match if there are no sources",
+            "Never be compared"
+          ],
+          "correctIndex": 1,
+          "explanation": "Both are exact methods; they must yield the same branch currents, and comparing them verifies the solution.",
+          "hints": [
+            "Both are exact.",
+            "They solve the same circuit.",
+            "Agreement is a verification."
+          ],
+          "misconceptions": {
+            "0": "They are equivalent methods.",
+            "2": "Sources do not change their equivalence.",
+            "3": "Comparison is good practice."
+          },
+          "assesses": [
+            "ef13-obj-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef13-b05",
+      "type": "openResponse",
+      "heading": "Applied reasoning: solve a two-loop circuit",
+      "prompt": "A two-mesh circuit has a 10 V source in the left mesh (R1 = 4 Ω) and a 6 V source in the right mesh (R2 = 8 Ω), with a shared resistor R3 = 2 Ω between the meshes. (1) Write the two mesh equations with clockwise mesh currents. (2) Solve for the mesh currents. (3) Find the current through the shared resistor and state its direction.",
+      "assesses": [
+        "ef13-obj-1",
+        "ef13-obj-2",
+        "ef13-obj-3"
+      ],
+      "criteria": [
+        "Writes the two KVL equations with correct signs.",
+        "Solves for the mesh currents.",
+        "Computes the shared current as the difference.",
+        "States the direction consistently."
+      ],
+      "minWords": 90
+    },
+    {
+      "id": "ef13-b06",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "Mesh analysis assigns a current to each independent loop.",
+        "Write KVL around each mesh; shared branches carry the difference.",
+        "Consistent loop direction is essential to correct signs.",
+        "Mesh and nodal analysis must agree — comparing them verifies the result."
+      ],
+      "nextSteps": [
+        "Module 3 complete. Continue to network theorems to reduce circuits with superposition and equivalent sources."
+      ]
+    },
+    {
+      "id": "ef13-b07",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "ef13-obj-1",
+            "ef13-obj-2",
+            "ef13-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Solves two-loop circuits by mesh analysis."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "ef13-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Compares mesh and nodal results to verify a solution."
+        }
+      ]
+    },
+    {
+      "id": "ef13-b08",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L2: network theorems",
+          "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Network theorems lecture: mesh analysis."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Mesh analysis."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L2: network theorems",
+      "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Network theorems lecture: mesh analysis."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Mesh analysis."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l13",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original mesh treatment; the example is the same network as the nodal lesson to demonstrate method agreement."
+    ],
+    "verificationNotes": [
+      "Mesh currents 1.6 A and 0.4 A recomputed independently and confirmed against nodal analysis (V-9)."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Mesh analysis from KVL."
+    ],
+    "educationalModels": [
+      "Planar circuits; clockwise mesh currents."
+    ],
+    "illustrativeData": [
+      "The two-source network (i1 = 1.6 A, i2 = 0.4 A) matching the nodal result."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

@@ -1,0 +1,361 @@
+{
+  "id": "electrical-fundamentals-ef-l18",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m5",
+  "title": "Resistance, Continuity and the Multimeter",
+  "subtitle": "How an ohmmeter works, why it needs a dead circuit, and how to read continuity",
+  "estimatedMinutes": 50,
+  "prerequisites": [
+    "ef-l17",
+    "ef-l3"
+  ],
+  "objectives": [
+    {
+      "id": "ef18-obj-1",
+      "statement": "Explain how a multimeter measures resistance and continuity.",
+      "kind": "know"
+    },
+    {
+      "id": "ef18-obj-2",
+      "statement": "State why resistance/continuity testing requires a de-energised circuit.",
+      "kind": "know"
+    },
+    {
+      "id": "ef18-obj-3",
+      "statement": "Interpret resistance and continuity readings (open, short, expected value).",
+      "kind": "do"
+    },
+    {
+      "id": "ef18-obj-4",
+      "statement": "Distinguish a genuine reading from a misleading one caused by testing a live circuit.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef18-b01",
+      "type": "explanation",
+      "heading": "How the ohmmeter reads",
+      "paragraphs": [
+        "A multimeter measures resistance by injecting its own known test source and measuring the resulting current, then computing R from Ohm's law. Continuity is a threshold version of the same idea: the meter beeps when the resistance is below a small threshold (typically a few tens of ohms), signalling a continuous path.",
+        "Because the meter supplies its own test source, resistance and continuity must be measured on a de-energised, isolated circuit. If the circuit is live, the circuit's own source interferes with the measurement and can damage the meter or injure the user. This is both an accuracy and a safety rule.",
+        "Interpreting readings is straightforward but disciplined: a very low reading indicates a near-short (or a correct low-resistance path); an overload/OL reading indicates an open; an expected finite value indicates a healthy component. The same resistance reading means different things depending on where in the circuit it is taken."
+      ],
+      "keyPoints": [
+        "The meter injects its own source to measure resistance.",
+        "Resistance/continuity requires a de-energised, isolated circuit.",
+        "OL = open; near-zero = short/continuous; finite = healthy component."
+      ]
+    },
+    {
+      "id": "ef18-b02",
+      "type": "workedExample",
+      "heading": "Worked example: interpret three readings",
+      "given": [
+        {
+          "label": "Component",
+          "value": "A fuse removed from its holder (circuit de-energised)"
+        },
+        {
+          "label": "Readings",
+          "value": "Case A: OL; Case B: 0.1 Ω; Case C: a small but non-zero resistance"
+        }
+      ],
+      "unknown": "The condition of the fuse in each case",
+      "method": [
+        "Case A (OL): the fuse is open (blown); no continuous path.",
+        "Case B (0.1 Ω): the fuse is intact; a good fuse has a very low resistance.",
+        "Case C: an unexpected resistance could indicate a degraded connection; investigate.",
+        "Always confirm the circuit is de-energised before and after the test."
+      ],
+      "result": "OL = blown/open; near-zero = good; non-zero = investigate.",
+      "unitCheck": "Ω.",
+      "assumptions": [
+        "Meter is on resistance/continuity, probes making good contact.",
+        "Circuit de-energised."
+      ],
+      "limitations": [
+        "A fuse must be tested out of circuit or with the circuit de-energised."
+      ]
+    },
+    {
+      "id": "ef18-b03",
+      "type": "practical",
+      "heading": "Practical investigation plan (simulated or supervised bench)",
+      "objective": "Plan and justify a safe resistance/continuity test of a suspected-open fuse.",
+      "steps": [
+        "Identify the circuit and its supply.",
+        "Isolate and verify de-energisation before any resistance test.",
+        "Select the resistance/continuity function and a suitable range.",
+        "Remove the fuse (or test across its holder with the circuit dead) and record the reading.",
+        "Interpret the reading and state the conclusion with evidence."
+      ],
+      "safety": [
+        "Resistance/continuity testing is valid only on a de-energised, isolated circuit.",
+        "Use a correctly rated, inspected meter and leads.",
+        "Confirm the meter is off the resistance function before returning to voltage work."
+      ],
+      "evidence": [
+        "Recorded reading with the meter function noted.",
+        "A conclusion linking the reading to the fuse condition."
+      ],
+      "acceptanceCriteria": [
+        "Circuit state (de-energised) confirmed before the test.",
+        "Reading correctly interpreted (OL vs near-zero).",
+        "Conclusion justified by the evidence."
+      ]
+    },
+    {
+      "id": "ef18-b04",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef18-q1",
+          "question": "Resistance and continuity must be measured on a circuit that is:",
+          "options": [
+            "Energised",
+            "De-energised and isolated",
+            "Carrying full load current",
+            "Connected to a charger"
+          ],
+          "correctIndex": 1,
+          "explanation": "The meter injects its own source; the circuit must be de-energised and isolated for accuracy and safety.",
+          "hints": [
+            "The meter supplies its own test source.",
+            "A live circuit interferes.",
+            "Accuracy and safety both require dead."
+          ],
+          "misconceptions": {
+            "0": "Live circuits cannot be resistance-tested safely.",
+            "2": "Current is not needed and is hazardous.",
+            "3": "Any source interferes."
+          },
+          "assesses": [
+            "ef18-obj-2"
+          ]
+        },
+        {
+          "id": "ef18-q2",
+          "question": "An ohmmeter reads 'OL' across a component. This means:",
+          "options": [
+            "The component is a short",
+            "The component is open (overload)",
+            "The component is healthy",
+            "The battery is low"
+          ],
+          "correctIndex": 1,
+          "explanation": "OL (overload) means the resistance is above the range, i.e. an open circuit.",
+          "hints": [
+            "OL = overload.",
+            "Above the range = open.",
+            "A short reads near zero."
+          ],
+          "misconceptions": {
+            "0": "A short reads near zero.",
+            "2": "A healthy component reads a finite value.",
+            "3": "OL is a reading, not a battery warning."
+          },
+          "assesses": [
+            "ef18-obj-3"
+          ]
+        },
+        {
+          "id": "ef18-q3",
+          "question": "A continuity meter beeps when the resistance is:",
+          "options": [
+            "Very high",
+            "Below a small threshold",
+            "Exactly 1 Ω",
+            "Negative"
+          ],
+          "correctIndex": 1,
+          "explanation": "Continuity beeps when resistance is below a small threshold, indicating a continuous path.",
+          "hints": [
+            "A beep means a path exists.",
+            "Threshold, not exact value.",
+            "High resistance does not beep."
+          ],
+          "misconceptions": {
+            "0": "High resistance means no continuity.",
+            "2": "It is a threshold, not an exact value.",
+            "3": "Negative resistance is unphysical."
+          },
+          "assesses": [
+            "ef18-obj-1",
+            "ef18-obj-3"
+          ]
+        },
+        {
+          "id": "ef18-q4",
+          "question": "You measure resistance across a component still connected to a live circuit. The likely outcome is:",
+          "options": [
+            "An accurate reading",
+            "A misleading reading and possible damage",
+            "The same as a dead circuit",
+            "No reading at all"
+          ],
+          "correctIndex": 1,
+          "explanation": "The circuit's own source interferes, giving a misleading reading and risking meter damage or injury.",
+          "hints": [
+            "The circuit's source interferes.",
+            "This is both inaccurate and unsafe.",
+            "Isolate first."
+          ],
+          "misconceptions": {
+            "0": "It will not be accurate.",
+            "2": "Only a dead circuit is accurate.",
+            "3": "A reading appears, but it is wrong."
+          },
+          "assesses": [
+            "ef18-obj-4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef18-b05",
+      "type": "openResponse",
+      "heading": "Applied reasoning: plan a safe resistance test",
+      "prompt": "A lamp circuit does not work. You suspect an open fuse. (1) Describe the circuit state required before you test the fuse with an ohmmeter, and why. (2) State what reading confirms the fuse is blown and what confirms it is good. (3) Explain how continuity mode would help you trace the open, and what a beep and silence would mean.",
+      "assesses": [
+        "ef18-obj-1",
+        "ef18-obj-2",
+        "ef18-obj-3"
+      ],
+      "criteria": [
+        "States de-energised and isolated, with the reason.",
+        "OL = blown; near-zero = good.",
+        "Explains beep (continuous) vs silence (open) in tracing."
+      ],
+      "minWords": 80
+    },
+    {
+      "id": "ef18-b06",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "The meter injects its own source to measure resistance.",
+        "Resistance/continuity requires a de-energised, isolated circuit.",
+        "OL = open; near-zero = short/continuous; finite = healthy.",
+        "Testing a live circuit is inaccurate and unsafe."
+      ],
+      "nextSteps": [
+        "Continue to safe isolation, the sequence that makes resistance testing valid."
+      ]
+    },
+    {
+      "id": "ef18-b07",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C5.1",
+          "objectiveIds": [
+            "ef18-obj-1",
+            "ef18-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explains the ohmmeter principle and interprets readings."
+        },
+        {
+          "competencyId": "C5.2",
+          "objectiveIds": [
+            "ef18-obj-2",
+            "ef18-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "States the de-energised requirement (knowledge evidence only; physical technique is E3)."
+        }
+      ]
+    },
+    {
+      "id": "ef18-b08",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics laboratory guide",
+          "identifier": "Electronics Laboratory.pdf — DOC-169FE0480D71 (sha256 169fe0480d71fe67...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Electronics laboratory guide: resistance and continuity measurement."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-FLOYD",
+          "author": "Floyd, T. L.; Buchla, D. M.",
+          "title": "Principles of Electric Circuits: Conventional Current Version",
+          "edition": "10th ed.",
+          "publisher": "Pearson",
+          "year": "2021",
+          "identifier": "ISBN 978-0-13-487948-2",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Resistance and continuity measurement."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics laboratory guide",
+      "identifier": "Electronics Laboratory.pdf — DOC-169FE0480D71 (sha256 169fe0480d71fe67...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Electronics laboratory guide: resistance and continuity measurement."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-FLOYD",
+      "author": "Floyd, T. L.; Buchla, D. M.",
+      "title": "Principles of Electric Circuits: Conventional Current Version",
+      "edition": "10th ed.",
+      "publisher": "Pearson",
+      "year": "2021",
+      "identifier": "ISBN 978-0-13-487948-2",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Resistance and continuity measurement."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l18",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original treatment of the ohmmeter principle and reading interpretation."
+    ],
+    "verificationNotes": [
+      "Readings are interpretive examples, not measured data."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Ohmmeter principle (test source + Ohm's law).",
+      "Continuity as a threshold test."
+    ],
+    "educationalModels": [
+      "Ideal meter behaviour."
+    ],
+    "illustrativeData": [
+      "OL / 0.1 Ω / non-zero fuse examples."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Resistance/continuity only on de-energised, isolated circuits (instrument-safety principle)."
+    ]
+  }
+}

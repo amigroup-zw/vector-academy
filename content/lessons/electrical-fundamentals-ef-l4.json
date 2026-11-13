@@ -1,0 +1,484 @@
+{
+  "id": "electrical-fundamentals-ef-l4",
+  "courseId": "electrical-fundamentals",
+  "moduleId": "ef-m1",
+  "title": "Ohm's Law and Conductance",
+  "subtitle": "The proportional relationship between voltage and current, and where it stops holding",
+  "estimatedMinutes": 55,
+  "prerequisites": [
+    "ef-l1",
+    "ef-l2",
+    "ef-l3"
+  ],
+  "objectives": [
+    {
+      "id": "ef4-obj-1",
+      "statement": "State Ohm's law and define conductance with correct units.",
+      "kind": "know"
+    },
+    {
+      "id": "ef4-obj-2",
+      "statement": "Apply V = I*R (and its rearrangements) to solve for any one quantity given the other two.",
+      "kind": "do"
+    },
+    {
+      "id": "ef4-obj-3",
+      "statement": "Investigate how current responds to voltage and resistance and explain the observed behaviour.",
+      "kind": "do"
+    },
+    {
+      "id": "ef4-obj-4",
+      "statement": "Distinguish ohmic (linear) from non-ohmic behaviour using a V-I plot.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "ef4-b01",
+      "type": "explanation",
+      "heading": "Ohm's law as a model",
+      "paragraphs": [
+        "Ohm's law states that, for a resistive (ohmic) element under fixed conditions, the potential difference across it is proportional to the current through it: V = I * R. The resistance R is the constant of proportionality and the slope of the V-I line. Conductance G is the reciprocal, G = 1/R, measured in siemens (S); it is a measure of how easily current flows.",
+        "The power of Ohm's law is that it relates the three fundamental quantities you have now defined. Given any two of V, I and R you can find the third. But it is a model with a domain: it holds for ohmic materials at a given temperature and operating region. A lamp filament, whose resistance rises sharply as it heats, and a diode, whose V-I relationship is a curve, are not ohmic and do not obey a single fixed R.",
+        "The V-I plot makes the distinction visible. An ohmic resistor gives a straight line through the origin with slope R. A non-ohmic device gives a curve. Reading the plot is a diagnostic skill: it tells you whether a single resistance value is a reasonable model for the device."
+      ],
+      "keyPoints": [
+        "V = I*R for an ohmic element; G = 1/R.",
+        "R is the slope of the V-I line.",
+        "Ohm's law is a model with a domain: non-ohmic devices do not obey a fixed R."
+      ]
+    },
+    {
+      "id": "ef4-b02",
+      "type": "terminology",
+      "heading": "Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Ohm's law",
+          "symbol": "V = I*R",
+          "unit": "V, A, Ω",
+          "meaning": "For an ohmic element, potential difference is proportional to current."
+        },
+        {
+          "term": "Conductance",
+          "symbol": "G",
+          "unit": "siemens (S = 1/Ω)",
+          "meaning": "Reciprocal of resistance; ease of current flow."
+        },
+        {
+          "term": "Ohmic / linear",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A device whose V-I relationship is a straight line through the origin."
+        },
+        {
+          "term": "Non-ohmic",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A device whose V-I relationship is a curve (e.g. diode, lamp filament)."
+        }
+      ]
+    },
+    {
+      "id": "ef4-b03",
+      "type": "equation",
+      "heading": "Ohm's law and conductance",
+      "symbol": "V, I, R, G",
+      "expression": "V = I * R   (equivalently I = V / R,  R = V / I,  G = 1 / R)",
+      "unit": "V, A, Ω, S",
+      "kind": "relationship",
+      "description": "For an ohmic element, potential difference equals current times resistance; conductance is the reciprocal of resistance.",
+      "assumptions": [
+        "The element is ohmic over the operating range.",
+        "Resistance is evaluated at the operating temperature.",
+        "Steady DC quantities; measurement points are the element terminals."
+      ],
+      "steps": [
+        "Define resistance R = V/I for an ohmic element.",
+        "Rearrange to V = I*R and I = V/R.",
+        "Define G = 1/R.",
+        "Unit check: A*Ω = V; 1/Ω = S."
+      ]
+    },
+    {
+      "id": "ef4-b05",
+      "type": "workedExample",
+      "heading": "Worked example: current through a resistor",
+      "given": [
+        {
+          "label": "Voltage",
+          "value": "12 V"
+        },
+        {
+          "label": "Resistance",
+          "value": "300 Ω"
+        }
+      ],
+      "unknown": "The current and the conductance",
+      "method": [
+        "Use I = V/R.",
+        "I = 12 / 300 = 0.04 A = 40 mA.",
+        "G = 1/R = 1/300 = 3.33 mS.",
+        "Plausibility: 40 mA through a 300 Ω resistor at 12 V is realistic."
+      ],
+      "result": "I = 40 mA, G = 3.33 mS.",
+      "unitCheck": "V/Ω = A; 1/Ω = S.",
+      "assumptions": [
+        "The resistor is ohmic.",
+        "The 12 V is across the resistor terminals."
+      ],
+      "limitations": [
+        "A real resistor also dissipates heat; the value is valid at its operating temperature."
+      ]
+    },
+    {
+      "id": "ef4-b04",
+      "type": "simulation",
+      "heading": "Explore the relationship: V, R, I",
+      "kind": "ohms-law",
+      "prompt": "Vary voltage and resistance and observe how current responds. This is an idealised ohmic model (constant R, DC), useful for building intuition about Ohm's law before real-world complications.",
+      "instructions": [
+        "Set R to about 7 Ω and V to 12 V. Note I.",
+        "Predict what happens to I if V doubles while R is fixed.",
+        "Predict what happens to I if R doubles while V is fixed.",
+        "Change one variable at a time and compare with your prediction."
+      ],
+      "observationPrompts": [
+        "How did doubling V (at constant R) change I? Explain with I = V/R.",
+        "How did doubling R (at constant V) change I?",
+        "What does a very large R do to I, and what circuit condition does that approach?"
+      ],
+      "parameters": [
+        {
+          "key": "voltage",
+          "label": "Voltage V",
+          "min": 0,
+          "max": 24,
+          "step": 0.5,
+          "initial": 12,
+          "unit": "V"
+        },
+        {
+          "key": "resistance",
+          "label": "Resistance R",
+          "min": 0.5,
+          "max": 500,
+          "step": 0.5,
+          "initial": 7,
+          "unit": "Ω"
+        }
+      ]
+    },
+    {
+      "id": "ef4-b06",
+      "type": "misconceptions",
+      "heading": "Common misconceptions to correct",
+      "items": [
+        {
+          "claim": "Ohm's law applies to every component.",
+          "correction": "V = I*R models ohmic behaviour under stated conditions. Diodes and lamp filaments are non-ohmic; their V-I relationship is a curve, not a single R."
+        },
+        {
+          "claim": "A bigger resistor 'uses more current'.",
+          "correction": "For a fixed voltage, a bigger resistance passes less current: I = V/R."
+        },
+        {
+          "claim": "Conductance and conductivity are the same.",
+          "correction": "Conductance G = 1/R is a property of a specific part; conductivity sigma = 1/rho is a material property."
+        }
+      ]
+    },
+    {
+      "id": "ef4-b07",
+      "type": "questionSet",
+      "heading": "Knowledge and reasoning checks",
+      "questions": [
+        {
+          "id": "ef4-q1",
+          "question": "A 24 V supply is connected across a 120 Ω resistor. The current is:",
+          "options": [
+            "0.2 A",
+            "5 A",
+            "2880 A",
+            "0.5 A"
+          ],
+          "correctIndex": 0,
+          "explanation": "I = V/R = 24/120 = 0.2 A.",
+          "hints": [
+            "Use I = V/R.",
+            "24 / 120.",
+            "The result is in amperes."
+          ],
+          "misconceptions": {
+            "1": "This is R/V; invert.",
+            "2": "This is V*R; use division.",
+            "3": "Check the arithmetic."
+          },
+          "assesses": [
+            "ef4-obj-2"
+          ]
+        },
+        {
+          "id": "ef4-q2",
+          "question": "A resistor passes 10 mA when 5 V is across it. Its resistance is:",
+          "options": [
+            "0.5 Ω",
+            "500 Ω",
+            "50 Ω",
+            "2 Ω"
+          ],
+          "correctIndex": 1,
+          "explanation": "R = V/I = 5 V / 0.010 A = 500 Ω.",
+          "hints": [
+            "Convert mA to A first.",
+            "R = V/I.",
+            "5 / 0.010."
+          ],
+          "misconceptions": {
+            "0": "Check the unit conversion (mA to A).",
+            "2": "5/0.010 = 500, not 50.",
+            "3": "Use R = V/I."
+          },
+          "assesses": [
+            "ef4-obj-2"
+          ]
+        },
+        {
+          "id": "ef4-q3",
+          "question": "The conductance of a 200 Ω resistor is:",
+          "options": [
+            "200 S",
+            "0.005 S",
+            "0.05 S",
+            "5 S"
+          ],
+          "correctIndex": 1,
+          "explanation": "G = 1/R = 1/200 = 0.005 S (5 mS).",
+          "hints": [
+            "G = 1/R.",
+            "1 / 200.",
+            "Express as a decimal."
+          ],
+          "misconceptions": {
+            "0": "Conductance is the reciprocal, not the same value.",
+            "2": "1/200 = 0.005, not 0.05.",
+            "3": "Units are siemens; 5 S would be 0.2 Ω."
+          },
+          "assesses": [
+            "ef4-obj-1"
+          ]
+        },
+        {
+          "id": "ef4-q4",
+          "question": "A device's V-I plot is a curve, not a straight line. The device is:",
+          "options": [
+            "Ohmic",
+            "Non-ohmic",
+            "Faulty",
+            "A pure conductor"
+          ],
+          "correctIndex": 1,
+          "explanation": "A curved V-I relationship means the resistance is not constant; the device is non-ohmic.",
+          "hints": [
+            "Ohmic means a straight line.",
+            "A curve means R changes with V/I.",
+            "Diodes are a classic example."
+          ],
+          "misconceptions": {
+            "0": "A straight line is ohmic.",
+            "2": "A curve can be normal (e.g. a diode), not necessarily a fault.",
+            "3": "A pure conductor would still be ohmic."
+          },
+          "assesses": [
+            "ef4-obj-4"
+          ]
+        },
+        {
+          "id": "ef4-q5",
+          "question": "For an ohmic resistor, doubling the voltage while the resistance is constant causes the current to:",
+          "options": [
+            "Halve",
+            "Double",
+            "Stay the same",
+            "Quadruple"
+          ],
+          "correctIndex": 1,
+          "explanation": "I = V/R, so doubling V at constant R doubles I — this is the proportionality the simulation demonstrated.",
+          "hints": [
+            "I = V/R.",
+            "V and I are proportional.",
+            "Double one doubles the other."
+          ],
+          "misconceptions": {
+            "0": "That would be doubling R.",
+            "2": "A change in V must change I.",
+            "3": "Only I^2 effects (power) quadruple, not current."
+          },
+          "assesses": [
+            "ef4-obj-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ef4-b08",
+      "type": "openResponse",
+      "heading": "Applied reasoning: model and its limits",
+      "prompt": "Explain: (1) what Ohm's law states and the assumptions behind using a single R for a component; (2) how you would find the current through a 470 Ω resistor with 9 V across it; and (3) why a lamp filament is not ohmic and what its V-I plot would look like as it warms up. State the domain in which V = I*R is a valid model.",
+      "assesses": [
+        "ef4-obj-1",
+        "ef4-obj-2",
+        "ef4-obj-4"
+      ],
+      "criteria": [
+        "States V = I*R and its ohmic assumption.",
+        "Computes I = 9/470 = 19.1 mA with units.",
+        "Explains the lamp filament's rising resistance and curved V-I plot.",
+        "Identifies the model's domain (ohmic, fixed temperature)."
+      ],
+      "minWords": 80
+    },
+    {
+      "id": "ef4-b09",
+      "type": "summary",
+      "heading": "Summary: what you can now explain and do",
+      "points": [
+        "Ohm's law: V = I*R for ohmic elements; conductance G = 1/R.",
+        "Given any two of V, I, R you can find the third.",
+        "The V-I plot shows whether a single R is a valid model.",
+        "Non-ohmic devices (diode, lamp filament) need a different treatment."
+      ],
+      "nextSteps": [
+        "Continue to power and energy to see what the current does: heating and energy transfer."
+      ]
+    },
+    {
+      "id": "ef4-b10",
+      "type": "competencyEvidence",
+      "heading": "Competence and evidence",
+      "items": [
+        {
+          "competencyId": "C1.1",
+          "objectiveIds": [
+            "ef4-obj-1",
+            "ef4-obj-4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "States Ohm's law and distinguishes ohmic from non-ohmic behaviour."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "ef4-obj-2",
+            "ef4-obj-3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applies V = I*R and investigates the relationship interactively."
+        }
+      ]
+    },
+    {
+      "id": "ef4-b11",
+      "type": "references",
+      "heading": "References and further study",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics L1: circuit fundamentals",
+          "identifier": "Electronics_L1.pdf — DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Circuit fundamentals lecture: Ohm's law, conductance and the V-I plot."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Non-linear elements laboratory",
+          "identifier": "05 - Non-linear elements .pdf — DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Non-linear elements laboratory handout."
+        },
+        {
+          "verified": "title-verified",
+          "id": "REF-BOYLESTAD",
+          "author": "Boylestad, R. L.; Olivari, B. A.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "14th ed.",
+          "publisher": "Pearson",
+          "year": "2023",
+          "identifier": "ISBN 978-0-13-759411-5",
+          "sourceType": "textbook",
+          "access": "publisher",
+          "supports": "Ohm's law and conductance."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics L1: circuit fundamentals",
+      "identifier": "Electronics_L1.pdf — DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Circuit fundamentals lecture: Ohm's law, conductance and the V-I plot."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Non-linear elements laboratory",
+      "identifier": "05 - Non-linear elements .pdf — DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Non-linear elements laboratory handout."
+    },
+    {
+      "verified": "title-verified",
+      "id": "REF-BOYLESTAD",
+      "author": "Boylestad, R. L.; Olivari, B. A.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "14th ed.",
+      "publisher": "Pearson",
+      "year": "2023",
+      "identifier": "ISBN 978-0-13-759411-5",
+      "sourceType": "textbook",
+      "access": "publisher",
+      "supports": "Ohm's law and conductance."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "ef-l4",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [
+      "Original treatment of Ohm's law as a model with a domain, using the V-I plot as the diagnostic tool."
+    ],
+    "verificationNotes": [
+      "All current/resistance arithmetic recomputed independently."
+    ],
+    "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "3.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Ohm's law V = I*R for ohmic elements.",
+      "Conductance G = 1/R."
+    ],
+    "educationalModels": [
+      "Idealised ohmic model in the interactive simulation.",
+      "Constant R at fixed temperature."
+    ],
+    "illustrativeData": [
+      "12 V / 300 Ω / 120 Ω / 470 Ω examples chosen for clarity."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}
