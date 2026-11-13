@@ -1133,3 +1133,119 @@ body::after {
   .stat-card { min-height: auto; }
   .stat-card .metric-value { font-size: 28px; }
 }
+/* Journey stage UX refinement: less document-like, more instructional flow */
+.page-journey .page-header { padding: 14px 16px 12px; }
+.page-journey .page-header .page-sub { max-width: 80ch; }
+.journey-layout { gap: 16px; }
+.journey-header-main { min-width: 0; }
+.journey-title { margin: 4px 0 6px; }
+.journey-purpose { line-height: 1.55; }
+.journey-framing, .journey-task, .journey-exit {
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.journey-framing p, .journey-task p { margin: 0; }
+.journey-task strong { display: inline-block; font-size: 13px; letter-spacing: 0.01em; color: #0f172a; }
+.journey-stage .journey-blocks { display: flex; flex-direction: column; gap: 14px; }
+.journey-stage .lesson-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.journey-stage .lesson-section + .lesson-section { margin-top: 2px; padding-top: 2px; border-top: 0; }
+.journey-stage .lesson-section > h2 {
+  font-size: 1.15rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+  color: #0f172a;
+}
+.journey-stage .lesson-section > p,
+.journey-stage .lesson-section li {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #334155;
+}
+.journey-stage .key-points { gap: 8px; }
+.journey-stage .key-points li {
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+.journey-stage .equation {
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+  border: 1px solid #1e293b;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.journey-stage .equation-symbol { font-size: 13px; }
+.journey-stage .equation-expr { font-size: 17px; letter-spacing: 0.01em; }
+.journey-stage .worked-example,
+.journey-stage .guided-calculation,
+.journey-stage .scenario,
+.journey-stage .practical,
+.journey-stage .open-response,
+.journey-stage .knowledge-check,
+.journey-stage .experiment,
+.journey-stage .simulation,
+.journey-stage .table-wrap,
+.journey-stage .datasheet {
+  border-radius: 14px;
+}
+.journey-stage .guided-calculation,
+.journey-stage .open-response,
+.journey-stage .scenario,
+.journey-stage .practical {
+  border: 1px solid #e2e8f0;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: var(--shadow-xs);
+}
+.journey-stage .knowledge-check .options label { min-height: 44px; }
+.journey-stage .table-wrap { box-shadow: var(--shadow-xs); }
+.journey-stage details.calc-steps,
+.journey-stage details.calc-solution,
+.journey-stage details.derivation {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #f8fafc;
+}
+.journey-stage details > summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: #334155;
+}
+.journey-footer {
+  gap: 10px;
+  padding: 10px 0 4px;
+}
+.journey-footer .btn { min-width: 150px; }
+.journey-complete.card {
+  border-radius: 18px;
+  padding: 22px;
+  background:
+    radial-gradient(500px 140px at 100% 0%, rgba(37,99,235,0.10), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+@media (max-width: 899px) {
+  .page-journey .page-header { padding: 12px; }
+  .journey-header { padding: 12px; gap: 10px; }
+  .journey-status { width: 100%; }
+  .journey-indicators .badge { font-size: 11px; }
+  .journey-stage { padding: 12px; border-radius: 14px; }
+  .journey-framing, .journey-task, .journey-exit { padding: 11px 12px; }
+  .journey-stage .lesson-section > h2 { font-size: 1.08rem; }
+  .journey-footer .btn { min-width: 0; flex: 1; }
+  .journey-footer-right { flex: 1.2; display: flex; }
+  .journey-footer-right .btn { width: 100%; }
+}
+@media (max-width: 767px) {
+  .journey-stage .equation-expr { font-size: 15px; }
+  .journey-stage .table { min-width: 520px; }
+  .journey-stage .experiment-controls,
+  .journey-stage .simulation-controls,
+  .journey-stage .calc-inputs { grid-template-columns: 1fr; }
+}

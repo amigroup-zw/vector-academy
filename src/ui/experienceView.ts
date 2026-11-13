@@ -116,14 +116,14 @@ export function renderExperienceView(
               </div>
             </div>
             <div class="journey-indicators">
-              <span class="badge ${opts?.isComplete ? "badge-success" : "badge-neutral"}">${opts?.isComplete ? "Lesson complete" : "In progress"}</span>
+              <span class="badge ${opts?.isComplete ? "badge-success" : "badge-neutral"}">${opts?.isComplete ? "Journey complete" : "In progress"}</span>
               <span class="badge badge-info">Objectives ${demo}/${totalObj}</span>
             </div>
           </div>
         </header>
 
         <div class="journey-main">
-          <aside class="journey-rail" aria-label="Learning journey">
+          <aside class="journey-rail" aria-label="Learning journey steps">
             <ol class="journey-steps">
               ${experiences
                 .map((e, i) => {
@@ -142,11 +142,11 @@ export function renderExperienceView(
             <div class="journey-stage-motif" aria-hidden="true"></div>
             <article class="journey-stage card" data-mode="${escapeText(exp.mode)}">
               ${exp.framing ? `<div class="journey-framing"><p>${escapeText(exp.framing)}</p></div>` : ""}
-              ${exp.learnerTask ? `<div class="journey-task"><strong>Your task:</strong> ${escapeText(exp.learnerTask)}</div>` : ""}
+              ${exp.learnerTask ? `<div class="journey-task"><strong>Your task</strong><p style="margin:4px 0 0">${escapeText(exp.learnerTask)}</p></div>` : ""}
               <div class="journey-blocks">
                 ${renderBlocks(blocks)}
               </div>
-              ${exp.exitCriteria && exp.exitCriteria.length ? `<div class="journey-exit"><p class="small"><strong>Ready to move on when:</strong></p><ul class="small">${exp.exitCriteria.map((c) => `<li>${escapeText(c)}</li>`).join("")}</ul></div>` : ""}
+              ${exp.exitCriteria && exp.exitCriteria.length ? `<div class="journey-exit"><p class="small" style="margin:0 0 6px"><strong>Ready to continue when</strong></p><ul class="small" style="margin:0;padding-left:18px">${exp.exitCriteria.map((c) => `<li>${escapeText(c)}</li>`).join("")}</ul></div>` : ""}
             </article>
           </div>
         </div>
@@ -155,8 +155,8 @@ export function renderExperienceView(
           <button class="btn btn-secondary" type="button" data-journey-prev ${index === 0 ? "disabled" : ""}>Previous</button>
           <div class="journey-footer-right">
             ${index < experiences.length - 1
-              ? `<button class="btn" type="button" data-journey-next>Continue</button>`
-              : `<button class="btn" type="button" data-journey-finish>Finish journey</button>`}
+              ? `<button class="btn" type="button" data-journey-next>Continue to next step</button>`
+              : `<button class="btn" type="button" data-journey-finish>Complete journey</button>`}
           </div>
         </footer>
       </div>
