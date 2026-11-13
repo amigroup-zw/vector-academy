@@ -1,0 +1,2403 @@
+{
+  "course": {
+    "id": "telecommunications-fundamentals",
+    "title": "Fundamentals of Telecommunications",
+    "description": "The telecommunication system from end to end: information and coding, the channel and its noise, analogue-to-digital conversion, modulation and demodulation, multiple access and cellular operation, and optical fibre transmission with measured link and splice losses.",
+    "difficulty": "intermediate",
+    "outcomes": [
+      "Describe the telecommunication system, its elements and the role of standardisation",
+      "Explain information, entropy and the two families of compression",
+      "Apply channel coding, parity and the signal-to-noise ratio to a link budget",
+      "Explain sampling, quantisation and pulse code modulation",
+      "Compare amplitude, frequency, phase and pulse modulation and explain demodulation",
+      "Explain mixing, non-linearity and intermodulation in a transmitter",
+      "Compare the multiple access techniques and explain cellular frequency reuse",
+      "Calculate the loss budget of an optical link and interpret measured splice loss",
+      "Explain how source spectral width and fibre dispersion limit optical transmission"
+    ],
+    "prerequisites": [
+      "Electrical Fundamentals and Safe Fault-Finding (Modules 1-2)",
+      "Network Analysis Fundamentals (DC) (Module 2)",
+      "Electronic Components and Semiconductor Devices (Module 2)"
+    ],
+    "estimatedHours": 14,
+    "reviewVersion": "1.0.0",
+    "technicalReferences": [
+      "VECTOR source library: Fundamentals of Telecommunication lectures 1-5 and the review compilation",
+      "VECTOR source library: six laboratory handbooks covering AM, ASK, FM and PM, FSK and PSK, optical fibre transmission and fibre splicing",
+      "Saunders, S. R. — Antennas and Propagation for Wireless Communication Systems (Wiley)",
+      "Balanis, C. A. — Antenna Theory: Analysis and Design (Wiley)"
+    ],
+    "limitationNotice": "Educational content derived from third-party teaching materials held in the VECTOR source library. This course is not mapped to the industrial blueprint of the VECTOR programme and is delivered as an extension of the curriculum. Radio operation, spectrum use and optical link deployment are subject to national regulation and licensing that differ between jurisdictions; nothing here authorises the operation of any transmitter.",
+    "vector": {
+      "level": 2,
+      "strand": "Extension - Telecommunications and signal transmission",
+      "blueprintModules": [],
+      "deliveryTier": "Tier 2 - Virtual bench",
+      "licensingCategory": "B - reference/link/verify",
+      "jurisdictionNote": "This course contains no binding safety or legal instruction. The use of radio spectrum, the licensing of transmitters and the siting of optical links are regulated differently in every jurisdiction, and the standards that apply to a deployed system are chosen by the operator and the authority. The material here teaches the engineering principles; it does not establish what is lawful in any particular place, and it does not authorise the operation of any transmitter.",
+      "competencyIds": ["C1.4", "C5.1", "C5.3", "C6.1", "C6.2", "C8.2"],
+      "sourceDocuments": [
+        "DOC-81486B1BB926",
+        "DOC-ABE9F1D3E5B3",
+        "DOC-E1E7EBF078EF",
+        "DOC-7C952D7CCABF",
+        "DOC-481F29FA6769",
+        "DOC-25C920346C79",
+        "DOC-5376C7B69254",
+        "DOC-173DDD1A184D",
+        "DOC-0DF6AC5392F7",
+        "DOC-07E9BA326DEE",
+        "DOC-88234EBE350C",
+        "DOC-E642F62A5897"
+      ]
+    }
+  },
+  "modules": [
+    {
+      "id": "tel-m1",
+      "title": "Module 1 — The Telecommunication System",
+      "description": "What telecommunication is, the elements every system shares, and why the whole field is standardised.",
+      "lessons": [
+        {
+          "id": "tel-l1",
+          "title": "What Telecommunication Is, and Why It Is Regulated",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "Transmission of information, and the rules that make it interoperable",
+          "prerequisites": ["Electrical Fundamentals: AC and signal concepts"],
+          "outcomes": [
+            "Define telecommunication in terms of information, a channel and a distance",
+            "Describe the role of standardisation",
+            "Explain why the use of spectrum is a legal matter"
+          ],
+          "objectives": [
+            { "id": "tel-l1-obj1", "statement": "Define telecommunication and identify the parties and the channel in a system.", "kind": "know" },
+            { "id": "tel-l1-obj2", "statement": "Explain the purpose of standardisation and the consequence of its absence.", "kind": "do" },
+            { "id": "tel-l1-obj3", "statement": "Explain why spectrum use is regulated and what follows from that for an engineer.", "kind": "know" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "Transmission of information from one place to another",
+              "paragraphs": [
+                "Telecommunication is the transmission of information. The word itself is a compound, and the source material makes a point of the etymology: the prefix names the distance and the root names the technique, so the word means the transmission of information over a distance. A telecommunication system therefore has a source of information, an encoding that turns it into a signal the channel can carry, a channel, and a destination that decodes it. Everything else in the subject is detail about how those four things are done well.",
+                "The channel is the physical medium over which the signal travels, and it is the part of the system that imposes the limits. Every channel attenuates the signal, every channel adds noise, and every channel has a finite bandwidth. These three properties set what the system can carry and how reliably. A designer therefore starts from the channel, not from the transmitter: the information rate, the power and the range that can be achieved are set by the channel and the noise in it.",
+                "Standardisation is what makes any of this work across organisations. The source lecture opens with standardisation and legal aspects, before the technical material, which reflects the order of the problem: equipment from different manufacturers must interoperate, and the parameters that allow that have to be agreed. The framework for that agreement is the international standards process, and in practice it is backed by law, because spectrum is a limited resource and the right to use it is granted rather than owned. The consequence for an engineer is concrete: a transmitter that works on the bench may be unlawful to operate, because the frequency, the emission bandwidth, the power and the emission mask are all regulated."
+              ],
+              "keyPoints": [
+                "A telecommunication system has a source, an encoding, a channel and a destination.",
+                "The channel's attenuation, noise and bandwidth set the limits of the system.",
+                "Standardisation is what allows equipment from different manufacturers to interoperate."
+              ],
+              "note": "The legal position on spectrum differs in every jurisdiction. Nothing in this course establishes what is lawful anywhere."
+            },
+            {
+              "type": "terminology",
+              "heading": "Terms and symbols",
+              "terms": [
+                { "term": "Telecommunication", "symbol": "-", "unit": "-", "meaning": "The transmission of information over a distance." },
+                { "term": "Channel", "symbol": "-", "unit": "-", "meaning": "The physical medium over which the signal travels." },
+                { "term": "Attenuation", "symbol": "-", "unit": "dB", "meaning": "The reduction in signal power along the channel." },
+                { "term": "Noise", "symbol": "-", "unit": "-", "meaning": "The unwanted component added to the signal by the channel." },
+                { "term": "Bandwidth", "symbol": "B", "unit": "Hz", "meaning": "The width of the frequency band the channel carries." },
+                { "term": "Standardisation", "symbol": "-", "unit": "-", "meaning": "The agreed specification that permits interoperability." }
+              ]
+            },
+            {
+              "type": "equation",
+              "heading": "Channel capacity",
+              "symbol": "C",
+              "expression": "C = B * log2(1 + S/N)",
+              "unit": "bit/s",
+              "description": "The theoretical maximum rate at which information can be carried reliably over a channel of bandwidth B with signal power S and noise power N.",
+              "kind": "relationship",
+              "assumptions": [
+                "The noise is Gaussian and the channel is band-limited to B.",
+                "The coding is unrestricted, so the limit is an idealised bound.",
+                "S and N are the average signal and noise powers in the band."
+              ]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Channel capacity of a telephone channel",
+              "given": [
+                { "label": "Channel bandwidth", "value": "3.1 kHz" },
+                { "label": "Signal-to-noise ratio", "value": "30 dB" }
+              ],
+              "unknown": "The theoretical capacity in bit per second",
+              "method": [
+                "Convert the signal-to-noise ratio from decibels to a ratio: 30 dB gives 10^(30/10) = 1000.",
+                "Apply the capacity relation: C = 3100 * log2(1 + 1000) = 3100 * log2(1001).",
+                "log2(1001) is approximately 9.97, since 2^10 is 1024.",
+                "C = 3100 * 9.97 = 30,907 bit/s, about 31 kbit/s."
+              ],
+              "result": "C is approximately 30.9 kbit/s",
+              "unitCheck": "Hz times a dimensionless logarithm gives bit per second, which is the capacity unit.",
+              "assumptions": ["The noise is Gaussian and the channel is band-limited.", "Unrestricted coding is assumed, so this is an upper bound rather than an achievable rate."],
+              "limitations": ["A real modem achieves a fraction of this bound because of the practical constraints of the codes and the equaliser."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "A stronger transmitter solves every link problem.", "correction": "Power helps against noise but does nothing about the channel's bandwidth, and a transmitter that exceeds the permitted power or emission mask is unlawful." },
+                { "claim": "Standardisation is a commercial convenience rather than an engineering necessity.", "correction": "Without an agreed specification two systems cannot interoperate at all, which is why the standards process comes before the technical material in the source lecture." },
+                { "claim": "The channel capacity is the rate the system will actually achieve.", "correction": "Capacity is an idealised upper bound. Real systems achieve a fraction of it." }
+              ]
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "tel-l1-q1",
+                  "question": "The capacity of a 3.1 kHz channel with a signal-to-noise ratio of 30 dB is approximately:",
+                  "options": ["31 kbit/s", "930 bit/s", "3.1 kbit/s", "310 kbit/s"],
+                  "correctIndex": 0,
+                  "explanation": "30 dB is a ratio of 1000. C = 3100 x log2(1001) = 3100 x 9.97 = 30,907 bit/s.",
+                  "hints": [
+                    "Convert the decibel value to a ratio before applying the formula.",
+                    "10^(30/10) = 1000, and log2(1001) is just under 10."
+                  ],
+                  "misconceptions": {
+                    "1": "930 bit/s would result from using the bandwidth directly without the logarithm.",
+                    "2": "That would be the result if the logarithm were omitted entirely.",
+                    "3": "That would be the result if the signal-to-noise ratio had been converted as 10^30 rather than 10^3."
+                  },
+                  "assesses": ["tel-l1-obj1"]
+                },
+                {
+                  "id": "tel-l1-q2",
+                  "question": "Two manufacturers build transmitters to different specifications. Without standardisation, the consequence is:",
+                  "options": [
+                    "The systems will still interoperate because both are telecommunications equipment",
+                    "The systems cannot interoperate, because there is no agreement on the parameters that carry the signal",
+                    "One manufacturer will be forced to withdraw",
+                    "The channel bandwidth will increase"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Interoperability requires an agreed specification of the parameters and the signalling. Without it the two systems simply cannot talk to each other.",
+                  "hints": ["Think about what the receiver expects to see on the channel."],
+                  "misconceptions": {
+                    "0": "Interoperability needs an agreed specification, not just a shared label.",
+                    "2": "That is not a consequence of differing specifications.",
+                    "3": "The channel is a physical property and is not changed by a standards dispute."
+                  },
+                  "assesses": ["tel-l1-obj2"]
+                },
+                {
+                  "id": "tel-l1-q3",
+                  "question": "A transmitter works correctly on the bench. Before it may be operated it must also be:",
+                  "options": [
+                    "Fitted with a better power supply",
+                    "Checked against the spectrum, power and emission requirements that apply in the jurisdiction",
+                    "Fitted with a cooling fan",
+                    "Calibrated against a reference transmitter"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The right to use a frequency and the permitted power, bandwidth and emission mask are granted, not assumed. Operating outside them is unlawful.",
+                  "hints": ["Think about what the operator must be authorised to do."],
+                  "misconceptions": {
+                    "0": "The power supply affects the bench performance, not the legality of operation.",
+                    "2": "Cooling is an engineering matter, not a legal one.",
+                    "3": "Calibration is good practice but it is not what grants the right to operate."
+                  },
+                  "assesses": ["tel-l1-obj3"]
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "A client asks you to design a telemetry link that carries 2 kbit/s over 50 km. Using the channel capacity relation, explain what the link budget must achieve, state what you need to know that the client has not told you, and explain why you cannot finalise the design from this information alone.",
+              "assesses": ["tel-l1-obj1", "tel-l1-obj3"],
+              "criteria": [
+                "Applies the capacity relation to show that 2 kbit/s over a channel of bandwidth B requires a signal-to-noise ratio of at least 2^(2000/B) - 1, and states the relationship.",
+                "States the missing information: the channel type and its bandwidth, the noise figure of the receiver, the path loss or attenuation over the 50 km, the transmit power available and any regulatory limit on it.",
+                "Explains that the capacity relation gives an upper bound and that the achieved rate will be lower because of practical coding and equalisation constraints.",
+                "Explains that the regulatory limit on transmitted power may bind before the link budget does, which would change the design from a power problem to a modulation or coding problem.",
+                "Concludes that the design cannot be finalised and states what further measurements or specifications are needed, rather than presenting a provisional figure as a conclusion."
+              ],
+              "minWords": 90
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "A telecommunication system has a source, an encoding, a channel and a destination.",
+                "C = B log2(1 + S/N) is an upper bound, not an achievable rate.",
+                "The right to use spectrum is granted, so a working transmitter is not automatically a lawful one."
+              ],
+              "nextSteps": [
+                "Continue to Module 1, Lesson 2: the elements of the telecommunication system.",
+                "Find out what the applicable spectrum and emission requirements are for a system you are considering."
+              ]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "C1.4", "objectiveIds": ["tel-l1-obj1"], "evidenceType": "knowledge", "note": "Applied the channel capacity relation with the decibel conversion shown." },
+                { "competencyId": "C8.2", "objectiveIds": ["tel-l1-obj2", "tel-l1-obj3"], "evidenceType": "knowledge", "note": "Explained the engineering and legal consequences of standardisation and of spectrum use." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "source": "DOC-81486B1BB926", "note": "Fundamentals of Telecommunication, lecture 1: the purpose and role of telecommunications, standardisation and legal aspects, and the concept of a telecommunication system and modulations." },
+                { "author": "Saunders, S. R.", "title": "Antennas and Propagation for Wireless Communication Systems", "publisher": "John Wiley and Sons", "year": "1999", "access": "library", "verified": "title-verified", "note": "Course reference for propagation and the channel model." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Shannon channel capacity relation", "Channel attenuation, noise and bandwidth as the limiting properties", "Standardisation as the basis of interoperability"],
+            "educationalModels": ["Gaussian noise in a band-limited channel", "Idealised capacity as an upper bound"],
+            "illustrativeData": ["The 3.1 kHz, 30 dB telephone channel example is a teaching figure"],
+            "manufacturerData": [],
+            "engineeringRequirements": ["Spectrum use, transmitted power and emission masks are subject to the requirements of the jurisdiction in which the system is operated"]
+          }
+        },
+        {
+          "id": "tel-l2",
+          "title": "The Telecommunication System and Its Terminology",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "The block diagram every telecommunication system shares",
+          "prerequisites": ["tel-l1 What telecommunication is"],
+          "outcomes": [
+            "Label the blocks of a telecommunication system",
+            "Distinguish source coding, channel coding and encryption",
+            "Explain the role of the modulator and the demodulator"
+          ],
+          "objectives": [
+            { "id": "tel-l2-obj1", "statement": "Label the blocks of a telecommunication system and describe the function of each.", "kind": "know" },
+            { "id": "tel-l2-obj2", "statement": "Distinguish source coding, channel coding and encryption by what each achieves.", "kind": "do" },
+            { "id": "tel-l2-obj3", "statement": "Explain why a modem is needed and what it does.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "The same blocks, whatever the technology",
+              "paragraphs": [
+                "Every telecommunication system, whatever it carries, has the same structure. At the source there is an information source, a source encoder that removes redundancy, possibly an encryptor, then a channel encoder that adds redundancy deliberately, then a modulator that converts the digital stream into a signal the channel can carry. The channel is followed by the demodulator, the channel decoder, the decryptor and the source decoder, which recovers the information for the destination. The order matters: compression is done before encryption, because encryption destroys the structure that compression exploits, and channel coding is done last so that it protects the whole chain.",
+                "The two kinds of coding do opposite things and are the most commonly confused pair. Data compression is used to decrease the amount of transmitted data without a significant decrease of transmitted information. Quantitative compression is lossless and uses the redundancy of the information source. Qualitative compression is lossy, and takes benefit of the limited resolution of human senses; JPEG is the standard example. Channel coding does the reverse: it introduces redundancy that is later used to detect and correct errors introduced by the channel.",
+                "Encryption is a separate function again, and it is not coding in the technical sense. Its purpose is to make the content of the information unreadable to anyone who does not hold the key, so the algorithm is assumed to be common knowledge and the key is what is secret. A modem is the block that converts between the digital representation the computer works with and the analogue signal the channel carries, and its name records that it modulates and demodulates. The important point for system design is that every block in the chain has to be specified, and each one costs bandwidth, power, latency or complexity."
+              ],
+              "keyPoints": [
+                "Compression comes before encryption; channel coding comes last, to protect everything.",
+                "Compression removes redundancy to save bandwidth; channel coding adds redundancy to survive the channel.",
+                "A modem converts between the digital domain and the signal the channel carries."
+              ],
+              "note": "The source lecture sets out the block diagram and the terminology that goes with it."
+            },
+            {
+              "type": "terminology",
+              "heading": "Terms and symbols",
+              "terms": [
+                { "term": "Source encoder", "symbol": "-", "unit": "-", "meaning": "Removes redundancy from the source to reduce the data to be sent." },
+                { "term": "Channel encoder", "symbol": "-", "unit": "-", "meaning": "Adds redundancy deliberately so that errors can be detected and corrected." },
+                { "term": "Modulator", "symbol": "-", "unit": "-", "meaning": "Converts the digital stream into a signal the channel can carry." },
+                { "term": "Encryption", "symbol": "-", "unit": "-", "meaning": "Makes the content unreadable without the key; the algorithm is assumed public, the key is secret." },
+                { "term": "Bit rate", "symbol": "R_b", "unit": "bit/s", "meaning": "The rate at which information bits are carried." }
+              ]
+            },
+            {
+              "type": "equation",
+              "heading": "Bit rate and symbol rate",
+              "symbol": "R_b",
+              "expression": "R_b = R_s * log2(M)",
+              "unit": "bit/s",
+              "description": "The information bit rate carried by a signal of symbol rate R_s using M distinct symbols.",
+              "kind": "relationship",
+              "assumptions": ["The symbols carry log2(M) bits each, which requires an ideal mapper.", "The modulation is used at the nominal symbol rate with no coding overhead or signalling overhead included."]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Bit rate of a coded transmission",
+              "given": [
+                { "label": "Symbol rate", "value": "1200 baud" },
+                { "label": "Constellation size", "value": "16 symbols" },
+                { "label": "Channel coding rate", "value": "1/2" }
+              ],
+              "unknown": "The information bit rate at the source",
+              "method": [
+                "Bits per symbol: log2(16) = 4 bits per symbol.",
+                "Bit rate at the channel: 1200 x 4 = 4800 bit/s.",
+                "The encoder adds one redundancy bit for each information bit, so half of the transmitted bits are information.",
+                "Information rate: 4800 x (1/2) = 2400 bit/s."
+              ],
+              "result": "2400 bit/s of information",
+              "unitCheck": "Baud times bits per symbol gives bit per second; the coding rate is dimensionless.",
+              "assumptions": ["The constellation is used at its nominal rate.", "No framing, synchronisation or signalling overhead is included."],
+              "limitations": ["A real system also carries synchronisation and protocol overhead, so the usable information rate is lower again."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Encryption and compression do the same thing.", "correction": "Compression reduces the data for efficiency; encryption makes it unreadable for security. One removes redundancy and the other conceals it." },
+                { "claim": "Channel coding reduces the amount of data sent.", "correction": "It increases it. The redundancy it adds is what makes the errors correctable." },
+                { "claim": "Encryption should be applied before compression so that the compressed data is hidden.", "correction": "Encryption destroys the redundancy that compression relies on, so the order is compression first and encryption after." }
+              ]
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "tel-l2-q1",
+                  "question": "Channel coding is used to:",
+                  "options": [
+                    "Reduce the amount of data to be transmitted",
+                    "Introduce redundancy so that errors introduced by the channel can be detected and corrected",
+                    "Make the content of the information unreadable",
+                    "Reduce the bandwidth needed by the modulator"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Channel coding adds redundancy deliberately, and that redundancy is what allows the receiver to detect and correct errors.",
+                  "hints": ["Compare the purpose of the three functions: compression, encryption and channel coding."],
+                  "misconceptions": {
+                    "0": "That is the purpose of source coding.",
+                    "2": "That is the purpose of encryption.",
+                    "3": "It usually increases the bandwidth needed."
+                  },
+                  "assesses": ["tel-l2-obj2"]
+                },
+                {
+                  "id": "tel-l2-q2",
+                  "question": "A 16-state constellation is sent at 1200 baud with a rate-1/2 channel code. The information bit rate is:",
+                  "options": ["2400 bit/s", "4800 bit/s", "9600 bit/s", "1200 bit/s"],
+                  "correctIndex": 0,
+                  "explanation": "16 symbols carry 4 bits each, so 1200 x 4 = 4800 bit/s on the channel. A rate-1/2 code sends one information bit per two transmitted bits, so the information rate is 2400 bit/s.",
+                  "hints": [
+                    "First find the bits per symbol, then apply the coding rate.",
+                    "log2(16) = 4; 1200 x 4 = 4800; a rate-1/2 code halves the information rate."
+                  ],
+                  "misconceptions": {
+                    "1": "4800 bit/s is the rate on the channel, before the coding overhead.",
+                    "2": "9600 bit/s would be the result of forgetting the coding rate entirely and doubling.",
+                    "3": "1200 bit/s would be the case if the symbols carried only one bit."
+                  },
+                  "assesses": ["tel-l2-obj3"]
+                },
+                {
+                  "id": "tel-l2-q3",
+                  "question": "In a telecommunication system the order of the blocks at the transmitter is:",
+                  "options": [
+                    "Channel coding, then compression, then encryption, then modulation",
+                    "Compression, then encryption, then channel coding, then modulation",
+                    "Encryption, then channel coding, then compression, then modulation",
+                    "Modulation, then compression, then encryption, then channel coding"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Compression exploits the structure of the information, so it must come before encryption. Channel coding protects everything, so it comes after encryption and before modulation.",
+                  "hints": ["Think about which step destroys the structure that another step depends on."],
+                  "misconceptions": {
+                    "0": "Channel coding must be last of the coding steps so that it protects the whole chain.",
+                    "2": "Encryption before compression would leave nothing for the compressor to exploit.",
+                    "3": "Modulation is the last step at the transmitter because it produces the signal for the channel."
+                  },
+                  "assesses": ["tel-l2-obj1"]
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "A design proposes to encrypt the data first and then apply lossless compression, in order to protect the source representation. Identify the problem with the proposal and describe what you would do instead, including what you would need to tell the client about the trade-off.",
+              "assesses": ["tel-l2-obj2", "tel-l2-obj1"],
+              "criteria": [
+                "Explains that encryption destroys the statistical redundancy that lossless compression exploits, so compressing the encrypted stream achieves little or nothing.",
+                "States the correct order: compress, then encrypt, then channel code, then modulate.",
+                "Explains that if the confidentiality requirement is that strong, then compression before encryption still reveals information through the compressed length, which is a residual disclosure that should be mentioned.",
+                "Considers the alternative of encrypting at the application layer after compression but before transmission, or using an authenticated encryption mode that does not change the length of the data.",
+                "States the trade-off to the client: compression saves bandwidth, which costs processing and adds a dependency between the compressor and the decompressor."
+              ],
+              "minWords": 90
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Compression, then encryption, then channel coding, then modulation.",
+                "Compression removes redundancy; channel coding adds it; encryption conceals it.",
+                "R_b = R_s log2(M), before coding and overheads."
+              ],
+              "nextSteps": [
+                "Continue to Module 2, Lesson 3: information, entropy and compression.",
+                "Draw the block diagram of a system you have worked with."
+              ]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "C1.4", "objectiveIds": ["tel-l2-obj3"], "evidenceType": "knowledge", "note": "Calculated the information bit rate through a coded transmission." },
+                { "competencyId": "C6.1", "objectiveIds": ["tel-l2-obj1", "tel-l2-obj2"], "evidenceType": "knowledge", "note": "Reasoned about the order of the processing chain and explained why the proposed order fails." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "source": "DOC-ABE9F1D3E5B3", "note": "Fundamentals of Telecommunication, lecture 2: elements of the telecommunication system, the block diagram, data compression, encryption and channel coding." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Block structure of a telecommunication system", "Distinction between source coding, channel coding and encryption", "Bit rate and symbol rate relationship"],
+            "educationalModels": ["Ideal mapper carrying log2(M) bits per symbol", "No overheads included in the rate calculation"],
+            "illustrativeData": ["The coded transmission figures are illustrative teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "tel-m2",
+      "title": "Module 2 — Information, Coding and the Channel",
+      "description": "How much information there is, how it is protected against the channel, and how it is turned into a stream of bits.",
+      "lessons": [
+        {
+          "id": "tel-l3",
+          "title": "Information, Entropy and Compression",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Measuring how much a message actually says, and removing what it does not need to say",
+          "prerequisites": ["tel-l2 The telecommunication system"],
+          "outcomes": [
+            "Define information in terms of probability",
+            "Calculate the entropy of a symbol source",
+            "Explain why lossless and lossy compression achieve different things"
+          ],
+          "objectives": [
+            { "id": "tel-l3-obj1", "statement": "Explain how information is measured and why rare events carry more information.", "kind": "know" },
+            { "id": "tel-l3-obj2", "statement": "Calculate the entropy of a symbol source.", "kind": "do" },
+            { "id": "tel-l3-obj3", "statement": "Distinguish lossless from lossy compression and justify the choice for a given source.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "Information as the reduction of uncertainty",
+              "paragraphs": [
+                "Information is measured by how much a message reduces the uncertainty of the receiver. The source lecture states the foundation directly: the probability of the occurrence of a given symbol from the alphabet is p_k, and the quantity of information is linked to that probability. The information carried by a symbol is inversely proportional to its probability, so a rare symbol carries a lot of information and a common one carries very little. This is the Shannon measure, and it is measured in bits when the logarithm is taken to base two.",
+                "Entropy is the average information per symbol of a source, calculated over the whole alphabet: the expected value of the information carried by each symbol, weighted by how often that symbol occurs. A source with two equally likely symbols has an entropy of one bit per symbol. A source with eight equally likely symbols has an entropy of three bits per symbol. A source whose symbols are highly predictable carries less than one bit per symbol on average, and that gap between the actual rate and the entropy is exactly what a good compressor can exploit.",
+                "Compression follows from this. Quantitative compression, which is lossless, removes the redundancy of the information source and can approach the entropy in the limit. Qualitative compression is lossy: it introduces differences that are normally unnoticeable, taking benefit of the limited resolution of human senses. The choice between them is a decision about the information that matters, not a decision about efficiency. A medical image, a bank transaction and a voice call all have different tolerances for loss, and the lossless solution is used wherever the exact value must survive the channel."
+              ],
+              "keyPoints": [
+                "The information of a symbol is inversely proportional to its probability.",
+                "Entropy is the average information per symbol and is the limit on lossless compression.",
+                "Lossless compression preserves the information exactly; lossy compression preserves what matters."
+              ],
+              "note": "The source lecture gives the relation between information and probability and the calculation of entropy over the whole alphabet."
+            },
+            {
+              "type": "terminology",
+              "heading": "Terms and symbols",
+              "terms": [
+                { "term": "Information", "symbol": "I", "unit": "bit", "meaning": "The reduction of uncertainty produced by a symbol." },
+                { "term": "Entropy", "symbol": "H", "unit": "bit/symbol", "meaning": "The average information per symbol of a source." },
+                { "term": "Redundancy", "symbol": "-", "unit": "-", "meaning": "Predictable structure in the source that carries no new information." },
+                { "term": "Lossless compression", "symbol": "-", "unit": "-", "meaning": "Compression that reproduces the source exactly after decompression." },
+                { "term": "Lossy compression", "symbol": "-", "unit": "-", "meaning": "Compression that discards information, justified by the limited resolution of the destination." }
+              ]
+            },
+            {
+              "type": "equation",
+              "heading": "Information of a symbol",
+              "symbol": "I(x_k)",
+              "expression": "I(x_k) = -log2(p_k)",
+              "unit": "bit",
+              "description": "The information carried by the symbol x_k, which occurs with probability p_k.",
+              "kind": "definition",
+              "assumptions": ["The symbols are independent, so the information of a sequence is the sum of the information of its symbols.", "The probability model is known to both ends of the channel."]
+            },
+            {
+              "type": "equation",
+              "heading": "Entropy of a source",
+              "symbol": "H",
+              "expression": "H = - sum over k of (p_k * log2(p_k))",
+              "unit": "bit/symbol",
+              "description": "The average information per symbol of a source with symbol probabilities p_k.",
+              "kind": "definition",
+              "assumptions": ["The source is stationary, so a single symbol distribution applies over the whole message."]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Entropy of a biased source",
+              "given": [
+                { "label": "Symbol 0", "value": "probability 0.75" },
+                { "label": "Symbol 1", "value": "probability 0.25" }
+              ],
+              "unknown": "The entropy of the source and the information of each symbol",
+              "method": [
+                "Information of symbol 0: -log2(0.75) = 0.415 bits.",
+                "Information of symbol 1: -log2(0.25) = 2.0 bits.",
+                "Entropy: H = 0.75 x 0.415 + 0.25 x 2.0 = 0.311 + 0.5 = 0.811 bit/symbol.",
+                "Compare with a uniform two-symbol source, whose entropy is 1 bit per symbol."
+              ],
+              "result": "Entropy 0.811 bit/symbol; symbol 0 carries 0.415 bits and symbol 1 carries 2.0 bits",
+              "unitCheck": "Bits per symbol is dimensionless, being a weighted average of information quantities.",
+              "assumptions": ["The symbols are independent and the distribution is stationary."],
+              "limitations": ["Real sources have memory, so the practical entropy of a sequence is lower than this single-symbol estimate."]
+            },
+            {
+              "type": "table",
+              "heading": "Compression compared",
+              "caption": "The two families of compression and what each one optimises.",
+              "columns": ["Property", "Quantitative (lossless)", "Qualitative (lossy)"],
+              "rows": [
+                ["Output after decompression", "Exactly the original", "An approximation"],
+                ["Uses", "Redundancy in the source", "Limited resolution of the senses"],
+                ["Typical example", "PNG, DEFLATE, ZIP", "JPEG, MP3"],
+                ["Can reach the entropy", "Yes, in the limit", "No; it discards information deliberately"],
+                ["Suitable for", "Data where the exact value matters", "Media where perceptual fidelity is the requirement"]
+              ],
+              "source": "VECTOR source library: Lecture 2.pdf (DOC-ABE9F1D3E5B3)",
+              "illustrative": false
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Compression reduces the amount of information in a message.", "correction": "Lossless compression reduces the redundancy, not the information. The information content is unchanged, which is why it can be recovered exactly." },
+                { "claim": "Lossy compression is always the better choice because it saves more bandwidth.", "correction": "Lossy compression saves more only because it discards information. Where the exact value matters, that loss is unacceptable however much bandwidth it saves." },
+                { "claim": "A source that produces a predictable sequence carries a full bit per symbol.", "correction": "It carries less. The gap between one bit per symbol and the entropy is exactly the redundancy a compressor can remove." }
+              ]
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "tel-l3-q1",
+                  "question": "A symbol occurs with probability 1/16. The information it carries is:",
+                  "options": ["4 bits", "1 bit", "16 bits", "0.25 bits"],
+                  "correctIndex": 0,
+                  "explanation": "I = -log2(1/16) = 4 bits. A symbol that occurs one time in sixteen carries four bits.",
+                  "hints": ["Information is inversely proportional to probability.", "16 is 2 to the power 4."],
+                  "misconceptions": {
+                    "1": "That would be the information of a symbol with probability 1/2.",
+                    "2": "The probability is not the information.",
+                    "3": "That would be the probability expressed as information by mistake."
+                  },
+                  "assesses": ["tel-l3-obj1"]
+                },
+                {
+                  "id": "tel-l3-q2",
+                  "question": "A source produces four symbols with equal probability. Its entropy is:",
+                  "options": ["1 bit/symbol", "2 bits/symbol", "4 bits/symbol", "0.25 bits/symbol"],
+                  "correctIndex": 1,
+                  "explanation": "H = -4 x (0.25 x log2 0.25) = -4 x 0.25 x (-2) = 2 bits per symbol.",
+                  "hints": ["Each of the four symbols has probability 0.25."],
+                  "misconceptions": {
+                    "0": "That would be the entropy of a two-symbol source.",
+                    "2": "That would be the number of symbols, not the entropy.",
+                    "3": "That is the probability of a symbol, not the average information."
+                  },
+                  "assesses": ["tel-l3-obj2"]
+                },
+                {
+                  "id": "tel-l3-q3",
+                  "question": "Lossless compression is the correct choice for:",
+                  "options": [
+                    "A voice call, because bandwidth is scarce",
+                    "A bank transaction record, because the exact value must survive",
+                    "A photograph, because the eye cannot see the difference",
+                    "Any source, because it always saves the most bandwidth"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Lossless compression is used wherever the exact value must be recovered, such as a financial record. The other three cases are properly served by lossy compression.",
+                  "hints": ["Ask what the consequence of an error would be."],
+                  "misconceptions": {
+                    "0": "A voice call is properly served by lossy compression; the ear cannot hear the difference.",
+                    "2": "A photograph is properly served by lossy compression, such as JPEG.",
+                    "3": "Lossy compression usually saves more, because it discards information."
+                  },
+                  "assesses": ["tel-l3-obj3"]
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "A telemetry link carries a sensor that can only take sixteen distinct values, and one of them occurs ninety per cent of the time. Explain what this tells you about the information rate of the source, and what a compressor could achieve.",
+              "assesses": ["tel-l3-obj2", "tel-l3-obj3"],
+              "criteria": [
+                "Calculates the entropy of the source: the common symbol carries about 0.152 bits and the fifteen rare ones about 3.32 bits, giving an entropy of about 0.64 bits per symbol.",
+                "Compares that with the one bit per symbol that would be needed to send the value as a fixed four-bit code, and identifies the gap as redundancy.",
+                "Explains that a variable-length code, assigning a short code to the common value and longer codes to the rare ones, would approach the entropy, and that the receiver must be able to parse the variable-length stream.",
+                "States the practical consequence: the link could carry the data at roughly a sixth of the rate of the fixed-length encoding, at the cost of a dependency between the encoder and the decoder.",
+                "Notes the condition for the scheme to work: the distribution must be known to both ends, and a change in the distribution would break the decoding unless the code were updated or a signalling mechanism added."
+              ],
+              "minWords": 90
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "I = -log2(p): a rare symbol carries more information.",
+                "Entropy is the average information per symbol and the limit on lossless compression.",
+                "Lossy compression is a decision about what matters, not only about efficiency."
+              ],
+              "nextSteps": [
+                "Continue to Module 2, Lesson 4: channel coding and the signal-to-noise ratio.",
+                "Calculate the entropy of a source you work with."
+              ]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "C1.4", "objectiveIds": ["tel-l3-obj1", "tel-l3-obj2"], "evidenceType": "knowledge", "note": "Calculated symbol information and source entropy with the arithmetic shown." },
+                { "competencyId": "C8.2", "objectiveIds": ["tel-l3-obj3"], "evidenceType": "knowledge", "note": "Justified a compression choice against the consequence of an error." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "source": "DOC-ABE9F1D3E5B3", "note": "Fundamentals of Telecommunication, lecture 2: the probability of symbol occurrence, the quantity of information, the entropy of an alphabet, and quantitative and qualitative compression." },
+                { "author": "Cover, T. M. and Thomas, J. A.", "title": "Elements of Information Theory", "publisher": "John Wiley and Sons", "access": "library", "verified": "title-verified", "note": "Course reference for the information measure, entropy and coding theorems." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Shannon information measure", "Entropy of a discrete source", "Lossless and lossy compression"],
+            "educationalModels": ["Memoryless symbol source", "Independent symbols"],
+            "illustrativeData": ["The comparison table is a teaching summary", "The biased source example is illustrative"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        },
+        {
+          "id": "tel-l4",
+          "title": "Channel Coding, Error Detection and Signal-to-Noise Ratio",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Adding redundancy on purpose, and measuring the channel you have",
+          "prerequisites": ["tel-l3 Information and entropy"],
+          "outcomes": [
+            "Explain how channel coding protects against channel errors",
+            "Calculate the probability of undetected error for a parity-protected code",
+            "Calculate a link budget in decibels and interpret the signal-to-noise ratio"
+          ],
+          "objectives": [
+            { "id": "tel-l4-obj1", "statement": "Explain how channel coding detects and corrects errors.", "kind": "know" },
+            { "id": "tel-l4-obj2", "statement": "Calculate the probability of an undetected error for a given protection scheme.", "kind": "do" },
+            { "id": "tel-l4-obj3", "statement": "Construct a link budget in decibels and determine the margin.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "Redundancy added deliberately, and the channel measured in decibels",
+              "paragraphs": [
+                "Channel coding introduces redundancy that is later used to detect and correct the errors the channel introduces. The simplest form is the parity bit. In the source lecture's treatment of error detection and correction, a group of k message or data bits is encoded into N code bits, and the remaining N - k bits carry the redundancy. In a parity scheme the content of each block is divided by a constant, and the remainder of the division is attached as the control bits; if the remainder does not match on reception, corrective action is triggered. The source also notes the important limitation: the number of errors decreases, but if an error does occur it is not always possible to correct it.",
+                "The signal-to-noise ratio is the key metric for determining how much the channel distorts the signal, and it is a power ratio, so it is expressed in decibels. The source material sets out the relationship between the reference levels and the quantity itself, including the convention that a letter is sometimes added to denote the reference value. Path loss is dimensionless, so it is quoted in decibels, and so is the attenuation of a cable, quoted per unit length: the laboratory data for the optical link uses a cable attenuation of 6 dB per 100 m as an example.",
+                "A link budget adds up the gains and the losses in a path and leaves the margin. The gain terms are the transmit power and the gains of any antennas or amplifiers; the loss terms are the path loss, the feeder and connector losses, the cable attenuation and the receiver's own noise figure. What is left over the receiver's sensitivity is the link margin, and the margin is what the system spends to survive fades, the weather and manufacturing variation. The discipline of a link budget is that every term is a number with a unit, that the sum is checked, and that the margin is stated rather than assumed."
+              ],
+              "keyPoints": [
+                "Channel coding turns k information bits into N coded bits, of which N - k carry redundancy.",
+                "The signal-to-noise ratio is a power ratio and is quoted in decibels; so are path loss and cable attenuation.",
+                "A link budget is the sum of the gains and the losses, and what remains is the margin."
+              ],
+              "note": "The signal-to-noise ratio is the key metric for determining the channel's effect on the useful signal."
+            },
+            {
+              "type": "terminology",
+              "heading": "Terms and symbols",
+              "terms": [
+                { "term": "Signal-to-noise ratio", "symbol": "S/N", "unit": "dB", "meaning": "The ratio of signal power to noise power in the channel band." },
+                { "term": "Path loss", "symbol": "L", "unit": "dB", "meaning": "The attenuation of the propagation path; dimensionless, so quoted in decibels." },
+                { "term": "Link budget", "symbol": "-", "unit": "dB", "meaning": "The sum of the gains and losses of a link, leaving the margin." },
+                { "term": "Link margin", "symbol": "M", "unit": "dB", "meaning": "The margin by which the received signal exceeds the receiver sensitivity." },
+                { "term": "Noise figure", "symbol": "F", "unit": "dB", "meaning": "How much the receiver's own noise degrades the signal." }
+              ]
+            },
+            {
+              "type": "equation",
+              "heading": "Decibel power ratio",
+              "symbol": "X_dB",
+              "expression": "X_dB = 10 * log10(P2 / P1)",
+              "unit": "dB",
+              "meaning": "The decibel representation of a power ratio.",
+              "kind": "definition",
+              "assumptions": ["P1 and P2 are average powers in the same unit, so the ratio is dimensionless."]
+            },
+            {
+              "type": "equation",
+              "heading": "Link budget",
+              "symbol": "M",
+              "expression": "M = P_tx + G_tx + G_rx - (L_path + L_feeder + L_cable) - F_rx - S_rx_min",
+              "unit": "dB",
+              "meaning": "The link margin, from the transmitted power and the gains, less the losses, the receiver noise figure and the receiver sensitivity.",
+              "kind": "relationship",
+              "assumptions": [
+                "All the terms are referenced to the same point in the system.",
+                "The gains and the losses are in decibels and are added directly.",
+                "No fade, rain or manufacturing margin is included; those are deducted from the result."
+              ]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Link budget for a 50 km optical link",
+              "given": [
+                { "label": "Transmit power", "value": "0 dBm" },
+                { "label": "Path attenuation", "value": "0.3 dB/km over 50 km" },
+                { "label": "Connector losses", "value": "1.0 dB total" },
+                { "label": "Receiver noise figure", "value": "5 dB" },
+                { "label": "Receiver sensitivity", "value": "-28 dBm" }
+              ],
+              "unknown": "The link margin",
+              "method": [
+                "Path loss: 0.3 dB/km x 50 km = 15 dB.",
+                "Total losses: 15 + 1.0 = 16 dB.",
+                "Received power: 0 dBm - 16 dB = -16 dBm.",
+                "Margin: -16 dBm - 5 dB (noise figure) - (-28 dBm) = 7 dB."
+              ],
+              "result": "Link margin 7 dB",
+              "unitCheck": "Every term is in decibels and they add; the margin is a difference of received level and required level, so it is in decibels.",
+              "assumptions": ["The cable attenuation figure applies at the operating wavelength and temperature.", "No additional margin has been deducted for ageing, repair events or temperature."],
+              "limitations": ["A link that is fine in clear weather may fail in fog or with dirty connectors. The margin exists to cover exactly that."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "A parity-protected link cannot be corrupted without being detected.", "correction": "Parity detects every single-bit error but misses a double-bit error, because the parity of the group is unchanged." },
+                { "claim": "Decibels are logarithmic, so they can simply be added.", "correction": "Decibels are logarithmic, which is exactly why they can be added: a sum of ratios is a product, and a product becomes a sum in the logarithmic domain." },
+                { "claim": "A link budget with a positive margin will always work.", "correction": "The margin exists to cover fades, weather, ageing and dirty connectors. A design with no margin for those has no margin at all." }
+              ]
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "tel-l4-q1",
+                  "question": "A 16-bit group is protected by one parity bit. A double-bit error occurs:",
+                  "options": ["And is always detected", "And is never detected", "And is detected 50 % of the time", "And corrupts the parity bit"],
+                  "correctIndex": 1,
+                  "explanation": "Two bit errors change the parity of the group by an even number, so the parity check still passes and the error is not detected.",
+                  "hints": ["Consider what two simultaneous errors do to the count of ones."],
+                  "misconceptions": {
+                    "0": "Parity catches odd numbers of errors; two is even.",
+                    "2": "There is no probabilistic element: it is always missed.",
+                    "3": "The parity bit itself may or may not be one of the two errors, but the outcome is the same."
+                  },
+                  "assesses": ["tel-l4-obj1", "tel-l4-obj2"]
+                },
+                {
+                  "id": "tel-l4-q2",
+                  "question": "A power ratio of 1000 to 1 expressed in decibels is:",
+                  "options": ["10 dB", "20 dB", "30 dB", "3 dB"],
+                  "correctIndex": 2,
+                  "explanation": "10 x log10(1000) = 10 x 3 = 30 dB.",
+                  "hints": ["Use the power-ratio form of the decibel definition."],
+                  "misconceptions": {
+                    "0": "That would be the result for a ratio of 10.",
+                    "1": "20 dB is the amplitude-ratio form, used when the quantities are amplitudes rather than powers.",
+                    "3": "That would be the result of omitting the factor of ten."
+                  },
+                  "assesses": ["tel-l4-obj3"]
+                },
+                {
+                  "id": "tel-l4-q3",
+                  "question": "In the link budget example, the received power is -16 dBm and the receiver sensitivity is -28 dBm. Before the noise figure, the margin is:",
+                  "options": ["12 dB", "44 dB", "-12 dB", "7 dB"],
+                  "correctIndex": 0,
+                  "explanation": "The margin is -16 - (-28) = 12 dB. The noise figure of 5 dB is then deducted, leaving 7 dB.",
+                  "hints": ["Margin is the received level less the required level."],
+                  "misconceptions": {
+                    "1": "44 dB would result from adding the levels rather than subtracting.",
+                    "2": "The margin is positive because the received power exceeds the sensitivity.",
+                    "3": "7 dB is the final margin after the noise figure is deducted."
+                  },
+                  "assesses": ["tel-l4-obj3"]
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "A 50 km optical link was commissioned with a computed margin of 7 dB. Six months later the link fails intermittently during foggy weather. Produce an engineering assessment that considers what the link budget does and does not account for.",
+              "assesses": ["tel-l4-obj3", "tel-l4-obj1"],
+              "criteria": [
+                "Explains that the budget as computed covers only the steady-state losses: path attenuation, connectors and the receiver's own noise.",
+                "Identifies what it omits: atmospheric attenuation in fog, ageing of the cable, additional connector losses from dirt or repeated mating, repair events that introduce extra splices, and temperature dependence of the attenuation.",
+                "Explains that fog produces a significant additional scattering loss, and that the budgeted margin must be large enough to cover it or the link will fail in exactly the conditions reported.",
+                "Proposes the measurements: an optical power measurement at the receiver during the failure, a comparison against the received power in clear weather, and an inspection of the connectors.",
+                "Proposes the remedies and the design lesson: state the required availability and the weather conditions in the design specification, and budget the margin against the worst case rather than against clear conditions."
+              ],
+              "minWords": 100
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Channel coding adds N - k redundancy bits to k information bits.",
+                "Decibels add because the underlying ratios multiply.",
+                "A link margin exists to cover what the steady-state budget does not."
+              ],
+              "nextSteps": [
+                "Continue to Module 2, Lesson 5: analogue-to-digital conversion and sampling.",
+                "Write the link budget for a link you are responsible for."
+              ]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "C1.4", "objectiveIds": ["tel-l4-obj2"], "evidenceType": "knowledge", "note": "Reasoned about the detection capability of a parity scheme." },
+                { "competencyId": "C5.3", "objectiveIds": ["tel-l4-obj3"], "evidenceType": "knowledge", "note": "Constructed a link budget in decibels and interpreted the margin." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "source": "DOC-ABE9F1D3E5B3", "note": "Fundamentals of Telecommunication, lecture 2: channel coding, the remainder-based control bits, the signal-to-noise ratio as the key metric, and the limit on correcting errors." },
+                { "source": "DOC-E1E7EBF078EF", "note": "Fundamentals of Telecommunication, lecture 3: multiple access, interference, power levels in decibels and path loss." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Channel coding and error detection", "Decibel representation of power ratios", "Link budget and margin"],
+            "educationalModels": ["Constant path attenuation over the route", "No fade or weather margin in the worked budget"],
+            "illustrativeData": ["The link budget figures are illustrative teaching values", "The 6 dB per 100 m cable attenuation is the source material's own example"],
+            "manufacturerData": [],
+            "engineeringRequirements": ["A deployed link must be budgeted for the required availability and the local weather conditions, not for clear conditions"]
+          }
+        },
+        {
+          "id": "tel-l5",
+          "title": "Analogue-to-Digital Conversion and Sampling",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "Turning a continuous signal into a stream of bits, and the rule that governs the rate",
+          "prerequisites": ["tel-l4 Channel coding and the signal-to-noise ratio"],
+          "outcomes": [
+            "Explain sampling, quantisation and pulse code modulation",
+            "Apply the sampling theorem to a given signal",
+            "Explain the effect of aliasing and how it is prevented"
+          ],
+          "objectives": [
+            { "id": "tel-l5-obj1", "statement": "Describe the stages of analogue-to-digital conversion.", "kind": "know" },
+            { "id": "tel-l5-obj2", "statement": "Apply the sampling theorem to determine the minimum sampling rate.", "kind": "do" },
+            { "id": "tel-l5-obj3", "statement": "Explain aliasing and state how it is prevented.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "From a continuous signal to a stream of bits",
+              "paragraphs": [
+                "Converting an analogue signal into a digital one takes two steps. Sampling is the transformation of an analogue signal into a sequence of discrete samples, taken at regular intervals. Quantisation is an approximation of a signal with continuous amplitude by a discrete set of levels; the source notes that the process is not dependent on any other value of the signal at the time, which is the defining property of quantisation. Pulse code modulation then represents the analogue signal as a series of coded samples.",
+                "The rate at which the samples must be taken is set by the sampling theorem. The source states the condition precisely: the sampling frequency must be at least twice the highest frequency in the signal, so that there is no component above that frequency, which is what allows the analogue signal to be recovered unambiguously from the samples. When the samples are equally spaced, the condition for unambiguous recovery is that there is no overlap between the copies of the spectrum that the sampling creates.",
+                "If the sampling frequency is too low, the copies of the spectrum overlap and the recovered signal is wrong. This is aliasing, and it is the reason the sampling frequency is not a matter of taste. The source also makes the point that it is much easier to process discretised data, which is the practical reason the whole approach exists. A further observation from the source is useful for design: neighbouring samples of a speech signal are strongly correlated, so coding them independently is wasteful. That correlation is what predictive coding and the compression of Lesson 3 exploit."
+              ],
+              "keyPoints": [
+                "Sampling discretises in time; quantisation discretises in amplitude; pulse code modulation codes the result.",
+                "The sampling frequency must be at least twice the highest frequency in the signal.",
+                "Aliasing is the overlap of the spectral copies; an anti-aliasing filter before the converter prevents it."
+              ],
+              "note": "The laboratory exercise on amplitude modulation used a 1 kHz modulating signal and a 500 kHz carrier, with the sidebands predicted at 499 kHz and 501 kHz."
+            },
+            {
+              "type": "terminology",
+              "heading": "Terms and symbols",
+              "terms": [
+                { "term": "Sampling frequency", "symbol": "f_s", "unit": "Hz", "meaning": "The rate at which samples are taken." },
+                { "term": "Quantisation", "symbol": "-", "unit": "-", "meaning": "Approximation of a continuous amplitude by a discrete set of levels." },
+                { "term": "Aliasing", "symbol": "-", "unit": "-", "meaning": "The corruption that results when the spectrum copies overlap." },
+                { "term": "Anti-aliasing filter", "symbol": "-", "unit": "-", "meaning": "A band-limiting filter placed before the converter." },
+                { "term": "Pulse code modulation", "symbol": "PCM", "unit": "-", "meaning": "Representation of the analogue signal as a series of coded samples." }
+              ]
+            },
+            {
+              "type": "equation",
+              "heading": "Sampling theorem",
+              "symbol": "f_s",
+              "expression": "f_s >= 2 * f_max",
+              "unit": "Hz",
+              "description": "The minimum sampling frequency for a signal whose highest frequency is f_max.",
+              "kind": "relationship",
+              "assumptions": [
+                "The signal is band-limited to f_max.",
+                "The samples are taken at equal intervals.",
+                "The reconstruction filter is ideal; a real one needs a margin."
+              ]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Sampling rate and quantisation step",
+              "given": [
+                { "label": "Highest signal frequency", "value": "3.4 kHz" },
+                { "label": "Full-scale input range", "value": "0 to 10 V" },
+                { "label": "Quantiser levels", "value": "256" }
+              ],
+              "unknown": "The minimum sampling rate and the quantisation step",
+              "method": [
+                "Minimum sampling rate: f_s = 2 x 3400 = 6800 Hz.",
+                "Quantiser levels: 256 = 2^8, so 8 bits per sample.",
+                "Quantisation step: 10 V / 256 = 0.0391 V per step.",
+                "Maximum quantisation error: half a step, 0.0195 V."
+              ],
+              "result": "Minimum sampling rate 6800 Hz; quantisation step 0.039 V; maximum error 0.0195 V",
+              "unitCheck": "Hz for the sampling rate; volts per step for the quantisation, which is an amplitude interval.",
+              "assumptions": ["The input is band-limited to 3.4 kHz by an anti-aliasing filter.", "The quantiser is uniform over the stated full-scale range."],
+              "limitations": ["A real design samples above the minimum to allow a practical reconstruction filter, and the anti-aliasing filter is never perfect."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Sampling at twice the signal frequency is always enough.", "correction": "Twice the frequency is the theoretical minimum for an ideal band-limited signal. A real design samples higher to allow a practical reconstruction filter." },
+                { "claim": "Quantisation is the same as sampling.", "correction": "Sampling discretises the signal in time; quantisation discretises its amplitude. They are separate stages with separate errors." },
+                { "claim": "A higher sampling rate always gives a better result.", "correction": "Above the minimum it gives more data than the signal needs. It costs bandwidth and processing, and it does not reduce the quantisation error." }
+              ]
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "tel-l5-q1",
+                  "question": "A signal with a highest frequency of 5 kHz is sampled at 8 kHz. The result is:",
+                  "options": [
+                    "Unambiguous recovery, because 8 kHz exceeds 5 kHz",
+                    "Aliasing, because the sampling frequency is below twice the highest frequency",
+                    "Free of quantisation error",
+                    "Unusable, because the rate must equal the signal frequency"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The sampling theorem requires at least 10 kHz. At 8 kHz the spectral copies overlap and the recovered signal is wrong.",
+                  "hints": ["Apply the sampling theorem and compare."],
+                  "misconceptions": {
+                    "0": "The threshold is twice the highest frequency, not the highest frequency.",
+                    "2": "Quantisation error is present regardless of the sampling rate.",
+                    "3": "The rate does not have to equal the signal frequency; it has to exceed twice its highest component."
+                  },
+                  "assesses": ["tel-l5-obj2", "tel-l5-obj3"]
+                },
+                {
+                  "id": "tel-l5-q2",
+                  "question": "An analogue signal spanning 0 to 8 V is quantised with 16 levels. The quantisation step is:",
+                  "options": ["0.5 V", "8 V", "0.0625 V", "16 V"],
+                  "correctIndex": 0,
+                  "explanation": "The step is the full-scale range divided by the number of levels: 8 / 16 = 0.5 V.",
+                  "hints": ["Divide the range by the number of levels."],
+                  "misconceptions": {
+                    "1": "That is the full-scale range, not the step.",
+                    "2": "0.0625 V would be the step for a range of 1 V with 16 levels.",
+                    "3": "That is the number of levels."
+                  },
+                  "assesses": ["tel-l5-obj1"]
+                },
+                {
+                  "id": "tel-l5-q3",
+                  "question": "Aliasing in a sampled system is prevented by:",
+                  "options": [
+                    "Sampling more slowly",
+                    "A band-limiting filter before the converter",
+                    "Using more quantisation levels",
+                    "Encoding the samples rather than sending them"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "An anti-aliasing filter band-limits the input before the converter, so that no frequency above half the sampling rate reaches it and no spectral overlap can occur.",
+                  "hints": ["Think about which frequencies must not be present in the signal."],
+                  "misconceptions": {
+                    "0": "Sampling more slowly makes aliasing worse.",
+                    "2": "More levels reduce quantisation error, not aliasing.",
+                    "3": "Coding does not remove frequencies that have already been aliased into the samples."
+                  },
+                  "assesses": ["tel-l5-obj3"]
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "A voice signal is to be transmitted digitally. The source material notes that neighbouring samples of a speech signal are strongly correlated. Explain what this means for the design of the conversion and for the bit rate required, and state the trade-off you are making.",
+              "assesses": ["tel-l5-obj1", "tel-l5-obj2"],
+              "criteria": [
+                "Explains that strong correlation between neighbouring samples means the information content of each sample is much less than the number of bits used to represent it.",
+                "States the direct consequence: pulse code modulation that codes each sample independently carries redundant bits, and a scheme that removes the redundancy, such as differential or predictive coding, reduces the bit rate for the same quality.",
+                "Applies the sampling theorem to voice, noting that the telephony band is taken as limited to about 3.4 kHz and therefore requires at least 6.8 kHz of sampling, with the practical figure being 8 kHz.",
+                "States the trade-off: removing the redundancy makes the decoder dependent on the same model as the encoder, so any divergence or loss of synchronisation corrupts the signal, and the processing cost rises.",
+                "States the effect of the quantiser separately: increasing the sample rate does not reduce the quantisation error, and more levels are needed for the same accuracy."
+              ],
+              "minWords": 90
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Sampling is in time, quantisation is in amplitude, and pulse code modulation codes the samples.",
+                "f_s must be at least twice the highest frequency in the signal.",
+                "Anti-aliasing filtering before the converter is what makes sampling safe."
+              ],
+              "nextSteps": [
+                "Continue to Module 3, Lesson 6: modulation and demodulation.",
+                "Work out the sampling rate for a signal you work with."
+              ]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "C1.4", "objectiveIds": ["tel-l5-obj2"], "evidenceType": "knowledge", "note": "Applied the sampling theorem and calculated a quantisation step with a unit check." },
+                { "competencyId": "C6.1", "objectiveIds": ["tel-l5-obj1", "tel-l5-obj3"], "evidenceType": "knowledge", "note": "Explained the conversion chain and the mechanism of aliasing, and the control that prevents it." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "source": "DOC-ABE9F1D3E5B3", "note": "Fundamentals of Telecommunication, lecture 2: sampling, the sampling theorem and the no-overlap condition, quantisation, pulse code modulation and the correlation between neighbouring samples." },
+                { "source": "DOC-5376C7B69254", "note": "Amplitude modulation and demodulation laboratory: the 1 kHz message and 500 kHz carrier, with the sidebands predicted at 499 kHz and 501 kHz." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Sampling theorem", "Quantisation error and step size", "Aliasing and anti-aliasing filtering"],
+            "educationalModels": ["Band-limited input with an ideal reconstruction filter", "Uniform quantiser over the full-scale range"],
+            "illustrativeData": ["The telephony bandwidth and sample rate are the standard teaching figures"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "tel-m3",
+      "title": "Module 3 — Modulation, Multiple Access and Cells",
+      "description": "Getting the signal onto the channel, using the channel with several users, and covering a region.",
+      "lessons": [
+        {
+          "id": "tel-l6",
+          "title": "Modulation and Demodulation",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Putting a message on a carrier, and getting it off again",
+          "prerequisites": ["tel-l5 Analogue-to-digital conversion"],
+          "outcomes": [
+            "Explain the purpose of modulation and describe the main analogue types",
+            "Calculate the bandwidth of an amplitude-modulated signal",
+            "Compare envelope detection with coherent detection"
+          ],
+          "objectives": [
+            { "id": "tel-l6-obj1", "statement": "Explain the purpose of modulation and the difference between amplitude, frequency and phase modulation.", "kind": "know" },
+            { "id": "tel-l6-obj2", "statement": "Calculate the bandwidth of an amplitude-modulated signal and identify its sidebands.", "kind": "do" },
+            { "id": "tel-l6-obj3", "statement": "Compare envelope detection with coherent detection and state the conditions each requires.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "A message moved onto a carrier",
+              "paragraphs": [
+                "Modulation is the process by which the amplitude, the frequency or the phase of a high-frequency signal is varied in accordance with the message. The source states this directly. The reason for doing it is that the channel decides what can be carried: a low-frequency message cannot be radiated over any distance, and a channel of any useful bandwidth will not pass the baseband message at all. Moving the message onto a carrier places it in a band where the channel will carry it, and it makes the radiated signal physically possible.",
+                "The carrier itself is s(t) = 2R cos(2 pi f_sig t + theta). The modulated signal has a spectrum, and the bandwidth of a signal is the width of the frequency band it occupies. The spectrum of a real-valued signal is symmetrical about zero, which is why negative frequencies appear in the analysis even though they do not exist physically; the source makes that point and notes that in every case where negative frequencies appear to exist there is a physical explanation. The practical consequence is that a modulated signal occupies twice the bandwidth of its message.",
+                "Demodulation reverses the process, and there are two ways of doing it. The envelope detector uses a diode and a filter; the source notes that the biggest advantage of this method is that it is cheap and simple, but that the demodulated signal is not an ideal sine wave, so it is imperfectly recovered, and that the output signal is significantly weaker. The coherent detector requires the receiver to know the carrier frequency in order to remove it properly, while for the diode circuit it is not essential. The amplitude modulation laboratory set exactly this comparison, using a 500 kHz carrier with a 1 kHz message and observing the single peak at the carrier and the expected sidebands at 499 kHz and 501 kHz."
+              ],
+              "keyPoints": [
+                "Modulation varies the amplitude, the frequency or the phase of a carrier in accordance with the message.",
+                "An amplitude-modulated signal occupies twice the message bandwidth.",
+                "Envelope detection is cheap but imperfect; coherent detection is better but needs the carrier frequency."
+              ],
+              "note": "The amplitude modulation laboratory measured a 1 kHz message on a 500 kHz carrier and compared the two demodulation methods."
+            },
+            {
+              "type": "terminology",
+              "heading": "Terms and symbols",
+              "terms": [
+                { "term": "Carrier", "symbol": "c(t)", "unit": "-", "meaning": "The high-frequency signal that carries the message." },
+                { "term": "Sideband", "symbol": "USB, LSB", "unit": "-", "meaning": "The spectral components either side of the carrier that carry the message." },
+                { "term": "Envelope detector", "symbol": "-", "unit": "-", "meaning": "A diode and filter arrangement that recovers the message from the envelope." },
+                { "term": "Coherent detector", "symbol": "-", "unit": "-", "meaning": "A demodulator that mixes the signal with a locally generated carrier." },
+                { "term": "Modulation index", "symbol": "m", "unit": "-", "meaning": "For amplitude modulation, the ratio of the message amplitude to the carrier amplitude." }
+              ]
+            },
+            {
+              "type": "equation",
+              "heading": "Single-sideband amplitude-modulated signal",
+              "symbol": "s(t)",
+              "expression": "s(t) = A_c [1 + m cos(2 pi f_m t)] cos(2 pi f_c t)",
+              "unit": "-",
+              "description": "An amplitude-modulated signal with carrier amplitude A_c, message frequency f_m and carrier frequency f_c.",
+              "kind": "relationship",
+              "assumptions": ["The message is a single sinusoid.", "Overmodulation is excluded, so m does not exceed 1."]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Bandwidth and sidebands of an amplitude-modulated signal",
+              "given": [
+                { "label": "Carrier frequency", "value": "500 kHz" },
+                { "label": "Message frequency", "value": "1 kHz" },
+                { "label": "Modulation index", "value": "0.6" }
+              ],
+              "unknown": "The sideband frequencies and the occupied bandwidth",
+              "method": [
+                "The upper sideband is at f_c + f_m = 500 + 1 = 501 kHz.",
+                "The lower sideband is at f_c - f_m = 500 - 1 = 499 kHz.",
+                "The occupied bandwidth is the distance between the sidebands: 501 - 499 = 2 kHz.",
+                "Check against the rule: the bandwidth is twice the message frequency, so 2 x 1 kHz = 2 kHz."
+              ],
+              "result": "Sidebands at 499 kHz and 501 kHz; occupied bandwidth 2 kHz",
+              "unitCheck": "Kilohertz throughout; the bandwidth is twice the message frequency.",
+              "assumptions": ["The message is a single sinusoid; a broadband message would give a wider band.", "The carrier amplitude is not modulated beyond the index, so no overmodulation distortion occurs."],
+              "limitations": ["Real transmitters occupy more than the theoretical bandwidth because the modulator is not ideal and the spectrum is not perfectly bounded."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Amplitude modulation increases the power of the message.", "correction": "It moves the message into a band the channel can carry. The average power of the transmitted signal is higher than that of the message alone, but no new information is created." },
+                { "claim": "The envelope detector reproduces the message exactly.", "correction": "The laboratory report records that the demodulated signal was not an ideal sine wave and that the recovery was imperfect, with a significant power loss." },
+                { "claim": "Demodulation requires a local oscillator at the carrier frequency.", "correction": "That is true of coherent detection. The envelope detector does not need to know the carrier frequency, which is its main advantage." }
+              ]
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "tel-l6-q1",
+                  "question": "A 1 kHz message amplitude-modulates a 500 kHz carrier. The occupied bandwidth is:",
+                  "options": ["1 kHz", "2 kHz", "500 kHz", "501 kHz"],
+                  "correctIndex": 1,
+                  "explanation": "The sidebands lie at 499 kHz and 501 kHz, so the occupied bandwidth is 2 kHz, which is twice the message frequency.",
+                  "hints": ["The sidebands lie one message frequency either side of the carrier."],
+                  "misconceptions": {
+                    "0": "That is the message bandwidth alone, not the occupied bandwidth.",
+                    "2": "That is the carrier frequency, not the width of the occupied band.",
+                    "3": "That is the frequency of the upper sideband."
+                  },
+                  "assesses": ["tel-l6-obj2"]
+                },
+                {
+                  "id": "tel-l6-q2",
+                  "question": "The envelope detector's main advantage over coherent detection is that:",
+                  "options": [
+                    "It gives a lower noise figure",
+                    "It does not require the receiver to know the carrier frequency",
+                    "It recovers the message exactly",
+                    "It occupies a narrower bandwidth"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The laboratory report records that the demodulator needs to know the carrier frequency in order to remove it properly, while for the diode circuit it is not essential.",
+                  "hints": ["Think about what each demodulator needs to know about the carrier."],
+                  "misconceptions": {
+                    "0": "Neither method is characterised by its noise figure in this context.",
+                    "2": "The report explicitly notes that the recovered signal was imperfect.",
+                    "3": "The bandwidth is set by the modulation, not by the demodulator."
+                  },
+                  "assesses": ["tel-l6-obj3"]
+                },
+                {
+                  "id": "tel-l6-q3",
+                  "question": "Frequency modulation differs from amplitude modulation because:",
+                  "options": [
+                    "The carrier amplitude is kept constant and the frequency is varied in accordance with the message",
+                    "The carrier frequency is kept constant and the amplitude is varied",
+                    "Both the amplitude and the frequency are varied together",
+                    "No carrier is used"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "The three analogue modulation types differ in which property of the carrier is varied: the amplitude, the frequency or the phase.",
+                  "hints": ["The names describe which property of the carrier carries the message."],
+                  "misconceptions": {
+                    "1": "That describes amplitude modulation.",
+                    "2": "That is not one of the three analogue modulation types.",
+                    "3": "All three use a carrier."
+                  },
+                  "assesses": ["tel-l6-obj1"]
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "The amplitude modulation laboratory found that the envelope detector recovered the message with a noticeably reduced amplitude compared with the message that went in, and that the recovered waveform was not a clean sine wave. Explain both observations and propose a way to improve the recovery.",
+              "assesses": ["tel-l6-obj3", "tel-l6-obj1"],
+              "criteria": [
+                "Explains the reduced amplitude: the envelope detector relies on the diode conducting on the peaks of the carrier and the filter discharging between them, so the envelope is drawn down below the true message level, and the laboratory records a significant power loss.",
+                "Explains the distortion: the diode's non-linear characteristic and the filter's time constant both distort the envelope, and the recovered waveform is therefore not a clean sine wave.",
+                "Proposes the remedy: a coherent detector, which mixes the received signal with a locally generated carrier at the same frequency and phase, and states that the receiver must therefore know the carrier frequency.",
+                "States the trade-off of the remedy: the coherent detector is more accurate but more complex, needs a local oscillator and a phase reference, and adds cost.",
+                "Proposes the alternative remedy of improving the envelope detector's time constant, and states the compromise: too fast and the carrier ripple passes through, too slow and the message is distorted."
+              ],
+              "minWords": 90
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Modulation moves the message into a band the channel will carry.",
+                "An amplitude-modulated signal occupies twice the message bandwidth, with sidebands at f_c plus and minus f_m.",
+                "Envelope detection is simple but imperfect; coherent detection is accurate but needs the carrier."
+              ],
+              "nextSteps": [
+                "Continue to Module 3, Lesson 7: mixers, non-linearity and intermodulation.",
+                "Read the amplitude modulation laboratory report alongside this lesson."
+              ]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "C1.4", "objectiveIds": ["tel-l6-obj2"], "evidenceType": "knowledge", "note": "Calculated the sidebands and the occupied bandwidth and checked against the rule." },
+                { "competencyId": "C5.3", "objectiveIds": ["tel-l6-obj3"], "evidenceType": "knowledge", "note": "Explained two observed measurement results from the mechanism that produces them." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "source": "DOC-7C952D7CCABF", "note": "Fundamentals of Telecommunication, lecture 4: modulation, mixers and non-linear electronics; the carrier expression, the symmetry of the spectrum of a real signal and the bandwidth of a signal." },
+                { "source": "DOC-5376C7B69254", "note": "Amplitude modulation and demodulation laboratory: the 500 kHz carrier with the 1 kHz message, the sidebands at 499 and 501 kHz, and the comparison of envelope detection with coherent detection." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Amplitude, frequency and phase modulation", "Sidebands and occupied bandwidth", "Envelope and coherent detection"],
+            "educationalModels": ["Single-tone message", "Ideal modulator with no overmodulation"],
+            "illustrativeData": ["The laboratory figures are the measured values from the source laboratory report"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        },
+        {
+          "id": "tel-l7",
+          "title": "Mixers, Non-Linearity and Intermodulation",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "Frequency conversion, and the products a non-linear amplifier creates as a by-product",
+          "prerequisites": ["tel-l6 Modulation and demodulation"],
+          "outcomes": [
+            "Explain frequency conversion with a mixer",
+            "Explain how a non-linear amplifier produces intermodulation products",
+            "Explain the significance of the 1 dB compression point"
+          ],
+          "objectives": [
+            { "id": "tel-l7-obj1", "statement": "Explain how a mixer converts a frequency and state the products it produces.", "kind": "know" },
+            { "id": "tel-l7-obj2", "statement": "Explain how intermodulation products arise and calculate an example.", "kind": "do" },
+            { "id": "tel-l7-obj3", "statement": "Explain what the 1 dB compression point indicates and why it matters in a transmitter.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "Conversion, and the products that come with it",
+              "paragraphs": [
+                "Frequency conversion is what modulation and demodulation are built from. A mixer multiplies the signal with a local oscillator at frequency f_LO. The source states the result plainly: the output is a signal at two frequencies, f_LO + f_RF and f_LO - f_RF. One of the two is selected by a filter, and the other is discarded. This is the mechanism behind every up-converter and down-converter in a transceiver.",
+                "The mixer works because multiplication is a non-linear operation, and that is also the problem. Any non-linearity in a signal path produces new frequencies that were not present in the input. The source explains the case of an amplifier driven into its non-linear range: the output then contains harmonics and combination products. Fifth-order intermodulation products are the ones with the combinations of the fundamental frequencies that fall closest to the carrier, and they are the most damaging because they land inside the occupied band and cannot be filtered out.",
+                "The 1 dB compression point is the measure of how far a device can be driven before that happens. It is the input power at which the output power has fallen 1 dB below the linear extrapolation of the small-signal gain. It matters because it is the boundary of the linear region: below it the amplifier is a faithful amplifier of the wanted signal, and above it the distortion products rise rapidly. A transmitter is designed so that the output power amplifier never approaches its compression point, because the intermodulation products that appear would fall inside the channel and would be radiated. The source treats this as a topic in its own right in the lecture on mixers and non-linear electronics."
+              ],
+              "keyPoints": [
+                "A mixer multiplies, producing f_LO + f_RF and f_LO - f_RF; a filter selects one.",
+                "Non-linearity creates intermodulation products, and the low-order ones land inside the band.",
+                "The 1 dB compression point is the boundary of the linear region."
+              ],
+              "note": "The source lecture on modulation, mixers and non-linear electronics covers all three of these topics."
+            },
+            {
+              "type": "terminology",
+              "heading": "Terms and symbols",
+              "terms": [
+                { "term": "Local oscillator", "symbol": "f_LO", "unit": "Hz", "meaning": "The reference signal a mixer multiplies the signal with." },
+                { "term": "Intermodulation", "symbol": "IM", "unit": "-", "meaning": "Combination frequencies produced by a non-linearity." },
+                { "term": "Compression point", "symbol": "P_1dB", "unit": "dBm", "meaning": "The input power at which the output falls 1 dB below the linear extrapolation." },
+                { "term": "Harmonic", "symbol": "n f_0", "unit": "Hz", "meaning": "An integer multiple of a fundamental frequency." },
+                { "term": "Third-order intercept", "symbol": "IP3", "unit": "dBm", "meaning": "The extrapolated input power at which the third-order products would equal the fundamental." }
+              ]
+            },
+            {
+              "type": "equation",
+              "heading": "Mixer output frequencies",
+              "symbol": "f_out",
+              "expression": "f_out = f_LO + f_RF   and   f_out = |f_LO - f_RF|",
+              "unit": "Hz",
+              "description": "The two frequencies produced by mixing a signal at f_RF with a local oscillator at f_LO.",
+              "kind": "relationship",
+              "assumptions": ["The mixer is ideal, so no additional products are produced."]
+            },
+            {
+              "type": "equation",
+              "heading": "Third-order intermodulation product",
+              "symbol": "f_IM3",
+              "expression": "f_IM3 = 2 * f_1 - f_2   and   f_IM3 = 2 * f_2 - f_1",
+              "unit": "Hz",
+              "description": "The third-order intermodulation products of two tones at f_1 and f_2, which fall close to the carriers and therefore inside the band.",
+              "kind": "relationship",
+              "assumptions": ["The two tones are close together compared with the carrier frequency.", "Only third-order products are considered; higher orders exist but are further from the carriers and therefore weaker."]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Third-order intermodulation inside the channel",
+              "given": [
+                { "label": "Carrier", "value": "100.000 MHz" },
+                { "label": "First tone offset", "value": "+10 kHz" },
+                { "label": "Second tone offset", "value": "+20 kHz" }
+              ],
+              "unknown": "The frequency of the interfering third-order product",
+              "method": [
+                "The two tones are at 100.010 MHz and 100.020 MHz.",
+                "First product: 2 x 100.010 - 100.020 = 100.000 MHz.",
+                "Second product: 2 x 100.020 - 100.010 = 100.030 MHz.",
+                "The 100.000 MHz product falls exactly on the carrier, and the 100.030 MHz product falls inside the channel."
+              ],
+              "result": "Third-order products at 100.000 MHz, on the carrier, and at 100.030 MHz, inside the channel",
+              "unitCheck": "Frequencies in megahertz throughout; the combination is a frequency, not a power.",
+              "assumptions": ["Only the third-order products are considered.", "The channel is wide enough to contain 100.030 MHz."],
+              "limitations": ["In practice the product also has to overcome the frequency separation of the filters and the output filtering; the calculation gives the frequency, not the level."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "A mixer produces only the wanted output frequency.", "correction": "An ideal multiplier produces two frequencies, the sum and the difference. A filter is needed to remove the unwanted one." },
+                { "claim": "Intermodulation products can always be filtered out afterwards.", "correction": "The third-order products fall close to the carrier and inside the occupied channel, so they cannot be removed by the output filters." },
+                { "claim": "Running the power amplifier close to its compression point gives a little more output at no cost.", "correction": "It gives a little more output at the cost of intermodulation products inside the channel, which is a real and usually unacceptable cost." }
+              ]
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "tel-l7-q1",
+                  "question": "A 100 MHz signal is mixed with a local oscillator at 110 MHz. The two output frequencies are:",
+                  "options": ["210 MHz only", "10 MHz and 210 MHz", "110 MHz and 100 MHz", "55 MHz"],
+                  "correctIndex": 1,
+                  "explanation": "The mixer produces the sum and the difference: 110 + 100 = 210 MHz and 110 - 100 = 10 MHz.",
+                  "hints": ["A multiplier produces the sum and the difference of the two frequencies."],
+                  "misconceptions": {
+                    "0": "The sum is one product; the difference is the other.",
+                    "1": "Both products are produced and a filter selects between them.",
+                    "2": "Those are the input frequencies, not the outputs.",
+                    "3": "55 MHz would be the case for a mixer operated in a different mode."
+                  },
+                  "assesses": ["tel-l7-obj1"]
+                },
+                {
+                  "id": "tel-l7-q2",
+                  "question": "Two tones at 100.010 MHz and 100.020 MHz produce a third-order product at:",
+                  "options": ["100.000 MHz", "100.030 MHz", "200.030 MHz", "50.005 MHz"],
+                  "correctIndex": 0,
+                  "explanation": "2 x 100.010 - 100.020 = 100.000 MHz, which falls exactly on the carrier and therefore cannot be filtered out.",
+                  "hints": ["Compute 2 f_1 - f_2 with the two tone frequencies."],
+                  "misconceptions": {
+                    "1": "100.030 MHz is the other third-order product, 2 f_2 - f_1; the question asks for one of them and the carrier product is the damaging case.",
+                    "2": "That is the second harmonic of one tone, not an intermodulation product.",
+                    "3": "That would be the difference tone halved."
+                  },
+                  "assesses": ["tel-l7-obj2"]
+                },
+                {
+                  "id": "tel-l7-q3",
+                  "question": "The 1 dB compression point of a power amplifier marks:",
+                  "options": [
+                    "The output power at which the amplifier is destroyed",
+                    "The input power at which the output falls 1 dB below the linear extrapolation of the small-signal gain",
+                    "The bandwidth of the amplifier",
+                    "The noise floor of the amplifier"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "It is the boundary of the linear region. Above it the output no longer rises in proportion to the input and intermodulation products appear.",
+                  "hints": ["The name refers to a compression of 1 dB relative to what linearity would predict."],
+                  "misconceptions": {
+                    "0": "Over-driving the amplifier well beyond the compression point can damage it, but that is not what the parameter measures.",
+                    "2": "Bandwidth is a separate characteristic.",
+                    "3": "The noise floor is a separate measurement."
+                  },
+                  "assesses": ["tel-l7-obj3"]
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "A transmitter operator reduces the drive to the power amplifier so that the intermodulation products measured on a spectrum analyser fall below the required limit. Explain what the operator has done and what the cost of it is, and state what else the design must guarantee.",
+              "assesses": ["tel-l7-obj2", "tel-l7-obj3"],
+              "criteria": [
+                "Explains that reducing the drive keeps the amplifier inside its linear region, so the intermodulation products fall.",
+                "States the cost: the output power and therefore the range and the data rate fall, and the operator is trading coverage for spectral purity.",
+                "Explains that the measurement is necessary because the third-order products fall inside the channel and cannot be removed by the output filters.",
+                "States what else the design must guarantee: that the amplifier is operated with enough back-off for the worst case, that the frequency plan keeps the products out of adjacent channels, and that the frequency stability is sufficient that the products do not drift into a neighbouring channel.",
+                "Notes that a spectrum analyser measurement on the bench does not by itself establish compliance in the field, because the emission limits apply to the radiated signal and depend on the antenna, the filter and the operating conditions."
+              ],
+              "minWords": 100
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "A mixer produces the sum and the difference; a filter selects between them.",
+                "Third-order intermodulation products fall inside the channel and cannot be filtered out.",
+                "The 1 dB compression point is the boundary of the linear region."
+              ],
+              "nextSteps": [
+                "Continue to Module 3, Lesson 8: multiple access, link budgets and cellular fundamentals.",
+                "Find the output filters in a transceiver you have worked with."
+              ]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "C1.4", "objectiveIds": ["tel-l7-obj1", "tel-l7-obj2"], "evidenceType": "knowledge", "note": "Applied the mixing and intermodulation relations to a worked example." },
+                { "competencyId": "C6.2", "objectiveIds": ["tel-l7-obj3"], "evidenceType": "knowledge", "note": "Explained a measured symptom from the device mechanism that produces it." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "source": "DOC-7C952D7CCABF", "note": "Fundamentals of Telecommunication, lecture 4: frequency conversion, the mixer output products, the amplifier driven into its non-linear range, fifth-order intermodulation and the 1 dB compression point." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Mixer sum and difference products", "Intermodulation from a non-linearity", "1 dB compression point"],
+            "educationalModels": ["Ideal multiplier mixer", "Third-order products considered only"],
+            "illustrativeData": ["The 100 MHz example is an illustrative teaching case"],
+            "manufacturerData": [],
+            "engineeringRequirements": ["Emission limits apply to the radiated signal and are established by the regulator, not by the equipment designer alone"]
+          }
+        },
+        {
+          "id": "tel-l8",
+          "title": "Multiple Access, Link Budgets and Cellular Fundamentals",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "Sharing one channel between many users, and covering a region with it",
+          "prerequisites": ["tel-l4 Channel coding and the signal-to-noise ratio", "tel-l7 Mixers and non-linearity"],
+          "outcomes": [
+            "Compare the frequency, time and code division multiple access techniques",
+            "Explain how the signal-to-noise ratio relates to the interference in a cellular system",
+            "Explain cellular frequency reuse and the planning it requires"
+          ],
+          "objectives": [
+            { "id": "tel-l8-obj1", "statement": "Compare the main multiple access techniques and their trade-offs.", "kind": "do" },
+            { "id": "tel-l8-obj2", "statement": "Explain how interference, not noise, limits a cellular system.", "kind": "know" },
+            { "id": "tel-l8-obj3", "statement": "Explain frequency reuse, cell planning and handover.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "Many users, one channel, and a plan for covering a region",
+              "paragraphs": [
+                "Multiple access is the set of techniques that let several users share a channel. The source sets out the principle clearly: a modulated signal is transmitted through the channel, but most telecommunication systems are designed so that several signals share it, distinguished by some property of the transmission. The three classical families are frequency division, in which each user is given a different carrier frequency; time division, in which each user is given a different time slot; and code division, in which each user is given a different code. The source notes that in code division the code itself can provide the separation, which is what distinguishes it from the other two.",
+                "The point of multiple access is not only efficiency. In a cellular system the transmit frequencies are re-used across cells, and the source explains the consequence precisely: the system becomes interference limited rather than noise limited. That is the whole reason the cellular concept exists. A single large cell would have an imbalance of power from the cell centre to the edge, so a low-power transmitter could not cover the centre without overwhelming the edge. A multiple cell plan enables coverage with low powers, and the cost is that the same frequency appears in several places and the system must manage the interference between them.",
+                "The consequences of that plan are listed in the source: the need for careful radio frequency planning, described as colouring in hexagons, and a mechanism for handling the call as the user crosses the cell boundary, which is the handover. Excessive power is identified as the enemy, because a transmitter that is too strong raises the noise floor for its neighbours and reduces the capacity of the whole system."
+              ],
+              "keyPoints": [
+                "Frequency, time and code division are the three families; each separates users by a different property of the transmission.",
+                "Frequency reuse turns a cellular system from noise limited into interference limited.",
+                "Cell planning and handover are the direct consequences of reusing the same frequencies."
+              ],
+              "note": "The source material lists the antenna and propagation references used for this material: Saunders, Salema and Balanis."
+            },
+            {
+              "type": "terminology",
+              "heading": "Terms and symbols",
+              "terms": [
+                { "term": "Multiple access", "symbol": "-", "unit": "-", "meaning": "The technique that lets several users share a channel." },
+                { "term": "Frequency reuse", "symbol": "N", "unit": "-", "meaning": "The number of cells within which the same frequency is reused." },
+                { "term": "Co-channel interference", "symbol": "CCI", "unit": "-", "meaning": "Interference from a cell reusing the same frequency." },
+                { "term": "Handover", "symbol": "-", "unit": "-", "meaning": "The transfer of a call as the user crosses a cell boundary." },
+                { "term": "Path loss", "symbol": "L", "unit": "dB", "meaning": "The attenuation of the propagation path; dimensionless, so quoted in decibels." }
+              ]
+            },
+            {
+              "type": "equation",
+              "heading": "Path loss in a free-space environment",
+              "symbol": "L_fs",
+              "expression": "L_fs = 20 * log10(d) + 20 * log10(f) + 32.44",
+              "unit": "dB",
+              "description": "The free-space path loss in decibels for a distance d in kilometres and a frequency f in megahertz.",
+              "kind": "relationship",
+              "assumptions": [
+                "The path is a free-space path with no obstruction, reflection or diffraction.",
+                "The distance is measured between the antennas.",
+                "The antenna gains have already been removed from the path."
+              ]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Free-space path loss at two frequencies",
+              "given": [
+                { "label": "Distance", "value": "10 km" },
+                { "label": "Frequency at 900 MHz", "value": "900 MHz" },
+                { "label": "Frequency at 1800 MHz", "value": "1800 MHz" }
+              ],
+              "unknown": "The path loss at each frequency and the difference",
+              "method": [
+                "At 900 MHz: L = 20 log10(10) + 20 log10(900) + 32.44 = 20 + 59.08 + 32.44 = 111.5 dB.",
+                "At 1800 MHz: L = 20 log10(10) + 20 log10(1800) + 32.44 = 20 + 65.1 + 32.44 = 117.5 dB.",
+                "The difference is 117.5 - 111.5 = 6.0 dB.",
+                "Check: doubling the frequency gives 20 log10(2) = 6.02 dB, which agrees."
+              ],
+              "result": "111.5 dB at 900 MHz and 117.5 dB at 1800 MHz, a difference of 6.0 dB",
+              "unitCheck": "Decibels throughout; the ratio is dimensionless so the term carries no unit.",
+              "assumptions": ["A free-space path with no obstruction or foliage.", "The antennas are at the stated distance apart and their gains are not included."],
+              "limitations": ["A real terrestrial path is affected by clutter, terrain and the antenna pattern, so the measured loss is usually higher and varies with direction."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "In a cellular network the users within a cell share the spectrum by using different time slots only.", "correction": "Which technique is used varies by system. The important point in the source material is the general principle: several signals share the channel, distinguished by a property of the transmission." },
+                { "claim": "Reusing frequencies reduces capacity because the same channel is used twice.", "correction": "Reusing frequencies is what makes a cellular system affordable. It does reduce the interference-limited capacity, which is exactly the trade the network planner manages." },
+                { "claim": "The strongest transmitter in the network gives the best coverage.", "correction": "Excessive power is the enemy. It raises the noise floor for the neighbours and reduces the capacity of the whole system." }
+              ]
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "tel-l8-q1",
+                  "question": "Doubling the carrier frequency of a free-space path changes the path loss by:",
+                  "options": ["0 dB", "3 dB", "6 dB", "20 dB"],
+                  "correctIndex": 2,
+                  "explanation": "The path loss is proportional to 20 log10(f), so doubling the frequency adds 20 log10(2) = 6.02 dB.",
+                  "hints": ["Path loss depends on the frequency through a 20 log10(f) term."],
+                  "misconceptions": {
+                    "0": "The path loss does depend on frequency.",
+                    "1": "That would be the change if the term were 10 log10(f).",
+                    "3": "That would be the change if the frequency increased by a factor of ten."
+                  },
+                  "assesses": ["tel-l8-obj1"]
+                },
+                {
+                  "id": "tel-l8-q2",
+                  "question": "A cellular system that reuses frequencies in nearby cells is limited primarily by:",
+                  "options": ["Thermal noise in the receiver", "Interference from cells reusing the same frequency", "The bandwidth of the carrier", "The transmitter power supply"],
+                  "correctIndex": 1,
+                  "explanation": "The source states that because the transmit frequencies are reused across cells, the system becomes interference limited rather than noise limited.",
+                  "hints": ["Consider what the reuse is doing to the noise floor at the receiver."],
+                  "misconceptions": {
+                    "0": "That is the situation in a single large cell with one low-power transmitter.",
+                    "1": "That is exactly the consequence the source identifies.",
+                    "3": "The power supply has no bearing on the interference limit."
+                  },
+                  "assesses": ["tel-l8-obj2"]
+                },
+                {
+                  "id": "tel-l8-q3",
+                  "question": "The mechanism by which a call is transferred when the user crosses a cell boundary is called:",
+                  "options": ["Frequency reuse", "Handover", "Modulation", "Multiplexing"],
+                  "correctIndex": 1,
+                  "explanation": "The source lists the need for a mechanism to handle the call across the cell boundary as a direct consequence of the multi-cell plan.",
+                  "hints": ["It is the second consequence the source lists for the multiple cell plan."],
+                  "misconceptions": {
+                    "0": "Frequency reuse is the planning principle, not the transfer mechanism.",
+                    "2": "Modulation is how the signal is carried.",
+                    "3": "Multiplexing combines the users onto the channel; the transfer is a different function."
+                  },
+                  "assesses": ["tel-l8-obj3"]
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "A cellular operator increases the transmit power of every base station to improve coverage at the edge of the service area. Assess the likely consequences, using the principles in this lesson.",
+              "assesses": ["tel-l8-obj2", "tel-l8-obj3"],
+              "criteria": [
+                "Explains that the edge coverage does improve, because the received power at the edge increases with the transmit power.",
+                "Explains that the cost is an increase in the interference to the neighbouring cells that reuse the same frequencies, which raises their noise floor and reduces their capacity.",
+                "Connects this to the source material's statement that the system is interference limited rather than noise limited, so the limiting factor is made worse by the change.",
+                "Explains the network-level effect: a fall in the capacity of the system, so more cells are needed to serve the same traffic, and the planning is disrupted because the interference plan assumed the original powers.",
+                "Proposes the correct alternatives: use a lower-power, smaller-cell plan with more sites, use antenna down-tilts or directional antennas to control the interference, or use frequency reuse patterns and channel allocation to manage the interference.",
+                "Notes that the change also affects the battery life of the handsets and the coverage inside the cell, where the original imbalance of power from the centre to the edge was the reason for the multi-cell plan in the first place."
+              ],
+              "minWords": 100
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Users are separated by frequency, time or code.",
+                "Frequency reuse makes a cellular system interference limited, so excessive power is the enemy.",
+                "Cell planning and handover are the consequences of the multi-cell plan."
+              ],
+              "nextSteps": [
+                "Continue to Module 4, Lesson 9: optical fibre transmission.",
+                "Calculate the free-space path loss for a link you are considering."
+              ]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "C1.4", "objectiveIds": ["tel-l8-obj1"], "evidenceType": "knowledge", "note": "Applied the free-space path loss relation and checked the scaling result." },
+                { "competencyId": "C6.1", "objectiveIds": ["tel-l8-obj2", "tel-l8-obj3"], "evidenceType": "knowledge", "note": "Assessed a proposed network change against the interference-limited principle and proposed alternatives." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "source": "DOC-E1E7EBF078EF", "note": "Fundamentals of Telecommunication, lecture 3: multiple access techniques, interference, power levels in decibels and path loss." },
+                { "source": "DOC-481F29FA6769", "note": "Fundamentals of Telecommunication, lecture 5: cellular basics, the multi-cell plan, interference and noise limiting, radio frequency planning and handover." },
+                { "author": "Balanis, C. A.", "title": "Antenna Theory: Analysis and Design", "edition": "4th edition", "publisher": "John Wiley and Sons", "year": "2016", "access": "library", "verified": "title-verified", "note": "Course reference for antenna patterns and path loss." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Multiple access techniques", "Frequency reuse and interference limiting", "Free-space path loss"],
+            "educationalModels": ["Unobstructed free-space path", "Antenna gains excluded from the path loss"],
+            "illustrativeData": ["The path loss example is an illustrative teaching case"],
+            "manufacturerData": [],
+            "engineeringRequirements": ["Spectrum use and the permitted radiated power are governed by the regulator in the jurisdiction where the network operates"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tel-m4",
+      "title": "Module 4 — Optical Transmission and Practice",
+      "description": "Loss, dispersion and sources in optical fibre, worked from the measured laboratory data, and a supervised practical.",
+      "lessons": [
+        {
+          "id": "tel-l9",
+          "title": "Optical Fibre Transmission: Loss, Dispersion and Sources",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Why light is the right carrier, and what limits how far it can go",
+          "prerequisites": ["tel-l4 Channel coding and the signal-to-noise ratio"],
+          "outcomes": [
+            "Calculate the loss of an optical link from measured data",
+            "Explain how the source spectrum and fibre dispersion limit transmission",
+            "Explain the modal structure of single-mode and multi-mode fibre"
+          ],
+          "objectives": [
+            { "id": "tel-l9-obj1", "statement": "Calculate the attenuation per kilometre of a fibre from measured power levels.", "kind": "do" },
+            { "id": "tel-l9-obj2", "statement": "Explain how source spectral width and dispersion interact to limit transmission.", "kind": "know" },
+            { "id": "tel-l9-obj3", "statement": "Explain the difference between single-mode and multi-mode fibre.", "kind": "know" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "Loss, dispersion and the source that feeds the fibre",
+              "paragraphs": [
+                "Optical fibre carries information as light, and the laboratory measurements in the source library quantify exactly how the power falls. A laser diode at 1550 nm gave a reference optical power of 8.35 dBm, which served as the baseline for all the loss calculations. Power was then measured at the output of a 6.3 km spool, an 8.5 km spool and a combined 14.8 km spool, with each measurement repeated five times so that repeatability could be assessed. The measured attenuations per kilometre were 0.295, 0.323 and 0.323 dB/km for the three configurations. The conclusion the laboratory draws is that physical factors such as fibre length, connector quality and bending all affect the signal power and the attenuation.",
+                "The source spectrum matters as much as the loss. The laboratory measured the spectra of a range of sources and reported the central wavelength and the full width at half maximum for each: a tungsten bulb at 699 nm with a width of 319 nm, a halogen bulb at 629 nm and 349 nm, an LED at 588 nm and 93 nm, a fluorescent source at 612 nm and 4 nm, a blue LED at 469 nm and 26 nm, a green LED at 510 nm and 31 nm, a white LED at 530 nm and 158 nm, the sun at 543 nm and 187 nm, a laser at 656 nm and only 2 nm, and a flashlight at 565 nm and 223 nm. The conclusion is that broad-spectrum sources such as tungsten and halogen are ideal for general illumination but not well suited to long-distance fibre communication, because their wide spectral width causes significant dispersion in the fibre, while narrow-band sources such as lasers are highly suitable for high-speed communication.",
+                "The fibre itself has a modal structure. A mode is a possible solution of the Maxwell equations, obtained by applying boundary conditions to them, and in practical terms for optical fibre it means the phase difference along the perimeter is a multiple of two pi. Single-mode fibre is very small, with a core diameter of only a few micrometres, and carries one mode. Multi-mode fibre is significantly larger, with a core diameter of 50 micrometres, and carries many modes, each travelling a slightly different path. Because the modes travel different distances, a pulse broadens as it propagates, which is dispersion, and the source adds to it because each wavelength travels at a slightly different speed."
+              ],
+              "keyPoints": [
+                "The measured fibre attenuation was about 0.3 dB/km, and connector and bending losses add to it.",
+                "Source spectral width and chromatic dispersion together limit the reach; a laser with a 2 nm width is far better than a tungsten bulb at 319 nm.",
+                "Single-mode fibre carries one mode and is small; multi-mode carries many and is larger."
+              ],
+              "note": "The source laboratory also used the measured spectrum of the sun to estimate its temperature with Wien's displacement law."
+            },
+            {
+              "type": "terminology",
+              "heading": "Terms and symbols",
+              "terms": [
+                { "term": "Attenuation", "symbol": "alpha", "unit": "dB/km", "meaning": "The loss of optical power per unit length of fibre." },
+                { "term": "Dispersion", "symbol": "-", "unit": "ps/nm/km", "meaning": "The broadening of a pulse as it propagates." },
+                { "term": "Chromatic dispersion", "symbol": "-", "unit": "-", "meaning": "Dispersion caused by different frequencies travelling at different speeds." },
+                { "term": "Full width at half maximum", "symbol": "FWHM", "unit": "nm", "meaning": "The width of a source's spectral peak at half its maximum." },
+                { "term": "Mode", "symbol": "-", "unit": "-", "meaning": "A permitted field distribution in the fibre, with a core of only a few micrometres for single-mode fibre." }
+              ]
+            },
+            {
+              "type": "equation",
+              "heading": "Fibre attenuation from measured power",
+              "symbol": "alpha",
+              "expression": "alpha = (P_ref_dBm - P_out_dBm) / L",
+              "unit": "dB/km",
+              "description": "The attenuation per kilometre of a fibre, from the reference power and the power measured at the far end over a length L.",
+              "kind": "relationship",
+              "assumptions": [
+                "The reference power is measured at the near end, after the source and any connectors already present.",
+                "The loss is uniform over the length, so the average over the spool is representative.",
+                "Connector and splice losses are excluded from the figure, or have been separately accounted for."
+              ]
+            },
+            {
+              "type": "equation",
+              "heading": "Wien's displacement law",
+              "symbol": "lambda_max",
+              "expression": "lambda_max = b / T,   with b = 2898 um.K",
+              "unit": "m",
+              "description": "The wavelength at which the emission of a blackbody spectrum is maximised, in terms of the absolute temperature.",
+              "kind": "relationship",
+              "assumptions": ["The emitter radiates as a black body, which approximates the sun's spectrum closely enough for this estimate."]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Attenuation per kilometre and the sun's temperature",
+              "given": [
+                { "label": "Reference power at 1550 nm", "value": "8.35 dBm" },
+                { "label": "Fibre length", "value": "6.3 km" },
+                { "label": "Measured attenuation", "value": "0.295 dB/km" },
+                { "label": "Peak wavelength of the sun's spectrum", "value": "543 nm" }
+              ],
+              "unknown": "The power at the far end, and the temperature of the sun",
+              "method": [
+                "Total loss over the fibre: 0.295 x 6.3 = 1.859 dB.",
+                "Power at the far end: 8.35 - 1.859 = 6.49 dBm.",
+                "Sun's temperature: T = b / lambda_max = 2898 um.K / 543 um = 5337 K.",
+                "Convert to Celsius: 5337 - 273 = 5064 degrees C."
+              ],
+              "result": "Power at the far end 6.49 dBm; the sun's temperature approximately 5337 K, or 5064 degrees C",
+              "unitCheck": "Decibels for the optical loss; the Wien's law calculation converts micrometres to kelvin consistently, because b has the units um.K.",
+              "assumptions": ["Connector losses are excluded from the 6.3 km figure, as the laboratory measured the spools separately from the connectors.", "The sun's spectrum approximates black body radiation."],
+              "limitations": ["The laboratory's own figures, using the 545 nm peak, give 5317 K; the difference is the central wavelength measured, which depends on the instrument."]
+            },
+            {
+              "type": "table",
+              "heading": "Measured source spectra",
+              "caption": "Central wavelength and full width at half maximum of the sources measured in the source laboratory.",
+              "columns": ["Source", "Central wavelength (nm)", "FWHM (nm)", "Suitability for long-distance fibre"],
+              "rows": [
+                ["Tungsten bulb", "699", "319", "Poor"],
+                ["Halogen bulb", "629", "349", "Poor"],
+                ["White LED", "530", "158", "Marginal"],
+                ["Sun", "543", "187", "Poor"],
+                ["Flashlight", "565", "223", "Poor"],
+                ["LED bulb", "588", "93", "Marginal"],
+                ["Green LED", "510", "31", "Good"],
+                ["Blue LED", "469", "26", "Good"],
+                ["Fluorescent", "612", "4", "Good"],
+                ["Laser", "656", "2", "Excellent"]
+              ],
+              "source": "VECTOR source library: Telecommunication Lab Transmission through optical fibers.pdf (DOC-88234EBE350C)",
+              "illustrative": true
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Fibre attenuation is the only thing that limits an optical link.", "correction": "Loss, dispersion, the source spectral width, connector contamination and bending all contribute. The source laboratory observed that even slight bending of the fibre can lead to significant power loss." },
+                { "claim": "A brighter source is always better.", "correction": "Brightness is not the only property. The spectral width determines the dispersion penalty, so a narrow-linewidth laser can beat a much brighter broadband source." },
+                { "claim": "Multi-mode fibre is better because it is easier to couple into.", "correction": "It is easier to couple, but the many modes travel different distances and the pulse broadens, which limits the reach and the rate." }
+              ]
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "tel-l9-q1",
+                  "question": "A reference power of 8.35 dBm and a measured power of 6.49 dBm at the end of a 6.3 km fibre give an attenuation of:",
+                  "options": ["0.295 dB/km", "1.86 dB/km", "0.295 dB", "1.86 dB"],
+                  "correctIndex": 0,
+                  "explanation": "The total loss is 8.35 - 6.49 = 1.86 dB over 6.3 km, so the attenuation is 1.86 / 6.3 = 0.295 dB/km.",
+                  "hints": [
+                    "Find the total loss first, then divide by the length.",
+                    "The units must end up per kilometre."
+                  ],
+                  "misconceptions": {
+                    "1": "That is the total loss over the fibre, not the attenuation per kilometre.",
+                    "2": "That is the total loss, with the wrong unit.",
+                    "3": "The total loss is 1.86 dB over the whole 6.3 km."
+                  },
+                  "assesses": ["tel-l9-obj1"]
+                },
+                {
+                  "id": "tel-l9-q2",
+                  "question": "For long-distance fibre transmission, the laser is preferred to the tungsten bulb mainly because:",
+                  "options": [
+                    "It is brighter",
+                    "Its spectral width is far narrower, so it suffers much less chromatic dispersion",
+                    "It is cheaper",
+                    "It does not need a driver"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The measured widths were 2 nm for the laser and 319 nm for the tungsten bulb. The narrow width means the dispersion penalty is far smaller.",
+                  "hints": ["Compare the measured full width at half maximum of the two sources."],
+                  "misconceptions": {
+                    "0": "Brightness is not the decisive property, and a broadband source can be made very bright.",
+                    "2": "A good laser diode is more expensive than a bulb.",
+                    "3": "Both need a driver."
+                  },
+                  "assesses": ["tel-l9-obj2"]
+                },
+                {
+                  "id": "tel-l9-q3",
+                  "question": "Multi-mode fibre has a larger core than single-mode fibre because:",
+                  "options": [
+                    "It must carry more power",
+                    "It must support many modes, each of which requires a larger core to be guided",
+                    "It is cheaper to manufacture",
+                    "It has a lower attenuation"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "A multi-mode core is 50 micrometres against a few micrometres for single mode, so that many field distributions can be supported.",
+                  "hints": ["Think about what a mode is and how many the fibre is designed to carry."],
+                  "misconceptions": {
+                    "0": "Power capacity is not the reason; single-mode fibres carry high power very well.",
+                    "2": "Manufacturing cost is a consequence, not the reason.",
+                    "3": "Attenuation is dominated by the material and the wavelength, not the core size."
+                  },
+                  "assesses": ["tel-l9-obj3"]
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "A link budget for a 40 km single-mode link shows an ample margin, but the customer reports that the link drops out on warm days. Using the optical measurement principles, propose a diagnosis and the measurements that would confirm it.",
+              "assesses": ["tel-l9-obj1", "tel-l9-obj2"],
+              "criteria": [
+                "Proposes the diagnosis: a temperature-dependent loss, which for most fibres comes from the increase in the fibre's attenuation with temperature, compounded with the thermal expansion of the transceiver components.",
+                "Proposes the connector and bending explanation, since the source laboratory observed that even slight bending leads to significant power loss, and that a warm day is when an installation is most likely to be disturbed.",
+                "Proposes the measurement: an optical power measurement at the receiver during the failure and again in cool conditions, using a stable test source at the far end, with the result compared against the budgeted received power.",
+                "Proposes inspecting and re-cleaning every connector and re-measuring the loss of each one, since the source laboratory found connector cleanliness to be significant.",
+                "Proposes a measurement of the far-end optical power to separate a fibre loss change from a transmitter or receiver change.",
+                "Explains that the fix is a budget change or an operational one, and that the margin must then be re-established rather than assumed."
+              ],
+              "minWords": 100
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "The measured attenuation was about 0.3 dB/km, with connector and bending losses on top.",
+                "Source spectral width drives the dispersion penalty: 2 nm for a laser against 319 nm for a tungsten bulb.",
+                "Single-mode carries one mode and is small; multi-mode carries many and is larger."
+              ],
+              "nextSteps": [
+                "Continue to Module 4, Lesson 10: the practical analysis of an optical link and a fusion splice.",
+                "Read the optical fibre laboratory report alongside this lesson."
+              ]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "C1.4", "objectiveIds": ["tel-l9-obj1"], "evidenceType": "knowledge", "note": "Calculated the attenuation per kilometre and the far-end power from measured data." },
+                { "competencyId": "C5.3", "objectiveIds": ["tel-l9-obj2", "tel-l9-obj3"], "evidenceType": "knowledge", "note": "Interpreted measured spectra and fibre structure and applied them to a link problem." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "source": "DOC-88234EBE350C", "note": "Transmission through optical fibres and the spectral characteristics of different light sources: the 1550 nm reference at 8.35 dBm, the 6.3 km, 8.5 km and 14.8 km spools, the per-kilometre attenuations, the source spectra with their FWHM values, and Wien's law applied to the sun." },
+                { "source": "DOC-7C952D7CCABF", "note": "Fundamentals of Telecommunication, lecture 4: modes, the Maxwell boundary-condition view, single-mode and multi-mode core dimensions and chromatic dispersion." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Fibre attenuation per unit length", "Chromatic dispersion and spectral width", "Modal structure of single-mode and multi-mode fibre", "Wien's displacement law"],
+            "educationalModels": ["Uniform loss along the fibre", "Black body approximation for the sun"],
+            "illustrativeData": ["The spectra and attenuation figures are the measured values from the source laboratory report"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        },
+        {
+          "id": "tel-l10",
+          "title": "Practical: Analysing an Optical Link and a Fusion Splice",
+          "type": "lab",
+          "minutes": 60,
+          "subtitle": "Worked analysis of measured splice loss and link attenuation, and the limits of what you may claim",
+          "prerequisites": ["tel-l9 Optical fibre transmission"],
+          "outcomes": [
+            "Calculate splice loss from measured power levels",
+            "Assess the uncertainty of a splice loss measurement",
+            "Write a conclusion that distinguishes the evidence from the claim"
+          ],
+          "objectives": [
+            { "id": "tel-l10-obj1", "statement": "Calculate the loss of a fusion splice from measured power levels in decibels.", "kind": "do" },
+            { "id": "tel-l10-obj2", "statement": "Assess the uncertainty of a splice loss measurement and its causes.", "kind": "do" },
+            { "id": "tel-l10-obj3", "statement": "Justify a conclusion about a splice using the evidence, and state its limits.", "kind": "prove" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "What this investigation is, and what it is not",
+              "paragraphs": [
+                "This investigation follows the structure of the source optical fibre splicing laboratory, which uses the cut-back technique to determine the power attenuation after splicing the ends of an optical fibre. The equipment listed in the source laboratory is a single-mode fibre, a Furukawa FITEL NINJA fusion splicer, a fibre cleaver, a fibre-pigtailed laser diode and an optical power meter. The procedure is to strip, clean and cleave the fibre, leaving approximately 9 mm of exposed core, place the prepared ends in the fusion splicer and let it align and splice them automatically, then cover the joint with a protective sleeve and shrink it with the same tool.",
+                "The measurement is a cut-back measurement. The transmitted power before and after the splice is recorded, and the loss is the difference. The source laboratory notes the practical detail that after cleaving, it is essential to keep the cut fibre end from physical contact with any surface, so that it is not contaminated, because a contaminated end face is the classic source of a falsely bad splice measurement.",
+                "The work here is a desk analysis of the measured data from the source laboratory. The Vector Engine available in this platform solves linear DC resistive circuits and cannot represent an optical link or a fusion splicer. The task is therefore to analyse the measured data, quantify the result and its uncertainty, and write a conclusion that says exactly what the evidence supports. Performing the splice and measuring it requires physical equipment, specialist training and supervision, and nothing in this lesson evidences that."
+              ],
+              "keyPoints": [
+                "The cut-back method compares the power before and after the splice.",
+                "Contamination of the cut end face is the classic cause of a false result.",
+                "This is a desk analysis of measured data, not a physical splice."
+              ],
+              "note": "The source laboratory records that the fusion splicer estimated the loss after every repetition, that the actual losses were a little higher than the displayed value, and that the results could be influenced by uncertainties in the power measurements such as the displacement of the laser beam from the centre of the meter and cleanliness."
+            },
+            {
+              "type": "scenario",
+              "heading": "Laboratory report task",
+              "title": "Fusion splice loss analysis",
+              "context": "The following data were taken by the cut-back method at 1550 nm with a fibre-pigtailed laser diode and an optical power meter. Six splices were made and measured; the powers are in milliwatts as recorded in the source laboratory.",
+              "data": [
+                { "label": "Laser", "value": "Fibre-pigtailed laser diode at 1550 nm" },
+                { "label": "Method", "value": "Cut-back measurement, six splices" },
+                { "label": "Splice 1", "value": "P_in 9.21 mW, P_out 9.19 mW" },
+                { "label": "Splice 2", "value": "P_in 9.27 mW, P_out 9.18 mW" },
+                { "label": "Splice 3", "value": "P_in 9.27 mW, P_out 9.19 mW" },
+                { "label": "Splice 4", "value": "P_in 9.25 mW, P_out 9.18 mW" },
+                { "label": "Splice 5", "value": "P_in 9.24 mW, P_out 9.12 mW" },
+                { "label": "Splice 6", "value": "P_in 9.29 mW, P_out 9.16 mW" }
+              ],
+              "tasks": [
+                {
+                  "id": "tel-l10-t1",
+                  "prompt": "Calculate the loss of each splice in decibels, and the mean loss.",
+                  "assesses": ["tel-l10-obj1"],
+                  "guidance": [
+                    "Convert the power in milliwatts to dBm before taking the difference.",
+                    "P_dBm = 10 log10(P_mW / 1 mW).",
+                    "Loss = P_in_dBm - P_out_dBm, and the loss is positive."
+                  ]
+                },
+                {
+                  "id": "tel-l10-t2",
+                  "prompt": "Assess the uncertainty of the measurement and list the causes the source laboratory identified.",
+                  "assesses": ["tel-l10-obj2"],
+                  "guidance": [
+                    "Consider the spread of the six results.",
+                    "The source laboratory notes that the fusion splicer's own estimate was slightly lower than the actual loss.",
+                    "List the measurement uncertainties: displacement of the laser beam from the centre of the power meter, cleanliness, and the contamination of the cut end face."
+                  ]
+                },
+                {
+                  "id": "tel-l10-t3",
+                  "prompt": "Write the conclusion of the report, stating what the data shows, what it does not show, and what would be required to claim a specific performance figure.",
+                  "assesses": ["tel-l10-obj3"],
+                  "guidance": [
+                    "Compare the mean loss with what a good fusion splice should achieve.",
+                    "State that the loss is far below the loss of a mechanical connector, which is what the source conclusion says.",
+                    "State what the data does not establish, in particular anything about the performance of a link that has not been built and tested.",
+                    "State what further evidence would be needed."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Splice loss from measured powers",
+              "given": [
+                { "label": "Power into the splice", "value": "9.27 mW" },
+                { "label": "Power out of the splice", "value": "9.18 mW" }
+              ],
+              "unknown": "The splice loss in decibels",
+              "method": [
+                "Convert the input power to dBm: 10 log10(9.27) = 9.67 dBm.",
+                "Convert the output power to dBm: 10 log10(9.18) = 9.63 dBm.",
+                "Loss = 9.67 - 9.63 = 0.04 dB.",
+                "Cross-check with the power ratio: 10 log10(9.27 / 9.18) = 0.040 dB, which agrees."
+              ],
+              "result": "Splice loss approximately 0.04 dB",
+              "unitCheck": "Decibels for the loss; the ratio of two powers is dimensionless, so the decibel figure carries no unit of its own.",
+              "assumptions": ["The reference power is taken at the same point in the fibre for both measurements.", "The meter is linear and calibrated."],
+              "limitations": ["The absolute accuracy of the result is limited by the meter and by the alignment of the laser in the meter, not by the arithmetic."]
+            },
+            {
+              "type": "practical",
+              "heading": "Practical task and safety",
+              "objective": "Produce a laboratory report that states the measured splice loss, its uncertainty, and what the evidence supports.",
+              "steps": [
+                "Convert each measured power to dBm and calculate the loss of each of the six splices.",
+                "Calculate the mean loss and the spread.",
+                "Compare the mean with the figure the fusion splicer displayed, if it is available, and explain the direction of the difference.",
+                "List the measurement uncertainties the source laboratory identified, and state which of them would bias the result high.",
+                "Write the conclusion, stating what the data shows and what it does not."
+              ],
+              "safety": [
+                "This exercise analyses measured data and involves no live equipment.",
+                "The physical work it describes involves a class 1 laser diode at 1550 nm. The laboratory's procedure includes never looking into the fibre end or the laser output, and keeping the cut fibre end away from any surface so that it is not contaminated.",
+                "Fusion splicing involves a high-voltage arc inside the splicer. The splicer must be operated only by a trained and authorised person, and the tool's own safety procedure followed.",
+                "An optical fibre end can penetrate skin and is difficult to remove. Cut ends must be handled with forceps and disposed of in a closed container, never in a waste bin."
+              ],
+              "evidence": [
+                "A table of the six splices with the input and output power in dBm and the loss in decibels.",
+                "The mean loss and the spread across the six results.",
+                "A comparison with the fusion splicer's own estimate and an explanation of the direction of the difference.",
+                "The list of measurement uncertainties, identifying which bias the result high.",
+                "A conclusion that states what the data shows and what it does not."
+              ]
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "tel-l10-q1",
+                  "question": "The mean of the six measured splice losses is approximately:",
+                  "options": ["0.04 dB", "0.4 dB", "4 dB", "0.004 dB"],
+                  "correctIndex": 0,
+                  "explanation": "The individual losses are 0.009, 0.042, 0.038, 0.033, 0.057 and 0.061 dB, whose mean is about 0.04 dB.",
+                  "hints": [
+                    "Calculate each loss and then average them.",
+                    "The source laboratory reports the average as -0.04 dB, where the sign indicates a loss."
+                  ],
+                  "misconceptions": {
+                    "1": "The mean is about 0.04 dB, not 0.4 dB.",
+                    "2": "That would be a loss of four decibels, which is enormous for a fusion splice.",
+                    "3": "That would be the result if the units were mishandled by a factor of ten."
+                  },
+                  "assesses": ["tel-l10-obj1"]
+                },
+                {
+                  "id": "tel-l10-q2",
+                  "question": "The fusion splicer displayed a slightly lower loss than the actual measured value. The most likely explanation is that:",
+                  "options": [
+                    "The splicer is badly calibrated",
+                    "The displayed estimate does not account for all the real-world losses, such as the meter alignment and cleanliness",
+                    "The fibre was the wrong type",
+                    "The measurement was made in the wrong direction"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The splicer estimates the geometric loss of the joint. The measurement includes everything, including the beam displacement in the meter and any contamination, so it is naturally a little higher.",
+                  "hints": ["Think about what each figure actually measures."],
+                  "misconceptions": {
+                    "0": "A consistent, small difference between an estimate and a measurement is expected.",
+                    "1": "That is exactly the distinction the source laboratory draws.",
+                    "3": "The cut-back method is the standard technique for this measurement."
+                  },
+                  "assesses": ["tel-l10-obj2"]
+                },
+                {
+                  "id": "tel-l10-q3",
+                  "question": "Six splice measurements of about 0.04 dB each demonstrate that:",
+                  "options": [
+                    "The splice procedure is repeatable to about 0.04 dB on this bench",
+                    "The completed link will meet any specification",
+                    "The fibre is of the correct type for the route",
+                    "The transmitter will achieve the required data rate"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "The data shows the repeatability of the splice measurement on one bench. It says nothing about a completed link, the route or the system performance.",
+                  "hints": ["Distinguish what was measured from what was not."],
+                  "misconceptions": {
+                    "1": "A completed link includes connectors, the cable and the transceiver, none of which were measured.",
+                    "2": "The fibre type was recorded but not verified against the route.",
+                    "3": "No system-level measurement was made at all."
+                  },
+                  "assesses": ["tel-l10-obj3"]
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Report task",
+              "prompt": "Write the conclusion of the optical splicing laboratory report. State the measured loss, the uncertainty, the comparison with the fusion splicer's estimate, and precisely what the work does and does not establish.",
+              "assesses": ["tel-l10-obj3", "tel-l10-obj1", "tel-l10-obj2"],
+              "criteria": [
+                "States the mean measured loss of about 0.04 dB and the range across the six splices.",
+                "States the uncertainty sources: the meter beam alignment, cleanliness, the contamination of the cut end face, and the difference between the splicer's geometric estimate and the true loss.",
+                "Identifies which uncertainties would bias the result high, and explains why.",
+                "Compares the figure with the loss of a mechanical connector and with the requirement of the application, and states that fusion splicing gives low insertion loss and minimal back reflection.",
+                "States plainly that the work is a desk analysis of measured data and does not demonstrate that the reader can perform the splice or measure it.",
+                "States what further evidence would be required to claim a specific link performance figure, such as an end-to-end loss measurement on the installed link and an OTDR trace."
+              ],
+              "minWords": 110
+            },
+            {
+              "type": "rubric",
+              "heading": "Marking criteria for the laboratory report",
+              "criteria": [
+                {
+                  "id": "tel-l10-r1",
+                  "title": "Calculation and analysis",
+                  "description": "Accuracy of the loss calculation and of the treatment of the data.",
+                  "levels": [
+                    { "level": "Distinction", "descriptor": "All six losses are correct with the dBm conversion shown, the mean and the spread are correct, and the comparison with the splicer estimate explains the direction of the difference." },
+                    { "level": "Pass", "descriptor": "The mean loss is correct and the individual values are broadly right, with the conversion shown." },
+                    { "level": "Fail", "descriptor": "The conversion is mishandled, or the loss is computed without converting to a logarithmic scale." }
+                  ]
+                },
+                {
+                  "id": "tel-l10-r2",
+                  "title": "Uncertainty",
+                  "description": "Whether the measurement uncertainty is identified and reasoned about.",
+                  "levels": [
+                    { "level": "Distinction", "descriptor": "Identifies the meter alignment, the cleanliness and the end-face contamination, states which of them bias the result high, and distinguishes measurement uncertainty from splice-to-splice variation." },
+                    { "level": "Pass", "descriptor": "Identifies at least three uncertainty sources and relates them to the measurement." },
+                    { "level": "Fail", "descriptor": "Uncertainty is mentioned only in general terms." }
+                  ]
+                },
+                {
+                  "id": "tel-l10-r3",
+                  "title": "Honesty about the evidence",
+                  "description": "Whether the report distinguishes the analysis from physical validation and from a link claim.",
+                  "levels": [
+                    { "level": "Distinction", "descriptor": "The report states that this is a desk analysis of measured data, that it does not evidence practical competence, and names the end-to-end measurement and the OTDR trace that would be needed for a link claim." },
+                    { "level": "Pass", "descriptor": "The report states the limitation and names at least two further measurements." },
+                    { "level": "Fail", "descriptor": "The report claims the link meets a specification, or omits the limitation." }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "The cut-back method compares the power before and after the splice.",
+                "The measured mean loss was about 0.04 dB, far below a mechanical connector.",
+                "The data shows bench repeatability, not the performance of a completed link."
+              ],
+              "nextSteps": [
+                "Attempt the Module 5 assessment.",
+                "Read the source splicing laboratory report in full."
+              ]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "C5.3", "objectiveIds": ["tel-l10-obj1", "tel-l10-obj2"], "evidenceType": "knowledge", "note": "Calculated the loss from measured powers and assessed the measurement uncertainty." },
+                { "competencyId": "C8.2", "objectiveIds": ["tel-l10-obj3"], "evidenceType": "knowledge", "note": "Communicated a conclusion that separates the evidence from the claim." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "source": "DOC-E642F62A5897", "note": "Splicing of optical fibers laboratory: the cut-back method, the Furukawa FITEL NINJA fusion splicer, the 9 mm exposed core, the six measurements and their mean, and the identified uncertainties." },
+                { "source": "DOC-88234EBE350C", "note": "Transmission through optical fibers laboratory: connector and fibre attenuation, the effect of bending, and the conclusion on the role of splices and interfaces in the total link loss." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Cut-back measurement of splice loss", "Conversion of power in milliwatts to dBm", "Measurement uncertainty in optical power measurement"],
+            "educationalModels": ["Linear, calibrated optical power meter", "Single-mode fibre at 1550 nm"],
+            "illustrativeData": ["The six splice measurements are the values recorded in the source laboratory report", "The source laboratory names a Furukawa FITEL NINJA fusion splicer as the equipment used"],
+            "manufacturerData": [],
+            "engineeringRequirements": ["Class 1 laser safety, the splicer's high-voltage safety procedure and the handling of cut fibre ends apply to any physical repetition of this work"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tel-m5",
+      "title": "Module 5 — Assessment",
+      "description": "A summative assessment across the whole course.",
+      "lessons": [
+        {
+          "id": "tel-l11",
+          "title": "Course Assessment: Fundamentals of Telecommunications",
+          "type": "assessment",
+          "minutes": 45,
+          "subtitle": "Theory, calculation and engineering reasoning across Modules 1 to 4",
+          "prerequisites": ["tel-m1 The telecommunication system", "tel-m2 Information, coding and the channel", "tel-m3 Modulation, multiple access and cells", "tel-m4 Optical transmission and practice"],
+          "outcomes": [
+            "Demonstrate integrated understanding of the course material",
+            "Apply the link budget method to an unfamiliar configuration"
+          ],
+          "objectives": [
+            { "id": "tel-l11-obj1", "statement": "Demonstrate integrated understanding across the four taught modules.", "kind": "prove" },
+            { "id": "tel-l11-obj2", "statement": "Apply the link budget method to a configuration not previously studied.", "kind": "prove" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "How this assessment works",
+              "paragraphs": [
+                "The assessment has three parts. The question set tests factual and quantitative understanding across the whole course. The guided calculation checks that you can carry out a multi-step calculation correctly and check your own units. The open response is an engineering transfer problem: a configuration you have not met before, which you must analyse and justify.",
+                "The transfer problem is deliberately unfamiliar. You will not be able to recognise the answer. You will have to reason from the principles you have learned: what each block of the system does, what its equations say, and what the constraints are.",
+                "Answer every part of the transfer problem, including the parts you are unsure about. A stated assumption earns more credit than a confident but unsupported statement. If you cannot complete a calculation, state what you did complete, state where you got stuck, and state what you would check next."
+              ],
+              "keyPoints": [
+                "The assessment tests understanding, calculation and applied reasoning.",
+                "The transfer problem is unfamiliar by design; reason from first principles.",
+                "State assumptions explicitly; a documented assumption earns credit."
+              ]
+            },
+            {
+              "type": "questionSet",
+              "heading": "Part 1 — Knowledge and calculation",
+              "questions": [
+                {
+                  "id": "tel-l11-q1",
+                  "question": "The entropy of a source that produces two symbols with probabilities 0.9 and 0.1 is approximately:",
+                  "options": ["0.469 bit/symbol", "1 bit/symbol", "0.9 bit/symbol", "2 bit/symbol"],
+                  "correctIndex": 0,
+                  "explanation": "H = -(0.9 log2 0.9 + 0.1 log2 0.1) = -(0.9 x -0.152 + 0.1 x -3.322) = 0.137 + 0.332 = 0.469 bit/symbol.",
+                  "hints": [
+                    "Use H = -sum of p log2(p) over the two symbols.",
+                    "log2(0.9) is about -0.152 and log2(0.1) is about -3.32."
+                  ],
+                  "misconceptions": {
+                    "1": "That is the entropy of a uniform two-symbol source.",
+                    "2": "That would be the result of using the probabilities directly without the logarithm.",
+                    "3": "That is the maximum information of a two-symbol alphabet, which the source does not reach."
+                  },
+                  "assesses": ["tel-l11-obj1"]
+                },
+                {
+                  "id": "tel-l11-q2",
+                  "question": "A 1550 nm link has a reference power of 8.35 dBm and a measured power of 6.49 dBm after 6.3 km of fibre. The attenuation is:",
+                  "options": ["0.295 dB/km", "1.86 dB/km", "0.295 dB", "2.96 dB/km"],
+                  "correctIndex": 0,
+                  "explanation": "The total loss is 1.86 dB over 6.3 km, so the attenuation is 1.86 / 6.3 = 0.295 dB/km.",
+                  "hints": [
+                    "Find the total loss first, then divide by the length.",
+                    "The attenuation must be per kilometre."
+                  ],
+                  "misconceptions": {
+                    "1": "That is the total loss, not the attenuation per kilometre.",
+                    "2": "That is the total loss in the wrong unit.",
+                    "3": "That would be the result of adding the connector loss to the total."
+                  },
+                  "assesses": ["tel-l11-obj1"]
+                },
+                {
+                  "id": "tel-l11-q3",
+                  "question": "A message at 4 kHz amplitude-modulates a 1 MHz carrier. The occupied bandwidth is:",
+                  "options": ["4 kHz", "8 kHz", "1 MHz", "1.004 MHz"],
+                  "correctIndex": 1,
+                  "explanation": "The sidebands lie at 996 kHz and 1004 kHz, so the occupied bandwidth is 8 kHz, which is twice the message frequency.",
+                  "hints": ["The sidebands lie one message frequency either side of the carrier."],
+                  "misconceptions": {
+                    "0": "That is the message bandwidth, not the occupied bandwidth.",
+                    "2": "That is the carrier frequency.",
+                    "3": "That is the frequency of the upper sideband."
+                  },
+                  "assesses": ["tel-l11-obj1"]
+                },
+                {
+                  "id": "tel-l11-q4",
+                  "question": "Two tones at 100.010 MHz and 100.020 MHz produce a third-order intermodulation product at:",
+                  "options": ["100.000 MHz", "100.030 MHz", "200.030 MHz", "50.005 MHz"],
+                  "correctIndex": 0,
+                  "explanation": "2 x 100.010 - 100.020 = 100.000 MHz, which falls exactly on the carrier and cannot be filtered out.",
+                  "hints": ["Compute 2 f_1 - f_2 with the two tone frequencies."],
+                  "misconceptions": {
+                    "1": "100.030 MHz is the other third-order product, 2 f_2 - f_1.",
+                    "2": "That is a harmonic of one tone rather than an intermodulation product.",
+                    "3": "That would be the difference tone halved."
+                  },
+                  "assesses": ["tel-l11-obj1"]
+                }
+              ]
+            },
+            {
+              "type": "guidedCalculation",
+              "heading": "Part 2 — Calculation",
+              "prompt": "An optical link has a transmitter output of 0 dBm, a 40 km fibre at 0.32 dB/km, four connectors at 0.5 dB each, a splice at 0.04 dB and a receiver with a noise figure of 4 dB and a sensitivity of -30 dBm. Calculate the received power, the link margin, and the number of additional kilometres of fibre that could be added before the margin fell to 3 dB.",
+              "inputs": [
+                { "key": "ptx", "label": "Transmitter output", "value": 0, "unit": "dBm" },
+                { "key": "len", "label": "Fibre length", "value": 40, "unit": "km" },
+                { "key": "alpha", "label": "Fibre attenuation", "value": 0.32, "unit": "dB/km" },
+                { "key": "nconn", "label": "Number of connectors", "value": 4, "unit": "-" },
+                { "key": "lconn", "label": "Loss per connector", "value": 0.5, "unit": "dB" },
+                { "key": "lsplice", "label": "Splice loss", "value": 0.04, "unit": "dB" },
+                { "key": "nf", "label": "Receiver noise figure", "value": 4, "unit": "dB" },
+                { "key": "sens", "label": "Receiver sensitivity", "value": -30, "unit": "dBm" },
+                { "key": "marginreq", "label": "Required margin", "value": 3, "unit": "dB" }
+              ],
+              "steps": [
+                "Fibre loss: 0.32 x 40 = 12.8 dB.",
+                "Connector loss: 4 x 0.5 = 2.0 dB. Splice loss: 0.04 dB. Total loss = 14.84 dB.",
+                "Received power: 0 - 14.84 = -14.84 dBm.",
+                "Margin: -14.84 - 4 - (-30) = 11.16 dB.",
+                "Margin available above the requirement: 11.16 - 3 = 8.16 dB.",
+                "Extra fibre: 8.16 dB at 0.32 dB/km = 25.5 km.",
+                "State that this assumes no additional connectors or splices are needed, which in practice it would."
+              ],
+              "answer": "Received power -14.84 dBm; margin 11.16 dB; up to 25.5 km of additional fibre before the margin falls to 3 dB",
+              "numericAnswer": 11.16,
+              "answerUnit": "dB",
+              "tolerance": "1 %",
+              "toleranceValue": 0.11,
+              "recompute": "ptx - (alpha * len + nconn * lconn + lsplice) - nf - sens"
+            },
+            {
+              "type": "openResponse",
+              "heading": "Part 3 — Engineering transfer problem",
+              "prompt": "A customer has a 60 km radio link that works, and asks you to extend it to 120 km. The free-space path loss at 60 km and 900 MHz is 111.5 dB. State whether the link can simply be doubled, explain what changes, and describe how you would establish whether the extended link is feasible.",
+              "assesses": ["tel-l11-obj2"],
+              "criteria": [
+                "Calculates the path loss at 120 km: adding 6 dB, since the loss grows as 20 log10(d), so 111.5 + 6 = 117.5 dB.",
+                "States that the link cannot simply be doubled, because the additional 6 dB of path loss must come from somewhere, and the usual options are a higher gain antenna, more transmit power, a narrower beam, a repeater or a different frequency.",
+                "Identifies the constraint on the obvious option: the transmit power is limited by the regulatory emission requirements and by the interference the transmission causes to other users, so the power increase may not be available.",
+                "Explains the interference consequence of raising the power in a cellular or shared band, linking back to the principle that the system is interference limited, and notes that adding a repeater adds noise and a delay.",
+                "Describes how feasibility would be established: construct the link budget for the 120 km path including the new path loss, the antenna gains and the equipment losses, and compare the resulting margin against the required margin and the fade allowance.",
+                "States the practical considerations the budget does not cover, such as the availability of the required frequency in that location, the line-of-sight requirement and any clearance or wayleave obligations, and notes that the legal and regulatory position is outside the scope of the calculation.",
+                "Says what the deliverable would be: a link budget with the margin, the assumptions, and the statement of what would have to be measured on the route to confirm the assumptions."
+              ],
+              "minWords": 120
+            },
+            {
+              "type": "rubric",
+              "heading": "Marking criteria",
+              "criteria": [
+                {
+                  "id": "tel-l11-r1",
+                  "title": "Knowledge and calculation",
+                  "description": "Accuracy of the knowledge questions and the guided calculation.",
+                  "levels": [
+                    { "level": "Distinction", "descriptor": "All knowledge questions correct and the calculation correct with a valid unit check and the extra length stated." },
+                    { "level": "Pass", "descriptor": "At least three of four knowledge questions correct and the calculation correct within tolerance." },
+                    { "level": "Fail", "descriptor": "Fewer than three knowledge questions correct, or the calculation is not carried through." }
+                  ]
+                },
+                {
+                  "id": "tel-l11-r2",
+                  "title": "Engineering reasoning",
+                  "description": "Quality of the transfer problem: the path loss reasoning, the options and their constraints, and the method of establishing feasibility.",
+                  "levels": [
+                    { "level": "Distinction", "descriptor": "Correctly quantifies the 6 dB increase, identifies the regulatory and interference constraints on raising the power, and specifies a complete link budget with the margin and the assumptions." },
+                    { "level": "Pass", "descriptor": "Quantifies the change and proposes a plausible method of establishing feasibility." },
+                    { "level": "Fail", "descriptor": "Proposes no method, or states the link can simply be doubled." }
+                  ]
+                },
+                {
+                  "id": "tel-l11-r3",
+                  "title": "Communication of engineering judgement",
+                  "description": "Whether the reasoning is clear, assumptions are stated and limits are acknowledged.",
+                  "levels": [
+                    { "level": "Distinction", "descriptor": "States every assumption used, distinguishes calculated from measured values, identifies the regulatory and propagation questions that the calculation cannot settle, and names what would have to be measured." },
+                    { "level": "Pass", "descriptor": "States the key assumptions and presents a clear sequence of reasoning." },
+                    { "level": "Fail", "descriptor": "Unsupported assertions, or no assumptions stated." }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "The assessment covers the system, the coding, the modulation and the optical link.",
+                "The transfer problem is unfamiliar by design; reason from principles.",
+                "State assumptions and evidence; that is what is being assessed."
+              ],
+              "nextSteps": [
+                "Review any objective you could not evidence and revisit the corresponding lesson.",
+                "Continue to the next course in the programme."
+              ]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "C5.3", "objectiveIds": ["tel-l11-obj1"], "evidenceType": "knowledge", "note": "Demonstrated integrated knowledge across the four modules and a correct multi-step calculation." },
+                { "competencyId": "C8.2", "objectiveIds": ["tel-l11-obj2"], "evidenceType": "knowledge", "note": "Applied the link budget method to an unfamiliar configuration and communicated the reasoning and its assumptions." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "source": "DOC-481F29FA6769", "note": "Fundamentals of Telecommunication, lecture 5: cellular basics, the multi-cell plan and the consequences of frequency reuse." },
+                { "source": "DOC-E1E7EBF078EF", "note": "Fundamentals of Telecommunication, lecture 3: path loss and interference in a shared band." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Entropy of a discrete source", "Fibre attenuation per unit length", "Occupied bandwidth of an amplitude-modulated signal", "Third-order intermodulation product", "Link budget and margin"],
+            "educationalModels": ["Free-space path loss", "Uniform fibre attenuation", "Ideal modulator with no overmodulation"],
+            "illustrativeData": ["All numerical values in the assessment are illustrative teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": ["Spectrum use, radiated power and path clearance are governed by the regulator and the landowner, and are outside the scope of this assessment"]
+          }
+        }
+      ]
+    }
+  ]
+}

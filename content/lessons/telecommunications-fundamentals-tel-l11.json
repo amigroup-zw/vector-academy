@@ -1,0 +1,416 @@
+{
+  "id": "telecommunications-fundamentals-tel-l11",
+  "courseId": "telecommunications-fundamentals",
+  "moduleId": "tel-m5",
+  "title": "Course Assessment: Fundamentals of Telecommunications",
+  "subtitle": "Theory, calculation and engineering reasoning across Modules 1 to 4",
+  "estimatedMinutes": 45,
+  "prerequisites": [
+    "tel-m1 The telecommunication system",
+    "tel-m2 Information, coding and the channel",
+    "tel-m3 Modulation, multiple access and cells",
+    "tel-m4 Optical transmission and practice"
+  ],
+  "objectives": [
+    {
+      "id": "tel-l11-obj1",
+      "statement": "Demonstrate integrated understanding across the four taught modules.",
+      "kind": "prove"
+    },
+    {
+      "id": "tel-l11-obj2",
+      "statement": "Apply the link budget method to a configuration not previously studied.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "How this assessment works",
+      "paragraphs": [
+        "The assessment has three parts. The question set tests factual and quantitative understanding across the whole course. The guided calculation checks that you can carry out a multi-step calculation correctly and check your own units. The open response is an engineering transfer problem: a configuration you have not met before, which you must analyse and justify.",
+        "The transfer problem is deliberately unfamiliar. You will not be able to recognise the answer. You will have to reason from the principles you have learned: what each block of the system does, what its equations say, and what the constraints are.",
+        "Answer every part of the transfer problem, including the parts you are unsure about. A stated assumption earns more credit than a confident but unsupported statement. If you cannot complete a calculation, state what you did complete, state where you got stuck, and state what you would check next."
+      ],
+      "keyPoints": [
+        "The assessment tests understanding, calculation and applied reasoning.",
+        "The transfer problem is unfamiliar by design; reason from first principles.",
+        "State assumptions explicitly; a documented assumption earns credit."
+      ],
+      "id": "telecommunications-fundamentals-tel-l11-b01"
+    },
+    {
+      "type": "guidedCalculation",
+      "heading": "Part 2 — Calculation",
+      "prompt": "An optical link has a transmitter output of 0 dBm, a 40 km fibre at 0.32 dB/km, four connectors at 0.5 dB each, a splice at 0.04 dB and a receiver with a noise figure of 4 dB and a sensitivity of -30 dBm. Calculate the received power, the link margin, and the number of additional kilometres of fibre that could be added before the margin fell to 3 dB.",
+      "inputs": [
+        {
+          "key": "ptx",
+          "label": "Transmitter output",
+          "value": 0,
+          "unit": "dBm"
+        },
+        {
+          "key": "len",
+          "label": "Fibre length",
+          "value": 40,
+          "unit": "km"
+        },
+        {
+          "key": "alpha",
+          "label": "Fibre attenuation",
+          "value": 0.32,
+          "unit": "dB/km"
+        },
+        {
+          "key": "nconn",
+          "label": "Number of connectors",
+          "value": 4,
+          "unit": "-"
+        },
+        {
+          "key": "lconn",
+          "label": "Loss per connector",
+          "value": 0.5,
+          "unit": "dB"
+        },
+        {
+          "key": "lsplice",
+          "label": "Splice loss",
+          "value": 0.04,
+          "unit": "dB"
+        },
+        {
+          "key": "nf",
+          "label": "Receiver noise figure",
+          "value": 4,
+          "unit": "dB"
+        },
+        {
+          "key": "sens",
+          "label": "Receiver sensitivity",
+          "value": -30,
+          "unit": "dBm"
+        },
+        {
+          "key": "marginreq",
+          "label": "Required margin",
+          "value": 3,
+          "unit": "dB"
+        }
+      ],
+      "steps": [
+        "Fibre loss: 0.32 x 40 = 12.8 dB.",
+        "Connector loss: 4 x 0.5 = 2.0 dB. Splice loss: 0.04 dB. Total loss = 14.84 dB.",
+        "Received power: 0 - 14.84 = -14.84 dBm.",
+        "Margin: -14.84 - 4 - (-30) = 11.16 dB.",
+        "Margin available above the requirement: 11.16 - 3 = 8.16 dB.",
+        "Extra fibre: 8.16 dB at 0.32 dB/km = 25.5 km.",
+        "State that this assumes no additional connectors or splices are needed, which in practice it would."
+      ],
+      "answer": "Received power -14.84 dBm; margin 11.16 dB; up to 25.5 km of additional fibre before the margin falls to 3 dB",
+      "numericAnswer": 11.16,
+      "answerUnit": "dB",
+      "tolerance": "1 %",
+      "toleranceValue": 0.11,
+      "recompute": "ptx - (alpha * len + nconn * lconn + lsplice) - nf - sens",
+      "id": "telecommunications-fundamentals-tel-l11-b03"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Part 1 — Knowledge and calculation",
+      "questions": [
+        {
+          "id": "tel-l11-q1",
+          "question": "The entropy of a source that produces two symbols with probabilities 0.9 and 0.1 is approximately:",
+          "options": [
+            "0.469 bit/symbol",
+            "1 bit/symbol",
+            "0.9 bit/symbol",
+            "2 bit/symbol"
+          ],
+          "correctIndex": 0,
+          "explanation": "H = -(0.9 log2 0.9 + 0.1 log2 0.1) = -(0.9 x -0.152 + 0.1 x -3.322) = 0.137 + 0.332 = 0.469 bit/symbol.",
+          "hints": [
+            "Use H = -sum of p log2(p) over the two symbols.",
+            "log2(0.9) is about -0.152 and log2(0.1) is about -3.32."
+          ],
+          "misconceptions": {
+            "1": "That is the entropy of a uniform two-symbol source.",
+            "2": "That would be the result of using the probabilities directly without the logarithm.",
+            "3": "That is the maximum information of a two-symbol alphabet, which the source does not reach."
+          },
+          "assesses": [
+            "tel-l11-obj1"
+          ]
+        },
+        {
+          "id": "tel-l11-q2",
+          "question": "A 1550 nm link has a reference power of 8.35 dBm and a measured power of 6.49 dBm after 6.3 km of fibre. The attenuation is:",
+          "options": [
+            "0.295 dB/km",
+            "1.86 dB/km",
+            "0.295 dB",
+            "2.96 dB/km"
+          ],
+          "correctIndex": 0,
+          "explanation": "The total loss is 1.86 dB over 6.3 km, so the attenuation is 1.86 / 6.3 = 0.295 dB/km.",
+          "hints": [
+            "Find the total loss first, then divide by the length.",
+            "The attenuation must be per kilometre."
+          ],
+          "misconceptions": {
+            "1": "That is the total loss, not the attenuation per kilometre.",
+            "2": "That is the total loss in the wrong unit.",
+            "3": "That would be the result of adding the connector loss to the total."
+          },
+          "assesses": [
+            "tel-l11-obj1"
+          ]
+        },
+        {
+          "id": "tel-l11-q3",
+          "question": "A message at 4 kHz amplitude-modulates a 1 MHz carrier. The occupied bandwidth is:",
+          "options": [
+            "4 kHz",
+            "8 kHz",
+            "1 MHz",
+            "1.004 MHz"
+          ],
+          "correctIndex": 1,
+          "explanation": "The sidebands lie at 996 kHz and 1004 kHz, so the occupied bandwidth is 8 kHz, which is twice the message frequency.",
+          "hints": [
+            "The sidebands lie one message frequency either side of the carrier."
+          ],
+          "misconceptions": {
+            "0": "That is the message bandwidth, not the occupied bandwidth.",
+            "2": "That is the carrier frequency.",
+            "3": "That is the frequency of the upper sideband."
+          },
+          "assesses": [
+            "tel-l11-obj1"
+          ]
+        },
+        {
+          "id": "tel-l11-q4",
+          "question": "Two tones at 100.010 MHz and 100.020 MHz produce a third-order intermodulation product at:",
+          "options": [
+            "100.000 MHz",
+            "100.030 MHz",
+            "200.030 MHz",
+            "50.005 MHz"
+          ],
+          "correctIndex": 0,
+          "explanation": "2 x 100.010 - 100.020 = 100.000 MHz, which falls exactly on the carrier and cannot be filtered out.",
+          "hints": [
+            "Compute 2 f_1 - f_2 with the two tone frequencies."
+          ],
+          "misconceptions": {
+            "1": "100.030 MHz is the other third-order product, 2 f_2 - f_1.",
+            "2": "That is a harmonic of one tone rather than an intermodulation product.",
+            "3": "That would be the difference tone halved."
+          },
+          "assesses": [
+            "tel-l11-obj1"
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l11-b02"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Part 3 — Engineering transfer problem",
+      "prompt": "A customer has a 60 km radio link that works, and asks you to extend it to 120 km. The free-space path loss at 60 km and 900 MHz is 111.5 dB. State whether the link can simply be doubled, explain what changes, and describe how you would establish whether the extended link is feasible.",
+      "assesses": [
+        "tel-l11-obj2"
+      ],
+      "criteria": [
+        "Calculates the path loss at 120 km: adding 6 dB, since the loss grows as 20 log10(d), so 111.5 + 6 = 117.5 dB.",
+        "States that the link cannot simply be doubled, because the additional 6 dB of path loss must come from somewhere, and the usual options are a higher gain antenna, more transmit power, a narrower beam, a repeater or a different frequency.",
+        "Identifies the constraint on the obvious option: the transmit power is limited by the regulatory emission requirements and by the interference the transmission causes to other users, so the power increase may not be available.",
+        "Explains the interference consequence of raising the power in a cellular or shared band, linking back to the principle that the system is interference limited, and notes that adding a repeater adds noise and a delay.",
+        "Describes how feasibility would be established: construct the link budget for the 120 km path including the new path loss, the antenna gains and the equipment losses, and compare the resulting margin against the required margin and the fade allowance.",
+        "States the practical considerations the budget does not cover, such as the availability of the required frequency in that location, the line-of-sight requirement and any clearance or wayleave obligations, and notes that the legal and regulatory position is outside the scope of the calculation.",
+        "Says what the deliverable would be: a link budget with the margin, the assumptions, and the statement of what would have to be measured on the route to confirm the assumptions."
+      ],
+      "minWords": 120,
+      "id": "telecommunications-fundamentals-tel-l11-b04"
+    },
+    {
+      "type": "rubric",
+      "heading": "Marking criteria",
+      "criteria": [
+        {
+          "id": "tel-l11-r1",
+          "title": "Knowledge and calculation",
+          "description": "Accuracy of the knowledge questions and the guided calculation.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "All knowledge questions correct and the calculation correct with a valid unit check and the extra length stated."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "At least three of four knowledge questions correct and the calculation correct within tolerance."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "Fewer than three knowledge questions correct, or the calculation is not carried through."
+            }
+          ]
+        },
+        {
+          "id": "tel-l11-r2",
+          "title": "Engineering reasoning",
+          "description": "Quality of the transfer problem: the path loss reasoning, the options and their constraints, and the method of establishing feasibility.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "Correctly quantifies the 6 dB increase, identifies the regulatory and interference constraints on raising the power, and specifies a complete link budget with the margin and the assumptions."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "Quantifies the change and proposes a plausible method of establishing feasibility."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "Proposes no method, or states the link can simply be doubled."
+            }
+          ]
+        },
+        {
+          "id": "tel-l11-r3",
+          "title": "Communication of engineering judgement",
+          "description": "Whether the reasoning is clear, assumptions are stated and limits are acknowledged.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "States every assumption used, distinguishes calculated from measured values, identifies the regulatory and propagation questions that the calculation cannot settle, and names what would have to be measured."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "States the key assumptions and presents a clear sequence of reasoning."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "Unsupported assertions, or no assumptions stated."
+            }
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l11-b05"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "The assessment covers the system, the coding, the modulation and the optical link.",
+        "The transfer problem is unfamiliar by design; reason from principles.",
+        "State assumptions and evidence; that is what is being assessed."
+      ],
+      "nextSteps": [
+        "Review any objective you could not evidence and revisit the corresponding lesson.",
+        "Continue to the next course in the programme."
+      ],
+      "id": "telecommunications-fundamentals-tel-l11-b06"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C5.3",
+          "objectiveIds": [
+            "tel-l11-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Demonstrated integrated knowledge across the four modules and a correct multi-step calculation."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": [
+            "tel-l11-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied the link budget method to an unfamiliar configuration and communicated the reasoning and its assumptions."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l11-b07"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 5.pdf",
+          "identifier": "DOC-481F29FA6769 (sha256 481f29fa67690ee2...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 5: cellular basics, the multi-cell plan and the consequences of frequency reuse."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 3.pdf",
+          "identifier": "DOC-E1E7EBF078EF (sha256 e1e7ebf078efe783...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 3: path loss and interference in a shared band."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l11-b08"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 5.pdf",
+      "identifier": "DOC-481F29FA6769 (sha256 481f29fa67690ee2...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 5: cellular basics, the multi-cell plan and the consequences of frequency reuse."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 3.pdf",
+      "identifier": "DOC-E1E7EBF078EF (sha256 e1e7ebf078efe783...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 3: path loss and interference in a shared band."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "tel-l11",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the Extension - Telecommunications and signal transmission strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Entropy of a discrete source",
+      "Fibre attenuation per unit length",
+      "Occupied bandwidth of an amplitude-modulated signal",
+      "Third-order intermodulation product",
+      "Link budget and margin"
+    ],
+    "educationalModels": [
+      "Free-space path loss",
+      "Uniform fibre attenuation",
+      "Ideal modulator with no overmodulation"
+    ],
+    "illustrativeData": [
+      "All numerical values in the assessment are illustrative teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Spectrum use, radiated power and path clearance are governed by the regulator and the landowner, and are outside the scope of this assessment"
+    ]
+  }
+}

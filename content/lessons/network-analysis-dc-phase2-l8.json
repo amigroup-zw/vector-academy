@@ -1,0 +1,393 @@
+{
+  "id": "network-analysis-dc-phase2-l8",
+  "courseId": "network-analysis-dc-phase2",
+  "moduleId": "na-m4",
+  "title": "Assessment and Engineering Transfer Problem",
+  "subtitle": "Comprehensive assessment - recall, calculation, reasoning, transfer",
+  "estimatedMinutes": 40,
+  "prerequisites": [
+    "network-analysis-dc-phase2-l7"
+  ],
+  "objectives": [
+    {
+      "id": "na-l8-obj1",
+      "statement": "Demonstrate integrated circuit analysis skills.",
+      "kind": "prove"
+    },
+    {
+      "id": "na-l8-obj2",
+      "statement": "Apply theorems to unfamiliar configuration (transfer).",
+      "kind": "prove"
+    },
+    {
+      "id": "na-l8-obj3",
+      "statement": "Justify reasoning with equations and units.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "na-l8-b1",
+      "type": "explanation",
+      "heading": "Assessment approach",
+      "paragraphs": [
+        "Mix of conceptual, calculation, and engineering reasoning questions.",
+        "Includes an UNFAMILIAR TRANSFER PROBLEM requiring application of learned principles to new configuration.",
+        "Feedback explains reasoning, not just correct answer.",
+        "Original university questions kept distinct from Vector-authored questions."
+      ],
+      "keyPoints": [
+        "Transfer required",
+        "Reasoning-based feedback"
+      ]
+    },
+    {
+      "id": "na-l8-b2",
+      "type": "questionSet",
+      "heading": "Part 1: Foundational concepts",
+      "questions": [
+        {
+          "id": "na-l8-q1",
+          "type": "multipleChoice",
+          "options": [
+            "Voltages sum to zero",
+            "Sum of currents entering equals sum leaving",
+            "Power is conserved",
+            "Resistance adds"
+          ],
+          "correctIndex": 1,
+          "explanation": "KCL: conservation of charge - ∑I_in = ∑I_out.",
+          "assesses": [
+            "na-l8-obj1"
+          ],
+          "question": "KCL states that at a node:",
+          "hints": [
+            "KCL is a statement about currents at a single node.",
+            "It expresses conservation of charge."
+          ],
+          "misconceptions": {
+            "0": "KCL states that the algebraic sum of the currents at a node is zero, which is the same as saying they sum to zero.",
+            "1": "That is a statement about loops, which is KVL.",
+            "2": "Voltage around a loop is KVL, not KCL.",
+            "3": "KCL is a consequence of conservation of charge."
+          }
+        },
+        {
+          "id": "na-l8-q2",
+          "type": "multipleChoice",
+          "options": [
+            "Current source in parallel with R",
+            "Voltage source in series with R",
+            "Two voltage sources",
+            "Only a resistor"
+          ],
+          "correctIndex": 1,
+          "explanation": "Thevenin: V_th in series with R_th.",
+          "assesses": [
+            "na-l8-obj1"
+          ],
+          "question": "Thevenin equivalent consists of:",
+          "hints": [
+            "The Thevenin equivalent replaces a linear network with a single source and a single impedance.",
+            "Think of it as a generator with internal impedance."
+          ],
+          "misconceptions": {
+            "0": "A Thevenin equivalent is a voltage source in series with a resistance, not a current source in parallel.",
+            "1": "That is the Norton equivalent, not the Thevenin equivalent.",
+            "2": "That is the Norton equivalent: a current source in parallel with a resistance.",
+            "3": "The Thevenin equivalent has exactly two elements."
+          }
+        },
+        {
+          "id": "na-l8-q4",
+          "question": "A load resistance R_L is connected to a network whose Thevenin equivalent is 12 V in series with 4 ohm. The power delivered to the load is greatest when R_L is:",
+          "options": [
+            "4 ohm",
+            "12 ohm",
+            "0 ohm",
+            "48 ohm"
+          ],
+          "correctIndex": 0,
+          "explanation": "Maximum power transfer occurs when the load resistance equals the Thevenin resistance, so R_L = 4 ohm. The maximum power is V_th^2 / (4 R_th) = 144 / 16 = 9 W.",
+          "hints": [
+            "This is the maximum power transfer theorem.",
+            "Match the load resistance to the Thevenin (output) resistance of the network."
+          ],
+          "misconceptions": {
+            "0": "This option is the correct answer; check the working again to see why the others are not.",
+            "1": "12 ohm is the Thevenin voltage expressed in ohms, which mixes the two quantities.",
+            "2": "A short circuit gives zero power in the load because there is no voltage across it.",
+            "3": "48 ohm would be the Thevenin resistance if the source had a 48 ohm internal resistance."
+          },
+          "assesses": [
+            "na-l8-obj3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "na-l8-b3",
+      "type": "guidedCalculation",
+      "heading": "Part 2: Calculation problem",
+      "prompt": "Voltage divider calculation with unit check required.",
+      "inputs": [
+        {
+          "key": "vin",
+          "label": "V_in",
+          "value": 15,
+          "unit": "V"
+        },
+        {
+          "key": "r1",
+          "label": "R1",
+          "value": 3,
+          "unit": "kΩ"
+        },
+        {
+          "key": "r2",
+          "label": "R2",
+          "value": 9,
+          "unit": "kΩ"
+        }
+      ],
+      "steps": [
+        "Apply VDR",
+        "Compute ratio",
+        "Calculate voltage",
+        "Verify sum"
+      ],
+      "answer": "11.25 V",
+      "numericAnswer": 11.25,
+      "toleranceValue": 0.01,
+      "answerUnit": "V",
+      "tolerance": "1%",
+      "recompute": "vin * r2 / (r1 + r2)"
+    },
+    {
+      "id": "na-l8-b4",
+      "type": "explanation",
+      "heading": "Part 3: UNFAMILIAR TRANSFER PROBLEM (Vector-authored)",
+      "paragraphs": [
+        "A circuit has three resistors: R1=2kΩ from source to node A, R2=4kΩ from node A to ground, R3=6kΩ from node A to a second voltage source of 3V (opposing polarity relative to analysis - draw mentally).",
+        "Using techniques learned (KCL/node voltage or Thevenin), determine voltage at node A. Show reasoning.",
+        "This configuration was not explicitly solved in lessons - you must transfer principles.",
+        "Expected approach: apply KCL at node A: (V_A - V1)/R1 + V_A/R2 + (V_A - V2)/R3 = 0, solve for V_A.",
+        "Marking considers method, equations, units, and reasoning."
+      ],
+      "keyPoints": [
+        "Transfer of knowledge required",
+        "Vector-authored problem",
+        "Reasoning evaluated"
+      ]
+    },
+    {
+      "id": "na-l8-b5",
+      "type": "questionSet",
+      "heading": "Part 4: Engineering reasoning",
+      "questions": [
+        {
+          "id": "na-l8-q3",
+          "type": "multipleChoice",
+          "options": [
+            "Any circuit",
+            "Only linear circuits",
+            "Only AC circuits",
+            "Only with capacitors"
+          ],
+          "correctIndex": 1,
+          "explanation": "Superposition applies only to linear circuits.",
+          "assesses": [
+            "na-l8-obj2"
+          ],
+          "question": "When is superposition valid?",
+          "hints": [
+            "Superposition relies on the network responding linearly to each source.",
+            "Ask what happens to the other source when one is activated."
+          ],
+          "misconceptions": {
+            "0": "Superposition is valid for linear circuits only; non-linear elements break the assumption.",
+            "1": "It is valid for linear circuits, which is the condition you have quoted.",
+            "2": "It is valid for linear circuits, not for arbitrary networks.",
+            "3": "The restriction is linearity, not the number of sources."
+          }
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l8-s1",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Key concepts covered",
+        "Apply to problems"
+      ],
+      "nextSteps": [
+        "Continue to the next course in the programme."
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l8-r1",
+      "type": "references",
+      "heading": "References",
+      "items": [
+        {
+          "author": "Boylestad, R. L.",
+          "title": "Introductory Circuit Analysis",
+          "edition": "11th edition",
+          "publisher": "Pearson",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics_L1.pdf",
+          "identifier": "DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Subject: electronics."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics_L2.pdf",
+          "identifier": "DOC-1F313557581E (sha256 1f313557581e584d...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Subject: electronics."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Electronics Laboratory.pdf",
+          "identifier": "DOC-169FE0480D71 (sha256 169fe0480d71fe67...)",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Subject: electronics."
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l8-m1",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Current is used up",
+          "correction": "Charge is conserved"
+        }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l8-or1",
+      "type": "openResponse",
+      "heading": "Reflection",
+      "prompt": "Explain why units and assumptions matter in circuit analysis.",
+      "assesses": [
+        "na-l8-obj1"
+      ],
+      "criteria": [
+        "Uses correct terminology",
+        "References units/assumptions"
+      ],
+      "minWords": 20
+    },
+    {
+      "id": "network-analysis-dc-phase2-l8-ce1",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "na-l8-obj1",
+            "na-l8-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Worked calculations with correct units, stated assumptions and a unit check."
+        },
+        {
+          "competencyId": "C1.6",
+          "objectiveIds": [
+            "na-l8-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Guided laboratory investigation comparing theoretical and measured results."
+        }
+      ]
+    }
+  ],
+  "assessment": {
+    "objectives": [
+      "na-l8-obj1",
+      "na-l8-obj2",
+      "na-l8-obj3"
+    ],
+    "passThreshold": 0.7
+  },
+  "references": [
+    {
+      "author": "Boylestad, R. L.",
+      "title": "Introductory Circuit Analysis",
+      "edition": "11th edition",
+      "publisher": "Pearson",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "The textbook the Electronics L1 and L2 lecture sequences follow."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics_L1.pdf",
+      "identifier": "DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Subject: electronics."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics_L2.pdf",
+      "identifier": "DOC-1F313557581E (sha256 1f313557581e584d...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Subject: electronics."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Electronics Laboratory.pdf",
+      "identifier": "DOC-169FE0480D71 (sha256 169fe0480d71fe67...)",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Subject: electronics."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "vector-phase2-pilot",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Derived from university Electronics materials (Electronics_L1/L2, lab guides) with validation and provenance. Lesson network-analysis-dc-phase2-l8."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Ohm's law for ohmic elements",
+      "KCL and KVL (conservation laws)",
+      "Superposition for linear circuits",
+      "Thevenin/Norton theorems"
+    ],
+    "educationalModels": [
+      "Resistors modeled as linear elements",
+      "Sources ideal unless stated"
+    ],
+    "illustrativeData": [
+      "Values chosen for educational clarity"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Follow safe practice in laboratory work"
+    ]
+  }
+}

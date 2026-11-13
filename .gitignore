@@ -4,8 +4,17 @@ dist/
 .env
 .DS_Store
 
-# Source document library (large PDFs and extraction artefacts, not application code)
-VECTOR/
+# The VECTOR source library holds large binaries: the original PDFs, the
+# extraction artefacts and the inventory. The design documentation and the
+# scripts that read the library are tracked, because the content pipeline
+# and the curriculum decisions depend on them.
+VECTOR/*
+!VECTOR/documentation/
+!VECTOR/scripts/
 
 # Bulk source-material archives used by the content ingestion pipeline
 vector-material/
+
+# Build artefacts and scratch
+tools/legacy/
+build_output.txt

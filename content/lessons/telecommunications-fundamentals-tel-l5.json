@@ -1,0 +1,355 @@
+{
+  "id": "telecommunications-fundamentals-tel-l5",
+  "courseId": "telecommunications-fundamentals",
+  "moduleId": "tel-m2",
+  "title": "Analogue-to-Digital Conversion and Sampling",
+  "subtitle": "Turning a continuous signal into a stream of bits, and the rule that governs the rate",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "tel-l4 Channel coding and the signal-to-noise ratio"
+  ],
+  "objectives": [
+    {
+      "id": "tel-l5-obj1",
+      "statement": "Describe the stages of analogue-to-digital conversion.",
+      "kind": "know"
+    },
+    {
+      "id": "tel-l5-obj2",
+      "statement": "Apply the sampling theorem to determine the minimum sampling rate.",
+      "kind": "do"
+    },
+    {
+      "id": "tel-l5-obj3",
+      "statement": "Explain aliasing and state how it is prevented.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "From a continuous signal to a stream of bits",
+      "paragraphs": [
+        "Converting an analogue signal into a digital one takes two steps. Sampling is the transformation of an analogue signal into a sequence of discrete samples, taken at regular intervals. Quantisation is an approximation of a signal with continuous amplitude by a discrete set of levels; the source notes that the process is not dependent on any other value of the signal at the time, which is the defining property of quantisation. Pulse code modulation then represents the analogue signal as a series of coded samples.",
+        "The rate at which the samples must be taken is set by the sampling theorem. The source states the condition precisely: the sampling frequency must be at least twice the highest frequency in the signal, so that there is no component above that frequency, which is what allows the analogue signal to be recovered unambiguously from the samples. When the samples are equally spaced, the condition for unambiguous recovery is that there is no overlap between the copies of the spectrum that the sampling creates.",
+        "If the sampling frequency is too low, the copies of the spectrum overlap and the recovered signal is wrong. This is aliasing, and it is the reason the sampling frequency is not a matter of taste. The source also makes the point that it is much easier to process discretised data, which is the practical reason the whole approach exists. A further observation from the source is useful for design: neighbouring samples of a speech signal are strongly correlated, so coding them independently is wasteful. That correlation is what predictive coding and the compression of Lesson 3 exploit."
+      ],
+      "keyPoints": [
+        "Sampling discretises in time; quantisation discretises in amplitude; pulse code modulation codes the result.",
+        "The sampling frequency must be at least twice the highest frequency in the signal.",
+        "Aliasing is the overlap of the spectral copies; an anti-aliasing filter before the converter prevents it."
+      ],
+      "note": "The laboratory exercise on amplitude modulation used a 1 kHz modulating signal and a 500 kHz carrier, with the sidebands predicted at 499 kHz and 501 kHz.",
+      "id": "telecommunications-fundamentals-tel-l5-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Sampling frequency",
+          "symbol": "f_s",
+          "unit": "Hz",
+          "meaning": "The rate at which samples are taken."
+        },
+        {
+          "term": "Quantisation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Approximation of a continuous amplitude by a discrete set of levels."
+        },
+        {
+          "term": "Aliasing",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The corruption that results when the spectrum copies overlap."
+        },
+        {
+          "term": "Anti-aliasing filter",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A band-limiting filter placed before the converter."
+        },
+        {
+          "term": "Pulse code modulation",
+          "symbol": "PCM",
+          "unit": "-",
+          "meaning": "Representation of the analogue signal as a series of coded samples."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l5-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Sampling theorem",
+      "symbol": "f_s",
+      "expression": "f_s >= 2 * f_max",
+      "unit": "Hz",
+      "description": "The minimum sampling frequency for a signal whose highest frequency is f_max.",
+      "kind": "relationship",
+      "assumptions": [
+        "The signal is band-limited to f_max.",
+        "The samples are taken at equal intervals.",
+        "The reconstruction filter is ideal; a real one needs a margin."
+      ],
+      "id": "telecommunications-fundamentals-tel-l5-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Sampling rate and quantisation step",
+      "given": [
+        {
+          "label": "Highest signal frequency",
+          "value": "3.4 kHz"
+        },
+        {
+          "label": "Full-scale input range",
+          "value": "0 to 10 V"
+        },
+        {
+          "label": "Quantiser levels",
+          "value": "256"
+        }
+      ],
+      "unknown": "The minimum sampling rate and the quantisation step",
+      "method": [
+        "Minimum sampling rate: f_s = 2 x 3400 = 6800 Hz.",
+        "Quantiser levels: 256 = 2^8, so 8 bits per sample.",
+        "Quantisation step: 10 V / 256 = 0.0391 V per step.",
+        "Maximum quantisation error: half a step, 0.0195 V."
+      ],
+      "result": "Minimum sampling rate 6800 Hz; quantisation step 0.039 V; maximum error 0.0195 V",
+      "unitCheck": "Hz for the sampling rate; volts per step for the quantisation, which is an amplitude interval.",
+      "assumptions": [
+        "The input is band-limited to 3.4 kHz by an anti-aliasing filter.",
+        "The quantiser is uniform over the stated full-scale range."
+      ],
+      "limitations": [
+        "A real design samples above the minimum to allow a practical reconstruction filter, and the anti-aliasing filter is never perfect."
+      ],
+      "id": "telecommunications-fundamentals-tel-l5-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Sampling at twice the signal frequency is always enough.",
+          "correction": "Twice the frequency is the theoretical minimum for an ideal band-limited signal. A real design samples higher to allow a practical reconstruction filter."
+        },
+        {
+          "claim": "Quantisation is the same as sampling.",
+          "correction": "Sampling discretises the signal in time; quantisation discretises its amplitude. They are separate stages with separate errors."
+        },
+        {
+          "claim": "A higher sampling rate always gives a better result.",
+          "correction": "Above the minimum it gives more data than the signal needs. It costs bandwidth and processing, and it does not reduce the quantisation error."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l5-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "tel-l5-q1",
+          "question": "A signal with a highest frequency of 5 kHz is sampled at 8 kHz. The result is:",
+          "options": [
+            "Unambiguous recovery, because 8 kHz exceeds 5 kHz",
+            "Aliasing, because the sampling frequency is below twice the highest frequency",
+            "Free of quantisation error",
+            "Unusable, because the rate must equal the signal frequency"
+          ],
+          "correctIndex": 1,
+          "explanation": "The sampling theorem requires at least 10 kHz. At 8 kHz the spectral copies overlap and the recovered signal is wrong.",
+          "hints": [
+            "Apply the sampling theorem and compare."
+          ],
+          "misconceptions": {
+            "0": "The threshold is twice the highest frequency, not the highest frequency.",
+            "2": "Quantisation error is present regardless of the sampling rate.",
+            "3": "The rate does not have to equal the signal frequency; it has to exceed twice its highest component."
+          },
+          "assesses": [
+            "tel-l5-obj2",
+            "tel-l5-obj3"
+          ]
+        },
+        {
+          "id": "tel-l5-q2",
+          "question": "An analogue signal spanning 0 to 8 V is quantised with 16 levels. The quantisation step is:",
+          "options": [
+            "0.5 V",
+            "8 V",
+            "0.0625 V",
+            "16 V"
+          ],
+          "correctIndex": 0,
+          "explanation": "The step is the full-scale range divided by the number of levels: 8 / 16 = 0.5 V.",
+          "hints": [
+            "Divide the range by the number of levels."
+          ],
+          "misconceptions": {
+            "1": "That is the full-scale range, not the step.",
+            "2": "0.0625 V would be the step for a range of 1 V with 16 levels.",
+            "3": "That is the number of levels."
+          },
+          "assesses": [
+            "tel-l5-obj1"
+          ]
+        },
+        {
+          "id": "tel-l5-q3",
+          "question": "Aliasing in a sampled system is prevented by:",
+          "options": [
+            "Sampling more slowly",
+            "A band-limiting filter before the converter",
+            "Using more quantisation levels",
+            "Encoding the samples rather than sending them"
+          ],
+          "correctIndex": 1,
+          "explanation": "An anti-aliasing filter band-limits the input before the converter, so that no frequency above half the sampling rate reaches it and no spectral overlap can occur.",
+          "hints": [
+            "Think about which frequencies must not be present in the signal."
+          ],
+          "misconceptions": {
+            "0": "Sampling more slowly makes aliasing worse.",
+            "2": "More levels reduce quantisation error, not aliasing.",
+            "3": "Coding does not remove frequencies that have already been aliased into the samples."
+          },
+          "assesses": [
+            "tel-l5-obj3"
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l5-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A voice signal is to be transmitted digitally. The source material notes that neighbouring samples of a speech signal are strongly correlated. Explain what this means for the design of the conversion and for the bit rate required, and state the trade-off you are making.",
+      "assesses": [
+        "tel-l5-obj1",
+        "tel-l5-obj2"
+      ],
+      "criteria": [
+        "Explains that strong correlation between neighbouring samples means the information content of each sample is much less than the number of bits used to represent it.",
+        "States the direct consequence: pulse code modulation that codes each sample independently carries redundant bits, and a scheme that removes the redundancy, such as differential or predictive coding, reduces the bit rate for the same quality.",
+        "Applies the sampling theorem to voice, noting that the telephony band is taken as limited to about 3.4 kHz and therefore requires at least 6.8 kHz of sampling, with the practical figure being 8 kHz.",
+        "States the trade-off: removing the redundancy makes the decoder dependent on the same model as the encoder, so any divergence or loss of synchronisation corrupts the signal, and the processing cost rises.",
+        "States the effect of the quantiser separately: increasing the sample rate does not reduce the quantisation error, and more levels are needed for the same accuracy."
+      ],
+      "minWords": 90,
+      "id": "telecommunications-fundamentals-tel-l5-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Sampling is in time, quantisation is in amplitude, and pulse code modulation codes the samples.",
+        "f_s must be at least twice the highest frequency in the signal.",
+        "Anti-aliasing filtering before the converter is what makes sampling safe."
+      ],
+      "nextSteps": [
+        "Continue to Module 3, Lesson 6: modulation and demodulation.",
+        "Work out the sampling rate for a signal you work with."
+      ],
+      "id": "telecommunications-fundamentals-tel-l5-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "tel-l5-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied the sampling theorem and calculated a quantisation step with a unit check."
+        },
+        {
+          "competencyId": "C6.1",
+          "objectiveIds": [
+            "tel-l5-obj1",
+            "tel-l5-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained the conversion chain and the mechanism of aliasing, and the control that prevents it."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l5-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 2.pdf",
+          "identifier": "DOC-ABE9F1D3E5B3 (sha256 abe9f1d3e5b3fdaf...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 2: sampling, the sampling theorem and the no-overlap condition, quantisation, pulse code modulation and the correlation between neighbouring samples."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Telecommunication Lab AM.pdf",
+          "identifier": "DOC-5376C7B69254 (sha256 5376c7b692541df9...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Amplitude modulation and demodulation laboratory: the 1 kHz message and 500 kHz carrier, with the sidebands predicted at 499 kHz and 501 kHz."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l5-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 2.pdf",
+      "identifier": "DOC-ABE9F1D3E5B3 (sha256 abe9f1d3e5b3fdaf...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 2: sampling, the sampling theorem and the no-overlap condition, quantisation, pulse code modulation and the correlation between neighbouring samples."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Telecommunication Lab AM.pdf",
+      "identifier": "DOC-5376C7B69254 (sha256 5376c7b692541df9...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Amplitude modulation and demodulation laboratory: the 1 kHz message and 500 kHz carrier, with the sidebands predicted at 499 kHz and 501 kHz."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "tel-l5",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the Extension - Telecommunications and signal transmission strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Sampling theorem",
+      "Quantisation error and step size",
+      "Aliasing and anti-aliasing filtering"
+    ],
+    "educationalModels": [
+      "Band-limited input with an ideal reconstruction filter",
+      "Uniform quantiser over the full-scale range"
+    ],
+    "illustrativeData": [
+      "The telephony bandwidth and sample rate are the standard teaching figures"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

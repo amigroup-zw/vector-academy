@@ -1,0 +1,378 @@
+{
+  "id": "telecommunications-fundamentals-tel-l8",
+  "courseId": "telecommunications-fundamentals",
+  "moduleId": "tel-m3",
+  "title": "Multiple Access, Link Budgets and Cellular Fundamentals",
+  "subtitle": "Sharing one channel between many users, and covering a region with it",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "tel-l4 Channel coding and the signal-to-noise ratio",
+    "tel-l7 Mixers and non-linearity"
+  ],
+  "objectives": [
+    {
+      "id": "tel-l8-obj1",
+      "statement": "Compare the main multiple access techniques and their trade-offs.",
+      "kind": "do"
+    },
+    {
+      "id": "tel-l8-obj2",
+      "statement": "Explain how interference, not noise, limits a cellular system.",
+      "kind": "know"
+    },
+    {
+      "id": "tel-l8-obj3",
+      "statement": "Explain frequency reuse, cell planning and handover.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Many users, one channel, and a plan for covering a region",
+      "paragraphs": [
+        "Multiple access is the set of techniques that let several users share a channel. The source sets out the principle clearly: a modulated signal is transmitted through the channel, but most telecommunication systems are designed so that several signals share it, distinguished by some property of the transmission. The three classical families are frequency division, in which each user is given a different carrier frequency; time division, in which each user is given a different time slot; and code division, in which each user is given a different code. The source notes that in code division the code itself can provide the separation, which is what distinguishes it from the other two.",
+        "The point of multiple access is not only efficiency. In a cellular system the transmit frequencies are re-used across cells, and the source explains the consequence precisely: the system becomes interference limited rather than noise limited. That is the whole reason the cellular concept exists. A single large cell would have an imbalance of power from the cell centre to the edge, so a low-power transmitter could not cover the centre without overwhelming the edge. A multiple cell plan enables coverage with low powers, and the cost is that the same frequency appears in several places and the system must manage the interference between them.",
+        "The consequences of that plan are listed in the source: the need for careful radio frequency planning, described as colouring in hexagons, and a mechanism for handling the call as the user crosses the cell boundary, which is the handover. Excessive power is identified as the enemy, because a transmitter that is too strong raises the noise floor for its neighbours and reduces the capacity of the whole system."
+      ],
+      "keyPoints": [
+        "Frequency, time and code division are the three families; each separates users by a different property of the transmission.",
+        "Frequency reuse turns a cellular system from noise limited into interference limited.",
+        "Cell planning and handover are the direct consequences of reusing the same frequencies."
+      ],
+      "note": "The source material lists the antenna and propagation references used for this material: Saunders, Salema and Balanis.",
+      "id": "telecommunications-fundamentals-tel-l8-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Multiple access",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The technique that lets several users share a channel."
+        },
+        {
+          "term": "Frequency reuse",
+          "symbol": "N",
+          "unit": "-",
+          "meaning": "The number of cells within which the same frequency is reused."
+        },
+        {
+          "term": "Co-channel interference",
+          "symbol": "CCI",
+          "unit": "-",
+          "meaning": "Interference from a cell reusing the same frequency."
+        },
+        {
+          "term": "Handover",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The transfer of a call as the user crosses a cell boundary."
+        },
+        {
+          "term": "Path loss",
+          "symbol": "L",
+          "unit": "dB",
+          "meaning": "The attenuation of the propagation path; dimensionless, so quoted in decibels."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l8-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Path loss in a free-space environment",
+      "symbol": "L_fs",
+      "expression": "L_fs = 20 * log10(d) + 20 * log10(f) + 32.44",
+      "unit": "dB",
+      "description": "The free-space path loss in decibels for a distance d in kilometres and a frequency f in megahertz.",
+      "kind": "relationship",
+      "assumptions": [
+        "The path is a free-space path with no obstruction, reflection or diffraction.",
+        "The distance is measured between the antennas.",
+        "The antenna gains have already been removed from the path."
+      ],
+      "id": "telecommunications-fundamentals-tel-l8-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Free-space path loss at two frequencies",
+      "given": [
+        {
+          "label": "Distance",
+          "value": "10 km"
+        },
+        {
+          "label": "Frequency at 900 MHz",
+          "value": "900 MHz"
+        },
+        {
+          "label": "Frequency at 1800 MHz",
+          "value": "1800 MHz"
+        }
+      ],
+      "unknown": "The path loss at each frequency and the difference",
+      "method": [
+        "At 900 MHz: L = 20 log10(10) + 20 log10(900) + 32.44 = 20 + 59.08 + 32.44 = 111.5 dB.",
+        "At 1800 MHz: L = 20 log10(10) + 20 log10(1800) + 32.44 = 20 + 65.1 + 32.44 = 117.5 dB.",
+        "The difference is 117.5 - 111.5 = 6.0 dB.",
+        "Check: doubling the frequency gives 20 log10(2) = 6.02 dB, which agrees."
+      ],
+      "result": "111.5 dB at 900 MHz and 117.5 dB at 1800 MHz, a difference of 6.0 dB",
+      "unitCheck": "Decibels throughout; the ratio is dimensionless so the term carries no unit.",
+      "assumptions": [
+        "A free-space path with no obstruction or foliage.",
+        "The antennas are at the stated distance apart and their gains are not included."
+      ],
+      "limitations": [
+        "A real terrestrial path is affected by clutter, terrain and the antenna pattern, so the measured loss is usually higher and varies with direction."
+      ],
+      "id": "telecommunications-fundamentals-tel-l8-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "In a cellular network the users within a cell share the spectrum by using different time slots only.",
+          "correction": "Which technique is used varies by system. The important point in the source material is the general principle: several signals share the channel, distinguished by a property of the transmission."
+        },
+        {
+          "claim": "Reusing frequencies reduces capacity because the same channel is used twice.",
+          "correction": "Reusing frequencies is what makes a cellular system affordable. It does reduce the interference-limited capacity, which is exactly the trade the network planner manages."
+        },
+        {
+          "claim": "The strongest transmitter in the network gives the best coverage.",
+          "correction": "Excessive power is the enemy. It raises the noise floor for the neighbours and reduces the capacity of the whole system."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l8-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "tel-l8-q1",
+          "question": "Doubling the carrier frequency of a free-space path changes the path loss by:",
+          "options": [
+            "0 dB",
+            "3 dB",
+            "6 dB",
+            "20 dB"
+          ],
+          "correctIndex": 2,
+          "explanation": "The path loss is proportional to 20 log10(f), so doubling the frequency adds 20 log10(2) = 6.02 dB.",
+          "hints": [
+            "Path loss depends on the frequency through a 20 log10(f) term."
+          ],
+          "misconceptions": {
+            "0": "The path loss does depend on frequency.",
+            "1": "That would be the change if the term were 10 log10(f).",
+            "3": "That would be the change if the frequency increased by a factor of ten."
+          },
+          "assesses": [
+            "tel-l8-obj1"
+          ]
+        },
+        {
+          "id": "tel-l8-q2",
+          "question": "A cellular system that reuses frequencies in nearby cells is limited primarily by:",
+          "options": [
+            "Thermal noise in the receiver",
+            "Interference from cells reusing the same frequency",
+            "The bandwidth of the carrier",
+            "The transmitter power supply"
+          ],
+          "correctIndex": 1,
+          "explanation": "The source states that because the transmit frequencies are reused across cells, the system becomes interference limited rather than noise limited.",
+          "hints": [
+            "Consider what the reuse is doing to the noise floor at the receiver."
+          ],
+          "misconceptions": {
+            "0": "That is the situation in a single large cell with one low-power transmitter.",
+            "1": "That is exactly the consequence the source identifies.",
+            "3": "The power supply has no bearing on the interference limit."
+          },
+          "assesses": [
+            "tel-l8-obj2"
+          ]
+        },
+        {
+          "id": "tel-l8-q3",
+          "question": "The mechanism by which a call is transferred when the user crosses a cell boundary is called:",
+          "options": [
+            "Frequency reuse",
+            "Handover",
+            "Modulation",
+            "Multiplexing"
+          ],
+          "correctIndex": 1,
+          "explanation": "The source lists the need for a mechanism to handle the call across the cell boundary as a direct consequence of the multi-cell plan.",
+          "hints": [
+            "It is the second consequence the source lists for the multiple cell plan."
+          ],
+          "misconceptions": {
+            "0": "Frequency reuse is the planning principle, not the transfer mechanism.",
+            "2": "Modulation is how the signal is carried.",
+            "3": "Multiplexing combines the users onto the channel; the transfer is a different function."
+          },
+          "assesses": [
+            "tel-l8-obj3"
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l8-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A cellular operator increases the transmit power of every base station to improve coverage at the edge of the service area. Assess the likely consequences, using the principles in this lesson.",
+      "assesses": [
+        "tel-l8-obj2",
+        "tel-l8-obj3"
+      ],
+      "criteria": [
+        "Explains that the edge coverage does improve, because the received power at the edge increases with the transmit power.",
+        "Explains that the cost is an increase in the interference to the neighbouring cells that reuse the same frequencies, which raises their noise floor and reduces their capacity.",
+        "Connects this to the source material's statement that the system is interference limited rather than noise limited, so the limiting factor is made worse by the change.",
+        "Explains the network-level effect: a fall in the capacity of the system, so more cells are needed to serve the same traffic, and the planning is disrupted because the interference plan assumed the original powers.",
+        "Proposes the correct alternatives: use a lower-power, smaller-cell plan with more sites, use antenna down-tilts or directional antennas to control the interference, or use frequency reuse patterns and channel allocation to manage the interference.",
+        "Notes that the change also affects the battery life of the handsets and the coverage inside the cell, where the original imbalance of power from the centre to the edge was the reason for the multi-cell plan in the first place."
+      ],
+      "minWords": 100,
+      "id": "telecommunications-fundamentals-tel-l8-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Users are separated by frequency, time or code.",
+        "Frequency reuse makes a cellular system interference limited, so excessive power is the enemy.",
+        "Cell planning and handover are the consequences of the multi-cell plan."
+      ],
+      "nextSteps": [
+        "Continue to Module 4, Lesson 9: optical fibre transmission.",
+        "Calculate the free-space path loss for a link you are considering."
+      ],
+      "id": "telecommunications-fundamentals-tel-l8-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "tel-l8-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied the free-space path loss relation and checked the scaling result."
+        },
+        {
+          "competencyId": "C6.1",
+          "objectiveIds": [
+            "tel-l8-obj2",
+            "tel-l8-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Assessed a proposed network change against the interference-limited principle and proposed alternatives."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l8-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 3.pdf",
+          "identifier": "DOC-E1E7EBF078EF (sha256 e1e7ebf078efe783...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 3: multiple access techniques, interference, power levels in decibels and path loss."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 5.pdf",
+          "identifier": "DOC-481F29FA6769 (sha256 481f29fa67690ee2...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 5: cellular basics, the multi-cell plan, interference and noise limiting, radio frequency planning and handover."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Balanis, C. A.",
+          "title": "Antenna Theory: Analysis and Design",
+          "edition": "4th edition",
+          "publisher": "John Wiley and Sons",
+          "year": "2016",
+          "access": "library",
+          "note": "Course reference for antenna patterns and path loss."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l8-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 3.pdf",
+      "identifier": "DOC-E1E7EBF078EF (sha256 e1e7ebf078efe783...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 3: multiple access techniques, interference, power levels in decibels and path loss."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 5.pdf",
+      "identifier": "DOC-481F29FA6769 (sha256 481f29fa67690ee2...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 5: cellular basics, the multi-cell plan, interference and noise limiting, radio frequency planning and handover."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Balanis, C. A.",
+      "title": "Antenna Theory: Analysis and Design",
+      "edition": "4th edition",
+      "publisher": "John Wiley and Sons",
+      "year": "2016",
+      "access": "library",
+      "note": "Course reference for antenna patterns and path loss."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "tel-l8",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the Extension - Telecommunications and signal transmission strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Multiple access techniques",
+      "Frequency reuse and interference limiting",
+      "Free-space path loss"
+    ],
+    "educationalModels": [
+      "Unobstructed free-space path",
+      "Antenna gains excluded from the path loss"
+    ],
+    "illustrativeData": [
+      "The path loss example is an illustrative teaching case"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Spectrum use and the permitted radiated power are governed by the regulator in the jurisdiction where the network operates"
+    ]
+  }
+}

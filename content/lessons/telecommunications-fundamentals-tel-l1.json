@@ -1,0 +1,361 @@
+{
+  "id": "telecommunications-fundamentals-tel-l1",
+  "courseId": "telecommunications-fundamentals",
+  "moduleId": "tel-m1",
+  "title": "What Telecommunication Is, and Why It Is Regulated",
+  "subtitle": "Transmission of information, and the rules that make it interoperable",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "Electrical Fundamentals: AC and signal concepts"
+  ],
+  "objectives": [
+    {
+      "id": "tel-l1-obj1",
+      "statement": "Define telecommunication and identify the parties and the channel in a system.",
+      "kind": "know"
+    },
+    {
+      "id": "tel-l1-obj2",
+      "statement": "Explain the purpose of standardisation and the consequence of its absence.",
+      "kind": "do"
+    },
+    {
+      "id": "tel-l1-obj3",
+      "statement": "Explain why spectrum use is regulated and what follows from that for an engineer.",
+      "kind": "know"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Transmission of information from one place to another",
+      "paragraphs": [
+        "Telecommunication is the transmission of information. The word itself is a compound, and the source material makes a point of the etymology: the prefix names the distance and the root names the technique, so the word means the transmission of information over a distance. A telecommunication system therefore has a source of information, an encoding that turns it into a signal the channel can carry, a channel, and a destination that decodes it. Everything else in the subject is detail about how those four things are done well.",
+        "The channel is the physical medium over which the signal travels, and it is the part of the system that imposes the limits. Every channel attenuates the signal, every channel adds noise, and every channel has a finite bandwidth. These three properties set what the system can carry and how reliably. A designer therefore starts from the channel, not from the transmitter: the information rate, the power and the range that can be achieved are set by the channel and the noise in it.",
+        "Standardisation is what makes any of this work across organisations. The source lecture opens with standardisation and legal aspects, before the technical material, which reflects the order of the problem: equipment from different manufacturers must interoperate, and the parameters that allow that have to be agreed. The framework for that agreement is the international standards process, and in practice it is backed by law, because spectrum is a limited resource and the right to use it is granted rather than owned. The consequence for an engineer is concrete: a transmitter that works on the bench may be unlawful to operate, because the frequency, the emission bandwidth, the power and the emission mask are all regulated."
+      ],
+      "keyPoints": [
+        "A telecommunication system has a source, an encoding, a channel and a destination.",
+        "The channel's attenuation, noise and bandwidth set the limits of the system.",
+        "Standardisation is what allows equipment from different manufacturers to interoperate."
+      ],
+      "note": "The legal position on spectrum differs in every jurisdiction. Nothing in this course establishes what is lawful anywhere.",
+      "id": "telecommunications-fundamentals-tel-l1-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Telecommunication",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The transmission of information over a distance."
+        },
+        {
+          "term": "Channel",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The physical medium over which the signal travels."
+        },
+        {
+          "term": "Attenuation",
+          "symbol": "-",
+          "unit": "dB",
+          "meaning": "The reduction in signal power along the channel."
+        },
+        {
+          "term": "Noise",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The unwanted component added to the signal by the channel."
+        },
+        {
+          "term": "Bandwidth",
+          "symbol": "B",
+          "unit": "Hz",
+          "meaning": "The width of the frequency band the channel carries."
+        },
+        {
+          "term": "Standardisation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The agreed specification that permits interoperability."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l1-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Channel capacity",
+      "symbol": "C",
+      "expression": "C = B * log2(1 + S/N)",
+      "unit": "bit/s",
+      "description": "The theoretical maximum rate at which information can be carried reliably over a channel of bandwidth B with signal power S and noise power N.",
+      "kind": "relationship",
+      "assumptions": [
+        "The noise is Gaussian and the channel is band-limited to B.",
+        "The coding is unrestricted, so the limit is an idealised bound.",
+        "S and N are the average signal and noise powers in the band."
+      ],
+      "id": "telecommunications-fundamentals-tel-l1-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Channel capacity of a telephone channel",
+      "given": [
+        {
+          "label": "Channel bandwidth",
+          "value": "3.1 kHz"
+        },
+        {
+          "label": "Signal-to-noise ratio",
+          "value": "30 dB"
+        }
+      ],
+      "unknown": "The theoretical capacity in bit per second",
+      "method": [
+        "Convert the signal-to-noise ratio from decibels to a ratio: 30 dB gives 10^(30/10) = 1000.",
+        "Apply the capacity relation: C = 3100 * log2(1 + 1000) = 3100 * log2(1001).",
+        "log2(1001) is approximately 9.97, since 2^10 is 1024.",
+        "C = 3100 * 9.97 = 30,907 bit/s, about 31 kbit/s."
+      ],
+      "result": "C is approximately 30.9 kbit/s",
+      "unitCheck": "Hz times a dimensionless logarithm gives bit per second, which is the capacity unit.",
+      "assumptions": [
+        "The noise is Gaussian and the channel is band-limited.",
+        "Unrestricted coding is assumed, so this is an upper bound rather than an achievable rate."
+      ],
+      "limitations": [
+        "A real modem achieves a fraction of this bound because of the practical constraints of the codes and the equaliser."
+      ],
+      "id": "telecommunications-fundamentals-tel-l1-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A stronger transmitter solves every link problem.",
+          "correction": "Power helps against noise but does nothing about the channel's bandwidth, and a transmitter that exceeds the permitted power or emission mask is unlawful."
+        },
+        {
+          "claim": "Standardisation is a commercial convenience rather than an engineering necessity.",
+          "correction": "Without an agreed specification two systems cannot interoperate at all, which is why the standards process comes before the technical material in the source lecture."
+        },
+        {
+          "claim": "The channel capacity is the rate the system will actually achieve.",
+          "correction": "Capacity is an idealised upper bound. Real systems achieve a fraction of it."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l1-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "tel-l1-q1",
+          "question": "The capacity of a 3.1 kHz channel with a signal-to-noise ratio of 30 dB is approximately:",
+          "options": [
+            "31 kbit/s",
+            "930 bit/s",
+            "3.1 kbit/s",
+            "310 kbit/s"
+          ],
+          "correctIndex": 0,
+          "explanation": "30 dB is a ratio of 1000. C = 3100 x log2(1001) = 3100 x 9.97 = 30,907 bit/s.",
+          "hints": [
+            "Convert the decibel value to a ratio before applying the formula.",
+            "10^(30/10) = 1000, and log2(1001) is just under 10."
+          ],
+          "misconceptions": {
+            "1": "930 bit/s would result from using the bandwidth directly without the logarithm.",
+            "2": "That would be the result if the logarithm were omitted entirely.",
+            "3": "That would be the result if the signal-to-noise ratio had been converted as 10^30 rather than 10^3."
+          },
+          "assesses": [
+            "tel-l1-obj1"
+          ]
+        },
+        {
+          "id": "tel-l1-q2",
+          "question": "Two manufacturers build transmitters to different specifications. Without standardisation, the consequence is:",
+          "options": [
+            "The systems will still interoperate because both are telecommunications equipment",
+            "The systems cannot interoperate, because there is no agreement on the parameters that carry the signal",
+            "One manufacturer will be forced to withdraw",
+            "The channel bandwidth will increase"
+          ],
+          "correctIndex": 1,
+          "explanation": "Interoperability requires an agreed specification of the parameters and the signalling. Without it the two systems simply cannot talk to each other.",
+          "hints": [
+            "Think about what the receiver expects to see on the channel."
+          ],
+          "misconceptions": {
+            "0": "Interoperability needs an agreed specification, not just a shared label.",
+            "2": "That is not a consequence of differing specifications.",
+            "3": "The channel is a physical property and is not changed by a standards dispute."
+          },
+          "assesses": [
+            "tel-l1-obj2"
+          ]
+        },
+        {
+          "id": "tel-l1-q3",
+          "question": "A transmitter works correctly on the bench. Before it may be operated it must also be:",
+          "options": [
+            "Fitted with a better power supply",
+            "Checked against the spectrum, power and emission requirements that apply in the jurisdiction",
+            "Fitted with a cooling fan",
+            "Calibrated against a reference transmitter"
+          ],
+          "correctIndex": 1,
+          "explanation": "The right to use a frequency and the permitted power, bandwidth and emission mask are granted, not assumed. Operating outside them is unlawful.",
+          "hints": [
+            "Think about what the operator must be authorised to do."
+          ],
+          "misconceptions": {
+            "0": "The power supply affects the bench performance, not the legality of operation.",
+            "2": "Cooling is an engineering matter, not a legal one.",
+            "3": "Calibration is good practice but it is not what grants the right to operate."
+          },
+          "assesses": [
+            "tel-l1-obj3"
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l1-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A client asks you to design a telemetry link that carries 2 kbit/s over 50 km. Using the channel capacity relation, explain what the link budget must achieve, state what you need to know that the client has not told you, and explain why you cannot finalise the design from this information alone.",
+      "assesses": [
+        "tel-l1-obj1",
+        "tel-l1-obj3"
+      ],
+      "criteria": [
+        "Applies the capacity relation to show that 2 kbit/s over a channel of bandwidth B requires a signal-to-noise ratio of at least 2^(2000/B) - 1, and states the relationship.",
+        "States the missing information: the channel type and its bandwidth, the noise figure of the receiver, the path loss or attenuation over the 50 km, the transmit power available and any regulatory limit on it.",
+        "Explains that the capacity relation gives an upper bound and that the achieved rate will be lower because of practical coding and equalisation constraints.",
+        "Explains that the regulatory limit on transmitted power may bind before the link budget does, which would change the design from a power problem to a modulation or coding problem.",
+        "Concludes that the design cannot be finalised and states what further measurements or specifications are needed, rather than presenting a provisional figure as a conclusion."
+      ],
+      "minWords": 90,
+      "id": "telecommunications-fundamentals-tel-l1-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A telecommunication system has a source, an encoding, a channel and a destination.",
+        "C = B log2(1 + S/N) is an upper bound, not an achievable rate.",
+        "The right to use spectrum is granted, so a working transmitter is not automatically a lawful one."
+      ],
+      "nextSteps": [
+        "Continue to Module 1, Lesson 2: the elements of the telecommunication system.",
+        "Find out what the applicable spectrum and emission requirements are for a system you are considering."
+      ],
+      "id": "telecommunications-fundamentals-tel-l1-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "tel-l1-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied the channel capacity relation with the decibel conversion shown."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": [
+            "tel-l1-obj2",
+            "tel-l1-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained the engineering and legal consequences of standardisation and of spectrum use."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l1-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 1.pdf",
+          "identifier": "DOC-81486B1BB926 (sha256 81486b1bb9263b69...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 1: the purpose and role of telecommunications, standardisation and legal aspects, and the concept of a telecommunication system and modulations."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Saunders, S. R.",
+          "title": "Antennas and Propagation for Wireless Communication Systems",
+          "publisher": "John Wiley and Sons",
+          "year": "1999",
+          "access": "library",
+          "note": "Course reference for propagation and the channel model."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l1-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 1.pdf",
+      "identifier": "DOC-81486B1BB926 (sha256 81486b1bb9263b69...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 1: the purpose and role of telecommunications, standardisation and legal aspects, and the concept of a telecommunication system and modulations."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Saunders, S. R.",
+      "title": "Antennas and Propagation for Wireless Communication Systems",
+      "publisher": "John Wiley and Sons",
+      "year": "1999",
+      "access": "library",
+      "note": "Course reference for propagation and the channel model."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "tel-l1",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the Extension - Telecommunications and signal transmission strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Shannon channel capacity relation",
+      "Channel attenuation, noise and bandwidth as the limiting properties",
+      "Standardisation as the basis of interoperability"
+    ],
+    "educationalModels": [
+      "Gaussian noise in a band-limited channel",
+      "Idealised capacity as an upper bound"
+    ],
+    "illustrativeData": [
+      "The 3.1 kHz, 30 dB telephone channel example is a teaching figure"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Spectrum use, transmitted power and emission masks are subject to the requirements of the jurisdiction in which the system is operated"
+    ]
+  }
+}

@@ -109,11 +109,20 @@ function setActiveNav(route: string): void {
 
 function setTopbar(path: string, query: string): void {
   const params = new URLSearchParams(query);
+  const labId = params.get("id") ?? "";
+  const labTitle =
+    labId === "electronics" || labId === "electronics-lab"
+      ? "Electronics Laboratory"
+      : labId === "pv-lab"
+        ? "PV Virtual Laboratory"
+        : "Practice Lab";
   const title = path === "#/home" ? "Learner Home"
     : path === "#/learning" ? "My Learning"
     : path === "#/library" ? "Course Library"
     : path === "#/paths" ? "Learning Paths"
+    : path === "#/programme" ? "VECTOR Programme"
     : path === "#/labs" ? "Practice Labs"
+    : path.startsWith("#/lab") ? labTitle
     : path === "#/assessments" ? "Assessments"
     : path === "#/competencies" ? "Competencies"
     : path === "#/instructor" ? "Instructor Workspace"
@@ -126,7 +135,9 @@ function setTopbar(path: string, query: string): void {
     : path === "#/learning" ? "Learner Workspace / My Learning"
     : path === "#/library" ? "Learner Workspace / Course Library"
     : path === "#/paths" ? "Learner Workspace / Learning Paths"
+    : path === "#/programme" ? "Curriculum / VECTOR Programme"
     : path === "#/labs" ? "Learner Workspace / Practice Labs"
+    : path.startsWith("#/lab") ? "Practice / " + labTitle
     : path === "#/assessments" ? "Learner Workspace / Assessments"
     : path === "#/competencies" ? "Learner Workspace / Competencies"
     : path === "#/instructor" ? "Operations / Instructor Workspace"

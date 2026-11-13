@@ -11,12 +11,12 @@
   "objectives": [
     {
       "id": "mcu-l12-obj1",
-      "statement": "Explain the reduced instruction set principle and the ARM family.",
-      "kind": "know"
+      "statement": "Determine the memory footprint of a program from a mix of ARM and Thumb instructions.",
+      "kind": "do"
     },
     {
       "id": "mcu-l12-obj2",
-      "statement": "Explain how the ARM and Thumb instruction sets relate.",
+      "statement": "Explain how the ARM and Thumb instruction sets relate, and why a reduced instruction set supports higher clock rates and lower power.",
       "kind": "know"
     },
     {
@@ -165,6 +165,30 @@
             "0": "That is the opposite of the reduced instruction set principle; each instruction does less.",
             "2": "Instruction size is a separate question; Thumb is the 16-bit encoding.",
             "3": "An assembler is still needed."
+          },
+          "assesses": [
+            "mcu-l12-obj2"
+          ]
+        },
+        {
+          "id": "mcu-l12-q4",
+          "question": "A program contains 800 ARM instructions and 1200 Thumb instructions. Its program memory footprint is approximately:",
+          "options": [
+            "5600 bytes",
+            "3200 bytes",
+            "6400 bytes",
+            "8000 bytes"
+          ],
+          "correctIndex": 0,
+          "explanation": "800 x 4 = 3200 bytes of ARM plus 1200 x 2 = 2400 bytes of Thumb, giving 5600 bytes in total.",
+          "hints": [
+            "Each ARM instruction occupies four bytes and each Thumb instruction two.",
+            "Calculate the two contributions separately and add them."
+          ],
+          "misconceptions": {
+            "1": "3200 bytes counts only the ARM instructions.",
+            "2": "6400 bytes would be the result if every instruction were treated as four bytes.",
+            "3": "8000 bytes would be the result if there were 2000 instructions all treated as four bytes."
           },
           "assesses": [
             "mcu-l12-obj1"

@@ -1,0 +1,455 @@
+{
+  "id": "telecommunications-fundamentals-tel-l10",
+  "courseId": "telecommunications-fundamentals",
+  "moduleId": "tel-m4",
+  "title": "Practical: Analysing an Optical Link and a Fusion Splice",
+  "subtitle": "Worked analysis of measured splice loss and link attenuation, and the limits of what you may claim",
+  "estimatedMinutes": 60,
+  "prerequisites": [
+    "tel-l9 Optical fibre transmission"
+  ],
+  "objectives": [
+    {
+      "id": "tel-l10-obj1",
+      "statement": "Calculate the loss of a fusion splice from measured power levels in decibels.",
+      "kind": "do"
+    },
+    {
+      "id": "tel-l10-obj2",
+      "statement": "Assess the uncertainty of a splice loss measurement and its causes.",
+      "kind": "do"
+    },
+    {
+      "id": "tel-l10-obj3",
+      "statement": "Justify a conclusion about a splice using the evidence, and state its limits.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "What this investigation is, and what it is not",
+      "paragraphs": [
+        "This investigation follows the structure of the source optical fibre splicing laboratory, which uses the cut-back technique to determine the power attenuation after splicing the ends of an optical fibre. The equipment listed in the source laboratory is a single-mode fibre, a Furukawa FITEL NINJA fusion splicer, a fibre cleaver, a fibre-pigtailed laser diode and an optical power meter. The procedure is to strip, clean and cleave the fibre, leaving approximately 9 mm of exposed core, place the prepared ends in the fusion splicer and let it align and splice them automatically, then cover the joint with a protective sleeve and shrink it with the same tool.",
+        "The measurement is a cut-back measurement. The transmitted power before and after the splice is recorded, and the loss is the difference. The source laboratory notes the practical detail that after cleaving, it is essential to keep the cut fibre end from physical contact with any surface, so that it is not contaminated, because a contaminated end face is the classic source of a falsely bad splice measurement.",
+        "The work here is a desk analysis of the measured data from the source laboratory. The Vector Engine available in this platform solves linear DC resistive circuits and cannot represent an optical link or a fusion splicer. The task is therefore to analyse the measured data, quantify the result and its uncertainty, and write a conclusion that says exactly what the evidence supports. Performing the splice and measuring it requires physical equipment, specialist training and supervision, and nothing in this lesson evidences that."
+      ],
+      "keyPoints": [
+        "The cut-back method compares the power before and after the splice.",
+        "Contamination of the cut end face is the classic cause of a false result.",
+        "This is a desk analysis of measured data, not a physical splice."
+      ],
+      "note": "The source laboratory records that the fusion splicer estimated the loss after every repetition, that the actual losses were a little higher than the displayed value, and that the results could be influenced by uncertainties in the power measurements such as the displacement of the laser beam from the centre of the meter and cleanliness.",
+      "id": "telecommunications-fundamentals-tel-l10-b01"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Splice loss from measured powers",
+      "given": [
+        {
+          "label": "Power into the splice",
+          "value": "9.27 mW"
+        },
+        {
+          "label": "Power out of the splice",
+          "value": "9.18 mW"
+        }
+      ],
+      "unknown": "The splice loss in decibels",
+      "method": [
+        "Convert the input power to dBm: 10 log10(9.27) = 9.67 dBm.",
+        "Convert the output power to dBm: 10 log10(9.18) = 9.63 dBm.",
+        "Loss = 9.67 - 9.63 = 0.04 dB.",
+        "Cross-check with the power ratio: 10 log10(9.27 / 9.18) = 0.040 dB, which agrees."
+      ],
+      "result": "Splice loss approximately 0.04 dB",
+      "unitCheck": "Decibels for the loss; the ratio of two powers is dimensionless, so the decibel figure carries no unit of its own.",
+      "assumptions": [
+        "The reference power is taken at the same point in the fibre for both measurements.",
+        "The meter is linear and calibrated."
+      ],
+      "limitations": [
+        "The absolute accuracy of the result is limited by the meter and by the alignment of the laser in the meter, not by the arithmetic."
+      ],
+      "id": "telecommunications-fundamentals-tel-l10-b03"
+    },
+    {
+      "type": "scenario",
+      "heading": "Laboratory report task",
+      "title": "Fusion splice loss analysis",
+      "context": "The following data were taken by the cut-back method at 1550 nm with a fibre-pigtailed laser diode and an optical power meter. Six splices were made and measured; the powers are in milliwatts as recorded in the source laboratory.",
+      "data": [
+        {
+          "label": "Laser",
+          "value": "Fibre-pigtailed laser diode at 1550 nm"
+        },
+        {
+          "label": "Method",
+          "value": "Cut-back measurement, six splices"
+        },
+        {
+          "label": "Splice 1",
+          "value": "P_in 9.21 mW, P_out 9.19 mW"
+        },
+        {
+          "label": "Splice 2",
+          "value": "P_in 9.27 mW, P_out 9.18 mW"
+        },
+        {
+          "label": "Splice 3",
+          "value": "P_in 9.27 mW, P_out 9.19 mW"
+        },
+        {
+          "label": "Splice 4",
+          "value": "P_in 9.25 mW, P_out 9.18 mW"
+        },
+        {
+          "label": "Splice 5",
+          "value": "P_in 9.24 mW, P_out 9.12 mW"
+        },
+        {
+          "label": "Splice 6",
+          "value": "P_in 9.29 mW, P_out 9.16 mW"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "tel-l10-t1",
+          "prompt": "Calculate the loss of each splice in decibels, and the mean loss.",
+          "assesses": [
+            "tel-l10-obj1"
+          ],
+          "guidance": [
+            "Convert the power in milliwatts to dBm before taking the difference.",
+            "P_dBm = 10 log10(P_mW / 1 mW).",
+            "Loss = P_in_dBm - P_out_dBm, and the loss is positive."
+          ]
+        },
+        {
+          "id": "tel-l10-t2",
+          "prompt": "Assess the uncertainty of the measurement and list the causes the source laboratory identified.",
+          "assesses": [
+            "tel-l10-obj2"
+          ],
+          "guidance": [
+            "Consider the spread of the six results.",
+            "The source laboratory notes that the fusion splicer's own estimate was slightly lower than the actual loss.",
+            "List the measurement uncertainties: displacement of the laser beam from the centre of the power meter, cleanliness, and the contamination of the cut end face."
+          ]
+        },
+        {
+          "id": "tel-l10-t3",
+          "prompt": "Write the conclusion of the report, stating what the data shows, what it does not show, and what would be required to claim a specific performance figure.",
+          "assesses": [
+            "tel-l10-obj3"
+          ],
+          "guidance": [
+            "Compare the mean loss with what a good fusion splice should achieve.",
+            "State that the loss is far below the loss of a mechanical connector, which is what the source conclusion says.",
+            "State what the data does not establish, in particular anything about the performance of a link that has not been built and tested.",
+            "State what further evidence would be needed."
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l10-b02"
+    },
+    {
+      "type": "practical",
+      "heading": "Practical task and safety",
+      "objective": "Produce a laboratory report that states the measured splice loss, its uncertainty, and what the evidence supports.",
+      "steps": [
+        "Convert each measured power to dBm and calculate the loss of each of the six splices.",
+        "Calculate the mean loss and the spread.",
+        "Compare the mean with the figure the fusion splicer displayed, if it is available, and explain the direction of the difference.",
+        "List the measurement uncertainties the source laboratory identified, and state which of them would bias the result high.",
+        "Write the conclusion, stating what the data shows and what it does not."
+      ],
+      "safety": [
+        "This exercise analyses measured data and involves no live equipment.",
+        "The physical work it describes involves a class 1 laser diode at 1550 nm. The laboratory's procedure includes never looking into the fibre end or the laser output, and keeping the cut fibre end away from any surface so that it is not contaminated.",
+        "Fusion splicing involves a high-voltage arc inside the splicer. The splicer must be operated only by a trained and authorised person, and the tool's own safety procedure followed.",
+        "An optical fibre end can penetrate skin and is difficult to remove. Cut ends must be handled with forceps and disposed of in a closed container, never in a waste bin."
+      ],
+      "evidence": [
+        "A table of the six splices with the input and output power in dBm and the loss in decibels.",
+        "The mean loss and the spread across the six results.",
+        "A comparison with the fusion splicer's own estimate and an explanation of the direction of the difference.",
+        "The list of measurement uncertainties, identifying which bias the result high.",
+        "A conclusion that states what the data shows and what it does not."
+      ],
+      "id": "telecommunications-fundamentals-tel-l10-b04"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "tel-l10-q1",
+          "question": "The mean of the six measured splice losses is approximately:",
+          "options": [
+            "0.04 dB",
+            "0.4 dB",
+            "4 dB",
+            "0.004 dB"
+          ],
+          "correctIndex": 0,
+          "explanation": "The individual losses are 0.009, 0.042, 0.038, 0.033, 0.057 and 0.061 dB, whose mean is about 0.04 dB.",
+          "hints": [
+            "Calculate each loss and then average them.",
+            "The source laboratory reports the average as -0.04 dB, where the sign indicates a loss."
+          ],
+          "misconceptions": {
+            "1": "The mean is about 0.04 dB, not 0.4 dB.",
+            "2": "That would be a loss of four decibels, which is enormous for a fusion splice.",
+            "3": "That would be the result if the units were mishandled by a factor of ten."
+          },
+          "assesses": [
+            "tel-l10-obj1"
+          ]
+        },
+        {
+          "id": "tel-l10-q2",
+          "question": "The fusion splicer displayed a slightly lower loss than the actual measured value. The most likely explanation is that:",
+          "options": [
+            "The splicer is badly calibrated",
+            "The displayed estimate does not account for all the real-world losses, such as the meter alignment and cleanliness",
+            "The fibre was the wrong type",
+            "The measurement was made in the wrong direction"
+          ],
+          "correctIndex": 1,
+          "explanation": "The splicer estimates the geometric loss of the joint. The measurement includes everything, including the beam displacement in the meter and any contamination, so it is naturally a little higher.",
+          "hints": [
+            "Think about what each figure actually measures."
+          ],
+          "misconceptions": {
+            "0": "A consistent, small difference between an estimate and a measurement is expected.",
+            "1": "That is exactly the distinction the source laboratory draws.",
+            "3": "The cut-back method is the standard technique for this measurement."
+          },
+          "assesses": [
+            "tel-l10-obj2"
+          ]
+        },
+        {
+          "id": "tel-l10-q3",
+          "question": "Six splice measurements of about 0.04 dB each demonstrate that:",
+          "options": [
+            "The splice procedure is repeatable to about 0.04 dB on this bench",
+            "The completed link will meet any specification",
+            "The fibre is of the correct type for the route",
+            "The transmitter will achieve the required data rate"
+          ],
+          "correctIndex": 0,
+          "explanation": "The data shows the repeatability of the splice measurement on one bench. It says nothing about a completed link, the route or the system performance.",
+          "hints": [
+            "Distinguish what was measured from what was not."
+          ],
+          "misconceptions": {
+            "1": "A completed link includes connectors, the cable and the transceiver, none of which were measured.",
+            "2": "The fibre type was recorded but not verified against the route.",
+            "3": "No system-level measurement was made at all."
+          },
+          "assesses": [
+            "tel-l10-obj3"
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l10-b05"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Report task",
+      "prompt": "Write the conclusion of the optical splicing laboratory report. State the measured loss, the uncertainty, the comparison with the fusion splicer's estimate, and precisely what the work does and does not establish.",
+      "assesses": [
+        "tel-l10-obj3",
+        "tel-l10-obj1",
+        "tel-l10-obj2"
+      ],
+      "criteria": [
+        "States the mean measured loss of about 0.04 dB and the range across the six splices.",
+        "States the uncertainty sources: the meter beam alignment, cleanliness, the contamination of the cut end face, and the difference between the splicer's geometric estimate and the true loss.",
+        "Identifies which uncertainties would bias the result high, and explains why.",
+        "Compares the figure with the loss of a mechanical connector and with the requirement of the application, and states that fusion splicing gives low insertion loss and minimal back reflection.",
+        "States plainly that the work is a desk analysis of measured data and does not demonstrate that the reader can perform the splice or measure it.",
+        "States what further evidence would be required to claim a specific link performance figure, such as an end-to-end loss measurement on the installed link and an OTDR trace."
+      ],
+      "minWords": 110,
+      "id": "telecommunications-fundamentals-tel-l10-b06"
+    },
+    {
+      "type": "rubric",
+      "heading": "Marking criteria for the laboratory report",
+      "criteria": [
+        {
+          "id": "tel-l10-r1",
+          "title": "Calculation and analysis",
+          "description": "Accuracy of the loss calculation and of the treatment of the data.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "All six losses are correct with the dBm conversion shown, the mean and the spread are correct, and the comparison with the splicer estimate explains the direction of the difference."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "The mean loss is correct and the individual values are broadly right, with the conversion shown."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "The conversion is mishandled, or the loss is computed without converting to a logarithmic scale."
+            }
+          ]
+        },
+        {
+          "id": "tel-l10-r2",
+          "title": "Uncertainty",
+          "description": "Whether the measurement uncertainty is identified and reasoned about.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "Identifies the meter alignment, the cleanliness and the end-face contamination, states which of them bias the result high, and distinguishes measurement uncertainty from splice-to-splice variation."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "Identifies at least three uncertainty sources and relates them to the measurement."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "Uncertainty is mentioned only in general terms."
+            }
+          ]
+        },
+        {
+          "id": "tel-l10-r3",
+          "title": "Honesty about the evidence",
+          "description": "Whether the report distinguishes the analysis from physical validation and from a link claim.",
+          "levels": [
+            {
+              "level": "Distinction",
+              "descriptor": "The report states that this is a desk analysis of measured data, that it does not evidence practical competence, and names the end-to-end measurement and the OTDR trace that would be needed for a link claim."
+            },
+            {
+              "level": "Pass",
+              "descriptor": "The report states the limitation and names at least two further measurements."
+            },
+            {
+              "level": "Fail",
+              "descriptor": "The report claims the link meets a specification, or omits the limitation."
+            }
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l10-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "The cut-back method compares the power before and after the splice.",
+        "The measured mean loss was about 0.04 dB, far below a mechanical connector.",
+        "The data shows bench repeatability, not the performance of a completed link."
+      ],
+      "nextSteps": [
+        "Attempt the Module 5 assessment.",
+        "Read the source splicing laboratory report in full."
+      ],
+      "id": "telecommunications-fundamentals-tel-l10-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C5.3",
+          "objectiveIds": [
+            "tel-l10-obj1",
+            "tel-l10-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculated the loss from measured powers and assessed the measurement uncertainty."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": [
+            "tel-l10-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Communicated a conclusion that separates the evidence from the claim."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l10-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Telecommunication Lab splicing.pdf",
+          "identifier": "DOC-E642F62A5897 (sha256 e642f62a58973e6f...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Splicing of optical fibers laboratory: the cut-back method, the Furukawa FITEL NINJA fusion splicer, the 9 mm exposed core, the six measurements and their mean, and the identified uncertainties."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Telecommunication Lab Transmission through optical fibers.pdf",
+          "identifier": "DOC-88234EBE350C (sha256 88234ebe350c8db7...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Transmission through optical fibers laboratory: connector and fibre attenuation, the effect of bending, and the conclusion on the role of splices and interfaces in the total link loss."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l10-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Telecommunication Lab splicing.pdf",
+      "identifier": "DOC-E642F62A5897 (sha256 e642f62a58973e6f...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Splicing of optical fibers laboratory: the cut-back method, the Furukawa FITEL NINJA fusion splicer, the 9 mm exposed core, the six measurements and their mean, and the identified uncertainties."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Telecommunication Lab Transmission through optical fibers.pdf",
+      "identifier": "DOC-88234EBE350C (sha256 88234ebe350c8db7...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Transmission through optical fibers laboratory: connector and fibre attenuation, the effect of bending, and the conclusion on the role of splices and interfaces in the total link loss."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "tel-l10",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the Extension - Telecommunications and signal transmission strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Cut-back measurement of splice loss",
+      "Conversion of power in milliwatts to dBm",
+      "Measurement uncertainty in optical power measurement"
+    ],
+    "educationalModels": [
+      "Linear, calibrated optical power meter",
+      "Single-mode fibre at 1550 nm"
+    ],
+    "illustrativeData": [
+      "The six splice measurements are the values recorded in the source laboratory report",
+      "The source laboratory names a Furukawa FITEL NINJA fusion splicer as the equipment used"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Class 1 laser safety, the splicer's high-voltage safety procedure and the handling of cut fibre ends apply to any physical repetition of this work"
+    ]
+  }
+}

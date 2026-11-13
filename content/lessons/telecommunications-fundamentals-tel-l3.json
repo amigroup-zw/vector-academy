@@ -1,0 +1,403 @@
+{
+  "id": "telecommunications-fundamentals-tel-l3",
+  "courseId": "telecommunications-fundamentals",
+  "moduleId": "tel-m2",
+  "title": "Information, Entropy and Compression",
+  "subtitle": "Measuring how much a message actually says, and removing what it does not need to say",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "tel-l2 The telecommunication system"
+  ],
+  "objectives": [
+    {
+      "id": "tel-l3-obj1",
+      "statement": "Explain how information is measured and why rare events carry more information.",
+      "kind": "know"
+    },
+    {
+      "id": "tel-l3-obj2",
+      "statement": "Calculate the entropy of a symbol source.",
+      "kind": "do"
+    },
+    {
+      "id": "tel-l3-obj3",
+      "statement": "Distinguish lossless from lossy compression and justify the choice for a given source.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Information as the reduction of uncertainty",
+      "paragraphs": [
+        "Information is measured by how much a message reduces the uncertainty of the receiver. The source lecture states the foundation directly: the probability of the occurrence of a given symbol from the alphabet is p_k, and the quantity of information is linked to that probability. The information carried by a symbol is inversely proportional to its probability, so a rare symbol carries a lot of information and a common one carries very little. This is the Shannon measure, and it is measured in bits when the logarithm is taken to base two.",
+        "Entropy is the average information per symbol of a source, calculated over the whole alphabet: the expected value of the information carried by each symbol, weighted by how often that symbol occurs. A source with two equally likely symbols has an entropy of one bit per symbol. A source with eight equally likely symbols has an entropy of three bits per symbol. A source whose symbols are highly predictable carries less than one bit per symbol on average, and that gap between the actual rate and the entropy is exactly what a good compressor can exploit.",
+        "Compression follows from this. Quantitative compression, which is lossless, removes the redundancy of the information source and can approach the entropy in the limit. Qualitative compression is lossy: it introduces differences that are normally unnoticeable, taking benefit of the limited resolution of human senses. The choice between them is a decision about the information that matters, not a decision about efficiency. A medical image, a bank transaction and a voice call all have different tolerances for loss, and the lossless solution is used wherever the exact value must survive the channel."
+      ],
+      "keyPoints": [
+        "The information of a symbol is inversely proportional to its probability.",
+        "Entropy is the average information per symbol and is the limit on lossless compression.",
+        "Lossless compression preserves the information exactly; lossy compression preserves what matters."
+      ],
+      "note": "The source lecture gives the relation between information and probability and the calculation of entropy over the whole alphabet.",
+      "id": "telecommunications-fundamentals-tel-l3-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Information",
+          "symbol": "I",
+          "unit": "bit",
+          "meaning": "The reduction of uncertainty produced by a symbol."
+        },
+        {
+          "term": "Entropy",
+          "symbol": "H",
+          "unit": "bit/symbol",
+          "meaning": "The average information per symbol of a source."
+        },
+        {
+          "term": "Redundancy",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Predictable structure in the source that carries no new information."
+        },
+        {
+          "term": "Lossless compression",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Compression that reproduces the source exactly after decompression."
+        },
+        {
+          "term": "Lossy compression",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Compression that discards information, justified by the limited resolution of the destination."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l3-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Information of a symbol",
+      "symbol": "I(x_k)",
+      "expression": "I(x_k) = -log2(p_k)",
+      "unit": "bit",
+      "description": "The information carried by the symbol x_k, which occurs with probability p_k.",
+      "kind": "definition",
+      "assumptions": [
+        "The symbols are independent, so the information of a sequence is the sum of the information of its symbols.",
+        "The probability model is known to both ends of the channel."
+      ],
+      "id": "telecommunications-fundamentals-tel-l3-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Entropy of a source",
+      "symbol": "H",
+      "expression": "H = - sum over k of (p_k * log2(p_k))",
+      "unit": "bit/symbol",
+      "description": "The average information per symbol of a source with symbol probabilities p_k.",
+      "kind": "definition",
+      "assumptions": [
+        "The source is stationary, so a single symbol distribution applies over the whole message."
+      ],
+      "id": "telecommunications-fundamentals-tel-l3-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Entropy of a biased source",
+      "given": [
+        {
+          "label": "Symbol 0",
+          "value": "probability 0.75"
+        },
+        {
+          "label": "Symbol 1",
+          "value": "probability 0.25"
+        }
+      ],
+      "unknown": "The entropy of the source and the information of each symbol",
+      "method": [
+        "Information of symbol 0: -log2(0.75) = 0.415 bits.",
+        "Information of symbol 1: -log2(0.25) = 2.0 bits.",
+        "Entropy: H = 0.75 x 0.415 + 0.25 x 2.0 = 0.311 + 0.5 = 0.811 bit/symbol.",
+        "Compare with a uniform two-symbol source, whose entropy is 1 bit per symbol."
+      ],
+      "result": "Entropy 0.811 bit/symbol; symbol 0 carries 0.415 bits and symbol 1 carries 2.0 bits",
+      "unitCheck": "Bits per symbol is dimensionless, being a weighted average of information quantities.",
+      "assumptions": [
+        "The symbols are independent and the distribution is stationary."
+      ],
+      "limitations": [
+        "Real sources have memory, so the practical entropy of a sequence is lower than this single-symbol estimate."
+      ],
+      "id": "telecommunications-fundamentals-tel-l3-b05"
+    },
+    {
+      "type": "table",
+      "heading": "Compression compared",
+      "caption": "The two families of compression and what each one optimises.",
+      "columns": [
+        "Property",
+        "Quantitative (lossless)",
+        "Qualitative (lossy)"
+      ],
+      "rows": [
+        [
+          "Output after decompression",
+          "Exactly the original",
+          "An approximation"
+        ],
+        [
+          "Uses",
+          "Redundancy in the source",
+          "Limited resolution of the senses"
+        ],
+        [
+          "Typical example",
+          "PNG, DEFLATE, ZIP",
+          "JPEG, MP3"
+        ],
+        [
+          "Can reach the entropy",
+          "Yes, in the limit",
+          "No; it discards information deliberately"
+        ],
+        [
+          "Suitable for",
+          "Data where the exact value matters",
+          "Media where perceptual fidelity is the requirement"
+        ]
+      ],
+      "source": "VECTOR source library: Lecture 2.pdf (DOC-ABE9F1D3E5B3)",
+      "illustrative": false,
+      "id": "telecommunications-fundamentals-tel-l3-b06"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Compression reduces the amount of information in a message.",
+          "correction": "Lossless compression reduces the redundancy, not the information. The information content is unchanged, which is why it can be recovered exactly."
+        },
+        {
+          "claim": "Lossy compression is always the better choice because it saves more bandwidth.",
+          "correction": "Lossy compression saves more only because it discards information. Where the exact value matters, that loss is unacceptable however much bandwidth it saves."
+        },
+        {
+          "claim": "A source that produces a predictable sequence carries a full bit per symbol.",
+          "correction": "It carries less. The gap between one bit per symbol and the entropy is exactly the redundancy a compressor can remove."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l3-b07"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "tel-l3-q1",
+          "question": "A symbol occurs with probability 1/16. The information it carries is:",
+          "options": [
+            "4 bits",
+            "1 bit",
+            "16 bits",
+            "0.25 bits"
+          ],
+          "correctIndex": 0,
+          "explanation": "I = -log2(1/16) = 4 bits. A symbol that occurs one time in sixteen carries four bits.",
+          "hints": [
+            "Information is inversely proportional to probability.",
+            "16 is 2 to the power 4."
+          ],
+          "misconceptions": {
+            "1": "That would be the information of a symbol with probability 1/2.",
+            "2": "The probability is not the information.",
+            "3": "That would be the probability expressed as information by mistake."
+          },
+          "assesses": [
+            "tel-l3-obj1"
+          ]
+        },
+        {
+          "id": "tel-l3-q2",
+          "question": "A source produces four symbols with equal probability. Its entropy is:",
+          "options": [
+            "1 bit/symbol",
+            "2 bits/symbol",
+            "4 bits/symbol",
+            "0.25 bits/symbol"
+          ],
+          "correctIndex": 1,
+          "explanation": "H = -4 x (0.25 x log2 0.25) = -4 x 0.25 x (-2) = 2 bits per symbol.",
+          "hints": [
+            "Each of the four symbols has probability 0.25."
+          ],
+          "misconceptions": {
+            "0": "That would be the entropy of a two-symbol source.",
+            "2": "That would be the number of symbols, not the entropy.",
+            "3": "That is the probability of a symbol, not the average information."
+          },
+          "assesses": [
+            "tel-l3-obj2"
+          ]
+        },
+        {
+          "id": "tel-l3-q3",
+          "question": "Lossless compression is the correct choice for:",
+          "options": [
+            "A voice call, because bandwidth is scarce",
+            "A bank transaction record, because the exact value must survive",
+            "A photograph, because the eye cannot see the difference",
+            "Any source, because it always saves the most bandwidth"
+          ],
+          "correctIndex": 1,
+          "explanation": "Lossless compression is used wherever the exact value must be recovered, such as a financial record. The other three cases are properly served by lossy compression.",
+          "hints": [
+            "Ask what the consequence of an error would be."
+          ],
+          "misconceptions": {
+            "0": "A voice call is properly served by lossy compression; the ear cannot hear the difference.",
+            "2": "A photograph is properly served by lossy compression, such as JPEG.",
+            "3": "Lossy compression usually saves more, because it discards information."
+          },
+          "assesses": [
+            "tel-l3-obj3"
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l3-b08"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A telemetry link carries a sensor that can only take sixteen distinct values, and one of them occurs ninety per cent of the time. Explain what this tells you about the information rate of the source, and what a compressor could achieve.",
+      "assesses": [
+        "tel-l3-obj2",
+        "tel-l3-obj3"
+      ],
+      "criteria": [
+        "Calculates the entropy of the source: the common symbol carries about 0.152 bits and the fifteen rare ones about 3.32 bits, giving an entropy of about 0.64 bits per symbol.",
+        "Compares that with the one bit per symbol that would be needed to send the value as a fixed four-bit code, and identifies the gap as redundancy.",
+        "Explains that a variable-length code, assigning a short code to the common value and longer codes to the rare ones, would approach the entropy, and that the receiver must be able to parse the variable-length stream.",
+        "States the practical consequence: the link could carry the data at roughly a sixth of the rate of the fixed-length encoding, at the cost of a dependency between the encoder and the decoder.",
+        "Notes the condition for the scheme to work: the distribution must be known to both ends, and a change in the distribution would break the decoding unless the code were updated or a signalling mechanism added."
+      ],
+      "minWords": 90,
+      "id": "telecommunications-fundamentals-tel-l3-b09"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "I = -log2(p): a rare symbol carries more information.",
+        "Entropy is the average information per symbol and the limit on lossless compression.",
+        "Lossy compression is a decision about what matters, not only about efficiency."
+      ],
+      "nextSteps": [
+        "Continue to Module 2, Lesson 4: channel coding and the signal-to-noise ratio.",
+        "Calculate the entropy of a source you work with."
+      ],
+      "id": "telecommunications-fundamentals-tel-l3-b10"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "tel-l3-obj1",
+            "tel-l3-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculated symbol information and source entropy with the arithmetic shown."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": [
+            "tel-l3-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Justified a compression choice against the consequence of an error."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l3-b11"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 2.pdf",
+          "identifier": "DOC-ABE9F1D3E5B3 (sha256 abe9f1d3e5b3fdaf...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 2: the probability of symbol occurrence, the quantity of information, the entropy of an alphabet, and quantitative and qualitative compression."
+        },
+        {
+          "verified": "title-verified",
+          "author": "Cover, T. M. and Thomas, J. A.",
+          "title": "Elements of Information Theory",
+          "publisher": "John Wiley and Sons",
+          "access": "library",
+          "note": "Course reference for the information measure, entropy and coding theorems."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l3-b12"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 2.pdf",
+      "identifier": "DOC-ABE9F1D3E5B3 (sha256 abe9f1d3e5b3fdaf...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 2: the probability of symbol occurrence, the quantity of information, the entropy of an alphabet, and quantitative and qualitative compression."
+    },
+    {
+      "verified": "title-verified",
+      "author": "Cover, T. M. and Thomas, J. A.",
+      "title": "Elements of Information Theory",
+      "publisher": "John Wiley and Sons",
+      "access": "library",
+      "note": "Course reference for the information measure, entropy and coding theorems."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "tel-l3",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the Extension - Telecommunications and signal transmission strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Shannon information measure",
+      "Entropy of a discrete source",
+      "Lossless and lossy compression"
+    ],
+    "educationalModels": [
+      "Memoryless symbol source",
+      "Independent symbols"
+    ],
+    "illustrativeData": [
+      "The comparison table is a teaching summary",
+      "The biased source example is illustrative"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

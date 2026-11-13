@@ -1,0 +1,378 @@
+{
+  "id": "telecommunications-fundamentals-tel-l4",
+  "courseId": "telecommunications-fundamentals",
+  "moduleId": "tel-m2",
+  "title": "Channel Coding, Error Detection and Signal-to-Noise Ratio",
+  "subtitle": "Adding redundancy on purpose, and measuring the channel you have",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "tel-l3 Information and entropy"
+  ],
+  "objectives": [
+    {
+      "id": "tel-l4-obj1",
+      "statement": "Explain how channel coding detects and corrects errors.",
+      "kind": "know"
+    },
+    {
+      "id": "tel-l4-obj2",
+      "statement": "Calculate the probability of an undetected error for a given protection scheme.",
+      "kind": "do"
+    },
+    {
+      "id": "tel-l4-obj3",
+      "statement": "Construct a link budget in decibels and determine the margin.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Redundancy added deliberately, and the channel measured in decibels",
+      "paragraphs": [
+        "Channel coding introduces redundancy that is later used to detect and correct the errors the channel introduces. The simplest form is the parity bit. In the source lecture's treatment of error detection and correction, a group of k message or data bits is encoded into N code bits, and the remaining N - k bits carry the redundancy. In a parity scheme the content of each block is divided by a constant, and the remainder of the division is attached as the control bits; if the remainder does not match on reception, corrective action is triggered. The source also notes the important limitation: the number of errors decreases, but if an error does occur it is not always possible to correct it.",
+        "The signal-to-noise ratio is the key metric for determining how much the channel distorts the signal, and it is a power ratio, so it is expressed in decibels. The source material sets out the relationship between the reference levels and the quantity itself, including the convention that a letter is sometimes added to denote the reference value. Path loss is dimensionless, so it is quoted in decibels, and so is the attenuation of a cable, quoted per unit length: the laboratory data for the optical link uses a cable attenuation of 6 dB per 100 m as an example.",
+        "A link budget adds up the gains and the losses in a path and leaves the margin. The gain terms are the transmit power and the gains of any antennas or amplifiers; the loss terms are the path loss, the feeder and connector losses, the cable attenuation and the receiver's own noise figure. What is left over the receiver's sensitivity is the link margin, and the margin is what the system spends to survive fades, the weather and manufacturing variation. The discipline of a link budget is that every term is a number with a unit, that the sum is checked, and that the margin is stated rather than assumed."
+      ],
+      "keyPoints": [
+        "Channel coding turns k information bits into N coded bits, of which N - k carry redundancy.",
+        "The signal-to-noise ratio is a power ratio and is quoted in decibels; so are path loss and cable attenuation.",
+        "A link budget is the sum of the gains and the losses, and what remains is the margin."
+      ],
+      "note": "The signal-to-noise ratio is the key metric for determining the channel's effect on the useful signal.",
+      "id": "telecommunications-fundamentals-tel-l4-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Signal-to-noise ratio",
+          "symbol": "S/N",
+          "unit": "dB",
+          "meaning": "The ratio of signal power to noise power in the channel band."
+        },
+        {
+          "term": "Path loss",
+          "symbol": "L",
+          "unit": "dB",
+          "meaning": "The attenuation of the propagation path; dimensionless, so quoted in decibels."
+        },
+        {
+          "term": "Link budget",
+          "symbol": "-",
+          "unit": "dB",
+          "meaning": "The sum of the gains and losses of a link, leaving the margin."
+        },
+        {
+          "term": "Link margin",
+          "symbol": "M",
+          "unit": "dB",
+          "meaning": "The margin by which the received signal exceeds the receiver sensitivity."
+        },
+        {
+          "term": "Noise figure",
+          "symbol": "F",
+          "unit": "dB",
+          "meaning": "How much the receiver's own noise degrades the signal."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l4-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Decibel power ratio",
+      "symbol": "X_dB",
+      "expression": "X_dB = 10 * log10(P2 / P1)",
+      "unit": "dB",
+      "meaning": "The decibel representation of a power ratio.",
+      "kind": "definition",
+      "assumptions": [
+        "P1 and P2 are average powers in the same unit, so the ratio is dimensionless."
+      ],
+      "id": "telecommunications-fundamentals-tel-l4-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Link budget",
+      "symbol": "M",
+      "expression": "M = P_tx + G_tx + G_rx - (L_path + L_feeder + L_cable) - F_rx - S_rx_min",
+      "unit": "dB",
+      "meaning": "The link margin, from the transmitted power and the gains, less the losses, the receiver noise figure and the receiver sensitivity.",
+      "kind": "relationship",
+      "assumptions": [
+        "All the terms are referenced to the same point in the system.",
+        "The gains and the losses are in decibels and are added directly.",
+        "No fade, rain or manufacturing margin is included; those are deducted from the result."
+      ],
+      "id": "telecommunications-fundamentals-tel-l4-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Link budget for a 50 km optical link",
+      "given": [
+        {
+          "label": "Transmit power",
+          "value": "0 dBm"
+        },
+        {
+          "label": "Path attenuation",
+          "value": "0.3 dB/km over 50 km"
+        },
+        {
+          "label": "Connector losses",
+          "value": "1.0 dB total"
+        },
+        {
+          "label": "Receiver noise figure",
+          "value": "5 dB"
+        },
+        {
+          "label": "Receiver sensitivity",
+          "value": "-28 dBm"
+        }
+      ],
+      "unknown": "The link margin",
+      "method": [
+        "Path loss: 0.3 dB/km x 50 km = 15 dB.",
+        "Total losses: 15 + 1.0 = 16 dB.",
+        "Received power: 0 dBm - 16 dB = -16 dBm.",
+        "Margin: -16 dBm - 5 dB (noise figure) - (-28 dBm) = 7 dB."
+      ],
+      "result": "Link margin 7 dB",
+      "unitCheck": "Every term is in decibels and they add; the margin is a difference of received level and required level, so it is in decibels.",
+      "assumptions": [
+        "The cable attenuation figure applies at the operating wavelength and temperature.",
+        "No additional margin has been deducted for ageing, repair events or temperature."
+      ],
+      "limitations": [
+        "A link that is fine in clear weather may fail in fog or with dirty connectors. The margin exists to cover exactly that."
+      ],
+      "id": "telecommunications-fundamentals-tel-l4-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A parity-protected link cannot be corrupted without being detected.",
+          "correction": "Parity detects every single-bit error but misses a double-bit error, because the parity of the group is unchanged."
+        },
+        {
+          "claim": "Decibels are logarithmic, so they can simply be added.",
+          "correction": "Decibels are logarithmic, which is exactly why they can be added: a sum of ratios is a product, and a product becomes a sum in the logarithmic domain."
+        },
+        {
+          "claim": "A link budget with a positive margin will always work.",
+          "correction": "The margin exists to cover fades, weather, ageing and dirty connectors. A design with no margin for those has no margin at all."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l4-b06"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "tel-l4-q1",
+          "question": "A 16-bit group is protected by one parity bit. A double-bit error occurs:",
+          "options": [
+            "And is always detected",
+            "And is never detected",
+            "And is detected 50 % of the time",
+            "And corrupts the parity bit"
+          ],
+          "correctIndex": 1,
+          "explanation": "Two bit errors change the parity of the group by an even number, so the parity check still passes and the error is not detected.",
+          "hints": [
+            "Consider what two simultaneous errors do to the count of ones."
+          ],
+          "misconceptions": {
+            "0": "Parity catches odd numbers of errors; two is even.",
+            "2": "There is no probabilistic element: it is always missed.",
+            "3": "The parity bit itself may or may not be one of the two errors, but the outcome is the same."
+          },
+          "assesses": [
+            "tel-l4-obj1",
+            "tel-l4-obj2"
+          ]
+        },
+        {
+          "id": "tel-l4-q2",
+          "question": "A power ratio of 1000 to 1 expressed in decibels is:",
+          "options": [
+            "10 dB",
+            "20 dB",
+            "30 dB",
+            "3 dB"
+          ],
+          "correctIndex": 2,
+          "explanation": "10 x log10(1000) = 10 x 3 = 30 dB.",
+          "hints": [
+            "Use the power-ratio form of the decibel definition."
+          ],
+          "misconceptions": {
+            "0": "That would be the result for a ratio of 10.",
+            "1": "20 dB is the amplitude-ratio form, used when the quantities are amplitudes rather than powers.",
+            "3": "That would be the result of omitting the factor of ten."
+          },
+          "assesses": [
+            "tel-l4-obj3"
+          ]
+        },
+        {
+          "id": "tel-l4-q3",
+          "question": "In the link budget example, the received power is -16 dBm and the receiver sensitivity is -28 dBm. Before the noise figure, the margin is:",
+          "options": [
+            "12 dB",
+            "44 dB",
+            "-12 dB",
+            "7 dB"
+          ],
+          "correctIndex": 0,
+          "explanation": "The margin is -16 - (-28) = 12 dB. The noise figure of 5 dB is then deducted, leaving 7 dB.",
+          "hints": [
+            "Margin is the received level less the required level."
+          ],
+          "misconceptions": {
+            "1": "44 dB would result from adding the levels rather than subtracting.",
+            "2": "The margin is positive because the received power exceeds the sensitivity.",
+            "3": "7 dB is the final margin after the noise figure is deducted."
+          },
+          "assesses": [
+            "tel-l4-obj3"
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l4-b07"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A 50 km optical link was commissioned with a computed margin of 7 dB. Six months later the link fails intermittently during foggy weather. Produce an engineering assessment that considers what the link budget does and does not account for.",
+      "assesses": [
+        "tel-l4-obj3",
+        "tel-l4-obj1"
+      ],
+      "criteria": [
+        "Explains that the budget as computed covers only the steady-state losses: path attenuation, connectors and the receiver's own noise.",
+        "Identifies what it omits: atmospheric attenuation in fog, ageing of the cable, additional connector losses from dirt or repeated mating, repair events that introduce extra splices, and temperature dependence of the attenuation.",
+        "Explains that fog produces a significant additional scattering loss, and that the budgeted margin must be large enough to cover it or the link will fail in exactly the conditions reported.",
+        "Proposes the measurements: an optical power measurement at the receiver during the failure, a comparison against the received power in clear weather, and an inspection of the connectors.",
+        "Proposes the remedies and the design lesson: state the required availability and the weather conditions in the design specification, and budget the margin against the worst case rather than against clear conditions."
+      ],
+      "minWords": 100,
+      "id": "telecommunications-fundamentals-tel-l4-b08"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Channel coding adds N - k redundancy bits to k information bits.",
+        "Decibels add because the underlying ratios multiply.",
+        "A link margin exists to cover what the steady-state budget does not."
+      ],
+      "nextSteps": [
+        "Continue to Module 2, Lesson 5: analogue-to-digital conversion and sampling.",
+        "Write the link budget for a link you are responsible for."
+      ],
+      "id": "telecommunications-fundamentals-tel-l4-b09"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "tel-l4-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Reasoned about the detection capability of a parity scheme."
+        },
+        {
+          "competencyId": "C5.3",
+          "objectiveIds": [
+            "tel-l4-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Constructed a link budget in decibels and interpreted the margin."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l4-b10"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 2.pdf",
+          "identifier": "DOC-ABE9F1D3E5B3 (sha256 abe9f1d3e5b3fdaf...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 2: channel coding, the remainder-based control bits, the signal-to-noise ratio as the key metric, and the limit on correcting errors."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 3.pdf",
+          "identifier": "DOC-E1E7EBF078EF (sha256 e1e7ebf078efe783...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 3: multiple access, interference, power levels in decibels and path loss."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l4-b11"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 2.pdf",
+      "identifier": "DOC-ABE9F1D3E5B3 (sha256 abe9f1d3e5b3fdaf...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 2: channel coding, the remainder-based control bits, the signal-to-noise ratio as the key metric, and the limit on correcting errors."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 3.pdf",
+      "identifier": "DOC-E1E7EBF078EF (sha256 e1e7ebf078efe783...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 3: multiple access, interference, power levels in decibels and path loss."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "tel-l4",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the Extension - Telecommunications and signal transmission strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Channel coding and error detection",
+      "Decibel representation of power ratios",
+      "Link budget and margin"
+    ],
+    "educationalModels": [
+      "Constant path attenuation over the route",
+      "No fade or weather margin in the worked budget"
+    ],
+    "illustrativeData": [
+      "The link budget figures are illustrative teaching values",
+      "The 6 dB per 100 m cable attenuation is the source material's own example"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "A deployed link must be budgeted for the required availability and the local weather conditions, not for clear conditions"
+    ]
+  }
+}

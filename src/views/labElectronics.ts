@@ -6,7 +6,7 @@ import type { CircuitDefinition, ComponentId, NodeId } from "../../engine/types"
 /*--------------------------------------------------------------
   Types — pure data, no UI or DOM dependencies
 --------------------------------------------------------------*/
-interface LabComponent {
+export interface LabComponent {
   id: ComponentId;
   type: "vsource" | "battery" | "resistor" | "ground" | "switch" | "lamp" | "wire";
   label: string;
@@ -15,6 +15,76 @@ interface LabComponent {
   nodes: [NodeId, NodeId];
   params: Record<string, number | string | boolean>;
   state: Record<string, any>;
+}
+
+/**
+ * Builds the circuit definition the solver will solve, from the components
+ * the learner has placed on the canvas.
+ *
+ * This is deliberately a pure function of its inputs so that it can be
+ * tested. A ground symbol is a bond: it ties its own node to the reference
+ * node, and it is emitted as an ideal wire because the solver unions the
+ * nodes of a wire. Dropping the ground instead leaves the bonded node
+ * floating, the circuit carries no current, and every Ohm's law result the
+ * learner records is wrong.
+ */
+export function buildLabCircuitDefinition(
+  components: LabComponent[],
+  nodes: NodeId[],
+  groundNode: NodeId,
+): CircuitDefinition {
+  const comps: CircuitDefinition["components"] = [];
+  for (const c of components) {
+    if (c.type === "vsource" || c.type === "battery") {
+      comps.push({
+        id: c.id,
+        type: "battery",
+        label: c.label,
+        nodes: c.nodes,
+        params: { voltage: Number(c.params.voltage) || 12, internalResistance: 0.01 },
+        initialState: {},
+      });
+    } else if (c.type === "resistor") {
+      comps.push({
+        id: c.id,
+        type: "resistor",
+        label: c.label,
+        nodes: c.nodes,
+        params: { resistance: Number(c.params.resistance) || 100 },
+        initialState: {},
+      });
+    } else if (c.type === "lamp") {
+      comps.push({
+        id: c.id,
+        type: "lamp",
+        label: c.label,
+        nodes: c.nodes,
+        params: { nominalVoltage: 12, nominalPower: 21 },
+        initialState: {},
+      });
+    } else if (c.type === "switch") {
+      comps.push({
+        id: c.id,
+        type: "switch",
+        label: c.label,
+        nodes: c.nodes,
+        params: {},
+        initialState: { closed: c.state.closed !== false },
+      });
+    } else if (c.type === "wire" || c.type === "ground") {
+      // A ground symbol is a bond to the reference node; both are emitted as
+      // ideal wires, which the solver unions.
+      comps.push({
+        id: c.id,
+        type: "wire",
+        label: c.label,
+        nodes: c.nodes,
+        params: {},
+        initialState: {},
+      });
+    }
+  }
+  return { id: "elab-circuit", nodes, groundNode, components: comps, testPoints: [] };
 }
 
 interface LabPrediction {
@@ -93,7 +163,7 @@ export function renderElectronicsLab(container: HTMLElement): void {
       <!-- Header -->
       <header class="lab-header">
         <div class="lab-brand">
-          <img src="/logo-v-transparent.png" class="lab-logo" alt="Vector Logo" style="width:48px; height:auto; display:block; margin-bottom:6px;" />
+          <img src="/logo-v.png" class="lab-logo" alt="Vector" width="46" height="31" decoding="async" />
           <div class="lab-text">
             <span class="eyebrow">Electronics Laboratory · Source-Grounded</span>
             <h1 class="lab-title">Vector Electronics Lab 001 — Ohm's Law Investigation</h1>
@@ -347,17 +417,18 @@ export function renderElectronicsLab(container: HTMLElement): void {
   function renderCompare(): void {
     const p = state.predictions[state.predictions.length - 1];
     const c = state.calculations[state.calculations.length - 1];
-    // Extract numeric values from sim results if available
+    // The solver writes its node voltages and branch currents into the
+    // results readout, not into the status line, so the comparison reads
+    // them from there. The voltage across the resistor is the voltage of
+    // its first node; the current is the current through the first
+    // resistor, whichever it is.
     let simV = "—", simI = "—";
-    if (els["simStatus"]) {
-      const st = els["simStatus"].textContent ?? "";
-      const vMatch = st.match(/n1\s*=\s*([\d.]+)\s*V/);
-      const iMatch = st.match(/I through r1 = ([\d.]+)\s*mA/);
-      if (vMatch) simV = vMatch[1];
-      if (iMatch) simI = iMatch[1];
-    }
+    const readout = els["resultsDisplay"]?.textContent ?? "";
+    const vMatch = readout.match(/n1\s*=\s*(-?[\d.]+)\s*V/);
+    const iMatch = readout.match(/I through (\w+)\s*=\s*(-?[\d.]+)\s*mA/);
+    if (vMatch) simV = vMatch[1];
+    if (iMatch) simI = iMatch[2];
     const measV = els["mdisp"]?.textContent ?? "---";
-    const measI = measV.endsWith(" V") ? measV : "—";
 
     if (els["cPredV"]) els["cPredV"].textContent = p?.voltage ?? "—";
     if (els["cPredI"]) els["cPredI"].textContent = p?.current ?? "—";
@@ -378,90 +449,179 @@ export function renderElectronicsLab(container: HTMLElement): void {
     renderNotebook();
   }
 
+  /**
+   * Draws the circuit as a schematic.
+   *
+   * The drawing is derived from the component list and the node topology, so
+   * that what the learner sees is the circuit the solver will actually solve.
+   * Every terminal is given a position; terminals that share a node are
+   * joined by an orthogonal wire, and the view box is fitted to the drawn
+   * content so the diagram fills the canvas at any width.
+   */
   function renderCircuitSVG(): void {
-    svg.innerHTML = `
-      <defs>
-        <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-          <polygon points="0 0, 10 3.5, 0 7" fill="var(--cyan)" />
-        </marker>
-      </defs>
-      <text x="12" y="24" fill="var(--slate-400)" font-size="11" font-family="monospace">
-        Vector Electronics Lab — Interactive Circuit Canvas (SIMULATED · MNA Solver)
-      </text>
-    `;
-    // Draw ground symbol
-    const g = state.components.find(c => c.type === "ground");
-    if (g) {
-      svg.innerHTML += `
-        <line x1="${g.x+15}" y1="${g.y}" x2="${g.x+15}" y2="${g.y+14}" stroke="var(--slate-600)" stroke-width="3"/>
-        <line x1="${g.x+5}" y1="${g.y+14}" x2="${g.x+25}" y2="${g.y+14}" stroke="var(--slate-600)" stroke-width="3"/>
-        <line x1="${g.x+8}" y1="${g.y+17}" x2="${g.x+22}" y2="${g.y+17}" stroke="var(--slate-600)" stroke-width="3"/>
-        <line x1="${g.x+11}" y1="${g.y+20}" x2="${g.x+19}" y2="${g.y+20}" stroke="var(--slate-600)" stroke-width="3"/>
-        <text x="${g.x+15}" y="${g.y+34}" text-anchor="middle" fill="var(--slate-500)" font-size="9" font-family="monospace">GND</text>
-      `;
+    type Terminal = {
+      x: number;
+      y: number;
+      node: string;
+      label: string;
+      dx: number;
+      dy: number;
+      anchor: "start" | "middle" | "end";
+    };
+
+    /**
+     * Terminal positions of a component, relative to its authored position,
+     * together with where the node label sits so that it never lands on top
+     * of the component's own label.
+     */
+    const terminalsOf = (c: LabComponent): Terminal[] => {
+      const [a, b] = c.nodes;
+      if (c.type === "vsource" || c.type === "battery") {
+        return [
+          { x: c.x + 35, y: c.y, node: a, label: a, dx: 0, dy: -9, anchor: "middle" },
+          { x: c.x + 35, y: c.y + 50, node: b, label: b, dx: 0, dy: 16, anchor: "middle" },
+        ];
+      }
+      if (c.type === "resistor" || c.type === "switch") {
+        return [
+          { x: c.x, y: c.y + 14, node: a, label: a, dx: -9, dy: -7, anchor: "end" },
+          { x: c.x + 70, y: c.y + 14, node: b, label: b, dx: 11, dy: -7, anchor: "start" },
+        ];
+      }
+      if (c.type === "lamp") {
+        return [
+          { x: c.x + 35, y: c.y + 5, node: a, label: a, dx: 0, dy: -9, anchor: "middle" },
+          { x: c.x + 35, y: c.y + 65, node: b, label: b, dx: 0, dy: 16, anchor: "middle" },
+        ];
+      }
+      if (c.type === "ground") {
+        // Both of a ground symbol's nodes are bonded to the same point, so
+        // their labels are set either side of it.
+        return [
+          { x: c.x, y: c.y, node: a, label: a, dx: -9, dy: 4, anchor: "end" },
+          { x: c.x, y: c.y, node: b, label: b, dx: 11, dy: 4, anchor: "start" },
+        ];
+      }
+      return [];
+    };
+
+    const terminals: Terminal[] = [];
+    for (const c of state.components) terminals.push(...terminalsOf(c));
+
+    const byNode = new Map<string, Terminal[]>();
+    for (const t of terminals) {
+      if (!byNode.has(t.node)) byNode.set(t.node, []);
+      byNode.get(t.node)!.push(t);
     }
-    // Draw components
+
+    const parts: string[] = [];
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const track = (x: number, y: number) => {
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    };
+
+    // --- Wires ------------------------------------------------------------
+    for (const [node, list] of byNode) {
+      if (list.length < 2) continue;
+      const sorted = [...list].sort((a, b) => a.x - b.x);
+      for (let i = 1; i < sorted.length; i += 1) {
+        const from = sorted[i - 1];
+        const to = sorted[i];
+        const midY = (from.y + to.y) / 2;
+        parts.push(
+          `<path d="M ${from.x} ${from.y} V ${midY} H ${to.x} V ${to.y}" fill="none" ` +
+            `stroke="var(--slate-600)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`,
+        );
+        track(from.x, from.y);
+        track(to.x, to.y);
+      }
+      // A junction dot wherever three or more terminals meet.
+      if (sorted.length > 2) {
+        for (const t of sorted) {
+          parts.push(`<circle cx="${t.x}" cy="${t.y}" r="3.5" fill="var(--slate-600)"/>`);
+        }
+      }
+      void node;
+    }
+
+    // --- Components -------------------------------------------------------
     for (const c of state.components) {
       if (c.type === "vsource" || c.type === "battery") {
-        svg.innerHTML += `
-          <rect x="${c.x}" y="${c.y}" width="70" height="50" fill="var(--graphite-800)" stroke="var(--cyan)" rx="4"/>
-          <line x1="${c.x+35}" y1="${c.y-10}" x2="${c.x+35}" y2="${c.y}" stroke="var(--cyan)" stroke-width="2"/>
-          <line x1="${c.x+35}" y1="${c.y+50}" x2="${c.x+35}" y2="${c.y+60}" stroke="var(--cyan)" stroke-width="2"/>
-          <text x="${c.x+35}" y="${c.y+18}" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">V</text>
-          <text x="${c.x+35}" y="${c.y+35}" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">${c.params.voltage || 12}V</text>
-          <circle cx="${c.x+70}" cy="${c.y+15}" r="4" fill="var(--cyan)"/><text x="${c.x+80}" y="${c.y+19}" fill="#fff" font-size="9" font-family="monospace">n1</text>
-          <circle cx="${c.x+70}" cy="${c.y+40}" r="4" fill="var(--cyan)"/><text x="${c.x+80}" y="${c.y+44}" fill="#fff" font-size="9" font-family="monospace">n2</text>
-        `;
+        parts.push(
+          `<rect x="${c.x}" y="${c.y}" width="70" height="50" rx="5" fill="var(--graphite-800)" stroke="var(--cyan)" stroke-width="2"/>`,
+          `<text x="${c.x + 35}" y="${c.y + 21}" text-anchor="middle" fill="#fff" font-size="12" font-family="var(--font-mono)">V</text>`,
+          `<text x="${c.x + 35}" y="${c.y + 39}" text-anchor="middle" fill="var(--cyan)" font-size="13" font-family="var(--font-mono)" font-weight="600">${c.params.voltage || 12}V</text>`,
+        );
+        track(c.x, c.y);
+        track(c.x + 70, c.y + 50);
       } else if (c.type === "resistor") {
-        svg.innerHTML += `
-          <rect x="${c.x}" y="${c.y}" width="70" height="28" fill="var(--graphite-800)" stroke="var(--signal-amber)" rx="2"/>
-          <line x1="${c.x+70}" y1="${c.y+14}" x2="${c.x+140}" y2="${c.y+14}" stroke="var(--signal-amber)" stroke-width="2"/>
-          <line x1="${c.x+70}" y1="${c.y+19}" x2="${c.x+140}" y2="${c.y+19}" stroke="var(--signal-amber)" stroke-width="2"/>
-          <circle cx="${c.x+140}" cy="${c.y+14}" r="4" fill="var(--signal-amber)"/>
-          <circle cx="${c.x+140}" cy="${c.y+19}" r="4" fill="var(--signal-amber)"/>
-          <text x="${c.x+35}" y="${c.y+19}" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">${c.params.resistance || 100}Ω</text>
-          <text x="${c.x+150}" y="${c.y+18}" fill="#fff" font-size="9" font-family="monospace">n1</text>
-          <text x="${c.x+150}" y="${c.y+24}" fill="#fff" font-size="9" font-family="monospace">n2</text>
-        `;
-      } else if (c.type === "ground") {
-        // already drawn above
-      } else if (c.type === "lamp") {
-        svg.innerHTML += `
-          <circle cx="${c.x+35}" cy="${c.y+35}" r="30" fill="var(--graphite-800)" stroke="var(--signal-amber)" stroke-width="2"/>
-          <text x="${c.x+35}" y="${c.y+40}" text-anchor="middle" fill="#fff" font-size="11" font-family="monospace">LAMP</text>
-          <circle cx="${c.x+65}" cy="${c.y+5}" r="4" fill="var(--signal-amber)"/><text x="${c.x+75}" y="${c.y+9}" fill="#fff" font-size="9" font-family="monospace">n1</text>
-          <circle cx="${c.x+65}" cy="${c.y+65}" r="4" fill="var(--signal-amber)"/><text x="${c.x+75}" y="${c.y+69}" fill="#fff" font-size="9" font-family="monospace">n2</text>
-        `;
+        parts.push(
+          `<rect x="${c.x}" y="${c.y}" width="70" height="28" rx="4" fill="var(--graphite-800)" stroke="var(--signal-amber)" stroke-width="2"/>`,
+          `<text x="${c.x + 35}" y="${c.y + 19}" text-anchor="middle" fill="#fff" font-size="12" font-family="var(--font-mono)">${c.params.resistance || 100}&#937;</text>`,
+        );
+        track(c.x, c.y);
+        track(c.x + 70, c.y + 28);
       } else if (c.type === "switch") {
-        svg.innerHTML += `
-          <rect x="${c.x}" y="${c.y}" width="70" height="28" fill="var(--graphite-800)" stroke="var(--slate-500)" rx="2"/>
-          <line x1="${c.x+70}" y1="${c.y+14}" x2="${c.x+140}" y2="${c.y+14}" stroke="var(--slate-500)" stroke-width="2"/>
-          <line x1="${c.x+70}" y1="${c.y+19}" x2="${c.x+140}" y2="${c.y+19}" stroke="var(--slate-500)" stroke-width="2"/>
-          <circle cx="${c.x+140}" cy="${c.y+14}" r="4" fill="var(--slate-500)"/>
-          <circle cx="${c.x+140}" cy="${c.y+19}" r="4" fill="var(--slate-500)"/>
-          <text x="${c.x+35}" y="${c.y+19}" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">SW</text>
-        `;
+        parts.push(
+          `<rect x="${c.x}" y="${c.y}" width="70" height="28" rx="4" fill="var(--graphite-800)" stroke="var(--slate-600)" stroke-width="2"/>`,
+          `<text x="${c.x + 35}" y="${c.y + 19}" text-anchor="middle" fill="#fff" font-size="12" font-family="var(--font-mono)">SW</text>`,
+        );
+        track(c.x, c.y);
+        track(c.x + 70, c.y + 28);
+      } else if (c.type === "lamp") {
+        parts.push(
+          `<circle cx="${c.x + 35}" cy="${c.y + 35}" r="30" fill="var(--graphite-800)" stroke="var(--signal-amber)" stroke-width="2"/>`,
+          `<text x="${c.x + 35}" y="${c.y + 40}" text-anchor="middle" fill="#fff" font-size="12" font-family="var(--font-mono)">LAMP</text>`,
+        );
+        track(c.x, c.y);
+        track(c.x + 70, c.y + 70);
+      } else if (c.type === "ground") {
+        // The classic three-bar ground symbol.
+        parts.push(
+          `<line x1="${c.x}" y1="${c.y}" x2="${c.x}" y2="${c.y + 14}" stroke="var(--slate-600)" stroke-width="2.5"/>`,
+          `<line x1="${c.x - 11}" y1="${c.y + 14}" x2="${c.x + 11}" y2="${c.y + 14}" stroke="var(--slate-600)" stroke-width="2.5"/>`,
+          `<line x1="${c.x - 7}" y1="${c.y + 18}" x2="${c.x + 7}" y2="${c.y + 18}" stroke="var(--slate-600)" stroke-width="2.5"/>`,
+          `<line x1="${c.x - 3}" y1="${c.y + 22}" x2="${c.x + 3}" y2="${c.y + 22}" stroke="var(--slate-600)" stroke-width="2.5"/>`,
+        );
+        track(c.x - 11, c.y);
+        track(c.x + 11, c.y + 22);
       }
     }
+
+    // --- Node labels ------------------------------------------------------
+    for (const t of terminals) {
+      parts.push(
+        `<circle cx="${t.x}" cy="${t.y}" r="3" fill="var(--cyan)"/>`,
+        `<text x="${t.x + t.dx}" y="${t.y + t.dy}" text-anchor="${t.anchor}" ` +
+          `fill="var(--slate-400)" font-size="11" font-family="var(--font-mono)">${t.label}</text>`,
+      );
+      track(t.x, t.y);
+    }
+
+    // --- Assemble ---------------------------------------------------------
+    if (!parts.length) {
+      svg.innerHTML = `
+        <text x="24" y="48" fill="var(--slate-400)" font-size="13" font-family="var(--font-mono)">
+          No components placed. Load the default circuit or add a component.
+        </text>`;
+      svg.setAttribute("viewBox", "0 0 800 420");
+      return;
+    }
+
+    const pad = 26;
+    const vbX = Math.round(minX - pad);
+    const vbY = Math.round(minY - pad);
+    const vbW = Math.round(maxX - minX + pad * 2);
+    const vbH = Math.round(maxY - minY + pad * 2);
+    svg.setAttribute("viewBox", `${vbX} ${vbY} ${vbW} ${vbH}`);
+    svg.innerHTML = parts.join("\n      ");
   }
 
   function buildCircuitDef(): CircuitDefinition {
-    const comps: any[] = [];
-    for (const c of state.components) {
-      if (c.type === "vsource" || c.type === "battery") {
-        comps.push({ id: c.id, type: "battery", label: c.label, nodes: c.nodes, params: { voltage: Number(c.params.voltage) || 12, internalResistance: 0.01 }, initialState: {} });
-      } else if (c.type === "resistor") {
-        comps.push({ id: c.id, type: "resistor", label: c.label, nodes: c.nodes, params: { resistance: Number(c.params.resistance) || 100 }, initialState: {} });
-      } else if (c.type === "lamp") {
-        comps.push({ id: c.id, type: "lamp", label: c.label, nodes: c.nodes, params: { nominalVoltage: 12, nominalPower: 21 }, initialState: {} });
-      } else if (c.type === "switch") {
-        comps.push({ id: c.id, type: "switch", label: c.label, nodes: c.nodes, params: {}, initialState: { closed: c.state.closed !== false } });
-      } else if (c.type === "wire") {
-        comps.push({ id: c.id, type: "wire", label: c.label, nodes: c.nodes, params: {}, initialState: {} });
-      }
-      // ground handled by groundNode
-    }
-    return { id: "elab-" + Date.now(), nodes: state.nodes, groundNode: state.groundNode, components: comps, testPoints: [] };
+    return buildLabCircuitDefinition(state.components, state.nodes, state.groundNode);
   }
 
   function addNotebook(type: string, content: string): void {

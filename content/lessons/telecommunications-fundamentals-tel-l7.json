@@ -1,0 +1,353 @@
+{
+  "id": "telecommunications-fundamentals-tel-l7",
+  "courseId": "telecommunications-fundamentals",
+  "moduleId": "tel-m3",
+  "title": "Mixers, Non-Linearity and Intermodulation",
+  "subtitle": "Frequency conversion, and the products a non-linear amplifier creates as a by-product",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "tel-l6 Modulation and demodulation"
+  ],
+  "objectives": [
+    {
+      "id": "tel-l7-obj1",
+      "statement": "Explain how a mixer converts a frequency and state the products it produces.",
+      "kind": "know"
+    },
+    {
+      "id": "tel-l7-obj2",
+      "statement": "Explain how intermodulation products arise and calculate an example.",
+      "kind": "do"
+    },
+    {
+      "id": "tel-l7-obj3",
+      "statement": "Explain what the 1 dB compression point indicates and why it matters in a transmitter.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Conversion, and the products that come with it",
+      "paragraphs": [
+        "Frequency conversion is what modulation and demodulation are built from. A mixer multiplies the signal with a local oscillator at frequency f_LO. The source states the result plainly: the output is a signal at two frequencies, f_LO + f_RF and f_LO - f_RF. One of the two is selected by a filter, and the other is discarded. This is the mechanism behind every up-converter and down-converter in a transceiver.",
+        "The mixer works because multiplication is a non-linear operation, and that is also the problem. Any non-linearity in a signal path produces new frequencies that were not present in the input. The source explains the case of an amplifier driven into its non-linear range: the output then contains harmonics and combination products. Fifth-order intermodulation products are the ones with the combinations of the fundamental frequencies that fall closest to the carrier, and they are the most damaging because they land inside the occupied band and cannot be filtered out.",
+        "The 1 dB compression point is the measure of how far a device can be driven before that happens. It is the input power at which the output power has fallen 1 dB below the linear extrapolation of the small-signal gain. It matters because it is the boundary of the linear region: below it the amplifier is a faithful amplifier of the wanted signal, and above it the distortion products rise rapidly. A transmitter is designed so that the output power amplifier never approaches its compression point, because the intermodulation products that appear would fall inside the channel and would be radiated. The source treats this as a topic in its own right in the lecture on mixers and non-linear electronics."
+      ],
+      "keyPoints": [
+        "A mixer multiplies, producing f_LO + f_RF and f_LO - f_RF; a filter selects one.",
+        "Non-linearity creates intermodulation products, and the low-order ones land inside the band.",
+        "The 1 dB compression point is the boundary of the linear region."
+      ],
+      "note": "The source lecture on modulation, mixers and non-linear electronics covers all three of these topics.",
+      "id": "telecommunications-fundamentals-tel-l7-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Local oscillator",
+          "symbol": "f_LO",
+          "unit": "Hz",
+          "meaning": "The reference signal a mixer multiplies the signal with."
+        },
+        {
+          "term": "Intermodulation",
+          "symbol": "IM",
+          "unit": "-",
+          "meaning": "Combination frequencies produced by a non-linearity."
+        },
+        {
+          "term": "Compression point",
+          "symbol": "P_1dB",
+          "unit": "dBm",
+          "meaning": "The input power at which the output falls 1 dB below the linear extrapolation."
+        },
+        {
+          "term": "Harmonic",
+          "symbol": "n f_0",
+          "unit": "Hz",
+          "meaning": "An integer multiple of a fundamental frequency."
+        },
+        {
+          "term": "Third-order intercept",
+          "symbol": "IP3",
+          "unit": "dBm",
+          "meaning": "The extrapolated input power at which the third-order products would equal the fundamental."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l7-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Mixer output frequencies",
+      "symbol": "f_out",
+      "expression": "f_out = f_LO + f_RF   and   f_out = |f_LO - f_RF|",
+      "unit": "Hz",
+      "description": "The two frequencies produced by mixing a signal at f_RF with a local oscillator at f_LO.",
+      "kind": "relationship",
+      "assumptions": [
+        "The mixer is ideal, so no additional products are produced."
+      ],
+      "id": "telecommunications-fundamentals-tel-l7-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Third-order intermodulation product",
+      "symbol": "f_IM3",
+      "expression": "f_IM3 = 2 * f_1 - f_2   and   f_IM3 = 2 * f_2 - f_1",
+      "unit": "Hz",
+      "description": "The third-order intermodulation products of two tones at f_1 and f_2, which fall close to the carriers and therefore inside the band.",
+      "kind": "relationship",
+      "assumptions": [
+        "The two tones are close together compared with the carrier frequency.",
+        "Only third-order products are considered; higher orders exist but are further from the carriers and therefore weaker."
+      ],
+      "id": "telecommunications-fundamentals-tel-l7-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Third-order intermodulation inside the channel",
+      "given": [
+        {
+          "label": "Carrier",
+          "value": "100.000 MHz"
+        },
+        {
+          "label": "First tone offset",
+          "value": "+10 kHz"
+        },
+        {
+          "label": "Second tone offset",
+          "value": "+20 kHz"
+        }
+      ],
+      "unknown": "The frequency of the interfering third-order product",
+      "method": [
+        "The two tones are at 100.010 MHz and 100.020 MHz.",
+        "First product: 2 x 100.010 - 100.020 = 100.000 MHz.",
+        "Second product: 2 x 100.020 - 100.010 = 100.030 MHz.",
+        "The 100.000 MHz product falls exactly on the carrier, and the 100.030 MHz product falls inside the channel."
+      ],
+      "result": "Third-order products at 100.000 MHz, on the carrier, and at 100.030 MHz, inside the channel",
+      "unitCheck": "Frequencies in megahertz throughout; the combination is a frequency, not a power.",
+      "assumptions": [
+        "Only the third-order products are considered.",
+        "The channel is wide enough to contain 100.030 MHz."
+      ],
+      "limitations": [
+        "In practice the product also has to overcome the frequency separation of the filters and the output filtering; the calculation gives the frequency, not the level."
+      ],
+      "id": "telecommunications-fundamentals-tel-l7-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A mixer produces only the wanted output frequency.",
+          "correction": "An ideal multiplier produces two frequencies, the sum and the difference. A filter is needed to remove the unwanted one."
+        },
+        {
+          "claim": "Intermodulation products can always be filtered out afterwards.",
+          "correction": "The third-order products fall close to the carrier and inside the occupied channel, so they cannot be removed by the output filters."
+        },
+        {
+          "claim": "Running the power amplifier close to its compression point gives a little more output at no cost.",
+          "correction": "It gives a little more output at the cost of intermodulation products inside the channel, which is a real and usually unacceptable cost."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l7-b06"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "tel-l7-q1",
+          "question": "A 100 MHz signal is mixed with a local oscillator at 110 MHz. The two output frequencies are:",
+          "options": [
+            "210 MHz only",
+            "10 MHz and 210 MHz",
+            "110 MHz and 100 MHz",
+            "55 MHz"
+          ],
+          "correctIndex": 1,
+          "explanation": "The mixer produces the sum and the difference: 110 + 100 = 210 MHz and 110 - 100 = 10 MHz.",
+          "hints": [
+            "A multiplier produces the sum and the difference of the two frequencies."
+          ],
+          "misconceptions": {
+            "0": "The sum is one product; the difference is the other.",
+            "1": "Both products are produced and a filter selects between them.",
+            "2": "Those are the input frequencies, not the outputs.",
+            "3": "55 MHz would be the case for a mixer operated in a different mode."
+          },
+          "assesses": [
+            "tel-l7-obj1"
+          ]
+        },
+        {
+          "id": "tel-l7-q2",
+          "question": "Two tones at 100.010 MHz and 100.020 MHz produce a third-order product at:",
+          "options": [
+            "100.000 MHz",
+            "100.030 MHz",
+            "200.030 MHz",
+            "50.005 MHz"
+          ],
+          "correctIndex": 0,
+          "explanation": "2 x 100.010 - 100.020 = 100.000 MHz, which falls exactly on the carrier and therefore cannot be filtered out.",
+          "hints": [
+            "Compute 2 f_1 - f_2 with the two tone frequencies."
+          ],
+          "misconceptions": {
+            "1": "100.030 MHz is the other third-order product, 2 f_2 - f_1; the question asks for one of them and the carrier product is the damaging case.",
+            "2": "That is the second harmonic of one tone, not an intermodulation product.",
+            "3": "That would be the difference tone halved."
+          },
+          "assesses": [
+            "tel-l7-obj2"
+          ]
+        },
+        {
+          "id": "tel-l7-q3",
+          "question": "The 1 dB compression point of a power amplifier marks:",
+          "options": [
+            "The output power at which the amplifier is destroyed",
+            "The input power at which the output falls 1 dB below the linear extrapolation of the small-signal gain",
+            "The bandwidth of the amplifier",
+            "The noise floor of the amplifier"
+          ],
+          "correctIndex": 1,
+          "explanation": "It is the boundary of the linear region. Above it the output no longer rises in proportion to the input and intermodulation products appear.",
+          "hints": [
+            "The name refers to a compression of 1 dB relative to what linearity would predict."
+          ],
+          "misconceptions": {
+            "0": "Over-driving the amplifier well beyond the compression point can damage it, but that is not what the parameter measures.",
+            "2": "Bandwidth is a separate characteristic.",
+            "3": "The noise floor is a separate measurement."
+          },
+          "assesses": [
+            "tel-l7-obj3"
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l7-b07"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A transmitter operator reduces the drive to the power amplifier so that the intermodulation products measured on a spectrum analyser fall below the required limit. Explain what the operator has done and what the cost of it is, and state what else the design must guarantee.",
+      "assesses": [
+        "tel-l7-obj2",
+        "tel-l7-obj3"
+      ],
+      "criteria": [
+        "Explains that reducing the drive keeps the amplifier inside its linear region, so the intermodulation products fall.",
+        "States the cost: the output power and therefore the range and the data rate fall, and the operator is trading coverage for spectral purity.",
+        "Explains that the measurement is necessary because the third-order products fall inside the channel and cannot be removed by the output filters.",
+        "States what else the design must guarantee: that the amplifier is operated with enough back-off for the worst case, that the frequency plan keeps the products out of adjacent channels, and that the frequency stability is sufficient that the products do not drift into a neighbouring channel.",
+        "Notes that a spectrum analyser measurement on the bench does not by itself establish compliance in the field, because the emission limits apply to the radiated signal and depend on the antenna, the filter and the operating conditions."
+      ],
+      "minWords": 100,
+      "id": "telecommunications-fundamentals-tel-l7-b08"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A mixer produces the sum and the difference; a filter selects between them.",
+        "Third-order intermodulation products fall inside the channel and cannot be filtered out.",
+        "The 1 dB compression point is the boundary of the linear region."
+      ],
+      "nextSteps": [
+        "Continue to Module 3, Lesson 8: multiple access, link budgets and cellular fundamentals.",
+        "Find the output filters in a transceiver you have worked with."
+      ],
+      "id": "telecommunications-fundamentals-tel-l7-b09"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "tel-l7-obj1",
+            "tel-l7-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied the mixing and intermodulation relations to a worked example."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "tel-l7-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained a measured symptom from the device mechanism that produces it."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l7-b10"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 4.pdf",
+          "identifier": "DOC-7C952D7CCABF (sha256 7c952d7ccabfc2cd...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 4: frequency conversion, the mixer output products, the amplifier driven into its non-linear range, fifth-order intermodulation and the 1 dB compression point."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l7-b11"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 4.pdf",
+      "identifier": "DOC-7C952D7CCABF (sha256 7c952d7ccabfc2cd...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 4: frequency conversion, the mixer output products, the amplifier driven into its non-linear range, fifth-order intermodulation and the 1 dB compression point."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "tel-l7",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the Extension - Telecommunications and signal transmission strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Mixer sum and difference products",
+      "Intermodulation from a non-linearity",
+      "1 dB compression point"
+    ],
+    "educationalModels": [
+      "Ideal multiplier mixer",
+      "Third-order products considered only"
+    ],
+    "illustrativeData": [
+      "The 100 MHz example is an illustrative teaching case"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Emission limits apply to the radiated signal and are established by the regulator, not by the equipment designer alone"
+    ]
+  }
+}

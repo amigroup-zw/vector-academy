@@ -224,6 +224,18 @@ input, select, textarea { font-family: inherit; font-size: var(--text-body); }
   border-bottom: 1px solid rgba(255,255,255,0.06);
   background: rgba(255,255,255,0.01);
 }
+
+/* The mark is a 3:2 ribbon. It is given an explicit box and
+   object-fit so that it can never be cropped by its container, whatever
+   the font or zoom level. */
+.sidebar-logo {
+  width: 34px;
+  height: 23px;
+  flex: none;
+  object-fit: contain;
+  display: block;
+}
+.sidebar-brand-text { min-width: 0; }
 .brand-mark {
   width: 32px;
   height: 32px;
@@ -901,7 +913,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cyan-dark); }
   html, body { overflow-x: hidden; }
 
   .topbar { gap: 8px; padding: 0 12px; }
-  .topbar-heading { gap: 4px; min-width: 0; flex: 1; }
+  .topbar-heading { gap: 8px; min-width: 0; flex: 1; }
   .topbar-crumb { display: none; }
   .topbar-title { font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
   .topbar-actions { gap: 6px; }
@@ -972,8 +984,16 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cyan-dark); }
 
 /* ------------------------------------------------------------------ Shell additions */
 
-.topbar-heading { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-.topbar-title { font-size: 13px; font-weight: 650; color: var(--text); white-space: nowrap; }
+.topbar-heading { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.topbar-logo {
+  width: 26px;
+  height: 18px;
+  flex: none;
+  object-fit: contain;
+  display: block;
+}
+.topbar-heading-text { min-width: 0; }
+.topbar-title { font-size: 13px; font-weight: 650; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar-crumb { color: var(--text-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .icon { display: inline-grid; place-items: center; }
@@ -1023,138 +1043,457 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cyan-dark); }
 .table tbody tr { transition: background-color var(--motion-fast) var(--ease-standard); }
 .table tbody tr:hover td { background: rgba(242,245,247,0.8); }
 
-/* ------------------------------------------------------------------ Lab workspace (premium engineering tool) */
+/* ------------------------------------------------------------------ */
+/* Electronics laboratory workspace                                    */
+/*                                                                      */
+/* The laboratory is a dark instrument console. The whole workspace -    */
+/* not only its panels - sits on the console surface, so that the      */
+/* header, the circuit canvas, the panels and the readouts read as one  */
+/* instrument rather than as dark cards floating on a white page.       */
+/*                                                                      */
+/* The class names here match the markup in                             */
+/* src/views/labElectronics.ts.                                          */
+/* ------------------------------------------------------------------ */
 
-.lab-page { gap: 16px; }
-
-.lab-toolbar {
+.lab-page {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-  padding: 18px 20px;
-  background: linear-gradient(180deg, #ffffff 0%, #f7fafc 100%);
-  border: 1px solid var(--border);
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--graphite-900);
+  border: 1px solid var(--graphite-800);
   border-radius: var(--panel-radius);
+  color: var(--text-on-dark);
   box-shadow: var(--shadow-panel);
 }
-.lab-toolbar-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.lab-title { font-size: 20px; letter-spacing: -0.01em; color: var(--graphite-950); }
-.lab-subtitle { font-size: 12.5px; color: var(--text-muted); font-family: var(--font-mono); letter-spacing: 0.01em; }
-.lab-toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.lab-resume { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--info); background: var(--info-bg); border: 1px solid #c4dcee; border-radius: 6px; padding: 4px 8px; }
-.lab-save-status { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-subtle); transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard); }
-.lab-save-status.is-saving { color: var(--cyan-dark); background: var(--cyan-light); border-color: #b7e3ee; }
-.lab-symptom { margin: 0; }
 
-/* Electronics Lab specific branding and status */
+/* Header ------------------------------------------------------------- */
+
+.lab-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--graphite-800);
+}
 .lab-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
+  gap: 14px;
+  min-width: 0;
 }
-.lab-brand img {
-  width: 48px; height: auto; display: block;
+.lab-logo {
+  width: 46px;
+  height: 31px;
+  flex: none;
+  object-fit: contain;
+  display: block;
 }
-.lab-brand .lab-text {
+.lab-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
+  min-width: 0;
 }
-.lab-title { font-size: 20px; letter-spacing: -0.01em; color: var(--graphite-950); }
-.lab-sub { font-size: 12.5px; color: var(--text-muted); font-family: var(--font-mono); letter-spacing: 0.01em; }
-.lab-status { display: flex; gap: 8px; align-items: center; font-size: 12px; }
-.lab-status .badge { font-size: 11px; }
+.lab-text .eyebrow {
+  color: var(--cyan);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+}
+.lab-title {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.lab-sub {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--slate-400);
+  font-family: var(--font-mono);
+}
+.lab-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lab-status .badge {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--graphite-800);
+  color: var(--text-on-dark);
+}
+.lab-status .badge-info {
+  background: rgba(4, 159, 217, 0.18);
+  border-color: rgba(4, 159, 217, 0.45);
+  color: #7fdcf5;
+}
+.lab-status .btn-ghost {
+  color: var(--text-on-dark);
+  border-color: var(--graphite-700);
+  background: transparent;
+}
+.lab-status .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+/* Workspace ----------------------------------------------------------- */
 
 .lab-workspace {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 320px;
-  gap: 16px;
+  grid-template-columns: 258px minmax(0, 1fr) 336px;
+  gap: 14px;
   align-items: start;
 }
+.lab-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.lab-rail.left { position: sticky; top: calc(var(--topbar-height) + 12px); }
+.lab-rail.right { position: sticky; top: calc(var(--topbar-height) + 12px); }
+
 @media (max-width: 1280px) {
-  .lab-workspace { grid-template-columns: 240px minmax(0, 1fr) 300px; }
+  .lab-workspace { grid-template-columns: 232px minmax(0, 1fr) 306px; }
 }
 @media (max-width: 1080px) {
-  .lab-workspace { grid-template-columns: minmax(0, 1fr) 300px; }
-  .lab-rail:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .lab-workspace { grid-template-columns: minmax(0, 1fr) 306px; }
+  .lab-rail.left {
+    grid-column: 1 / -1;
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
 }
 @media (max-width: 767px) {
+  .lab-page { padding: 12px; }
   .lab-workspace { grid-template-columns: minmax(0, 1fr); }
-  .lab-rail:first-child { grid-template-columns: minmax(0, 1fr); }
+  .lab-rail.left { grid-template-columns: minmax(0, 1fr); }
   .lab-rail, .lab-canvas-panel { grid-column: auto; }
+  .lab-rail.right { position: static; }
+  .lab-header { flex-direction: column; align-items: stretch; }
+  .lab-status { justify-content: flex-start; }
 }
 
-.lab-rail { display: flex; flex-direction: column; gap: 12px; }
-.lab-rail-section {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--panel-radius);
-  box-shadow: var(--shadow-panel);
+/* Panels -------------------------------------------------------------- */
+
+.lab-page .panel {
+  background: var(--graphite-800);
+  border-color: rgba(255, 255, 255, 0.08);
   padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
-.lab-rail-title {
+.lab-page .panel-title {
+  margin: 0;
   font-size: 11px;
   font-weight: 650;
   text-transform: uppercase;
-  letter-spacing: 0.10em;
-  color: var(--text-muted);
-  margin: 0 0 2px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
+  letter-spacing: 0.1em;
+  color: #fff;
 }
+.lab-page .panel-hint {
+  margin: -4px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--slate-400);
+}
+.lab-page .panel .muted { color: var(--slate-400); }
 
-.lab-component-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.lab-component-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--graphite-800); padding: 4px 0; }
-.lab-comp-dot { width: 8px; height: 8px; border-radius: 999px; flex: none; }
-.lab-comp-battery { background: var(--cyan); }
-.lab-comp-fuse { background: var(--graphite-700); }
-.lab-comp-switch { background: var(--success); }
-.lab-comp-lamp { background: var(--signal-amber); }
+/* Workflow stages ----------------------------------------------------- */
 
-.lab-safety-actions, .lab-component-actions { display: flex; flex-direction: column; gap: 6px; }
-.lab-safety-actions .action, .lab-component-actions .action { width: 100%; height: 34px; font-size: 12.5px; }
-
-.lab-canvas-panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--panel-radius);
-  box-shadow: var(--shadow-panel);
-  padding: 14px;
+.stage-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 2px;
 }
-.lab-canvas { min-height: 260px; }
-.lab-canvas-footer { display: flex; flex-direction: column; gap: 8px; }
-
-.lab-bottom-panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--panel-radius);
-  box-shadow: var(--shadow-panel);
-  overflow: hidden;
-}
-.lab-bottom-tabs { display: flex; gap: 2px; padding: 8px 8px 0; background: var(--surface-subtle); border-bottom: 1px solid var(--border); }
-.lab-tab {
-  border: 0;
-  background: transparent;
-  padding: 8px 14px;
-  border-radius: 6px 6px 0 0;
+.stage-item {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 5px;
   font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+  line-height: 1.4;
+  color: var(--text-on-dark);
+  border-left: 2px solid transparent;
 }
-.lab-tab:hover { color: var(--graphite-900); }
-.lab-tab.active { background: var(--surface); color: var(--graphite-950); box-shadow: 0 -1px 0 var(--surface) inset; }
-.lab-bottom-content { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.stage-item strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--slate-400);
+  min-width: 12px;
+}
+.stage-item.stage-active {
+  background: rgba(4, 159, 217, 0.16);
+  border-left-color: var(--cyan);
+  color: #fff;
+}
+.stage-item.stage-active strong { color: var(--cyan); }
+.stage-item.stage-done { color: var(--slate-400); }
+.stage-item.stage-done strong { color: var(--success); }
+.stage-item.stage-pending { color: #7d8d9b; }
+.stage-item.stage-pending strong { color: #63737f; }
+
+/* Buttons ------------------------------------------------------------- */
+
+.btn-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.btn-group .btn { width: 100%; height: 34px; font-size: 12.5px; }
+
+.lab-page .btn {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--graphite-700);
+  color: var(--text-on-dark);
+  box-shadow: none;
+}
+.lab-page .btn:hover { background: rgba(255, 255, 255, 0.13); color: #fff; }
+.lab-page .btn-primary {
+  background: var(--cyan-dark);
+  border-color: transparent;
+  color: #fff;
+}
+.lab-page .btn-primary:hover { background: #01617f; color: #fff; }
+.lab-page .btn-success {
+  background: var(--success);
+  border-color: transparent;
+  color: #fff;
+}
+.lab-page .btn-success:hover { background: #196e48; color: #fff; }
+.lab-page .btn-warning {
+  background: var(--signal-amber);
+  border-color: transparent;
+  color: #231a05;
+}
+.lab-page .btn-warning:hover { background: #d99a06; color: #231a05; }
+.lab-page .btn-ghost {
+  background: transparent;
+  border-color: var(--graphite-700);
+  color: var(--text-on-dark);
+}
+.lab-page .btn-ghost:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+
+/* Simulation status --------------------------------------------------- */
+
+.sim-status {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--slate-400);
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--graphite-700);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+/* Circuit canvas ------------------------------------------------------ */
+
+.lab-canvas-panel {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  min-width: 0;
+}
+.canvas-card {
+  background: var(--graphite-800);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--panel-radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.canvas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.canvas-header .eyebrow { color: var(--slate-400); }
+.canvas-header .badge {
+  background: rgba(4, 159, 217, 0.18);
+  border-color: rgba(4, 159, 217, 0.45);
+  color: #7fdcf5;
+}
+.canvas-wrap {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px) 0 0 / 100% 28px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px) 0 0 / 28px 100%,
+    rgba(0, 0, 0, 0.26);
+  padding: 8px;
+}
+.canvas-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.canvas-footer {
+  padding: 12px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-on-dark);
+  min-height: 54px;
+}
+
+/* Fields -------------------------------------------------------------- */
+
+.lab-page .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--slate-400);
+}
+.field-input,
+.field-select,
+.field-textarea {
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--graphite-700);
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+  font-size: 12.5px;
+  font-family: inherit;
+}
+.field-textarea { min-height: 56px; resize: vertical; line-height: 1.5; }
+.field-input::placeholder,
+.field-textarea::placeholder { color: #6d7f8d; }
+.field-input:focus,
+.field-select:focus,
+.field-textarea:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(4, 159, 217, 0.25);
+  outline: none;
+}
+.field-select option { background: #1b2734; color: #fff; }
+
+/* Readouts and history ------------------------------------------------ */
+
+.meter-readout {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  padding: 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--graphite-700);
+  color: var(--cyan);
+  letter-spacing: 0.02em;
+}
+.history {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-on-dark);
+  max-height: 120px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.history:empty { display: none; }
+.history > div { border-bottom: 1px dotted rgba(255, 255, 255, 0.1); padding-bottom: 3px; }
+
+/* Comparison table ---------------------------------------------------- */
+
+.compare-table {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.compare-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--text-on-dark);
+}
+.compare-label { color: var(--slate-400); }
+.compare-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--slate-400);
+}
+
+/* Transfer prompt ----------------------------------------------------- */
+
+.transfer-prompt {
+  font-size: 12.5px;
+  line-height: 1.55;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: rgba(242, 169, 0, 0.1);
+  border: 1px solid rgba(242, 169, 0, 0.3);
+  color: var(--text-on-dark);
+}
+.transfer-prompt strong { color: var(--signal-amber); }
+
+/* Notebook ------------------------------------------------------------ */
+
+.notebook-log {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  max-height: 190px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--graphite-700);
+  color: var(--text-on-dark);
+}
+.nb-entry { display: flex; gap: 8px; align-items: baseline; }
+.nb-type {
+  font-weight: 650;
+  color: var(--cyan);
+  min-width: 78px;
+  flex: none;
+}
+.nb-time { color: var(--slate-400); flex: none; }
+
+/* Footer -------------------------------------------------------------- */
+
+.lab-footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--graphite-800);
+}
+.lab-footer p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--slate-400);
+}
+.lab-footer strong { color: var(--text-on-dark); }
 
 .project-task {
   display: flex;
@@ -1760,4 +2099,59 @@ body {
   .card:hover { transform: none; }
   .home-continue::after { display: none; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Responsive overrides                                                 */
+/*                                                                      */
+/* These come last so that they win against the base rules above, which  */
+/* are declared later in the file than the first block of media queries.  */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 1023px) {
+  /* The brand mark is carried by the sidebar drawer, so the space goes to
+     the page title instead. */
+  .topbar-logo { display: none; }
+  .topbar-heading { gap: 8px; }
+  /* The heading takes the free space; the spacer must not compete with it,
+     or the page title is squeezed into an ellipsis. */
+  .topbar-spacer { flex: 0 0 auto; }
+}
+
+@media (max-width: 767px) {
+  .topbar-heading { flex: 1 1 auto; }
+  .topbar-heading-text { min-width: 0; }
+  .topbar-title { font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* The electronics laboratory is a dark instrument console. Its overrides
+   come last so that they are not undone by the light-theme rules. */
+.lab-page .topbar-crumb,
+.lab-page .panel-title { color: #fff; }
+.lab-page .badge {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--graphite-800);
+  color: var(--text-on-dark);
+}
+.lab-page .badge-info {
+  background: rgba(4, 159, 217, 0.18);
+  border-color: rgba(4, 159, 217, 0.45);
+  color: #7fdcf5;
+}
+.lab-page .muted { color: var(--slate-400); }
+
+/* The stage list is a vertical guide on a wide screen and a compact
+   two-column checklist on a narrow one. */
+@media (max-width: 767px) {
+  .lab-page .stage-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .lab-page .stage-item { padding: 5px 7px; font-size: 12px; }
+  /* The mark goes above the title block so that the source line has the
+     full width and does not break across lines. */
+  .lab-page .lab-brand { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .lab-page .lab-logo { width: 40px; height: 28px; }
+}
+
 

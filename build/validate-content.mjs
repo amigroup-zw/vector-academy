@@ -63,9 +63,12 @@ async function compileSchema(entry) {
  * Mojibake detection
  *
  * Content that has been through a UTF-8 / Windows-1252 round trip shows a
- * characteristic signature: a Latin-1 lead character followed by a
- * Windows-1252 special. Left undetected it reaches the learner as â€” and
- * Î© in place of an em dash and the ohm symbol.
+ * characteristic signature: a Latin-1 lead character (U+00C2, U+00C3 or
+ * U+00E2) followed by a Windows-1252 special. The effect on the learner is
+ * that an em dash arrives as three characters and the ohm sign as two.
+ *
+ * The pattern is matched with escapes rather than written literally, so that
+ * this file does not itself contain the defect it looks for.
  * ------------------------------------------------------------------------- */
 const MOJIBAKE = /[\u00c2\u00c3\u00e2][\u0080-\u00bf\u20ac\u2122\u0153\u0161\u017d\u017e\u0178]/;
 

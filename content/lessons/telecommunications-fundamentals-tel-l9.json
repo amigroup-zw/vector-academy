@@ -1,0 +1,450 @@
+{
+  "id": "telecommunications-fundamentals-tel-l9",
+  "courseId": "telecommunications-fundamentals",
+  "moduleId": "tel-m4",
+  "title": "Optical Fibre Transmission: Loss, Dispersion and Sources",
+  "subtitle": "Why light is the right carrier, and what limits how far it can go",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "tel-l4 Channel coding and the signal-to-noise ratio"
+  ],
+  "objectives": [
+    {
+      "id": "tel-l9-obj1",
+      "statement": "Calculate the attenuation per kilometre of a fibre from measured power levels.",
+      "kind": "do"
+    },
+    {
+      "id": "tel-l9-obj2",
+      "statement": "Explain how source spectral width and dispersion interact to limit transmission.",
+      "kind": "know"
+    },
+    {
+      "id": "tel-l9-obj3",
+      "statement": "Explain the difference between single-mode and multi-mode fibre.",
+      "kind": "know"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Loss, dispersion and the source that feeds the fibre",
+      "paragraphs": [
+        "Optical fibre carries information as light, and the laboratory measurements in the source library quantify exactly how the power falls. A laser diode at 1550 nm gave a reference optical power of 8.35 dBm, which served as the baseline for all the loss calculations. Power was then measured at the output of a 6.3 km spool, an 8.5 km spool and a combined 14.8 km spool, with each measurement repeated five times so that repeatability could be assessed. The measured attenuations per kilometre were 0.295, 0.323 and 0.323 dB/km for the three configurations. The conclusion the laboratory draws is that physical factors such as fibre length, connector quality and bending all affect the signal power and the attenuation.",
+        "The source spectrum matters as much as the loss. The laboratory measured the spectra of a range of sources and reported the central wavelength and the full width at half maximum for each: a tungsten bulb at 699 nm with a width of 319 nm, a halogen bulb at 629 nm and 349 nm, an LED at 588 nm and 93 nm, a fluorescent source at 612 nm and 4 nm, a blue LED at 469 nm and 26 nm, a green LED at 510 nm and 31 nm, a white LED at 530 nm and 158 nm, the sun at 543 nm and 187 nm, a laser at 656 nm and only 2 nm, and a flashlight at 565 nm and 223 nm. The conclusion is that broad-spectrum sources such as tungsten and halogen are ideal for general illumination but not well suited to long-distance fibre communication, because their wide spectral width causes significant dispersion in the fibre, while narrow-band sources such as lasers are highly suitable for high-speed communication.",
+        "The fibre itself has a modal structure. A mode is a possible solution of the Maxwell equations, obtained by applying boundary conditions to them, and in practical terms for optical fibre it means the phase difference along the perimeter is a multiple of two pi. Single-mode fibre is very small, with a core diameter of only a few micrometres, and carries one mode. Multi-mode fibre is significantly larger, with a core diameter of 50 micrometres, and carries many modes, each travelling a slightly different path. Because the modes travel different distances, a pulse broadens as it propagates, which is dispersion, and the source adds to it because each wavelength travels at a slightly different speed."
+      ],
+      "keyPoints": [
+        "The measured fibre attenuation was about 0.3 dB/km, and connector and bending losses add to it.",
+        "Source spectral width and chromatic dispersion together limit the reach; a laser with a 2 nm width is far better than a tungsten bulb at 319 nm.",
+        "Single-mode fibre carries one mode and is small; multi-mode carries many and is larger."
+      ],
+      "note": "The source laboratory also used the measured spectrum of the sun to estimate its temperature with Wien's displacement law.",
+      "id": "telecommunications-fundamentals-tel-l9-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Attenuation",
+          "symbol": "alpha",
+          "unit": "dB/km",
+          "meaning": "The loss of optical power per unit length of fibre."
+        },
+        {
+          "term": "Dispersion",
+          "symbol": "-",
+          "unit": "ps/nm/km",
+          "meaning": "The broadening of a pulse as it propagates."
+        },
+        {
+          "term": "Chromatic dispersion",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Dispersion caused by different frequencies travelling at different speeds."
+        },
+        {
+          "term": "Full width at half maximum",
+          "symbol": "FWHM",
+          "unit": "nm",
+          "meaning": "The width of a source's spectral peak at half its maximum."
+        },
+        {
+          "term": "Mode",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A permitted field distribution in the fibre, with a core of only a few micrometres for single-mode fibre."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l9-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Fibre attenuation from measured power",
+      "symbol": "alpha",
+      "expression": "alpha = (P_ref_dBm - P_out_dBm) / L",
+      "unit": "dB/km",
+      "description": "The attenuation per kilometre of a fibre, from the reference power and the power measured at the far end over a length L.",
+      "kind": "relationship",
+      "assumptions": [
+        "The reference power is measured at the near end, after the source and any connectors already present.",
+        "The loss is uniform over the length, so the average over the spool is representative.",
+        "Connector and splice losses are excluded from the figure, or have been separately accounted for."
+      ],
+      "id": "telecommunications-fundamentals-tel-l9-b03"
+    },
+    {
+      "type": "equation",
+      "heading": "Wien's displacement law",
+      "symbol": "lambda_max",
+      "expression": "lambda_max = b / T,   with b = 2898 um.K",
+      "unit": "m",
+      "description": "The wavelength at which the emission of a blackbody spectrum is maximised, in terms of the absolute temperature.",
+      "kind": "relationship",
+      "assumptions": [
+        "The emitter radiates as a black body, which approximates the sun's spectrum closely enough for this estimate."
+      ],
+      "id": "telecommunications-fundamentals-tel-l9-b04"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Attenuation per kilometre and the sun's temperature",
+      "given": [
+        {
+          "label": "Reference power at 1550 nm",
+          "value": "8.35 dBm"
+        },
+        {
+          "label": "Fibre length",
+          "value": "6.3 km"
+        },
+        {
+          "label": "Measured attenuation",
+          "value": "0.295 dB/km"
+        },
+        {
+          "label": "Peak wavelength of the sun's spectrum",
+          "value": "543 nm"
+        }
+      ],
+      "unknown": "The power at the far end, and the temperature of the sun",
+      "method": [
+        "Total loss over the fibre: 0.295 x 6.3 = 1.859 dB.",
+        "Power at the far end: 8.35 - 1.859 = 6.49 dBm.",
+        "Sun's temperature: T = b / lambda_max = 2898 um.K / 543 um = 5337 K.",
+        "Convert to Celsius: 5337 - 273 = 5064 degrees C."
+      ],
+      "result": "Power at the far end 6.49 dBm; the sun's temperature approximately 5337 K, or 5064 degrees C",
+      "unitCheck": "Decibels for the optical loss; the Wien's law calculation converts micrometres to kelvin consistently, because b has the units um.K.",
+      "assumptions": [
+        "Connector losses are excluded from the 6.3 km figure, as the laboratory measured the spools separately from the connectors.",
+        "The sun's spectrum approximates black body radiation."
+      ],
+      "limitations": [
+        "The laboratory's own figures, using the 545 nm peak, give 5317 K; the difference is the central wavelength measured, which depends on the instrument."
+      ],
+      "id": "telecommunications-fundamentals-tel-l9-b05"
+    },
+    {
+      "type": "table",
+      "heading": "Measured source spectra",
+      "caption": "Central wavelength and full width at half maximum of the sources measured in the source laboratory.",
+      "columns": [
+        "Source",
+        "Central wavelength (nm)",
+        "FWHM (nm)",
+        "Suitability for long-distance fibre"
+      ],
+      "rows": [
+        [
+          "Tungsten bulb",
+          "699",
+          "319",
+          "Poor"
+        ],
+        [
+          "Halogen bulb",
+          "629",
+          "349",
+          "Poor"
+        ],
+        [
+          "White LED",
+          "530",
+          "158",
+          "Marginal"
+        ],
+        [
+          "Sun",
+          "543",
+          "187",
+          "Poor"
+        ],
+        [
+          "Flashlight",
+          "565",
+          "223",
+          "Poor"
+        ],
+        [
+          "LED bulb",
+          "588",
+          "93",
+          "Marginal"
+        ],
+        [
+          "Green LED",
+          "510",
+          "31",
+          "Good"
+        ],
+        [
+          "Blue LED",
+          "469",
+          "26",
+          "Good"
+        ],
+        [
+          "Fluorescent",
+          "612",
+          "4",
+          "Good"
+        ],
+        [
+          "Laser",
+          "656",
+          "2",
+          "Excellent"
+        ]
+      ],
+      "source": "VECTOR source library: Telecommunication Lab Transmission through optical fibers.pdf (DOC-88234EBE350C)",
+      "illustrative": true,
+      "id": "telecommunications-fundamentals-tel-l9-b06"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Fibre attenuation is the only thing that limits an optical link.",
+          "correction": "Loss, dispersion, the source spectral width, connector contamination and bending all contribute. The source laboratory observed that even slight bending of the fibre can lead to significant power loss."
+        },
+        {
+          "claim": "A brighter source is always better.",
+          "correction": "Brightness is not the only property. The spectral width determines the dispersion penalty, so a narrow-linewidth laser can beat a much brighter broadband source."
+        },
+        {
+          "claim": "Multi-mode fibre is better because it is easier to couple into.",
+          "correction": "It is easier to couple, but the many modes travel different distances and the pulse broadens, which limits the reach and the rate."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l9-b07"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "tel-l9-q1",
+          "question": "A reference power of 8.35 dBm and a measured power of 6.49 dBm at the end of a 6.3 km fibre give an attenuation of:",
+          "options": [
+            "0.295 dB/km",
+            "1.86 dB/km",
+            "0.295 dB",
+            "1.86 dB"
+          ],
+          "correctIndex": 0,
+          "explanation": "The total loss is 8.35 - 6.49 = 1.86 dB over 6.3 km, so the attenuation is 1.86 / 6.3 = 0.295 dB/km.",
+          "hints": [
+            "Find the total loss first, then divide by the length.",
+            "The units must end up per kilometre."
+          ],
+          "misconceptions": {
+            "1": "That is the total loss over the fibre, not the attenuation per kilometre.",
+            "2": "That is the total loss, with the wrong unit.",
+            "3": "The total loss is 1.86 dB over the whole 6.3 km."
+          },
+          "assesses": [
+            "tel-l9-obj1"
+          ]
+        },
+        {
+          "id": "tel-l9-q2",
+          "question": "For long-distance fibre transmission, the laser is preferred to the tungsten bulb mainly because:",
+          "options": [
+            "It is brighter",
+            "Its spectral width is far narrower, so it suffers much less chromatic dispersion",
+            "It is cheaper",
+            "It does not need a driver"
+          ],
+          "correctIndex": 1,
+          "explanation": "The measured widths were 2 nm for the laser and 319 nm for the tungsten bulb. The narrow width means the dispersion penalty is far smaller.",
+          "hints": [
+            "Compare the measured full width at half maximum of the two sources."
+          ],
+          "misconceptions": {
+            "0": "Brightness is not the decisive property, and a broadband source can be made very bright.",
+            "2": "A good laser diode is more expensive than a bulb.",
+            "3": "Both need a driver."
+          },
+          "assesses": [
+            "tel-l9-obj2"
+          ]
+        },
+        {
+          "id": "tel-l9-q3",
+          "question": "Multi-mode fibre has a larger core than single-mode fibre because:",
+          "options": [
+            "It must carry more power",
+            "It must support many modes, each of which requires a larger core to be guided",
+            "It is cheaper to manufacture",
+            "It has a lower attenuation"
+          ],
+          "correctIndex": 1,
+          "explanation": "A multi-mode core is 50 micrometres against a few micrometres for single mode, so that many field distributions can be supported.",
+          "hints": [
+            "Think about what a mode is and how many the fibre is designed to carry."
+          ],
+          "misconceptions": {
+            "0": "Power capacity is not the reason; single-mode fibres carry high power very well.",
+            "2": "Manufacturing cost is a consequence, not the reason.",
+            "3": "Attenuation is dominated by the material and the wavelength, not the core size."
+          },
+          "assesses": [
+            "tel-l9-obj3"
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l9-b08"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A link budget for a 40 km single-mode link shows an ample margin, but the customer reports that the link drops out on warm days. Using the optical measurement principles, propose a diagnosis and the measurements that would confirm it.",
+      "assesses": [
+        "tel-l9-obj1",
+        "tel-l9-obj2"
+      ],
+      "criteria": [
+        "Proposes the diagnosis: a temperature-dependent loss, which for most fibres comes from the increase in the fibre's attenuation with temperature, compounded with the thermal expansion of the transceiver components.",
+        "Proposes the connector and bending explanation, since the source laboratory observed that even slight bending leads to significant power loss, and that a warm day is when an installation is most likely to be disturbed.",
+        "Proposes the measurement: an optical power measurement at the receiver during the failure and again in cool conditions, using a stable test source at the far end, with the result compared against the budgeted received power.",
+        "Proposes inspecting and re-cleaning every connector and re-measuring the loss of each one, since the source laboratory found connector cleanliness to be significant.",
+        "Proposes a measurement of the far-end optical power to separate a fibre loss change from a transmitter or receiver change.",
+        "Explains that the fix is a budget change or an operational one, and that the margin must then be re-established rather than assumed."
+      ],
+      "minWords": 100,
+      "id": "telecommunications-fundamentals-tel-l9-b09"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "The measured attenuation was about 0.3 dB/km, with connector and bending losses on top.",
+        "Source spectral width drives the dispersion penalty: 2 nm for a laser against 319 nm for a tungsten bulb.",
+        "Single-mode carries one mode and is small; multi-mode carries many and is larger."
+      ],
+      "nextSteps": [
+        "Continue to Module 4, Lesson 10: the practical analysis of an optical link and a fusion splice.",
+        "Read the optical fibre laboratory report alongside this lesson."
+      ],
+      "id": "telecommunications-fundamentals-tel-l9-b10"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "tel-l9-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculated the attenuation per kilometre and the far-end power from measured data."
+        },
+        {
+          "competencyId": "C5.3",
+          "objectiveIds": [
+            "tel-l9-obj2",
+            "tel-l9-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Interpreted measured spectra and fibre structure and applied them to a link problem."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l9-b11"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Telecommunication Lab Transmission through optical fibers.pdf",
+          "identifier": "DOC-88234EBE350C (sha256 88234ebe350c8db7...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Transmission through optical fibres and the spectral characteristics of different light sources: the 1550 nm reference at 8.35 dBm, the 6.3 km, 8.5 km and 14.8 km spools, the per-kilometre attenuations, the source spectra with their FWHM values, and Wien's law applied to the sun."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 4.pdf",
+          "identifier": "DOC-7C952D7CCABF (sha256 7c952d7ccabfc2cd...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 4: modes, the Maxwell boundary-condition view, single-mode and multi-mode core dimensions and chromatic dispersion."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l9-b12"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Telecommunication Lab Transmission through optical fibers.pdf",
+      "identifier": "DOC-88234EBE350C (sha256 88234ebe350c8db7...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Transmission through optical fibres and the spectral characteristics of different light sources: the 1550 nm reference at 8.35 dBm, the 6.3 km, 8.5 km and 14.8 km spools, the per-kilometre attenuations, the source spectra with their FWHM values, and Wien's law applied to the sun."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 4.pdf",
+      "identifier": "DOC-7C952D7CCABF (sha256 7c952d7ccabfc2cd...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 4: modes, the Maxwell boundary-condition view, single-mode and multi-mode core dimensions and chromatic dispersion."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "tel-l9",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the Extension - Telecommunications and signal transmission strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Fibre attenuation per unit length",
+      "Chromatic dispersion and spectral width",
+      "Modal structure of single-mode and multi-mode fibre",
+      "Wien's displacement law"
+    ],
+    "educationalModels": [
+      "Uniform loss along the fibre",
+      "Black body approximation for the sun"
+    ],
+    "illustrativeData": [
+      "The spectra and attenuation figures are the measured values from the source laboratory report"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

@@ -1,0 +1,352 @@
+{
+  "id": "telecommunications-fundamentals-tel-l6",
+  "courseId": "telecommunications-fundamentals",
+  "moduleId": "tel-m3",
+  "title": "Modulation and Demodulation",
+  "subtitle": "Putting a message on a carrier, and getting it off again",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "tel-l5 Analogue-to-digital conversion"
+  ],
+  "objectives": [
+    {
+      "id": "tel-l6-obj1",
+      "statement": "Explain the purpose of modulation and the difference between amplitude, frequency and phase modulation.",
+      "kind": "know"
+    },
+    {
+      "id": "tel-l6-obj2",
+      "statement": "Calculate the bandwidth of an amplitude-modulated signal and identify its sidebands.",
+      "kind": "do"
+    },
+    {
+      "id": "tel-l6-obj3",
+      "statement": "Compare envelope detection with coherent detection and state the conditions each requires.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "A message moved onto a carrier",
+      "paragraphs": [
+        "Modulation is the process by which the amplitude, the frequency or the phase of a high-frequency signal is varied in accordance with the message. The source states this directly. The reason for doing it is that the channel decides what can be carried: a low-frequency message cannot be radiated over any distance, and a channel of any useful bandwidth will not pass the baseband message at all. Moving the message onto a carrier places it in a band where the channel will carry it, and it makes the radiated signal physically possible.",
+        "The carrier itself is s(t) = 2R cos(2 pi f_sig t + theta). The modulated signal has a spectrum, and the bandwidth of a signal is the width of the frequency band it occupies. The spectrum of a real-valued signal is symmetrical about zero, which is why negative frequencies appear in the analysis even though they do not exist physically; the source makes that point and notes that in every case where negative frequencies appear to exist there is a physical explanation. The practical consequence is that a modulated signal occupies twice the bandwidth of its message.",
+        "Demodulation reverses the process, and there are two ways of doing it. The envelope detector uses a diode and a filter; the source notes that the biggest advantage of this method is that it is cheap and simple, but that the demodulated signal is not an ideal sine wave, so it is imperfectly recovered, and that the output signal is significantly weaker. The coherent detector requires the receiver to know the carrier frequency in order to remove it properly, while for the diode circuit it is not essential. The amplitude modulation laboratory set exactly this comparison, using a 500 kHz carrier with a 1 kHz message and observing the single peak at the carrier and the expected sidebands at 499 kHz and 501 kHz."
+      ],
+      "keyPoints": [
+        "Modulation varies the amplitude, the frequency or the phase of a carrier in accordance with the message.",
+        "An amplitude-modulated signal occupies twice the message bandwidth.",
+        "Envelope detection is cheap but imperfect; coherent detection is better but needs the carrier frequency."
+      ],
+      "note": "The amplitude modulation laboratory measured a 1 kHz message on a 500 kHz carrier and compared the two demodulation methods.",
+      "id": "telecommunications-fundamentals-tel-l6-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Carrier",
+          "symbol": "c(t)",
+          "unit": "-",
+          "meaning": "The high-frequency signal that carries the message."
+        },
+        {
+          "term": "Sideband",
+          "symbol": "USB, LSB",
+          "unit": "-",
+          "meaning": "The spectral components either side of the carrier that carry the message."
+        },
+        {
+          "term": "Envelope detector",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A diode and filter arrangement that recovers the message from the envelope."
+        },
+        {
+          "term": "Coherent detector",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A demodulator that mixes the signal with a locally generated carrier."
+        },
+        {
+          "term": "Modulation index",
+          "symbol": "m",
+          "unit": "-",
+          "meaning": "For amplitude modulation, the ratio of the message amplitude to the carrier amplitude."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l6-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Single-sideband amplitude-modulated signal",
+      "symbol": "s(t)",
+      "expression": "s(t) = A_c [1 + m cos(2 pi f_m t)] cos(2 pi f_c t)",
+      "unit": "-",
+      "description": "An amplitude-modulated signal with carrier amplitude A_c, message frequency f_m and carrier frequency f_c.",
+      "kind": "relationship",
+      "assumptions": [
+        "The message is a single sinusoid.",
+        "Overmodulation is excluded, so m does not exceed 1."
+      ],
+      "id": "telecommunications-fundamentals-tel-l6-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Bandwidth and sidebands of an amplitude-modulated signal",
+      "given": [
+        {
+          "label": "Carrier frequency",
+          "value": "500 kHz"
+        },
+        {
+          "label": "Message frequency",
+          "value": "1 kHz"
+        },
+        {
+          "label": "Modulation index",
+          "value": "0.6"
+        }
+      ],
+      "unknown": "The sideband frequencies and the occupied bandwidth",
+      "method": [
+        "The upper sideband is at f_c + f_m = 500 + 1 = 501 kHz.",
+        "The lower sideband is at f_c - f_m = 500 - 1 = 499 kHz.",
+        "The occupied bandwidth is the distance between the sidebands: 501 - 499 = 2 kHz.",
+        "Check against the rule: the bandwidth is twice the message frequency, so 2 x 1 kHz = 2 kHz."
+      ],
+      "result": "Sidebands at 499 kHz and 501 kHz; occupied bandwidth 2 kHz",
+      "unitCheck": "Kilohertz throughout; the bandwidth is twice the message frequency.",
+      "assumptions": [
+        "The message is a single sinusoid; a broadband message would give a wider band.",
+        "The carrier amplitude is not modulated beyond the index, so no overmodulation distortion occurs."
+      ],
+      "limitations": [
+        "Real transmitters occupy more than the theoretical bandwidth because the modulator is not ideal and the spectrum is not perfectly bounded."
+      ],
+      "id": "telecommunications-fundamentals-tel-l6-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Amplitude modulation increases the power of the message.",
+          "correction": "It moves the message into a band the channel can carry. The average power of the transmitted signal is higher than that of the message alone, but no new information is created."
+        },
+        {
+          "claim": "The envelope detector reproduces the message exactly.",
+          "correction": "The laboratory report records that the demodulated signal was not an ideal sine wave and that the recovery was imperfect, with a significant power loss."
+        },
+        {
+          "claim": "Demodulation requires a local oscillator at the carrier frequency.",
+          "correction": "That is true of coherent detection. The envelope detector does not need to know the carrier frequency, which is its main advantage."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l6-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "tel-l6-q1",
+          "question": "A 1 kHz message amplitude-modulates a 500 kHz carrier. The occupied bandwidth is:",
+          "options": [
+            "1 kHz",
+            "2 kHz",
+            "500 kHz",
+            "501 kHz"
+          ],
+          "correctIndex": 1,
+          "explanation": "The sidebands lie at 499 kHz and 501 kHz, so the occupied bandwidth is 2 kHz, which is twice the message frequency.",
+          "hints": [
+            "The sidebands lie one message frequency either side of the carrier."
+          ],
+          "misconceptions": {
+            "0": "That is the message bandwidth alone, not the occupied bandwidth.",
+            "2": "That is the carrier frequency, not the width of the occupied band.",
+            "3": "That is the frequency of the upper sideband."
+          },
+          "assesses": [
+            "tel-l6-obj2"
+          ]
+        },
+        {
+          "id": "tel-l6-q2",
+          "question": "The envelope detector's main advantage over coherent detection is that:",
+          "options": [
+            "It gives a lower noise figure",
+            "It does not require the receiver to know the carrier frequency",
+            "It recovers the message exactly",
+            "It occupies a narrower bandwidth"
+          ],
+          "correctIndex": 1,
+          "explanation": "The laboratory report records that the demodulator needs to know the carrier frequency in order to remove it properly, while for the diode circuit it is not essential.",
+          "hints": [
+            "Think about what each demodulator needs to know about the carrier."
+          ],
+          "misconceptions": {
+            "0": "Neither method is characterised by its noise figure in this context.",
+            "2": "The report explicitly notes that the recovered signal was imperfect.",
+            "3": "The bandwidth is set by the modulation, not by the demodulator."
+          },
+          "assesses": [
+            "tel-l6-obj3"
+          ]
+        },
+        {
+          "id": "tel-l6-q3",
+          "question": "Frequency modulation differs from amplitude modulation because:",
+          "options": [
+            "The carrier amplitude is kept constant and the frequency is varied in accordance with the message",
+            "The carrier frequency is kept constant and the amplitude is varied",
+            "Both the amplitude and the frequency are varied together",
+            "No carrier is used"
+          ],
+          "correctIndex": 0,
+          "explanation": "The three analogue modulation types differ in which property of the carrier is varied: the amplitude, the frequency or the phase.",
+          "hints": [
+            "The names describe which property of the carrier carries the message."
+          ],
+          "misconceptions": {
+            "1": "That describes amplitude modulation.",
+            "2": "That is not one of the three analogue modulation types.",
+            "3": "All three use a carrier."
+          },
+          "assesses": [
+            "tel-l6-obj1"
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l6-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "The amplitude modulation laboratory found that the envelope detector recovered the message with a noticeably reduced amplitude compared with the message that went in, and that the recovered waveform was not a clean sine wave. Explain both observations and propose a way to improve the recovery.",
+      "assesses": [
+        "tel-l6-obj3",
+        "tel-l6-obj1"
+      ],
+      "criteria": [
+        "Explains the reduced amplitude: the envelope detector relies on the diode conducting on the peaks of the carrier and the filter discharging between them, so the envelope is drawn down below the true message level, and the laboratory records a significant power loss.",
+        "Explains the distortion: the diode's non-linear characteristic and the filter's time constant both distort the envelope, and the recovered waveform is therefore not a clean sine wave.",
+        "Proposes the remedy: a coherent detector, which mixes the received signal with a locally generated carrier at the same frequency and phase, and states that the receiver must therefore know the carrier frequency.",
+        "States the trade-off of the remedy: the coherent detector is more accurate but more complex, needs a local oscillator and a phase reference, and adds cost.",
+        "Proposes the alternative remedy of improving the envelope detector's time constant, and states the compromise: too fast and the carrier ripple passes through, too slow and the message is distorted."
+      ],
+      "minWords": 90,
+      "id": "telecommunications-fundamentals-tel-l6-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Modulation moves the message into a band the channel will carry.",
+        "An amplitude-modulated signal occupies twice the message bandwidth, with sidebands at f_c plus and minus f_m.",
+        "Envelope detection is simple but imperfect; coherent detection is accurate but needs the carrier."
+      ],
+      "nextSteps": [
+        "Continue to Module 3, Lesson 7: mixers, non-linearity and intermodulation.",
+        "Read the amplitude modulation laboratory report alongside this lesson."
+      ],
+      "id": "telecommunications-fundamentals-tel-l6-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "tel-l6-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculated the sidebands and the occupied bandwidth and checked against the rule."
+        },
+        {
+          "competencyId": "C5.3",
+          "objectiveIds": [
+            "tel-l6-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained two observed measurement results from the mechanism that produces them."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l6-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 4.pdf",
+          "identifier": "DOC-7C952D7CCABF (sha256 7c952d7ccabfc2cd...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 4: modulation, mixers and non-linear electronics; the carrier expression, the symmetry of the spectrum of a real signal and the bandwidth of a signal."
+        },
+        {
+          "author": "VECTOR source library",
+          "title": "Telecommunication Lab AM.pdf",
+          "identifier": "DOC-5376C7B69254 (sha256 5376c7b692541df9...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Amplitude modulation and demodulation laboratory: the 500 kHz carrier with the 1 kHz message, the sidebands at 499 and 501 kHz, and the comparison of envelope detection with coherent detection."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l6-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 4.pdf",
+      "identifier": "DOC-7C952D7CCABF (sha256 7c952d7ccabfc2cd...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 4: modulation, mixers and non-linear electronics; the carrier expression, the symmetry of the spectrum of a real signal and the bandwidth of a signal."
+    },
+    {
+      "author": "VECTOR source library",
+      "title": "Telecommunication Lab AM.pdf",
+      "identifier": "DOC-5376C7B69254 (sha256 5376c7b692541df9...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Amplitude modulation and demodulation laboratory: the 500 kHz carrier with the 1 kHz message, the sidebands at 499 and 501 kHz, and the comparison of envelope detection with coherent detection."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "tel-l6",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the Extension - Telecommunications and signal transmission strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Amplitude, frequency and phase modulation",
+      "Sidebands and occupied bandwidth",
+      "Envelope and coherent detection"
+    ],
+    "educationalModels": [
+      "Single-tone message",
+      "Ideal modulator with no overmodulation"
+    ],
+    "illustrativeData": [
+      "The laboratory figures are the measured values from the source laboratory report"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

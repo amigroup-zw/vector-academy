@@ -5,6 +5,8 @@ import course4Json from "../../content/courses/measurement-instrumentation.json"
 import course5Json from "../../content/courses/solar-pv-pilot.json";
 import course6Json from "../../content/courses/network-analysis-dc-phase2.json";
 import course7Json from "../../content/courses/electronic-components.json";
+import course8Json from "../../content/courses/microcontrollers-embedded.json";
+import course9Json from "../../content/courses/telecommunications-fundamentals.json";
 import subjectRegisterJson from "../../content/subjects/vector-subjects.json";
 import { CourseSchema } from "../../schemas/course";
 import type { Course } from "../../schemas/course";
@@ -17,6 +19,8 @@ export const courseJsons = [
   course5Json,
   course6Json,
   course7Json,
+  course8Json,
+  course9Json,
 ];
 
 export const courses: Course[] = courseJsons.map((c) => CourseSchema.parse(c) as unknown as Course);
@@ -168,6 +172,22 @@ export const pathways: PathwayStage[] = [
     courseId: "solar-pv-pilot",
     level: 2,
   },
+  {
+    id: "stage-11-microcontrollers",
+    title: "Stage 11 — Microcontrollers and Embedded Systems",
+    description: "Digital logic, sequential design, hardware description, microcontroller architecture, low-power design and the ARM family.",
+    moduleIds: ["mcu-m1", "mcu-m2", "mcu-m3", "mcu-m4", "mcu-m5"],
+    courseId: "microcontrollers-embedded",
+    level: 6,
+  },
+  {
+    id: "stage-12-telecommunications",
+    title: "Stage 12 — Fundamentals of Telecommunications",
+    description: "Information and coding, the channel, modulation, multiple access, cellular operation and optical transmission.",
+    moduleIds: ["tel-m1", "tel-m2", "tel-m3", "tel-m4", "tel-m5"],
+    courseId: "telecommunications-fundamentals",
+    level: 2,
+  },
 ];
 
 /* ---------------------------------------------------------------------------
@@ -208,7 +228,7 @@ export const engineeringCompetencies: Competency[] = [
     name: "Explain voltage, current, resistance, power and energy, and apply Ohm's law and the power equations to DC circuits.",
     domain: "Electrical science & analysis",
     status: "not_started",
-    knowledgeRefs: ["ef-l2", "ef-l3", "na-l1", "dc2-l1", "cmp-l1"],
+    knowledgeRefs: ["ef-l2", "ef-l3", "na-l1", "dc2-l1", "cmp-l1", "mcu-l1", "mcu-l2"],
     simulatedSources: [],
     requiresVerifiedPerformance: false,
   },
@@ -217,7 +237,7 @@ export const engineeringCompetencies: Competency[] = [
     name: "Analyse series, parallel and series-parallel DC circuits, including equivalent resistance and division of voltage, current and power.",
     domain: "Electrical science & analysis",
     status: "not_started",
-    knowledgeRefs: ["ef-l3", "ef-l4", "na-l2", "dc2-l2"],
+    knowledgeRefs: ["ef-l3", "ef-l4", "na-l2", "dc2-l2", "cmp-l6"],
     simulatedSources: [],
     requiresVerifiedPerformance: false,
   },
@@ -226,7 +246,7 @@ export const engineeringCompetencies: Competency[] = [
     name: "Apply electrical mathematics — units, transposition, ratios, graphs and trigonometry — to circuit and measurement problems.",
     domain: "Electrical science & analysis",
     status: "not_started",
-    knowledgeRefs: ["na-l4", "cmp-l1", "cmp-l2", "cmp-l6"],
+    knowledgeRefs: ["na-l4", "cmp-l1", "cmp-l2", "cmp-l6", "mcu-l10", "tel-l3"],
     simulatedSources: [],
     requiresVerifiedPerformance: false,
   },
@@ -262,7 +282,7 @@ export const engineeringCompetencies: Competency[] = [
     name: "Explain discrete and analogue sensors, signal types and basic signal-loop behaviour, and select an appropriate interface.",
     domain: "Components & equipment",
     status: "not_started",
-    knowledgeRefs: ["cmp-l10", "cmp-l11", "cmp-l12", "mi-l7", "mi-l8", "mi-l9"],
+    knowledgeRefs: ["cmp-l10", "cmp-l11", "cmp-l12", "mi-l7", "mi-l8", "mi-l9", "tel-l2"],
     simulatedSources: [],
     requiresVerifiedPerformance: false,
   },
@@ -334,7 +354,7 @@ export const engineeringCompetencies: Competency[] = [
     name: "Select an appropriate instrument, function and range for a measurement task.",
     domain: "Measurement & instrumentation",
     status: "not_started",
-    knowledgeRefs: ["mi-l1", "mi-l2", "mi-l3"],
+    knowledgeRefs: ["mi-l1", "mi-l2", "mi-l3", "tel-l10"],
     simulatedSources: [],
     requiresVerifiedPerformance: false,
   },
@@ -352,7 +372,7 @@ export const engineeringCompetencies: Competency[] = [
     name: "Interpret measurement results, accounting for loading, lead resistance, range and basic uncertainty.",
     domain: "Measurement & instrumentation",
     status: "not_started",
-    knowledgeRefs: ["ef-l5", "mi-l6", "cmp-l13"],
+    knowledgeRefs: ["ef-l5", "mi-l6", "cmp-l13", "mcu-l9", "tel-l4", "tel-l9", "tel-l10"],
     simulatedSources: [],
     requiresVerifiedPerformance: false,
   },
@@ -379,7 +399,7 @@ export const engineeringCompetencies: Competency[] = [
     name: "Apply a systematic fault-finding method: gather symptoms, form hypotheses, select tests, record evidence and conclude.",
     domain: "Fault diagnosis & repair",
     status: "not_started",
-    knowledgeRefs: ["ef-l8", "ef-l9", "dc2-l8", "pv-pilot-l3"],
+    knowledgeRefs: ["ef-l8", "ef-l9", "dc2-l8", "pv-pilot-l3", "mcu-l11", "tel-l8"],
     simulatedSources: ["lamp-12v-open-fuse"],
     requiresVerifiedPerformance: false,
   },
@@ -388,7 +408,7 @@ export const engineeringCompetencies: Competency[] = [
     name: "Diagnose open-circuit, short-circuit and earth-fault conditions using measurement evidence.",
     domain: "Fault diagnosis & repair",
     status: "not_started",
-    knowledgeRefs: ["ef-l10", "dc2-l9", "cmp-l6"],
+    knowledgeRefs: ["ef-l10", "dc2-l9", "cmp-l6", "mcu-l11", "tel-l9"],
     simulatedSources: ["lamp-12v-open-fuse"],
     requiresVerifiedPerformance: false,
   },
@@ -424,7 +444,7 @@ export const engineeringCompetencies: Competency[] = [
     name: "Communicate technical findings clearly in writing and verbally to technical and non-technical audiences.",
     domain: "Professional practice",
     status: "not_started",
-    knowledgeRefs: ["cmp-l13", "na-l8"],
+    knowledgeRefs: ["cmp-l13", "na-l8", "mcu-l6", "mcu-l13", "tel-l10", "tel-l11"],
     simulatedSources: [],
     requiresVerifiedPerformance: false,
   },

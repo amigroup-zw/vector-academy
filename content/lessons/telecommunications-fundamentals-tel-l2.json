@@ -1,0 +1,338 @@
+{
+  "id": "telecommunications-fundamentals-tel-l2",
+  "courseId": "telecommunications-fundamentals",
+  "moduleId": "tel-m1",
+  "title": "The Telecommunication System and Its Terminology",
+  "subtitle": "The block diagram every telecommunication system shares",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "tel-l1 What telecommunication is"
+  ],
+  "objectives": [
+    {
+      "id": "tel-l2-obj1",
+      "statement": "Label the blocks of a telecommunication system and describe the function of each.",
+      "kind": "know"
+    },
+    {
+      "id": "tel-l2-obj2",
+      "statement": "Distinguish source coding, channel coding and encryption by what each achieves.",
+      "kind": "do"
+    },
+    {
+      "id": "tel-l2-obj3",
+      "statement": "Explain why a modem is needed and what it does.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "The same blocks, whatever the technology",
+      "paragraphs": [
+        "Every telecommunication system, whatever it carries, has the same structure. At the source there is an information source, a source encoder that removes redundancy, possibly an encryptor, then a channel encoder that adds redundancy deliberately, then a modulator that converts the digital stream into a signal the channel can carry. The channel is followed by the demodulator, the channel decoder, the decryptor and the source decoder, which recovers the information for the destination. The order matters: compression is done before encryption, because encryption destroys the structure that compression exploits, and channel coding is done last so that it protects the whole chain.",
+        "The two kinds of coding do opposite things and are the most commonly confused pair. Data compression is used to decrease the amount of transmitted data without a significant decrease of transmitted information. Quantitative compression is lossless and uses the redundancy of the information source. Qualitative compression is lossy, and takes benefit of the limited resolution of human senses; JPEG is the standard example. Channel coding does the reverse: it introduces redundancy that is later used to detect and correct errors introduced by the channel.",
+        "Encryption is a separate function again, and it is not coding in the technical sense. Its purpose is to make the content of the information unreadable to anyone who does not hold the key, so the algorithm is assumed to be common knowledge and the key is what is secret. A modem is the block that converts between the digital representation the computer works with and the analogue signal the channel carries, and its name records that it modulates and demodulates. The important point for system design is that every block in the chain has to be specified, and each one costs bandwidth, power, latency or complexity."
+      ],
+      "keyPoints": [
+        "Compression comes before encryption; channel coding comes last, to protect everything.",
+        "Compression removes redundancy to save bandwidth; channel coding adds redundancy to survive the channel.",
+        "A modem converts between the digital domain and the signal the channel carries."
+      ],
+      "note": "The source lecture sets out the block diagram and the terminology that goes with it.",
+      "id": "telecommunications-fundamentals-tel-l2-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Terms and symbols",
+      "terms": [
+        {
+          "term": "Source encoder",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Removes redundancy from the source to reduce the data to be sent."
+        },
+        {
+          "term": "Channel encoder",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Adds redundancy deliberately so that errors can be detected and corrected."
+        },
+        {
+          "term": "Modulator",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Converts the digital stream into a signal the channel can carry."
+        },
+        {
+          "term": "Encryption",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Makes the content unreadable without the key; the algorithm is assumed public, the key is secret."
+        },
+        {
+          "term": "Bit rate",
+          "symbol": "R_b",
+          "unit": "bit/s",
+          "meaning": "The rate at which information bits are carried."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l2-b02"
+    },
+    {
+      "type": "equation",
+      "heading": "Bit rate and symbol rate",
+      "symbol": "R_b",
+      "expression": "R_b = R_s * log2(M)",
+      "unit": "bit/s",
+      "description": "The information bit rate carried by a signal of symbol rate R_s using M distinct symbols.",
+      "kind": "relationship",
+      "assumptions": [
+        "The symbols carry log2(M) bits each, which requires an ideal mapper.",
+        "The modulation is used at the nominal symbol rate with no coding overhead or signalling overhead included."
+      ],
+      "id": "telecommunications-fundamentals-tel-l2-b03"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Bit rate of a coded transmission",
+      "given": [
+        {
+          "label": "Symbol rate",
+          "value": "1200 baud"
+        },
+        {
+          "label": "Constellation size",
+          "value": "16 symbols"
+        },
+        {
+          "label": "Channel coding rate",
+          "value": "1/2"
+        }
+      ],
+      "unknown": "The information bit rate at the source",
+      "method": [
+        "Bits per symbol: log2(16) = 4 bits per symbol.",
+        "Bit rate at the channel: 1200 x 4 = 4800 bit/s.",
+        "The encoder adds one redundancy bit for each information bit, so half of the transmitted bits are information.",
+        "Information rate: 4800 x (1/2) = 2400 bit/s."
+      ],
+      "result": "2400 bit/s of information",
+      "unitCheck": "Baud times bits per symbol gives bit per second; the coding rate is dimensionless.",
+      "assumptions": [
+        "The constellation is used at its nominal rate.",
+        "No framing, synchronisation or signalling overhead is included."
+      ],
+      "limitations": [
+        "A real system also carries synchronisation and protocol overhead, so the usable information rate is lower again."
+      ],
+      "id": "telecommunications-fundamentals-tel-l2-b04"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Encryption and compression do the same thing.",
+          "correction": "Compression reduces the data for efficiency; encryption makes it unreadable for security. One removes redundancy and the other conceals it."
+        },
+        {
+          "claim": "Channel coding reduces the amount of data sent.",
+          "correction": "It increases it. The redundancy it adds is what makes the errors correctable."
+        },
+        {
+          "claim": "Encryption should be applied before compression so that the compressed data is hidden.",
+          "correction": "Encryption destroys the redundancy that compression relies on, so the order is compression first and encryption after."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l2-b05"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "tel-l2-q1",
+          "question": "Channel coding is used to:",
+          "options": [
+            "Reduce the amount of data to be transmitted",
+            "Introduce redundancy so that errors introduced by the channel can be detected and corrected",
+            "Make the content of the information unreadable",
+            "Reduce the bandwidth needed by the modulator"
+          ],
+          "correctIndex": 1,
+          "explanation": "Channel coding adds redundancy deliberately, and that redundancy is what allows the receiver to detect and correct errors.",
+          "hints": [
+            "Compare the purpose of the three functions: compression, encryption and channel coding."
+          ],
+          "misconceptions": {
+            "0": "That is the purpose of source coding.",
+            "2": "That is the purpose of encryption.",
+            "3": "It usually increases the bandwidth needed."
+          },
+          "assesses": [
+            "tel-l2-obj2"
+          ]
+        },
+        {
+          "id": "tel-l2-q2",
+          "question": "A 16-state constellation is sent at 1200 baud with a rate-1/2 channel code. The information bit rate is:",
+          "options": [
+            "2400 bit/s",
+            "4800 bit/s",
+            "9600 bit/s",
+            "1200 bit/s"
+          ],
+          "correctIndex": 0,
+          "explanation": "16 symbols carry 4 bits each, so 1200 x 4 = 4800 bit/s on the channel. A rate-1/2 code sends one information bit per two transmitted bits, so the information rate is 2400 bit/s.",
+          "hints": [
+            "First find the bits per symbol, then apply the coding rate.",
+            "log2(16) = 4; 1200 x 4 = 4800; a rate-1/2 code halves the information rate."
+          ],
+          "misconceptions": {
+            "1": "4800 bit/s is the rate on the channel, before the coding overhead.",
+            "2": "9600 bit/s would be the result of forgetting the coding rate entirely and doubling.",
+            "3": "1200 bit/s would be the case if the symbols carried only one bit."
+          },
+          "assesses": [
+            "tel-l2-obj3"
+          ]
+        },
+        {
+          "id": "tel-l2-q3",
+          "question": "In a telecommunication system the order of the blocks at the transmitter is:",
+          "options": [
+            "Channel coding, then compression, then encryption, then modulation",
+            "Compression, then encryption, then channel coding, then modulation",
+            "Encryption, then channel coding, then compression, then modulation",
+            "Modulation, then compression, then encryption, then channel coding"
+          ],
+          "correctIndex": 1,
+          "explanation": "Compression exploits the structure of the information, so it must come before encryption. Channel coding protects everything, so it comes after encryption and before modulation.",
+          "hints": [
+            "Think about which step destroys the structure that another step depends on."
+          ],
+          "misconceptions": {
+            "0": "Channel coding must be last of the coding steps so that it protects the whole chain.",
+            "2": "Encryption before compression would leave nothing for the compressor to exploit.",
+            "3": "Modulation is the last step at the transmitter because it produces the signal for the channel."
+          },
+          "assesses": [
+            "tel-l2-obj1"
+          ]
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l2-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "A design proposes to encrypt the data first and then apply lossless compression, in order to protect the source representation. Identify the problem with the proposal and describe what you would do instead, including what you would need to tell the client about the trade-off.",
+      "assesses": [
+        "tel-l2-obj2",
+        "tel-l2-obj1"
+      ],
+      "criteria": [
+        "Explains that encryption destroys the statistical redundancy that lossless compression exploits, so compressing the encrypted stream achieves little or nothing.",
+        "States the correct order: compress, then encrypt, then channel code, then modulate.",
+        "Explains that if the confidentiality requirement is that strong, then compression before encryption still reveals information through the compressed length, which is a residual disclosure that should be mentioned.",
+        "Considers the alternative of encrypting at the application layer after compression but before transmission, or using an authenticated encryption mode that does not change the length of the data.",
+        "States the trade-off to the client: compression saves bandwidth, which costs processing and adds a dependency between the compressor and the decompressor."
+      ],
+      "minWords": 90,
+      "id": "telecommunications-fundamentals-tel-l2-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Compression, then encryption, then channel coding, then modulation.",
+        "Compression removes redundancy; channel coding adds it; encryption conceals it.",
+        "R_b = R_s log2(M), before coding and overheads."
+      ],
+      "nextSteps": [
+        "Continue to Module 2, Lesson 3: information, entropy and compression.",
+        "Draw the block diagram of a system you have worked with."
+      ],
+      "id": "telecommunications-fundamentals-tel-l2-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "tel-l2-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Calculated the information bit rate through a coded transmission."
+        },
+        {
+          "competencyId": "C6.1",
+          "objectiveIds": [
+            "tel-l2-obj1",
+            "tel-l2-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Reasoned about the order of the processing chain and explained why the proposed order fails."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l2-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "author": "VECTOR source library",
+          "title": "Lecture 2.pdf",
+          "identifier": "DOC-ABE9F1D3E5B3 (sha256 abe9f1d3e5b3fdaf...)",
+          "access": "library",
+          "verified": "full-text-verified",
+          "note": "Fundamentals of Telecommunication, lecture 2: elements of the telecommunication system, the block diagram, data compression, encryption and channel coding."
+        }
+      ],
+      "id": "telecommunications-fundamentals-tel-l2-b10"
+    }
+  ],
+  "references": [
+    {
+      "author": "VECTOR source library",
+      "title": "Lecture 2.pdf",
+      "identifier": "DOC-ABE9F1D3E5B3 (sha256 abe9f1d3e5b3fdaf...)",
+      "access": "library",
+      "verified": "full-text-verified",
+      "note": "Fundamentals of Telecommunication, lecture 2: elements of the telecommunication system, the block diagram, data compression, encryption and channel coding."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "tel-l2",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "note": "Authored for the VECTOR programme from the Extension - Telecommunications and signal transmission strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Block structure of a telecommunication system",
+      "Distinction between source coding, channel coding and encryption",
+      "Bit rate and symbol rate relationship"
+    ],
+    "educationalModels": [
+      "Ideal mapper carrying log2(M) bits per symbol",
+      "No overheads included in the rate calculation"
+    ],
+    "illustrativeData": [
+      "The coded transmission figures are illustrative teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}
