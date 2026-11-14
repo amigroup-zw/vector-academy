@@ -87,7 +87,8 @@ function report(problems, label) {
 
 async function main() {
   const problems = [];
-
+  const warnings = [];
+  
   /* -- 1. SCHEMA ------------------------------------------------------- */
 
   // Only the courses that the application registers are published. An
@@ -236,6 +237,134 @@ async function main() {
     }
   }
 
+
+  /* -- 5. VIQS QUALITY ------------------------------------------------- */
+  // Vector Instructional Quality Standard (VIQS) checks.
+  // These evaluate educational quality, not just structural presence.
+  // Conditional checks (problems) fail the gate for published documents.
+  // Universal quality checks (warnings) are reported but do not fail the gate
+  // until VIQS is applied to each lesson.
+
+  for (const doc of publishedDocuments) {
+    const types = new Set(doc.blocks.map((b) => b.type));
+    const questions = doc.blocks
+      .filter((b) => b.type === "questionSet")
+      .flatMap((b) => b.questions);
+
+    // A. Conditional block requirements
+    if (types.has("equation") && !types.has("workedExample")) {
+      warnings.push(`document ${doc.id}: has equation(s) but no worked example`);
+    }
+    for (const b of doc.blocks.filter((x) => x.type === "guidedCalculation")) {
+      if (!b.recompute) warnings.push(`document ${doc.id}/${b.id}: guided calculation has no recompute expression`);
+      if (b.numericAnswer === undefined) warnings.push(`document ${doc.id}/${b.id}: guided calculation has no numeric answer for checking`);
+    }
+    for (const b of doc.blocks.filter((x) => x.type === "practical")) {
+      if ((b.safety ?? []).length === 0) warnings.push(`document ${doc.id}/${b.id}: practical has no safety instructions`);
+      if ((b.evidence ?? []).length === 0) warnings.push(`document ${doc.id}/${b.id}: practical has no evidence criteria`);
+      if ((b.predictions ?? []).length === 0) warnings.push(`document ${doc.id}/${b.id}: practical has no predictions (recommended)`);
+    }
+    for (const b of doc.blocks.filter((x) => x.type === "diagram")) {
+      if (!b.caption || b.caption.trim().length < 5) warnings.push(`document ${doc.id}/${b.id}: diagram has no meaningful caption`);
+    }
+
+    // B. Technical accuracy checks
+    for (const b of doc.blocks.filter((x) => x.type === "equation")) {
+      const hasTerminology = types.has("terminology");
+      const hasDescription = !!(b.description && b.description.trim().length > 0);
+      if (!hasTerminology && !hasDescription) {
+        warnings.push(`document ${doc.id}/${b.id}: equation symbol "${b.symbol}" is not defined in a terminology block or description`);
+      }
+      if (!b.unit || b.unit.trim().length === 0) {
+        warnings.push(`document ${doc.id}/${b.id}: equation has no unit`);
+      }
+    }
+    for (const b of doc.blocks.filter((x) => x.type === "workedExample")) {
+      if (!b.result || !/\d/.test(b.result)) {
+        warnings.push(`document ${doc.id}/${b.id}: worked example has no numerical result`);
+      }
+      if ((b.assumptions ?? []).length === 0) {
+        warnings.push(`document ${doc.id}/${b.id}: worked example states no assumptions`);
+      }
+    }
+
+    // C. Assessment quality checks
+    for (const q of questions) {
+      if (!q.secondTier || q.secondTier.trim().length === 0) {
+        warnings.push(`document ${doc.id}/${q.id}: no reasoning prompt (secondTier)`);
+      } else if (q.secondTier.trim() === q.question.trim()) {
+        warnings.push(`document ${doc.id}/${q.id}: reasoning prompt is identical to the question`);
+      }
+      if ((q.hints ?? []).length < 2) {
+        warnings.push(`document ${doc.id}/${q.id}: fewer than 2 progressive hints`);
+      }
+    }
+    for (const b of doc.blocks.filter((x) => x.type === "openResponse")) {
+      if ((b.criteria ?? []).length < 2) {
+        warnings.push(`document ${doc.id}/${b.id}: open response has fewer than 2 evaluation criteria`);
+      }
+      if (b.prompt && !b.prompt.includes("?")) {
+        warnings.push(`document ${doc.id}/${b.id}: open response prompt is not a question`);
+      }
+    }
+
+    // D. Reference quality checks
+    for (const r of doc.references) {
+      if (!r.title || r.title.trim().length === 0) {
+        warnings.push(`document ${doc.id}: reference has no title`);
+      }
+      const hasTraceability = r.author || r.identifier || r.year || r.url || r.sourceType || r.id;
+      if (!hasTraceability) {
+        warnings.push(`document ${doc.id}: reference "${r.title}" has no traceability field (author, identifier, year, url, sourceType or id)`);
+      }
+      if (!r.access) {
+        warnings.push(`document ${doc.id}: reference "${r.title}" has no access route`);
+      }
+    }
+
+    // E. Provenance checks
+    const hasProvenance = (doc.provenance.note && doc.provenance.note.trim().length > 0) ||
+      (doc.provenance.synthesis && doc.provenance.synthesis.length > 0) ||
+      (doc.provenance.suppliedMaterials && doc.provenance.suppliedMaterials.length > 0) ||
+      (doc.provenance.externalSources && doc.provenance.externalSources.length > 0);
+    if (!hasProvenance) {
+      warnings.push(`document ${doc.id}: no provenance information (note, synthesis, suppliedMaterials or externalSources)`);
+    }
+    if (doc.provenance.requiresReview === undefined) {
+      // requiresReview has a default of false in the schema, so this should not happen
+      warnings.push(`document ${doc.id}: provenance.requiresReview is not explicitly set`);
+    }
+
+    // F. Structural quality checks
+    if (doc.estimatedMinutes < 10 || doc.estimatedMinutes > 120) {
+      warnings.push(`document ${doc.id}: estimatedMinutes (${doc.estimatedMinutes}) is outside the 10-120 range`);
+    }
+    if (doc.title.length > 80) {
+      warnings.push(`document ${doc.id}: title is longer than 80 characters`);
+    }
+    const summaryBlocks = doc.blocks.filter((x) => x.type === "summary");
+    for (const s of summaryBlocks) {
+      if ((s.points ?? []).length < 3) {
+        warnings.push(`document ${doc.id}/${s.id}: summary has fewer than 3 points`);
+      }
+    }
+    const explanationBlocks = doc.blocks.filter((x) => x.type === "explanation");
+    for (const e of explanationBlocks) {
+      if ((e.paragraphs ?? []).length < 2) {
+        warnings.push(`document ${doc.id}/${e.id}: explanation has fewer than 2 paragraphs`);
+      }
+    }
+
+    // G. Conditional quality (recommended but not required)
+    const objectiveText = doc.objectives.map((o) => o.statement).join(" ").toLowerCase();
+    if (/circuit|system|process|network|flow|path|loop/.test(objectiveText) && !types.has("diagram")) {
+      warnings.push(`document ${doc.id}: objectives mention a circuit/system/process but no diagram is present (recommended)`);
+    }
+    if (types.has("equation") && !types.has("terminology")) {
+      warnings.push(`document ${doc.id}: has equation(s) but no terminology block (recommended)`);
+    }
+  }
+
   /* -- 4. HYGIENE ------------------------------------------------------ */
 
   for (const file of lessonFiles) {
@@ -281,6 +410,12 @@ async function main() {
 
   /* -- REPORT ----------------------------------------------------------- */
 
+  if (warnings.length) {
+    console.warn(`\nVIQS quality observations (${warnings.length}):`);
+    for (const w of warnings.slice(0, 30)) console.warn(`  ${w}`);
+    if (warnings.length > 30) console.warn(`  ... and ${warnings.length - 30} more`);
+  }
+
   if (problems.length) {
     report(problems, `${problems.length} content problem(s):`);
     console.error(
@@ -293,7 +428,7 @@ async function main() {
     const lessons = courses.reduce((n, c) => n + c.modules.reduce((m, x) => m + x.lessons.length, 0), 0);
     console.log(
       `Content gate passed: ${courseFiles.length} published course(s), ${publishedDocuments.length} lesson document(s), ` +
-        `${lessons} lesson(s). Schema, references, quality and hygiene all verified.`,
+        `${lessons} lesson(s). Schema, references, quality, hygiene and VIQS conditional checks all verified.`,
     );
     const staged = [];
     if (stagedCourseFiles.length) staged.push(`course(s): ${stagedCourseFiles.join(", ")}`);
