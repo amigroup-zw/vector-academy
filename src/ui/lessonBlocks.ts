@@ -389,6 +389,85 @@ function diagramSvg(kind: string): string {
           <text x="320" y="330" text-anchor="middle" fill="#9fe3b8" font-size="10" font-weight="600">Solving: 36 - 4V_A = V_A, so V_A = 7.2 V, I_R2 = 7.2/6 = 1.2 A. Verified.</text>
         </svg>`;
 
+    case "safe-isolation-sequence":
+      return `
+        <svg viewBox="0 0 640 420" role="img" aria-label="Safe isolation sequence: identify, isolate, secure, verify">
+          <defs>
+            <marker id="arrow-down" markerWidth="8" markerHeight="6" refX="4" refY="6" orient="auto">
+              <polygon points="0 0, 8 0, 4 6" fill="var(--slate-500)" />
+            </marker>
+          </defs>
+
+          <!-- Title -->
+          <text x="320" y="24" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="600">Safe isolation sequence</text>
+          <text x="320" y="40" text-anchor="middle" fill="var(--slate-400)" font-size="10">Each step must be completed before proceeding to the next. Verification is the decisive step.</text>
+
+          <!-- Step 1: Identify -->
+          <rect x="220" y="55" width="200" height="45" rx="8" fill="rgba(0,166,199,0.12)" stroke="var(--cyan)" stroke-width="2" />
+          <text x="320" y="75" text-anchor="middle" fill="var(--cyan)" font-size="12" font-weight="600">1. IDENTIFY</text>
+          <text x="320" y="92" text-anchor="middle" fill="var(--slate-400)" font-size="9">Identify the supply, equipment and work area</text>
+          <path d="M320 100 L320 115" stroke="var(--slate-500)" stroke-width="2" marker-end="url(#arrow-down)" />
+
+          <!-- Step 2: Isolate -->
+          <rect x="220" y="115" width="200" height="45" rx="8" fill="rgba(242,169,0,0.12)" stroke="var(--signal-amber)" stroke-width="2" />
+          <text x="320" y="135" text-anchor="middle" fill="var(--signal-amber)" font-size="12" font-weight="600">2. ISOLATE</text>
+          <text x="320" y="152" text-anchor="middle" fill="var(--slate-400)" font-size="9">Open the switch / disconnect the supply</text>
+          <path d="M320 160 L320 175" stroke="var(--slate-500)" stroke-width="2" marker-end="url(#arrow-down)" />
+
+          <!-- Step 3: Secure -->
+          <rect x="220" y="175" width="200" height="45" rx="8" fill="rgba(63,191,122,0.12)" stroke="#3fbf7a" stroke-width="2" />
+          <text x="320" y="195" text-anchor="middle" fill="#9fe3b8" font-size="12" font-weight="600">3. SECURE</text>
+          <text x="320" y="212" text-anchor="middle" fill="var(--slate-400)" font-size="9">Lock, tag, or otherwise secure the isolation</text>
+          <path d="M320 220 L320 235" stroke="var(--slate-500)" stroke-width="2" marker-end="url(#arrow-down)" />
+
+          <!-- Step 4: Verify (highlighted) -->
+          <rect x="200" y="235" width="240" height="55" rx="8" fill="rgba(220,38,38,0.12)" stroke="var(--error, #dc2626)" stroke-width="3" />
+          <text x="320" y="258" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="700">4. VERIFY</text>
+          <text x="320" y="275" text-anchor="middle" fill="var(--slate-400)" font-size="9">Prove-test-prove: test tester, test circuit, test tester</text>
+          <text x="320" y="287" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="600">THE DECISIVE STEP</text>
+          <path d="M320 290 L320 305" stroke="var(--slate-500)" stroke-width="2" marker-end="url(#arrow-down)" />
+
+          <!-- Step 5: Work -->
+          <rect x="220" y="305" width="200" height="45" rx="8" fill="rgba(0,166,199,0.12)" stroke="var(--cyan)" stroke-width="2" />
+          <text x="320" y="325" text-anchor="middle" fill="var(--cyan)" font-size="12" font-weight="600">5. WORK</text>
+          <text x="320" y="342" text-anchor="middle" fill="var(--slate-400)" font-size="9">Perform the task (resistance/continuity testing)</text>
+          <path d="M320 350 L320 365" stroke="var(--slate-500)" stroke-width="2" marker-end="url(#arrow-down)" />
+
+          <!-- Step 6: Restore -->
+          <rect x="220" y="365" width="200" height="45" rx="8" fill="rgba(63,191,122,0.12)" stroke="#3fbf7a" stroke-width="2" />
+          <text x="320" y="385" text-anchor="middle" fill="#9fe3b8" font-size="12" font-weight="600">6. RESTORE</text>
+          <text x="320" y="402" text-anchor="middle" fill="var(--slate-400)" font-size="9">Re-energise only after work is complete and safe</text>
+
+          <!-- Left side notes -->
+          <text x="100" y="78" text-anchor="middle" fill="var(--slate-400)" font-size="9">Know the supply</text>
+          <text x="100" y="92" text-anchor="middle" fill="var(--slate-400)" font-size="9">and equipment</text>
+          <text x="100" y="138" text-anchor="middle" fill="var(--slate-400)" font-size="9">Open switch /</text>
+          <text x="100" y="152" text-anchor="middle" fill="var(--slate-400)" font-size="9">disconnect</text>
+          <text x="100" y="198" text-anchor="middle" fill="var(--slate-400)" font-size="9">Lock / tag /</text>
+          <text x="100" y="212" text-anchor="middle" fill="var(--slate-400)" font-size="9">secure</text>
+          <text x="100" y="260" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="600">Prove tester</text>
+          <text x="100" y="274" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="600">Test circuit</text>
+          <text x="100" y="288" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="600">Prove tester</text>
+          <text x="100" y="328" text-anchor="middle" fill="var(--slate-400)" font-size="9">Resistance/</text>
+          <text x="100" y="342" text-anchor="middle" fill="var(--slate-400)" font-size="9">continuity work</text>
+          <text x="100" y="388" text-anchor="middle" fill="var(--slate-400)" font-size="9">Controlled</text>
+          <text x="100" y="402" text-anchor="middle" fill="var(--slate-400)" font-size="9">restoration</text>
+
+          <!-- Right side notes -->
+          <text x="540" y="78" text-anchor="middle" fill="var(--slate-400)" font-size="9">Know all sources</text>
+          <text x="540" y="92" text-anchor="middle" fill="var(--slate-400)" font-size="9">including auxiliaries</text>
+          <text x="540" y="138" text-anchor="middle" fill="var(--slate-400)" font-size="9">Switch position</text>
+          <text x="540" y="152" text-anchor="middle" fill="var(--slate-400)" font-size="9">is not proof</text>
+          <text x="540" y="198" text-anchor="middle" fill="var(--slate-400)" font-size="9">Prevent</text>
+          <text x="540" y="212" text-anchor="middle" fill="var(--slate-400)" font-size="9">re-energisation</text>
+          <text x="540" y="260" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="600">Tester could</text>
+          <text x="540" y="274" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="600">be faulty</text>
+          <text x="540" y="328" text-anchor="middle" fill="var(--slate-400)" font-size="9">Only after</text>
+          <text x="540" y="342" text-anchor="middle" fill="var(--slate-400)" font-size="9">verification</text>
+          <text x="540" y="388" text-anchor="middle" fill="var(--slate-400)" font-size="9">Handover and</text>
+          <text x="540" y="402" text-anchor="middle" fill="var(--slate-400)" font-size="9">documentation</text>
+        </svg>`;
+
 case "ohms-law-analogy":
       return `
         <svg viewBox="0 0 640 220" role="img" aria-label="Analogy for voltage, current and resistance">
