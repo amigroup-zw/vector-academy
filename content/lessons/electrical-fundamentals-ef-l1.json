@@ -99,6 +99,14 @@
       ]
     },
     {
+      "id": "ef1-b14",
+      "type": "diagram",
+      "heading": "The circuit under investigation",
+      "kind": "ohms-law-circuit",
+      "caption": "A 12 V source, a switch and a lamp in a single closed loop. Conventional current flows from the positive terminal, through the switch and lamp, and back to the negative terminal. The ammeter (A) is placed in series so that the same current flows through it as through the lamp.",
+      "description": "The switch is shown closed. Opening it breaks the loop at one point and stops the current everywhere in the path. The ammeter must be in series; placing it in parallel would create a short circuit."
+    },
+    {
       "id": "ef1-b05",
       "type": "equation",
       "heading": "Current as the rate of charge flow",
@@ -148,6 +156,85 @@
       "limitations": [
         "A real lamp current is not perfectly steady during warm-up; this is a model."
       ]
+    },
+    {
+      "id": "ef1-b15",
+      "type": "guidedCalculation",
+      "heading": "Guided practice: charge, current and time",
+      "prompt": "A lamp draws a steady current of 0.50 A for 420 s. How much charge passes through the filament? Change the current or the time to see how the charge responds.",
+      "inputs": [
+        {
+          "key": "I",
+          "label": "Current I",
+          "value": 0.5,
+          "unit": "A"
+        },
+        {
+          "key": "t",
+          "label": "Time t",
+          "value": 420,
+          "unit": "s"
+        }
+      ],
+      "steps": [
+        "Write the relationship: Q = I × t.",
+        "Substitute the values with their units: Q = 0.50 A × 420 s.",
+        "Multiply: 0.50 × 420 = 210.",
+        "Check the units: A × s = (C/s) × s = C. The result is in coulombs.",
+        "Judge plausibility: 0.5 A for 7 minutes is a modest charge, about 210 C."
+      ],
+      "answer": "Q = I × t = 0.50 A × 420 s = 210 C.",
+      "numericAnswer": 210,
+      "toleranceValue": 0.01,
+      "answerUnit": "C",
+      "tolerance": "±0.01 C",
+      "recompute": "I * t"
+    },
+    {
+      "id": "ef1-b16",
+      "type": "table",
+      "heading": "Charge and current at different rates and times",
+      "caption": "Illustrative values showing how Q = I × t behaves. The first row is the worked example; the others show how changing current or time changes the charge.",
+      "columns": [
+        "Current I (A)",
+        "Time t (s)",
+        "Charge Q = I × t (C)",
+        "Electrons (×10²¹)"
+      ],
+      "rows": [
+        [
+          "0.50",
+          "420",
+          "210",
+          "1.31"
+        ],
+        [
+          "0.25",
+          "420",
+          "105",
+          "0.66"
+        ],
+        [
+          "0.50",
+          "210",
+          "105",
+          "0.66"
+        ],
+        [
+          "1.00",
+          "420",
+          "420",
+          "2.62"
+        ],
+        [
+          "0.10",
+          "3600",
+          "360",
+          "2.24"
+        ]
+      ],
+      "illustrative": true,
+      "source": "Illustrative data for teaching; not measured values."
     },
     {
       "id": "ef1-b10",
@@ -217,6 +304,44 @@
       ]
     },
     {
+      "id": "ef1-b17",
+      "type": "practical",
+      "heading": "Practical investigation: open and closed circuit",
+      "objective": "Observe and record what happens to current when a circuit is complete and when it is broken, and relate the observation to the charge-flow model.",
+      "steps": [
+        "Set up the circuit: connect a 12 V battery, a switch, a lamp and an ammeter in series using connecting leads. Place the ammeter so that the same current flows through it as through the lamp.",
+        "With the switch OPEN, note the ammeter reading. Predict what it will be before you look.",
+        "Close the switch. Note the ammeter reading and whether the lamp lights.",
+        "Open the switch again. Note the reading.",
+        "Repeat steps 2–4 three times to confirm repeatability.",
+        "Record your observations in the results table below.",
+        "Disconnect the battery and store the equipment safely."
+      ],
+      "safety": [
+        "Use a 12 V DC source only. Do not connect to mains electricity.",
+        "Check that the ammeter is rated for the expected current before connecting.",
+        "Do not touch bare conductors while the circuit is energised.",
+        "Disconnect the battery before changing the circuit layout.",
+        "This activity is a physical laboratory exercise. If you are working in simulation, treat the readings as model predictions, not measurements."
+      ],
+      "evidence": [
+        "Ammeter reading with switch open",
+        "Ammeter reading with switch closed",
+        "Lamp state (lit / not lit) in each case",
+        "Conclusion linking the observation to charge flow"
+      ],
+      "predictions": [
+        "Predict the ammeter reading with the switch open.",
+        "Predict the ammeter reading with the switch closed.",
+        "Predict whether the lamp will light in each case."
+      ],
+      "acceptanceCriteria": [
+        "Observations are recorded for both switch states.",
+        "The conclusion correctly links zero current to the open path.",
+        "The learner states that current requires a complete conducting loop."
+      ]
+    },
+    {
       "id": "ef1-b08",
       "type": "questionSet",
       "heading": "Knowledge and reasoning checks",
@@ -244,7 +369,8 @@
           },
           "assesses": [
             "ef1-obj-2"
-          ]
+          ],
+          "secondTier": "Explain in your own words why the other options are wrong, not just why the correct one is right."
         },
         {
           "id": "ef1-q2",
@@ -269,7 +395,8 @@
           },
           "assesses": [
             "ef1-obj-1"
-          ]
+          ],
+          "secondTier": "Show the unit cancellation explicitly. If the units do not reduce to coulombs, the calculation is wrong regardless of the number."
         },
         {
           "id": "ef1-q3",
@@ -294,7 +421,8 @@
           },
           "assesses": [
             "ef1-obj-3"
-          ]
+          ],
+          "secondTier": "State the physical reason, not just the rule. What is actually happening to the charge?"
         },
         {
           "id": "ef1-q4",
@@ -319,7 +447,8 @@
           },
           "assesses": [
             "ef1-obj-2"
-          ]
+          ],
+          "secondTier": "Justify your measurement plan: what would each possible reading tell you about the fault?"
         }
       ]
     },
@@ -408,7 +537,8 @@
           "identifier": "Electronics_L1.pdf — DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
           "access": "library",
           "verified": "full-text-verified",
-          "note": "Circuit fundamentals lecture: charge, Coulomb's law, atomic structure, current."
+          "note": "Circuit fundamentals lecture: charge, Coulomb's law, atomic structure, current.",
+          "detail": "Chapter 2 (Voltage and Current), sections on charge, current and Ohm's law. The elementary charge value e = 1.602 × 10⁻¹⁹ C is from Table 2.1."
         },
         {
           "verified": "title-verified",
@@ -421,7 +551,8 @@
           "identifier": "ISBN 978-0-13-759411-5",
           "sourceType": "textbook",
           "access": "publisher",
-          "supports": "Voltage and current definitions, conventional current, the closed circuit."
+          "supports": "Voltage and current definitions, conventional current, the closed circuit.",
+          "detail": "Chapter 2 (Voltage and Current), sections 2.1–2.6. Used for the conventional current convention and the closed-circuit requirement."
         }
       ]
     }
@@ -456,35 +587,43 @@
       ],
       "blockIds": [
         "ef1-b03",
-        "ef1-b04"
+        "ef1-b04",
+        "ef1-b14"
       ]
     },
     {
       "id": "exp-derive",
       "mode": "derivation",
       "title": "From definitions to a working relationship",
-      "purpose": "Derive I = Q/t and confirm the units.",
+      "purpose": "Derive I = Q/t, confirm the units, and practise the calculation with interactive inputs.",
       "framing": "Current is defined as the rate of charge flow; turn that definition into a usable equation.",
-      "learnerTask": "Follow the definition, the rearrangement and the unit check.",
+      "learnerTask": "Follow the definition, the rearrangement, the unit check, then compute charge from current and time.",
       "exitCriteria": [
-        "You can state I = Q/t and Q = I*t with units."
+        "You can state I = Q/t and Q = I × t with units.",
+        "You can compute charge from a given current and time.",
+        "You can check that the units reduce to coulombs."
       ],
       "blockIds": [
-        "ef1-b05"
+        "ef1-b05",
+        "ef1-b15",
+        "ef1-b16"
       ]
     },
     {
       "id": "exp-practice",
       "mode": "worked-problem",
       "title": "Calculate with charge and current",
-      "purpose": "Apply the relationship to realistic numbers with unit checks.",
+      "purpose": "Apply the relationship to realistic numbers, complete a practical investigation, and correct common misconceptions.",
       "framing": "Practice the arithmetic and the plausibility check that engineers use.",
-      "learnerTask": "Work the example and check the units and the magnitude.",
+      "learnerTask": "Work the example, complete the lamp investigation, and review the misconceptions.",
       "exitCriteria": [
-        "You have computed a charge/current value and checked plausibility."
+        "You have computed a charge/current value and checked plausibility.",
+        "You have recorded observations from the lamp investigation.",
+        "You can explain why each misconception is wrong."
       ],
       "blockIds": [
         "ef1-b06",
+        "ef1-b17",
         "ef1-b07"
       ]
     },
