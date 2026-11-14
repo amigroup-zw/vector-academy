@@ -171,6 +171,120 @@ function diagramSvg(kind: string): string {
         </svg>`;
     case "ohms-law-circuit":
       return `
+        <svg viewBox="0 0 640 300" role="img" aria-label="DC circuit: closed (left) and open (right)">
+          <defs>
+            <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#3fbf7a" />
+            </marker>
+            <marker id="arrow-grey" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#94a3b8" />
+            </marker>
+          </defs>
+
+          <!-- LEFT PANEL: Closed circuit -->
+          <text x="160" y="24" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Closed circuit — current flows</text>
+
+          <!-- Battery (left) -->
+          <rect x="40" y="90" width="36" height="60" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2" />
+          <text x="58" y="112" text-anchor="middle" fill="var(--signal-amber)" font-size="11" font-weight="600">+</text>
+          <text x="58" y="142" text-anchor="middle" fill="var(--signal-amber)" font-size="11" font-weight="600">−</text>
+          <text x="58" y="80" text-anchor="middle" fill="var(--slate-400)" font-size="10">V = 12 V</text>
+
+          <!-- Top wire with ammeter and resistor -->
+          <line x1="76" y1="90" x2="76" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="76" y1="50" x2="120" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <!-- Ammeter -->
+          <circle cx="140" cy="50" r="14" fill="var(--surface)" stroke="var(--cyan)" stroke-width="2" />
+          <text x="140" y="54" text-anchor="middle" fill="var(--cyan)" font-size="11" font-weight="600">A</text>
+          <line x1="154" y1="50" x2="200" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <!-- Switch (closed) -->
+          <circle cx="205" cy="50" r="3" fill="var(--graphite-700)" />
+          <circle cx="225" cy="50" r="3" fill="var(--graphite-700)" />
+          <line x1="205" y1="50" x2="225" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <text x="215" y="40" text-anchor="middle" fill="var(--slate-400)" font-size="9">switch closed</text>
+          <line x1="228" y1="50" x2="250" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <!-- Resistor (lamp) -->
+          <polyline points="250,50 270,40 290,60 310,40 330,60 350,40 370,60 390,50" fill="none" stroke="var(--cyan)" stroke-width="3" />
+          <text x="320" y="78" text-anchor="middle" fill="var(--cyan)" font-size="11">R (lamp)</text>
+          <line x1="390" y1="50" x2="390" y2="90" stroke="var(--graphite-700)" stroke-width="2" />
+
+          <!-- Bottom wire with current arrow -->
+          <line x1="390" y1="150" x2="76" y2="150" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-green)" />
+          <text x="233" y="170" text-anchor="middle" fill="#9fe3b8" font-size="10">I = V/R (conventional current)</text>
+
+          <!-- Right wire -->
+          <line x1="390" y1="90" x2="390" y2="150" stroke="var(--graphite-700)" stroke-width="2" />
+          <!-- Left wire (bottom) -->
+          <line x1="76" y1="150" x2="76" y2="130" stroke="var(--graphite-700)" stroke-width="2" />
+
+          <!-- Conventional current label -->
+          <text x="160" y="210" text-anchor="middle" fill="var(--slate-400)" font-size="10">Conventional current: positive charge flows</text>
+          <text x="160" y="224" text-anchor="middle" fill="var(--slate-400)" font-size="10">from + to − (opposite to electron drift)</text>
+          <text x="160" y="245" text-anchor="middle" fill="#9fe3b8" font-size="11" font-weight="600">Ammeter in series: reads the loop current</text>
+
+          <!-- RIGHT PANEL: Open circuit -->
+          <text x="480" y="24" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Open circuit — no current</text>
+
+          <!-- Battery (left) -->
+          <rect x="360" y="90" width="36" height="60" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2" />
+          <text x="378" y="112" text-anchor="middle" fill="var(--signal-amber)" font-size="11" font-weight="600">+</text>
+          <text x="378" y="142" text-anchor="middle" fill="var(--signal-amber)" font-size="11" font-weight="600">−</text>
+          <text x="378" y="80" text-anchor="middle" fill="var(--slate-400)" font-size="10">V = 12 V</text>
+
+          <!-- Top wire with ammeter and resistor -->
+          <line x1="396" y1="90" x2="396" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="396" y1="50" x2="440" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <!-- Ammeter -->
+          <circle cx="460" cy="50" r="14" fill="var(--surface)" stroke="var(--cyan)" stroke-width="2" />
+          <text x="460" y="54" text-anchor="middle" fill="var(--cyan)" font-size="11" font-weight="600">A</text>
+          <line x1="474" y1="50" x2="500" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <!-- Switch (open) -->
+          <circle cx="505" cy="50" r="3" fill="var(--graphite-700)" />
+          <circle cx="525" cy="50" r="3" fill="var(--graphite-700)" />
+          <line x1="505" y1="50" x2="520" y2="35" stroke="var(--graphite-700)" stroke-width="2" />
+          <text x="515" y="28" text-anchor="middle" fill="#fca5a5" font-size="9">switch open</text>
+          <line x1="528" y1="50" x2="550" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <!-- Resistor (lamp) -->
+          <polyline points="550,50 570,40 590,60 610,40 630,60 630,50" fill="none" stroke="var(--slate-500)" stroke-width="2" stroke-dasharray="4,3" />
+          <text x="590" y="78" text-anchor="middle" fill="var(--slate-400)" font-size="11">R (lamp)</text>
+          <line x1="630" y1="50" x2="630" y2="90" stroke="var(--graphite-700)" stroke-width="2" />
+
+          <!-- Bottom wire (no current) -->
+          <line x1="630" y1="150" x2="396" y2="150" stroke="var(--slate-500)" stroke-width="2" stroke-dasharray="4,3" />
+          <text x="513" y="170" text-anchor="middle" fill="#94a3b8" font-size="10">I = 0 A (no complete path)</text>
+
+          <!-- Right wire -->
+          <line x1="630" y1="90" x2="630" y2="150" stroke="var(--graphite-700)" stroke-width="2" />
+          <!-- Left wire (bottom) -->
+          <line x1="396" y1="150" x2="396" y2="130" stroke="var(--graphite-700)" stroke-width="2" />
+
+          <text x="480" y="210" text-anchor="middle" fill="var(--slate-400)" font-size="10">Open path: no charge can flow.</text>
+          <text x="480" y="224" text-anchor="middle" fill="var(--slate-400)" font-size="10">Voltage still exists across the source.</text>
+          <text x="480" y="245" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="600">Ammeter reads 0 A; lamp is dark</text>
+
+          <!-- Divider -->
+          <line x1="320" y1="30" x2="320" y2="260" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4" />
+        </svg>`;
+
+case "ohms-law-analogy":
+      return `
+        <svg viewBox="0 0 640 220" role="img" aria-label="Analogy for voltage, current and resistance">
+          <rect x="40" y="90" width="120" height="50" rx="6" fill="rgba(242,169,0,0.15)" stroke="var(--signal-amber)" />
+          <text x="100" y="112" text-anchor="middle" fill="#f2c879" font-size="13">Voltage</text>
+          <text x="100" y="130" text-anchor="middle" fill="var(--slate-400)" font-size="11">push (potential)</text>
+          <path d="M160 115 L260 115" stroke="var(--slate-500)" stroke-width="3" marker-end="url(#arrow)" />
+          <rect x="260" y="70" width="120" height="90" rx="8" fill="rgba(0,166,199,0.12)" stroke="var(--cyan)" />
+          <text x="320" y="102" text-anchor="middle" fill="#8fe8f7" font-size="13">Resistance</text>
+          <text x="320" y="120" text-anchor="middle" fill="var(--slate-400)" font-size="11">opposition</text>
+          <text x="320" y="148" text-anchor="middle" fill="var(--slate-400)" font-size="10">narrows/eases flow</text>
+          <path d="M380 115 L480 115" stroke="var(--slate-500)" stroke-width="3" />
+          <rect x="480" y="90" width="120" height="50" rx="6" fill="rgba(63,191,122,0.15)" stroke="#3fbf7a" />
+          <text x="540" y="112" text-anchor="middle" fill="#9fe3b8" font-size="13">Current</text>
+          <text x="540" y="130" text-anchor="middle" fill="var(--slate-400)" font-size="11">resulting flow</text>
+          <text x="320" y="190" text-anchor="middle" fill="var(--slate-400)" font-size="11">More push or less opposition → more flow. I = V / R, P = V × I.</text>
+        </svg>`;
+    case "ohms-law-circuit":
+      return `
         <svg viewBox="0 0 640 240" role="img" aria-label="Simple DC circuit with source, resistance and current">
           <rect x="90" y="60" width="460" height="120" rx="10" fill="none" stroke="var(--graphite-700)" stroke-width="2" />
           <rect x="70" y="100" width="40" height="40" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" />
