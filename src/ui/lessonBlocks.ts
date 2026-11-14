@@ -152,7 +152,54 @@ function diagramSvg(kind: string): string {
           <text x="360" y="168" text-anchor="middle" fill="var(--slate-400)" font-size="11">clipping, availability, grid constraints and temperature also bound the delivered energy</text>
           <text x="360" y="192" text-anchor="middle" fill="var(--slate-400)" font-size="11">a defensible estimate states the loss schedule and the resource data source</text>
         </svg>`;
-    case "ohms-law-analogy":
+        case "voltage-potential-difference":
+      return `
+        <svg viewBox="0 0 640 280" role="img" aria-label="Voltage as energy per charge: two points at different potential, with a charge moving between them">
+          <defs>
+            <marker id="arrow-amber" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="var(--signal-amber)" />
+            </marker>
+            <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#3fbf7a" />
+            </marker>
+          </defs>
+
+          <!-- LEFT: High potential point (+) -->
+          <circle cx="120" cy="80" r="36" fill="rgba(242,169,0,0.12)" stroke="var(--signal-amber)" stroke-width="2" />
+          <text x="120" y="72" text-anchor="middle" fill="var(--signal-amber)" font-size="14" font-weight="600">+</text>
+          <text x="120" y="92" text-anchor="middle" fill="var(--signal-amber)" font-size="11">High potential</text>
+          <text x="120" y="108" text-anchor="middle" fill="var(--slate-400)" font-size="10">12 V</text>
+
+          <!-- RIGHT: Low potential point (-) -->
+          <circle cx="520" cy="80" r="36" fill="rgba(0,166,199,0.12)" stroke="var(--cyan)" stroke-width="2" />
+          <text x="520" y="72" text-anchor="middle" fill="var(--cyan)" font-size="14" font-weight="600">−</text>
+          <text x="520" y="92" text-anchor="middle" fill="var(--cyan)" font-size="11">Low potential</text>
+          <text x="520" y="108" text-anchor="middle" fill="var(--slate-400)" font-size="10">0 V</text>
+
+          <!-- Charge moving from high to low potential -->
+          <path d="M156 80 L484 80" stroke="var(--slate-500)" stroke-width="2" stroke-dasharray="6,4" />
+          <circle cx="320" cy="80" r="12" fill="rgba(63,191,122,0.2)" stroke="#3fbf7a" stroke-width="2" />
+          <text x="320" y="84" text-anchor="middle" fill="#9fe3b8" font-size="11" font-weight="600">q</text>
+          <path d="M156 80 L484 80" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-green)" fill="none" />
+
+          <!-- Energy transfer label -->
+          <text x="320" y="60" text-anchor="middle" fill="#9fe3b8" font-size="11" font-weight="600">Energy transferred: W = q × V</text>
+          <text x="320" y="130" text-anchor="middle" fill="var(--slate-400)" font-size="10">Charge q moves from high to low potential, transferring energy W</text>
+
+          <!-- Voltage as difference -->
+          <line x1="120" y1="130" x2="120" y2="180" stroke="var(--signal-amber)" stroke-width="1.5" stroke-dasharray="4,3" />
+          <line x1="520" y1="130" x2="520" y2="180" stroke="var(--cyan)" stroke-width="1.5" stroke-dasharray="4,3" />
+          <line x1="120" y1="180" x2="520" y2="180" stroke="var(--slate-500)" stroke-width="1.5" />
+          <text x="320" y="196" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Voltage V = 12 V − 0 V = 12 V</text>
+          <text x="320" y="212" text-anchor="middle" fill="var(--slate-400)" font-size="10">Voltage is the difference in potential between two points</text>
+
+          <!-- Bottom explanation -->
+          <text x="320" y="240" text-anchor="middle" fill="var(--slate-400)" font-size="10">Voltage is not a substance that flows. It is the energy per unit charge (J/C) available</text>
+          <text x="320" y="254" text-anchor="middle" fill="var(--slate-400)" font-size="10">to move charge between two points. Current is the flow of charge; voltage is what drives it.</text>
+          <text x="320" y="272" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="600">Conventional current (positive charge flow) points from + to −, opposite to electron drift.</text>
+        </svg>`;
+
+case "ohms-law-analogy":
       return `
         <svg viewBox="0 0 640 220" role="img" aria-label="Analogy for voltage, current and resistance">
           <rect x="40" y="90" width="120" height="50" rx="6" fill="rgba(242,169,0,0.15)" stroke="var(--signal-amber)" />

@@ -65,6 +65,7 @@ export const DiagramKindSchema = z.enum([
   "irradiance-profile",
   "ohms-law-analogy",
   "ohms-law-circuit",
+  "voltage-potential-difference",
 ]);
 
 export const DiagramBlockSchema = z.object({

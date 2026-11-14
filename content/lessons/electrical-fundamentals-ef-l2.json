@@ -97,6 +97,94 @@
       ]
     },
     {
+      "id": "ef2-b11",
+      "type": "diagram",
+      "heading": "Voltage as a difference between two points",
+      "kind": "voltage-potential-difference",
+      "caption": "Two points at different electrical potential (12 V and 0 V). A charge q moving from the high-potential point to the low-potential point transfers energy W = q × V. Voltage is the energy per unit charge available to move charge between the points — it is not a substance that flows.",
+      "description": "The charge moves from higher potential (+) to lower potential (−), transferring energy. The voltage (12 V) is the difference in potential between the two points. Current is the rate of charge flow; voltage is what drives it."
+    },
+    {
+      "id": "ef2-b12",
+      "type": "guidedCalculation",
+      "heading": "Guided practice: energy, charge and voltage",
+      "prompt": "A 12 V battery delivers 0.50 A for 420 s. How much energy is transferred to the circuit? Change the voltage or the charge to see how the energy responds.",
+      "inputs": [
+        {
+          "key": "V",
+          "label": "Voltage V",
+          "value": 12,
+          "unit": "V"
+        },
+        {
+          "key": "Q",
+          "label": "Charge Q",
+          "value": 210,
+          "unit": "C"
+        }
+      ],
+      "steps": [
+        "Write the relationship: W = Q × V.",
+        "Substitute the values with their units: W = 210 C × 12 V.",
+        "Multiply: 210 × 12 = 2520.",
+        "Check the units: C × V = C × (J/C) = J. The result is in joules.",
+        "Convert: 2520 J = 2.52 kJ.",
+        "Judge plausibility: 2.52 kJ from a 12 V battery over 7 minutes is reasonable for a small lamp circuit."
+      ],
+      "answer": "W = Q × V = 210 C × 12 V = 2520 J (2.52 kJ).",
+      "numericAnswer": 2520,
+      "toleranceValue": 0.01,
+      "answerUnit": "J",
+      "tolerance": "±0.01 J",
+      "recompute": "Q * V"
+    },
+    {
+      "id": "ef2-b13",
+      "type": "table",
+      "heading": "Energy, charge and voltage",
+      "caption": "Illustrative values showing how W = Q × V behaves. The first row is the worked example.",
+      "columns": [
+        "Voltage V (V)",
+        "Charge Q (C)",
+        "Energy W = Q × V (J)",
+        "Time at 0.5 A (s)"
+      ],
+      "rows": [
+        [
+          "12",
+          "210",
+          "2520",
+          "420"
+        ],
+        [
+          "12",
+          "105",
+          "1260",
+          "210"
+        ],
+        [
+          "6",
+          "210",
+          "1260",
+          "420"
+        ],
+        [
+          "24",
+          "210",
+          "5040",
+          "420"
+        ],
+        [
+          "12",
+          "50",
+          "600",
+          "100"
+        ]
+      ],
+      "illustrative": true,
+      "source": "Illustrative data for teaching; not measured values."
+    },
+    {
       "id": "ef2-b04",
       "type": "workedExample",
       "heading": "Worked example: energy in a battery",
@@ -112,18 +200,23 @@
       ],
       "unknown": "The energy the battery transfers to the circuit",
       "method": [
-        "Use W = Q * V.",
-        "W = 210 C * 12 V = 2520 J.",
-        "Plausibility: a few kilojoules from a small battery over two minutes is reasonable."
+        "Use W = Q × V.",
+        "Substitute: W = 210 C × 12 V.",
+        "Multiply: 210 × 12 = 2520.",
+        "Unit check: C × V = C × (J/C) = J. The result is in joules.",
+        "Convert: 2520 J = 2.52 kJ.",
+        "Plausibility: 2.52 kJ from a 12 V battery delivering 0.5 A for 7 minutes (420 s) is reasonable. This is comparable to the energy stored in a small torch battery."
       ],
       "result": "W = 2520 J (2.52 kJ).",
-      "unitCheck": "C * V = C * (J/C) = J.",
+      "unitCheck": "C × V = C × (J/C) = J. The result is in joules.",
       "assumptions": [
-        "The 12 V EMF is constant.",
-        "The 210 C is delivered at 12 V."
+        "The 12 V EMF is constant over the discharge.",
+        "The 210 C is delivered at 12 V.",
+        "The battery is ideal (no internal resistance)."
       ],
       "limitations": [
-        "A real battery's terminal voltage sags under load (covered in ef-l9)."
+        "A real battery's terminal voltage sags under load (covered in ef-l9).",
+        "The energy delivered depends on the discharge rate; a high current may reduce the total energy available (Peukert effect, covered in the DC Power Systems course)."
       ]
     },
     {
@@ -173,7 +266,9 @@
           },
           "assesses": [
             "ef2-obj-2"
-          ]
+          ],
+          "cognitiveLevel": "application",
+          "secondTier": "Explain why multiplying charge by voltage gives energy. What does each factor physically represent?"
         },
         {
           "id": "ef2-q2",
@@ -198,7 +293,9 @@
           },
           "assesses": [
             "ef2-obj-1"
-          ]
+          ],
+          "cognitiveLevel": "recall",
+          "secondTier": "Explain the difference between a volt and a joule. Why is voltage \"per unit charge\" rather than total energy?"
         },
         {
           "id": "ef2-q3",
@@ -223,7 +320,9 @@
           },
           "assesses": [
             "ef2-obj-3"
-          ]
+          ],
+          "cognitiveLevel": "understanding",
+          "secondTier": "State the physical reason a battery shows voltage with no current. What is happening to the charge?"
         },
         {
           "id": "ef2-q4",
@@ -248,7 +347,9 @@
           },
           "assesses": [
             "ef2-obj-4"
-          ]
+          ],
+          "cognitiveLevel": "understanding",
+          "secondTier": "Distinguish voltage (energy per charge) from current (charge flow rate). Why does saying \"voltage flows\" confuse the two?"
         }
       ]
     },
@@ -270,6 +371,42 @@
         "Corrects 'voltage flows' by distinguishing flow (current) from potential difference."
       ],
       "minWords": 80
+    },
+    {
+      "id": "ef2-b14",
+      "type": "scenario",
+      "heading": "Independent transfer: a battery that shows voltage but delivers no power",
+      "title": "A battery that shows voltage but delivers no power",
+      "context": "A 12 V battery is connected to a lamp, but the lamp is dark. You measure 12 V across the battery terminals with the switch open. You close the switch, but the lamp still does not light and the ammeter reads 0 A.",
+      "data": [
+        {
+          "label": "Battery terminal voltage",
+          "value": "12 V (measured, switch open)"
+        },
+        {
+          "label": "Ammeter reading",
+          "value": "0 A (switch closed)"
+        },
+        {
+          "label": "Lamp state",
+          "value": "Not lit"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "ef2-scenario-1",
+          "prompt": "Explain, using the concept of voltage as energy per charge: (1) why the battery shows 12 V with no current; (2) why the lamp does not light; and (3) what this tells you about the relationship between voltage and current.",
+          "assesses": [
+            "ef2-obj-3",
+            "ef2-obj-4"
+          ],
+          "guidance": [
+            "Voltage is energy per charge. A source can provide this energy per charge (EMF) even when no charge flows.",
+            "Current requires a complete conducting loop. No loop means no charge flow, no current, and no power.",
+            "Voltage is the potential difference that drives current; current is the flow of charge. Voltage can exist without current, but current cannot exist without voltage."
+          ]
+        }
+      ]
     },
     {
       "id": "ef2-b08",
@@ -321,7 +458,8 @@
           "identifier": "Electronics_L1.pdf — DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
           "access": "library",
           "verified": "full-text-verified",
-          "note": "Circuit fundamentals lecture: voltage and potential difference."
+          "note": "Circuit fundamentals lecture: voltage and potential difference.",
+          "detail": "Circuit fundamentals lecture covering voltage, potential difference and EMF."
         },
         {
           "verified": "title-verified",
@@ -334,7 +472,8 @@
           "identifier": "ISBN 978-0-13-759411-5",
           "sourceType": "textbook",
           "access": "publisher",
-          "supports": "Voltage and potential difference definitions."
+          "supports": "Voltage and potential difference definitions.",
+          "detail": "Chapter 2 (Voltage and Current), sections 2.1–2.6. Used for voltage definition, EMF, and the voltage-versus-current distinction."
         }
       ]
     }
@@ -397,5 +536,111 @@
     ],
     "manufacturerData": [],
     "engineeringRequirements": []
-  }
+  },
+  "instructionalApproach": "conceptual",
+  "experiences": [
+    {
+      "id": "exp-hook",
+      "mode": "fault-finding",
+      "title": "A battery that shows voltage but delivers no power",
+      "purpose": "Create a reason to learn by investigating a real symptom.",
+      "blockIds": [
+        "ef2-b01",
+        "ef2-b07"
+      ],
+      "framing": "A 12 V battery is connected to a lamp, but the lamp is dark. You measure 12 V across the battery terminals. Why is the lamp not lighting?",
+      "learnerTask": "List possible causes, predict what each would show, and decide what to measure first.",
+      "exitCriteria": [
+        "You have made testable predictions about the fault.",
+        "You can name the quantities that determine whether current flows.",
+        "You can explain why voltage can exist without current."
+      ]
+    },
+    {
+      "id": "exp-concept",
+      "mode": "concept",
+      "title": "What voltage means",
+      "purpose": "Build an accurate mental model of voltage as energy per unit charge.",
+      "blockIds": [
+        "ef2-b01",
+        "ef2-b02",
+        "ef2-b11"
+      ],
+      "framing": "Voltage is not a substance that flows. It is the energy transferred per unit charge between two points.",
+      "learnerTask": "Connect voltage to physical meaning, symbols, units and a visual representation.",
+      "exitCriteria": [
+        "You can define voltage as energy per unit charge (V = W/Q).",
+        "You can state why voltage is a difference between two points.",
+        "You can distinguish voltage from current."
+      ]
+    },
+    {
+      "id": "exp-derive",
+      "mode": "derivation",
+      "title": "From definition to working relationship",
+      "purpose": "Derive V = W/Q and practise the calculation with interactive inputs.",
+      "blockIds": [
+        "ef2-b03",
+        "ef2-b12",
+        "ef2-b13"
+      ],
+      "framing": "Voltage relates energy, charge and time. Derive the relationship and check the units.",
+      "learnerTask": "Follow the definition, the rearrangement and the unit check, then compute energy from charge and voltage.",
+      "exitCriteria": [
+        "You can state V = W/Q and W = Q × V with units.",
+        "You can compute energy from a given charge and voltage.",
+        "You can check that the units reduce to joules."
+      ]
+    },
+    {
+      "id": "exp-practice",
+      "mode": "worked-problem",
+      "title": "Calculate with voltage and energy",
+      "purpose": "Apply the relationship to realistic numbers with unit checks and correct misconceptions.",
+      "blockIds": [
+        "ef2-b04",
+        "ef2-b05",
+        "ef2-b07"
+      ],
+      "framing": "Work the example, check the units and the magnitude, then correct common misconceptions.",
+      "learnerTask": "Work the example and check the units and the magnitude.",
+      "exitCriteria": [
+        "You have computed an energy value and checked plausibility.",
+        "You can explain why \"voltage flows\" is wrong.",
+        "You can explain why voltage can exist without current."
+      ]
+    },
+    {
+      "id": "exp-assess",
+      "mode": "assessment",
+      "title": "Check understanding and reasoning",
+      "purpose": "Assess conceptual understanding and calculation with feedback.",
+      "blockIds": [
+        "ef2-b06",
+        "ef2-b07"
+      ],
+      "framing": "Answer the checks and complete the applied reasoning response.",
+      "learnerTask": "Answer the checks and complete the applied reasoning response.",
+      "exitCriteria": [
+        "You have attempted the checks and reviewed the feedback."
+      ]
+    },
+    {
+      "id": "exp-transfer",
+      "mode": "case-study",
+      "title": "Apply the model to a new case",
+      "purpose": "Transfer the ideas to an unfamiliar situation and justify a conclusion.",
+      "blockIds": [
+        "ef2-b14",
+        "ef2-b08",
+        "ef2-b09",
+        "ef2-b10"
+      ],
+      "framing": "A battery shows 12 V but the lamp is dark. Explain why using voltage and current.",
+      "learnerTask": "Complete the transfer scenario and review the summary and competence evidence.",
+      "exitCriteria": [
+        "You have produced an evidence-based response to the transfer challenge."
+      ]
+    }
+  ]
 }
