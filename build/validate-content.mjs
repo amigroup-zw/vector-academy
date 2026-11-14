@@ -324,7 +324,10 @@ async function main() {
       if (b.prompt) {
         const isQuestion = b.prompt.includes("?");
         const isImperative = /^[A-Z][a-z]+ (explain|state|describe|calculate|justify|predict|list|identify|recommend|determine|compare|evaluate|analyse|analyze)/.test(b.prompt.trim());
-        if (!isQuestion && !isImperative) {
+        // Also accept prompts that contain imperative tasks after a setup
+        // sentence (e.g., "A branch current has... (1) State the total...").
+        const hasImperativeTask = /\b(explain|state|describe|calculate|justify|predict|list|identify|recommend|determine|compare|evaluate|analyse|analyze)\b/i.test(b.prompt);
+        if (!isQuestion && !isImperative && !hasImperativeTask) {
           warnings.push(`document ${doc.id}/${b.id}: open response prompt is not a question or imperative`);
         }
       }

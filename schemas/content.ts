@@ -66,6 +66,7 @@ export const DiagramKindSchema = z.enum([
   "ohms-law-analogy",
   "ohms-law-circuit",
   "voltage-potential-difference",
+  "superposition-network",
 ]);
 
 export const DiagramBlockSchema = z.object({

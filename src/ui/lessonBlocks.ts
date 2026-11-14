@@ -199,6 +199,196 @@ function diagramSvg(kind: string): string {
           <text x="320" y="272" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="600">Conventional current (positive charge flow) points from + to −, opposite to electron drift.</text>
         </svg>`;
 
+    case "superposition-network":
+      return `
+        <svg viewBox="0 0 640 340" role="img" aria-label="Superposition: original circuit (left), V2 deactivated (centre), V1 deactivated (right)">
+          <defs>
+            <marker id="arrow-grn" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#3fbf7a" />
+            </marker>
+            <marker id="arrow-gry" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#94a3b8" />
+            </marker>
+          </defs>
+
+          <!-- PANEL 1: Original circuit (both sources active) -->
+          <text x="107" y="20" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Original: both sources active</text>
+
+          <!-- V1 (left) -->
+          <rect x="30" y="60" width="30" height="40" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2" />
+          <text x="45" y="78" text-anchor="middle" fill="var(--signal-amber)" font-size="10" font-weight="600">+</text>
+          <text x="45" y="95" text-anchor="middle" fill="var(--signal-amber)" font-size="10" font-weight="600">−</text>
+          <text x="45" y="52" text-anchor="middle" fill="var(--slate-400)" font-size="9">V1 = 12 V</text>
+
+          <!-- R1 (top left) -->
+          <line x1="60" y1="60" x2="60" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="60" y1="45" x2="100" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <polyline points="100,45 112,38 124,52 136,38 148,52 160,45" fill="none" stroke="var(--cyan)" stroke-width="2" />
+          <text x="130" y="32" text-anchor="middle" fill="var(--cyan)" font-size="9">R1 = 3 Ω</text>
+          <line x1="160" y1="45" x2="160" y2="60" stroke="var(--graphite-700)" stroke-width="1.5" />
+
+          <!-- Node A -->
+          <circle cx="160" cy="75" r="4" fill="var(--graphite-700)" />
+          <text x="172" y="72" fill="var(--slate-400)" font-size="9">A</text>
+
+          <!-- R2 (middle, to ground) -->
+          <line x1="160" y1="79" x2="160" y2="100" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <polyline points="160,100 153,112 167,124 153,136 167,148 160,160" fill="none" stroke="var(--cyan)" stroke-width="2" />
+          <text x="175" y="130" fill="var(--cyan)" font-size="9">R2 = 6 Ω</text>
+          <line x1="160" y1="160" x2="160" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="150" y1="180" x2="170" y2="180" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="153" y1="184" x2="167" y2="184" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="156" y1="188" x2="164" y2="188" stroke="var(--graphite-700)" stroke-width="1" />
+
+          <!-- R3 (top right) -->
+          <line x1="160" y1="60" x2="160" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="160" y1="45" x2="200" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <polyline points="200,45 212,38 224,52 236,38 248,52 260,45" fill="none" stroke="var(--cyan)" stroke-width="2" />
+          <text x="230" y="32" text-anchor="middle" fill="var(--cyan)" font-size="9">R3 = 3 Ω</text>
+          <line x1="260" y1="45" x2="260" y2="60" stroke="var(--graphite-700)" stroke-width="1.5" />
+
+          <!-- V2 (right) -->
+          <line x1="260" y1="60" x2="260" y2="70" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <rect x="250" y="70" width="20" height="20" rx="2" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="1.5" />
+          <text x="260" y="78" text-anchor="middle" fill="var(--signal-amber)" font-size="9" font-weight="600">+</text>
+          <text x="260" y="88" text-anchor="middle" fill="var(--signal-amber)" font-size="9" font-weight="600">−</text>
+          <text x="260" y="62" text-anchor="middle" fill="var(--slate-400)" font-size="9">V2 = 6 V</text>
+          <line x1="260" y1="90" x2="260" y2="100" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="260" y1="100" x2="260" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="260" y1="180" x2="170" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+
+          <!-- Left return wire -->
+          <line x1="45" y1="100" x2="45" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="45" y1="180" x2="150" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+
+          <!-- Current arrow (R2, downward) -->
+          <path d="M160 105 L160 140" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-grn)" />
+          <text x="145" y="125" fill="#9fe3b8" font-size="9" font-weight="600">I_R2</text>
+
+          <!-- DIVIDER -->
+          <line x1="320" y1="15" x2="320" y2="330" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4" />
+
+          <!-- PANEL 2: V2 deactivated (shorted) -->
+          <text x="480" y="20" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">V2 deactivated (shorted)</text>
+          <text x="480" y="34" text-anchor="middle" fill="var(--slate-400)" font-size="9">Contribution from V1 = 12 V</text>
+
+          <!-- V1 (left) -->
+          <rect x="350" y="60" width="30" height="40" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2" />
+          <text x="365" y="78" text-anchor="middle" fill="var(--signal-amber)" font-size="10" font-weight="600">+</text>
+          <text x="365" y="95" text-anchor="middle" fill="var(--signal-amber)" font-size="10" font-weight="600">−</text>
+          <text x="365" y="52" text-anchor="middle" fill="var(--slate-400)" font-size="9">V1 = 12 V</text>
+
+          <!-- R1 (top left) -->
+          <line x1="380" y1="60" x2="380" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="380" y1="45" x2="420" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <polyline points="420,45 432,38 444,52 456,38 468,52 480,45" fill="none" stroke="var(--cyan)" stroke-width="2" />
+          <text x="450" y="32" text-anchor="middle" fill="var(--cyan)" font-size="9">R1 = 3 Ω</text>
+          <line x1="480" y1="45" x2="480" y2="60" stroke="var(--graphite-700)" stroke-width="1.5" />
+
+          <!-- Node A -->
+          <circle cx="480" cy="75" r="4" fill="var(--graphite-700)" />
+          <text x="492" y="72" fill="var(--slate-400)" font-size="9">A</text>
+
+          <!-- R2 (middle, to ground) -->
+          <line x1="480" y1="79" x2="480" y2="100" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <polyline points="480,100 473,112 487,124 473,136 487,148 480,160" fill="none" stroke="var(--cyan)" stroke-width="2" />
+          <text x="495" y="130" fill="var(--cyan)" font-size="9">R2 = 6 Ω</text>
+          <line x1="480" y1="160" x2="480" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="470" y1="180" x2="490" y2="180" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="473" y1="184" x2="487" y2="184" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="476" y1="188" x2="484" y2="188" stroke="var(--graphite-700)" stroke-width="1" />
+
+          <!-- R3 (top right, connected to shorted V2) -->
+          <line x1="480" y1="60" x2="480" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="480" y1="45" x2="520" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <polyline points="520,45 532,38 544,52 556,38 568,52 580,45" fill="none" stroke="var(--cyan)" stroke-width="2" />
+          <text x="550" y="32" text-anchor="middle" fill="var(--cyan)" font-size="9">R3 = 3 Ω</text>
+          <line x1="580" y1="45" x2="580" y2="60" stroke="var(--graphite-700)" stroke-width="1.5" />
+
+          <!-- V2 shorted (replaced by wire) -->
+          <line x1="580" y1="60" x2="580" y2="70" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="575" y1="70" x2="585" y2="70" stroke="#3fbf7a" stroke-width="3" />
+          <line x1="570" y1="75" x2="590" y2="75" stroke="#3fbf7a" stroke-width="3" />
+          <text x="580" y="92" text-anchor="middle" fill="#9fe3b8" font-size="9">V2 → short</text>
+          <line x1="580" y1="95" x2="580" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="580" y1="180" x2="490" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+
+          <!-- Left return wire -->
+          <line x1="365" y1="100" x2="365" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="365" y1="180" x2="470" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+
+          <!-- Current arrow (R2, downward) -->
+          <path d="M480 105 L480 140" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-grn)" />
+          <text x="465" y="125" fill="#9fe3b8" font-size="9" font-weight="600">0.8 A</text>
+
+          <!-- Result label -->
+          <text x="480" y="210" text-anchor="middle" fill="#9fe3b8" font-size="10" font-weight="600">I_R2(V1) = 0.8 A</text>
+          <text x="480" y="224" text-anchor="middle" fill="var(--slate-400)" font-size="9">R2 || R3 = 2 Ω; total = 5 Ω; I = 2.4 A; divider → 0.8 A</text>
+
+          <!-- PANEL 3: V1 deactivated (shorted) -->
+          <text x="480" y="250" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">V1 deactivated (shorted)</text>
+          <text x="480" y="264" text-anchor="middle" fill="var(--slate-400)" font-size="9">Contribution from V2 = 6 V</text>
+
+          <!-- V1 shorted (replaced by wire) -->
+          <rect x="350" y="275" width="30" height="20" rx="2" fill="var(--surface-inset)" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="360" y1="285" x2="370" y2="285" stroke="#3fbf7a" stroke-width="3" />
+          <line x1="355" y1="290" x2="375" y2="290" stroke="#3fbf7a" stroke-width="3" />
+          <text x="365" y="310" text-anchor="middle" fill="#9fe3b8" font-size="9">V1 → short</text>
+
+          <!-- R1 (top left, connected to shorted V1) -->
+          <line x1="380" y1="275" x2="380" y2="260" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="380" y1="260" x2="420" y2="260" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <polyline points="420,260 432,253 444,267 456,253 468,267 480,260" fill="none" stroke="var(--cyan)" stroke-width="2" />
+          <text x="450" y="247" text-anchor="middle" fill="var(--cyan)" font-size="9">R1 = 3 Ω</text>
+          <line x1="480" y1="260" x2="480" y2="275" stroke="var(--graphite-700)" stroke-width="1.5" />
+
+          <!-- Node A -->
+          <circle cx="480" cy="290" r="4" fill="var(--graphite-700)" />
+          <text x="492" y="287" fill="var(--slate-400)" font-size="9">A</text>
+
+          <!-- R2 (middle, to ground) -->
+          <line x1="480" y1="294" x2="480" y2="315" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <polyline points="480,315 473,327 487,339 473,351 487,363 480,375" fill="none" stroke="var(--cyan)" stroke-width="2" />
+          <text x="495" y="345" fill="var(--cyan)" font-size="9">R2 = 6 Ω</text>
+          <line x1="480" y1="375" x2="480" y2="395" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="470" y1="395" x2="490" y2="395" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="473" y1="399" x2="487" y2="399" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="476" y1="403" x2="484" y2="403" stroke="var(--graphite-700)" stroke-width="1" />
+
+          <!-- R3 (top right, connected to V2) -->
+          <line x1="480" y1="275" x2="480" y2="260" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="480" y1="260" x2="520" y2="260" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <polyline points="520,260 532,253 544,267 556,253 568,267 580,260" fill="none" stroke="var(--cyan)" stroke-width="2" />
+          <text x="550" y="247" text-anchor="middle" fill="var(--cyan)" font-size="9">R3 = 3 Ω</text>
+          <line x1="580" y1="260" x2="580" y2="275" stroke="var(--graphite-700)" stroke-width="1.5" />
+
+          <!-- V2 (right, active) -->
+          <line x1="580" y1="275" x2="580" y2="285" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <rect x="570" y="285" width="20" height="20" rx="2" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="1.5" />
+          <text x="580" y="293" text-anchor="middle" fill="var(--signal-amber)" font-size="9" font-weight="600">+</text>
+          <text x="580" y="303" text-anchor="middle" fill="var(--signal-amber)" font-size="9" font-weight="600">−</text>
+          <text x="580" y="277" text-anchor="middle" fill="var(--slate-400)" font-size="9">V2 = 6 V</text>
+          <line x1="580" y1="305" x2="580" y2="395" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="580" y1="395" x2="490" y2="395" stroke="var(--graphite-700)" stroke-width="1.5" />
+
+          <!-- Left return wire -->
+          <line x1="365" y1="395" x2="470" y2="395" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="365" y1="285" x2="365" y2="395" stroke="var(--graphite-700)" stroke-width="1.5" />
+
+          <!-- Current arrow (R2, downward) -->
+          <path d="M480 320 L480 355" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-grn)" />
+          <text x="465" y="340" fill="#9fe3b8" font-size="9" font-weight="600">0.4 A</text>
+
+          <!-- Result label -->
+          <text x="480" y="415" text-anchor="middle" fill="#9fe3b8" font-size="10" font-weight="600">I_R2(V2) = 0.4 A</text>
+          <text x="480" y="429" text-anchor="middle" fill="var(--slate-400)" font-size="9">R2 || R1 = 2 Ω; total = 5 Ω; I = 1.2 A; divider → 0.4 A</text>
+
+          <!-- Superposition result -->
+          <text x="320" y="300" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Superposition: I_R2 = 0.8 + 0.4 = 1.2 A</text>
+          <text x="320" y="316" text-anchor="middle" fill="var(--slate-400)" font-size="10">Independent check (nodal): KCL at A: (12-V_A)/3 + (6-V_A)/3 = V_A/6</text>
+          <text x="320" y="330" text-anchor="middle" fill="#9fe3b8" font-size="10" font-weight="600">Solving: 36 - 4V_A = V_A, so V_A = 7.2 V, I_R2 = 7.2/6 = 1.2 A. Verified.</text>
+        </svg>`;
+
 case "ohms-law-analogy":
       return `
         <svg viewBox="0 0 640 220" role="img" aria-label="Analogy for voltage, current and resistance">

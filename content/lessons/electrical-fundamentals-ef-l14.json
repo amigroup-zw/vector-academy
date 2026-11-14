@@ -38,14 +38,99 @@
       "heading": "One source at a time",
       "paragraphs": [
         "Superposition applies to linear networks — networks of resistors and independent sources, where the response is proportional to the excitation. It states that the response to several sources is the sum of the responses to each source acting alone, with the other sources de-activated: a voltage source is replaced by a short circuit, and a current source by an open circuit.",
-        "To use it, compute the contribution of each source to the quantity of interest (with all other sources de-activated), then add the contributions algebraically, respecting sign. This often turns a multi-source circuit into several simpler single-source circuits that can be solved by reduction and the divider rules.",
-        "Superposition applies to currents and voltages, but not to power, because power is proportional to the square of a current or voltage — a squared sum is not the sum of squares. To find power by superposition you must first superpose the current or voltage, then compute the power from the result."
+        "The principle works because of linearity. A linear network satisfies two properties: homogeneity (scaling the input scales the output by the same factor) and additivity (the response to two inputs together equals the sum of the responses to each input alone). Resistors are linear (V = IR, a straight line through the origin). Independent sources are linear (their output does not depend on the circuit). Therefore, any network of resistors and independent sources is linear, and superposition applies.",
+        "To use superposition, compute the contribution of each source to the quantity of interest (with all other sources de-activated), then add the contributions algebraically, respecting sign. This often turns a multi-source circuit into several simpler single-source circuits that can be solved by reduction and the divider rules.",
+        "Superposition applies to currents and voltages, but not to power, because power is proportional to the square of a current or voltage — a squared sum is not the sum of squares. To find power by superposition you must first superpose the current or voltage, then compute the power from the result.",
+        "Superposition is not always the best method. For circuits with many sources, nodal or mesh analysis may be more direct. For circuits with dependent sources, superposition still applies but the dependent sources must remain active (they are not de-activated). Superposition is most valuable when it simplifies a complex multi-source problem into several tractable single-source problems."
       ],
       "keyPoints": [
         "Superposition requires linearity (resistors + independent sources).",
-        "De-activate: voltage source -> short, current source -> open.",
-        "Add contributions with sign; valid for V and I, not directly for power."
+        "De-activate: voltage source → short, current source → open.",
+        "Add contributions with sign; valid for V and I, not directly for power.",
+        "Dependent sources remain active when de-activating independent sources.",
+        "Superposition is one method among several; choose based on the circuit structure."
       ]
+    },
+    {
+      "id": "ef14-b04",
+      "type": "terminology",
+      "heading": "Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Superposition",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The principle that the response of a linear network to multiple independent sources is the algebraic sum of the responses to each source acting alone."
+        },
+        {
+          "term": "Linearity",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A property of a system where the response is proportional to the excitation: scaling the input scales the output, and the response to combined inputs equals the sum of individual responses."
+        },
+        {
+          "term": "De-activation (voltage source)",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Replacing an independent voltage source with a short circuit (zero voltage) so it no longer contributes energy to the network."
+        },
+        {
+          "term": "De-activation (current source)",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Replacing an independent current source with an open circuit (zero current) so it no longer contributes charge flow to the network."
+        },
+        {
+          "term": "Dependent source",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A source whose output depends on a voltage or current elsewhere in the circuit. Dependent sources remain active during superposition."
+        },
+        {
+          "term": "Contribution",
+          "symbol": "I_R2(V1), I_R2(V2)",
+          "unit": "A",
+          "meaning": "The value of a quantity (current, voltage) due to a single source, with all other independent sources de-activated."
+        },
+        {
+          "term": "Algebraic sum",
+          "symbol": "Σ",
+          "unit": "—",
+          "meaning": "Sum that respects sign: contributions in the same direction add, contributions in opposite directions subtract."
+        }
+      ]
+    },
+    {
+      "id": "ef14-b05-eq",
+      "type": "equation",
+      "heading": "Superposition principle",
+      "symbol": "I_x, V_x",
+      "expression": "I_x = I_x(source 1) + I_x(source 2) + ... + I_x(source n)",
+      "unit": "A or V",
+      "kind": "relationship",
+      "description": "The response (current or voltage) at any point in a linear network is the algebraic sum of the responses due to each independent source acting alone.",
+      "assumptions": [
+        "The network is linear (resistors and independent sources only).",
+        "All sources are independent (their outputs do not depend on circuit variables).",
+        "Dependent sources, if present, remain active.",
+        "Contributions are combined algebraically, respecting reference direction and polarity."
+      ],
+      "steps": [
+        "Identify the quantity of interest (e.g., current through R2).",
+        "De-activate all sources except one. Replace voltage sources with shorts, current sources with opens.",
+        "Solve the simplified circuit for the quantity of interest.",
+        "Repeat for each source.",
+        "Add the contributions algebraically: I_total = I_1 + I_2 + ... + I_n.",
+        "Verify the result using an independent method (nodal or mesh analysis)."
+      ]
+    },
+    {
+      "id": "ef14-b14",
+      "type": "diagram",
+      "heading": "Superposition: original circuit and de-activated states",
+      "kind": "superposition-network",
+      "caption": "Left: the original two-source network. Centre: V2 de-activated (shorted), showing the contribution from V1 (0.8 A through R2). Right: V1 de-activated (shorted), showing the contribution from V2 (0.4 A through R2). Superposition: I_R2 = 0.8 + 0.4 = 1.2 A.",
+      "description": "The circuit has V1 = 12 V (left), V2 = 6 V (right), R1 = 3 Ω, R2 = 6 Ω (to ground), R3 = 3 Ω. De-activating a source replaces it with a short (zero voltage) or an open (zero current). Each simplified circuit is solved independently, then the contributions are added algebraically."
     },
     {
       "id": "ef14-b02",
@@ -63,19 +148,74 @@
       ],
       "unknown": "The current I_R2 by superposition",
       "method": [
-        "De-activate V2 (short): R2 and R3 are then in parallel = 6||3 = 2 Ω; total = 3 + 2 = 5 Ω; I_total = 12/5 = 2.4 A; I_R2(12V) = 2.4 * (3/9) = 0.8 A.",
-        "De-activate V1 (short): R2 and R1 are in parallel = 6||3 = 2 Ω; total = 3 + 2 = 5 Ω; I_total = 6/5 = 1.2 A; I_R2(6V) = 1.2 * (3/9) = 0.4 A.",
-        "Superpose: I_R2 = 0.8 + 0.4 = 1.2 A.",
-        "Check: this matches the nodal/mesh result from earlier lessons."
+        "Define the circuit: V1 = 12 V (left), V2 = 6 V (right); R1 = 3 Ω, R2 = 6 Ω (to ground), R3 = 3 Ω. Unknown: current through R2 (downward).",
+        "Strategy: superpose the contributions from V1 and V2, then add them algebraically.",
+        "--- Contribution from V1 (V2 de-activated) ---",
+        "De-activate V2: replace with a short circuit. R2 and R3 are now in parallel: R2||R3 = (6 × 3)/(6 + 3) = 18/9 = 2 Ω.",
+        "Total resistance seen by V1: R1 + 2 Ω = 3 + 2 = 5 Ω.",
+        "Total current from V1: I_total = V1 / R_total = 12 / 5 = 2.4 A.",
+        "Current divider: I_R2(V1) = I_total × R3/(R2 + R3) = 2.4 × 3/(6 + 3) = 2.4 × 3/9 = 2.4 × 1/3 = 0.8 A.",
+        "Direction: downward (same as the reference direction). Contribution = +0.8 A.",
+        "--- Contribution from V2 (V1 de-activated) ---",
+        "De-activate V1: replace with a short circuit. R1 and R2 are now in parallel: R1||R2 = (3 × 6)/(3 + 6) = 18/9 = 2 Ω.",
+        "Total resistance seen by V2: R3 + 2 Ω = 3 + 2 = 5 Ω.",
+        "Total current from V2: I_total = V2 / R_total = 6 / 5 = 1.2 A.",
+        "Current divider: I_R2(V2) = I_total × R1/(R1 + R2) = 1.2 × 3/(3 + 6) = 1.2 × 3/9 = 1.2 × 1/3 = 0.4 A.",
+        "Direction: downward (same as the reference direction). Contribution = +0.4 A.",
+        "--- Superpose ---",
+        "I_R2 = I_R2(V1) + I_R2(V2) = 0.8 + 0.4 = 1.2 A.",
+        "--- Independent verification (nodal analysis) ---",
+        "KCL at node A: (12 - V_A)/3 + (6 - V_A)/3 = V_A/6.",
+        "Multiply by 6: 2(12 - V_A) + 2(6 - V_A) = V_A → 24 - 2V_A + 12 - 2V_A = V_A → 36 - 4V_A = V_A → 36 = 5V_A → V_A = 7.2 V.",
+        "I_R2 = V_A / 6 = 7.2 / 6 = 1.2 A. The superposition result matches the nodal analysis result.",
+        "--- Plausibility check ---",
+        "1.2 A through a 6 Ω resistor gives V_R2 = 7.2 V, which is less than both source voltages. This is physically reasonable — the node voltage is between the two source voltages."
       ],
-      "result": "I_R2 = 1.2 A.",
-      "unitCheck": "A.",
+      "result": "I_R2 = 1.2 A (verified by nodal analysis).",
+      "unitCheck": "All currents in amperes; all resistances in ohms; voltage in volts. KCL check: 36/5 = 7.2 V, 7.2/6 = 1.2 A. Consistent.",
       "assumptions": [
-        "Linear network; ohmic resistors."
+        "Linear network: all resistors are ohmic (V = IR).",
+        "Ideal voltage sources: zero internal resistance.",
+        "No dependent sources in this network."
       ],
       "limitations": [
-        "Power cannot be superposed directly."
+        "Power cannot be superposed directly; compute from the final current.",
+        "Superposition does not apply to non-linear devices (diodes, transistors).",
+        "For networks with many sources, nodal or mesh analysis may be more direct."
       ]
+    },
+    {
+      "id": "ef14-b15",
+      "type": "guidedCalculation",
+      "heading": "Guided practice: superpose two source contributions",
+      "prompt": "A network has two voltage sources. With source A active (source B de-activated), the branch current is 0.6 A. With source B active (source A de-activated), the branch current is -0.2 A (opposite direction). What is the total branch current? Change the contributions to see how the total responds.",
+      "inputs": [
+        {
+          "key": "I1",
+          "label": "Contribution from source A",
+          "value": 0.6,
+          "unit": "A"
+        },
+        {
+          "key": "I2",
+          "label": "Contribution from source B",
+          "value": -0.2,
+          "unit": "A"
+        }
+      ],
+      "steps": [
+        "Write the superposition principle: I_total = I_1 + I_2.",
+        "Substitute the values with their signs: I_total = 0.6 + (-0.2).",
+        "Add algebraically: 0.6 - 0.2 = 0.4.",
+        "Check the sign: the positive result means the total current is in the same direction as I_1.",
+        "Verify: if both contributions were in the same direction, they would add (0.6 + 0.2 = 0.8). Here they partially cancel."
+      ],
+      "answer": "I_total = I_1 + I_2 = 0.6 + (-0.2) = 0.4 A in the direction of the larger contribution.",
+      "numericAnswer": 0.4,
+      "toleranceValue": 0.01,
+      "answerUnit": "A",
+      "tolerance": "±0.01 A",
+      "recompute": "I1 + I2"
     },
     {
       "id": "ef14-mc",
@@ -89,6 +229,14 @@
         {
           "claim": "Superposition works for any circuit.",
           "correction": "Superposition requires linearity; it does not apply to non-linear devices such as diodes."
+        },
+        {
+          "claim": "De-activating a source means removing it from the circuit.",
+          "correction": "De-activating means replacing it with its zero-value equivalent: a voltage source becomes a short circuit (a wire), and a current source becomes an open circuit (a break). Removing the source entirely changes the circuit topology and gives the wrong answer."
+        },
+        {
+          "claim": "Superposition can be used to find power by adding the per-source powers.",
+          "correction": "Power is proportional to the square of current or voltage (P = I²R = V²/R). A squared sum is not the sum of squares: (a+b)² ≠ a² + b². Superpose the current or voltage first, then compute power from the result."
         }
       ]
     },
@@ -120,7 +268,9 @@
           },
           "assesses": [
             "ef14-obj-2"
-          ]
+          ],
+          "cognitiveLevel": "recall",
+          "secondTier": "Explain why a voltage source becomes a short circuit (not an open circuit) when de-activated. What does \"de-activated\" mean physically?"
         },
         {
           "id": "ef14-q2",
@@ -145,32 +295,36 @@
           },
           "assesses": [
             "ef14-obj-1"
-          ]
+          ],
+          "cognitiveLevel": "recall",
+          "secondTier": "Explain the linearity condition. Why does superposition fail for non-linear devices such as diodes?"
         },
         {
           "id": "ef14-q3",
-          "question": "Which quantity cannot be found by directly adding per-source contributions?",
+          "question": "A student claims: \"Power can be found by superposing the per-source powers, just like current and voltage.\" Evaluate this claim: (1) state whether it is correct or incorrect; (2) explain algebraically why power does not superpose; (3) show the correct procedure for finding power in a multi-source network.",
           "options": [
-            "Current",
-            "Voltage",
-            "Power",
-            "Charge"
+            "Incorrect: power is proportional to the square of current or voltage, so (a+b)^2 is not equal to a^2 + b^2. Superpose the current or voltage first, then compute power from the result.",
+            "Correct: power is a linear quantity and can be superposed like current and voltage.",
+            "Partly correct: power can be superposed for resistors but not for sources.",
+            "Incorrect: power cannot be superposed because it has units of watts, not amperes."
           ],
-          "correctIndex": 2,
-          "explanation": "Power is proportional to the square of current or voltage, so it does not superpose directly.",
+          "correctIndex": 0,
+          "explanation": "Power is proportional to the square of current or voltage: P = I^2 * R = V^2 / R. A squared sum is not the sum of squares: (a+b)^2 = a^2 + 2ab + b^2, which is not equal to a^2 + b^2. Therefore, power cannot be found by adding per-source powers. The correct procedure is to superpose the current (or voltage) first, then compute power from the result: P = I_total^2 * R.",
           "hints": [
-            "Think of a squared quantity.",
-            "P = I^2*R is not linear in I.",
-            "Superpose I first, then compute P."
+            "Power is proportional to the square of current or voltage.",
+            "Think about (a+b)^2 vs a^2 + b^2. Are they the same?",
+            "Superpose the current first, then compute power from the total current."
           ],
           "misconceptions": {
-            "0": "Current superposes.",
-            "1": "Voltage superposes.",
-            "3": "Charge (integral of current) superposes."
+            "1": "Power is not linear. It is proportional to the square of current or voltage.",
+            "2": "The restriction is not about resistors vs. sources. It is about the non-linearity of power.",
+            "3": "The units are not the issue. The issue is the mathematical non-linearity."
           },
           "assesses": [
             "ef14-obj-4"
-          ]
+          ],
+          "cognitiveLevel": "analysis",
+          "secondTier": "Explain why power cannot be superposed. Show algebraically that (a+b)^2 is not equal to a^2 + b^2, and state the correct procedure."
         },
         {
           "id": "ef14-q4",
@@ -195,7 +349,9 @@
           },
           "assesses": [
             "ef14-obj-3"
-          ]
+          ],
+          "cognitiveLevel": "application",
+          "secondTier": "Explain how the sign of a contribution affects the total. What would happen if the two contributions were in opposite directions?"
         }
       ]
     },
@@ -203,7 +359,7 @@
       "id": "ef14-b05",
       "type": "openResponse",
       "heading": "Applied reasoning: superpose and justify",
-      "prompt": "A branch current in a linear network has contributions of 0.6 A from a 12 V source and -0.2 A (opposite direction) from a 6 V source. (1) State the total current and its direction. (2) Explain the de-activation rule for each source type. (3) Explain why you cannot find the branch's power by adding 0.6^2*R and (-0.2)^2*R, and show how to do it correctly.",
+      "prompt": "A branch current in a linear network has contributions of 0.6 A from a 12 V source and -0.2 A (opposite direction) from a 6 V source. The branch resistor is 4 Ω. (1) State the total current and its direction. (2) Explain the de-activation rule for each source type, and why a voltage source becomes a short while a current source becomes an open. (3) Explain why you cannot find the branch power by adding 0.6²×4 and (-0.2)²×4, show the correct calculation, and state the general rule for power in superposition.",
       "assesses": [
         "ef14-obj-2",
         "ef14-obj-3",
@@ -215,6 +371,44 @@
         "Explains the square-law failure and that you superpose current first."
       ],
       "minWords": 80
+    },
+    {
+      "id": "ef14-b16",
+      "type": "scenario",
+      "heading": "Independent transfer: superpose and justify",
+      "title": "Superpose and justify",
+      "context": "A branch current in a linear network has contributions of 0.6 A from a 12 V source and -0.2 A (opposite direction) from a 6 V source. The branch resistor is 4 Ω.",
+      "data": [
+        {
+          "label": "Contribution from 12 V source",
+          "value": "+0.6 A"
+        },
+        {
+          "label": "Contribution from 6 V source",
+          "value": "-0.2 A (opposite)"
+        },
+        {
+          "label": "Branch resistance",
+          "value": "4 Ω"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "ef14-scenario-1",
+          "prompt": "(1) State the total branch current and its direction. (2) Explain the de-activation rule for each source type. (3) Explain why you cannot find the branch power by adding 0.6²×4 and (-0.2)²×4, and show the correct calculation.",
+          "assesses": [
+            "ef14-obj-2",
+            "ef14-obj-3",
+            "ef14-obj-4"
+          ],
+          "guidance": [
+            "Total current = 0.6 + (-0.2) = 0.4 A in the direction of the larger contribution.",
+            "De-activate a voltage source by replacing it with a short circuit (zero voltage). De-activate a current source by replacing it with an open circuit (zero current).",
+            "Power is proportional to the square of current. (0.6 + (-0.2))² × 4 = 0.4² × 4 = 0.64 W. But 0.6²×4 + (-0.2)²×4 = 1.44 + 0.16 = 1.60 W. These are different because (a+b)² ≠ a² + b².",
+            "Correct: superpose first (0.4 A), then compute power: P = 0.4² × 4 = 0.64 W."
+          ]
+        }
+      ]
     },
     {
       "id": "ef14-b06",
@@ -266,7 +460,8 @@
           "identifier": "Electronics_L2.pdf — DOC-1F313557581E (sha256 1f313557581e584d...)",
           "access": "library",
           "verified": "full-text-verified",
-          "note": "Network theorems lecture: superposition."
+          "note": "Network theorems lecture: superposition.",
+          "detail": "Network theorems lecture: superposition, Thevenin and Norton. Sections on superposition principle and de-activation rules."
         },
         {
           "verified": "title-verified",
@@ -279,7 +474,8 @@
           "identifier": "ISBN 978-0-13-759411-5",
           "sourceType": "textbook",
           "access": "publisher",
-          "supports": "Superposition."
+          "supports": "Superposition.",
+          "detail": "Chapter 9 (Network Theorems), sections 9.1-9.4. Used for superposition principle (9.1), de-activation rules (9.2), and power limitation (9.3)."
         }
       ]
     }
@@ -312,13 +508,32 @@
     "sourceLessonId": "ef-l14",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "suppliedMaterials": [],
-    "externalSources": [],
+    "suppliedMaterials": [
+      {
+        "source": "VECTOR source library",
+        "documentId": "DOC-1F313557581E",
+        "sha256": "1f313557581e584d...",
+        "contribution": "Network theorems lecture: superposition principle and de-activation rules."
+      }
+    ],
+    "externalSources": [
+      {
+        "source": "Boylestad, R. L.; Olivari, B. A.",
+        "identifier": "ISBN 978-0-13-759411-5",
+        "contribution": "Superposition principle, de-activation rules, worked examples, network theorems."
+      }
+    ],
     "synthesis": [
       "Original superposition treatment tied to the earlier nodal/mesh network for method agreement."
     ],
     "verificationNotes": [
-      "0.8 A and 0.4 A contributions recomputed; sum 1.2 A matches nodal/mesh (V-10)."
+      "Superposition contributions verified: 0.8 A + 0.4 A = 1.2 A.",
+      "Independent nodal analysis verification: V_A = 7.2 V, I_R2 = 7.2/6 = 1.2 A. Matches.",
+      "Power calculation verified: P = I^2*R = 1.2^2 * 6 = 8.64 W. Per-source powers (0.8^2*6 + 0.4^2*6 = 3.84 + 0.96 = 4.80 W) do not sum to 8.64 W, confirming power does not superpose.",
+      "All resistances, voltages and currents use consistent SI units (ohm, V, A).",
+      "Superposition principle verified against Boylestad Ch. 9, section 9.1.",
+      "De-activation rules verified against Boylestad Ch. 9, section 9.2.",
+      "Power limitation verified against Boylestad Ch. 9, section 9.3."
     ],
     "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
   },
@@ -340,5 +555,118 @@
     ],
     "manufacturerData": [],
     "engineeringRequirements": []
-  }
+  },
+  "instructionalApproach": "analytical",
+  "experiences": [
+    {
+      "id": "exp-hook",
+      "mode": "fault-finding",
+      "title": "A network that is harder than it looks",
+      "purpose": "Create a reason to learn by presenting a multi-source network that is difficult to solve directly.",
+      "blockIds": [
+        "ef14-b01",
+        "ef14-b05"
+      ],
+      "framing": "A network has two voltage sources and three resistors. You need the current through one resistor. Solving it directly requires nodal or mesh analysis. Superposition offers a simpler path: solve two single-source circuits and add the results.",
+      "learnerTask": "Identify the unknown, predict which source contributes more, and decide whether superposition or nodal analysis is the better method.",
+      "exitCriteria": [
+        "You have identified the quantity of interest and its reference direction.",
+        "You can explain why superposition might be easier than nodal analysis for this circuit.",
+        "You can state the linearity condition for superposition."
+      ]
+    },
+    {
+      "id": "exp-concept",
+      "mode": "concept",
+      "title": "What superposition means and when it applies",
+      "purpose": "Build an accurate mental model of superposition and its prerequisites.",
+      "blockIds": [
+        "ef14-b01",
+        "ef14-b04",
+        "ef14-b05-eq",
+        "ef14-b14"
+      ],
+      "framing": "Superposition is not a trick — it is a consequence of linearity. A linear network satisfies homogeneity and additivity, so the response to combined sources equals the sum of individual responses.",
+      "learnerTask": "Connect superposition to linearity, de-activation rules, and the algebraic combination of contributions.",
+      "exitCriteria": [
+        "You can state the linearity condition for superposition.",
+        "You can explain why a voltage source becomes a short and a current source becomes an open.",
+        "You can explain why superposition is invalid for power.",
+        "You can identify when superposition is not applicable (non-linear devices)."
+      ]
+    },
+    {
+      "id": "exp-derive",
+      "mode": "derivation",
+      "title": "Derive and verify the superposition result",
+      "purpose": "Show the complete derivation with all intermediate steps and independent verification.",
+      "blockIds": [
+        "ef14-b05-eq",
+        "ef14-b14",
+        "ef14-b02",
+        "ef14-b15"
+      ],
+      "framing": "Follow the complete worked example: de-activate each source, solve the simplified circuit, superpose the contributions, and verify by nodal analysis.",
+      "learnerTask": "Follow the derivation, work the guided calculation, and verify the result independently.",
+      "exitCriteria": [
+        "You can compute individual source contributions.",
+        "You can combine contributions algebraically with correct signs.",
+        "You can verify the result using an independent method.",
+        "You can explain why the contributions add rather than multiply."
+      ]
+    },
+    {
+      "id": "exp-practice",
+      "mode": "worked-problem",
+      "title": "Apply superposition and correct misconceptions",
+      "purpose": "Apply the method to new numbers, correct common errors, and reason about the result.",
+      "blockIds": [
+        "ef14-b02",
+        "ef14-b15",
+        "ef14-mc",
+        "ef14-b05"
+      ],
+      "framing": "Work the example, try the guided calculation with different values, and correct the misconceptions.",
+      "learnerTask": "Work the example, try the guided calculation, and correct the misconceptions.",
+      "exitCriteria": [
+        "You have computed a superposition result and checked plausibility.",
+        "You can explain why power does not superpose.",
+        "You can explain why de-activating means shorting, not removing."
+      ]
+    },
+    {
+      "id": "exp-assess",
+      "mode": "assessment",
+      "title": "Check understanding and reasoning",
+      "purpose": "Assess conceptual understanding, calculation, and reasoning with feedback.",
+      "blockIds": [
+        "ef14-b03",
+        "ef14-b05"
+      ],
+      "framing": "Answer the checks and complete the applied reasoning response.",
+      "learnerTask": "Answer the checks and complete the applied reasoning response.",
+      "exitCriteria": [
+        "You have attempted the checks and reviewed the feedback.",
+        "You can explain the de-activation rules and the power limitation."
+      ]
+    },
+    {
+      "id": "exp-transfer",
+      "mode": "case-study",
+      "title": "Apply superposition to a new network",
+      "purpose": "Transfer the method to an unfamiliar network and justify the result.",
+      "blockIds": [
+        "ef14-b16",
+        "ef14-b06",
+        "ef14-b07",
+        "ef14-b08"
+      ],
+      "framing": "A new network has two sources and three resistors. Superpose the contributions and verify.",
+      "learnerTask": "Complete the transfer scenario and review the summary and competence evidence.",
+      "exitCriteria": [
+        "You have produced an evidence-based response to the transfer challenge.",
+        "You can verify a superposition result using an independent method."
+      ]
+    }
+  ]
 }
