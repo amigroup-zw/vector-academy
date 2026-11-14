@@ -227,7 +227,7 @@ function renderTerminology(block: Extract<ContentBlock, { type: "terminology" }>
     <div class="table-wrap"><table class="table">
       <thead><tr><th>Term</th><th>Symbol</th><th>Unit</th><th>Meaning</th></tr></thead>
       <tbody>${block.terms
-        .map((t) => `<tr><td><strong>${escapeText(t.term)}</strong></td><td class="mono">${escapeText(t.symbol ?? "—")}</td><td class="mono">${escapeText(t.unit ?? "—")}</td><td>${escapeText(t.meaning)}</td></tr>`)
+        .map((t) => `<tr><td data-label="Term"><strong>${escapeText(t.term)}</strong></td><td data-label="Symbol" class="mono">${escapeText(t.symbol ?? "—")}</td><td data-label="Unit" class="mono">${escapeText(t.unit ?? "—")}</td><td data-label="Meaning">${escapeText(t.meaning)}</td></tr>`)
         .join("")}</tbody>
     </table></div>
   </section>`;
@@ -277,7 +277,7 @@ function renderTable(block: Extract<ContentBlock, { type: "table" }>): string {
     <div class="table-wrap"><table class="table">
       ${block.caption ? `<caption>${escapeText(block.caption)}</caption>` : ""}
       <thead><tr>${block.columns.map((c) => `<th>${escapeText(c)}</th>`).join("")}</tr></thead>
-      <tbody>${block.rows.map((r) => `<tr>${r.map((c) => `<td>${escapeText(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+      <tbody>${block.rows.map((r) => `<tr>${r.map((c, i) => `<td data-label="${escapeText(block.columns[i] ?? `Column ${i + 1}`)}">${escapeText(c)}</td>`).join("")}</tr>`).join("")}</tbody>
     </table></div>
     ${block.illustrative ? `<p class="lesson-note"><strong>Illustrative data</strong> — magnitudes for teaching, not measured values for any site.</p>` : ""}
     ${block.source ? `<p class="small muted">${escapeText(block.source)}</p>` : ""}
@@ -421,7 +421,7 @@ function renderScenario(block: ScenarioBlock): string {
     <div class="scenario" data-scenario="${block.id}">
       <h3>${escapeText(block.title)}</h3>
       <p>${escapeText(block.context)}</p>
-      ${block.data.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Given</th><th>Value</th></tr></thead><tbody>${block.data.map((d) => `<tr><td>${escapeText(d.label)}</td><td class="mono">${escapeText(d.value)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${block.data.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Given</th><th>Value</th></tr></thead><tbody>${block.data.map((d) => `<tr><td data-label="Given">${escapeText(d.label)}</td><td data-label="Value" class="mono">${escapeText(d.value)}</td></tr>`).join("")}</tbody></table></div>` : ""}
       <div class="stack">
         ${block.tasks
           .map(
@@ -514,9 +514,9 @@ function renderRubric(block: Extract<ContentBlock, { type: "rubric" }>): string 
       <tbody>${block.criteria
         .map(
           (c) => `<tr>
-            <td><strong>${escapeText(c.title)}</strong></td>
-            <td>${escapeText(c.description)}</td>
-            <td>${c.levels.map((l) => `<div class="rubric-level"><span class="mono">${escapeText(l.level)}</span> — ${escapeText(l.descriptor)}</div>`).join("")}</td>
+            <td data-label="Criterion"><strong>${escapeText(c.title)}</strong></td>
+            <td data-label="Description">${escapeText(c.description)}</td>
+            <td data-label="Levels">${c.levels.map((l) => `<div class="rubric-level"><span class="mono">${escapeText(l.level)}</span> — ${escapeText(l.descriptor)}</div>`).join("")}</td>
           </tr>`,
         )
         .join("")}</tbody>
@@ -540,10 +540,10 @@ function renderCompetencyEvidence(block: Extract<ContentBlock, { type: "competen
       <tbody>${block.items
         .map(
           (i) => `<tr>
-            <td class="mono">${escapeText(i.competencyId)}</td>
-            <td class="mono small">${escapeText(i.objectiveIds.join(", "))}</td>
-            <td>${escapeText(i.evidenceType)}</td>
-            <td class="small">${escapeText(i.note ?? "")}</td>
+            <td data-label="Competency" class="mono">${escapeText(i.competencyId)}</td>
+            <td data-label="Objectives" class="mono small">${escapeText(i.objectiveIds.join(", "))}</td>
+            <td data-label="Evidence type">${escapeText(i.evidenceType)}</td>
+            <td data-label="Note" class="small">${escapeText(i.note ?? "")}</td>
           </tr>`,
         )
         .join("")}</tbody>

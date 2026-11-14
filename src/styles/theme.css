@@ -402,7 +402,11 @@ a:hover { color: var(--accent-deep); }
   border-radius: var(--radius-sm);
   background: var(--surface);
   box-shadow: none;
-  overflow: hidden;
+  /* A table that is wider than its container scrolls sideways instead of
+     being clipped. On a phone it becomes a stack of cards. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 .table th {
   background: var(--surface-2);

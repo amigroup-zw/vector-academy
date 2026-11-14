@@ -1,0 +1,328 @@
+/* ======================================================================
+   VECTOR — motion layer
+   Loaded last, so it is the single authority on how the interface moves.
+
+   The house rules:
+
+     • Only `transform` and `opacity` carry the load. Nothing that
+       triggers layout (width, height, top, left, margin, padding) is
+       animated, except where a property is the subject of the change.
+     • Every duration and every easing comes from a token. There are no
+       literal timings in this file.
+     • Everything that can be dismissed has an exit as well as an
+       entrance. A panel that vanishes instantly reads as a glitch.
+     • One reduced-motion policy, at the bottom of this file, disables
+       the lot. It is deliberately last so that it wins over everything
+       above it without needing `!important` on every rule.
+   ====================================================================== */
+
+/* ----------------------------------------------------------------------
+   1. Tokens
+
+   The durations already exist in vector.css. These are the two extra
+   curves this layer needs: one with a little overshoot for surfaces that
+   arrive from off-screen, and one with a long tail for the page itself.
+   ---------------------------------------------------------------------- */
+
+:root {
+  /* A surface that arrives with a small overshoot. */
+  --ease-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+  /* A long, soft deceleration for large surfaces. */
+  --ease-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+/* ----------------------------------------------------------------------
+   2. Keyframes
+   ---------------------------------------------------------------------- */
+
+/* A block arriving. */
+@keyframes view-enter {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* A card arriving. */
+@keyframes card-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.99); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* The phone menu. */
+@keyframes sheet-rise {
+  from { opacity: 0; transform: translate3d(0, 100%, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes sheet-drop {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translate3d(0, 100%, 0); }
+}
+
+/* Backdrops. */
+@keyframes backdrop-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes backdrop-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+/* Dialogs and popovers. */
+@keyframes modal-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes modal-exit {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.985); }
+}
+
+/* Toasts. */
+@keyframes toast-enter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes toast-exit {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translate3d(0, 8px, 0); }
+}
+
+/* The top bar title changing. */
+@keyframes title-swap {
+  from { opacity: 0; transform: translate3d(0, 5px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* The active tab picking up its highlight. */
+@keyframes nav-glyph-pop {
+  0%   { transform: scale(1); }
+  38%  { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+/* The desktop rail marker. */
+@keyframes rail-marker-in {
+  from { opacity: 0; transform: scaleY(0.2); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* A progress bar filling from the left. */
+@keyframes progress-fill {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* ----------------------------------------------------------------------
+   3. The page
+
+   The page container itself does not move. Its blocks do, in sequence,
+   so the eye is led down the screen in the order the content is meant
+   to be read. The stagger is capped: content past the sixth block
+   arrives together, so a long page never takes a second to settle.
+   ---------------------------------------------------------------------- */
+
+.page > * {
+  animation: view-enter var(--motion-panel) var(--ease-emphasized) both;
+}
+.page > *:nth-child(1) { animation-delay: 0ms; }
+.page > *:nth-child(2) { animation-delay: 45ms; }
+.page > *:nth-child(3) { animation-delay: 90ms; }
+.page > *:nth-child(4) { animation-delay: 135ms; }
+.page > *:nth-child(5) { animation-delay: 175ms; }
+.page > *:nth-child(n+6) { animation-delay: 210ms; }
+
+/* A grid of cards settles as one group rather than one card at a time:
+   the page-level stagger already carries the rhythm. */
+.page .grid > .card {
+  animation: none;
+}
+
+/* The lesson journey holds a sticky action bar. A transformed ancestor
+   changes what a sticky element sticks to, so this one block fades
+   rather than moves. */
+.page > .journey-layout {
+  animation-name: view-enter-fade;
+}
+@keyframes view-enter-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ----------------------------------------------------------------------
+   4. The top bar
+
+   The title is the only part of the chrome that changes on a route
+   change, so it is the only part that needs to say so.
+   ---------------------------------------------------------------------- */
+
+.topbar-title.is-changing {
+  animation: title-swap var(--motion-panel) var(--ease-emphasized) both;
+}
+
+/* ----------------------------------------------------------------------
+   5. The bottom tab bar
+
+   The active tab's highlight slides between tabs instead of jumping.
+   The indicator is positioned by script; the movement is done here.
+   ---------------------------------------------------------------------- */
+
+.bottom-nav {
+  isolation: isolate;
+}
+
+.bottom-nav-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: 12px;
+  background: var(--accent-soft, #eff6ff);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  /* Only the position slides: the width and height are set directly, so
+     they never have to animate, and the indicator never reflows. */
+  will-change: transform;
+  transition:
+    transform var(--motion-panel) var(--ease-spring),
+    opacity var(--motion-fast) var(--ease-standard);
+}
+.bottom-nav-indicator.is-visible { opacity: 1; }
+
+.bottom-nav a,
+.bottom-nav button {
+  position: relative;
+  z-index: 1;
+}
+
+/* The icon lifts when its tab becomes active. */
+.bottom-nav a.active svg,
+.bottom-nav button.active svg {
+  animation: nav-glyph-pop var(--motion-emphasis) var(--ease-spring);
+}
+
+/* ----------------------------------------------------------------------
+   6. Press feedback
+
+   A tap on a control should feel like a press, not a repaint. The
+   transition is shortened on the way in so the press is immediate.
+   ---------------------------------------------------------------------- */
+
+.btn:active,
+.action:active,
+.icon-btn:active,
+.sheet-item:active,
+.nav-item:active {
+  transform: scale(0.97);
+  transition-duration: var(--motion-instant);
+}
+
+.btn:active { transform: scale(0.97) translateY(1px); }
+.action:active { transform: scale(0.97) translateY(1px); }
+
+/* ----------------------------------------------------------------------
+   7. Entrances and exits
+   ---------------------------------------------------------------------- */
+
+.overlay-backdrop {
+  animation: backdrop-fade var(--motion-standard) var(--ease-enter) both;
+}
+/* The backdrop and the surface it holds leave together, so they share a
+   duration. */
+.overlay-backdrop.is-closing {
+  animation: backdrop-fade-out var(--motion-panel) var(--ease-exit) both;
+}
+
+.command-palette {
+  animation: modal-enter var(--motion-panel) var(--ease-spring) both;
+}
+.command-palette.is-closing {
+  animation: modal-exit var(--motion-panel) var(--ease-exit) both;
+}
+
+.modal {
+  animation: modal-enter var(--motion-panel) var(--ease-spring) both;
+}
+.modal.is-closing {
+  animation: modal-exit var(--motion-panel) var(--ease-exit) both;
+}
+
+.toast {
+  animation: toast-enter var(--motion-panel) var(--ease-spring) both;
+}
+.toast.leaving {
+  animation: toast-exit var(--motion-standard) var(--ease-exit) both;
+}
+
+.sheet-backdrop {
+  animation: backdrop-fade var(--motion-standard) var(--ease-enter) both;
+}
+.sheet-backdrop.is-closing {
+  animation: backdrop-fade-out var(--motion-panel) var(--ease-exit) both;
+}
+.sheet-backdrop.is-closing .sheet {
+  animation: sheet-drop var(--motion-panel) var(--ease-exit) both;
+}
+.sheet {
+  animation: sheet-rise var(--motion-panel) var(--ease-spring) both;
+}
+
+/* ----------------------------------------------------------------------
+   8. Progress
+
+   The bar fills from the left when it arrives. The width is already
+   set inline; only the scale is animated, so nothing reflows.
+   ---------------------------------------------------------------------- */
+
+.progress-bar {
+  transform-origin: left center;
+  animation: progress-fill var(--motion-engineering) var(--ease-emphasized) both;
+}
+
+/* ----------------------------------------------------------------------
+   9. The desktop rail
+
+   The marker on the active item grows into place rather than appearing.
+   ---------------------------------------------------------------------- */
+
+.nav-item.active::before {
+  animation: rail-marker-in var(--motion-panel) var(--ease-spring) both;
+  transform-origin: center;
+}
+
+/* ----------------------------------------------------------------------
+   10. Reduced motion
+
+   One policy, applied to everything, at the end of the layer so it wins
+   over the rules above it. `animation-duration` is set rather than
+   `animation: none` so that a fill-mode of `both` still leaves the
+   element in its finished state.
+   ---------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* A press still needs to read as a press. */
+  .btn:active,
+  .action:active,
+  .icon-btn:active,
+  .sheet-item:active,
+  .nav-item:active {
+    transform: none !important;
+  }
+
+  /* The tab highlight still has to move; it just does it instantly. */
+  .bottom-nav-indicator {
+    transition: none !important;
+  }
+}

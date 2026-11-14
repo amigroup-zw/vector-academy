@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## Phone experience, encoding repair and navigation rethink — 2026-11-14
+
+### Encoding
+- **Fixed:** typographic punctuation reached the screen as mojibake. An em dash arrived as three characters, a curly quote as three, a middle dot as two. The cause was UTF-8 bytes decoded as Windows-1252 somewhere in the content pipeline and written back out as UTF-8; it had spread to 116 places in `src/main.ts`, which renders the home, learning, library, course, lesson, assessment, competency, project, profile, settings, notes and offline views — so the artefact appeared on nearly every page.
+- Added `tools/encoding/fix-mojibake.mjs`, an exact and reversible repair: each affected character maps to a single Windows-1252 byte, and only byte runs that decode as valid UTF-8 into a sensible character are converted. Genuine accented text is never touched. Run it with `--dry-run` to report, or `--check` to fail a pipeline.
+- Added `tests/encoding.test.ts`, a repository-wide guard: every text file must be valid UTF-8 and free of mojibake. The content validator already caught this inside lesson files; this catches it everywhere, including the application source.
+
+### Mobile layout
+- **Fixed:** several pages were cut off on a phone. A wide specification table was clipped by its container, and its minimum width was propagated up through a `1fr` grid track, pushing the lesson content 175 px past the edge of the screen. Tables now scroll sideways where there is room and become stacked cards — one card per row, with the column heading beside each value — below 640 px.
+- **Fixed:** the document did not scroll on a phone. `overflow-x: hidden` on the root element turned the body into a scroll container of its own, so the sticky header, the fixed tab bar and the scroll-to-top that runs on every route change all stopped working, and a learner landed halfway down the lesson they had just opened. The root now uses `overflow-x: clip`, which suppresses sideways overflow without taking the document out of the viewport's scroll box, and the router resets the scroll position of every scrollable ancestor.
+- **Fixed:** the laboratory diagram forced a 520 px canvas that could only be reached by panning sideways. It now scales to the width of the screen and stays zoomable.
+- **Fixed:** long file paths and hashes overflowed their card and were clipped. Technical identifiers now wrap.
+- Touch targets are at least 44 px: buttons, the laboratory action buttons, the record tabs, the list-row links and the virtual-laboratory sliders. Inputs are 16 px so iOS does not zoom when a field is focused.
+- The laboratory record tabs had no stylesheet at all and rendered as bare buttons; they are now tabs, and the panel around them is styled.
+
+### Navigation
+- **The side menu is gone from the phone.** A side rail costs a third of a phone screen and a second tap for every destination, and the bottom bar already covers the destinations a learner uses most. The rail is now a desktop surface (1024 px and wider) and the phone gets a bottom tab bar: **Home, Courses, Labs, Progress, More**.
+- The "More" sheet holds every remaining destination — Learning Paths, Programme, Course Library, Engineering Projects, Assessments, Competencies, Profile, Reading Notes, Preferences, Offline Centre and, in the staff workspace, the authoring tools — so nothing is desktop-only. It closes on Escape, on a tap outside, and on navigation, and it carries the workspace switch, which the top bar hides on small screens.
+- The navigation list now lives in one place (`src/ui/navigation.ts`) and is rendered into both shells, so the rail and the phone menu cannot drift apart. `tests/navigation.test.ts` holds that guarantee.
+- The mobile stylesheet is imported last, so it wins over the theme layer on a phone instead of losing to it.
+
 ## Brand assets and electronics laboratory — 2026-11-13
 
 ### Brand

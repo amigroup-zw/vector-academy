@@ -1,7 +1,12 @@
 ﻿import "./styles/vector.css";
-import "./styles/premium.css";
-import "./styles/mobile.css";
 import "./styles/theme.css";
+import "./styles/premium.css";
+// The mobile layer is imported last on purpose: it is the only stylesheet
+// allowed to override the desktop shell on a phone.
+import "./styles/mobile.css";
+// The motion layer is imported last of all: it is the single authority on
+// how the interface moves.
+import "./styles/motion.css";
 import { renderLampLab } from "./views/labLamp";
 import { renderPvLab } from "./views/labPv";
 import { renderElectronicsLab } from "./views/labElectronics";
@@ -13,6 +18,8 @@ import { courses as allCourses, primaryCourse } from "./data/program";
 import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport, loadCompetencies, getCompetencyRecord, recordKnowledgeEvidence, recordSimulatedEvidence, setVerifiedStatus, loadProjects, getProjectRecord, saveProjectRecord, resetProject, addDemonstratedObjectives, setLessonResponse, type CompetencyRecord, type ProjectRecord } from "./storage";
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
 import { icon, icons, type IconName } from "./ui/icons";
+import { isTabRoute, matchesRoute, navItemById, renderBottomNav, renderMoreSheet, renderSidebarNav } from "./ui/navigation";
+import { moveNavIndicator, observeNavIndicator, runExit } from "./ui/motion";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
 import { engineeringCompetencies, labs, virtualLabs, pathways, subjectRegister } from "./data/program";
 import { engineeringProjects, projectById, type EngineeringProject } from "./data/projects";
@@ -111,13 +118,32 @@ function labHref(labId: string | undefined): string | null {
   return resolveLabHref(labId);
 }
 
+/**
+ * Marks the navigation item that owns the current route.
+ *
+ * The desktop rail and the phone bottom bar share one route map, so a lesson
+ * keeps "Learning Paths" lit in the rail and "Courses" lit in the tab bar.
+ * The "More" trigger is lit for everything that has no tab of its own.
+ */
 function setActiveNav(route: string): void {
   document.querySelectorAll<HTMLAnchorElement>("a[data-route]").forEach((b) => {
-    const r = b.getAttribute("data-route");
-    const active = r === route || (route.startsWith("#/lesson") && r === "#/paths") || (route.startsWith("#/lab") && r === "#/labs") || (route.startsWith("#/attempt") && r === "#/competencies");
-    b.classList.toggle("active", !!r && active);
+    const item = navItemById(b.getAttribute("data-nav-item"));
+    const active = item ? matchesRoute(item, route) : false;
+    b.classList.toggle("active", !!b.getAttribute("data-route") && active);
     if (b instanceof HTMLAnchorElement) b.setAttribute("aria-current", active ? "page" : "false");
   });
+  const more = document.querySelector<HTMLElement>("[data-more-trigger]");
+  if (more) {
+    const active = !isTabRoute(route);
+    more.classList.toggle("active", active);
+    more.setAttribute("aria-current", active ? "page" : "false");
+  }
+  // The tab bar's highlight slides to wherever the learner is now.
+  const nav = document.getElementById("bottomNav");
+  const indicator = document.getElementById("bottomNavIndicator");
+  if (nav && indicator) {
+    moveNavIndicator(indicator, nav.querySelector<HTMLElement>("a.active, button.active"));
+  }
 }
 
 /**
@@ -135,6 +161,8 @@ function syncAudienceVisibility(): void {
   });
   const chip = document.getElementById("workspaceChipLabel");
   if (chip) chip.textContent = staff ? "Staff" : "Learner";
+  const sheetChip = document.getElementById("workspaceSheetLabel");
+  if (sheetChip) sheetChip.textContent = staff ? "Staff" : "Learner";
   const chipButton = document.getElementById("workspaceChip");
   chipButton?.classList.toggle("is-staff", staff);
   const menu = document.getElementById("workspaceMenu");
@@ -195,8 +223,21 @@ function setTopbar(path: string, query: string): void {
     : path === "#/settings" ? "Personal / Preferences"
     : path === "#/offline" ? "Platform / Offline Centre"
     : "Vector Learning";
-  document.getElementById("topbarTitle")!.textContent = title;
+  const titleEl = document.getElementById("topbarTitle")!;
+  if (titleEl.textContent !== title) {
+    // The title is the only part of the chrome that changes on a route
+    // change, so it is the only part that says so.
+    titleEl.classList.remove("is-changing");
+    void titleEl.offsetWidth;
+    titleEl.classList.add("is-changing");
+    titleEl.textContent = title;
+  }
   document.getElementById("topbarCrumb")!.textContent = crumb;
+}
+
+function dismissToast(el: HTMLElement): void {
+  el.classList.add("leaving");
+  window.setTimeout(() => el.remove(), 260);
 }
 
 function toast(message: string, tone: "success" | "info" | "warning" | "error" = "success"): void {
@@ -206,10 +247,7 @@ function toast(message: string, tone: "success" | "info" | "warning" | "error" =
   el.setAttribute("role", "status");
   el.innerHTML = `<span class="row"><span class="grow">${message}</span></div>`;
   region.appendChild(el);
-  window.setTimeout(() => {
-    el.classList.add("leaving");
-    window.setTimeout(() => el.remove(), 240);
-  }, 3600);
+  window.setTimeout(() => dismissToast(el), 3600);
 }
 
 function renderToastIcon(tone: string): string {
@@ -229,7 +267,7 @@ function showToast(message: string, tone: "success" | "info" | "warning" | "erro
   el.setAttribute("role", tone === "error" ? "alert" : "status");
   el.innerHTML = `<span class="row"><span class="grow">${renderToastIcon(tone)}</span><span class="grow">${message}</span></div>`;
   region.appendChild(el);
-  window.setTimeout(() => el.remove(), 3800);
+  window.setTimeout(() => dismissToast(el), 3600);
 }
 
 const knownIcons = new Set<string>(Object.keys(icons));
@@ -268,13 +306,23 @@ function openCommandPalette(): void {
   const input = document.getElementById("searchInput") as HTMLInputElement;
   const results = document.getElementById("searchResults")!;
   overlay!.hidden = false;
+  overlay!.classList.remove("is-closing");
+  overlay!.querySelector(".command-palette")?.classList.remove("is-closing");
   input.value = "";
   input.focus();
   renderSearchResults("");
 }
 
 function closeCommandPalette(): void {
-  document.getElementById("searchOverlay")!.hidden = true;
+  const overlay = document.getElementById("searchOverlay");
+  if (!overlay || overlay.hidden) return;
+  const palette = overlay.querySelector<HTMLElement>(".command-palette");
+  if (palette) void runExit(palette);
+  void runExit(overlay).then(() => {
+    overlay.hidden = true;
+    overlay.classList.remove("is-closing");
+    palette?.classList.remove("is-closing");
+  });
 }
 
 function renderSearchResults(query: string): void {
@@ -286,13 +334,13 @@ function renderSearchResults(query: string): void {
   for (const c of courses) all.push({ id: c.id, title: c.title, type: "course", route: `#/course?id=${c.id}`, group: "Course" });
   const filtered = q ? all.filter((x) => `${x.title} ${x.group} ${x.type}`.toLowerCase().includes(q)) : all;
   if (!filtered.length) {
-    results.innerHTML = `<div class="empty"><strong>No results</strong><p>Try a broader term such as â€œfuseâ€, â€œsafetyâ€ or â€œmeasurementâ€.</p></div>`;
+    results.innerHTML = `<div class="empty"><strong>No results</strong><p>Try a broader term such as “fuse”, “safety” or “measurement”.</p></div>`;
     return;
   }
   results.innerHTML = `<div class="stack">${filtered.slice(0, 10).map((x) => `
     <button class="command-result" type="button" data-search-route="${x.route}">
       <span data-nav-icon="book"></span>
-      <span class="grow"><strong>${x.title}</strong><span class="small muted block">${x.group} Â· ${x.type}</span></span>
+      <span class="grow"><strong>${x.title}</strong><span class="small muted block">${x.group} · ${x.type}</span></span>
       <span class="small muted">Open</span>
     </button>`).join("")}</div>`;
 }
@@ -314,12 +362,31 @@ async function handleGlobalClicks(event: Event): Promise<void> {
   const userAction = target.closest<HTMLButtonElement>("[data-user-action]");
   if (nav) {
     event.preventDefault();
-    closeSidebar();
+    // The learner has already chosen a destination: the menu steps aside
+    // rather than animating out over the new page.
+    closeMoreSheet(false);
     location.hash = nav.getAttribute("data-route") || "#/home";
     return;
   }
   if (searchResult) { handleSearchRouteClick(event); return; }
-  const workspaceChip = target.closest<HTMLButtonElement>("#workspaceChip");
+  const moreTrigger = target.closest<HTMLElement>("[data-more-trigger]");
+  if (moreTrigger) {
+    event.preventDefault();
+    openMoreSheet();
+    return;
+  }
+  const sheetClose = target.closest<HTMLElement>("#moreSheetClose");
+  if (sheetClose) {
+    event.preventDefault();
+    closeMoreSheet();
+    return;
+  }
+  if (target.id === "moreSheet") {
+    event.preventDefault();
+    closeMoreSheet();
+    return;
+  }
+  const workspaceChip = target.closest<HTMLButtonElement>("#workspaceChip, #workspaceSheetChip");
   if (workspaceChip) {
     event.preventDefault();
     const menu = document.getElementById("workspaceMenu") as HTMLElement | null;
@@ -336,7 +403,7 @@ async function handleGlobalClicks(event: Event): Promise<void> {
     return;
   }
   const closeWorkspaceMenu = (event.target as HTMLElement).closest("#workspaceMenu");
-  if (!closeWorkspaceMenu && !target.closest("#workspaceChip")) {
+  if (!closeWorkspaceMenu && !target.closest("#workspaceChip, #workspaceSheetChip")) {
     const m = document.getElementById("workspaceMenu") as HTMLElement | null;
     if (m && !m.hidden) m.hidden = true;
   }
@@ -352,16 +419,86 @@ async function handleGlobalClicks(event: Event): Promise<void> {
   }
 }
 
-function closeSidebar(): void {
-  const sidebar = document.getElementById("sidebar");
-  const scrim = document.getElementById("sidebarScrim") as HTMLElement | null;
-  sidebar?.classList.remove("is-open");
-  if (scrim) scrim.hidden = true;
-  document.getElementById("menuToggle")?.setAttribute("aria-expanded", "false");
+/**
+ * The phone menu.
+ *
+ * On a small screen the desktop rail is replaced by a bottom bar and this
+ * sheet. The sheet is the only way to reach the destinations that do not
+ * deserve a tab of their own, so it must be reachable from anywhere, and it
+ * must never leave the page in a half-open state.
+ */
+let moreSheetRestoreFocus: HTMLElement | null = null;
+
+function openMoreSheet(): void {
+  const sheet = document.getElementById("moreSheet");
+  if (!sheet) return;
+  moreSheetRestoreFocus = (document.activeElement as HTMLElement | null) ?? null;
+  sheet.hidden = false;
+  sheet.classList.remove("is-closing");
+  document.body.classList.add("sheet-open");
+  const first = sheet.querySelector<HTMLElement>(".sheet-item, .sheet-header button");
+  first?.focus();
+}
+
+/**
+ * Closes the phone menu.
+ *
+ * `animated` is false when the menu is closing because the learner has
+ * already navigated somewhere else: the new page should not be covered
+ * by a menu that is still leaving.
+ */
+function closeMoreSheet(animated = true): void {
+  const sheet = document.getElementById("moreSheet");
+  if (!sheet || sheet.hidden) return;
+  document.body.classList.remove("sheet-open");
+  const restore = moreSheetRestoreFocus;
+  moreSheetRestoreFocus = null;
+
+  const hide = (): void => {
+    sheet.hidden = true;
+    sheet.classList.remove("is-closing");
+  };
+
+  if (!animated) {
+    // The learner has already navigated: do not pull focus back to the
+    // button that opened the menu.
+    hide();
+    return;
+  }
+  void runExit(sheet).then(() => {
+    hide();
+    if (restore && document.contains(restore)) restore.focus();
+  });
+}
+
+function isMoreSheetOpen(): boolean {
+  return !(document.getElementById("moreSheet") as HTMLElement | null)?.hidden;
+}
+
+/**
+ * Puts the view back at the top of the page.
+ *
+ * The document is the primary scroller, but a shell that scrolls its own
+ * content (which a phone layout may do) has to be reset too, otherwise a
+ * learner lands halfway down the lesson they just opened.
+ */
+function resetScrollPosition(target: HTMLElement): void {
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  let node: HTMLElement | null = target;
+  while (node && node !== document.body) {
+    if (node.scrollTop > 0) node.scrollTop = 0;
+    if (node.scrollLeft > 0) node.scrollLeft = 0;
+    node = node.parentElement;
+  }
+  document.body.scrollTop = 0;
+  document.body.scrollLeft = 0;
 }
 
 function route(): void | Promise<void> {
-  window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  // A new view must start at the top. `window.scrollTo` only reaches the
+  // document scroller, so the reset is applied to every scrollable ancestor
+  // of the view as well: on a phone the shell can be its own scroll box.
+  resetScrollPosition(view);
   const hash = location.hash || "#/home";
   progress.lastRoute = hash; saveProgress(progress);
   const [path, query] = hash.split("?");
@@ -444,7 +581,7 @@ function renderHome(): void {
             <div>
               <span class="eyebrow">Primary action</span>
               <h2 class="card-title">Continue learning</h2>
-              <p class="card-sub">${module ? module.title : "Electrical Fundamentals module"} Â· ${next ? next.title : "No activity selected"}</p>
+              <p class="card-sub">${module ? module.title : "Electrical Fundamentals module"} · ${next ? next.title : "No activity selected"}</p>
             </div>
             ${badgeHtml(completedLab ? "Practical complete" : next ? "Next activity" : "Complete", completedLab ? "success" : "info")}
           </div>
@@ -477,8 +614,8 @@ function renderHome(): void {
         </article>
 
         <article class="card">
-          <div class="card-header"><div><h2 class="card-title">Electronics Lab 001 (New)</h2><p class="card-sub">Ohm's Law â€” Source-grounded</p></div><span data-nav-icon="flask"></span></div>
-          <p class="muted">Complete workflow Aâ€“J with predictions, calculations, simulation, investigation, transfer. Source: Electronics Laboratory.pdf</p>
+          <div class="card-header"><div><h2 class="card-title">Electronics Lab 001 (New)</h2><p class="card-sub">Ohm's Law — Source-grounded</p></div><span data-nav-icon="flask"></span></div>
+          <p class="muted">Complete workflow A–J with predictions, calculations, simulation, investigation, transfer. Source: Electronics Laboratory.pdf</p>
           <div class="row">
             <a class="btn" href="#/lab?id=electronics">Open Electronics Lab</a>
             <a class="btn btn-secondary" href="#/lab-docs">All Missions & Docs</a>
@@ -488,7 +625,7 @@ function renderHome(): void {
         <article class="card">
           <div class="card-header"><div><h2 class="card-title">Course position</h2><p class="card-sub">Electrical Fundamentals</p></div></div>
           ${progressBar(pct)}
-          <p class="small muted">${done}/${lessons.length} activities complete Â· ${courseCompleted() ? "Course content complete" : "In progress"}</p>
+          <p class="small muted">${done}/${lessons.length} activities complete · ${courseCompleted() ? "Course content complete" : "In progress"}</p>
           <a class="btn btn-secondary" href="#/learning">Review my learning</a>
         </article>
       </div>
@@ -512,7 +649,7 @@ async function recordProjectEvidence(projectId: string, record: ProjectRecord): 
   const project = projectById(projectId);
   if (!project) return;
   const answered = project.tasks.filter((t) => (record.answers[t.id] ?? "").trim().length > 0).length;
-  const detail = `Project ${project.code} (${project.title}) â€” ${answered}/${project.tasks.length} tasks evidenced`;
+  const detail = `Project ${project.code} (${project.title}) — ${answered}/${project.tasks.length} tasks evidenced`;
   for (const spec of engineeringCompetencies) {
     const related = project.relatedLessonIds.some((l) => spec.knowledgeRefs.includes(l));
     if (!related) continue;
@@ -535,7 +672,7 @@ function renderLearning(): void {
       </div>
       <div class="grid grid-3">
         <article class="card span-2">
-          <div class="card-header"><div><h2 class="card-title">All courses</h2><p class="card-sub">${courses.length} courses Â· ${lessons.length} activities</p></div></div>
+          <div class="card-header"><div><h2 class="card-title">All courses</h2><p class="card-sub">${courses.length} courses · ${lessons.length} activities</p></div></div>
           ${progressBar(pct)}
           <p class="small muted">${progress.completedLessons.length}/${lessons.length} activities complete</p>
         </article>
@@ -566,8 +703,8 @@ function renderLearning(): void {
               ${m.lessons.map((l) => `
                 <div class="row-between" style="align-items:flex-start; padding-left:12px">
                   <div>
-                    <a href="#/lesson?id=${l.id}"><strong>${l.title}</strong></a>
-                    <p class="small muted">${l.type}${l.estimatedMinutes ? ` Â· ~${l.estimatedMinutes} min` : ""}</p>
+                    <a class="tap-link" href="#/lesson?id=${l.id}"><strong>${l.title}</strong></a>
+                    <p class="small muted">${l.type}${l.estimatedMinutes ? ` · ~${l.estimatedMinutes} min` : ""}</p>
                   </div>
                   ${isLessonComplete(l.id) ? badgeHtml("Complete", "success") : badgeHtml("Pending", "neutral")}
                 </div>`).join("")}
@@ -626,7 +763,7 @@ async function renderLibrary(): Promise<void> {
   const remove = document.getElementById("removeCourse");
   install?.addEventListener("click", async () => {
     const result = await installCoursePackage();
-    showToast(`Package installed. Integrity ${result.integrity.slice(0, 12)}â€¦`);
+    showToast(`Package installed. Integrity ${result.integrity.slice(0, 12)}…`);
   });
   remove?.addEventListener("click", async () => { await removeCoursePackage(); showToast("Local course package removed", "info"); });
 }
@@ -646,7 +783,7 @@ function renderPaths(): void {
           const complete = p.moduleIds.every((id) => { const m = moduleById(id); return m?.lessons.every((l) => isLessonComplete(l.id)); });
           const total = p.moduleIds.reduce((n, id) => n + (moduleById(id)?.lessons.length ?? 0), 0);
           const done = p.moduleIds.reduce((n, id) => n + (moduleById(id)?.lessons.filter((l) => isLessonComplete(l.id)).length ?? 0), 0);
-          return `<article class="card"><div class="card-header"><div><h2 class="card-title">${p.title}</h2><p class="card-sub">${p.description}</p></div>${badgeHtml(complete ? "Complete" : done ? "In progress" : "Available", complete ? "success" : done ? "warning" : "info")}</div><p class="small muted">Level ${p.level} Â· ${done}/${total} activities complete</p>${progressBar((done / Math.max(1, total)) * 100)}<div class="row"><a class="btn btn-secondary" href="#/learning">Open learning</a></div></article>`;
+          return `<article class="card"><div class="card-header"><div><h2 class="card-title">${p.title}</h2><p class="card-sub">${p.description}</p></div>${badgeHtml(complete ? "Complete" : done ? "In progress" : "Available", complete ? "success" : done ? "warning" : "info")}</div><p class="small muted">Level ${p.level} · ${done}/${total} activities complete</p>${progressBar((done / Math.max(1, total)) * 100)}<div class="row"><a class="btn btn-secondary" href="#/learning">Open learning</a></div></article>`;
         }).join("")}
       </div>
     </section>
@@ -804,7 +941,7 @@ function renderProgramme(): void {
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Level ${level} â€” ${levelNames[level] ?? "Programme"}</h2>
+              <h2 class="card-title">Level ${level} — ${levelNames[level] ?? "Programme"}</h2>
               <p class="card-sub">${levelPurpose[level] ?? ""}</p>
             </div>
             ${badgeHtml(`${byLevel.get(level)!.length} course${byLevel.get(level)!.length === 1 ? "" : "s"}`, "neutral")}
@@ -818,11 +955,11 @@ function renderProgramme(): void {
                 return `
               <div class="row-between" style="align-items:flex-start">
                 <div>
-                  <strong><a href="#/course?id=${c.id}">${c.title}</a></strong>
-                  <p class="small muted">${c.vector.strand} Â· ${c.estimatedHours} hours Â· ${c.difficulty}</p>
+                  <strong><a class="tap-link" href="#/course?id=${c.id}">${c.title}</a></strong>
+                  <p class="small muted">${c.vector.strand} · ${c.estimatedHours} hours · ${c.difficulty}</p>
                   ${
                     staff
-                      ? `<p class="small muted">Blueprint modules: ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"} Â· ${c.vector.deliveryTier}</p>`
+                      ? `<p class="small muted">Blueprint modules: ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"} · ${c.vector.deliveryTier}</p>`
                       : `<p class="small muted">${done} of ${total} activities complete</p>`
                   }
                 </div>
@@ -841,7 +978,7 @@ function renderProgramme(): void {
           ? `<article class="card">
         <div class="card-header">
           <div><h2 class="card-title">VECTOR subject register</h2><p class="card-sub">${totals.subjects} subjects in the source library, ${totals.documents} documents, ${totals.pages.toLocaleString()} pages</p></div>
-          ${badgeHtml(`${totals.authoredSubjects} taught Â· ${totals.mappedSubjects} mapped`, "neutral")}
+          ${badgeHtml(`${totals.authoredSubjects} taught · ${totals.mappedSubjects} mapped`, "neutral")}
         </div>
         <div class="stack">
           ${subjectRegister.subjects
@@ -850,7 +987,7 @@ function renderProgramme(): void {
             <div class="row-between" style="align-items:flex-start">
               <div>
                 <strong>${s.title}</strong>
-                <p class="small muted">${s.documents} documents Â· ${s.pages.toLocaleString()} pages Â· ${s.extractedDocuments} extracted Â· ${s.laboratoryHandouts} laboratory handouts Â· ${s.assessmentDocuments} assessment documents</p>
+                <p class="small muted">${s.documents} documents · ${s.pages.toLocaleString()} pages · ${s.extractedDocuments} extracted · ${s.laboratoryHandouts} laboratory handouts · ${s.assessmentDocuments} assessment documents</p>
                 <p class="small muted">${s.note}</p>
               </div>
               <div class="row">
@@ -882,7 +1019,7 @@ function renderModule(id: string): void {
       <div class="grid grid-2">
         ${module.lessons.map((l) => `
           <article class="card">
-            <div class="card-header"><div><h2 class="card-title">${l.title}</h2><p class="card-sub">${l.type}${l.estimatedMinutes ? ` Â· ~${l.estimatedMinutes} min` : ""}</p></div>${isLessonComplete(l.id) ? badgeHtml("Complete", "success") : badgeHtml("Pending", "neutral")}</div>
+            <div class="card-header"><div><h2 class="card-title">${l.title}</h2><p class="card-sub">${l.type}${l.estimatedMinutes ? ` · ~${l.estimatedMinutes} min` : ""}</p></div>${isLessonComplete(l.id) ? badgeHtml("Complete", "success") : badgeHtml("Pending", "neutral")}</div>
             <p class="muted">${l.content.split("\n")[0] || l.outcomes[0] || ""}</p>
             <div class="row"><a class="btn btn-secondary" href="#/lesson?id=${l.id}">Open lesson</a>${l.type === "lab" && l.labId ? `<a class="btn" href="${labHref(l.labId) ?? "#/labs"}">Open lab</a>` : ""}</div>
           </article>`).join("")}
@@ -910,7 +1047,7 @@ function renderCourse(id: string): void {
       <div class="grid grid-3">
         <article class="card"><h2 class="card-title">Outcomes</h2><ul class="clean">${c.outcomes.map((o) => `<li>${o}</li>`).join("")}</ul></article>
         <article class="card"><h2 class="card-title">Prerequisites</h2><p>${c.prerequisites.join(", ")}</p><h2 class="card-title" style="margin-top:8px">Technical references</h2><p class="muted">${c.technicalReferences.join(", ")}</p></article>
-        <article class="card"><h2 class="card-title">Review status</h2><p>Reviewer ${c.reviewer} Â· ${c.reviewDate} Â· v${c.reviewVersion}</p><p class="small muted">${c.limitationNotice ?? ""}</p></article>
+        <article class="card"><h2 class="card-title">Review status</h2><p>Reviewer ${c.reviewer} · ${c.reviewDate} · v${c.reviewVersion}</p><p class="small muted">${c.limitationNotice ?? ""}</p></article>
       </div>
 
       <article class="card">
@@ -919,26 +1056,26 @@ function renderCourse(id: string): void {
           ${badgeHtml(`Level ${c.vector.level}`, "info")}
         </div>
         <ul class="clean">
-          ${c.code ? `<li><strong>Course code</strong> â€” ${c.code}</li>` : ""}
-          ${c.subjectCategory ? `<li><strong>Subject category</strong> â€” ${c.subjectCategory}</li>` : ""}
-          ${c.academicLevel ? `<li><strong>Academic level</strong> â€” ${c.academicLevel}</li>` : ""}
-          ${c.requiredEquipment?.length ? `<li><strong>Required equipment</strong> â€” ${c.requiredEquipment.join(", ")}</li>` : ""}
-          ${c.assessmentMethodology ? `<li><strong>Assessment methodology</strong> â€” ${c.assessmentMethodology}</li>` : ""}
-          <li><strong>Curriculum level</strong> â€” ${c.vector.level} (${c.vector.level === 1 ? "Foundation" : c.vector.level === 2 ? "Equipment and components" : c.vector.level === 3 ? "Safe work practices" : c.vector.level === 4 ? "Installation and systems" : c.vector.level === 5 ? "Fault diagnosis and repair" : "Advanced industrial systems"})</li>
-          <li><strong>Strand</strong> â€” ${c.vector.strand}</li>
-          <li><strong>Estimated time</strong> â€” ${c.estimatedHours} hours across ${c.modules.length} modules and ${c.modules.reduce((n, m) => n + m.lessons.length, 0)} activities</li>
-          <li><strong>Difficulty</strong> â€” ${c.difficulty}</li>
+          ${c.code ? `<li><strong>Course code</strong> — ${c.code}</li>` : ""}
+          ${c.subjectCategory ? `<li><strong>Subject category</strong> — ${c.subjectCategory}</li>` : ""}
+          ${c.academicLevel ? `<li><strong>Academic level</strong> — ${c.academicLevel}</li>` : ""}
+          ${c.requiredEquipment?.length ? `<li><strong>Required equipment</strong> — ${c.requiredEquipment.join(", ")}</li>` : ""}
+          ${c.assessmentMethodology ? `<li><strong>Assessment methodology</strong> — ${c.assessmentMethodology}</li>` : ""}
+          <li><strong>Curriculum level</strong> — ${c.vector.level} (${c.vector.level === 1 ? "Foundation" : c.vector.level === 2 ? "Equipment and components" : c.vector.level === 3 ? "Safe work practices" : c.vector.level === 4 ? "Installation and systems" : c.vector.level === 5 ? "Fault diagnosis and repair" : "Advanced industrial systems"})</li>
+          <li><strong>Strand</strong> — ${c.vector.strand}</li>
+          <li><strong>Estimated time</strong> — ${c.estimatedHours} hours across ${c.modules.length} modules and ${c.modules.reduce((n, m) => n + m.lessons.length, 0)} activities</li>
+          <li><strong>Difficulty</strong> — ${c.difficulty}</li>
         </ul>
         ${
           canSee("curriculum-internals")
             ? `<details style="margin-top:10px">
           <summary class="small muted" style="cursor:pointer">Programme structure (staff)</summary>
           <ul class="clean" style="margin-top:8px">
-            <li><strong>Blueprint modules</strong> â€” ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"}</li>
-            <li><strong>Delivery tier</strong> â€” ${c.vector.deliveryTier}</li>
-            <li><strong>Licensing category</strong> â€” ${c.vector.licensingCategory}</li>
-            <li><strong>Competencies addressed</strong> â€” ${c.vector.competencyIds.join(", ")}</li>
-            <li><strong>Jurisdiction note</strong> â€” ${c.vector.jurisdictionNote}</li>
+            <li><strong>Blueprint modules</strong> — ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"}</li>
+            <li><strong>Delivery tier</strong> — ${c.vector.deliveryTier}</li>
+            <li><strong>Licensing category</strong> — ${c.vector.licensingCategory}</li>
+            <li><strong>Competencies addressed</strong> — ${c.vector.competencyIds.join(", ")}</li>
+            <li><strong>Jurisdiction note</strong> — ${c.vector.jurisdictionNote}</li>
           </ul>
         </details>`
             : ""
@@ -959,8 +1096,8 @@ function renderCourse(id: string): void {
             <div class="row-between" style="align-items:flex-start">
               <div>
                 <strong>${title}</strong>
-                <p class="small muted">${d.subject} Â· ${d.usage.replace(/-/g, " ")} Â· ${d.verified.replace(/-/g, " ")}</p>
-                <p class="small muted mono">${d.documentId} Â· sha256 ${d.sha256.slice(0, 24)}â€¦</p>
+                <p class="small muted">${d.subject} · ${d.usage.replace(/-/g, " ")} · ${d.verified.replace(/-/g, " ")}</p>
+                <p class="small muted mono">${d.documentId} · sha256 ${d.sha256.slice(0, 24)}…</p>
               </div>
             </div>`;
               }
@@ -977,14 +1114,14 @@ function renderCourse(id: string): void {
             <div class="inset">
               <div class="row-between" style="align-items:flex-start">
                 <div>
-                  <strong>Module ${m.number} â€” ${m.title}</strong>
+                  <strong>Module ${m.number} — ${m.title}</strong>
                   <p class="small muted">${m.description}</p>
-                  <p class="small muted">${m.topics.length} topics Â· ${m.estimatedMinutes ?? 0} min</p>
+                  <p class="small muted">${m.topics.length} topics · ${m.estimatedMinutes ?? 0} min</p>
                 </div>
                 ${badgeHtml(m.dependencies.length ? `Depends on ${m.dependencies.join(", ")}` : "No dependencies", "neutral")}
               </div>
               <ul class="clean" style="margin-top:8px">
-                ${m.topics.map((t) => `<li><strong>${t.number} ${t.title}</strong><span class="small muted block">${t.subtopics.join(" Â· ")}</span></li>`).join("")}
+                ${m.topics.map((t) => `<li><strong>${t.number} ${t.title}</strong><span class="small muted block">${t.subtopics.join(" · ")}</span></li>`).join("")}
               </ul>
             </div>
           `).join("")}
@@ -1163,7 +1300,7 @@ function renderIntegrityGroup(title: string, items: string[]): string {
 }
 
 /**
- * Content Studio â€” in-app authoring and technical review.
+ * Content Studio — in-app authoring and technical review.
  *
  * The reviewer never edits a JSON file: they browse the curriculum, read the
  * lesson as the learner sees it, edit any block field inline and record a
@@ -1193,7 +1330,7 @@ async function renderLesson(id: string): Promise<void> {
         <div>
           <span class="eyebrow">${courseForLesson(lesson.id)?.title ?? module.title}</span>
           <h1 class="page-title">${lesson.title}</h1>
-          <p class="page-sub">${lesson.type.replaceAll("_", " ")} Â· ~${lesson.estimatedMinutes ?? 0} min Â· ${isLessonComplete(lesson.id) ? "Completed" : "In progress"}</p>
+          <p class="page-sub">${lesson.type.replaceAll("_", " ")} · ~${lesson.estimatedMinutes ?? 0} min · ${isLessonComplete(lesson.id) ? "Completed" : "In progress"}</p>
         </div>
         <div class="row">
           ${lesson.type === "lab" && lesson.labId ? `<a class="btn" href="${labHref(lesson.labId) ?? "#/labs"}">Open laboratory</a>` : ""}
@@ -1265,7 +1402,7 @@ async function renderLesson(id: string): Promise<void> {
       if (!selected) {
         if (result) {
           result.className = "kc-result";
-          result.innerHTML = "<p>Select an answer before checking. If you are unsure, use the hint â€” it will not give you the answer.</p>";
+          result.innerHTML = "<p>Select an answer before checking. If you are unsure, use the hint — it will not give you the answer.</p>";
         }
         return;
       }
@@ -1298,7 +1435,7 @@ async function renderLesson(id: string): Promise<void> {
       const nextHint = hintList[revealed];
       if (result) {
         result.className = "kc-result kc-incorrect";
-        result.innerHTML = `<p><strong>Not correct â€” keep working.</strong></p>` +
+        result.innerHTML = `<p><strong>Not correct — keep working.</strong></p>` +
           (misconception ? `<p><strong>The reasoning behind that option:</strong> ${misconception}</p>` : "") +
           `<p>Re-read the governing relationship, state your assumptions, and check whether your result is plausible before answering again.</p>`;
       }
@@ -1358,7 +1495,7 @@ function renderLabPv(): void {
 
 function projectReportMarkdown(project: EngineeringProject, record: ProjectRecord): string {
   const lines: string[] = [];
-  lines.push(`# Project ${project.code} â€” ${project.title}`);
+  lines.push(`# Project ${project.code} — ${project.title}`);
   lines.push("");
   lines.push(`**Level:** ${project.level}`);
   lines.push(`**Generated:** ${new Date().toISOString()}`);
@@ -1386,7 +1523,7 @@ function projectReportMarkdown(project: EngineeringProject, record: ProjectRecor
   lines.push("## Self-assessment against rubric");
   for (const r of project.rubric) {
     const state = record.selfAssessment[r.id] ?? "not_assessed";
-    lines.push(`- **${r.title}** â€” ${r.description} â†’ _${state.replaceAll("_", " ")}_`);
+    lines.push(`- **${r.title}** — ${r.description} → _${state.replaceAll("_", " ")}_`);
   }
   lines.push("");
   lines.push("## Deliverables");
@@ -1416,11 +1553,11 @@ async function renderProjects(): Promise<void> {
           const tone = rec?.status === "submitted" ? "success" : done > 0 ? "warning" : "neutral";
           return `<article class="card">
             <div class="card-header">
-              <div><h2 class="card-title">Project ${p.code} â€” ${p.title}</h2><p class="card-sub">${p.level}</p></div>
+              <div><h2 class="card-title">Project ${p.code} — ${p.title}</h2><p class="card-sub">${p.level}</p></div>
               ${badgeHtml(status, tone)}
             </div>
             <p class="muted">${p.brief}</p>
-            <p class="small muted">${done}/${p.tasks.length} tasks evidenced Â· ${p.deliverables.length} deliverables</p>
+            <p class="small muted">${done}/${p.tasks.length} tasks evidenced · ${p.deliverables.length} deliverables</p>
             <div class="row"><a class="btn" href="#/project?id=${p.id}">Open project</a></div>
           </article>`;
         }).join("")}
@@ -1440,7 +1577,7 @@ async function renderProject(id: string): Promise<void> {
     <section class="page">
       <div class="page-header">
         <div>
-          <span class="eyebrow">Project ${project.code} Â· ${project.level}</span>
+          <span class="eyebrow">Project ${project.code} · ${project.level}</span>
           <h1 class="page-title">${project.title}</h1>
           <p class="page-sub">${project.brief}</p>
         </div>
@@ -1456,7 +1593,7 @@ async function renderProject(id: string): Promise<void> {
             <p>${project.context}</p>
             <table class="table">
               <thead><tr><th>Given data</th><th>Value</th></tr></thead>
-              <tbody>${project.data.map((d) => `<tr><td>${d.label}</td><td class="mono">${d.value}</td></tr>`).join("")}</tbody>
+              <tbody>${project.data.map((d) => `<tr><td data-label="Given data">${d.label}</td><td data-label="Value" class="mono">${d.value}</td></tr>`).join("")}</tbody>
             </table>
             <p class="small muted">All figures above are illustrative teaching data, not measured or manufacturer data.</p>
           </article>
@@ -1675,7 +1812,7 @@ async function renderAssessments(): Promise<void> {
       </div>
       <article class="card">
         <h2 class="card-title">Local scored attempts</h2>
-        ${attempts.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Attempt</th><th>Scenario</th><th>Status</th><th>Score</th><th></th></tr></thead><tbody>${attempts.map((a) => `<tr><td class="mono">${a.attemptId}</td><td>${a.scenarioId}</td><td>${a.status}</td><td>${a.score ? a.score.total + "/100" : "n/a"}</td><td><a class="btn btn-sm btn-secondary" href="#/attempt?id=${a.attemptId}">Review</a></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty"><strong>No scored attempts yet</strong><p>Complete the practical lab and submit a diagnosis to create local evidence.</p></div>`}
+        ${attempts.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Attempt</th><th>Scenario</th><th>Status</th><th>Score</th><th></th></tr></thead><tbody>${attempts.map((a) => `<tr><td data-label="Attempt" class="mono">${a.attemptId}</td><td data-label="Scenario">${a.scenarioId}</td><td data-label="Status">${a.status}</td><td data-label="Score">${a.score ? a.score.total + "/100" : "n/a"}</td><td data-label=""><a class="btn btn-sm btn-secondary" href="#/attempt?id=${a.attemptId}">Review</a></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty"><strong>No scored attempts yet</strong><p>Complete the practical lab and submit a diagnosis to create local evidence.</p></div>`}
       </article>
     </section>
   `;
@@ -1694,7 +1831,7 @@ function channelBadge(status: string): string {
 
 function evidenceList(refs: { type: string; ref: string; detail: string; at: string }[], emptyText: string): string {
   if (!refs.length) return `<p class="small muted">${emptyText}</p>`;
-  return `<ul class="clean">${refs.map((r) => `<li><span class="mono small">${r.type}</span> â€” ${r.detail || r.ref}<br /><span class="small muted">${formatDateTime(r.at)}</span></li>`).join("")}</ul>`;
+  return `<ul class="clean">${refs.map((r) => `<li><span class="mono small">${r.type}</span> — ${r.detail || r.ref}<br /><span class="small muted">${formatDateTime(r.at)}</span></li>`).join("")}</ul>`;
 }
 
 function competencyHeadline(spec: typeof engineeringCompetencies[number], rec: CompetencyRecord): string {
@@ -1801,7 +1938,7 @@ async function renderAttempt(id: string): Promise<void> {
         </article>
         <article class="card">
           <h2 class="card-title">Measurements</h2>
-          <div class="table-wrap"><table class="table"><thead><tr><th>Time</th><th>Mode</th><th>Points</th><th>Value</th></tr></thead><tbody>${(a.measurements ?? []).map((m) => `<tr><td class="mono">${formatDateTime(m.timestamp)}</td><td>${m.mode}</td><td>${m.redPoint} / ${m.blackPoint}</td><td>${m.display}</td></tr>`).join("")}</tbody></table></div>
+          <div class="table-wrap"><table class="table"><thead><tr><th>Time</th><th>Mode</th><th>Points</th><th>Value</th></tr></thead><tbody>${(a.measurements ?? []).map((m) => `<tr><td data-label="Time" class="mono">${formatDateTime(m.timestamp)}</td><td data-label="Mode">${m.mode}</td><td data-label="Points">${m.redPoint} / ${m.blackPoint}</td><td data-label="Value">${m.display}</td></tr>`).join("")}</tbody></table></div>
         </article>
       </div>
       <article class="card">
@@ -1847,7 +1984,7 @@ async function renderInstructor(): Promise<void> {
             const pre = rec.knowledge.status === "demonstrated" && rec.simulated.status === "demonstrated";
             return `<article class="card" style="background:var(--surface-subtle)">
               <div class="row-between">
-                <div><strong>${spec.name}</strong><p class="small muted"><span class="mono">${spec.id}</span> Â· ${spec.domain} Â· knowledge ${rec.knowledge.status} Â· simulated ${rec.simulated.status}</p></div>
+                <div><strong>${spec.name}</strong><p class="small muted"><span class="mono">${spec.id}</span> · ${spec.domain} · knowledge ${rec.knowledge.status} · simulated ${rec.simulated.status}</p></div>
                 ${channelBadge(rec.verified.status)}
               </div>
               ${spec.requiresVerifiedPerformance && !pre ? `<p class="small muted" style="color:var(--warning)">Supervised practical verification requires prior knowledge and simulated evidence.</p>` : ""}
@@ -1950,7 +2087,7 @@ function renderProfile(): void {
               <div class="avatar" style="width:52px;height:52px;font-size:16px;border-radius:14px">EN</div>
               <div>
                 <h2 class="card-title" style="margin:0">Field Engineer Learner</h2>
-                <p class="card-sub">Learner Â· Vector Technical Academy</p>
+                <p class="card-sub">Learner · Vector Technical Academy</p>
               </div>
             </div>
             ${badgeHtml("Local profile", "info")}
@@ -2096,7 +2233,7 @@ function renderSettings(): void {
       }
       if (preview) {
         preview.style.display = "block";
-        preview.innerHTML = `<strong>Import preview</strong><p>Progress: ${res.preview.progress ? "yes" : "no"} Â· Notes: ${res.preview.notes} Â· Preferences: ${res.preview.preferences ? "yes" : "no"} Â· Attempts: ${res.preview.attempts} Â· Sessions: ${res.preview.sessions} Â· Packages: ${res.preview.packages}</p><div class="row" style="margin-top:8px"><button class="btn" id="confirmImport" type="button">Confirm import (overwrites local data)</button><button class="btn btn-secondary" id="cancelImport" type="button">Cancel</button></div>`;
+        preview.innerHTML = `<strong>Import preview</strong><p>Progress: ${res.preview.progress ? "yes" : "no"} · Notes: ${res.preview.notes} · Preferences: ${res.preview.preferences ? "yes" : "no"} · Attempts: ${res.preview.attempts} · Sessions: ${res.preview.sessions} · Packages: ${res.preview.packages}</p><div class="row" style="margin-top:8px"><button class="btn" id="confirmImport" type="button">Confirm import (overwrites local data)</button><button class="btn btn-secondary" id="cancelImport" type="button">Cancel</button></div>`;
       }
       document.getElementById("confirmImport")?.addEventListener("click", async () => {
         await applyImport(res.payload);
@@ -2125,7 +2262,7 @@ async function renderOffline(): Promise<void> {
       <div class="grid grid-3">
         <article class="card"><h2 class="card-title">Connectivity</h2><p>${online ? "Online" : "Offline"}</p><p class="small muted">The PWA shell and bundled content are available without a network request.</p></article>
         <article class="card"><h2 class="card-title">Local course package</h2><p>${pkg ? "Installed" : "Bundled"}</p><p class="small muted">SHA-256 integrity can be checked from the course library.</p></article>
-        <article class="card"><h2 class="card-title">Local activity</h2><p>${progress.completedLessons.length} lessons Â· ${progress.completedLabs.length} labs</p><a class="btn btn-secondary" href="#/competencies">Review evidence</a></article>
+        <article class="card"><h2 class="card-title">Local activity</h2><p>${progress.completedLessons.length} lessons · ${progress.completedLabs.length} labs</p><a class="btn btn-secondary" href="#/competencies">Review evidence</a></article>
       </div>
       <article class="card">
         <h2 class="card-title">Learner data portability</h2>
@@ -2164,7 +2301,7 @@ async function renderOffline(): Promise<void> {
       }
       if (offPreview) {
         offPreview.style.display = "block";
-        offPreview.innerHTML = `<strong>Import preview</strong><p>Progress: ${res.preview.progress ? "yes" : "no"} Â· Notes: ${res.preview.notes} Â· Preferences: ${res.preview.preferences ? "yes" : "no"} Â· Attempts: ${res.preview.attempts} Â· Sessions: ${res.preview.sessions} Â· Packages: ${res.preview.packages}</p><div class="row" style="margin-top:8px"><button class="btn" id="offlineConfirmImport" type="button">Confirm import</button><button class="btn btn-secondary" id="offlineCancelImport" type="button">Cancel</button></div>`;
+        offPreview.innerHTML = `<strong>Import preview</strong><p>Progress: ${res.preview.progress ? "yes" : "no"} · Notes: ${res.preview.notes} · Preferences: ${res.preview.preferences ? "yes" : "no"} · Attempts: ${res.preview.attempts} · Sessions: ${res.preview.sessions} · Packages: ${res.preview.packages}</p><div class="row" style="margin-top:8px"><button class="btn" id="offlineConfirmImport" type="button">Confirm import</button><button class="btn btn-secondary" id="offlineCancelImport" type="button">Cancel</button></div>`;
       }
       document.getElementById("offlineConfirmImport")?.addEventListener("click", async () => {
         await applyImport(res.payload);
@@ -2187,6 +2324,21 @@ async function render(): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  // The navigation shell is rendered from the shared navigation model so the
+  // desktop rail, the phone tab bar and the phone menu stay in step.
+  const sidebarNav = document.getElementById("sidebarNav");
+  if (sidebarNav) renderSidebarNav(sidebarNav);
+  const bottomNav = document.getElementById("bottomNav");
+  if (bottomNav) {
+    renderBottomNav(bottomNav);
+    // The tab bar's highlight slides between tabs; it has to be kept in
+    // step with the bar when the window changes size.
+    const indicator = document.getElementById("bottomNavIndicator");
+    if (indicator) observeNavIndicator(bottomNav, indicator);
+  }
+  const moreSheetList = document.getElementById("moreSheetList");
+  if (moreSheetList) renderMoreSheet(moreSheetList);
+
   // The view (and lab roots) are re-rendered on every route change, which
   // drops any icons inside them. Re-run the icon pass whenever the DOM
   // changes so icons never appear as empty placeholders.
@@ -2199,29 +2351,28 @@ async function main(): Promise<void> {
   window.addEventListener("online", updateOfflinePill);
   window.addEventListener("offline", updateOfflinePill);
 
-  document.getElementById("menuToggle")?.addEventListener("click", () => {
-    const sidebar = document.getElementById("sidebar");
-    const scrim = document.getElementById("sidebarScrim") as HTMLElement | null;
-    const open = !!sidebar?.classList.toggle("is-open");
-    if (scrim) scrim.hidden = !open;
-    document.getElementById("menuToggle")?.setAttribute("aria-expanded", String(open));
-  });
-  document.getElementById("sidebarScrim")?.addEventListener("click", () => {
-    closeSidebar();
-  });
-
   document.getElementById("openSearch")?.addEventListener("click", openCommandPalette);
   document.getElementById("closeSearch")?.addEventListener("click", closeCommandPalette);
   document.getElementById("searchInput")?.addEventListener("input", (event) => renderSearchResults((event.target as HTMLInputElement).value));
   document.getElementById("searchResults")?.addEventListener("click", handleSearchRouteClick);
+
+  // The phone menu belongs to the phone shell. If the window grows past
+  // the tablet breakpoint the desktop rail takes over, so the menu is
+  // closed rather than left floating over a layout it no longer belongs to.
+  const wideShell = window.matchMedia("(min-width: 1024px)");
+  const closeSheetOnWide = (event: MediaQueryListEvent | MediaQueryList) => {
+    if (event.matches) closeMoreSheet();
+  };
+  if (typeof wideShell.addEventListener === "function") wideShell.addEventListener("change", closeSheetOnWide);
+  else wideShell.addListener(closeSheetOnWide);
   document.addEventListener("keydown", (event) => {
     const key = event.key;
     if ((key === "k" || key === "K") && (event.metaKey || event.ctrlKey)) { event.preventDefault(); openCommandPalette(); return; }
+    if (key === "Escape" && isMoreSheetOpen()) { closeMoreSheet(); return; }
     if (key === "Escape" && !document.getElementById("searchOverlay")!.hidden) { closeCommandPalette(); }
   });
 
-  document.getElementById("notificationButton")?.addEventListener("click", () => {
-    const menu = document.getElementById("notificationMenu");
+  document.getElementById("notificationButton")?.addEventListener("click", () => {    const menu = document.getElementById("notificationMenu");
     const button = document.getElementById("notificationButton");
     const open = menu?.classList.toggle("open");
     if (menu) menu.hidden = !open;

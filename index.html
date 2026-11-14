@@ -25,30 +25,10 @@
             <span class="brand-tag">Technical Academy</span>
           </span>
         </div>
-        <nav class="sidebar-nav" aria-label="Learner and operations navigation">
-          <div class="nav-group">
-            <p class="nav-label">Learn</p>
-            <a class="nav-item" href="#/home" data-route="#/home"><span data-nav-icon="home"></span>Home</a>
-            <a class="nav-item" href="#/learning" data-route="#/learning"><span data-nav-icon="book"></span>My Learning</a>
-            <a class="nav-item" href="#/library" data-route="#/library"><span data-nav-icon="grid"></span>Course Library</a>
-            <a class="nav-item" href="#/paths" data-route="#/paths"><span data-nav-icon="layers"></span>Learning Paths</a>
-            <a class="nav-item" href="#/programme" data-route="#/programme"><span data-nav-icon="layers"></span>Programme</a>
-          </div>
-          <div class="nav-group">
-            <p class="nav-label">Practice</p>
-            <a class="nav-item" href="#/labs" data-route="#/labs"><span data-nav-icon="flask"></span>Practice Labs</a>
-            <a class="nav-item" href="#/projects" data-route="#/projects"><span data-nav-icon="layers"></span>Engineering Projects</a>
-            <a class="nav-item" href="#/assessments" data-route="#/assessments"><span data-nav-icon="file-text"></span>Assessments</a>
-            <a class="nav-item" href="#/competencies" data-route="#/competencies"><span data-nav-icon="activity"></span>Competencies</a>
-          </div>
-          <!-- Staff tools. Hidden unless the workspace is in staff mode;
-               see src/data/visibility.ts. -->
-          <div class="nav-group" data-audience="staff" hidden>
-            <p class="nav-label">Staff tools</p>
-            <a class="nav-item" href="#/instructor" data-route="#/instructor"><span data-nav-icon="user"></span>Instructor Workspace</a>
-            <a class="nav-item" href="#/studio" data-route="#/studio"><span data-nav-icon="file-text"></span>Content Studio</a>
-          </div>
-        </nav>
+        <!-- The rail is rendered from the shared navigation model so that the
+             desktop rail and the phone "More" sheet can never drift apart.
+             See src/ui/navigation.ts. -->
+        <nav class="sidebar-nav" id="sidebarNav" aria-label="Learner and operations navigation"></nav>
         <div class="sidebar-footer">
           <div class="sidebar-status">
             <span data-nav-icon="offline"></span>
@@ -56,13 +36,8 @@
           </div>
         </div>
       </aside>
-      <div class="sidebar-scrim" id="sidebarScrim" hidden></div>
-
       <div class="app-main">
         <header class="topbar" id="topbar">
-          <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
-            <span data-nav-icon="menu"></span>
-          </button>
           <div class="topbar-heading">
             <img src="/logo-v.png" class="topbar-logo" alt="" width="26" height="18" decoding="async" />
             <div class="topbar-heading-text">
@@ -138,13 +113,40 @@
       <div id="notificationList"></div>
     </div>
 
-    <nav class="bottom-nav" aria-label="Mobile primary navigation">
-      <a href="#/home" data-route="#/home"><span data-nav-icon="home"></span><span>Home</span></a>
-      <a href="#/learning" data-route="#/learning"><span data-nav-icon="book"></span><span>Courses</span></a>
-      <a href="#/labs" data-route="#/labs"><span data-nav-icon="flask"></span><span>Labs</span></a>
-      <a href="#/competencies" data-route="#/competencies"><span data-nav-icon="activity"></span><span>Progress</span></a>
-      <a href="#/profile" data-route="#/profile"><span data-nav-icon="user"></span><span>Profile</span></a>
+    <!-- The bottom bar is the only primary navigation on a phone: four
+         destinations plus a "More" sheet that holds everything else.
+         Rendered from src/ui/navigation.ts. -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Primary navigation">
+      <span class="bottom-nav-indicator" id="bottomNavIndicator" aria-hidden="true"></span>
     </nav>
+
+    <!-- The phone menu. Replaces the desktop sidebar drawer: on a small
+         screen a side rail costs a whole screen width and a second tap. -->
+    <div class="sheet-backdrop" id="moreSheet" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="moreSheetTitle">
+        <div class="sheet-grip" aria-hidden="true"></div>
+        <div class="sheet-header">
+          <div>
+            <h2 class="sheet-title" id="moreSheetTitle">All destinations</h2>
+            <p class="sheet-sub">Vector Technical Academy</p>
+          </div>
+          <button class="icon-btn" id="moreSheetClose" type="button" aria-label="Close menu">
+            <span data-nav-icon="x"></span>
+          </button>
+        </div>
+        <nav class="sheet-list" id="moreSheetList" aria-label="All destinations"></nav>
+        <div class="sheet-footer">
+          <div class="sheet-footer-head">
+            <span class="small muted">Workspace</span>
+            <button class="workspace-chip" id="workspaceSheetChip" type="button" aria-haspopup="menu" aria-controls="workspaceMenu">
+              <span class="mono" id="workspaceSheetLabel">Learner</span>
+            </button>
+          </div>
+          <p class="small muted sheet-foot-note">Content is stored on this device. Vector keeps working without a connection.</p>
+        </div>
+      </div>
+    </div>
+
     <div class="toast-region" id="toastRegion" aria-live="polite"></div>
     <div class="modal-overlay" id="modalRoot" hidden></div>
     <script type="module" src="/src/main.ts"></script>

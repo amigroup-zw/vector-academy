@@ -8,6 +8,49 @@
 
 ---
 
+## 0. Implementation note — phone shell shipped (2026-11-14)
+
+Sections 2 and 3 of this document are the audit and the proposal. The phone
+shell described in §3.2 has since been implemented; this section records what
+was actually built, so the audit below is read against the current code.
+
+**Navigation (§3.2).** The proposed bottom bar is in place, and the side rail
+has been removed from the phone rather than merely collapsed.
+
+| Surface | Where | Contents |
+|---|---|---|
+| Rail | 1024 px and wider | Every destination, grouped Learn / Practice / Personal / Staff tools |
+| Tab bar | Below 1024 px | Home, Courses, Labs, Progress, More |
+| "More" sheet | Below 1024 px | Every destination that has no tab, plus the workspace switch |
+
+The hamburger drawer was removed. It duplicated the tab bar, cost a tap on
+every navigation, and hid the destinations that did not fit in four tabs
+behind an overlay. The "More" sheet replaces it: one thumb-reachable place
+that holds the complete destination list, so nothing is desktop-only.
+
+The destination list lives in `src/ui/navigation.ts` and is rendered into
+both shells, so the rail and the sheet cannot drift apart.
+
+**Layout.** The gaps recorded in §2.2 have been closed:
+
+| Audit finding | Resolution |
+|---|---|
+| Layout generally avoids horizontal overflow | Wide tables were clipping their content and pushing the lesson 175 px past the screen edge. Tables now scroll sideways where there is room and become stacked cards below 640 px. |
+| Touch targets below preferred size | 44 px minimum for buttons, action buttons, record tabs, list-row links and sliders. |
+| Body text below directive target | 15–16 px on a phone. |
+| Responsive tables | One card per row, with the column heading beside each value. |
+| Responsive diagrams | The laboratory diagram scales to the screen and stays zoomable. |
+| Sidebar drawer on a phone | Removed. |
+
+**Scrolling.** `overflow-x: hidden` on the root element was turning the body
+into a scroll container, which broke the sticky header, the fixed tab bar and
+the scroll-to-top on route change. The root now uses `overflow-x: clip`.
+
+**Section 3.5 (lesson presentation contract)** and **§3.6 (laboratory
+presentation contract)** are not yet implemented and remain open.
+
+---
+
 ## 1. Executive summary
 
 Vector already has a substantial technical-learning foundation: structured courses, module/lesson hierarchy, competency evidence, knowledge checks, guided calculations, three interactive laboratories, attempt review and offline PWA support. The platform is not starting from zero.

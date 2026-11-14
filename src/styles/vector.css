@@ -135,7 +135,8 @@
 
 * { box-sizing: border-box; }
 
-html, body { height: 100%; }
+html { height: 100%; }
+body { min-height: 100%; }
 
 body {
   margin: 0;
@@ -355,7 +356,7 @@ input, select, textarea { font-family: inherit; font-size: var(--text-body); }
 .topbar-search:hover { border-color: var(--graphite-700); background: #fff; }
 
 .content { flex: 1; width: 100%; max-width: var(--content-width); margin: 0 auto; padding: var(--content-padding); }
-.page { display: flex; flex-direction: column; gap: 20px; animation: vector-fade var(--motion-standard) var(--ease-enter); }
+.page { display: flex; flex-direction: column; gap: 20px; }
 @keyframes vector-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding-bottom: 4px; }
@@ -560,7 +561,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cyan-dark); }
 .status-pill.unsafe .dot { background: var(--error); }
 
 .progress { height: 8px; border-radius: 6px; background: var(--surface-inset); overflow: hidden; border: 1px solid var(--border); }
-.progress-bar { height: 100%; border-radius: inherit; background: var(--cyan); transition: width var(--motion-emphasis) var(--ease-standard), background-color var(--motion-standard) var(--ease-standard); }
+.progress-bar { height: 100%; border-radius: inherit; background: var(--cyan); transition: background-color var(--motion-standard) var(--ease-standard); }
 .progress-bar.complete { background: var(--success); }
 .progress-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); }
 
@@ -918,23 +919,60 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cyan-dark); }
 .lab-section { display: flex; flex-direction: column; gap: 12px; }
 .lab-note { font-size: 12px; color: var(--text-muted); }
 
-/* ------------------------------------------------------------------ Responsive shell */
+/* The records/log panel under the laboratory console. */
+.lab-bottom-panel {
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+.lab-bottom-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px 6px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+.lab-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.lab-tab:hover { background: var(--surface); color: var(--text); }
+.lab-tab.active {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--cyan-dark);
+  margin-bottom: -1px;
+  padding-bottom: 9px;
+}
+.lab-bottom-content { padding: 14px; }
+.lab-bottom-content[hidden] { display: none; }
 
-.sidebar-scrim { display: none; }
+/* ------------------------------------------------------------------ Responsive shell
+
+   The rail is a desktop-only surface. On anything narrower than a tablet
+   the phone shell takes over: a bottom tab bar plus a "More" sheet that
+   holds every remaining destination. A side rail on a phone costs a third
+   of the screen and a second tap for every navigation, which is why it is
+   not merely collapsed there but removed. */
+
 @media (max-width: 1023px) {
-  .sidebar {
-    transform: translateX(-102%);
-    transition: transform var(--motion-panel) var(--ease-standard);
-  }
-  .sidebar.is-open { transform: none; box-shadow: var(--shadow-raised); }
-  .sidebar-scrim { display: block; position: fixed; inset: 0; background: rgba(17,24,32,0.5); z-index: 75; }
+  .sidebar { display: none; }
   .app-main { margin-left: 0; }
   .topbar { padding: 0 16px; }
   .content { padding: 20px 16px; }
   .topbar-search { display: none; }
 }
-.menu-toggle { display: none; }
-@media (max-width: 1023px) { .menu-toggle { display: inline-grid; } }
 
 @media (max-width: 767px) {
   :root {
@@ -970,7 +1008,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cyan-dark); }
   .icon-btn { width: 40px; height: 40px; }
 
   .table-wrap { -webkit-overflow-scrolling: touch; }
-  .table { min-width: 560px; }
+  /* Tables become stacked cards on a phone (see mobile.css); they no longer
+     need a minimum width that is wider than the screen. */
+  .table { min-width: 0; }
 
   .command-palette {
     top: 8px;
@@ -994,27 +1034,19 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cyan-dark); }
 
   .meter { font-size: 22px; padding: 10px 12px; }
   .lab-canvas { min-height: 220px; }
-  .lab-canvas svg { min-width: 520px; }
-  .lab-canvas { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* The diagram scales to the width of the screen instead of forcing a
+     520px-wide canvas that can only be reached by panning sideways.
+     It stays vector, so a pinch still resolves the small labels. */
+  .lab-canvas { overflow: hidden; touch-action: pan-y pinch-zoom; }
+  .lab-canvas svg { width: 100%; height: auto; }
 }
 
-/* ------------------------------------------------------------------ Reduced motion */
+/* ------------------------------------------------------------------ Reduced motion
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  .page,
-  .toast,
-  .command-palette,
-  .modal,
-  .overlay-backdrop { animation: none !important; }
-  .btn:active,
-  .action:active { transform: none !important; }
-}
+   The reduced-motion policy lives in one place: at the end of the motion
+   layer (src/styles/motion.css), which is imported after this file. It
+   disables every animation and transition in the application, so there is
+   no need for a second, weaker copy here. */
 
 /* ------------------------------------------------------------------ Shell additions */
 
@@ -1045,7 +1077,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cyan-dark); }
 [hidden],
 .overlay-backdrop[hidden],
 .modal-overlay[hidden],
-.sidebar-scrim[hidden],
 .user-menu[hidden],
 .notification-menu[hidden] { display: none !important; }
 

@@ -1,24 +1,76 @@
 /* ======================================================================
    VECTOR — mobile & touch layer
-   Loaded last (after premium.css) so it wins over the base styles.
+   Loaded last (after theme.css and premium.css) so it wins over the base
+   styles on a phone.
 
-   Purpose: make the app fully usable on a phone. It fixes the pieces the
-   desktop-oriented shell leaves behind on a small touch screen:
+   The phone shell:
 
-     1. A real fixed bottom tab bar (the previous .bottom-nav had no layout,
-        so it rendered as a static block at the foot of the page).
-     2. Minimum 44px touch targets.
-     3. Safe-area insets for notched phones and the home indicator.
-     4. Search reachable on mobile (it was display:none below 1024px).
-     5. Consistent scroll clearance so no control is hidden behind the tab bar.
+     1. A fixed bottom tab bar: Home, Courses, Labs, Progress, More.
+     2. A "More" sheet that holds every remaining destination, so nothing
+        is only reachable on a desktop.
+     3. A document that scrolls normally, with no horizontal overflow and
+        no control hidden behind the tab bar.
+     4. Touch targets of at least 44px, and 16px body text so iOS does
+        not zoom when a field is focused.
+     5. Tables that turn into stacked cards rather than being cut off.
+
+   The desktop rail (sidebar) is hidden below 1024px; see vector.css.
    ====================================================================== */
+
+/* ----------------------------------------------------------------------
+   0. The page itself
+   ---------------------------------------------------------------------- */
+
+/* `clip` rather than `hidden`: `hidden` would turn the body into a scroll
+   container of its own, which breaks the sticky header, the fixed tab bar
+   and the scroll-to-top that runs on every route change. `clip` suppresses
+   the sideways overflow without taking the document out of the viewport's
+   scroll box. */
+html {
+  overflow-x: clip;
+}
+body {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Nothing may push the page sideways. */
+img, svg, video, canvas, iframe {
+  max-width: 100%;
+}
+img, video {
+  height: auto;
+}
+
+/* Technical identifiers — file paths, hashes, part numbers — are long
+   unbroken strings. They must break rather than push the layout sideways
+   or be clipped by their card. */
+.page,
+.sheet-list {
+  overflow-wrap: anywhere;
+}
+
+/* Flex and grid children default to a min-content width, so a single wide
+   child (a table, a long formula, a long word) can widen its track and push
+   the whole layout off the screen. */
+.page,
+.page > *,
+.card,
+.grid > *,
+.stack > *,
+.row > *,
+.columns > *,
+.journey-layout > *,
+.journey-main > * {
+  min-width: 0;
+}
 
 /* ----------------------------------------------------------------------
    1. Bottom tab bar
    ---------------------------------------------------------------------- */
 
 .bottom-nav {
-  display: none; /* wide screens use the sidebar */
+  display: none; /* wide screens use the rail */
 }
 
 @media (max-width: 1023px) {
@@ -42,8 +94,10 @@
     box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
   }
 
-  .bottom-nav a {
+  .bottom-nav a,
+  .bottom-nav button {
     flex: 1 1 0;
+    min-width: 0;
     min-height: 52px;
     display: flex;
     flex-direction: column;
@@ -51,8 +105,11 @@
     justify-content: center;
     gap: 3px;
     padding: 4px 2px;
+    border: 0;
     border-radius: 10px;
+    background: transparent;
     color: var(--text-muted);
+    font-family: inherit;
     font-size: 11px;
     font-weight: 600;
     line-height: 1;
@@ -62,64 +119,188 @@
     touch-action: manipulation;
   }
 
-  .bottom-nav a svg {
+  .bottom-nav a svg,
+  .bottom-nav button svg {
     width: 22px;
     height: 22px;
     flex: none;
   }
 
-  .bottom-nav a:hover { text-decoration: none; }
+  .bottom-nav a:hover,
+  .bottom-nav button:hover { text-decoration: none; }
   .bottom-nav a.active,
-  .bottom-nav a:hover {
+  .bottom-nav button.active {
     color: var(--cyan-dark);
     background: #eff6ff;
   }
-  .bottom-nav a:active { background: #dbeafe; }
+  .bottom-nav a:active,
+  .bottom-nav button:active { background: #dbeafe; }
 }
 
 /* ----------------------------------------------------------------------
-   2. Scroll clearance for the fixed tab bar
+   2. The "More" sheet
+   ---------------------------------------------------------------------- */
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 23, 42, 0.45);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: sheet-fade var(--motion-standard) var(--ease-enter);
+}
+.sheet-backdrop[hidden] { display: none; }
+
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.24);
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: sheet-rise var(--motion-panel) var(--ease-enter);
+}
+@keyframes sheet-rise { from { transform: translateY(14%); } to { transform: none; } }
+
+.sheet-grip {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  margin: 8px auto 0;
+  flex: none;
+}
+.sheet-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+.sheet-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.sheet-sub { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+
+.sheet-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 10px 12px;
+}
+.sheet-group + .sheet-group { margin-top: 10px; }
+.sheet-label {
+  padding: 10px 8px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6f8497;
+}
+.sheet-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.sheet-item:hover { background: var(--surface-subtle); text-decoration: none; }
+.sheet-item:active { background: var(--surface-inset); }
+.sheet-item .nav-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--surface-inset);
+  color: var(--cyan-dark);
+}
+.sheet-item-label { display: block; }
+.sheet-item-chevron { color: var(--slate-400); display: inline-flex; }
+.sheet-item.active { background: var(--accent-soft, #eff6ff); color: var(--accent-deep, #1e40af); }
+
+.sheet-footer {
+  flex: none;
+  border-top: 1px solid var(--border);
+  padding: 10px 16px 14px;
+  background: var(--surface-subtle);
+}
+.sheet-footer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sheet-foot-note { margin-top: 8px; line-height: 1.5; }
+
+/* While the sheet is open the page behind it must not scroll. */
+body.sheet-open { overflow-y: hidden; }
+
+/* ----------------------------------------------------------------------
+   3. Scroll clearance for the fixed tab bar
    ---------------------------------------------------------------------- */
 
 @media (max-width: 1023px) {
   .content {
-    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
   }
   .toast-region {
-    bottom: calc(84px + env(safe-area-inset-bottom));
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  /* The sticky action bar of a lesson sits directly above the tab bar. */
+  .journey-footer {
+    bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+  /* The stage keeps enough room so its last lines are never permanently
+     hidden behind that bar. */
+  .journey-stage {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
   }
 }
 
 @media (max-width: 767px) {
-  /* The old shell reserved room twice (once on .content, once on .page).
-     Keep a single clearance on .content only. */
   .page { padding-bottom: 0; }
   .content {
     padding-left: max(12px, env(safe-area-inset-left));
     padding-right: max(12px, env(safe-area-inset-right));
-    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
 }
 
 /* ----------------------------------------------------------------------
-   3. Touch targets
+   4. Touch targets
    ---------------------------------------------------------------------- */
 
 @media (max-width: 1023px) {
   .btn { min-height: 44px; }
-  .btn-sm { min-height: 40px; }
+  .btn-sm { min-height: 44px; padding: 0 14px; }
+  .action { min-height: 44px; padding: 0 16px; }
+  .journey-footer .btn { min-height: 48px; }
 
   .icon-btn {
     width: 44px;
     height: 44px;
     flex: none;
   }
-  .menu-toggle {
-    width: 44px;
-    height: 44px;
-  }
   .workspace-chip {
-    min-height: 38px;
+    min-height: 40px;
     padding: 0 14px;
   }
 
@@ -128,16 +309,66 @@
   .field-input, .field-select, .field-textarea {
     font-size: 16px;
   }
+
+  /* Sliders need a track and a thumb a finger can find. The control keeps
+     a full 44px of height so the whole row is draggable, not just the
+     visible track. */
+  .pv-range {
+    height: 44px;
+    margin: 2px 0 10px;
+    background: transparent;
+    border: 0;
+  }
+  .pv-range::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-inset);
+    border: 1px solid var(--border);
+  }
+  .pv-range::-moz-range-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-inset);
+    border: 1px solid var(--border);
+  }
+  .pv-range::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    margin-top: -11px;
+    border-radius: 8px;
+  }
+  .pv-range::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+
+  /* The laboratory record tabs are real tabs, not links in a paragraph. */
+  .lab-tab {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .lab-bottom-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .lab-bottom-content { padding: 12px; }
+
+  /* A list row that is nothing but a link still has to be big enough to
+     hit with a thumb. */
+  .tap-link {
+    display: inline-block;
+    min-height: 32px;
+    padding: 6px 0;
+  }
 }
 
 @media (max-width: 767px) {
   /* On a phone the topbar is crowded; the workspace switch stays available
-     under Settings → Workspace mode. */
+     in the "More" sheet. */
   #workspaceChip { display: none; }
 }
 
 /* ----------------------------------------------------------------------
-   4. Search reachable on mobile
+   5. Search reachable on mobile
    The full search field is hidden below 1024px; show a compact icon button
    that still opens the command palette.
    ---------------------------------------------------------------------- */
@@ -159,7 +390,7 @@
 }
 
 /* ----------------------------------------------------------------------
-   5. Notch & home-indicator clearance for the chrome itself
+   6. Notch & home-indicator clearance for the chrome itself
    ---------------------------------------------------------------------- */
 
 .topbar {
@@ -173,7 +404,110 @@
 }
 
 /* ----------------------------------------------------------------------
-   6. Native-feeling taps
+   7. Tables become cards
+   A four-column specification table cannot be read on a 360px screen and
+   scrolling it sideways hides half the row. Each row becomes its own card
+   and the column heading is shown beside the value.
+
+   The `data-label` attribute on each cell carries that heading; it is
+   emitted by the table renderers.
+   ---------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .table-wrap {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table thead {
+    /* The column headings are repeated on every cell instead. */
+    display: none;
+  }
+
+  .table caption {
+    display: block;
+    text-align: left;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 0 0 8px;
+  }
+
+  .table tr {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    margin: 0 0 10px;
+    padding: 6px 0;
+    overflow: hidden;
+  }
+  .table tr:last-child { margin-bottom: 0; }
+
+  .table td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 8px 12px;
+    border-bottom: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .table td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 48%;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .table td:empty { display: none; }
+  .table tbody tr:hover td { background: transparent; }
+
+  /* A row with a single column has no label to show. */
+  .table td:first-child:last-child { padding-top: 10px; }
+}
+
+/* ----------------------------------------------------------------------
+   8. Long technical content
+   ---------------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+  .equation {
+    flex-wrap: wrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .equation-expr {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .key-points li,
+  .lesson-section li,
+  .lesson-section p {
+    overflow-wrap: anywhere;
+  }
+  .mono,
+  .technical {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ----------------------------------------------------------------------
+   9. Native-feeling taps
    ---------------------------------------------------------------------- */
 
 a, button, [role="button"], label, .nav-item, .bottom-nav a {

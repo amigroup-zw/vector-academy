@@ -1,0 +1,72 @@
+import { describe, it, expect } from "vitest";
+import {
+  bottomTabs,
+  isTabRoute,
+  matchesRoute,
+  navGroups,
+  navItemById,
+  renderBottomNav,
+  renderMoreSheet,
+  renderSidebarNav,
+} from "../src/ui/navigation";
+
+describe("navigation model", () => {
+  it("gives every destination a unique id", () => {
+    const ids = [...navGroups.flatMap((g) => g.items), ...bottomTabs].map((i) => i.id);
+    expect(new Set(ids).size, `duplicate nav ids: ${ids.join(", ")}`).toBe(ids.length);
+  });
+
+  it("keeps the phone tab bar to the four primary destinations", () => {
+    expect(bottomTabs.map((t) => t.label)).toEqual(["Home", "Courses", "Labs", "Progress"]);
+  });
+
+  it("reaches every destination from either shell", () => {
+    const rail = document.createElement("nav");
+    const sheet = document.createElement("nav");
+    renderSidebarNav(rail);
+    renderMoreSheet(sheet);
+    const railRoutes = [...rail.querySelectorAll("a")].map((a) => a.getAttribute("data-route"));
+    const sheetRoutes = [...sheet.querySelectorAll("a")].map((a) => a.getAttribute("data-route"));
+    for (const group of navGroups) {
+      for (const item of group.items) {
+        expect(railRoutes, `${item.label} missing from the rail`).toContain(item.route);
+        expect(sheetRoutes, `${item.label} missing from the phone menu`).toContain(item.route);
+      }
+    }
+  });
+
+  it("renders a bottom bar with four tabs and a More trigger", () => {
+    const nav = document.createElement("nav");
+    renderBottomNav(nav);
+    expect(nav.querySelectorAll("a")).toHaveLength(4);
+    expect(nav.querySelector("[data-more-trigger]")).not.toBeNull();
+  });
+
+  it("marks the owning destination as active for a route", () => {
+    const paths = navItemById("paths");
+    expect(paths).toBeDefined();
+    expect(matchesRoute(paths!, "#/paths")).toBe(true);
+    expect(matchesRoute(paths!, "#/lesson")).toBe(true);
+    expect(matchesRoute(paths!, "#/lesson?id=ef-l1")).toBe(true);
+    expect(matchesRoute(paths!, "#/home")).toBe(false);
+  });
+
+  it("gives the phone tabs the routes they cover", () => {
+    expect(isTabRoute("#/home")).toBe(true);
+    expect(isTabRoute("#/lesson?id=ef-l1")).toBe(true);
+    expect(isTabRoute("#/lab?id=lamp-12v-open-fuse")).toBe(true);
+    expect(isTabRoute("#/attempt?id=1")).toBe(true);
+    // Everything else belongs in the More sheet.
+    expect(isTabRoute("#/profile")).toBe(false);
+    expect(isTabRoute("#/notes")).toBe(false);
+    expect(isTabRoute("#/projects")).toBe(false);
+  });
+
+  it("hides staff-only destinations from the learner workspace", () => {
+    const sheet = document.createElement("nav");
+    renderMoreSheet(sheet);
+    const staff = sheet.querySelector('[data-nav-item="studio"]');
+    expect(staff).not.toBeNull();
+    expect(staff!.closest("[data-audience]")).not.toBeNull();
+  });
+});
