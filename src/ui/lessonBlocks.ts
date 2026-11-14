@@ -468,6 +468,45 @@ function diagramSvg(kind: string): string {
           <text x="540" y="402" text-anchor="middle" fill="var(--slate-400)" font-size="9">documentation</text>
         </svg>`;
 
+    case "resistance-conductor":
+      return `
+        <svg viewBox="0 0 640 260" role="img" aria-label="Resistance of a uniform conductor: R = rho times L divided by A">
+          <defs>
+            <marker id="arrow-amber2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="var(--signal-amber)" />
+            </marker>
+          </defs>
+
+          <!-- Title -->
+          <text x="320" y="22" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Resistance of a uniform conductor</text>
+          <text x="320" y="38" text-anchor="middle" fill="var(--slate-400)" font-size="10">R = ρ × L / A</text>
+
+          <!-- Conductor (cylinder) -->
+          <rect x="120" y="70" width="400" height="60" rx="30" fill="rgba(0,166,199,0.12)" stroke="var(--cyan)" stroke-width="2" />
+          <!-- Cross-section circle (left end) -->
+          <ellipse cx="120" cy="100" rx="12" ry="30" fill="rgba(0,166,199,0.2)" stroke="var(--cyan)" stroke-width="2" />
+          <!-- Cross-section circle (right end) -->
+          <ellipse cx="520" cy="100" rx="12" ry="30" fill="rgba(0,166,199,0.08)" stroke="var(--cyan)" stroke-width="1.5" stroke-dasharray="4,3" />
+
+          <!-- Length arrow -->
+          <line x1="120" y1="145" x2="520" y2="145" stroke="var(--signal-amber)" stroke-width="2" marker-end="url(#arrow-amber2)" />
+          <text x="320" y="165" text-anchor="middle" fill="var(--signal-amber)" font-size="12" font-weight="600">L (length)</text>
+
+          <!-- Area label -->
+          <text x="95" y="100" text-anchor="middle" fill="var(--cyan)" font-size="11" font-weight="600">A</text>
+          <text x="95" y="115" text-anchor="middle" fill="var(--slate-400)" font-size="9">(area)</text>
+
+          <!-- Resistivity label -->
+          <text x="320" y="95" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">ρ (resistivity)</text>
+          <text x="320" y="110" text-anchor="middle" fill="var(--slate-400)" font-size="9">material property</text>
+
+          <!-- Explanation text -->
+          <text x="320" y="195" text-anchor="middle" fill="var(--slate-400)" font-size="10">Resistance grows with length: a longer conductor has more collisions.</text>
+          <text x="320" y="210" text-anchor="middle" fill="var(--slate-400)" font-size="10">Resistance falls with area: a thicker conductor offers more paths for current.</text>
+          <text x="320" y="225" text-anchor="middle" fill="var(--slate-400)" font-size="10">Resistivity ρ is the material property: copper ≈ 1.724 × 10⁻⁸ Ω·m; nichrome ≈ 1.1 × 10⁻⁶ Ω·m.</text>
+          <text x="320" y="245" text-anchor="middle" fill="#9fe3b8" font-size="10" font-weight="600">R = ρ × L / A: long and thin means high resistance; short and thick means low resistance.</text>
+        </svg>`;
+
 case "ohms-law-analogy":
       return `
         <svg viewBox="0 0 640 220" role="img" aria-label="Analogy for voltage, current and resistance">

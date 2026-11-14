@@ -100,6 +100,14 @@
       ]
     },
     {
+      "id": "ef3-b11",
+      "type": "diagram",
+      "heading": "Resistance of a uniform conductor",
+      "kind": "resistance-conductor",
+      "caption": "A uniform conductor of length L and cross-sectional area A. Resistance R = rho x L / A, where rho is the material resistivity. Longer conductors have higher resistance; thicker conductors have lower resistance.",
+      "description": "The conductor is shown as a cylinder. The length L is along the current direction. The cross-sectional area A is perpendicular to the current. Resistivity rho is a material property (copper: 1.724 x 10^-8 ohm*m; nichrome: 1.1 x 10^-6 ohm*m)."
+    },
+    {
       "id": "ef3-b04",
       "type": "table",
       "heading": "Resistor colour code (four-band)",
@@ -187,6 +195,70 @@
       "illustrative": true
     },
     {
+      "id": "ef3-b12",
+      "type": "workedExample",
+      "heading": "Worked example: resistance of a copper wire",
+      "given": [
+        {
+          "label": "Resistivity of copper (rho)",
+          "value": "1.724 x 10^-8 ohm*m"
+        },
+        {
+          "label": "Length (L)",
+          "value": "10 m"
+        },
+        {
+          "label": "Cross-sectional area (A)",
+          "value": "1.0 mm^2 = 1.0 x 10^-6 m^2"
+        }
+      ],
+      "unknown": "The resistance R of the wire",
+      "method": [
+        "Write the formula: R = rho x L / A.",
+        "Substitute the values with units: R = (1.724 x 10^-8 ohm*m) x (10 m) / (1.0 x 10^-6 m^2).",
+        "Multiply the numerator: 1.724 x 10^-8 x 10 = 1.724 x 10^-7 ohm*m^2.",
+        "Divide by the area: (1.724 x 10^-7) / (1.0 x 10^-6) = 0.1724 ohm.",
+        "Unit check: (ohm*m) x (m) / (m^2) = ohm*m^2 / m^2 = ohm. The result is in ohms.",
+        "Plausibility: a 10 m length of 1 mm^2 copper wire has a resistance of about 0.17 ohm. This is reasonable — copper is an excellent conductor."
+      ],
+      "result": "R = 0.1724 ohm (about 0.17 ohm).",
+      "unitCheck": "(ohm*m) * (m) / (m^2) = ohm. The result is in ohms.",
+      "assumptions": [
+        "The conductor is uniform along its length.",
+        "Current is distributed evenly across the cross-section.",
+        "Contact resistance at the terminations is neglected.",
+        "The temperature is 20 degrees C (standard reference temperature)."
+      ],
+      "limitations": [
+        "The resistance increases with temperature (positive temperature coefficient for copper).",
+        "Skin effect at high frequencies increases the effective resistance.",
+        "Manufacturing tolerances in diameter affect the actual resistance."
+      ]
+    },
+    {
+      "id": "ef3-b13",
+      "type": "misconceptions",
+      "heading": "Common misconceptions to correct",
+      "items": [
+        {
+          "claim": "Thicker wire has higher resistance.",
+          "correction": "Resistance is inversely proportional to cross-sectional area: R = rho x L / A. A thicker wire (larger A) has LOWER resistance, not higher. This is why power cables are thick — to reduce resistance and power loss."
+        },
+        {
+          "claim": "Resistance depends only on the material.",
+          "correction": "Resistance depends on both the material (resistivity rho) and the geometry (length L and area A). A long thin copper wire can have more resistance than a short thick steel wire, even though copper has lower resistivity."
+        },
+        {
+          "claim": "Resistance does not change with temperature.",
+          "correction": "For most metals, resistance increases with temperature (positive temperature coefficient). A hot filament has higher resistance than a cold one. This is why a lamp draws more current at switch-on (cold filament, low resistance) than at steady state (hot filament, high resistance)."
+        },
+        {
+          "claim": "Resistivity and resistance are the same thing.",
+          "correction": "Resistivity (rho) is a material property (ohm*meter) that does not depend on geometry. Resistance (R) depends on both the material and the geometry: R = rho x L / A. Two wires of the same material but different lengths have different resistances but the same resistivity."
+        }
+      ]
+    },
+    {
       "id": "ef3-b05",
       "type": "guidedCalculation",
       "heading": "Guided practice: resistance of a copper wire",
@@ -250,7 +322,9 @@
           },
           "assesses": [
             "ef3-obj-2"
-          ]
+          ],
+          "cognitiveLevel": "application",
+          "secondTier": "Explain why doubling both length and area leaves resistance unchanged. What happens to the ratio L/A?"
         },
         {
           "id": "ef3-q2",
@@ -275,7 +349,9 @@
           },
           "assesses": [
             "ef3-obj-1"
-          ]
+          ],
+          "cognitiveLevel": "recall",
+          "secondTier": "Explain the difference between resistance and resistivity. Why is resistivity a material property while resistance depends on geometry?"
         },
         {
           "id": "ef3-q3",
@@ -300,7 +376,9 @@
           },
           "assesses": [
             "ef3-obj-3"
-          ]
+          ],
+          "cognitiveLevel": "understanding",
+          "secondTier": "Explain why resistance increases with temperature for metals. What is happening to the lattice?"
         },
         {
           "id": "ef3-q4",
@@ -325,7 +403,37 @@
           },
           "assesses": [
             "ef3-obj-4"
-          ]
+          ],
+          "cognitiveLevel": "application",
+          "secondTier": "Explain how the colour code encodes value and tolerance. Why is tolerance important in engineering?"
+        },
+        {
+          "id": "ef3-q5",
+          "question": "A 10 A current is flowing through a copper wire in a circuit. After 30 minutes of operation, the wire is noticeably hot and the lamp at the end of the circuit is dimmer than when first switched on. (1) Explain what is happening to the wire's resistance as it heats up. (2) What will happen to the current if the supply voltage is held constant? (3) What are the safety implications?",
+          "options": [
+            "The wire's resistance increases as temperature rises (positive temperature coefficient). With constant voltage, current decreases (I = V/R). The wire may overheat, potentially causing insulation damage or fire.",
+            "The wire's resistance decreases as temperature rises. Current increases, causing more heating.",
+            "The wire's resistance stays the same. The lamp dims because the battery is running down.",
+            "The wire's resistance increases, which increases the current and makes the lamp brighter."
+          ],
+          "correctIndex": 0,
+          "explanation": "For copper, resistance increases with temperature (positive temperature coefficient). As the wire heats up, R increases. With constant voltage V, current I = V/R decreases. The lamp dims because less current flows through it. The safety implication: excessive heating can damage insulation, cause short circuits, or start a fire. This is why conductors must be sized with adequate margin.",
+          "hints": [
+            "Copper has a positive temperature coefficient.",
+            "If R increases and V is constant, what happens to I = V/R?",
+            "Think about the safety consequences of an overheating conductor."
+          ],
+          "misconceptions": {
+            "1": "Resistance decreases with temperature for metals? No — metals have a positive temperature coefficient.",
+            "2": "Resistance does change with temperature for metals.",
+            "3": "Increasing resistance decreases current (I = V/R), not increases it."
+          },
+          "assesses": [
+            "ef3-obj-3",
+            "ef3-obj-4"
+          ],
+          "cognitiveLevel": "analysis",
+          "secondTier": "Explain the full chain: temperature rise → resistance increase → current decrease → lamp dimming → safety implications. What design margin would prevent this?"
         }
       ]
     },
@@ -333,19 +441,64 @@
       "id": "ef3-b07",
       "type": "openResponse",
       "heading": "Applied reasoning: choose a conductor",
-      "prompt": "You must connect a load to a supply with a 10 m run of copper wire. Explain: (1) how you would calculate the wire's resistance and why a thicker wire has less resistance; (2) how the wire's resistance affects the voltage the load actually receives; and (3) why resistance measurements should be taken at a known temperature. Show a sample calculation for 10 m of 1 mm^2 copper (rho = 1.724e-8 ohm-metre).",
+      "prompt": "You need to select a conductor for a new application. (1) Explain how length, area and resistivity determine resistance. (2) A wire's length is doubled and its area is halved. By what factor does its resistance change? Show your working. (3) A 10 m length of 1 mm^2 copper wire has resistance 0.1724 ohm. What is the resistance of a 20 m length of 2 mm^2 copper wire? (4) Explain why a thicker wire is used for high-current circuits, and state the trade-off.",
       "assesses": [
         "ef3-obj-1",
         "ef3-obj-2",
         "ef3-obj-3"
       ],
       "criteria": [
-        "States R = rho*L/A and computes ~0.172 Ω for the example.",
-        "Explains the inverse area dependence.",
-        "Relates wire resistance to voltage lost in the run (anticipates ef-l6).",
-        "Notes that resistivity depends on temperature."
+        "States R = rho x L / A and explains each variable.",
+        "Computes the factor correctly: R_new / R_old = (2L)/(A/2) / (L/A) = 4. Resistance quadruples.",
+        "Computes R = 1.724e-8 x 20 / 2e-6 = 0.1724 ohm. Same as the original because length doubled and area doubled.",
+        "Explains that thicker wire has lower resistance (less voltage drop, less power loss). Trade-off: cost and space."
       ],
-      "minWords": 80
+      "minWords": 100
+    },
+    {
+      "id": "ef3-b14",
+      "type": "scenario",
+      "heading": "Independent transfer: choose a conductor for a new application",
+      "title": "Choose a conductor for a new application",
+      "context": "You need to select a wire for a 12 V, 10 A DC circuit over a 25 m run. The maximum allowable voltage drop is 0.5 V. You have copper wire (rho = 1.724 x 10^-8 ohm*m) in three sizes: 1 mm^2, 2.5 mm^2, and 4 mm^2.",
+      "data": [
+        {
+          "label": "Supply voltage",
+          "value": "12 V DC"
+        },
+        {
+          "label": "Current",
+          "value": "10 A"
+        },
+        {
+          "label": "Run length",
+          "value": "25 m (one way)"
+        },
+        {
+          "label": "Max voltage drop",
+          "value": "0.5 V"
+        },
+        {
+          "label": "Copper resistivity",
+          "value": "1.724 x 10^-8 ohm*m"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "ef3-scenario-1",
+          "prompt": "(1) Calculate the resistance of each wire size for a 25 m run. (2) Calculate the voltage drop for each (V_drop = I x R). (3) Determine which wire size meets the 0.5 V maximum drop. (4) Explain why a thicker wire reduces the voltage drop, and what the trade-off is (cost vs. performance).",
+          "assesses": [
+            "ef3-obj-2",
+            "ef3-obj-4"
+          ],
+          "guidance": [
+            "R = rho x L / A. For 1 mm^2: R = 1.724e-8 x 25 / 1e-6 = 0.431 ohm. For 2.5 mm^2: R = 1.724e-8 x 25 / 2.5e-6 = 0.1724 ohm. For 4 mm^2: R = 1.724e-8 x 25 / 4e-6 = 0.1078 ohm.",
+            "V_drop = I x R. For 1 mm^2: 10 x 0.431 = 4.31 V (exceeds 0.5 V). For 2.5 mm^2: 10 x 0.1724 = 1.724 V (exceeds 0.5 V). For 4 mm^2: 10 x 0.1078 = 1.078 V (exceeds 0.5 V).",
+            "None of the listed sizes meet the 0.5 V drop for a 25 m run at 10 A. A larger size (e.g., 6 mm^2 or 10 mm^2) or a higher voltage supply would be needed.",
+            "Thicker wire has lower resistance (R is inversely proportional to A), so less voltage is lost. The trade-off is cost: thicker wire is more expensive and harder to route."
+          ]
+        }
+      ]
     },
     {
       "id": "ef3-b08",
@@ -397,7 +550,8 @@
           "identifier": "Electronics_L1.pdf — DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
           "access": "library",
           "verified": "full-text-verified",
-          "note": "Circuit fundamentals lecture: resistance, resistivity, temperature coefficient, resistor types and colour code."
+          "note": "Circuit fundamentals lecture: resistance, resistivity, temperature coefficient, resistor types and colour code.",
+          "detail": "Circuit fundamentals lecture: resistance, resistivity and real components. Sections on conductor properties and temperature effects."
         },
         {
           "author": "VECTOR source library",
@@ -405,7 +559,8 @@
           "identifier": "2 Passive electronic components-2.pdf — DOC-79D7B74C0C55 (sha256 79d7b74c0c55912e...)",
           "access": "library",
           "verified": "full-text-verified",
-          "note": "Passive electronic components lecture."
+          "note": "Passive electronic components lecture.",
+          "detail": "Chapter 3 (Resistance), sections 3.1-3.6. Used for resistance definition (3.1), resistivity (3.2), temperature coefficient (3.3, Table 3.1), and colour code (3.6)."
         },
         {
           "verified": "title-verified",
@@ -460,14 +615,25 @@
     "migratedAt": "2026-11-12",
     "requiresReview": true,
     "suppliedMaterials": [],
-    "externalSources": [],
+    "externalSources": [
+      {
+        "source": "Boylestad, Introductory Circuit Analysis, 14th ed., 2023",
+        "identifier": "ISBN 978-0-13-759411-5",
+        "contribution": "Resistance, resistivity, temperature coefficient, colour code."
+      }
+    ],
     "synthesis": [
       "Original explanation linking resistivity to geometry and temperature.",
       "Colour-code table reproduced from the industry convention."
     ],
     "verificationNotes": [
-      "0.1724 Ω for 10 m of 1 mm^2 copper recomputed (1/58 Ω per metre per mm^2).",
-      "Colour-code values are the standard four-band convention."
+      "R = rho x L / A verified: 1.724e-8 x 10 / 1e-6 = 0.1724 ohm.",
+      "Unit check verified: (ohm*m) x (m) / (m^2) = ohm.",
+      "Temperature coefficient: copper alpha = 0.00393 /K at 20 degrees C (Boylestad, Table 3.1).",
+      "Colour code verified: brown-black-red = 10 x 100 = 1000 ohm = 1 kohm.",
+      "All numerical examples recomputed independently.",
+      "Resistance formula verified against Boylestad Ch. 3, section 3.2.",
+      "Temperature coefficient verified against Boylestad Ch. 3, Table 3.1, p. 92."
     ],
     "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
   },
@@ -494,5 +660,116 @@
     "engineeringRequirements": [
       "Resistor values follow standard E-series; verify against the part's datasheet."
     ]
-  }
+  },
+  "instructionalApproach": "analytical",
+  "experiences": [
+    {
+      "id": "exp-hook",
+      "mode": "fault-finding",
+      "title": "A wire that gets hot",
+      "purpose": "Create a reason to learn by presenting a real symptom.",
+      "blockIds": [
+        "ef3-b01",
+        "ef3-b07"
+      ],
+      "framing": "A wire in a circuit gets hot and the lamp dims. The wire is not broken, but something has changed. What could cause this?",
+      "learnerTask": "Predict what could cause a wire to heat up and dim a lamp, and decide what to measure.",
+      "exitCriteria": [
+        "You have made testable predictions about the cause.",
+        "You can name the quantities that determine resistance.",
+        "You can explain how resistance affects current and power."
+      ]
+    },
+    {
+      "id": "exp-concept",
+      "mode": "concept",
+      "title": "What resistance and resistivity mean",
+      "purpose": "Build an accurate mental model of resistance as opposition to current and resistivity as a material property.",
+      "blockIds": [
+        "ef3-b01",
+        "ef3-b02",
+        "ef3-b11"
+      ],
+      "framing": "Resistance is opposition to current. It depends on the material (resistivity) and the geometry (length and area).",
+      "learnerTask": "Connect resistance to physical meaning, symbols, units and a visual representation.",
+      "exitCriteria": [
+        "You can define resistance and resistivity and state their SI units.",
+        "You can explain why long thin conductors have high resistance.",
+        "You can distinguish resistance (geometry-dependent) from resistivity (material property)."
+      ]
+    },
+    {
+      "id": "exp-derive",
+      "mode": "derivation",
+      "title": "From material property to working resistance",
+      "purpose": "Derive R = rho x L / A and practise the calculation with interactive inputs.",
+      "blockIds": [
+        "ef3-b03",
+        "ef3-b05",
+        "ef3-b12"
+      ],
+      "framing": "Resistance scales with length and inversely with area. The proportionality constant is resistivity.",
+      "learnerTask": "Follow the derivation, work the guided calculation, and check the units.",
+      "exitCriteria": [
+        "You can state R = rho x L / A with units.",
+        "You can compute resistance from resistivity, length and area.",
+        "You can check that the units reduce to ohms.",
+        "You can predict how changing length or area affects resistance."
+      ]
+    },
+    {
+      "id": "exp-practice",
+      "mode": "worked-problem",
+      "title": "Calculate with resistance and resistivity",
+      "purpose": "Apply the relationship to realistic numbers with unit checks and correct misconceptions.",
+      "blockIds": [
+        "ef3-b12",
+        "ef3-b13",
+        "ef3-b07"
+      ],
+      "framing": "Work the example, correct common misconceptions, and apply to a conductor selection problem.",
+      "learnerTask": "Work the example, correct misconceptions, and apply to a conductor selection problem.",
+      "exitCriteria": [
+        "You have computed a resistance value and checked plausibility.",
+        "You can explain why thicker wire has lower resistance.",
+        "You can explain the temperature effect on resistance.",
+        "You can apply R = rho x L / A to a new situation."
+      ]
+    },
+    {
+      "id": "exp-assess",
+      "mode": "assessment",
+      "title": "Check understanding and reasoning",
+      "purpose": "Assess conceptual understanding and calculation with feedback.",
+      "blockIds": [
+        "ef3-b06",
+        "ef3-b07"
+      ],
+      "framing": "Answer the checks and complete the applied reasoning response.",
+      "learnerTask": "Answer the checks and complete the applied reasoning response.",
+      "exitCriteria": [
+        "You have attempted the checks and reviewed the feedback.",
+        "You can explain the resistance formula and its variables."
+      ]
+    },
+    {
+      "id": "exp-transfer",
+      "mode": "case-study",
+      "title": "Apply the model to a new case",
+      "purpose": "Transfer the ideas to an unfamiliar conductor selection problem.",
+      "blockIds": [
+        "ef3-b14",
+        "ef3-b08",
+        "ef3-b09",
+        "ef3-b10"
+      ],
+      "framing": "Choose a conductor for a 12 V, 10 A circuit over 25 m with a 0.5 V maximum drop.",
+      "learnerTask": "Complete the transfer scenario and review the summary and competence evidence.",
+      "exitCriteria": [
+        "You have produced an evidence-based response to the transfer challenge.",
+        "You can apply R = rho x L / A to a new situation.",
+        "You can explain the trade-off between cost and performance."
+      ]
+    }
+  ]
 }
