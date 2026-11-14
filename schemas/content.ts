@@ -263,6 +263,10 @@ export const QuestionSetBlockSchema = z.object({
       confidence: z.boolean().optional(),
       /** Optional second-tier prompt asking why the answer was chosen. */
       secondTier: z.string().optional(),
+      /** Cognitive level of the assessment question (VIQS v1.1). */
+      cognitiveLevel: z
+        .enum(["recall", "understanding", "application", "analysis", "engineering-judgement"])
+        .optional(),
     }),
   ).min(1),
 });
@@ -535,6 +539,10 @@ export const LessonContentDocumentSchema = z.object({
   prerequisites: z.array(z.string()).default([]),
   /** Declared instructional pattern for this lesson (see docs/academic-transformation/04). */
   instructionalPattern: z.string().optional(),
+  /** How the lesson develops the intended capability (VIQS v1.1). */
+  instructionalApproach: z
+    .enum(["conceptual", "procedural", "analytical", "investigative", "integrative"])
+    .optional(),
   objectives: z.array(LessonObjectiveSchema).min(1),
   blocks: z.array(ContentBlockSchema).min(1),
   /** The designed learner journey. Optional: derived from blocks when absent. */

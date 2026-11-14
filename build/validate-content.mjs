@@ -289,22 +289,44 @@ async function main() {
     }
 
     // C. Assessment quality checks
+    let hasSecondTier = false;
+    let hasApplicationPlus = false;
     for (const q of questions) {
-      if (!q.secondTier || q.secondTier.trim().length === 0) {
-        warnings.push(`document ${doc.id}/${q.id}: no reasoning prompt (secondTier)`);
-      } else if (q.secondTier.trim() === q.question.trim()) {
-        warnings.push(`document ${doc.id}/${q.id}: reasoning prompt is identical to the question`);
+      if (q.secondTier && q.secondTier.trim().length > 0) {
+        hasSecondTier = true;
+        if (q.secondTier.trim() === q.question.trim()) {
+          warnings.push(`document ${doc.id}/${q.id}: reasoning prompt is identical to the question`);
+        }
       }
       if ((q.hints ?? []).length < 2) {
         warnings.push(`document ${doc.id}/${q.id}: fewer than 2 progressive hints`);
       }
+      // Cognitive level tracking
+      if (q.cognitiveLevel) {
+        if (["application", "analysis", "engineering-judgement"].includes(q.cognitiveLevel)) {
+          hasApplicationPlus = true;
+        }
+      }
+    }
+    // Conditional second-tier: at least one per lesson (not per question)
+    if (questions.length > 0 && !hasSecondTier) {
+      warnings.push(`document ${doc.id}: no reasoning prompt (secondTier) on any question`);
+    }
+    // Cognitive level: if any question has cognitiveLevel, check that at least one is application+
+    const questionsWithLevel = questions.filter((q) => q.cognitiveLevel);
+    if (questionsWithLevel.length > 0 && !hasApplicationPlus) {
+      warnings.push(`document ${doc.id}: no question at application level or above (cognitiveLevel)`);
     }
     for (const b of doc.blocks.filter((x) => x.type === "openResponse")) {
       if ((b.criteria ?? []).length < 2) {
         warnings.push(`document ${doc.id}/${b.id}: open response has fewer than 2 evaluation criteria`);
       }
-      if (b.prompt && !b.prompt.includes("?")) {
-        warnings.push(`document ${doc.id}/${b.id}: open response prompt is not a question`);
+      if (b.prompt) {
+        const isQuestion = b.prompt.includes("?");
+        const isImperative = /^[A-Z][a-z]+ (explain|state|describe|calculate|justify|predict|list|identify|recommend|determine|compare|evaluate|analyse|analyze)/.test(b.prompt.trim());
+        if (!isQuestion && !isImperative) {
+          warnings.push(`document ${doc.id}/${b.id}: open response prompt is not a question or imperative`);
+        }
       }
     }
 
