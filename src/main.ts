@@ -660,58 +660,104 @@ async function recordProjectEvidence(projectId: string, record: ProjectRecord): 
 function renderLearning(): void {
   const lessons = allLessons();
   const pct = lessons.length ? Math.round((progress.completedLessons.length / lessons.length) * 100) : 0;
+  const doneCount = progress.completedLessons.length;
+
   view.innerHTML = `
-    <section class="page">
+    <section class="page page-courses">
       <div class="page-header">
         <div>
-          <span class="eyebrow">Progress</span>
-          <h1 class="page-title">My learning</h1>
-          <p class="page-sub">Track completed activities across all enrolled courses and modules.</p>
+          <span class="eyebrow">My learning</span>
+          <h1 class="page-title">Courses</h1>
+          <p class="page-sub">Continue where you left off, or start something new.</p>
         </div>
-        <a class="btn" href="#/paths">Open learning path</a>
+        <a class="btn btn-secondary" href="#/paths">Learning path</a>
       </div>
-      <div class="grid grid-3">
-        <article class="card span-2">
-          <div class="card-header"><div><h2 class="card-title">All courses</h2><p class="card-sub">${courses.length} courses · ${lessons.length} activities</p></div></div>
-          ${progressBar(pct)}
-          <p class="small muted">${progress.completedLessons.length}/${lessons.length} activities complete</p>
-        </article>
-        <article class="card">
-          <h2 class="card-title">Course status</h2>
-          <div class="stack">
-            ${courses.map((c) => {
-              const cls = c.modules.flatMap((m) => m.lessons);
-              const complete = cls.filter((l) => isLessonComplete(l.id)).length;
-              const status = complete === cls.length ? "success" : complete ? "warning" : "neutral";
-              return `<div class="row-between"><div><strong>${c.title}</strong><p class="small muted">${complete}/${cls.length} activities complete</p></div>${badgeHtml(status === "success" ? "Complete" : status === "warning" ? "In progress" : "Available", status)}</div>`;
-            }).join("")}
+
+      <!-- Overall progress -->
+      <article class="card course-overview">
+        <div class="course-overview-head">
+          <div class="course-overview-text">
+            <h2 class="card-title">Overall progress</h2>
+            <p class="small muted">${doneCount} of ${lessons.length} activities complete across ${courses.length} courses</p>
           </div>
-        </article>
-      </div>
-      ${courses.map((c) => `
-        <article class="card">
-          <div class="card-header"><div><h2 class="card-title">${c.title}</h2><p class="card-sub">${c.description}</p></div><span class="badge badge-info">${c.difficulty}</span></div>
-          <div class="stack">
-            ${c.modules.map((m) => `
-              <div class="row-between" style="align-items:flex-start">
-                <div>
-                  <strong>${m.title}</strong>
-                  <p class="small muted">${m.lessons.filter((l) => isLessonComplete(l.id)).length}/${m.lessons.length} activities complete</p>
+          <div class="course-overview-pct">
+            <span class="course-overview-number">${pct}%</span>
+          </div>
+        </div>
+        ${progressBar(pct, pct === 100)}
+      </article>
+
+      <!-- Course list -->
+      ${courses.map((c) => {
+        const cls = c.modules.flatMap((m) => m.lessons);
+        const complete = cls.filter((l) => isLessonComplete(l.id)).length;
+        const coursePct = cls.length ? Math.round((complete / cls.length) * 100) : 0;
+        const isComplete = complete === cls.length && cls.length > 0;
+        const hasStarted = complete > 0;
+        const totalMinutes = cls.reduce((n, l) => n + (l.estimatedMinutes ?? 0), 0);
+        const nextLesson = cls.find((l) => !isLessonComplete(l.id));
+        const nextHref = nextLesson ? `#/lesson?id=${nextLesson.id}` : `#/course?id=${c.id}`;
+
+        return `
+          <article class="card course-card ${isComplete ? "is-complete" : hasStarted ? "is-in-progress" : ""}">
+            <div class="course-card-head">
+              <div class="course-card-info">
+                <div class="course-card-title-row">
+                  <h2 class="course-card-title">${c.title}</h2>
+                  <span class="badge ${isComplete ? "badge-success" : hasStarted ? "badge-warning" : "badge-info"}">${isComplete ? "Complete" : hasStarted ? "In progress" : c.difficulty}</span>
                 </div>
-                <a class="btn btn-sm btn-secondary" href="#/module?id=${m.id}">Open</a>
+                <p class="course-card-desc">${c.description}</p>
+                <div class="course-card-meta">
+                  <span>${c.modules.length} modules</span>
+                  <span class="dot-sep">·</span>
+                  <span>${cls.length} activities</span>
+                  <span class="dot-sep">·</span>
+                  <span>~${Math.round(totalMinutes / 60)}h</span>
+                </div>
               </div>
-              ${m.lessons.map((l) => `
-                <div class="row-between" style="align-items:flex-start; padding-left:12px">
-                  <div>
-                    <a class="tap-link" href="#/lesson?id=${l.id}"><strong>${l.title}</strong></a>
-                    <p class="small muted">${l.type}${l.estimatedMinutes ? ` · ~${l.estimatedMinutes} min` : ""}</p>
-                  </div>
-                  ${isLessonComplete(l.id) ? badgeHtml("Complete", "success") : badgeHtml("Pending", "neutral")}
-                </div>`).join("")}
-            `).join("")}
-          </div>
-        </article>
-      `).join("")}
+            </div>
+
+            <div class="course-card-bar">
+              ${progressBar(coursePct, isComplete)}
+              <span class="course-card-bar-label">${complete}/${cls.length}</span>
+            </div>
+
+            <div class="course-card-action">
+              <a class="btn ${hasStarted ? "btn-secondary" : ""}" href="${nextHref}">${hasStarted ? "Continue" : "Start course"}</a>
+              <a class="btn btn-ghost" href="#/course?id=${c.id}">Overview</a>
+            </div>
+
+            <div class="course-modules">
+              ${c.modules.map((m) => {
+                const mComplete = m.lessons.filter((l) => isLessonComplete(l.id)).length;
+                const mPct = m.lessons.length ? Math.round((mComplete / m.lessons.length) * 100) : 0;
+                const mDone = mComplete === m.lessons.length && m.lessons.length > 0;
+                const mMinutes = m.lessons.reduce((n, l) => n + (l.estimatedMinutes ?? 0), 0);
+
+                return `
+                  <details class="module-section" ${mDone ? "" : "open"}>
+                    <summary class="module-summary">
+                      <span class="module-status-dot ${mDone ? "is-done" : mComplete > 0 ? "is-partial" : ""}"></span>
+                      <span class="module-summary-title">${m.title}</span>
+                      <span class="module-summary-meta">${mComplete}/${m.lessons.length} · ${mMinutes} min</span>
+                      <span class="module-chevron" data-nav-icon="chevron-down"></span>
+                    </summary>
+                    <div class="module-lessons">
+                      ${m.lessons.map((l) => {
+                        const done = isLessonComplete(l.id);
+                        return `
+                          <a href="#/lesson?id=${l.id}" class="lesson-row ${done ? "is-complete" : ""}">
+                            <span class="lesson-row-check">${done ? "✓" : ""}</span>
+                            <span class="lesson-row-title">${l.title}</span>
+                            <span class="lesson-row-meta">${l.type}${l.estimatedMinutes ? ` · ${l.estimatedMinutes} min` : ""}</span>
+                          </a>`;
+                      }).join("")}
+                    </div>
+                  </details>`;
+              }).join("")}
+            </div>
+          </article>`;
+      }).join("")}
     </section>
   `;
 }
