@@ -7,7 +7,6 @@ import {
   navItemById,
   renderBottomNav,
   renderMoreSheet,
-  renderSidebarNav,
 } from "../src/ui/navigation";
 
 describe("navigation model", () => {
@@ -16,21 +15,17 @@ describe("navigation model", () => {
     expect(new Set(ids).size, `duplicate nav ids: ${ids.join(", ")}`).toBe(ids.length);
   });
 
-  it("keeps the phone tab bar to the four primary destinations", () => {
+  it("keeps the tab bar to the four primary destinations", () => {
     expect(bottomTabs.map((t) => t.label)).toEqual(["Home", "Courses", "Labs", "Progress"]);
   });
 
-  it("reaches every destination from either shell", () => {
-    const rail = document.createElement("nav");
+  it("reaches every destination from the More sheet", () => {
     const sheet = document.createElement("nav");
-    renderSidebarNav(rail);
     renderMoreSheet(sheet);
-    const railRoutes = [...rail.querySelectorAll("a")].map((a) => a.getAttribute("data-route"));
     const sheetRoutes = [...sheet.querySelectorAll("a")].map((a) => a.getAttribute("data-route"));
     for (const group of navGroups) {
       for (const item of group.items) {
-        expect(railRoutes, `${item.label} missing from the rail`).toContain(item.route);
-        expect(sheetRoutes, `${item.label} missing from the phone menu`).toContain(item.route);
+        expect(sheetRoutes, `${item.label} missing from the More sheet`).toContain(item.route);
       }
     }
   });

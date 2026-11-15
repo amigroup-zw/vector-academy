@@ -14,7 +14,8 @@
         not zoom when a field is focused.
      5. Tables that turn into stacked cards rather than being cut off.
 
-   The desktop rail (sidebar) is hidden below 1024px; see vector.css.
+   Above 1024px the same bar becomes a sticky row under the header; see
+   the "Primary tab bar" block in v2.css.
    ====================================================================== */
 
 /* ----------------------------------------------------------------------
@@ -69,9 +70,8 @@ img, video {
    1. Bottom tab bar
    ---------------------------------------------------------------------- */
 
-.bottom-nav {
-  display: none; /* wide screens use the rail */
-}
+/* Wide screens show the same bar as a sticky row under the header; see
+   src/styles/v2.css. */
 
 @media (max-width: 1023px) {
   .bottom-nav {
@@ -87,11 +87,11 @@ img, video {
     padding: 5px max(6px, env(safe-area-inset-left))
       calc(5px + env(safe-area-inset-bottom))
       max(6px, env(safe-area-inset-right));
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 254, 250, 0.96);
     -webkit-backdrop-filter: blur(16px) saturate(150%);
     backdrop-filter: blur(16px) saturate(150%);
-    border-top: 1px solid rgba(226, 232, 240, 0.9);
-    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+    border-top: 1px solid #e5e3dc;
+    box-shadow: 0 -8px 24px rgba(25, 39, 53, 0.06);
   }
 
   .bottom-nav a,
@@ -130,11 +130,11 @@ img, video {
   .bottom-nav button:hover { text-decoration: none; }
   .bottom-nav a.active,
   .bottom-nav button.active {
-    color: var(--cyan-dark);
-    background: #eff6ff;
+    color: #2458d3;
+    background: #eaf0ff;
   }
   .bottom-nav a:active,
-  .bottom-nav button:active { background: #dbeafe; }
+  .bottom-nav button:active { background: #eaf0ff; }
 }
 
 /* ----------------------------------------------------------------------
@@ -248,6 +248,16 @@ img, video {
   justify-content: space-between;
   gap: 12px;
 }
+.sheet-progress {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 0;
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.sheet-progress strong { font-size: 18px; letter-spacing: -0.05em; color: #2458d3; }
 .sheet-foot-note { margin-top: 8px; line-height: 1.5; }
 
 /* While the sheet is open the page behind it must not scroll. */

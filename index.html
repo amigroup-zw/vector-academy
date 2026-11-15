@@ -3,39 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#f4f2ec" />
     <meta name="color-scheme" content="light" />
     <meta name="description" content="Vector is an offline-first technical engineering learning platform for practical electrical fault-finding and competency development." />
     <title>Vector — Technical Learning Platform</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip-link" href="#view">Skip to content</a>
     <div id="app">
     <div class="app-shell">
-      <aside class="sidebar" id="sidebar" aria-label="Primary Vector navigation">
-        <div class="sidebar-brand">
-          <img src="/logo-v.png" class="sidebar-logo" alt="Vector" width="34" height="23" decoding="async" />
-          <span class="sidebar-brand-text">
-            <span class="brand-name">VECTOR</span>
-            <br />
-            <span class="brand-tag">Technical Academy</span>
-          </span>
-        </div>
-        <!-- The rail is rendered from the shared navigation model so that the
-             desktop rail and the phone "More" sheet can never drift apart.
-             See src/ui/navigation.ts. -->
-        <nav class="sidebar-nav" id="sidebarNav" aria-label="Learner and operations navigation"></nav>
-        <div class="sidebar-footer">
-          <div class="sidebar-status">
-            <span data-nav-icon="offline"></span>
-            <div><strong>Offline shell</strong><br />Local course content</div>
-          </div>
-        </div>
-      </aside>
       <div class="app-main">
         <header class="topbar" id="topbar">
           <div class="topbar-heading">
@@ -56,7 +35,7 @@
             <button class="workspace-chip" id="workspaceChip" type="button" aria-haspopup="menu" aria-controls="workspaceMenu" title="Switch between the learner and staff workspaces">
               <span class="mono" id="workspaceChipLabel">Learner</span>
             </button>
-            <button class="icon-btn" id="notificationButton" type="button" aria-label="Notifications and alerts">
+            <button class="icon-btn" id="notificationButton" type="button" aria-label="Notifications and alerts" aria-haspopup="menu" aria-controls="notificationMenu" aria-expanded="false">
               <span data-nav-icon="bell"></span>
             </button>
             <div style="position:relative">
@@ -74,6 +53,14 @@
             </div>
           </div>
         </header>
+
+        <!-- The single primary navigation: four destinations plus a "More"
+             sheet that holds every other screen. It is a sticky bar under the
+             header on desktop and a fixed bar at the bottom on phones.
+             Rendered from src/ui/navigation.ts. -->
+        <nav class="bottom-nav" id="bottomNav" aria-label="Primary navigation">
+          <span class="bottom-nav-indicator" id="bottomNavIndicator" aria-hidden="true"></span>
+        </nav>
 
         <!-- Workspace switch. The learner workspace is the default; the staff
              workspace reveals the authoring and review tools and the internal
@@ -113,15 +100,8 @@
       <div id="notificationList"></div>
     </div>
 
-    <!-- The bottom bar is the only primary navigation on a phone: four
-         destinations plus a "More" sheet that holds everything else.
-         Rendered from src/ui/navigation.ts. -->
-    <nav class="bottom-nav" id="bottomNav" aria-label="Primary navigation">
-      <span class="bottom-nav-indicator" id="bottomNavIndicator" aria-hidden="true"></span>
-    </nav>
-
-    <!-- The phone menu. Replaces the desktop sidebar drawer: on a small
-         screen a side rail costs a whole screen width and a second tap. -->
+    <!-- The "More" menu. It holds every destination that does not have its
+         own tab, on every screen size. -->
     <div class="sheet-backdrop" id="moreSheet" hidden>
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="moreSheetTitle">
         <div class="sheet-grip" aria-hidden="true"></div>
@@ -141,6 +121,10 @@
             <button class="workspace-chip" id="workspaceSheetChip" type="button" aria-haspopup="menu" aria-controls="workspaceMenu">
               <span class="mono" id="workspaceSheetLabel">Learner</span>
             </button>
+          </div>
+          <div class="sheet-progress">
+            <span class="small muted">Your learning · activities complete</span>
+            <strong id="sheetProgress">0 / 0</strong>
           </div>
           <p class="small muted sheet-foot-note">Content is stored on this device. Vector keeps working without a connection.</p>
         </div>

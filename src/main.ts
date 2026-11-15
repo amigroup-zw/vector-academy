@@ -1,6 +1,9 @@
 ﻿import "./styles/vector.css";
 import "./styles/theme.css";
 import "./styles/premium.css";
+// Version 2 visual language: warm ivory, deep navy, strong blue and lime.
+// It is loaded before the mobile layer so the phone rules remain authoritative.
+import "./styles/v2.css";
 // The mobile layer is imported last on purpose: it is the only stylesheet
 // allowed to override the desktop shell on a phone.
 import "./styles/mobile.css";
@@ -18,7 +21,7 @@ import { courses as allCourses, primaryCourse } from "./data/program";
 import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport, loadCompetencies, getCompetencyRecord, recordKnowledgeEvidence, recordSimulatedEvidence, setVerifiedStatus, loadProjects, getProjectRecord, saveProjectRecord, resetProject, addDemonstratedObjectives, setLessonResponse, type CompetencyRecord, type ProjectRecord } from "./storage";
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
 import { icon, icons, type IconName } from "./ui/icons";
-import { isTabRoute, matchesRoute, navItemById, renderBottomNav, renderMoreSheet, renderSidebarNav } from "./ui/navigation";
+import { isTabRoute, matchesRoute, navItemById, renderBottomNav, renderMoreSheet } from "./ui/navigation";
 import { moveNavIndicator, observeNavIndicator, runExit } from "./ui/motion";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
 import { engineeringCompetencies, labs, virtualLabs, pathways, subjectRegister } from "./data/program";
@@ -118,6 +121,12 @@ function labHref(labId: string | undefined): string | null {
   return resolveLabHref(labId);
 }
 
+/** Keeps editorial summaries to a readable length without inventing copy. */
+function truncateText(value: string, max = 190): string {
+  if (value.length <= max) return value;
+  return `${value.slice(0, max - 1).trimEnd()}…`;
+}
+
 /**
  * Marks the navigation item that owns the current route.
  *
@@ -193,7 +202,11 @@ function setTopbar(path: string, query: string): void {
       : labId === "pv-lab"
         ? "PV Virtual Laboratory"
         : "Practice Lab";
-  const title = path === "#/home" ? "Learner Home"
+  const title = path === "#/explore" ? "Explore"
+    : path === "#/practice" ? "Practice Studio"
+    : path === "#/leaderboard" ? "Leaderboard"
+    : path === "#/question" ? "Practice Question"
+    : path === "#/home" ? "Learner Home"
     : path === "#/learning" ? "My Learning"
     : path === "#/library" ? "Course Library"
     : path === "#/paths" ? "Learning Paths"
@@ -208,7 +221,11 @@ function setTopbar(path: string, query: string): void {
     : path === "#/settings" ? "Preferences"
     : path === "#/offline" ? "Offline Centre"
     : "Vector Learning";
-  const crumb = path === "#/home" ? "Learner Workspace / Home"
+  const crumb = path === "#/explore" ? "Learner Workspace / Explore"
+    : path === "#/practice" ? "Learner Workspace / Practice Studio"
+    : path === "#/leaderboard" ? "Learner Workspace / Leaderboard"
+    : path === "#/question" ? "Learner Workspace / Practice Question"
+    : path === "#/home" ? "Learner Workspace / Home"
     : path === "#/learning" ? "Learner Workspace / My Learning"
     : path === "#/library" ? "Learner Workspace / Course Library"
     : path === "#/paths" ? "Learner Workspace / Learning Paths"
@@ -301,13 +318,61 @@ function renderNotifications(): void {
   node.innerHTML = items.length ? items.join("") : `<div class="menu-item" style="cursor:default"><span data-nav-icon="info"></span><span class="grow">No new notifications</span></div>`;
 }
 
+function isCommandPaletteOpen(): boolean {
+  const overlay = document.getElementById("searchOverlay");
+  return !!overlay && !overlay.hidden;
+}
+
+/**
+ * The topbar menus.
+ *
+ * Notifications, the account menu and the workspace switch share the topbar,
+ * so only one of them may be showing at a time and every one of them must be
+ * dismissible by clicking its trigger a second time, clicking anywhere else,
+ * pressing Escape, or navigating. A menu that cannot be dismissed is worse
+ * than no menu at all: it covers the page the learner is trying to use.
+ */
+function setTopbarMenu(menuId: string, buttonId: string, open: boolean): void {
+  const menu = document.getElementById(menuId);
+  const button = document.getElementById(buttonId);
+  if (menu) {
+    menu.hidden = !open;
+    menu.classList.toggle("open", open);
+  }
+  button?.setAttribute("aria-expanded", String(open));
+}
+
+function isTopbarMenuOpen(menuId: string): boolean {
+  const menu = document.getElementById(menuId);
+  return !!menu && !menu.hidden;
+}
+
+/** Closes every topbar menu, whichever one happens to be open. */
+function closeTopbarMenus(): void {
+  setTopbarMenu("notificationMenu", "notificationButton", false);
+  setTopbarMenu("userMenu", "userButton", false);
+  setTopbarMenu("workspaceMenu", "workspaceChip", false);
+}
+
+/**
+ * Opens `menuId` and closes its siblings. `open` comes from the caller so a
+ * second click on the same trigger closes it instead of re-opening it.
+ */
+function toggleTopbarMenu(menuId: string, buttonId: string): void {
+  const open = !isTopbarMenuOpen(menuId);
+  closeTopbarMenus();
+  setTopbarMenu(menuId, buttonId, open);
+}
+
 function openCommandPalette(): void {
   const overlay = document.getElementById("searchOverlay");
   const input = document.getElementById("searchInput") as HTMLInputElement;
   const results = document.getElementById("searchResults")!;
+  closeTopbarMenus();
   overlay!.hidden = false;
   overlay!.classList.remove("is-closing");
   overlay!.querySelector(".command-palette")?.classList.remove("is-closing");
+  document.getElementById("openSearch")?.setAttribute("aria-expanded", "true");
   input.value = "";
   input.focus();
   renderSearchResults("");
@@ -318,6 +383,7 @@ function closeCommandPalette(): void {
   if (!overlay || overlay.hidden) return;
   const palette = overlay.querySelector<HTMLElement>(".command-palette");
   if (palette) void runExit(palette);
+  document.getElementById("openSearch")?.setAttribute("aria-expanded", "false");
   void runExit(overlay).then(() => {
     overlay.hidden = true;
     overlay.classList.remove("is-closing");
@@ -356,15 +422,22 @@ function handleSearchRouteClick(event: Event): void {
 
 async function handleGlobalClicks(event: Event): Promise<void> {
   const target = event.target as HTMLElement;
-  const nav = target.closest<HTMLAnchorElement>("a[data-route]");
+  // Destinations are rendered as links in the tab bar and the More sheet and
+  // as buttons in the toast-style menus. Both must navigate.
+  const nav = target.closest<HTMLElement>("a[data-route], button[data-route]");
   const searchResult = target.closest<HTMLButtonElement>("[data-search-route]");
   const menuItem = target.closest<HTMLButtonElement>("[data-menu-item]");
-  const userAction = target.closest<HTMLButtonElement>("[data-user-action]");
+  if (target.id === "searchOverlay") {
+    // A click on the dimmed area, not on the palette itself.
+    closeCommandPalette();
+    return;
+  }
   if (nav) {
     event.preventDefault();
     // The learner has already chosen a destination: the menu steps aside
     // rather than animating out over the new page.
     closeMoreSheet(false);
+    closeTopbarMenus();
     location.hash = nav.getAttribute("data-route") || "#/home";
     return;
   }
@@ -386,27 +459,26 @@ async function handleGlobalClicks(event: Event): Promise<void> {
     closeMoreSheet();
     return;
   }
-  const workspaceChip = target.closest<HTMLButtonElement>("#workspaceChip, #workspaceSheetChip");
+  const workspaceChip = target.closest<HTMLElement>("#workspaceChip, #workspaceSheetChip");
   if (workspaceChip) {
     event.preventDefault();
-    const menu = document.getElementById("workspaceMenu") as HTMLElement | null;
-    if (menu) menu.hidden = !menu.hidden;
+    toggleTopbarMenu("workspaceMenu", "workspaceChip");
     return;
   }
   const audienceChoice = target.closest<HTMLButtonElement>("[data-audience-choice]");
   if (audienceChoice) {
     event.preventDefault();
     const choice = audienceChoice.getAttribute("data-audience-choice") as Audience;
-    const menu = document.getElementById("workspaceMenu") as HTMLElement | null;
-    if (menu) menu.hidden = true;
+    closeTopbarMenus();
     void applyAudience(choice);
     return;
   }
-  const closeWorkspaceMenu = (event.target as HTMLElement).closest("#workspaceMenu");
-  if (!closeWorkspaceMenu && !target.closest("#workspaceChip, #workspaceSheetChip")) {
-    const m = document.getElementById("workspaceMenu") as HTMLElement | null;
-    if (m && !m.hidden) m.hidden = true;
-  }
+  // A click anywhere outside an open topbar menu, and outside its trigger,
+  // dismisses it. Without this the notification and account panels stay on
+  // screen while the learner works and look like a stuck overlay.
+  const insideTopbarMenu = target.closest("#notificationMenu, #userMenu, #workspaceMenu");
+  const onTopbarTrigger = target.closest("#notificationButton, #userButton, #workspaceChip, #workspaceSheetChip, #openSearch");
+  if (!insideTopbarMenu && !onTopbarTrigger) closeTopbarMenus();
   if (menuItem?.dataset.userAction === "reset") {
     event.preventDefault();
     if (confirm("Reset local Vector progress, notes and preferences?")) {
@@ -432,6 +504,7 @@ let moreSheetRestoreFocus: HTMLElement | null = null;
 function openMoreSheet(): void {
   const sheet = document.getElementById("moreSheet");
   if (!sheet) return;
+  closeTopbarMenus();
   moreSheetRestoreFocus = (document.activeElement as HTMLElement | null) ?? null;
   sheet.hidden = false;
   sheet.classList.remove("is-closing");
@@ -501,6 +574,8 @@ function route(): void | Promise<void> {
   resetScrollPosition(view);
   const hash = location.hash || "#/home";
   progress.lastRoute = hash; saveProgress(progress);
+  const sheetProgress = document.getElementById("sheetProgress");
+  if (sheetProgress) sheetProgress.textContent = `${progress.completedLessons.length} / ${allLessons().length}`;
   const [path, query] = hash.split("?");
   const params = new URLSearchParams(query || "");
   setActiveNav(path);
@@ -514,6 +589,10 @@ function route(): void | Promise<void> {
   // route either.
   const required = routeCapability(path);
   if (required && !canSee(required)) return renderStaffOnly(required, path);
+  if (path === "#/explore") return renderExplore();
+  if (path === "#/practice") return renderPractice();
+  if (path === "#/leaderboard") return renderLeaderboard();
+  if (path === "#/question") return renderQuestion();
   if (path === "#/home") return renderHome();
   if (path === "#/learning") return renderLearning();
   if (path === "#/library") return renderLibrary();
@@ -553,81 +632,224 @@ function badgeHtml(value: string, tone: "neutral" | "success" | "warning" | "err
 function renderHome(): void {
   const lessons = allLessons();
   const done = progress.completedLessons.length;
-  const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
   const next = lessons.find((l) => !isLessonComplete(l.id)) ?? lessons[0];
-  const module = (next ? courseForLesson(next.id)?.modules.find((m) => m.lessons.some((l) => l.id === next.id)) : null) ?? courses[0].modules[0];
-  const nextIndex = next ? allLessons().findIndex((l) => l.id === next.id) : -1;
-  const nextLab = labs[0];
-  const completedLab = nextLab && progress.completedLabs.includes(nextLab.id);
+  const nextCourse = next ? courseForLesson(next.id) : null;
+  const activeCourse = nextCourse ?? primaryCourse;
+  const activeLessons = activeCourse.modules.flatMap((m) => m.lessons);
+  const activeDone = activeLessons.filter((l) => isLessonComplete(l.id)).length;
+  const activePct = activeLessons.length ? Math.round((activeDone / activeLessons.length) * 100) : 0;
+  const module = activeCourse.modules.find((m) => next && m.lessons.some((l) => l.id === next.id)) ?? activeCourse.modules[0];
   const nextHref = next?.type === "lab" && next.labId ? `#/lab?id=${next.labId}` : `#/lesson?id=${next?.id ?? ""}`;
+  const today = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const startedCourses = courses
+    .map((c) => {
+      const cls = c.modules.flatMap((m) => m.lessons);
+      const complete = cls.filter((l) => isLessonComplete(l.id)).length;
+      return { course: c, complete, total: cls.length, pct: cls.length ? Math.round((complete / cls.length) * 100) : 0 };
+    })
+    .sort((a, b) => b.complete - a.complete);
+  const learningItems = startedCourses.slice(0, 3);
 
   view.innerHTML = `
-    <section class="page">
-      <div class="page-header">
+    <section class="page v2-home">
+      <div class="v2-home-intro">
         <div>
-          <span class="eyebrow">Learner workspace</span>
-          <h1 class="page-title">Practical technical learning, engineered in the browser.</h1>
-          <p class="page-sub">Continue the current electrical fault-finding investigation while keeping theory, safety evidence and assessment in context.</p>
-        </div>
-        <div class="row">
-          <a class="btn btn-secondary" href="#/paths">Learning path</a>
-          <a class="btn" href="#/labs">Open practical lab</a>
+          <div class="v2-day">${today} &nbsp;·&nbsp; Your next step starts here</div>
+          <h1>Good afternoon.</h1>
+          <p class="intro">A little more understanding today. A stronger engineer tomorrow.</p>
         </div>
       </div>
 
-      <div class="home-hero">
-        <article class="card card-primary home-continue">
-          <div class="card-header">
-            <div>
-              <span class="eyebrow">Primary action</span>
-              <h2 class="card-title">Continue learning</h2>
-              <p class="card-sub">${module ? module.title : "Electrical Fundamentals module"} · ${next ? next.title : "No activity selected"}</p>
+      <div class="v2-home-grid">
+        <article class="v2-resume">
+          <div class="v2-resume-top">
+            <div class="v2-resume-tag">Continue your learning</div>
+            <h2>${activeCourse.title}</h2>
+            <p>${truncateText(activeCourse.description, 220)}</p>
+            <div class="v2-resume-meta">
+              <span>~${activeLessons.reduce((n, l) => n + (l.estimatedMinutes ?? 0), 0)} min</span>
+              <span>${activeLessons.length} lessons</span>
+              <span>${activePct === 100 ? "Complete" : activeDone ? "In progress" : "Not started"}</span>
             </div>
-            ${badgeHtml(completedLab ? "Practical complete" : next ? "Next activity" : "Complete", completedLab ? "success" : "info")}
+            <div class="v2-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${activePct}" aria-label="Course progress"><i style="width:${activePct}%"></i></div>
           </div>
-          ${next && nextIndex >= 0 ? progressText(((nextIndex + 1) / lessons.length) * 100, isLessonComplete(next.id)) : ""}
-          <div class="row">
-            <a class="btn" href="${nextHref}">${next?.type === "lab" && next.labId ? "Start laboratory" : "Continue lesson"}</a>
-            <a class="btn btn-secondary" href="#/module?id=ef-m3">Module overview</a>
-            <a class="btn btn-ghost" href="#/paths">Path status</a>
+          <div class="v2-resume-bottom">
+            <a class="btn" href="${nextHref}">${activeDone ? "Return to course" : "Start learning"} →</a>
+            <small>${activePct}% completed · ${next ? next.title : "Course complete"}</small>
           </div>
         </article>
 
-        <article class="card">
-          <div class="card-header"><div><h2 class="card-title">Learning objectives</h2><p class="card-sub">Current focus</p></div></div>
-          <ul class="clean">
-            ${(next?.outcomes ?? courseForLesson(next?.id ?? "")?.outcomes ?? courses[0].outcomes).map((o) => `<li>${o}</li>`).join("")}
-          </ul>
+        <article class="v2-panel v2-today">
+          <div>
+            <div class="v2-today-head"><span>Today's focus</span><b class="v2-pill">${next?.estimatedMinutes ?? 5} MIN</b></div>
+            <div class="number">01 <small>small win today</small></div>
+            <h3>${next ? next.title : "Review your progress."}</h3>
+            <p>${next?.outcomes?.[0] ?? "Continue the next lesson and keep the thread of understanding alive."}</p>
+          </div>
+          <a class="btn btn-secondary" href="${nextHref}">Continue learning →</a>
         </article>
       </div>
 
-      <div class="grid grid-3">
-        <article class="card">
-          <div class="card-header"><div><h2 class="card-title">Practical readiness</h2><p class="card-sub">Safety sequence</p></div><span data-nav-icon="shield"></span></div>
-          <div class="stack">
-            ${["Identify supply", "Isolate supply", "Verify isolation"].map((step, i) => {
-              const complete = progress.completedLessons.includes(["ef-l1", "ef-l5", "ef-l6", "ef-l7"][i] ?? "");
-              return `<div class="row-between"><span>${step}</span>${badgeHtml(complete ? "Ready" : "Pending", complete ? "success" : "warning")}</div>`;
+      <div class="v2-home-below">
+        <section>
+          <div class="v2-heading-row" style="margin-top:0"><h3>Pick up your progress</h3><a href="#/learning">View all learning →</a></div>
+          <div class="v2-learning-list">
+            ${learningItems.map(({ course: c, complete, total, pct }) => {
+              const cls = c.modules.flatMap((m) => m.lessons);
+              const nextLesson = cls.find((l) => !isLessonComplete(l.id));
+              return `<a class="v2-panel v2-learning-item" href="${nextLesson ? `#/lesson?id=${nextLesson.id}` : `#/course?id=${c.id}`}">
+                <div class="v2-subject-icon">${c.id === primaryCourse.id ? "ϟ" : c.subjectCategory?.toLowerCase().includes("math") ? "∑" : "⌁"}</div>
+                <div class="v2-item-copy">
+                  <small>${c.subjectCategory ?? c.vector.strand} · ${complete ? "In progress" : "Course available"}</small>
+                  <b>${c.title}</b>
+                  <span>${complete}/${total} lessons complete${nextLesson ? ` · Next: ${nextLesson.title}` : ""}</span>
+                </div>
+                <span class="v2-item-end">${complete ? `${pct}%` : "Explore →"}</span>
+              </a>`;
             }).join("")}
           </div>
-          <a class="btn btn-secondary" href="#/lab?id=lamp-12v-open-fuse">Open measurement lab</a>
-        </article>
+        </section>
+        <aside class="v2-right-col">
+          <article class="v2-panel v2-challenge">
+            <div class="v2-tag">The weekly engineering problem</div>
+            <h3>Can you predict the voltage across each resistor?</h3>
+            <p>A two-resistor series circuit. Work from first principles, show your reasoning, then check your result.</p>
+            <div class="v2-challenge-foot"><small>4 questions · 8 minutes</small><a href="#/question" class="v2-item-end">Take it →</a></div>
+          </article>
+          <article class="v2-panel v2-league">
+            <div class="v2-league-head"><h3>Among your peers</h3><a href="#/leaderboard">Full table →</a></div>
+            <div class="empty" style="padding:14px;border-radius:12px">
+              <strong style="font-size:11px;display:block;margin-bottom:4px">No shared league yet</strong>
+              <span class="small muted">Vector has no backend ranking service. Your local progress: ${done} of ${lessons.length} activities complete.</span>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </section>
+  `;
+}
 
-        <article class="card">
-          <div class="card-header"><div><h2 class="card-title">Electronics Lab 001 (New)</h2><p class="card-sub">Ohm's Law — Source-grounded</p></div><span data-nav-icon="flask"></span></div>
-          <p class="muted">Complete workflow A–J with predictions, calculations, simulation, investigation, transfer. Source: Electronics Laboratory.pdf</p>
-          <div class="row">
-            <a class="btn" href="#/lab?id=electronics">Open Electronics Lab</a>
-            <a class="btn btn-secondary" href="#/lab-docs">All Missions & Docs</a>
-          </div>
-        </article>
+function renderExplore(): void {
+  const subjects = subjectRegister.subjects;
+  const featured = courses.find((c) => c.id === "electrical-fundamentals") ?? primaryCourse;
+  view.innerHTML = `
+    <section class="page v2-explore">
+      <div class="kicker">Find your next area of mastery</div>
+      <h1>Explore engineering.</h1>
+      <p class="intro">Structured learning for people who want to understand how things work — and why.</p>
 
-        <article class="card">
-          <div class="card-header"><div><h2 class="card-title">Course position</h2><p class="card-sub">Electrical Fundamentals</p></div></div>
-          ${progressBar(pct)}
-          <p class="small muted">${done}/${lessons.length} activities complete · ${courseCompleted() ? "Course content complete" : "In progress"}</p>
-          <a class="btn btn-secondary" href="#/learning">Review my learning</a>
-        </article>
+      <div class="v2-filters" role="group" aria-label="Filter disciplines">
+        <span class="v2-filter selected">All disciplines</span>
+        ${subjects.slice(0, 5).map((s) => `<span class="v2-filter">${s.title.split(" ")[0]}</span>`).join("")}
+      </div>
+
+      <div class="v2-heading-row"><h3>Choose a discipline</h3><span class="muted small">Explore by subject area</span></div>
+      <div class="v2-disciplines">
+        ${subjects.slice(0, 6).map((s, i) => {
+          const courseLink = s.courseId ? `#/course?id=${s.courseId}` : "#/learning";
+          const glyphs = ["ϟ", "⌘", "⌁", "∑", "{ }", "⚙"];
+          const status = s.status === "authored" ? "Explore courses" : s.status === "partially-authored" ? "In development" : "Mapped";
+          return `<a class="v2-panel v2-discipline" href="${courseLink}">
+            <div class="v2-subject-icon">${glyphs[i % glyphs.length]}</div>
+            <h3>${s.title}</h3>
+            <p>${s.note}</p>
+            <small>${status.toUpperCase()} ↗</small>
+          </a>`;
+        }).join("")}
+      </div>
+
+      <div class="v2-heading-row"><h3>Recommended for your next step</h3></div>
+      <article class="v2-panel v2-feature-course">
+        <div class="v2-feature-main">
+          <div class="kicker">Foundations · Electrical engineering</div>
+          <h3>${featured.title}</h3>
+          <p>${truncateText(featured.description, 260)}</p>
+          <a class="btn" href="#/course?id=${featured.id}">View learning path →</a>
+        </div>
+        <div class="v2-feature-side">
+          <div><strong>${String(featured.modules.flatMap((m) => m.lessons).length).padStart(2, "0")}</strong><small>structured lessons</small></div>
+          <div><strong>${featured.estimatedHours}h</strong><small>estimated learning time</small></div>
+        </div>
+      </article>
+    </section>
+  `;
+}
+
+function renderPractice(): void {
+  view.innerHTML = `
+    <section class="page v2-practice">
+      <div class="kicker">Build understanding through application</div>
+      <h1>Practice studio.</h1>
+      <p class="intro">Not just more questions. Deliberate practice that helps you transfer knowledge into engineering decisions.</p>
+
+      <article class="v2-practice-feature" style="margin-top:25px">
+        <div>
+          <div class="kicker">Recommended · Based on your current lesson</div>
+          <h2>Voltage division: apply and verify.</h2>
+          <p>Work through a short series-circuit problem. Calculate the current, determine the voltage drops and check the result against Kirchhoff's Voltage Law.</p>
+          <a href="#/question" class="btn">Start practice →</a>
+        </div>
+        <div class="v2-subject-icon">ϟ</div>
+      </article>
+
+      <div class="v2-heading-row"><h3>Choose how to practise</h3></div>
+      <div class="v2-practice-grid">
+        <a class="v2-panel v2-practice-card" href="#/question"><div class="v2-subject-icon">∑</div><h3>Quick practice</h3><p>Short, focused sets that strengthen one concept at a time.</p><small>5–8 MINUTES ↗</small></a>
+        <a class="v2-panel v2-practice-card" href="#/labs"><div class="v2-subject-icon">⚡</div><h3>Engineering challenges</h3><p>Multi-step problems that reward clear reasoning and verification.</p><small>APPLIED PROBLEMS ↗</small></a>
+        <a class="v2-panel v2-practice-card" href="#/assessments"><div class="v2-subject-icon">◎</div><h3>Knowledge checks</h3><p>Test whether you can explain and apply the ideas you have studied.</p><small>CHECK MASTERY ↗</small></a>
+      </div>
+    </section>
+  `;
+}
+
+function renderQuestion(): void {
+  view.innerHTML = `
+    <section class="page v2-question">
+      <div class="kicker">Quick practice · Voltage division</div>
+      <h1>Let's test your reasoning.</h1>
+      <p class="intro">A 12 V DC source supplies two series resistors: R₁ = 2 kΩ and R₂ = 4 kΩ. What is the voltage across R₂?</p>
+      <article class="v2-panel v2-reader" style="max-width:760px;margin:25px auto 0">
+        <div class="v2-reader-meta"><span>Question 1 of 4</span><span>Application</span></div>
+        <h2>Choose the most defensible answer.</h2>
+        <form id="quiz" style="margin-top:20px">
+          ${["4 V","6 V","8 V","12 V"].map((v) => `<label class="v2-choice"><input type="radio" name="answer" value="${v.replace(" V","")}"> <span>${v}</span></label>`).join("")}
+          <button class="btn" type="submit" style="margin-top:18px">Check answer →</button>
+        </form>
+        <div id="feedback" class="v2-callout" hidden><b id="feedback-title"></b><p id="feedback-copy"></p></div>
+      </article>
+    </section>
+  `;
+  const quiz = document.getElementById("quiz") as HTMLFormElement | null;
+  quiz?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const chosen = document.querySelector('input[name="answer"]:checked') as HTMLInputElement | null;
+    const box = document.getElementById("feedback") as HTMLElement;
+    box.hidden = false;
+    const title = document.getElementById("feedback-title")!;
+    const copy = document.getElementById("feedback-copy")!;
+    if (!chosen) { title.textContent = "Choose an answer first"; copy.textContent = "Select the voltage you calculate for the 4 kΩ resistor."; return; }
+    const ok = chosen.value === "8";
+    title.textContent = ok ? "Correct — and now verify it." : "Not quite. Work through the relationship.";
+    copy.textContent = ok ? "The total resistance is 6 kΩ, so current is 2 mA. Across 4 kΩ, the drop is 8 V. Check: 4 V + 8 V = 12 V." : "Find the total resistance first: 2 kΩ + 4 kΩ = 6 kΩ. The current is 12 V / 6 kΩ = 2 mA. Then use V = IR for the 4 kΩ resistor.";
+  });
+}
+
+async function renderLeaderboard(): Promise<void> {
+  const lessons = allLessons();
+  const done = progress.completedLessons.length;
+  const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
+  view.innerHTML = `
+    <section class="page v2-leaderboard-page">
+      <div class="kicker">A little friendly competition</div>
+      <h1>Progress worth celebrating.</h1>
+      <p class="intro">Recognition should reflect consistency, improvement and demonstrated understanding — not simply time spent clicking.</p>
+      <div class="v2-panel v2-leaderboard" style="margin-top:25px">
+        <div class="v2-league-head"><h3>Weekly learning league</h3><span class="v2-pill">LOCAL</span></div>
+        <div class="empty" style="padding:20px">
+          <strong>No shared leaderboard yet</strong>
+          <p>Vector does not currently provide a backend for learner rankings. Nothing is invented here. Your local progress is ${done} of ${lessons.length} activities complete (${pct}%).</p>
+          <div class="row" style="margin-top:12px"><a class="btn btn-secondary" href="#/learning">Review my learning</a><a class="btn" href="#/assessments">Open assessments</a></div>
+        </div>
       </div>
     </section>
   `;
@@ -663,31 +885,27 @@ function renderLearning(): void {
   const doneCount = progress.completedLessons.length;
 
   view.innerHTML = `
-    <section class="page page-courses">
-      <div class="page-header">
+    <section class="page v2-learning">
+      <div class="v2-heading-row" style="margin-top:0;align-items:flex-end">
         <div>
-          <span class="eyebrow">My learning</span>
-          <h1 class="page-title">Courses</h1>
-          <p class="page-sub">Continue where you left off, or start something new.</p>
+          <div class="kicker">My learning</div>
+          <h1>Your engineering journey.</h1>
+          <p class="intro">Continue where you left off, or start something new.</p>
         </div>
         <a class="btn btn-secondary" href="#/paths">Learning path</a>
       </div>
 
-      <!-- Overall progress -->
-      <article class="card course-overview">
-        <div class="course-overview-head">
-          <div class="course-overview-text">
-            <h2 class="card-title">Overall progress</h2>
-            <p class="small muted">${doneCount} of ${lessons.length} activities complete across ${courses.length} courses</p>
-          </div>
-          <div class="course-overview-pct">
-            <span class="course-overview-number">${pct}%</span>
-          </div>
+      <article class="v2-panel" style="display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:18px;flex-wrap:wrap">
+        <div>
+          <div class="kicker" style="margin-bottom:6px">Overall progress</div>
+          <p class="muted small">${doneCount} of ${lessons.length} activities complete across ${courses.length} courses</p>
         </div>
-        ${progressBar(pct, pct === 100)}
+        <div style="display:flex;align-items:center;gap:18px;min-width:220px;flex:1;justify-content:flex-end">
+          ${progressBar(pct, pct === 100)}
+          <strong style="font-size:24px;letter-spacing:-.06em">${pct}%</strong>
+        </div>
       </article>
 
-      <!-- Course list -->
       ${courses.map((c) => {
         const cls = c.modules.flatMap((m) => m.lessons);
         const complete = cls.filter((l) => isLessonComplete(l.id)).length;
@@ -697,64 +915,23 @@ function renderLearning(): void {
         const totalMinutes = cls.reduce((n, l) => n + (l.estimatedMinutes ?? 0), 0);
         const nextLesson = cls.find((l) => !isLessonComplete(l.id));
         const nextHref = nextLesson ? `#/lesson?id=${nextLesson.id}` : `#/course?id=${c.id}`;
-
         return `
-          <article class="card course-card ${isComplete ? "is-complete" : hasStarted ? "is-in-progress" : ""}">
-            <div class="course-card-head">
-              <div class="course-card-info">
-                <div class="course-card-title-row">
-                  <h2 class="course-card-title">${c.title}</h2>
-                  <span class="badge ${isComplete ? "badge-success" : hasStarted ? "badge-warning" : "badge-info"}">${isComplete ? "Complete" : hasStarted ? "In progress" : c.difficulty}</span>
-                </div>
-                <p class="course-card-desc">${c.description}</p>
-                <div class="course-card-meta">
-                  <span>${c.modules.length} modules</span>
-                  <span class="dot-sep">·</span>
-                  <span>${cls.length} activities</span>
-                  <span class="dot-sep">·</span>
-                  <span>~${Math.round(totalMinutes / 60)}h</span>
+          <article class="v2-panel" style="margin-top:9px">
+            <div style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap">
+              <div style="min-width:0;flex:1">
+                <div class="v2-item-copy"><small>${c.subjectCategory ?? c.vector.strand} · ${isComplete ? "Complete" : hasStarted ? "In progress" : "Course available"}</small></div>
+                <h2 style="font-size:18px;margin:5px 0 6px">${c.title}</h2>
+                <p class="muted small" style="max-width:620px">${truncateText(c.description, 210)}</p>
+                <div class="v2-resume-meta" style="color:var(--v2-muted);margin-top:10px">
+                  <span>${c.modules.length} modules</span><span>${cls.length} activities</span><span>~${Math.round(totalMinutes / 60)}h</span>
                 </div>
               </div>
+              <span class="v2-pill">${isComplete ? "Complete" : hasStarted ? `${coursePct}%` : "Not started"}</span>
             </div>
-
-            <div class="course-card-bar">
-              ${progressBar(coursePct, isComplete)}
-              <span class="course-card-bar-label">${complete}/${cls.length}</span>
-            </div>
-
-            <div class="course-card-action">
-              <a class="btn ${hasStarted ? "btn-secondary" : ""}" href="${nextHref}">${hasStarted ? "Continue" : "Start course"}</a>
-              <a class="btn btn-ghost" href="#/course?id=${c.id}">Overview</a>
-            </div>
-
-            <div class="course-modules">
-              ${c.modules.map((m) => {
-                const mComplete = m.lessons.filter((l) => isLessonComplete(l.id)).length;
-                const mPct = m.lessons.length ? Math.round((mComplete / m.lessons.length) * 100) : 0;
-                const mDone = mComplete === m.lessons.length && m.lessons.length > 0;
-                const mMinutes = m.lessons.reduce((n, l) => n + (l.estimatedMinutes ?? 0), 0);
-
-                return `
-                  <details class="module-section" ${mDone ? "" : "open"}>
-                    <summary class="module-summary">
-                      <span class="module-status-dot ${mDone ? "is-done" : mComplete > 0 ? "is-partial" : ""}"></span>
-                      <span class="module-summary-title">${m.title}</span>
-                      <span class="module-summary-meta">${mComplete}/${m.lessons.length} · ${mMinutes} min</span>
-                      <span class="module-chevron" data-nav-icon="chevron-down"></span>
-                    </summary>
-                    <div class="module-lessons">
-                      ${m.lessons.map((l) => {
-                        const done = isLessonComplete(l.id);
-                        return `
-                          <a href="#/lesson?id=${l.id}" class="lesson-row ${done ? "is-complete" : ""}">
-                            <span class="lesson-row-check">${done ? "✓" : ""}</span>
-                            <span class="lesson-row-title">${l.title}</span>
-                            <span class="lesson-row-meta">${l.type}${l.estimatedMinutes ? ` · ${l.estimatedMinutes} min` : ""}</span>
-                          </a>`;
-                      }).join("")}
-                    </div>
-                  </details>`;
-              }).join("")}
+            <div class="v2-bar" style="background:#e8e6df;margin-top:14px;max-width:none"><i style="width:${coursePct}%;background:var(--v2-blue)"></i></div>
+            <div class="row" style="margin-top:14px">
+              <a class="btn" href="${nextHref}">${hasStarted ? "Continue course" : "Start course"} →</a>
+              <a class="btn btn-secondary" href="#/course?id=${c.id}">Course overview</a>
             </div>
           </article>`;
       }).join("")}
@@ -1077,117 +1254,83 @@ function renderModule(id: string): void {
 function renderCourse(id: string): void {
   const courseId = id || "electrical-fundamentals";
   const c = courseById(courseId) ?? courses[0];
+  const cls = c.modules.flatMap((m) => m.lessons);
+  const complete = cls.filter((l) => isLessonComplete(l.id)).length;
+  const coursePct = cls.length ? Math.round((complete / cls.length) * 100) : 0;
+  const nextLesson = cls.find((l) => !isLessonComplete(l.id)) ?? cls[0];
+  let position = 0;
+
   view.innerHTML = `
-    <section class="page">
-      <div class="page-header">
+    <section class="page v2-course">
+      <div class="kicker">Your learning · ${c.subjectCategory ?? c.vector.strand}</div>
+      <h1>${c.title}</h1>
+      <p class="intro">${c.description}</p>
+
+      <div class="v2-course-layout">
         <div>
-          <span class="eyebrow">Course</span>
-          <h1 class="page-title">${c.title}</h1>
-          <p class="page-sub">${c.description}</p>
-        </div>
-        <div class="row">
-          <a class="btn btn-secondary" href="#/library">Course library</a>
-          <a class="btn" href="#/learning">My learning</a>
-        </div>
-      </div>
-      <div class="grid grid-3">
-        <article class="card"><h2 class="card-title">Outcomes</h2><ul class="clean">${c.outcomes.map((o) => `<li>${o}</li>`).join("")}</ul></article>
-        <article class="card"><h2 class="card-title">Prerequisites</h2><p>${c.prerequisites.join(", ")}</p><h2 class="card-title" style="margin-top:8px">Technical references</h2><p class="muted">${c.technicalReferences.join(", ")}</p></article>
-        <article class="card"><h2 class="card-title">Review status</h2><p>Reviewer ${c.reviewer} · ${c.reviewDate} · v${c.reviewVersion}</p><p class="small muted">${c.limitationNotice ?? ""}</p></article>
-      </div>
+          <article class="v2-course-hero">
+            <div class="kicker">${c.difficulty} course</div>
+            <h2>${c.outcomes[0] ?? "From principles to confident engineering reasoning."}</h2>
+            <p>${truncateText(c.description, 260)}</p>
+            <div class="v2-resume-meta">
+              <span>~${c.estimatedHours}h</span>
+              <span>${cls.length} lessons</span>
+              <span>${c.difficulty}</span>
+              <span>${coursePct}% complete</span>
+            </div>
+            <a class="btn" href="#/lesson?id=${nextLesson?.id ?? ""}">${complete ? "Continue" : "Start"} · ${nextLesson?.title ?? "Course overview"} →</a>
+          </article>
 
-      <article class="card">
-        <div class="card-header">
-          <div><h2 class="card-title">About this course</h2><p class="card-sub">Where it sits in the programme and how it is delivered</p></div>
-          ${badgeHtml(`Level ${c.vector.level}`, "info")}
-        </div>
-        <ul class="clean">
-          ${c.code ? `<li><strong>Course code</strong> — ${c.code}</li>` : ""}
-          ${c.subjectCategory ? `<li><strong>Subject category</strong> — ${c.subjectCategory}</li>` : ""}
-          ${c.academicLevel ? `<li><strong>Academic level</strong> — ${c.academicLevel}</li>` : ""}
-          ${c.requiredEquipment?.length ? `<li><strong>Required equipment</strong> — ${c.requiredEquipment.join(", ")}</li>` : ""}
-          ${c.assessmentMethodology ? `<li><strong>Assessment methodology</strong> — ${c.assessmentMethodology}</li>` : ""}
-          <li><strong>Curriculum level</strong> — ${c.vector.level} (${c.vector.level === 1 ? "Foundation" : c.vector.level === 2 ? "Equipment and components" : c.vector.level === 3 ? "Safe work practices" : c.vector.level === 4 ? "Installation and systems" : c.vector.level === 5 ? "Fault diagnosis and repair" : "Advanced industrial systems"})</li>
-          <li><strong>Strand</strong> — ${c.vector.strand}</li>
-          <li><strong>Estimated time</strong> — ${c.estimatedHours} hours across ${c.modules.length} modules and ${c.modules.reduce((n, m) => n + m.lessons.length, 0)} activities</li>
-          <li><strong>Difficulty</strong> — ${c.difficulty}</li>
-        </ul>
-        ${
-          canSee("curriculum-internals")
-            ? `<details style="margin-top:10px">
-          <summary class="small muted" style="cursor:pointer">Programme structure (staff)</summary>
-          <ul class="clean" style="margin-top:8px">
-            <li><strong>Blueprint modules</strong> — ${c.vector.blueprintModules.length ? c.vector.blueprintModules.join(", ") : "not mapped to the industrial blueprint"}</li>
-            <li><strong>Delivery tier</strong> — ${c.vector.deliveryTier}</li>
-            <li><strong>Licensing category</strong> — ${c.vector.licensingCategory}</li>
-            <li><strong>Competencies addressed</strong> — ${c.vector.competencyIds.join(", ")}</li>
-            <li><strong>Jurisdiction note</strong> — ${c.vector.jurisdictionNote}</li>
-          </ul>
-        </details>`
-            : ""
-        }
-      </article>
-
-      <article class="card">
-        <div class="card-header">
-          <div><h2 class="card-title">Source material</h2><p class="card-sub">${canSee("source-register") ? "The VECTOR source library material this course was built from, identified by SHA-256" : "The teaching material this course is grounded in"}</p></div>
-          ${badgeHtml(`${c.vector.sourceDocuments.length} document(s)`, "neutral")}
-        </div>
-        <div class="stack">
-          ${c.vector.sourceDocuments
-            .map((d) => {
-              const title = d.label ?? d.filename;
-              if (canSee("provenance-identifiers")) {
-                return `
-            <div class="row-between" style="align-items:flex-start">
-              <div>
-                <strong>${title}</strong>
-                <p class="small muted">${d.subject} · ${d.usage.replace(/-/g, " ")} · ${d.verified.replace(/-/g, " ")}</p>
-                <p class="small muted mono">${d.documentId} · sha256 ${d.sha256.slice(0, 24)}…</p>
-              </div>
-            </div>`;
-              }
-              return `<div><strong>${title}</strong><p class="small muted">${d.subject}</p></div>`;
-            })
-            .join("") || '<p class="small muted">No source documents declared.</p>'}
-        </div>
-      </article>
-
-      ${c.syllabus ? `<article class="card">
-        <div class="card-header"><div><h2 class="card-title">Syllabus</h2><p class="card-sub">Academic structure, topics and progression</p></div>${badgeHtml(`${c.syllabus.modules.length} modules`, "info")}</div>
-        <div class="stack">
-          ${c.syllabus.modules.map((m) => `
-            <div class="inset">
-              <div class="row-between" style="align-items:flex-start">
-                <div>
-                  <strong>Module ${m.number} — ${m.title}</strong>
-                  <p class="small muted">${m.description}</p>
-                  <p class="small muted">${m.topics.length} topics · ${m.estimatedMinutes ?? 0} min</p>
+          <div class="v2-heading-row"><h3>Course sequence</h3><span class="muted small">Your progress · ${complete} of ${cls.length} lessons</span></div>
+          ${c.modules.map((m) => {
+            const moduleComplete = m.lessons.filter((l) => isLessonComplete(l.id)).length;
+            const moduleDone = moduleComplete === m.lessons.length && m.lessons.length > 0;
+            return `
+              <div class="v2-module" style="display:block">
+                <div class="row-between" style="align-items:flex-start">
+                  <div><strong style="font-size:12px">${m.title}</strong><p class="muted small" style="margin:4px 0 0">${m.description}</p></div>
+                  <span class="v2-module-state" style="color:${moduleDone ? "var(--v2-green)" : "var(--v2-muted)"}">${moduleComplete}/${m.lessons.length}</span>
                 </div>
-                ${badgeHtml(m.dependencies.length ? `Depends on ${m.dependencies.join(", ")}` : "No dependencies", "neutral")}
-              </div>
-              <ul class="clean" style="margin-top:8px">
-                ${m.topics.map((t) => `<li><strong>${t.number} ${t.title}</strong><span class="small muted block">${t.subtopics.join(" · ")}</span></li>`).join("")}
-              </ul>
-            </div>
-          `).join("")}
+                <div class="v2-learning-list" style="margin-top:10px">
+                  ${m.lessons.map((l) => {
+                    position += 1;
+                    const done = isLessonComplete(l.id);
+                    const current = nextLesson?.id === l.id;
+                    return `<a class="v2-panel v2-learning-item" href="#/lesson?id=${l.id}" style="padding:11px 12px">
+                      <span class="v2-module-num" style="${current ? "background:var(--v2-blue);color:#fff" : done ? "background:#e8f1e7;color:var(--v2-green)" : ""}">${String(position).padStart(2, "0")}</span>
+                      <span class="v2-item-copy"><b>${l.title}</b><span>${l.type.replaceAll("_", " ")} · ${l.estimatedMinutes ?? 0} min</span></span>
+                      <span class="v2-module-state" style="color:${done ? "var(--v2-green)" : current ? "var(--v2-blue)" : "var(--v2-muted)"}">${done ? "✓ Done" : current ? "Continue →" : "Open"}</span>
+                    </a>`;
+                  }).join("")}
+                </div>
+              </div>`;
+          }).join("")}
         </div>
-      </article>` : ""}
-      <article class="card">
-        <h2 class="card-title">Modules</h2>
-        <div class="stack">
-          ${c.modules.map((m) => `
-            <div class="row-between" style="align-items:flex-start">
-              <div>
-                <strong>${m.title}</strong>
-                <p class="small muted">${m.description}</p>
-                <p class="small muted">${m.lessons.filter((l) => isLessonComplete(l.id)).length}/${m.lessons.length} activities complete</p>
-              </div>
-              <a class="btn btn-sm btn-secondary" href="#/module?id=${m.id}">Open module</a>
-            </div>
-          `).join("")}
+
+        <aside class="v2-panel v2-course-aside">
+          <h3>What you'll develop</h3>
+          ${c.outcomes.map((o) => `<div class="v2-outcome">${o}</div>`).join("")}
+          <div class="v2-outcome" style="border-top:1px solid var(--v2-line);padding-top:12px"><strong>Prerequisites</strong><br>${c.prerequisites.length ? c.prerequisites.join(", ") : "None declared"}</div>
+        </aside>
+      </div>
+
+      <details class="lesson-meta" style="margin-top:18px">
+        <summary class="small"><strong>Course details, sources and review record</strong></summary>
+        <div class="lesson-meta-body">
+          <ul class="clean">
+            ${c.code ? `<li><strong>Course code</strong> — ${c.code}</li>` : ""}
+            ${c.academicLevel ? `<li><strong>Academic level</strong> — ${c.academicLevel}</li>` : ""}
+            <li><strong>Curriculum level</strong> — ${c.vector.level}</li>
+            <li><strong>Strand</strong> — ${c.vector.strand}</li>
+            <li><strong>Estimated time</strong> — ${c.estimatedHours} hours across ${c.modules.length} modules and ${cls.length} activities</li>
+            <li><strong>Review</strong> — ${c.reviewer} · ${c.reviewDate} · v${c.reviewVersion}</li>
+            ${c.assessmentMethodology ? `<li><strong>Assessment</strong> — ${c.assessmentMethodology}</li>` : ""}
+            ${c.vector.sourceDocuments.length ? `<li><strong>Sources</strong> — ${c.vector.sourceDocuments.map((d) => d.label ?? d.filename).join("; ")}</li>` : ""}
+          </ul>
+          ${canSee("curriculum-internals") ? `<p class="small muted">Blueprint modules: ${c.vector.blueprintModules.join(", ") || "not mapped"} · ${c.vector.deliveryTier} · ${c.vector.licensingCategory}</p>` : ""}
+          ${c.limitationNotice ? `<p class="small muted">${c.limitationNotice}</p>` : ""}
         </div>
-      </article>
+      </details>
     </section>
   `;
 }
@@ -1222,71 +1365,79 @@ function renderStructuredLesson(
     ${renderIntegrityGroup("Engineering requirements", doc.integrity.engineeringRequirements)}
   </section>`;
 
+  const courseLessons = course ? course.modules.flatMap((m) => m.lessons) : [lesson];
+  const lessonPosition = Math.max(0, courseLessons.findIndex((l) => l.id === lesson.id));
+  const previousLesson = lessonPosition > 0 ? courseLessons[lessonPosition - 1] : null;
+  const followingLesson = lessonPosition < courseLessons.length - 1 ? courseLessons[lessonPosition + 1] : null;
+
   view.innerHTML = `
     <section class="page page-journey">
-      <div class="page-header">
+      <div class="kicker">${course ? course.title : "Technical lesson"} · Lesson ${String(lessonPosition + 1).padStart(2, "0")}</div>
+      <h1>${doc.title}</h1>
+      <p class="intro">${doc.subtitle ?? lesson.title}</p>
+
+      <div class="v2-lesson-layout">
+        <aside class="v2-panel v2-lesson-nav">
+          <small>In this course</small>
+          ${courseLessons.slice(0, 10).map((l, i) => `<a href="#/lesson?id=${l.id}" class="${l.id === lesson.id ? "current" : ""}">${String(i + 1).padStart(2, "0")} · ${l.title}</a>`).join("")}
+          <a href="#/course?id=${course?.id ?? primaryCourse.id}" style="margin-top:12px;color:var(--v2-blue);font-weight:800">← Back to course</a>
+        </aside>
+
         <div>
-          <span class="eyebrow">${course ? course.title : "Technical lesson"}</span>
-          <h1 class="page-title">${doc.title}</h1>
-          <p class="page-sub">${doc.subtitle ?? lesson.title}</p>
+          <article class="v2-panel v2-reader">
+            <div class="v2-reader-meta">
+              <span>Lesson ${lessonPosition + 1} of ${courseLessons.length}</span>
+              <span>About ${doc.estimatedMinutes} minutes</span>
+              ${badgeHtml(doc.review.status === "approved" ? "Reviewed" : "Pending review", doc.review.status === "approved" ? "success" : "warning")}
+            </div>
+
+            ${localRevision
+              ? alert({
+                  tone: "info",
+                  title: "Showing an approved local revision",
+                  body: `This device is serving the revision approved by ${resolved?.approvedBy ?? "a reviewer"}${resolved?.approvedAt ? ` on ${new Date(resolved.approvedAt).toLocaleDateString()}` : ""}.`,
+                })
+              : ""}
+            ${doc.provenance.requiresReview
+              ? alert({
+                  tone: "warning",
+                  title: "Lesson pending technical review",
+                  body: "This lesson is awaiting technical review. Some content may change before final publication.",
+                })
+              : ""}
+
+            <div id="journeyMount"></div>
+
+            <details class="lesson-meta" style="margin-top:22px">
+              <summary class="small"><strong>Lesson details, objectives and integrity record</strong></summary>
+              <div class="lesson-meta-body">
+                <dl class="dl">
+                  <div><dt>Duration</dt><dd>~${doc.estimatedMinutes} min</dd></div>
+                  <div><dt>Blocks</dt><dd>${doc.blocks.length}</dd></div>
+                  <div><dt>Objectives</dt><dd>${doc.objectives.length}</dd></div>
+                  <div><dt>Assessed objectives</dt><dd>${assessed.size} of ${doc.objectives.length}</dd></div>
+                  <div><dt>References</dt><dd>${distinctReferences(doc).length}</dd></div>
+                  <div><dt>Review status</dt><dd>${doc.review.reviewer} · ${doc.review.reviewDate ?? "—"} · v${doc.review.reviewVersion}</dd></div>
+                </dl>
+                ${unassessed.length ? `<p class="small" style="color:var(--warning)">Objectives without an assessment: ${unassessed.join(", ")}</p>` : `<p class="small" style="color:var(--success)">Every objective is demonstrated by at least one assessment.</p>`}
+                ${doc.prerequisites.length ? `<section class="lesson-section"><h2>Prerequisites</h2><ul class="key-points">${doc.prerequisites.map((p) => `<li>${p}</li>`).join("")}</ul></section>` : ""}
+                ${objectivesHtml}
+                ${integrityHtml}
+              </div>
+            </details>
+
+            <div class="row" style="margin-top:12px; gap:8px; flex-wrap:wrap;">
+              <button class="btn ${isLessonComplete(lesson.id) ? "btn-secondary" : ""}" id="markLessonComplete" type="button">${isLessonComplete(lesson.id) ? "Completed" : "Mark lesson complete"}</button>
+              <span class="small muted">Objectives demonstrated: ${progress.demonstratedObjectives?.filter((o) => doc.objectives.some((x) => x.id === o)).length ?? 0} / ${doc.objectives.length}</span>
+              ${hasExplicitExperiences ? badgeHtml("Authored journey", "info") : badgeHtml("Derived journey", "neutral")}
+            </div>
+
+            <div class="v2-reader-foot">
+              ${previousLesson ? `<a class="btn btn-secondary" href="#/lesson?id=${previousLesson.id}">← ${previousLesson.title}</a>` : `<a class="btn btn-secondary" href="#/course?id=${course?.id ?? primaryCourse.id}">← Course outline</a>`}
+              ${followingLesson ? `<a class="btn" href="#/lesson?id=${followingLesson.id}">Next: ${followingLesson.title} →</a>` : `<a class="btn" href="#/practice">Practise this concept →</a>`}
+            </div>
+          </article>
         </div>
-        <div class="row">
-          ${badgeHtml(`${doc.estimatedMinutes} min`, "neutral")}
-          ${badgeHtml(
-            doc.review.status === "approved"
-              ? "Reviewed"
-              : doc.provenance.origin === "migrated"
-                ? "Legacy - pending review"
-                : doc.provenance.requiresReview
-                  ? "Draft - pending review"
-                  : "Unreviewed",
-            doc.review.status === "approved" ? "success" : "warning",
-          )}
-          ${localRevision ? badgeHtml("Approved local revision", "info") : ""}
-          ${badgeHtml("Learning journey", "info")}
-          <a class="btn btn-secondary" href="#/learning">My learning</a>
-        </div>
-      </div>
-
-      ${localRevision
-        ? alert({
-            tone: "info",
-            title: "Showing an approved local revision",
-            body: `This device is serving the revision approved by ${resolved?.approvedBy ?? "a reviewer"}${resolved?.approvedAt ? ` on ${new Date(resolved.approvedAt).toLocaleDateString()}` : ""}. The published lesson is unchanged until the revision is committed to the shared content set.`,
-          })
-        : ""}
-      ${doc.provenance.requiresReview
-        ? alert({
-            tone: "warning",
-            title: "Lesson pending technical review",
-            body: "This lesson is awaiting technical review. Some content may change before final publication.",
-          })
-        : ""}
-
-      <div id="journeyMount"></div>
-
-      <details class="lesson-meta">
-        <summary class="small"><strong>Lesson details, objectives and integrity record</strong></summary>
-        <div class="lesson-meta-body">
-          <dl class="dl">
-            <div><dt>Duration</dt><dd>~${doc.estimatedMinutes} min</dd></div>
-            <div><dt>Blocks</dt><dd>${doc.blocks.length}</dd></div>
-            <div><dt>Objectives</dt><dd>${doc.objectives.length}</dd></div>
-            <div><dt>Assessed objectives</dt><dd>${assessed.size} of ${doc.objectives.length}</dd></div>
-            <div><dt>References</dt><dd>${distinctReferences(doc).length}</dd></div>
-            <div><dt>Review status</dt><dd>${doc.review.reviewer} · ${doc.review.reviewDate ?? "—"} · v${doc.review.reviewVersion}</dd></div>
-          </dl>
-          ${unassessed.length ? `<p class="small" style="color:var(--warning)">Objectives without an assessment: ${unassessed.join(", ")}</p>` : `<p class="small" style="color:var(--success)">Every objective is demonstrated by at least one assessment.</p>`}
-          ${doc.prerequisites.length ? `<section class="lesson-section"><h2>Prerequisites</h2><ul class="key-points">${doc.prerequisites.map((p) => `<li>${p}</li>`).join("")}</ul></section>` : ""}
-          ${objectivesHtml}
-          ${integrityHtml}
-        </div>
-      </details>
-
-      <div class="row" style="margin-top:12px; gap:8px; flex-wrap:wrap;">
-        <button class="btn ${isLessonComplete(lesson.id) ? "btn-secondary" : ""}" id="markLessonComplete" type="button">${isLessonComplete(lesson.id) ? "Completed" : "Mark lesson complete"}</button>
-        <span class="small muted">Objectives demonstrated: ${progress.demonstratedObjectives?.filter((o) => doc.objectives.some((x) => x.id === o)).length ?? 0} / ${doc.objectives.length}</span>
-        ${hasExplicitExperiences ? badgeHtml("Authored journey", "info") : badgeHtml("Derived journey", "neutral")}
       </div>
     </section>
   `;
@@ -2115,64 +2266,54 @@ function renderProfile(): void {
   const lessons = allLessons();
   const done = progress.completedLessons.length;
   const pct = lessons.length ? Math.round((done / lessons.length) * 100) : 0;
+  const achievements: string[] = [];
+  if (done > 0) achievements.push("✦ First steps");
+  if (done >= 3) achievements.push("✓ Regular practice");
+  if (progress.completedLabs.length > 0) achievements.push("ϟ Practical evidence");
+  if (pct >= 50) achievements.push("◎ Halfway through the programme");
   view.innerHTML = `
-    <section class="page page-profile">
-      <div class="page-header">
+    <section class="page v2-profile">
+      <div class="kicker">Your engineering journey</div>
+      <h1>Learning that adds up.</h1>
+      <p class="intro">A record of the knowledge you have built and the capabilities you have demonstrated.</p>
+
+      <div class="v2-panel v2-profile-hero" style="margin-top:24px">
+        <div class="avatar">EN</div>
         <div>
-          <span class="eyebrow">Account</span>
-          <h1 class="page-title">Your profile</h1>
-          <p class="page-sub">Manage your local learner identity, preferences, and see a snapshot of your progress.</p>
+          <h2>Local learner</h2>
+          <p>Engineering learner · Stored on this device</p>
         </div>
-        <div class="row"><a class="btn btn-secondary" href="#/settings">Settings</a><a class="btn" href="#/learning">My learning</a></div>
+        <div class="row" style="margin-left:auto"><a class="btn btn-secondary" href="#/settings">Preferences</a></div>
       </div>
 
-      <div class="grid grid-3">
-        <article class="card card-primary" style="grid-column: span 2;">
-          <div class="card-header">
-            <div class="row" style="align-items:center; gap:14px">
-              <div class="avatar" style="width:52px;height:52px;font-size:16px;border-radius:14px">EN</div>
-              <div>
-                <h2 class="card-title" style="margin:0">Field Engineer Learner</h2>
-                <p class="card-sub">Learner · Vector Technical Academy</p>
-              </div>
-            </div>
-            ${badgeHtml("Local profile", "info")}
-          </div>
-          <div class="grid grid-3" style="margin-top:4px">
-            <div class="inset"><p class="small muted" style="margin:0">Activities complete</p><div class="home-metric-value">${done}</div></div>
-            <div class="inset"><p class="small muted" style="margin:0">Overall progress</p><div class="home-metric-value">${pct}%</div></div>
-            <div class="inset"><p class="small muted" style="margin:0">Labs completed</p><div class="home-metric-value">${progress.completedLabs.length}</div></div>
-          </div>
-        </article>
-
-        <article class="card">
-          <div class="card-header"><div><h2 class="card-title">Quick actions</h2><p class="card-sub">Common destinations</p></div></div>
-          <div class="stack" style="gap:8px">
-            <a class="btn btn-secondary" href="#/notes" style="justify-content:flex-start">Reading notes</a>
-            <a class="btn btn-secondary" href="#/competencies" style="justify-content:flex-start">Progress & evidence</a>
-            <a class="btn btn-secondary" href="#/assessments" style="justify-content:flex-start">Assessments</a>
-          </div>
-        </article>
+      <div class="v2-metrics">
+        <div class="v2-panel v2-metric"><strong>${done}</strong><small>Activities complete</small></div>
+        <div class="v2-panel v2-metric"><strong>${progress.completedLabs.length}</strong><small>Labs completed</small></div>
+        <div class="v2-panel v2-metric"><strong>${pct}%</strong><small>Overall progress</small></div>
+        <div class="v2-panel v2-metric"><strong>${courses.length}</strong><small>Courses available</small></div>
       </div>
 
       <div class="grid grid-2">
-        <article class="card">
-          <div class="card-header"><div><h2 class="card-title">Learner details</h2><p class="card-sub">Stored locally on this device</p></div></div>
-          <div class="stack" style="gap:10px">
-            <div class="row-between inset" style="padding:12px"><span class="muted">Display name</span><strong>Field Engineer Learner</strong></div>
-            <div class="row-between inset" style="padding:12px"><span class="muted">Role</span><strong>Learner</strong></div>
-            <div class="row-between inset" style="padding:12px"><span class="muted">Organisation</span><strong>Vector Technical Academy</strong></div>
+        <article class="v2-panel">
+          <h3>Milestones & achievements</h3>
+          <div class="row" style="margin-top:12px;gap:9px">
+            ${achievements.length ? achievements.map((a) => `<span class="v2-pill">${a}</span>`).join("") : `<span class="muted small">Complete your first lesson to begin recording milestones.</span>`}
           </div>
         </article>
-
-        <article class="card">
-          <div class="card-header"><div><h2 class="card-title">Learning preferences</h2><p class="card-sub">Personalize your experience</p></div></div>
-          <div class="stack">
+        <article class="v2-panel">
+          <h3>Learning preferences</h3>
+          <div class="stack" style="margin-top:12px">
             <label class="field"><span class="label">Experience level</span><select class="select" id="profileExperience"><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select></label>
             <label class="field"><span class="label">Primary interest</span><select class="select" id="profileInterest"><option value="DC circuits">DC circuits</option><option value="Industrial maintenance">Industrial maintenance</option><option value="Power systems">Power systems</option></select></label>
             <p class="small muted" style="margin:0">Preferences are saved locally and used to tailor recommendations where available.</p>
           </div>
         </article>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <a class="btn btn-secondary" href="#/notes">Reading notes</a>
+        <a class="btn btn-secondary" href="#/competencies">Progress & evidence</a>
+        <a class="btn btn-secondary" href="#/assessments">Assessments</a>
       </div>
     </section>
   `;
@@ -2371,9 +2512,7 @@ async function render(): Promise<void> {
 
 async function main(): Promise<void> {
   // The navigation shell is rendered from the shared navigation model so the
-  // desktop rail, the phone tab bar and the phone menu stay in step.
-  const sidebarNav = document.getElementById("sidebarNav");
-  if (sidebarNav) renderSidebarNav(sidebarNav);
+  // tab bar and the "More" sheet stay in step.
   const bottomNav = document.getElementById("bottomNav");
   if (bottomNav) {
     renderBottomNav(bottomNav);
@@ -2397,39 +2536,31 @@ async function main(): Promise<void> {
   window.addEventListener("online", updateOfflinePill);
   window.addEventListener("offline", updateOfflinePill);
 
-  document.getElementById("openSearch")?.addEventListener("click", openCommandPalette);
+  document.getElementById("openSearch")?.addEventListener("click", () => {
+    if (isCommandPaletteOpen()) closeCommandPalette();
+    else openCommandPalette();
+  });
   document.getElementById("closeSearch")?.addEventListener("click", closeCommandPalette);
   document.getElementById("searchInput")?.addEventListener("input", (event) => renderSearchResults((event.target as HTMLInputElement).value));
   document.getElementById("searchResults")?.addEventListener("click", handleSearchRouteClick);
 
-  // The phone menu belongs to the phone shell. If the window grows past
-  // the tablet breakpoint the desktop rail takes over, so the menu is
-  // closed rather than left floating over a layout it no longer belongs to.
-  const wideShell = window.matchMedia("(min-width: 1024px)");
-  const closeSheetOnWide = (event: MediaQueryListEvent | MediaQueryList) => {
-    if (event.matches) closeMoreSheet();
-  };
-  if (typeof wideShell.addEventListener === "function") wideShell.addEventListener("change", closeSheetOnWide);
-  else wideShell.addListener(closeSheetOnWide);
   document.addEventListener("keydown", (event) => {
     const key = event.key;
     if ((key === "k" || key === "K") && (event.metaKey || event.ctrlKey)) { event.preventDefault(); openCommandPalette(); return; }
     if (key === "Escape" && isMoreSheetOpen()) { closeMoreSheet(); return; }
-    if (key === "Escape" && !document.getElementById("searchOverlay")!.hidden) { closeCommandPalette(); }
+    if (key === "Escape") {
+      closeCommandPalette();
+      closeTopbarMenus();
+    }
   });
 
-  document.getElementById("notificationButton")?.addEventListener("click", () => {    const menu = document.getElementById("notificationMenu");
-    const button = document.getElementById("notificationButton");
-    const open = menu?.classList.toggle("open");
-    if (menu) menu.hidden = !open;
-    if (button) button.setAttribute("aria-expanded", String(open));
+  document.getElementById("notificationButton")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    toggleTopbarMenu("notificationMenu", "notificationButton");
   });
-  document.getElementById("userButton")?.addEventListener("click", () => {
-    const menu = document.getElementById("userMenu");
-    const button = document.getElementById("userButton");
-    const open = menu?.classList.toggle("open");
-    if (menu) menu.hidden = !open;
-    if (button) button.setAttribute("aria-expanded", String(open));
+  document.getElementById("userButton")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    toggleTopbarMenu("userMenu", "userButton");
   });
   document.getElementById("resetProgress")?.addEventListener("click", async () => {
     if (confirm("Reset local Vector progress, notes and preferences?")) {
@@ -2448,7 +2579,7 @@ async function main(): Promise<void> {
   syncAudienceVisibility();
   document.addEventListener("click", handleGlobalClicks);
   await render();
-  window.addEventListener("hashchange", () => { Promise.resolve(route()).catch((e) => { console.error(e); view.innerHTML = `<div class="card">${alert({ tone: "error", title: "Unable to load workspace", body: String(e) })}</div>`; }); });
+  window.addEventListener("hashchange", () => { closeTopbarMenus(); closeMoreSheet(false); Promise.resolve(route()).catch((e) => { console.error(e); view.innerHTML = `<div class="card">${alert({ tone: "error", title: "Unable to load workspace", body: String(e) })}</div>`; }); });
 }
 
 main();

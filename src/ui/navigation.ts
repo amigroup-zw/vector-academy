@@ -1,14 +1,15 @@
 /**
  * The navigation model.
  *
- * One list of destinations, rendered into two different shells:
+ * One list of destinations, rendered into two surfaces that every screen
+ * size shares:
  *
- *   - the desktop rail (a fixed sidebar, 1024px and wider), and
- *   - the phone "More" sheet (a full-height sheet opened from the bottom bar).
+ *   - the tab bar (four primary destinations plus "More"), and
+ *   - the "More" sheet, which holds every other destination.
  *
- * Keeping a single source of truth means a destination can never be missing
- * from the phone, which is the failure mode that matters most: on a small
- * screen there is no room for a second navigation surface.
+ * There is no sidebar. Keeping a single source of truth means a destination
+ * can never be missing from the "More" sheet, which is the failure mode that
+ * matters most: it is the only way to reach anything without its own tab.
  */
 
 import { type IconName } from "./icons";
@@ -41,6 +42,7 @@ export const navGroups: NavGroup[] = [
     label: "Learn",
     items: [
       { id: "home", route: "#/home", label: "Home", icon: "home" },
+      { id: "explore", route: "#/explore", label: "Explore", icon: "grid" },
       { id: "my-learning", route: "#/learning", label: "My Learning", icon: "book" },
       { id: "library", route: "#/library", label: "Course Library", icon: "grid" },
       { id: "paths", route: "#/paths", label: "Learning Paths", icon: "layers", aliases: ["#/lesson", "#/module", "#/course"] },
@@ -50,15 +52,17 @@ export const navGroups: NavGroup[] = [
   {
     label: "Practice",
     items: [
+      { id: "practice-studio", route: "#/practice", label: "Practice Studio", icon: "flask", aliases: ["#/question"] },
       { id: "labs", route: "#/labs", label: "Practice Labs", icon: "flask", aliases: ["#/lab", "#/lab-pv", "#/lab-docs"] },
       { id: "projects", route: "#/projects", label: "Engineering Projects", icon: "layers", aliases: ["#/project"] },
-      { id: "assessments", route: "#/assessments", label: "Assessments", icon: "file-text" },
+      { id: "assessments", route: "#/assessments", label: "Assessments", icon: "file-text", aliases: ["#/question", "#/attempt"] },
       { id: "competencies", route: "#/competencies", label: "Competencies", icon: "activity", aliases: ["#/attempt"] },
     ],
   },
   {
     label: "Personal",
     items: [
+      { id: "leaderboard", route: "#/leaderboard", label: "Leaderboard", icon: "activity" },
       { id: "profile", route: "#/profile", label: "Profile", icon: "user" },
       { id: "notes", route: "#/notes", label: "Reading Notes", icon: "file-text" },
       { id: "settings", route: "#/settings", label: "Preferences", icon: "settings" },
@@ -121,31 +125,17 @@ export function navItemById(id: string | null): NavItem | undefined {
   return id ? itemsById.get(id) : undefined;
 }
 
-function navItemHtml(item: NavItem, variant: "rail" | "sheet"): string {
+function navItemHtml(item: NavItem): string {
   const glyph = `<span class="nav-glyph" data-nav-icon="${item.icon}"></span>`;
   const audience = item.audience === "staff" ? ' data-audience="staff"' : "";
-  if (variant === "rail") {
-    return `<a class="nav-item" href="${item.route}" data-route="${item.route}" data-nav-item="${item.id}"${audience}>${glyph}<span class="nav-text">${item.label}</span></a>`;
-  }
   return `<a class="sheet-item" href="${item.route}" data-route="${item.route}" data-nav-item="${item.id}"${audience}>${glyph}<span class="grow"><span class="sheet-item-label">${item.label}</span></span><span class="sheet-item-chevron" data-nav-icon="chevron-right"></span></a>`;
 }
 
-/** Renders the desktop rail. */
-export function renderSidebarNav(target: HTMLElement): void {
-  target.innerHTML = navGroups
-    .map((group) => {
-      const items = group.items.map((item) => navItemHtml(item, "rail")).join("");
-      const audience = group.audience === "staff" ? ' data-audience="staff"' : "";
-      return `<div class="nav-group"${audience}><p class="nav-label">${group.label}</p>${items}</div>`;
-    })
-    .join("");
-}
-
-/** Renders the phone "More" sheet. */
+/** Renders the "More" sheet. */
 export function renderMoreSheet(target: HTMLElement): void {
   target.innerHTML = navGroups
     .map((group) => {
-      const items = group.items.map((item) => navItemHtml(item, "sheet")).join("");
+      const items = group.items.map((item) => navItemHtml(item)).join("");
       const audience = group.audience === "staff" ? ' data-audience="staff"' : "";
       return `<div class="sheet-group"${audience}><p class="sheet-label">${group.label}</p>${items}</div>`;
     })

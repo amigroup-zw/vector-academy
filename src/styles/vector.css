@@ -27,25 +27,25 @@
 
 :root {
   /* Neutral surfaces and text. */
-  --graphite-950: #111820;
-  --graphite-900: #18232d;
-  --graphite-800: #243342;
-  --graphite-700: #35495a;
-  --slate-600: #647586;
-  --slate-400: #9bAAB7;
+  --graphite-950: #172331;
+  --graphite-900: #1c2b3b;
+  --graphite-800: #29394a;
+  --graphite-700: #344454;
+  --slate-600: #687583;
+  --slate-400: #8a949d;
 
-  --paper-50: #f7f9fb;
-  --white: #ffffff;
-  --border-light: #e1e7ed;
+  --paper-50: #fffefa;
+  --white: #fffefa;
+  --border-light: #e5e3dc;
 
-  /* Brand and semantic accents - "Precision Instrument" */
-  --cyan: #2563eb;        /* primary: electric cobalt */
-  --cyan-dark: #1d4ed8;
-  --cyan-light: #dbeafe;
-  --accent-teal: #0ea5a4; /* secondary: instrument teal */
-  --accent-teal-light: #ccfbf1;
-  --signal-amber: #d97706;
-  --amber-light: #fef3c7;
+  /* Brand and semantic accents - Vector v2 */
+  --cyan: #2458d3;
+  --cyan-dark: #173f9f;
+  --cyan-light: #eaf0ff;
+  --accent-teal: #d9f36a;
+  --accent-teal-light: #f0f3df;
+  --signal-amber: #ed8155;
+  --amber-light: #f8e9df;
 
   --success: #059669;
   --success-bg: #ecfdf5;
@@ -59,7 +59,7 @@
   /* Typography families. */
   --font-sans: "Inter", "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --font-reading: "IBM Plex Sans", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-reading: "Inter", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
 
   /* Typography scale and rhythm. */
   --text-page-title: 28px;
@@ -110,15 +110,15 @@
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 
   /* Derived neutral tokens. */
-  --surface: var(--white);
-  --surface-subtle: #f8fafc;
-  --surface-inset: #f1f5f9;
-  --surface-elevated: #ffffff;
-  --border: #dbe4ee;
-  --border-strong: #bfd0e3;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --text-on-dark: #cbd5e1;
+  --surface: #fffefa;
+  --surface-subtle: #f4f2ec;
+  --surface-inset: #f0eee7;
+  --surface-elevated: #fffefa;
+  --border: #e5e3dc;
+  --border-strong: #d4d2cb;
+  --text: #172331;
+  --text-muted: #687583;
+  --text-on-dark: #f6f6f1;
   --focus-ring: rgba(37, 99, 235, 0.28);
 
   --shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255,255,255,0.7) inset;
@@ -140,13 +140,11 @@ body { min-height: 100%; }
 
 body {
   margin: 0;
-  background:
-    radial-gradient(900px 320px at 100% -10%, rgba(37, 99, 235, 0.08), transparent 60%),
-    radial-gradient(700px 260px at 0% 0%, rgba(14, 165, 164, 0.06), transparent 55%),
-    linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  background: #f4f2ec;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--text-body);
+  letter-spacing: -0.02em;
   font-weight: var(--weight-regular);
   line-height: var(--leading-normal);
   letter-spacing: var(--tracking-normal);
@@ -1023,7 +1021,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cyan-dark); }
 
   .user-menu, .notification-menu {
     position: fixed;
-    top: calc(var(--topbar-height) + 8px);
+    top: calc(var(--topbar-height) + env(safe-area-inset-top) + 8px);
     right: 8px;
     left: auto;
     max-width: calc(100vw - 16px);
@@ -1816,9 +1814,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--cyan-dark); }
    equation, schematic canvas) where a dark instrument face is the correct idiom. */
 
 body {
-  background:
-    radial-gradient(1100px 380px at 100% -10%, rgba(249, 115, 22, 0.07), transparent 60%),
-    var(--surface-subtle);
+  background: #f4f2ec;
 }
 
 .sidebar {
