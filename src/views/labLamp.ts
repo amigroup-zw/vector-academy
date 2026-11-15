@@ -11,6 +11,21 @@ import { saveAttempt, saveLabSession, getLabSession, deleteLabSession, markLabCo
 import { engineeringCompetencies } from "../data/program";
 import { shouldResumeSession } from "../sessionPolicy";
 import type { Scenario, AttemptRecord, ActionEvent, MeasurementResult } from "../../engine/types";
+import {
+  wire,
+  battery,
+  ground,
+  fuse as fuseSymbol,
+  switchSymbol,
+  lamp,
+  currentArrow,
+  text,
+  COMPONENT,
+  SOURCE,
+  DIM,
+  ERROR,
+  CURRENT,
+} from "../ui/circuitSymbols";
 
 export function renderLampLab(container: HTMLElement): void {
   const scenario = ScenarioSchema.parse(scenarioJson) as unknown as Scenario;
@@ -323,27 +338,75 @@ export function renderLampLab(container: HTMLElement): void {
     const lampOn = (() => {
       try { const r = solveCircuit(circuit, { sourcesEnabled }); return sourcesEnabled && (r.nodeVoltages["n3"] ?? 0) > 10; } catch { return false; }
     })();
-    svg.innerHTML = `
-      <line x1="40" y1="160" x2="600" y2="160" stroke="var(--graphite-700)" stroke-width="3"/>
-      <rect x="50" y="120" width="60" height="80" fill="var(--graphite-800)" stroke="var(--cyan)" rx="6"/>
-      <text x="80" y="150" text-anchor="middle" fill="#fff" font-size="12">BAT</text>
-      <text x="80" y="170" text-anchor="middle" fill="#fff" font-size="10">12 V</text>
-      <circle cx="80" cy="110" r="5" fill="var(--signal-amber)"/><text x="80" y="98" text-anchor="middle" fill="var(--signal-amber)" font-size="11">TP1</text>
-      <rect x="170" y="145" width="90" height="30" fill="${fuse?.state.blown ? "var(--error)" : "var(--graphite-800)"}" stroke="var(--graphite-700)" rx="6"/>
-      <text x="215" y="165" text-anchor="middle" fill="#fff" font-size="11">FUSE</text>
-      <circle cx="215" cy="130" r="5" fill="var(--signal-amber)"/><text x="215" y="118" text-anchor="middle" fill="var(--signal-amber)" font-size="11">TP2</text>
-      <rect x="300" y="145" width="90" height="30" fill="var(--graphite-800)" stroke="var(--graphite-700)" rx="6"/>
-      <text x="345" y="165" text-anchor="middle" fill="#fff" font-size="11">SW ${sw?.state.closed ? "CLOSED" : "OPEN"}</text>
-      <circle cx="345" cy="130" r="5" fill="var(--signal-amber)"/><text x="345" y="118" text-anchor="middle" fill="var(--signal-amber)" font-size="11">TP3</text>
-      <circle cx="480" cy="160" r="34" fill="${lampOn ? "var(--signal-amber)" : "var(--graphite-800)"}" stroke="var(--graphite-700)"/>
-      <text x="480" y="165" text-anchor="middle" fill="#fff" font-size="11">LAMP</text>
-      <circle cx="560" cy="160" r="4" fill="var(--signal-amber)"/><text x="560" y="145" text-anchor="middle" fill="var(--signal-amber)" font-size="11">TP0 GND</text>
-      <text x="20" y="230" fill="var(--slate-400)" font-size="12">Sources: ${sourcesEnabled ? "ENERGISED" : "ISOLATED"} · Switch: ${sw?.state.closed ? "CLOSED" : "OPEN"} · Fuse: ${fuse?.state.blown ? "BLOWN/OPEN" : "INTACT"} · Lamp: ${lampOn ? "ON" : "OFF"}</text>
-    `;
+    const swClosed = sw?.state.closed !== false;
+    const fuseBlown = fuse?.state.blown === true;
+    const flowing = sourcesEnabled && !fuseBlown && swClosed;
+
+    // A conventional series loop: battery on the left leg (positive up), the
+    // fuse, switch and lamp on the top rail, and an earth ground at the
+    // battery's negative terminal. Drawn with textbook symbols.
+    const topY = 70;
+    const bottomY = 230;
+    const batX = 90;
+    const n1X = 90; // battery positive / TP1
+    const n2X = 250; // fuse output / switch input / TP2
+    const n3X = 420; // switch output / lamp input / TP3
+    const lampX = 500;
+    const rightX = 530;
+
+    const p: string[] = [];
+
+    // Battery (left leg): long plate (+) above short plate (−). The helper
+    // draws its own leads, so the symbol is complete on this leg.
+    const batMidY = (topY + bottomY) / 2;
+    p.push(battery(batX, topY, batX, bottomY));
+    p.push(text(batX - 18, batMidY - 6, "+", { color: SOURCE, size: 13, weight: 700 }));
+    p.push(text(batX - 18, batMidY + 8, "−", { color: SOURCE, size: 13, weight: 700 }));
+    p.push(text(batX + 20, batMidY, "12 V", { color: COMPONENT, size: 11, anchor: "start" }));
+
+    // Top rail: n1 → fuse → n2 → switch → n3 → lamp → right leg.
+    p.push(wire(n1X, topY, 140, topY));
+    p.push(fuseSymbol(140, topY, 210, topY, { blown: fuseBlown }));
+    p.push(text(175, topY + 26, fuseBlown ? "FUSE (open)" : "FUSE 5 A", { color: fuseBlown ? ERROR : COMPONENT, size: 10 }));
+    p.push(wire(210, topY, n2X, topY));
+    p.push(wire(n2X, topY, 310, topY));
+    p.push(switchSymbol(310, topY, 390, topY, swClosed));
+    p.push(text(350, topY + 26, swClosed ? "S1 (closed)" : "S1 (open)", { color: DIM, size: 10 }));
+    p.push(wire(390, topY, n3X, topY));
+    p.push(wire(n3X, topY, lampX - 30, topY));
+    p.push(lamp(lampX, topY, 30, { on: lampOn }));
+    p.push(text(lampX, topY + 50, "LAMP 12 V 21 W", { color: COMPONENT, size: 10 }));
+    p.push(wire(lampX + 30, topY, rightX, topY));
+
+    // Right leg and return rail back to the battery negative.
+    p.push(wire(rightX, topY, rightX, bottomY));
+    p.push(wire(rightX, bottomY, batX, bottomY));
+
+    // Earth ground at n0.
+    p.push(ground(batX, bottomY));
+
+    // Conventional current on the right leg.
+    p.push(currentArrow(rightX + 16, 120, rightX + 16, 200, { label: flowing ? "I" : "I = 0", color: flowing ? CURRENT : DIM }));
+
+    // Test points (measurement nodes).
+    const tp = (x: number, y: number, label: string, dx = 0, dy = -14, anchor: "start" | "middle" | "end" = "middle") => {
+      p.push(`<circle cx="${x}" cy="${y}" r="4.5" fill="#f2a900"/>`);
+      p.push(text(x + dx, y + dy, label, { color: "#f2a900", size: 11, anchor }));
+    };
+    tp(n1X, topY, "TP1");
+    tp(n2X, topY, "TP2");
+    tp(n3X, topY, "TP3");
+    tp(batX, bottomY, "TP0", -16, 4, "end");
+
+    // Status line.
+    p.push(text(20, 280, `Sources: ${sourcesEnabled ? "ENERGISED" : "ISOLATED"} · Switch: ${swClosed ? "CLOSED" : "OPEN"} · Fuse: ${fuseBlown ? "BLOWN/OPEN" : "INTACT"} · Lamp: ${lampOn ? "ON" : "OFF"}`, { color: DIM, size: 12, anchor: "start" }));
+
+    svg.setAttribute("viewBox", "0 0 640 300");
+    svg.innerHTML = p.join("");
     const setPill = (id: string, text: string) => { const el = document.getElementById(id); if (el) el.textContent = text; };
     setPill("pillSources", "Sources: " + (sourcesEnabled ? "ENERGISED" : "ISOLATED"));
-    setPill("pillSwitch", "Switch: " + (sw?.state.closed ? "CLOSED" : "OPEN"));
-    setPill("pillFuse", "Fuse: " + (fuse?.state.blown ? "OPEN" : "INTACT"));
+    setPill("pillSwitch", "Switch: " + (swClosed ? "CLOSED" : "OPEN"));
+    setPill("pillFuse", "Fuse: " + (fuseBlown ? "OPEN" : "INTACT"));
     setPill("pillLamp", "Lamp: " + (lampOn ? "ON" : "OFF"));
     const res = solveCircuit(circuit, { sourcesEnabled });
     const nv = res.ok ? res.nodeVoltages : {};

@@ -2,6 +2,19 @@ import { buildRuntimeCircuit } from "../../engine/circuit";
 import { solveCircuit } from "../../engine/solver";
 import { measureVoltageDC } from "../../engine/multimeter";
 import type { CircuitDefinition, ComponentId, NodeId } from "../../engine/types";
+import {
+  wire,
+  elbow,
+  junction,
+  resistor,
+  voltageSource,
+  ground,
+  lamp,
+  text,
+  WIRE,
+  COMPONENT,
+  DIM,
+} from "../ui/circuitSymbols";
 
 /*--------------------------------------------------------------
   Types — pure data, no UI or DOM dependencies
@@ -530,18 +543,14 @@ export function renderElectronicsLab(container: HTMLElement): void {
       for (let i = 1; i < sorted.length; i += 1) {
         const from = sorted[i - 1];
         const to = sorted[i];
-        const midY = (from.y + to.y) / 2;
-        parts.push(
-          `<path d="M ${from.x} ${from.y} V ${midY} H ${to.x} V ${to.y}" fill="none" ` +
-            `stroke="var(--slate-600)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`,
-        );
+        parts.push(elbow(from.x, from.y, to.x, to.y));
         track(from.x, from.y);
         track(to.x, to.y);
       }
       // A junction dot wherever three or more terminals meet.
       if (sorted.length > 2) {
         for (const t of sorted) {
-          parts.push(`<circle cx="${t.x}" cy="${t.y}" r="3.5" fill="var(--slate-600)"/>`);
+          parts.push(junction(t.x, t.y));
         }
       }
       void node;
@@ -550,42 +559,33 @@ export function renderElectronicsLab(container: HTMLElement): void {
     // --- Components -------------------------------------------------------
     for (const c of state.components) {
       if (c.type === "vsource" || c.type === "battery") {
-        parts.push(
-          `<rect x="${c.x}" y="${c.y}" width="70" height="50" rx="5" fill="var(--graphite-800)" stroke="var(--cyan)" stroke-width="2"/>`,
-          `<text x="${c.x + 35}" y="${c.y + 21}" text-anchor="middle" fill="#fff" font-size="12" font-family="var(--font-mono)">V</text>`,
-          `<text x="${c.x + 35}" y="${c.y + 39}" text-anchor="middle" fill="var(--cyan)" font-size="13" font-family="var(--font-mono)" font-weight="600">${c.params.voltage || 12}V</text>`,
-        );
+        // An independent source: a circle with + and −, value beside it.
+        parts.push(voltageSource(c.x + 35, c.y + 25, 22, { value: `${c.params.voltage || 12} V` }));
         track(c.x, c.y);
         track(c.x + 70, c.y + 50);
       } else if (c.type === "resistor") {
-        parts.push(
-          `<rect x="${c.x}" y="${c.y}" width="70" height="28" rx="4" fill="var(--graphite-800)" stroke="var(--signal-amber)" stroke-width="2"/>`,
-          `<text x="${c.x + 35}" y="${c.y + 19}" text-anchor="middle" fill="#fff" font-size="12" font-family="var(--font-mono)">${c.params.resistance || 100}&#937;</text>`,
-        );
+        parts.push(resistor(c.x, c.y + 14, c.x + 70, c.y + 14));
+        parts.push(text(c.x + 35, c.y + 40, `${c.label}  ${c.params.resistance || 100} Ω`, { color: COMPONENT, size: 12 }));
         track(c.x, c.y);
         track(c.x + 70, c.y + 28);
       } else if (c.type === "switch") {
-        parts.push(
-          `<rect x="${c.x}" y="${c.y}" width="70" height="28" rx="4" fill="var(--graphite-800)" stroke="var(--slate-600)" stroke-width="2"/>`,
-          `<text x="${c.x + 35}" y="${c.y + 19}" text-anchor="middle" fill="#fff" font-size="12" font-family="var(--font-mono)">SW</text>`,
-        );
+        const sy = c.y + 14;
+        const closed = c.state.closed !== false;
+        if (closed) {
+          parts.push(wire(c.x, sy, c.x + 70, sy));
+        } else {
+          parts.push(`<line x1="${c.x}" y1="${sy}" x2="${c.x + 62}" y2="${sy - 16}" stroke="${WIRE}" stroke-width="2.2" stroke-linecap="round"/>`);
+        }
+        parts.push(text(c.x + 35, c.y - 8, closed ? "SW closed" : "SW open", { color: DIM, size: 10 }));
         track(c.x, c.y);
         track(c.x + 70, c.y + 28);
       } else if (c.type === "lamp") {
-        parts.push(
-          `<circle cx="${c.x + 35}" cy="${c.y + 35}" r="30" fill="var(--graphite-800)" stroke="var(--signal-amber)" stroke-width="2"/>`,
-          `<text x="${c.x + 35}" y="${c.y + 40}" text-anchor="middle" fill="#fff" font-size="12" font-family="var(--font-mono)">LAMP</text>`,
-        );
+        parts.push(lamp(c.x + 35, c.y + 35, 30));
+        parts.push(text(c.x + 35, c.y + 82, c.label || "LAMP", { color: COMPONENT, size: 11 }));
         track(c.x, c.y);
         track(c.x + 70, c.y + 70);
       } else if (c.type === "ground") {
-        // The classic three-bar ground symbol.
-        parts.push(
-          `<line x1="${c.x}" y1="${c.y}" x2="${c.x}" y2="${c.y + 14}" stroke="var(--slate-600)" stroke-width="2.5"/>`,
-          `<line x1="${c.x - 11}" y1="${c.y + 14}" x2="${c.x + 11}" y2="${c.y + 14}" stroke="var(--slate-600)" stroke-width="2.5"/>`,
-          `<line x1="${c.x - 7}" y1="${c.y + 18}" x2="${c.x + 7}" y2="${c.y + 18}" stroke="var(--slate-600)" stroke-width="2.5"/>`,
-          `<line x1="${c.x - 3}" y1="${c.y + 22}" x2="${c.x + 3}" y2="${c.y + 22}" stroke="var(--slate-600)" stroke-width="2.5"/>`,
-        );
+        parts.push(ground(c.x, c.y));
         track(c.x - 11, c.y);
         track(c.x + 11, c.y + 22);
       }
@@ -594,9 +594,9 @@ export function renderElectronicsLab(container: HTMLElement): void {
     // --- Node labels ------------------------------------------------------
     for (const t of terminals) {
       parts.push(
-        `<circle cx="${t.x}" cy="${t.y}" r="3" fill="var(--cyan)"/>`,
+        `<circle cx="${t.x}" cy="${t.y}" r="3" fill="var(--schematic-source, #38bdf8)"/>`,
         `<text x="${t.x + t.dx}" y="${t.y + t.dy}" text-anchor="${t.anchor}" ` +
-          `fill="var(--slate-400)" font-size="11" font-family="var(--font-mono)">${t.label}</text>`,
+          `fill="var(--schematic-dim, #7c8a99)" font-size="11" font-family="var(--font-mono)">${t.label}</text>`,
       );
       track(t.x, t.y);
     }

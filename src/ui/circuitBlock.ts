@@ -16,6 +16,21 @@ import { solveCircuit } from "../../engine/solver";
 import type { CircuitDefinition, NodeId } from "../../engine/types";
 import type { ContentBlock } from "../../schemas/content";
 import { escapeText } from "./lessonBlocks";
+import {
+  wire,
+  junction,
+  resistor,
+  voltageSource,
+  ground,
+  switchSymbol,
+  currentArrow,
+  text,
+  COMPONENT,
+  SOURCE,
+  DIM,
+  ERROR,
+  CURRENT,
+} from "./circuitSymbols";
 
 type CircuitBlock = Extract<ContentBlock, { type: "circuit" }>;
 
@@ -188,126 +203,81 @@ function fmtResistance(r: number): string {
 /* ---------------------------------------------------------------------------
  * Schematic
  *
- * A conventional voltage-divider drawing: supply on the left, the upper
+ * A conventional series voltage-divider drawn with textbook symbols: an
+ * independent voltage source (a circle with + and −) on the left, the upper
  * element on the top leg, the lower element on the bottom leg, an optional
- * load branch on the right, and an optional openable connection in the top
- * rail. Value labels are injected from the solver state.
+ * load branch across the lower element on the right, an optional openable
+ * connection in the top rail, and an earth ground at the reference node.
+ * Value and node labels are injected from the solver state.
  * ------------------------------------------------------------------------- */
-function resistorGlyph(x1: number, y1: number, x2: number, y2: number, color: string): string {
-  // A resistor zig-zag between two points.
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = Math.hypot(dx, dy);
-  const ux = dx / len;
-  const uy = dy / len;
-  const nx = -uy;
-  const ny = ux;
-  const zig = 7; // half-width of the zig-zag
-  const segs = 6;
-  const pts: string[] = [`${x1} ${y1}`];
-  for (let s = 1; s < segs; s += 1) {
-    const t = s / segs;
-    const cx = x1 + dx * t;
-    const cy = y1 + dy * t;
-    const dir = s % 2 === 1 ? 1 : -1;
-    pts.push(`${(cx + nx * zig * dir).toFixed(1)} ${(cy + ny * zig * dir).toFixed(1)}`);
-  }
-  pts.push(`${x2} ${y2}`);
-  return `<polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-}
-
 function drawSchematic(block: CircuitBlock, s: CircuitSolution, supplyV: number, open: boolean, loadOn: boolean): string {
   const upper = block.elements.find((e) => e.role === "upper");
   const lower = block.elements.find((e) => e.role === "lower");
   const load = block.elements.find((e) => e.role === "load");
-  const wire = "var(--slate-500)";
-  const resistorColor = "var(--signal-amber)";
   const parts: string[] = [];
 
-  // Geometry (viewBox 0 0 460 300)
-  const batX = 70;
-  const topY = 70;
-  const bottomY = 210;
-  const rX = 210; // x of the vertical upper/lower elements
-  const loadX = 370; // x of the load branch
+  // Geometry (viewBox 0 0 460 300).
+  const srcX = 72; // centre x of the source circle
+  const topY = 80; // top rail
+  const bottomY = 214; // bottom rail
+  const rX = 224; // x of the vertical upper/lower elements
+  const loadX = 388; // x of the load branch
+  const srcR = 22; // source circle radius
+  const midY = (topY + bottomY) / 2; // tap node
 
-  // --- battery (left) ---
-  const batTop = topY;
-  const batBottom = bottomY;
-  parts.push(`<line x1="${batX}" y1="${batTop}" x2="${batX}" y2="${batTop + 24}" stroke="${wire}" stroke-width="2"/>`);
-  parts.push(`<line x1="${batX - 12}" y1="${batTop + 24}" x2="${batX + 12}" y2="${batTop + 24}" stroke="${wire}" stroke-width="3"/>`);
-  parts.push(`<line x1="${batX}" y1="${batTop + 40}" x2="${batX}" y2="${batTop + 76}" stroke="${wire}" stroke-width="2"/>`);
-  parts.push(`<line x1="${batX - 7}" y1="${batTop + 76}" x2="${batX + 7}" y2="${batTop + 76}" stroke="${wire}" stroke-width="3"/>`);
-  parts.push(`<line x1="${batX}" y1="${batTop + 96}" x2="${batX}" y2="${batBottom}" stroke="${wire}" stroke-width="2"/>`);
-  parts.push(`<text x="${batX}" y="${batTop + 34}" text-anchor="middle" fill="var(--cyan)" font-size="11" font-family="var(--font-mono)">+</text>`);
-  parts.push(`<text x="${batX}" y="${batTop - 8}" text-anchor="middle" fill="var(--slate-400)" font-size="11" font-family="var(--font-mono)">${fmtVoltage(s.vSupply + (block.allowOpen && !open ? s.vAcrossOpen : 0))}</text>`);
+  // --- source: circle with + and −, and its leads ---
+  parts.push(voltageSource(srcX, midY, srcR, { value: fmtVoltage(supplyV) }));
+  parts.push(wire(srcX, midY - srcR, srcX, topY)); // positive lead up to the top rail
+  parts.push(wire(srcX, midY + srcR, srcX, bottomY)); // negative lead down to the bottom rail
 
-  // --- top rail: battery + to upper element top ---
-  const railStart = batX;
-  // optional switch in the top rail
+  // --- top rail with optional switch ---
   if (block.allowOpen) {
-    const swX = 150;
-    parts.push(`<line x1="${railStart}" y1="${batTop}" x2="${swX - 8}" y2="${batTop}" stroke="${wire}" stroke-width="2"/>`);
-    parts.push(`<circle cx="${swX - 8}" cy="${batTop}" r="3" fill="${wire}"/>`);
-    parts.push(`<circle cx="${swX + 8}" cy="${batTop}" r="3" fill="${wire}"/>`);
-    if (open) {
-      // open switch: a lever angled up away from the contact
-      parts.push(`<line x1="${swX - 8}" y1="${batTop}" x2="${swX + 2}" y2="${batTop - 16}" stroke="${wire}" stroke-width="2"/>`);
-    } else {
-      parts.push(`<line x1="${swX - 8}" y1="${batTop}" x2="${swX + 8}" y2="${batTop}" stroke="${wire}" stroke-width="2"/>`);
-    }
-    parts.push(`<line x1="${swX + 8}" y1="${batTop}" x2="${rX}" y2="${batTop}" stroke="${wire}" stroke-width="2"/>`);
-    parts.push(`<text x="${swX}" y="${batTop - 22}" text-anchor="middle" fill="${open ? "var(--error)" : "var(--success)"}" font-size="10" font-family="var(--font-mono)">${open ? "OPEN" : "closed"}</text>`);
+    const swX1 = 148;
+    const swX2 = 172;
+    parts.push(wire(srcX, topY, swX1, topY));
+    parts.push(switchSymbol(swX1, topY, swX2, topY, !open));
+    parts.push(wire(swX2, topY, rX, topY));
+    parts.push(text((swX1 + swX2) / 2, topY - 12, open ? "open" : "closed", { color: open ? ERROR : CURRENT, size: 10 }));
   } else {
-    parts.push(`<line x1="${railStart}" y1="${batTop}" x2="${rX}" y2="${batTop}" stroke="${wire}" stroke-width="2"/>`);
+    parts.push(wire(srcX, topY, rX, topY));
   }
 
   // --- upper element (vertical) ---
-  const upperTop = batTop;
-  const upperBottom = (batTop + bottomY) / 2;
-  parts.push(resistorGlyph(rX, upperTop, rX, upperBottom, resistorColor));
-  const upperLabel = upper ? upper.label : "R1";
-  parts.push(`<text x="${rX + 18}" y="${(upperTop + upperBottom) / 2}" fill="var(--signal-amber)" font-size="12" font-family="var(--font-mono)">${escapeText(upperLabel)} ${fmtResistance(upper?.resistance ?? 0)}</text>`);
+  parts.push(resistor(rX, topY, rX, midY));
+  parts.push(text(rX + 16, (topY + midY) / 2 + 4, `${escapeText(upper ? upper.label : "R1")}  ${fmtResistance(upper?.resistance ?? 0)}`, { color: COMPONENT, size: 12, anchor: "start" }));
 
   // --- lower element (vertical) ---
-  const lowerTop = upperBottom;
-  const lowerBottom = bottomY;
-  parts.push(resistorGlyph(rX, lowerTop, rX, lowerBottom, resistorColor));
-  const lowerLabel = lower ? lower.label : "R2";
-  parts.push(`<text x="${rX + 18}" y="${(lowerTop + lowerBottom) / 2}" fill="var(--signal-amber)" font-size="12" font-family="var(--font-mono)">${escapeText(lowerLabel)} ${fmtResistance(lower?.resistance ?? 0)}</text>`);
+  parts.push(resistor(rX, midY, rX, bottomY));
+  parts.push(text(rX + 16, (midY + bottomY) / 2 + 4, `${escapeText(lower ? lower.label : "R2")}  ${fmtResistance(lower?.resistance ?? 0)}`, { color: COMPONENT, size: 12, anchor: "start" }));
 
   // --- bottom rail ---
-  parts.push(`<line x1="${rX}" y1="${bottomY}" x2="${batX}" y2="${bottomY}" stroke="${wire}" stroke-width="2"/>`);
-  parts.push(`<line x1="${rX}" y1="${bottomY}" x2="${loadOn && load ? loadX : rX + 30}" y2="${bottomY}" stroke="${wire}" stroke-width="2"/>`);
+  parts.push(wire(rX, bottomY, srcX, bottomY));
+  if (loadOn && load) parts.push(wire(rX, bottomY, loadX, bottomY));
 
-  // --- ground symbol at the bottom rail ---
-  const gX = batX;
-  parts.push(`<line x1="${gX}" y1="${bottomY}" x2="${gX}" y2="${bottomY + 16}" stroke="${wire}" stroke-width="2.5"/>`);
-  parts.push(`<line x1="${gX - 11}" y1="${bottomY + 16}" x2="${gX + 11}" y2="${bottomY + 16}" stroke="${wire}" stroke-width="2.5"/>`);
-  parts.push(`<line x1="${gX - 7}" y1="${bottomY + 20}" x2="${gX + 7}" y2="${bottomY + 20}" stroke="${wire}" stroke-width="2.5"/>`);
-  parts.push(`<line x1="${gX - 3}" y1="${bottomY + 24}" x2="${gX + 3}" y2="${bottomY + 24}" stroke="${wire}" stroke-width="2.5"/>`);
+  // --- earth ground at the reference node ---
+  parts.push(ground(srcX, bottomY, { label: "n0" }));
 
   // --- optional load branch (across the lower element) ---
   if (loadOn && load) {
-    // tap node at (rX, lowerTop) → right to loadX → down to bottomY
-    parts.push(`<line x1="${rX}" y1="${lowerTop}" x2="${loadX}" y2="${lowerTop}" stroke="${wire}" stroke-width="2"/>`);
-    parts.push(resistorGlyph(loadX, lowerTop, loadX, bottomY, resistorColor));
-    parts.push(`<line x1="${loadX}" y1="${bottomY}" x2="${rX}" y2="${bottomY}" stroke="${wire}" stroke-width="2"/>`);
-    parts.push(`<text x="${loadX - 8}" y="${(lowerTop + bottomY) / 2 + 4}" text-anchor="end" fill="var(--signal-amber)" font-size="12" font-family="var(--font-mono)">${escapeText(load.label)} ${fmtResistance(load.resistance)}</text>`);
-    // junction dots
-    parts.push(`<circle cx="${rX}" cy="${lowerTop}" r="3.5" fill="${wire}"/>`);
-    parts.push(`<circle cx="${loadX}" cy="${bottomY}" r="3.5" fill="${wire}"/>`);
+    parts.push(wire(rX, midY, loadX, midY));
+    parts.push(resistor(loadX, midY, loadX, bottomY));
+    parts.push(text(loadX - 10, (midY + bottomY) / 2 + 4, `${escapeText(load.label)}  ${fmtResistance(load.resistance)}`, { color: COMPONENT, size: 12, anchor: "end" }));
+    parts.push(junction(rX, midY)); // tap: upper, lower and load meet
+    parts.push(junction(loadX, bottomY)); // load bottom joins the rail
   } else if (load) {
-    // load disconnected: dashed hint
-    parts.push(`<line x1="${rX}" y1="${lowerTop}" x2="${loadX}" y2="${lowerTop}" stroke="var(--slate-600)" stroke-width="1.5" stroke-dasharray="4 4"/>`);
-    parts.push(`<line x1="${loadX}" y1="${lowerTop}" x2="${loadX}" y2="${bottomY}" stroke="var(--slate-600)" stroke-width="1.5" stroke-dasharray="4 4"/>`);
-    parts.push(`<text x="${loadX + 6}" y="${(lowerTop + bottomY) / 2}" fill="var(--slate-500)" font-size="10" font-family="var(--font-mono)">${escapeText(load.label)} (not connected)</text>`);
+    // load disconnected: dashed hint so the learner can see where it would go
+    parts.push(`<line x1="${rX}" y1="${midY}" x2="${loadX}" y2="${midY}" stroke="${DIM}" stroke-width="1.5" stroke-dasharray="4 4"/>`);
+    parts.push(`<line x1="${loadX}" y1="${midY}" x2="${loadX}" y2="${bottomY}" stroke="${DIM}" stroke-width="1.5" stroke-dasharray="4 4"/>`);
+    parts.push(text(loadX + 6, (midY + bottomY) / 2, `${escapeText(load.label)} (not connected)`, { color: DIM, size: 10, anchor: "start" }));
   }
 
+  // --- conventional current (clockwise) ---
+  parts.push(currentArrow(srcX + 26, topY + 16, rX - 26, topY + 16, { label: `I ${fmtCurrent(s.sourceCurrent)}` }));
+
   // --- node labels ---
-  parts.push(`<circle cx="${rX}" cy="${upperTop}" r="3" fill="var(--cyan)"/>`);
-  parts.push(`<circle cx="${rX}" cy="${lowerTop}" r="3" fill="var(--cyan)"/>`);
-  parts.push(`<text x="${rX - 8}" y="${lowerTop - 6}" text-anchor="end" fill="var(--cyan)" font-size="11" font-family="var(--font-mono)">tap</text>`);
+  parts.push(text(srcX - 8, topY - 8, "n1", { color: DIM, size: 10, anchor: "end" }));
+  parts.push(junction(rX, midY));
+  parts.push(text(rX - 12, midY - 8, "tap", { color: SOURCE, size: 11, anchor: "end" }));
 
   return `<svg viewBox="0 0 460 300" role="img" aria-label="Interactive series circuit schematic" class="circuit-svg">${parts.join("\n")}</svg>`;
 }

@@ -73,7 +73,7 @@ function diagramSvg(kind: string): string {
             </linearGradient>
           </defs>
           <rect x="60" y="30" width="520" height="26" fill="url(#spec)" rx="4" />
-          <line x1="60" y1="56" x2="580" y2="56" stroke="var(--graphite-700)" stroke-width="1" />
+          <line x1="60" y1="56" x2="580" y2="56" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1" />
           <text x="60" y="76" fill="var(--slate-400)" font-size="11">shorter wavelength</text>
           <text x="580" y="76" text-anchor="end" fill="var(--slate-400)" font-size="11">longer wavelength</text>
           <line x1="300" y1="110" x2="300" y2="215" stroke="var(--signal-amber)" stroke-width="2" stroke-dasharray="5 4" />
@@ -102,13 +102,13 @@ function diagramSvg(kind: string): string {
           </g>
           <text x="330" y="88" fill="#dbe6ee" font-size="11">short wavelengths: Rayleigh scattering (blue sky)</text>
           <text x="330" y="178" fill="#dbe6ee" font-size="11">longer wavelengths: water vapour and aerosol absorption</text>
-          <line x1="300" y1="215" x2="560" y2="215" stroke="var(--graphite-700)" stroke-width="3" />
+          <line x1="300" y1="215" x2="560" y2="215" stroke="var(--schematic-wire, #93a3b8)" stroke-width="3" />
           <text x="430" y="236" text-anchor="middle" fill="var(--slate-400)" font-size="11">ground</text>
         </svg>`;
     case "solar-geometry":
       return `
         <svg viewBox="0 0 640 300" role="img" aria-label="Solar geometry on a tilted photovoltaic surface">
-          <line x1="60" y1="240" x2="600" y2="240" stroke="var(--graphite-700)" stroke-width="3" />
+          <line x1="60" y1="240" x2="600" y2="240" stroke="var(--schematic-wire, #93a3b8)" stroke-width="3" />
           <text x="580" y="258" text-anchor="end" fill="var(--slate-400)" font-size="11">horizontal</text>
           <g transform="rotate(-30 300 240)">
             <line x1="120" y1="262" x2="480" y2="218" stroke="var(--cyan)" stroke-width="5" />
@@ -136,8 +136,8 @@ function diagramSvg(kind: string): string {
           ${[
             ["G × A", "Incident power", "var(--signal-amber)"],
             ["η", "Cell + module", "var(--cyan)"],
-            ["f_T", "Temperature", "var(--graphite-700)"],
-            ["f_m", "Soiling / mismatch", "var(--graphite-700)"],
+            ["f_T", "Temperature", "var(--schematic-wire, #93a3b8)"],
+            ["f_m", "Soiling / mismatch", "var(--schematic-wire, #93a3b8)"],
             ["η_inv", "Inverter", "var(--cyan)"],
           ]
             .map((box, i) => {
@@ -190,7 +190,7 @@ function diagramSvg(kind: string): string {
           <line x1="120" y1="130" x2="120" y2="180" stroke="var(--signal-amber)" stroke-width="1.5" stroke-dasharray="4,3" />
           <line x1="520" y1="130" x2="520" y2="180" stroke="var(--cyan)" stroke-width="1.5" stroke-dasharray="4,3" />
           <line x1="120" y1="180" x2="520" y2="180" stroke="var(--slate-500)" stroke-width="1.5" />
-          <text x="320" y="196" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Voltage V = 12 V − 0 V = 12 V</text>
+          <text x="320" y="196" text-anchor="middle" fill="var(--schematic-label, #e2e8f0)" font-size="12" font-weight="600">Voltage V = 12 V − 0 V = 12 V</text>
           <text x="320" y="212" text-anchor="middle" fill="var(--slate-400)" font-size="10">Voltage is the difference in potential between two points</text>
 
           <!-- Bottom explanation -->
@@ -212,7 +212,7 @@ function diagramSvg(kind: string): string {
           </defs>
 
           <!-- PANEL 1: Original circuit (both sources active) -->
-          <text x="107" y="20" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Original: both sources active</text>
+          <text x="107" y="20" text-anchor="middle" fill="var(--schematic-label, #e2e8f0)" font-size="12" font-weight="600">Original: both sources active</text>
 
           <!-- V1 (left) -->
           <rect x="30" y="60" width="30" height="40" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2" />
@@ -221,45 +221,45 @@ function diagramSvg(kind: string): string {
           <text x="45" y="52" text-anchor="middle" fill="var(--slate-400)" font-size="9">V1 = 12 V</text>
 
           <!-- R1 (top left) -->
-          <line x1="60" y1="60" x2="60" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="60" y1="45" x2="100" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="60" y1="60" x2="60" y2="45" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="60" y1="45" x2="100" y2="45" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <polyline points="100,45 112,38 124,52 136,38 148,52 160,45" fill="none" stroke="var(--cyan)" stroke-width="2" />
           <text x="130" y="32" text-anchor="middle" fill="var(--cyan)" font-size="9">R1 = 3 Ω</text>
-          <line x1="160" y1="45" x2="160" y2="60" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="160" y1="45" x2="160" y2="60" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- Node A -->
-          <circle cx="160" cy="75" r="4" fill="var(--graphite-700)" />
+          <circle cx="160" cy="75" r="4" fill="var(--schematic-wire, #93a3b8)" />
           <text x="172" y="72" fill="var(--slate-400)" font-size="9">A</text>
 
           <!-- R2 (middle, to ground) -->
-          <line x1="160" y1="79" x2="160" y2="100" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="160" y1="79" x2="160" y2="100" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <polyline points="160,100 153,112 167,124 153,136 167,148 160,160" fill="none" stroke="var(--cyan)" stroke-width="2" />
           <text x="175" y="130" fill="var(--cyan)" font-size="9">R2 = 6 Ω</text>
-          <line x1="160" y1="160" x2="160" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="150" y1="180" x2="170" y2="180" stroke="var(--graphite-700)" stroke-width="2" />
-          <line x1="153" y1="184" x2="167" y2="184" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="156" y1="188" x2="164" y2="188" stroke="var(--graphite-700)" stroke-width="1" />
+          <line x1="160" y1="160" x2="160" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="150" y1="180" x2="170" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
+          <line x1="153" y1="184" x2="167" y2="184" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="156" y1="188" x2="164" y2="188" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1" />
 
           <!-- R3 (top right) -->
-          <line x1="160" y1="60" x2="160" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="160" y1="45" x2="200" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="160" y1="60" x2="160" y2="45" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="160" y1="45" x2="200" y2="45" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <polyline points="200,45 212,38 224,52 236,38 248,52 260,45" fill="none" stroke="var(--cyan)" stroke-width="2" />
           <text x="230" y="32" text-anchor="middle" fill="var(--cyan)" font-size="9">R3 = 3 Ω</text>
-          <line x1="260" y1="45" x2="260" y2="60" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="260" y1="45" x2="260" y2="60" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- V2 (right) -->
-          <line x1="260" y1="60" x2="260" y2="70" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="260" y1="60" x2="260" y2="70" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <rect x="250" y="70" width="20" height="20" rx="2" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="1.5" />
           <text x="260" y="78" text-anchor="middle" fill="var(--signal-amber)" font-size="9" font-weight="600">+</text>
           <text x="260" y="88" text-anchor="middle" fill="var(--signal-amber)" font-size="9" font-weight="600">−</text>
           <text x="260" y="62" text-anchor="middle" fill="var(--slate-400)" font-size="9">V2 = 6 V</text>
-          <line x1="260" y1="90" x2="260" y2="100" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="260" y1="100" x2="260" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="260" y1="180" x2="170" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="260" y1="90" x2="260" y2="100" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="260" y1="100" x2="260" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="260" y1="180" x2="170" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- Left return wire -->
-          <line x1="45" y1="100" x2="45" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="45" y1="180" x2="150" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="45" y1="100" x2="45" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="45" y1="180" x2="150" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- Current arrow (R2, downward) -->
           <path d="M160 105 L160 140" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-grn)" />
@@ -269,7 +269,7 @@ function diagramSvg(kind: string): string {
           <line x1="320" y1="15" x2="320" y2="330" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4" />
 
           <!-- PANEL 2: V2 deactivated (shorted) -->
-          <text x="480" y="20" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">V2 deactivated (shorted)</text>
+          <text x="480" y="20" text-anchor="middle" fill="var(--schematic-label, #e2e8f0)" font-size="12" font-weight="600">V2 deactivated (shorted)</text>
           <text x="480" y="34" text-anchor="middle" fill="var(--slate-400)" font-size="9">Contribution from V1 = 12 V</text>
 
           <!-- V1 (left) -->
@@ -279,43 +279,43 @@ function diagramSvg(kind: string): string {
           <text x="365" y="52" text-anchor="middle" fill="var(--slate-400)" font-size="9">V1 = 12 V</text>
 
           <!-- R1 (top left) -->
-          <line x1="380" y1="60" x2="380" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="380" y1="45" x2="420" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="380" y1="60" x2="380" y2="45" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="380" y1="45" x2="420" y2="45" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <polyline points="420,45 432,38 444,52 456,38 468,52 480,45" fill="none" stroke="var(--cyan)" stroke-width="2" />
           <text x="450" y="32" text-anchor="middle" fill="var(--cyan)" font-size="9">R1 = 3 Ω</text>
-          <line x1="480" y1="45" x2="480" y2="60" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="480" y1="45" x2="480" y2="60" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- Node A -->
-          <circle cx="480" cy="75" r="4" fill="var(--graphite-700)" />
+          <circle cx="480" cy="75" r="4" fill="var(--schematic-wire, #93a3b8)" />
           <text x="492" y="72" fill="var(--slate-400)" font-size="9">A</text>
 
           <!-- R2 (middle, to ground) -->
-          <line x1="480" y1="79" x2="480" y2="100" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="480" y1="79" x2="480" y2="100" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <polyline points="480,100 473,112 487,124 473,136 487,148 480,160" fill="none" stroke="var(--cyan)" stroke-width="2" />
           <text x="495" y="130" fill="var(--cyan)" font-size="9">R2 = 6 Ω</text>
-          <line x1="480" y1="160" x2="480" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="470" y1="180" x2="490" y2="180" stroke="var(--graphite-700)" stroke-width="2" />
-          <line x1="473" y1="184" x2="487" y2="184" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="476" y1="188" x2="484" y2="188" stroke="var(--graphite-700)" stroke-width="1" />
+          <line x1="480" y1="160" x2="480" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="470" y1="180" x2="490" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
+          <line x1="473" y1="184" x2="487" y2="184" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="476" y1="188" x2="484" y2="188" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1" />
 
           <!-- R3 (top right, connected to shorted V2) -->
-          <line x1="480" y1="60" x2="480" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="480" y1="45" x2="520" y2="45" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="480" y1="60" x2="480" y2="45" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="480" y1="45" x2="520" y2="45" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <polyline points="520,45 532,38 544,52 556,38 568,52 580,45" fill="none" stroke="var(--cyan)" stroke-width="2" />
           <text x="550" y="32" text-anchor="middle" fill="var(--cyan)" font-size="9">R3 = 3 Ω</text>
-          <line x1="580" y1="45" x2="580" y2="60" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="580" y1="45" x2="580" y2="60" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- V2 shorted (replaced by wire) -->
-          <line x1="580" y1="60" x2="580" y2="70" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="580" y1="60" x2="580" y2="70" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <line x1="575" y1="70" x2="585" y2="70" stroke="#3fbf7a" stroke-width="3" />
           <line x1="570" y1="75" x2="590" y2="75" stroke="#3fbf7a" stroke-width="3" />
           <text x="580" y="92" text-anchor="middle" fill="#9fe3b8" font-size="9">V2 → short</text>
-          <line x1="580" y1="95" x2="580" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="580" y1="180" x2="490" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="580" y1="95" x2="580" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="580" y1="180" x2="490" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- Left return wire -->
-          <line x1="365" y1="100" x2="365" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="365" y1="180" x2="470" y2="180" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="365" y1="100" x2="365" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="365" y1="180" x2="470" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- Current arrow (R2, downward) -->
           <path d="M480 105 L480 140" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-grn)" />
@@ -326,54 +326,54 @@ function diagramSvg(kind: string): string {
           <text x="480" y="224" text-anchor="middle" fill="var(--slate-400)" font-size="9">R2 || R3 = 2 Ω; total = 5 Ω; I = 2.4 A; divider → 0.8 A</text>
 
           <!-- PANEL 3: V1 deactivated (shorted) -->
-          <text x="480" y="250" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">V1 deactivated (shorted)</text>
+          <text x="480" y="250" text-anchor="middle" fill="var(--schematic-label, #e2e8f0)" font-size="12" font-weight="600">V1 deactivated (shorted)</text>
           <text x="480" y="264" text-anchor="middle" fill="var(--slate-400)" font-size="9">Contribution from V2 = 6 V</text>
 
           <!-- V1 shorted (replaced by wire) -->
-          <rect x="350" y="275" width="30" height="20" rx="2" fill="var(--surface-inset)" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <rect x="350" y="275" width="30" height="20" rx="2" fill="var(--surface-inset)" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <line x1="360" y1="285" x2="370" y2="285" stroke="#3fbf7a" stroke-width="3" />
           <line x1="355" y1="290" x2="375" y2="290" stroke="#3fbf7a" stroke-width="3" />
           <text x="365" y="310" text-anchor="middle" fill="#9fe3b8" font-size="9">V1 → short</text>
 
           <!-- R1 (top left, connected to shorted V1) -->
-          <line x1="380" y1="275" x2="380" y2="260" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="380" y1="260" x2="420" y2="260" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="380" y1="275" x2="380" y2="260" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="380" y1="260" x2="420" y2="260" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <polyline points="420,260 432,253 444,267 456,253 468,267 480,260" fill="none" stroke="var(--cyan)" stroke-width="2" />
           <text x="450" y="247" text-anchor="middle" fill="var(--cyan)" font-size="9">R1 = 3 Ω</text>
-          <line x1="480" y1="260" x2="480" y2="275" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="480" y1="260" x2="480" y2="275" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- Node A -->
-          <circle cx="480" cy="290" r="4" fill="var(--graphite-700)" />
+          <circle cx="480" cy="290" r="4" fill="var(--schematic-wire, #93a3b8)" />
           <text x="492" y="287" fill="var(--slate-400)" font-size="9">A</text>
 
           <!-- R2 (middle, to ground) -->
-          <line x1="480" y1="294" x2="480" y2="315" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="480" y1="294" x2="480" y2="315" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <polyline points="480,315 473,327 487,339 473,351 487,363 480,375" fill="none" stroke="var(--cyan)" stroke-width="2" />
           <text x="495" y="345" fill="var(--cyan)" font-size="9">R2 = 6 Ω</text>
-          <line x1="480" y1="375" x2="480" y2="395" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="470" y1="395" x2="490" y2="395" stroke="var(--graphite-700)" stroke-width="2" />
-          <line x1="473" y1="399" x2="487" y2="399" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="476" y1="403" x2="484" y2="403" stroke="var(--graphite-700)" stroke-width="1" />
+          <line x1="480" y1="375" x2="480" y2="395" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="470" y1="395" x2="490" y2="395" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
+          <line x1="473" y1="399" x2="487" y2="399" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="476" y1="403" x2="484" y2="403" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1" />
 
           <!-- R3 (top right, connected to V2) -->
-          <line x1="480" y1="275" x2="480" y2="260" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="480" y1="260" x2="520" y2="260" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="480" y1="275" x2="480" y2="260" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="480" y1="260" x2="520" y2="260" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <polyline points="520,260 532,253 544,267 556,253 568,267 580,260" fill="none" stroke="var(--cyan)" stroke-width="2" />
           <text x="550" y="247" text-anchor="middle" fill="var(--cyan)" font-size="9">R3 = 3 Ω</text>
-          <line x1="580" y1="260" x2="580" y2="275" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="580" y1="260" x2="580" y2="275" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- V2 (right, active) -->
-          <line x1="580" y1="275" x2="580" y2="285" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="580" y1="275" x2="580" y2="285" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <rect x="570" y="285" width="20" height="20" rx="2" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="1.5" />
           <text x="580" y="293" text-anchor="middle" fill="var(--signal-amber)" font-size="9" font-weight="600">+</text>
           <text x="580" y="303" text-anchor="middle" fill="var(--signal-amber)" font-size="9" font-weight="600">−</text>
           <text x="580" y="277" text-anchor="middle" fill="var(--slate-400)" font-size="9">V2 = 6 V</text>
-          <line x1="580" y1="305" x2="580" y2="395" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="580" y1="395" x2="490" y2="395" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="580" y1="305" x2="580" y2="395" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="580" y1="395" x2="490" y2="395" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- Left return wire -->
-          <line x1="365" y1="395" x2="470" y2="395" stroke="var(--graphite-700)" stroke-width="1.5" />
-          <line x1="365" y1="285" x2="365" y2="395" stroke="var(--graphite-700)" stroke-width="1.5" />
+          <line x1="365" y1="395" x2="470" y2="395" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
+          <line x1="365" y1="285" x2="365" y2="395" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- Current arrow (R2, downward) -->
           <path d="M480 320 L480 355" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-grn)" />
@@ -384,7 +384,7 @@ function diagramSvg(kind: string): string {
           <text x="480" y="429" text-anchor="middle" fill="var(--slate-400)" font-size="9">R2 || R1 = 2 Ω; total = 5 Ω; I = 1.2 A; divider → 0.4 A</text>
 
           <!-- Superposition result -->
-          <text x="320" y="300" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Superposition: I_R2 = 0.8 + 0.4 = 1.2 A</text>
+          <text x="320" y="300" text-anchor="middle" fill="var(--schematic-label, #e2e8f0)" font-size="12" font-weight="600">Superposition: I_R2 = 0.8 + 0.4 = 1.2 A</text>
           <text x="320" y="316" text-anchor="middle" fill="var(--slate-400)" font-size="10">Independent check (nodal): KCL at A: (12-V_A)/3 + (6-V_A)/3 = V_A/6</text>
           <text x="320" y="330" text-anchor="middle" fill="#9fe3b8" font-size="10" font-weight="600">Solving: 36 - 4V_A = V_A, so V_A = 7.2 V, I_R2 = 7.2/6 = 1.2 A. Verified.</text>
         </svg>`;
@@ -399,7 +399,7 @@ function diagramSvg(kind: string): string {
           </defs>
 
           <!-- Title -->
-          <text x="320" y="24" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="600">Safe isolation sequence</text>
+          <text x="320" y="24" text-anchor="middle" fill="var(--schematic-label, #e2e8f0)" font-size="14" font-weight="600">Safe isolation sequence</text>
           <text x="320" y="40" text-anchor="middle" fill="var(--slate-400)" font-size="10">Each step must be completed before proceeding to the next. Verification is the decisive step.</text>
 
           <!-- Step 1: Identify -->
@@ -478,7 +478,7 @@ function diagramSvg(kind: string): string {
           </defs>
 
           <!-- Title -->
-          <text x="320" y="22" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Resistance of a uniform conductor</text>
+          <text x="320" y="22" text-anchor="middle" fill="var(--schematic-label, #e2e8f0)" font-size="13" font-weight="600">Resistance of a uniform conductor</text>
           <text x="320" y="38" text-anchor="middle" fill="var(--slate-400)" font-size="10">R = ρ × L / A</text>
 
           <!-- Conductor (cylinder) -->
@@ -497,7 +497,7 @@ function diagramSvg(kind: string): string {
           <text x="95" y="115" text-anchor="middle" fill="var(--slate-400)" font-size="9">(area)</text>
 
           <!-- Resistivity label -->
-          <text x="320" y="95" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">ρ (resistivity)</text>
+          <text x="320" y="95" text-anchor="middle" fill="var(--schematic-label, #e2e8f0)" font-size="11" font-weight="600">ρ (resistivity)</text>
           <text x="320" y="110" text-anchor="middle" fill="var(--slate-400)" font-size="9">material property</text>
 
           <!-- Explanation text -->
@@ -537,7 +537,7 @@ case "ohms-law-analogy":
           </defs>
 
           <!-- LEFT PANEL: Closed circuit -->
-          <text x="160" y="24" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Closed circuit — current flows</text>
+          <text x="160" y="24" text-anchor="middle" fill="var(--schematic-label, #e2e8f0)" font-size="13" font-weight="600">Closed circuit — current flows</text>
 
           <!-- Battery (left) -->
           <rect x="40" y="90" width="36" height="60" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2" />
@@ -546,31 +546,31 @@ case "ohms-law-analogy":
           <text x="58" y="80" text-anchor="middle" fill="var(--slate-400)" font-size="10">V = 12 V</text>
 
           <!-- Top wire with ammeter and resistor -->
-          <line x1="76" y1="90" x2="76" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
-          <line x1="76" y1="50" x2="120" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="76" y1="90" x2="76" y2="50" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
+          <line x1="76" y1="50" x2="120" y2="50" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <!-- Ammeter -->
           <circle cx="140" cy="50" r="14" fill="var(--surface)" stroke="var(--cyan)" stroke-width="2" />
           <text x="140" y="54" text-anchor="middle" fill="var(--cyan)" font-size="11" font-weight="600">A</text>
-          <line x1="154" y1="50" x2="200" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="154" y1="50" x2="200" y2="50" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <!-- Switch (closed) -->
-          <circle cx="205" cy="50" r="3" fill="var(--graphite-700)" />
-          <circle cx="225" cy="50" r="3" fill="var(--graphite-700)" />
-          <line x1="205" y1="50" x2="225" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <circle cx="205" cy="50" r="3" fill="var(--schematic-wire, #93a3b8)" />
+          <circle cx="225" cy="50" r="3" fill="var(--schematic-wire, #93a3b8)" />
+          <line x1="205" y1="50" x2="225" y2="50" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <text x="215" y="40" text-anchor="middle" fill="var(--slate-400)" font-size="9">switch closed</text>
-          <line x1="228" y1="50" x2="250" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="228" y1="50" x2="250" y2="50" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <!-- Resistor (lamp) -->
           <polyline points="250,50 270,40 290,60 310,40 330,60 350,40 370,60 390,50" fill="none" stroke="var(--cyan)" stroke-width="3" />
           <text x="320" y="78" text-anchor="middle" fill="var(--cyan)" font-size="11">R (lamp)</text>
-          <line x1="390" y1="50" x2="390" y2="90" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="390" y1="50" x2="390" y2="90" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
 
           <!-- Bottom wire with current arrow -->
           <line x1="390" y1="150" x2="76" y2="150" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-green)" />
           <text x="233" y="170" text-anchor="middle" fill="#9fe3b8" font-size="10">I = V/R (conventional current)</text>
 
           <!-- Right wire -->
-          <line x1="390" y1="90" x2="390" y2="150" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="390" y1="90" x2="390" y2="150" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <!-- Left wire (bottom) -->
-          <line x1="76" y1="150" x2="76" y2="130" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="76" y1="150" x2="76" y2="130" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
 
           <!-- Conventional current label -->
           <text x="160" y="210" text-anchor="middle" fill="var(--slate-400)" font-size="10">Conventional current: positive charge flows</text>
@@ -578,7 +578,7 @@ case "ohms-law-analogy":
           <text x="160" y="245" text-anchor="middle" fill="#9fe3b8" font-size="11" font-weight="600">Ammeter in series: reads the loop current</text>
 
           <!-- RIGHT PANEL: Open circuit -->
-          <text x="480" y="24" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Open circuit — no current</text>
+          <text x="480" y="24" text-anchor="middle" fill="var(--schematic-label, #e2e8f0)" font-size="13" font-weight="600">Open circuit — no current</text>
 
           <!-- Battery (left) -->
           <rect x="360" y="90" width="36" height="60" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2" />
@@ -587,31 +587,31 @@ case "ohms-law-analogy":
           <text x="378" y="80" text-anchor="middle" fill="var(--slate-400)" font-size="10">V = 12 V</text>
 
           <!-- Top wire with ammeter and resistor -->
-          <line x1="396" y1="90" x2="396" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
-          <line x1="396" y1="50" x2="440" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="396" y1="90" x2="396" y2="50" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
+          <line x1="396" y1="50" x2="440" y2="50" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <!-- Ammeter -->
           <circle cx="460" cy="50" r="14" fill="var(--surface)" stroke="var(--cyan)" stroke-width="2" />
           <text x="460" y="54" text-anchor="middle" fill="var(--cyan)" font-size="11" font-weight="600">A</text>
-          <line x1="474" y1="50" x2="500" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="474" y1="50" x2="500" y2="50" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <!-- Switch (open) -->
-          <circle cx="505" cy="50" r="3" fill="var(--graphite-700)" />
-          <circle cx="525" cy="50" r="3" fill="var(--graphite-700)" />
-          <line x1="505" y1="50" x2="520" y2="35" stroke="var(--graphite-700)" stroke-width="2" />
+          <circle cx="505" cy="50" r="3" fill="var(--schematic-wire, #93a3b8)" />
+          <circle cx="525" cy="50" r="3" fill="var(--schematic-wire, #93a3b8)" />
+          <line x1="505" y1="50" x2="520" y2="35" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <text x="515" y="28" text-anchor="middle" fill="#fca5a5" font-size="9">switch open</text>
-          <line x1="528" y1="50" x2="550" y2="50" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="528" y1="50" x2="550" y2="50" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <!-- Resistor (lamp) -->
           <polyline points="550,50 570,40 590,60 610,40 630,60 630,50" fill="none" stroke="var(--slate-500)" stroke-width="2" stroke-dasharray="4,3" />
           <text x="590" y="78" text-anchor="middle" fill="var(--slate-400)" font-size="11">R (lamp)</text>
-          <line x1="630" y1="50" x2="630" y2="90" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="630" y1="50" x2="630" y2="90" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
 
           <!-- Bottom wire (no current) -->
           <line x1="630" y1="150" x2="396" y2="150" stroke="var(--slate-500)" stroke-width="2" stroke-dasharray="4,3" />
           <text x="513" y="170" text-anchor="middle" fill="#94a3b8" font-size="10">I = 0 A (no complete path)</text>
 
           <!-- Right wire -->
-          <line x1="630" y1="90" x2="630" y2="150" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="630" y1="90" x2="630" y2="150" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <!-- Left wire (bottom) -->
-          <line x1="396" y1="150" x2="396" y2="130" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="396" y1="150" x2="396" y2="130" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
 
           <text x="480" y="210" text-anchor="middle" fill="var(--slate-400)" font-size="10">Open path: no charge can flow.</text>
           <text x="480" y="224" text-anchor="middle" fill="var(--slate-400)" font-size="10">Voltage still exists across the source.</text>
@@ -620,46 +620,13 @@ case "ohms-law-analogy":
           <!-- Divider -->
           <line x1="320" y1="30" x2="320" y2="260" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4" />
         </svg>`;
-
-case "ohms-law-analogy":
-      return `
-        <svg viewBox="0 0 640 220" role="img" aria-label="Analogy for voltage, current and resistance">
-          <rect x="40" y="90" width="120" height="50" rx="6" fill="rgba(242,169,0,0.15)" stroke="var(--signal-amber)" />
-          <text x="100" y="112" text-anchor="middle" fill="#f2c879" font-size="13">Voltage</text>
-          <text x="100" y="130" text-anchor="middle" fill="var(--slate-400)" font-size="11">push (potential)</text>
-          <path d="M160 115 L260 115" stroke="var(--slate-500)" stroke-width="3" marker-end="url(#arrow)" />
-          <rect x="260" y="70" width="120" height="90" rx="8" fill="rgba(0,166,199,0.12)" stroke="var(--cyan)" />
-          <text x="320" y="102" text-anchor="middle" fill="#8fe8f7" font-size="13">Resistance</text>
-          <text x="320" y="120" text-anchor="middle" fill="var(--slate-400)" font-size="11">opposition</text>
-          <text x="320" y="148" text-anchor="middle" fill="var(--slate-400)" font-size="10">narrows/eases flow</text>
-          <path d="M380 115 L480 115" stroke="var(--slate-500)" stroke-width="3" />
-          <rect x="480" y="90" width="120" height="50" rx="6" fill="rgba(63,191,122,0.15)" stroke="#3fbf7a" />
-          <text x="540" y="112" text-anchor="middle" fill="#9fe3b8" font-size="13">Current</text>
-          <text x="540" y="130" text-anchor="middle" fill="var(--slate-400)" font-size="11">resulting flow</text>
-          <text x="320" y="190" text-anchor="middle" fill="var(--slate-400)" font-size="11">More push or less opposition → more flow. I = V / R, P = V × I.</text>
-        </svg>`;
-    case "ohms-law-circuit":
-      return `
-        <svg viewBox="0 0 640 240" role="img" aria-label="Simple DC circuit with source, resistance and current">
-          <rect x="90" y="60" width="460" height="120" rx="10" fill="none" stroke="var(--graphite-700)" stroke-width="2" />
-          <rect x="70" y="100" width="40" height="40" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" />
-          <text x="90" y="125" text-anchor="middle" fill="var(--signal-amber)" font-size="12">V</text>
-          <line x1="250" y1="60" x2="250" y2="40" stroke="var(--graphite-700)" />
-          <line x1="250" y1="40" x2="390" y2="40" stroke="var(--graphite-700)" />
-          <line x1="390" y1="40" x2="390" y2="60" stroke="var(--graphite-700)" />
-          <polyline points="250,60 270,50 290,70 310,50 330,70 350,50 370,70 390,60" fill="none" stroke="var(--cyan)" stroke-width="3" />
-          <text x="320" y="92" text-anchor="middle" fill="var(--cyan)" font-size="12">R (load)</text>
-          <path d="M140 180 L500 180" stroke="#3fbf7a" stroke-width="2" />
-          <polygon points="500,180 490,175 490,185" fill="#3fbf7a" />
-          <text x="320" y="205" text-anchor="middle" fill="#9fe3b8" font-size="12">Conventional current I = V / R, power dissipated P = V × I</text>
-        </svg>`;
     case "irradiance-profile":
       return `
         <svg viewBox="0 0 640 240" role="img" aria-label="Daily irradiance profile showing the area under the curve equals daily irradiation">
           <path d="M 60 200 C 150 190, 200 60, 320 50 C 440 60, 490 190, 580 200 L 580 200 L 60 200 Z" fill="rgba(0,166,199,0.12)" stroke="none" />
           <path d="M 60 200 C 150 190, 200 60, 320 50 C 440 60, 490 190, 580 200" fill="none" stroke="var(--cyan)" stroke-width="2" />
-          <line x1="60" y1="200" x2="580" y2="200" stroke="var(--graphite-700)" stroke-width="2" />
-          <line x1="60" y1="50" x2="60" y2="200" stroke="var(--graphite-700)" stroke-width="2" />
+          <line x1="60" y1="200" x2="580" y2="200" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
+          <line x1="60" y1="50" x2="60" y2="200" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <text x="320" y="226" text-anchor="middle" fill="var(--slate-400)" font-size="11">time of day</text>
           <text x="34" y="130" fill="var(--slate-400)" font-size="11">G (W/m²)</text>
           <text x="330" y="92" fill="#dbe6ee" font-size="12">area under the curve = irradiation (Wh/m²)</text>
