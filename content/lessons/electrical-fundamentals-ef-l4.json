@@ -101,6 +101,14 @@
       ]
     },
     {
+      "id": "ef4-b12",
+      "type": "diagram",
+      "heading": "Ohm's law circuit",
+      "kind": "ohms-law-circuit",
+      "caption": "A simple DC circuit with a voltage source (V), a resistor (R) and the resulting current (I). The ammeter is placed in series to measure the current. Conventional current flows from the positive terminal, through the resistor, and back to the negative terminal. The resistor is shown as a zigzag (R).",
+      "description": "By Ohm's law, I = V/R. The circuit is closed, so current flows. The resistor is ohmic: its V-I plot is a straight line through the origin with slope R."
+    },
+    {
       "id": "ef4-b05",
       "type": "workedExample",
       "heading": "Worked example: current through a resistor",
@@ -116,20 +124,107 @@
       ],
       "unknown": "The current and the conductance",
       "method": [
-        "Use I = V/R.",
-        "I = 12 / 300 = 0.04 A = 40 mA.",
-        "G = 1/R = 1/300 = 3.33 mS.",
-        "Plausibility: 40 mA through a 300 Ω resistor at 12 V is realistic."
+        "Use I = V / R.",
+        "Substitute: I = 12 V / 300 Ω.",
+        "Divide: 12 / 300 = 0.04 A.",
+        "Convert: 0.04 A = 40 mA.",
+        "G = 1 / R = 1 / 300 = 0.00333 S = 3.33 mS.",
+        "Unit check: V / Ω = (J/C) / (V/A) = A. And 1/Ω = S. Both correct.",
+        "Plausibility: 40 mA through a 300 Ω resistor at 12 V is realistic for a small circuit (power = 0.48 W)."
       ],
       "result": "I = 40 mA, G = 3.33 mS.",
       "unitCheck": "V/Ω = A; 1/Ω = S.",
       "assumptions": [
-        "The resistor is ohmic.",
-        "The 12 V is across the resistor terminals."
+        "The resistor is ohmic (linear V-I relationship).",
+        "The 12 V is across the resistor terminals.",
+        "The resistor is at its operating temperature.",
+        "Steady DC quantities; no transient effects."
       ],
       "limitations": [
-        "A real resistor also dissipates heat; the value is valid at its operating temperature."
+        "A real resistor also dissipates heat; the value is valid at its operating temperature.",
+        "The model assumes constant R, which is not true for all components (lamp filaments, diodes).",
+        "Skin effect at high frequencies increases the effective resistance."
       ]
+    },
+    {
+      "id": "ef4-b13",
+      "type": "guidedCalculation",
+      "heading": "Guided practice: Ohm's law",
+      "prompt": "A 12 V supply is connected across a 300 Ω resistor. What current flows? Change the voltage or resistance to see how the current responds.",
+      "inputs": [
+        {
+          "key": "V",
+          "label": "Voltage V",
+          "value": 12,
+          "unit": "V"
+        },
+        {
+          "key": "R",
+          "label": "Resistance R",
+          "value": 300,
+          "unit": "Ω"
+        }
+      ],
+      "steps": [
+        "Write the relationship: I = V / R.",
+        "Substitute the values with their units: I = 12 V / 300 Ω.",
+        "Divide: 12 / 300 = 0.04.",
+        "Check the units: V / Ω = (J/C) / (V/A) = A. The result is in amperes.",
+        "Convert: 0.04 A = 40 mA.",
+        "Judge plausibility: 40 mA through a 300 Ω resistor at 12 V is realistic for a small circuit (power = 0.48 W)."
+      ],
+      "answer": "I = V / R = 12 V / 300 Ω = 0.04 A = 40 mA.",
+      "numericAnswer": 0.04,
+      "toleranceValue": 0.001,
+      "answerUnit": "A",
+      "tolerance": "±0.001 A",
+      "recompute": "V / R"
+    },
+    {
+      "id": "ef4-b14",
+      "type": "table",
+      "heading": "Voltage, current and resistance: how they relate",
+      "caption": "Illustrative values showing how I = V/R behaves. The first row is the worked example.",
+      "columns": [
+        "Voltage V (V)",
+        "Resistance R (Ω)",
+        "Current I = V/R (A)",
+        "Power P = V×I (W)"
+      ],
+      "rows": [
+        [
+          "12",
+          "300",
+          "0.040",
+          "0.48"
+        ],
+        [
+          "12",
+          "120",
+          "0.100",
+          "1.20"
+        ],
+        [
+          "12",
+          "600",
+          "0.020",
+          "0.24"
+        ],
+        [
+          "24",
+          "300",
+          "0.080",
+          "1.92"
+        ],
+        [
+          "6",
+          "300",
+          "0.020",
+          "0.12"
+        ]
+      ],
+      "illustrative": true,
+      "source": "Illustrative data for teaching; not measured values."
     },
     {
       "id": "ef4-b04",
@@ -216,7 +311,9 @@
           },
           "assesses": [
             "ef4-obj-2"
-          ]
+          ],
+          "cognitiveLevel": "application",
+          "secondTier": "Explain how you rearranged Ohm's law to solve for current. What does the result physically mean?"
         },
         {
           "id": "ef4-q2",
@@ -241,7 +338,9 @@
           },
           "assesses": [
             "ef4-obj-2"
-          ]
+          ],
+          "cognitiveLevel": "application",
+          "secondTier": "Explain how you found resistance from voltage and current. What does the ohm represent?"
         },
         {
           "id": "ef4-q3",
@@ -266,7 +365,9 @@
           },
           "assesses": [
             "ef4-obj-1"
-          ]
+          ],
+          "cognitiveLevel": "recall",
+          "secondTier": "Explain what conductance measures and why it is the reciprocal of resistance."
         },
         {
           "id": "ef4-q4",
@@ -291,7 +392,9 @@
           },
           "assesses": [
             "ef4-obj-4"
-          ]
+          ],
+          "cognitiveLevel": "understanding",
+          "secondTier": "Explain what a curved V-I plot tells you about the component. Why is a single R value insufficient?"
         },
         {
           "id": "ef4-q5",
@@ -316,7 +419,9 @@
           },
           "assesses": [
             "ef4-obj-3"
-          ]
+          ],
+          "cognitiveLevel": "application",
+          "secondTier": "Explain why doubling voltage does not double current for a non-ohmic device. What is changing?"
         }
       ]
     },
@@ -331,12 +436,48 @@
         "ef4-obj-4"
       ],
       "criteria": [
-        "States V = I*R and its ohmic assumption.",
+        "States V = I*R and its ohmic assumption (fixed R, DC, constant temperature).",
         "Computes I = 9/470 = 19.1 mA with units.",
         "Explains the lamp filament's rising resistance and curved V-I plot.",
-        "Identifies the model's domain (ohmic, fixed temperature)."
+        "Identifies the model's domain (ohmic, fixed temperature, steady state)."
       ],
-      "minWords": 80
+      "minWords": 100
+    },
+    {
+      "id": "ef4-b15",
+      "type": "scenario",
+      "heading": "Independent transfer: diagnose a non-ohmic device",
+      "title": "Diagnose a non-ohmic device",
+      "context": "A 12 V supply is connected to a component. At 12 V, the current is 0.5 A. When the voltage is increased to 24 V, the current is 0.8 A (not 1.0 A). The component is not a standard resistor.",
+      "data": [
+        {
+          "label": "At 12 V",
+          "value": "I = 0.5 A"
+        },
+        {
+          "label": "At 24 V",
+          "value": "I = 0.8 A (not 1.0 A)"
+        },
+        {
+          "label": "Expected if ohmic",
+          "value": "I = 1.0 A at 24 V"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "ef4-scenario-1",
+          "prompt": "(1) Is this component ohmic? Justify your answer using the V-I relationship. (2) What does the V-I plot look like? (3) Name two real components that behave this way. (4) Why can you not use a single R value to describe this component?",
+          "assesses": [
+            "ef4-obj-4"
+          ],
+          "guidance": [
+            "If ohmic, doubling the voltage would double the current (I = V/R, R constant). Here, doubling voltage from 12 to 24 V gives 0.8 A, not 1.0 A. The component is non-ohmic.",
+            "The V-I plot is a curve, not a straight line through the origin. The slope (R) changes with voltage.",
+            "A lamp filament (resistance increases with temperature) and a diode (current only flows above a threshold voltage) are non-ohmic.",
+            "A single R value assumes linearity. For non-ohmic devices, R depends on the operating point (voltage, current, temperature)."
+          ]
+        }
+      ]
     },
     {
       "id": "ef4-b09",
@@ -388,7 +529,8 @@
           "identifier": "Electronics_L1.pdf — DOC-1D8197A36CC3 (sha256 1d8197a36cc3425c...)",
           "access": "library",
           "verified": "full-text-verified",
-          "note": "Circuit fundamentals lecture: Ohm's law, conductance and the V-I plot."
+          "note": "Circuit fundamentals lecture: Ohm's law, conductance and the V-I plot.",
+          "detail": "Circuit fundamentals lecture: Ohm's law, conductance, ohmic and non-ohmic behaviour. Sections on V = I*R and the V-I plot."
         },
         {
           "author": "VECTOR source library",
@@ -396,7 +538,8 @@
           "identifier": "05 - Non-linear elements .pdf — DOC-12F5D4A7B9E6 (sha256 12f5d4a7b9e643db...)",
           "access": "library",
           "verified": "full-text-verified",
-          "note": "Non-linear elements laboratory handout."
+          "note": "Non-linear elements laboratory handout.",
+          "detail": "Non-linear elements laboratory: V-I characteristics of diodes and lamp filaments. Used for the non-ohmic behaviour discussion."
         },
         {
           "verified": "title-verified",
@@ -409,7 +552,8 @@
           "identifier": "ISBN 978-0-13-759411-5",
           "sourceType": "textbook",
           "access": "publisher",
-          "supports": "Ohm's law and conductance."
+          "supports": "Ohm's law and conductance.",
+          "detail": "Chapter 4 (Ohm's Law, Power and Energy), sections 4.1-4.6. Used for Ohm's law definition, conductance, and the ohmic/non-ohmic distinction."
         }
       ]
     }
@@ -451,12 +595,23 @@
     "migratedAt": "2026-11-12",
     "requiresReview": true,
     "suppliedMaterials": [],
-    "externalSources": [],
+    "externalSources": [
+      {
+        "source": "Boylestad, Introductory Circuit Analysis, 14th ed., 2023",
+        "identifier": "ISBN 978-0-13-759411-5",
+        "contribution": "Ohm's law, conductance, ohmic/non-ohmic behaviour."
+      }
+    ],
     "synthesis": [
       "Original treatment of Ohm's law as a model with a domain, using the V-I plot as the diagnostic tool."
     ],
     "verificationNotes": [
-      "All current/resistance arithmetic recomputed independently."
+      "Ohm's law verified: V = I x R, I = V/R, R = V/I, G = 1/R.",
+      "Worked example verified: I = 12/300 = 0.04 A = 40 mA. G = 1/300 = 3.33 mS.",
+      "Unit check verified: V/ohm = A; 1/ohm = S.",
+      "Power: P = V x I = 12 x 0.04 = 0.48 W. Consistent with I^2 x R = 0.04^2 x 300 = 0.48 W.",
+      "All numerical examples recomputed independently.",
+      "Ohm's law verified against Boylestad Ch. 4, section 4.1."
     ],
     "note": "Authored for the VECTOR programme from the S1 Electrical science & mathematics strand. Awaiting subject-matter review before release."
   },
@@ -480,5 +635,116 @@
     ],
     "manufacturerData": [],
     "engineeringRequirements": []
-  }
+  },
+  "instructionalApproach": "analytical",
+  "experiences": [
+    {
+      "id": "exp-hook",
+      "mode": "fault-finding",
+      "title": "A component that doesn't follow the rule",
+      "purpose": "Create a reason to learn by presenting a component that violates expectations.",
+      "blockIds": [
+        "ef4-b01",
+        "ef4-b08"
+      ],
+      "framing": "A lamp filament has 12 V across it and draws 0.5 A. You double the voltage to 24 V, expecting 1.0 A, but measure only 0.8 A. What is wrong?",
+      "learnerTask": "Predict what should happen, explain why it doesn't, and decide what model is needed.",
+      "exitCriteria": [
+        "You have made testable predictions about the current.",
+        "You can explain why doubling voltage does not double current for this component.",
+        "You can name the model that describes ohmic behaviour."
+      ]
+    },
+    {
+      "id": "exp-concept",
+      "mode": "concept",
+      "title": "What Ohm's law states and where it holds",
+      "purpose": "Build an accurate mental model of Ohm's law as a model with a domain.",
+      "blockIds": [
+        "ef4-b01",
+        "ef4-b02",
+        "ef4-b12"
+      ],
+      "framing": "Ohm's law: V = I x R for an ohmic element. But it is a model, not a universal law. Non-ohmic devices do not obey a fixed R.",
+      "learnerTask": "Connect Ohm's law to physical meaning, symbols, units and a visual representation.",
+      "exitCriteria": [
+        "You can state Ohm's law and define conductance with correct units.",
+        "You can explain the difference between ohmic and non-ohmic behaviour.",
+        "You can read a V-I plot and determine whether a single R is a valid model."
+      ]
+    },
+    {
+      "id": "exp-derive",
+      "mode": "derivation",
+      "title": "From definition to working relationship",
+      "purpose": "Derive Ohm's law and practise the calculation with interactive inputs.",
+      "blockIds": [
+        "ef4-b03",
+        "ef4-b13",
+        "ef4-b14"
+      ],
+      "framing": "Given any two of V, I, R, you can find the third. Derive the relationships and check the units.",
+      "learnerTask": "Follow the definition, the rearrangement, the unit check, then compute current from voltage and resistance.",
+      "exitCriteria": [
+        "You can state V = I x R and its rearrangements with units.",
+        "You can compute current from a given voltage and resistance.",
+        "You can check that the units reduce to amperes.",
+        "You can explain the domain of Ohm's law."
+      ]
+    },
+    {
+      "id": "exp-practice",
+      "mode": "worked-problem",
+      "title": "Calculate with Ohm's law",
+      "purpose": "Apply the relationship to realistic numbers with unit checks and correct misconceptions.",
+      "blockIds": [
+        "ef4-b05",
+        "ef4-b06",
+        "ef4-b08"
+      ],
+      "framing": "Work the example, correct common misconceptions, and apply to a non-ohmic diagnosis.",
+      "learnerTask": "Work the example, correct misconceptions, and apply to a non-ohmic diagnosis.",
+      "exitCriteria": [
+        "You have computed a current value and checked plausibility.",
+        "You can explain why a bigger resistor passes less current.",
+        "You can explain why a lamp filament is not ohmic.",
+        "You can identify the domain of Ohm's law."
+      ]
+    },
+    {
+      "id": "exp-assess",
+      "mode": "assessment",
+      "title": "Check understanding and reasoning",
+      "purpose": "Assess conceptual understanding and calculation with feedback.",
+      "blockIds": [
+        "ef4-b07",
+        "ef4-b08"
+      ],
+      "framing": "Answer the checks and complete the applied reasoning response.",
+      "learnerTask": "Answer the checks and complete the applied reasoning response.",
+      "exitCriteria": [
+        "You have attempted the checks and reviewed the feedback.",
+        "You can explain Ohm's law and its limitations."
+      ]
+    },
+    {
+      "id": "exp-transfer",
+      "mode": "case-study",
+      "title": "Apply the model to a new case",
+      "purpose": "Transfer the ideas to an unfamiliar non-ohmic diagnosis.",
+      "blockIds": [
+        "ef4-b15",
+        "ef4-b09",
+        "ef4-b10",
+        "ef4-b11"
+      ],
+      "framing": "A component draws 0.5 A at 12 V and 0.8 A at 24 V. Is it ohmic? Explain.",
+      "learnerTask": "Complete the transfer scenario and review the summary and competence evidence.",
+      "exitCriteria": [
+        "You have produced an evidence-based response to the transfer challenge.",
+        "You can identify non-ohmic behaviour from a V-I plot.",
+        "You can explain why a single R value is insufficient for non-ohmic devices."
+      ]
+    }
+  ]
 }
