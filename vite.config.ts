@@ -12,10 +12,18 @@ export default defineConfig({
   server: {
     port: 5173,
     watch: {
-      // The VECTOR/ folder holds a large source-document library (PDFs and
-      // extraction artefacts). Watching it is slow and can fail with EBUSY on
-      // Windows when a file is locked, which silently kills the dev server.
-      ignored: ["**/VECTOR/**", "**/node_modules/**", "**/dist/**"],
+      // VECTOR/ and vector-material/ hold large source binaries (PDFs, zips)
+      // and extraction artefacts. Watching them is slow and fails with EBUSY
+      // on Windows when a file is locked, which silently kills the dev server.
+      // Nothing in those folders is part of the application.
+      ignored: [
+        "**/VECTOR/**",
+        "**/vector-material/**",
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/*.zip",
+        "**/*.pdf",
+      ],
     },
   },
   test: {
