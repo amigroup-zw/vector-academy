@@ -7,7 +7,7 @@ import {
   subKey,
   SUBS_SET,
   type Subscriber,
-} from "../_lib/earlyAccessKv";
+} from "../../lib/earlyAccessKv";
 
 export default async function handler(req: any, res: any): Promise<void> {
   if (req.method !== "POST") {
