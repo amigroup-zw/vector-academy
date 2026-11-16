@@ -1,4 +1,4 @@
-import { kv, kvConfigured, SUBS_SET, subKey } from "../../lib/earlyAccessKv";
+import { kv, kvConfigured, SUBS_SET, subKey } from "./kv";
 
 function isAdmin(req: any): boolean {
   const token = process.env.EARLY_ACCESS_ADMIN_TOKEN;
