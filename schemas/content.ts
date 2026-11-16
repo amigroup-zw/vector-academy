@@ -114,6 +114,7 @@ export const DiagramKindSchema = z.enum([
   "superposition-network",
   "safe-isolation-sequence",
   "resistance-conductor",
+  "power-energy",
   // First-class engineering diagrams (circuit analysis)
   "nodal-circuit",
   "mesh-circuit",

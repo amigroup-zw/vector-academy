@@ -519,6 +519,53 @@ function diagramSvg(block: DiagramBlock): string {
           <text x="320" y="245" text-anchor="middle" fill="#15803d" font-size="10" font-weight="600">R = ρ × L / A: long and thin means high resistance; short and thick means low resistance.</text>
         </svg>`;
 
+    case "power-energy":
+      return `
+        <svg viewBox="0 0 640 300" role="img" aria-label="Power as rate of energy transfer and energy as total">
+          <defs>
+            <marker id="arrow-amber3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="var(--signal-amber)" />
+            </marker>
+          </defs>
+
+          <!-- Title -->
+          <text x="320" y="22" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Power and energy in a DC circuit</text>
+          <text x="320" y="38" text-anchor="middle" fill="var(--slate-400)" font-size="10">Power is a rate (W = J/s). Energy is the total (J = W x s).</text>
+
+          <!-- Power triangle (left) -->
+          <text x="160" y="62" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Power triangle</text>
+          <rect x="80" y="75" width="160" height="100" rx="8" fill="rgba(0,166,199,0.08)" stroke="var(--cyan)" stroke-width="1.5" />
+          <text x="160" y="100" text-anchor="middle" fill="var(--cyan)" font-size="16" font-weight="700">P</text>
+          <text x="160" y="118" text-anchor="middle" fill="var(--slate-400)" font-size="10">watts (W)</text>
+          <text x="160" y="140" text-anchor="middle" fill="var(--text)" font-size="11">P = V × I</text>
+          <text x="160" y="155" text-anchor="middle" fill="var(--text)" font-size="11">P = I² × R</text>
+          <text x="160" y="170" text-anchor="middle" fill="var(--text)" font-size="11">P = V² / R</text>
+
+          <!-- Energy bar (right) -->
+          <text x="480" y="62" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Energy over time</text>
+          <rect x="400" y="75" width="160" height="100" rx="8" fill="rgba(63,191,122,0.08)" stroke="#3fbf7a" stroke-width="1.5" />
+          <text x="480" y="100" text-anchor="middle" fill="#9fe3b8" font-size="16" font-weight="700">E</text>
+          <text x="480" y="118" text-anchor="middle" fill="var(--slate-400)" font-size="10">joules (J) or Wh</text>
+          <text x="480" y="140" text-anchor="middle" fill="var(--text)" font-size="11">E = P × t</text>
+          <text x="480" y="155" text-anchor="middle" fill="var(--text)" font-size="11">E = V × I × t</text>
+          <text x="480" y="170" text-anchor="middle" fill="var(--text)" font-size="11">1 Wh = 3600 J</text>
+
+          <!-- Arrow from power to energy -->
+          <path d="M240 125 L400 125" stroke="var(--slate-500)" stroke-width="2" marker-end="url(#arrow-amber3)" />
+          <text x="320" y="118" text-anchor="middle" fill="var(--slate-400)" font-size="9">multiply by time</text>
+
+          <!-- Key insight: heating scales with I^2 -->
+          <rect x="80" y="195" width="480" height="50" rx="8" fill="rgba(220,38,38,0.08)" stroke="#fca5a5" stroke-width="1.5" />
+          <text x="320" y="215" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="600">Heating scales with I²: doubling current quadruples power dissipation</text>
+          <text x="320" y="232" text-anchor="middle" fill="var(--slate-400)" font-size="10">P = I² × R: a 2 A current through 4 Ω gives 16 W; a 4 A current gives 64 W. Overloads overheat quickly.</text>
+
+          <!-- Bottom: capacity vs dissipation -->
+          <text x="160" y="270" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">Power rating = capacity</text>
+          <text x="160" y="285" text-anchor="middle" fill="var(--slate-400)" font-size="9">Maximum the part can dissipate safely</text>
+          <text x="480" y="270" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">Power dissipation = actual</text>
+          <text x="480" y="285" text-anchor="middle" fill="var(--slate-400)" font-size="9">Set by the circuit: P = V × I</text>
+        </svg>`;
+
 case "ohms-law-analogy":
       return `
         <svg viewBox="0 0 640 220" role="img" aria-label="Analogy for voltage, current and resistance">
