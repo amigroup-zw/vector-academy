@@ -2184,6 +2184,11 @@ async function renderInstructor(): Promise<void> {
           <input class="input" type="file" accept="application/json" id="attemptImport" />
           <p class="small muted">Exported attempt JSON is inspected locally. No learner data leaves the device.</p>
         </article>
+        <article class="card">
+          <h2 class="card-title">Early access subscribers</h2>
+          <p class="small muted">Manage the Vector early-access list: export subscribers and send the launch announcement.</p>
+          <div class="row"><a class="btn" href="/early-access.html?admin=1" target="_blank" rel="noopener">Open early-access admin</a></div>
+        </article>
       </div>
       <article class="card">
         <h2 class="card-title">Competency verification (assessor action)</h2>
