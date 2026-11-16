@@ -1,0 +1,569 @@
+{
+  "id": "pv-dc-array-circuits",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m3",
+  "title": "DC Circuit Laws Applied to PV Arrays",
+  "subtitle": "Reading a photovoltaic array as a DC circuit: series, parallel, equivalent resistance and the signature of a bad joint",
+  "estimatedMinutes": 90,
+  "prerequisites": [
+    "Photovoltaic Conversion and Cell Physics",
+    "Module Characteristics, I-V Curves and Temperature Effects"
+  ],
+  "objectives": [
+    {
+      "id": "pvdc-obj1",
+      "statement": "Apply Ohm's law and Kirchhoff's laws to the DC side of a PV array.",
+      "kind": "do"
+    },
+    {
+      "id": "pvdc-obj2",
+      "statement": "Analyse series, parallel and series-parallel array configurations and calculate equivalent resistance.",
+      "kind": "do"
+    },
+    {
+      "id": "pvdc-obj3",
+      "statement": "Explain how a high-resistance joint changes current sharing and produces local heating.",
+      "kind": "know"
+    },
+    {
+      "id": "pvdc-obj4",
+      "statement": "Distinguish an open circuit from a high-resistance path using measurement.",
+      "kind": "prove"
+    },
+    {
+      "id": "pvdc-obj5",
+      "statement": "Interpret a string current that is limited by the weakest module in the string.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvdc-b01",
+      "type": "explanation",
+      "heading": "1. Why a PV array is a DC circuit, not a power source",
+      "paragraphs": [
+        "A PV module is a current source whose output depends on irradiance, but everything downstream of the module — strings, combiners, isolators, cables, fuses, controllers and batteries — obeys the same DC circuit laws as any other low-voltage installation. Treating the array as a circuit rather than as a black box is what lets a designer predict current sharing, size a conductor, or find the reason one string delivers half of what it should.",
+        "The two laws that matter are Ohm's law (V = I R) and Kirchhoff's laws: the sum of currents at a node is zero (KCL) and the sum of voltages around a loop is zero (KVL). Applied to a PV array they explain why a string is only as strong as its weakest module, why parallel strings do not share current equally when their voltages differ, and why a single loose connector can drop an array from full output to zero while appearing to pass a voltage test."
+      ],
+      "keyPoints": [
+        "A string of N modules in series adds voltage and shares one current.",
+        "Parallel strings share a common voltage; their currents add only if their voltages match.",
+        "A high-resistance joint does not open the circuit: it drops voltage, dissipates heat and unbalances current sharing.",
+        "An open circuit and a high-resistance path have different measurement signatures; confusing them wastes hours."
+      ]
+    },
+    {
+      "id": "pvdc-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Series connection",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Modules connected positive-to-negative so that the voltages add and the current is common to all."
+        },
+        {
+          "term": "Parallel connection",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Modules or strings connected positive-to-positive and negative-to-negative so that the voltage is common and the currents add."
+        },
+        {
+          "term": "Equivalent resistance",
+          "symbol": "Req",
+          "unit": "Ω",
+          "meaning": "The single resistance that would give the same current for the same applied voltage."
+        },
+        {
+          "term": "String current",
+          "symbol": "Istring",
+          "unit": "A",
+          "meaning": "The current flowing through one series string, equal to the current of its least-capable module at the operating voltage."
+        },
+        {
+          "term": "High-resistance joint",
+          "symbol": "Rj",
+          "unit": "Ω",
+          "meaning": "An unintended resistance at a connector, crimp or terminal that drops voltage and dissipates heat."
+        },
+        {
+          "term": "Open circuit",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A break in the path so that no current can flow; the voltage across the break equals the source voltage."
+        }
+      ]
+    },
+    {
+      "id": "pvdc-b03",
+      "type": "equation",
+      "heading": "3. Series and parallel equivalents",
+      "symbol": "Req",
+      "expression": "Series: Req = R1 + R2 + ... + Rn ;   Parallel: 1/Req = 1/R1 + 1/R2 + ... + 1/Rn",
+      "unit": "Ω",
+      "description": "For a string of modules the series form applies to the loop resistance; for parallel strings the parallel form applies to the paths between two common nodes.",
+      "assumptions": [
+        "Linear resistances; a PV module is not a linear resistor, so this form is used for wiring, joints and cables, not for predicting module power.",
+        "Temperature effects on conductor resistance are handled separately in the cable lesson."
+      ],
+      "kind": "relationship"
+    },
+    {
+      "id": "pvdc-b04",
+      "type": "diagram",
+      "kind": "pv-series-parallel",
+      "heading": "4. Series and parallel array topologies",
+      "caption": "A series string adds module voltages at a common current; parallel strings share a common voltage and add current.",
+      "description": "The figure shows a single series string, two parallel strings and a series-parallel array. The current arrows make the common-current rule visible in the series case and the common-voltage rule visible in the parallel case.",
+      "annotations": [
+        "In series the current is the same in every module; the voltage is the sum.",
+        "In parallel the voltage is the same across every branch; the current is the sum.",
+        "A series-parallel array multiplies both quantities."
+      ]
+    },
+    {
+      "id": "pvdc-b05",
+      "type": "workedExample",
+      "heading": "5. Worked example: a high-resistance joint in one string",
+      "given": [
+        {
+          "label": "Modules per string",
+          "value": "10"
+        },
+        {
+          "label": "Module Voc (STC)",
+          "value": "41.0 V"
+        },
+        {
+          "label": "Module Vmp (STC)",
+          "value": "34.0 V"
+        },
+        {
+          "label": "Module Imp (STC)",
+          "value": "10.0 A"
+        },
+        {
+          "label": "Joint resistance in one string",
+          "value": "Rj = 0.35 Ω"
+        },
+        {
+          "label": "Operating current",
+          "value": "I = 10.0 A"
+        }
+      ],
+      "unknown": "Voltage dropped across the joint, power dissipated in it, and the effect on the string.",
+      "method": [
+        "Voltage across the joint: Vj = I × Rj = 10.0 A × 0.35 Ω = 3.5 V.",
+        "Power dissipated: Pj = I² × Rj = 10.0² × 0.35 = 35 W.",
+        "The healthy string delivers about 10 × 34.0 = 340 V at 10 A.",
+        "The impaired string delivers 340 − 3.5 = 336.5 V at the same current, so it is the lower-voltage branch.",
+        "In parallel the two strings share a common voltage; the impaired string cannot force 10 A through a 0.35 Ω joint without an additional 3.5 V that the healthy string does not need, so its current falls and the healthy string carries the surplus until it too is limited by its own modules."
+      ],
+      "result": "The joint drops 3.5 V and dissipates 35 W at 10 A — enough to be warm to the touch and to unbalance the two strings.",
+      "unitCheck": "A × Ω = V; A² × Ω = W.",
+      "assumptions": [
+        "The operating current is 10 A, close to Imp; at lower irradiance the drop is smaller but the same fraction of the string voltage.",
+        "The joint resistance is constant with temperature; in practice it rises as the joint heats, which can run away to a fire.",
+        "Module voltages are treated as fixed for this illustration; a full model uses the I-V curve."
+      ],
+      "limitations": [
+        "The example fixes the current; a complete analysis solves the parallel string equations with the module I-V curves.",
+        "It does not include the cable and connector resistances of the healthy path.",
+        "A 35 W joint on a roof is a fire risk regardless of its effect on yield."
+      ],
+      "selfExplanationPrompt": "Why does a joint that drops only 3.5 V on a 340 V string still matter for yield and for safety?"
+    },
+    {
+      "id": "pvdc-b06",
+      "type": "misconceptions",
+      "heading": "6. Common misconceptions",
+      "items": [
+        {
+          "claim": "A string is limited by its best module.",
+          "correction": "A series string is limited by its weakest module at the operating voltage, because the current is common and the module with the lowest current at that voltage sets it."
+        },
+        {
+          "claim": "If the open-circuit voltage is correct, the string is healthy.",
+          "correction": "Voc is measured at zero current, so a high-resistance joint does not affect it. A string can show normal Voc and deliver no power under load."
+        },
+        {
+          "claim": "Parallel strings always share current equally.",
+          "correction": "They share current equally only when their voltages match. Mismatched strings, or one string with a high-resistance joint, share current unevenly."
+        }
+      ]
+    },
+    {
+      "id": "pvdc-b07",
+      "type": "questionSet",
+      "heading": "7. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvdc-q1",
+          "question": "In a series string, which quantity is the same in every module?",
+          "options": [
+            "Voltage",
+            "Current",
+            "Power",
+            "Resistance"
+          ],
+          "correctIndex": 1,
+          "explanation": "Series connection forces one current through every element; the voltages add.",
+          "hints": [
+            "Think of a single path with no branches.",
+            "KCL at a node with only two connections leaves one current."
+          ],
+          "misconceptions": {
+            "0": "Voltage adds in series; it is not common.",
+            "2": "Power is the product of voltage and current and differs per module.",
+            "3": "Module resistances are not equal and are not the common quantity."
+          },
+          "assesses": [
+            "pvdc-obj2"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvdc-q2",
+          "question": "Two 10-module strings are wired in parallel. String A has a connector with 0.35 Ω resistance; string B is clean. At operating current, what happens?",
+          "options": [
+            "Both strings deliver the same current",
+            "String A delivers more current because it is warmer",
+            "String A delivers less current and the joint dissipates power",
+            "The array stops completely"
+          ],
+          "correctIndex": 2,
+          "explanation": "The joint drops voltage in string A, so string A becomes the lower-voltage branch and carries less current; the joint dissipates I²R heat.",
+          "hints": [
+            "A resistance in series with a source lowers the voltage it can deliver at a given current.",
+            "Parallel branches share a common voltage, not a common current."
+          ],
+          "misconceptions": {
+            "0": "Equal sharing requires equal branch voltages.",
+            "1": "Warming increases resistance and worsens the imbalance.",
+            "3": "A resistance is not an open circuit; current still flows."
+          },
+          "assesses": [
+            "pvdc-obj3",
+            "pvdc-obj5"
+          ],
+          "cognitiveLevel": "application",
+          "secondTier": "What measurement would you take to confirm which string is impaired?"
+        },
+        {
+          "id": "pvdc-q3",
+          "question": "A string measures normal open-circuit voltage but delivers almost no current when loaded. The most likely cause is:",
+          "options": [
+            "A module with a shorted cell",
+            "A high-resistance joint or broken conductor that still makes contact",
+            "A shaded module",
+            "An inverter fault"
+          ],
+          "correctIndex": 1,
+          "explanation": "Voc is measured at zero current, so a high-resistance path does not change it; under load the resistance drops the voltage and collapses the current.",
+          "hints": [
+            "Voc is measured with the circuit open, so series resistance does not affect it.",
+            "A shorted cell would reduce Voc."
+          ],
+          "misconceptions": {
+            "0": "A shorted cell lowers Voc, not just current.",
+            "2": "Shading lowers both Voc and current, but usually not to near zero at normal irradiance.",
+            "3": "An inverter fault would affect all strings, not one."
+          },
+          "assesses": [
+            "pvdc-obj4"
+          ],
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "pvdc-q4",
+          "question": "Which measurement best distinguishes an open circuit from a high-resistance joint in a single string?",
+          "options": [
+            "Measure Voc at the string terminals with the string disconnected",
+            "Measure the voltage across each connector while the string is loaded",
+            "Measure the module temperature",
+            "Measure the array irradiance"
+          ],
+          "correctIndex": 1,
+          "explanation": "An open circuit shows full source voltage across the break and zero current; a high-resistance joint shows a voltage drop proportional to current across it while current still flows.",
+          "hints": [
+            "Load the circuit so that current flows through the suspect element.",
+            "Voltage across a resistance is V = I R; across an open it is the full source voltage."
+          ],
+          "misconceptions": {
+            "0": "Voc alone cannot distinguish the two because both can show normal Voc.",
+            "2": "Temperature does not locate the fault.",
+            "3": "Irradiance does not locate the fault."
+          },
+          "assesses": [
+            "pvdc-obj4"
+          ],
+          "cognitiveLevel": "engineering-judgement"
+        },
+        {
+          "id": "pvdc-q5",
+          "question": "A 10-module string is specified at 340 V and 10 A. One module is shaded so that it can only pass 6 A at the operating voltage. What is the string current?",
+          "options": [
+            "10 A",
+            "6 A",
+            "4 A",
+            "0 A"
+          ],
+          "correctIndex": 1,
+          "explanation": "The current is common in series, so the string current is set by the module that can pass the least current at the operating voltage: 6 A.",
+          "hints": [
+            "In series there is one current for the whole string.",
+            "The weakest module at the operating voltage sets that current."
+          ],
+          "misconceptions": {
+            "0": "The string cannot deliver more than its weakest module allows.",
+            "2": "Currents do not subtract in series.",
+            "3": "Shading limits current; it does not open the circuit."
+          },
+          "assesses": [
+            "pvdc-obj1",
+            "pvdc-obj5"
+          ],
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "pvdc-b08",
+      "type": "openResponse",
+      "heading": "8. Engineering response: diagnose a weak string",
+      "prompt": "A two-string 20-module array that was commissioned at 6.8 kWp now delivers 4.9 kWp at noon on a clear day. String A measures 338 V and 9.8 A; string B measures 341 V and 4.1 A. Explain how you would decide whether the cause is shading, a high-resistance joint, a failed bypass diode or a module fault, what measurements you would take and in what order, and what you would do before any repair. State the safety controls.",
+      "assesses": [
+        "pvdc-obj3",
+        "pvdc-obj4",
+        "pvdc-obj5"
+      ],
+      "criteria": [
+        "Proposes a discriminating measurement sequence rather than replacing parts",
+        "Distinguishes shading, resistance, bypass-diode and module-fault signatures",
+        "Includes a safe isolation and proving-dead step before touching conductors",
+        "States evidence to record and a verification test after repair",
+        "Recognises that string B at 4.1 A with normal Voc is consistent with a high-resistance path"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvdc-b09",
+      "type": "practical",
+      "heading": "9. Practical: trace and measure a string",
+      "objective": "Locate a high-resistance path in a string using voltage and current measurements without disturbing the installation.",
+      "steps": [
+        "Isolate and lock off the array according to the site procedure; prove dead with a two-pole tester.",
+        "Re-energise only under the documented test conditions with a supervisor present.",
+        "Measure string Voc and operating voltage and current for each string and record irradiance and module temperature.",
+        "Measure the voltage across each connector and isolator while the string carries current.",
+        "Compare the measured drops with the expected drop for the cable size and length.",
+        "Photograph any connector with an abnormal drop and record its tag and location."
+      ],
+      "safety": [
+        "Do not work on an energised DC array; isolate, lock off and prove dead before touching conductors.",
+        "Use a CAT III or CAT IV meter rated for the maximum system voltage and wear insulated gloves and eye protection.",
+        "Work with a second person present for roof or DC work.",
+        "Do not bypass or short a suspected high-resistance joint to 'test' it."
+      ],
+      "evidence": [
+        "Measurement log with irradiance and temperature",
+        "Voltage-drop table per connector",
+        "Photographs of abnormal joints",
+        "Supervisor signature"
+      ],
+      "predictions": [
+        "Predict which string is impaired before measuring.",
+        "Predict whether the joint voltage will be larger at high or low irradiance."
+      ],
+      "acceptanceCriteria": [
+        "Each string's Voc, operating voltage and current are recorded",
+        "No connector exceeds its expected voltage drop by more than the stated tolerance",
+        "The suspected joint is identified without dismantling it"
+      ]
+    },
+    {
+      "id": "pvdc-b10",
+      "type": "summary",
+      "heading": "10. Summary",
+      "points": [
+        "Series strings share one current; the weakest module at the operating voltage sets it.",
+        "Parallel strings share one voltage; current sharing depends on matching branch voltages.",
+        "A high-resistance joint drops voltage, dissipates heat and unbalances current sharing while leaving Voc unchanged.",
+        "Voc alone cannot prove a string is healthy; a loaded test is required.",
+        "Measurement under load, with irradiance and temperature recorded, is the discriminating evidence."
+      ],
+      "nextSteps": [
+        "Carry the string-current concept into the module characteristics lesson.",
+        "Apply the same reasoning to cable voltage drop in Module 7.",
+        "Practise the loaded measurement sequence on the training rig."
+      ]
+    },
+    {
+      "id": "pvdc-b11",
+      "type": "competencyEvidence",
+      "heading": "11. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.1",
+          "objectiveIds": [
+            "pvdc-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Ohm's and Kirchhoff's laws applied to a DC array."
+        },
+        {
+          "competencyId": "C1.2",
+          "objectiveIds": [
+            "pvdc-obj2",
+            "pvdc-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Series, parallel and series-parallel analysis."
+        },
+        {
+          "competencyId": "C5.3",
+          "objectiveIds": [
+            "pvdc-obj3",
+            "pvdc-obj4"
+          ],
+          "evidenceType": "simulated",
+          "note": "Interpretation of loaded measurements; physical verification requires supervision."
+        }
+      ]
+    },
+    {
+      "id": "pvdc-b12",
+      "type": "references",
+      "heading": "12. References",
+      "items": [
+        {
+          "id": "SRC-01",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62548:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Array circuit and protection context."
+        },
+        {
+          "id": "SRC-04",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364-7-712:2016 — Low-voltage electrical installations — Solar photovoltaic (PV) power supply systems",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 60364-7-712:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Installation practice for the PV supply system."
+        },
+        {
+          "id": "SRC-45",
+          "author": "Messenger, R.A. & Abtahi, A.",
+          "title": "Photovoltaic Systems Engineering",
+          "edition": "4th ed.",
+          "publisher": "CRC Press",
+          "year": "2017",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "DC analysis of PV systems."
+        },
+        {
+          "id": "SRC-46",
+          "author": "Häberlin, H.",
+          "title": "Photovoltaics: System Design and Practice",
+          "publisher": "Wiley",
+          "year": "2012",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "Array behaviour and fault signatures."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-01",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62548:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Array circuit and protection context."
+    },
+    {
+      "id": "SRC-04",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60364-7-712:2016 — Low-voltage electrical installations — Solar photovoltaic (PV) power supply systems",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 60364-7-712:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Installation practice for the PV supply system."
+    },
+    {
+      "id": "SRC-45",
+      "author": "Messenger, R.A. & Abtahi, A.",
+      "title": "Photovoltaic Systems Engineering",
+      "edition": "4th ed.",
+      "publisher": "CRC Press",
+      "year": "2017",
+      "sourceType": "textbook",
+      "access": "library",
+      "verified": "title-verified",
+      "supports": "DC analysis of PV systems."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201 from standard DC circuit principles and the cited textbooks. Numerical values are illustrative teaching values.",
+    "synthesis": [
+      "The high-resistance joint example uses a 0.35 Ω joint at 10 A to produce a 3.5 V drop and 35 W dissipation, chosen to be physically plausible and easy to verify.",
+      "The distinction between Voc and loaded performance is made explicit because it is the most common diagnostic error in the field."
+    ],
+    "verificationNotes": [
+      "Clause-level requirements must be checked against the purchased standard before use as a compliance claim.",
+      "Manufacturer connector ratings and cable data govern the final design."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Ohm's law: V = I R.",
+      "Kirchhoff's current law: the algebraic sum of currents at a node is zero.",
+      "Kirchhoff's voltage law: the algebraic sum of voltages around a loop is zero.",
+      "In a series path the current is common and the voltages add.",
+      "In a parallel connection the voltage is common and the currents add."
+    ],
+    "educationalModels": [
+      "A string is modelled as a voltage source with a series resistance for the wiring and joint analysis.",
+      "Module behaviour is held fixed at STC values while the circuit law is taught.",
+      "A high-resistance joint is modelled as a constant resistor in series with the string."
+    ],
+    "illustrativeData": [
+      "Module ratings of 41.0 V Voc, 34.0 V Vmp and 10.0 A Imp are illustrative.",
+      "The 0.35 Ω joint resistance is an illustrative fault value."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Installation and protection requirements are set by IEC 62548 and IEC 60364-7-712; the standards themselves govern."
+    ]
+  }
+}

@@ -1,0 +1,751 @@
+{
+  "id": "pv-electrical-drawings",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m8",
+  "title": "Single-Line Diagrams, Wiring Diagrams and Schedules",
+  "subtitle": "Communicating a design through drawings and schedules that can be built from",
+  "estimatedMinutes": 100,
+  "prerequisites": [
+    "Cable Sizing, Voltage Drop and Protection Coordination"
+  ],
+  "objectives": [
+    {
+      "id": "pved-obj1",
+      "statement": "Interpret and produce a single-line diagram.",
+      "kind": "do"
+    },
+    {
+      "id": "pved-obj2",
+      "statement": "Distinguish a block diagram, wiring diagram and layout drawing.",
+      "kind": "know"
+    },
+    {
+      "id": "pved-obj3",
+      "statement": "Prepare a cable schedule and a protection schedule.",
+      "kind": "do"
+    },
+    {
+      "id": "pved-obj4",
+      "statement": "Apply consistent symbols and DC/AC conventions.",
+      "kind": "do"
+    },
+    {
+      "id": "pved-obj5",
+      "statement": "Review a drawing for technical consistency.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pved-b01",
+      "type": "explanation",
+      "heading": "1. A drawing is a contract, not a sketch",
+      "paragraphs": [
+        "A PV installation is built from drawings and schedules, not from a designer's memory. The single-line diagram shows the electrical topology and the ratings; the wiring diagram shows how each conductor connects to each terminal; the layout drawing shows where everything sits; the schedules list the cables and the protective devices. If any of these is missing or inconsistent, the installer has to guess, and a guess on a DC array can be fatal.",
+        "This lesson explains the purpose and conventions of each drawing type, shows how to read and produce a single-line diagram, defines the cable and protection schedules, and gives a review method that catches the defects most commonly found on real drawings."
+      ],
+      "keyPoints": [
+        "The single-line diagram is the master electrical document.",
+        "DC and AC must be clearly separated on the drawing.",
+        "Every device must have a rating and every cable a size on the SLD.",
+        "The schedules must agree with the SLD.",
+        "A drawing is reviewed by tracing the power path and the fault path."
+      ]
+    },
+    {
+      "id": "pved-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Single-line diagram",
+          "symbol": "SLD",
+          "unit": "—",
+          "meaning": "A diagram that shows the electrical topology and ratings using one line per circuit."
+        },
+        {
+          "term": "Block diagram",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A diagram that shows energy flow and function, not conductor-level detail."
+        },
+        {
+          "term": "Wiring diagram",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A diagram that shows terminal-level connections."
+        },
+        {
+          "term": "Layout drawing",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A plan view showing the physical position of equipment."
+        },
+        {
+          "term": "Cable schedule",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A table listing every cable with its size, type, length and circuit."
+        },
+        {
+          "term": "Protection schedule",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A table listing every protective device with its rating and circuit."
+        },
+        {
+          "term": "Point of common coupling",
+          "symbol": "PCC",
+          "unit": "—",
+          "meaning": "The point where the installation connects to the public grid."
+        }
+      ]
+    },
+    {
+      "id": "pved-b03",
+      "type": "diagram",
+      "kind": "pv-single-line-diagram",
+      "heading": "3. Single-line diagram",
+      "caption": "The SLD shows the electrical topology, the ratings and the isolation points of the whole system.",
+      "description": "The figure shows a hybrid system SLD from array through combiner, DC isolator, inverter, battery, AC isolator, AC distribution and grid connection, with the earthing and protection symbols.",
+      "annotations": [
+        "DC and AC are separated by the inverter.",
+        "Every device carries a rating and every cable a size.",
+        "Isolation points are shown and labelled."
+      ]
+    },
+    {
+      "id": "pved-b04",
+      "type": "diagram",
+      "kind": "pv-earthing-bonding",
+      "heading": "4. Earthing on the drawing",
+      "caption": "The earthing and bonding arrangement must be shown, not assumed.",
+      "description": "The figure shows the protective conductor, the earth electrode and the bonding connections on an SLD.",
+      "annotations": [
+        "Protective conductors are shown as a distinct line or symbol.",
+        "The earth electrode and its resistance test point are shown.",
+        "Bonding of exposed conductive parts is shown."
+      ]
+    },
+    {
+      "id": "pved-b05",
+      "type": "table",
+      "heading": "5. Drawing types and their purpose",
+      "caption": "Each drawing answers a different question.",
+      "columns": [
+        "Drawing",
+        "Question it answers",
+        "Level of detail"
+      ],
+      "rows": [
+        [
+          "Block diagram",
+          "How does energy flow?",
+          "Function only"
+        ],
+        [
+          "Single-line diagram",
+          "What is connected to what, at what rating?",
+          "Topology and ratings"
+        ],
+        [
+          "Wiring diagram",
+          "Which terminal connects to which conductor?",
+          "Terminal level"
+        ],
+        [
+          "Layout drawing",
+          "Where does everything sit?",
+          "Physical position"
+        ],
+        [
+          "Cable schedule",
+          "Which cable, what size, how long?",
+          "Cable list"
+        ],
+        [
+          "Protection schedule",
+          "Which protective device, what rating?",
+          "Device list"
+        ]
+      ],
+      "source": "Author synthesis.",
+      "illustrative": false
+    },
+    {
+      "id": "pved-b06",
+      "type": "workedExample",
+      "heading": "6. Worked example: annotate an SLD",
+      "given": [
+        {
+          "label": "Array",
+          "value": "2 strings × 8 × 550 W = 8.8 kWp"
+        },
+        {
+          "label": "String voltage",
+          "value": "8 × 49.6 V = 397 V Voc (STC)"
+        },
+        {
+          "label": "String current",
+          "value": "14.0 A Isc"
+        },
+        {
+          "label": "Inverter",
+          "value": "8 kW hybrid, 48 V battery"
+        },
+        {
+          "label": "Battery",
+          "value": "48 V, 200 Ah"
+        },
+        {
+          "label": "Grid",
+          "value": "230/400 V, 50 Hz"
+        }
+      ],
+      "unknown": "The annotated SLD component list with ratings.",
+      "method": [
+        "Array: 2 strings, 8 modules, 8.8 kWp, string fuse 20 A, DC cable 4 mm².",
+        "Combiner: 2 in / 1 out, 40 A DC isolator.",
+        "Inverter input: max DC 1 000 V, MPPT 200–850 V, max input 16 A per MPPT.",
+        "Battery: 48 V, 200 Ah, DC breaker 63 A.",
+        "AC output: 8 kW, 230/400 V, AC isolator 40 A, MCB 40 A, RCD 30 mA.",
+        "Grid connection: 40 A, meter, PCC, earthing electrode."
+      ],
+      "result": "A complete SLD component list with ratings for every device and cable.",
+      "unitCheck": "V × A = VA; module count × W = W.",
+      "assumptions": [
+        "The values are illustrative.",
+        "The inverter and battery are matched."
+      ],
+      "limitations": [
+        "The drawing itself is not reproduced here; the component list is the input to it.",
+        "A real SLD must be drawn to the project's drafting standard."
+      ],
+      "selfExplanationPrompt": "Which item on the list would you verify first against the datasheet?"
+    },
+    {
+      "id": "pved-b07",
+      "type": "table",
+      "heading": "7. Common drawing defects",
+      "caption": "Defects found on real drawings.",
+      "columns": [
+        "Defect",
+        "Why it matters",
+        "Fix"
+      ],
+      "rows": [
+        [
+          "DC and AC mixed without boundary",
+          "Safety and isolation confusion",
+          "Draw a clear inverter boundary"
+        ],
+        [
+          "Missing isolator",
+          "No safe isolation point",
+          "Add and label isolators"
+        ],
+        [
+          "Missing SPD",
+          "No surge protection",
+          "Add at DC and AC boundaries"
+        ],
+        [
+          "Cable size missing",
+          "Installer must guess",
+          "Annotate every cable"
+        ],
+        [
+          "Protective device rating missing",
+          "No verification possible",
+          "Annotate every device"
+        ],
+        [
+          "Earth symbol absent",
+          "Earthing not verified",
+          "Show protective conductor and electrode"
+        ],
+        [
+          "No revision block",
+          "Change control lost",
+          "Add revision table"
+        ],
+        [
+          "Inconsistent tag numbers",
+          "Traceability lost",
+          "Use a single tag list"
+        ]
+      ],
+      "source": "Author synthesis from review practice.",
+      "illustrative": false
+    },
+    {
+      "id": "pved-b08",
+      "type": "rubric",
+      "heading": "8. Drawing package review rubric",
+      "criteria": [
+        {
+          "id": "r1",
+          "title": "Completeness",
+          "description": "All required drawings and schedules are present.",
+          "levels": [
+            {
+              "level": "Not yet competent",
+              "descriptor": "Missing SLD or schedules."
+            },
+            {
+              "level": "Competent",
+              "descriptor": "SLD and schedules present with minor gaps."
+            },
+            {
+              "level": "Proficient",
+              "descriptor": "Complete package with consistent tags and revision control."
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "title": "Technical consistency",
+          "description": "Ratings and cable sizes agree across documents.",
+          "levels": [
+            {
+              "level": "Not yet competent",
+              "descriptor": "Discrepancies between SLD and schedules."
+            },
+            {
+              "level": "Competent",
+              "descriptor": "Minor discrepancies corrected on review."
+            },
+            {
+              "level": "Proficient",
+              "descriptor": "No discrepancies; cross-references verified."
+            }
+          ]
+        },
+        {
+          "id": "r3",
+          "title": "DC/AC separation",
+          "description": "The DC and AC sides are clearly distinguished.",
+          "levels": [
+            {
+              "level": "Not yet competent",
+              "descriptor": "DC and AC mixed or unclear."
+            },
+            {
+              "level": "Competent",
+              "descriptor": "Boundary shown but not prominent."
+            },
+            {
+              "level": "Proficient",
+              "descriptor": "Clear boundary with isolation points labelled."
+            }
+          ]
+        },
+        {
+          "id": "r4",
+          "title": "Buildability",
+          "description": "The installation can be built from the drawings without the designer present.",
+          "levels": [
+            {
+              "level": "Not yet competent",
+              "descriptor": "Installer would need to guess."
+            },
+            {
+              "level": "Competent",
+              "descriptor": "Most details present; some clarification needed."
+            },
+            {
+              "level": "Proficient",
+              "descriptor": "Fully buildable with no ambiguity."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pved-b09",
+      "type": "misconceptions",
+      "heading": "9. Common misconceptions",
+      "items": [
+        {
+          "claim": "A neat drawing is a good drawing.",
+          "correction": "A good drawing is complete, consistent and buildable; neatness is secondary."
+        },
+        {
+          "claim": "The SLD is only for the inspector.",
+          "correction": "The SLD is the master document used by the installer, the tester and the maintainer."
+        },
+        {
+          "claim": "Schedules are optional if the SLD is detailed.",
+          "correction": "Schedules are the verification and procurement documents; they must agree with the SLD."
+        }
+      ]
+    },
+    {
+      "id": "pved-b10",
+      "type": "questionSet",
+      "heading": "10. Knowledge checks",
+      "questions": [
+        {
+          "id": "pved-q1",
+          "question": "Which drawing shows the terminal-level connections of an installation?",
+          "options": [
+            "Block diagram",
+            "Single-line diagram",
+            "Wiring diagram",
+            "Layout drawing"
+          ],
+          "correctIndex": 2,
+          "explanation": "The wiring diagram shows terminal-level connections.",
+          "hints": [
+            "Terminal level is the finest detail.",
+            "The SLD uses one line per circuit."
+          ],
+          "misconceptions": {
+            "0": "The block diagram shows function only.",
+            "1": "The SLD shows topology and ratings, not terminals.",
+            "3": "The layout drawing shows physical position."
+          },
+          "assesses": [
+            "pved-obj2"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pved-q2",
+          "question": "What must appear on every cable on a single-line diagram?",
+          "options": [
+            "Colour",
+            "Size",
+            "Manufacturer",
+            "Installation date"
+          ],
+          "correctIndex": 1,
+          "explanation": "Every cable on an SLD must carry its size so that it can be verified and procured.",
+          "hints": [
+            "The SLD is the verification document.",
+            "Size is the essential cable datum."
+          ],
+          "misconceptions": {
+            "0": "Colour is a wiring-diagram detail.",
+            "2": "Manufacturer is a schedule or specification item.",
+            "3": "Installation date is a commissioning record."
+          },
+          "assesses": [
+            "pved-obj1",
+            "pved-obj4"
+          ],
+          "cognitiveLevel": "understanding"
+        },
+        {
+          "id": "pved-q3",
+          "question": "A drawing shows a DC isolator with no rating. What is the correct response?",
+          "options": [
+            "Assume it is adequate",
+            " Ask the designer to annotate the rating",
+            " Replace it with a larger one",
+            " Ignore it"
+          ],
+          "correctIndex": 1,
+          "explanation": "A missing rating makes verification impossible; the designer must annotate it.",
+          "hints": [
+            "Verification requires a stated rating.",
+            "Guessing is not acceptable."
+          ],
+          "misconceptions": {
+            "0": "Assuming adequacy is not defensible.",
+            "2": "Replacing without a basis is not a fix.",
+            "3": "Ignoring a defect is a failure."
+          },
+          "assesses": [
+            "pved-obj5"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pved-q4",
+          "question": "Which defect is most dangerous on a PV drawing?",
+          "options": [
+            "A missing north arrow",
+            "DC and AC mixed without a clear boundary",
+            "A typo in a tag number",
+            "A missing revision block"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mixing DC and AC without a clear boundary can lead to wrong isolation and a fatal shock.",
+          "hints": [
+            "Which defect affects safety directly?",
+            "Isolation depends on knowing which side is which."
+          ],
+          "misconceptions": {
+            "0": "A missing north arrow is a layout defect, not immediately dangerous.",
+            "2": "A tag typo is a traceability defect.",
+            "3": "A missing revision block is a change-control defect."
+          },
+          "assesses": [
+            "pved-obj4",
+            "pved-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What would you check on site if you found this defect?"
+        },
+        {
+          "id": "pved-q5",
+          "question": "A cable schedule lists a 4 mm² cable where the SLD shows 6 mm². What should happen before installation?",
+          "options": [
+            "Install the 4 mm² cable",
+            " Install the 6 mm² cable",
+            " Reconcile the documents and re-issue",
+            " Ignore the discrepancy"
+          ],
+          "correctIndex": 2,
+          "explanation": "The discrepancy must be reconciled and the documents re-issued before installation; installing either size without resolution is not defensible.",
+          "hints": [
+            "Installation must follow a single, consistent document set.",
+            "Both documents cannot be right."
+          ],
+          "misconceptions": {
+            "0": "Installing the smaller cable may fail voltage drop or ampacity.",
+            "1": "Installing the larger cable may be unnecessary and may not fit terminals.",
+            "3": "Ignoring a discrepancy is a design failure."
+          },
+          "assesses": [
+            "pved-obj3",
+            "pved-obj5"
+          ],
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "pved-b11",
+      "type": "openResponse",
+      "heading": "11. Engineering response: review a drawing",
+      "prompt": "You are given a single-line diagram for a 10 kWp hybrid system that has no DC isolator rating, no SPD, mixed DC and AC symbols and a cable schedule that disagrees with the SLD on two cables. Write a review note: list the defects, their safety implications, the required corrections and the verification you would perform on site.",
+      "assesses": [
+        "pved-obj1",
+        "pved-obj4",
+        "pved-obj5"
+      ],
+      "criteria": [
+        "Identifies the missing DC isolator rating",
+        "Identifies the missing SPD",
+        "Identifies the mixed DC/AC symbols",
+        "Identifies the cable schedule discrepancies",
+        "States the required corrections and the site verification"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pved-b12",
+      "type": "practical",
+      "heading": "12. Practical: drawing review",
+      "objective": "Review a supplied drawing package against a checklist.",
+      "steps": [
+        "Check that all required drawings and schedules are present.",
+        "Trace the power path from array to grid and back.",
+        "Trace the fault path and confirm isolation points.",
+        "Compare every rating and cable size between the SLD and the schedules.",
+        "Check that DC and AC are clearly separated.",
+        "Record defects with their safety implications and required actions."
+      ],
+      "safety": [
+        "No physical work is involved; this is a document review.",
+        "Do not install from a drawing set that has unresolved defects."
+      ],
+      "evidence": [
+        "Review checklist with pass/fail",
+        "Defect list with safety implications",
+        "Required corrections"
+      ],
+      "predictions": [
+        "Predict which defect will be most common before reviewing.",
+        "Predict whether the schedules will agree with the SLD."
+      ],
+      "acceptanceCriteria": [
+        "Every device and cable on the SLD is checked",
+        "Defects are recorded with safety implications",
+        "A recommendation is given: approved, approved with comments, or rejected"
+      ]
+    },
+    {
+      "id": "pved-b13",
+      "type": "summary",
+      "heading": "13. Summary",
+      "points": [
+        "A drawing is a contract that must be complete, consistent and buildable.",
+        "The SLD is the master electrical document.",
+        "DC and AC must be clearly separated.",
+        "Schedules must agree with the SLD.",
+        "Review by tracing the power path and the fault path."
+      ],
+      "nextSteps": [
+        "Carry the drawings into the installation lessons.",
+        "Review a real drawing package using the practical exercise.",
+        "Confirm the drafting standard with the project."
+      ]
+    },
+    {
+      "id": "pved-b14",
+      "type": "competencyEvidence",
+      "heading": "14. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.5",
+          "objectiveIds": [
+            "pved-obj1",
+            "pved-obj4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Interpretation of schematics and symbols."
+        },
+        {
+          "competencyId": "C4.3",
+          "objectiveIds": [
+            "pved-obj3",
+            "pved-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Distribution-board and assembly scheduling and inspection."
+        },
+        {
+          "competencyId": "C8.3",
+          "objectiveIds": [
+            "pved-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Written technical review."
+        }
+      ]
+    },
+    {
+      "id": "pved-b15",
+      "type": "references",
+      "heading": "15. References",
+      "items": [
+        {
+          "id": "SRC-01",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62548:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Array documentation context."
+        },
+        {
+          "id": "SRC-02",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62446-1:2016 — Grid connected PV systems — Documentation, commissioning tests and inspection",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62446-1:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Documentation and as-built requirements."
+        },
+        {
+          "id": "SRC-04",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364-7-712:2016 — Low-voltage electrical installations — Solar PV power supply systems",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 60364-7-712:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Installation and documentation requirements."
+        },
+        {
+          "id": "SRC-46",
+          "author": "Häberlin, H.",
+          "title": "Photovoltaics: System Design and Practice",
+          "publisher": "Wiley",
+          "year": "2012",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "Drawings and documentation practice."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-01",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62548:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Array documentation."
+    },
+    {
+      "id": "SRC-02",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62446-1:2016 — Grid connected PV systems — Documentation, commissioning tests and inspection",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62446-1:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Documentation requirements."
+    },
+    {
+      "id": "SRC-04",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60364-7-712:2016 — Low-voltage electrical installations — Solar PV power supply systems",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 60364-7-712:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Installation documentation."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201.",
+    "synthesis": [
+      "The SLD component list is a worked example of annotation, not a drawing.",
+      "The defect table is an author synthesis from review practice."
+    ],
+    "verificationNotes": [
+      "Drafting standards and symbol conventions must be confirmed with the project."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "A drawing must be complete, consistent and buildable.",
+      "The SLD is the master electrical document.",
+      "DC and AC sides must be clearly distinguished."
+    ],
+    "educationalModels": [
+      "The SLD is represented as a component list rather than a graphic.",
+      "Review is modelled as a checklist exercise.",
+      "Tag numbering is treated as a single consistent list."
+    ],
+    "illustrativeData": [
+      "All ratings and cable sizes are illustrative.",
+      "The SLD component list uses illustrative values."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Documentation requirements are set by IEC 62446-1 and IEC 60364-7-712; the standards govern."
+    ]
+  }
+}

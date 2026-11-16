@@ -1,0 +1,560 @@
+{
+  "id": "pv-dc-installation",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m9",
+  "title": "DC Wiring, Connectors, Earthing and Labelling",
+  "subtitle": "Assembling the DC side safely: connectors, routing, string wiring, bonding and isolation",
+  "estimatedMinutes": 110,
+  "prerequisites": [
+    "Mounting Structures, Roof Penetrations and Module Fixing"
+  ],
+  "objectives": [
+    {
+      "id": "pvdi-obj1",
+      "statement": "Assemble and test a solar connector correctly.",
+      "kind": "do"
+    },
+    {
+      "id": "pvdi-obj2",
+      "statement": "Route and support DC cable with correct segregation.",
+      "kind": "do"
+    },
+    {
+      "id": "pvdi-obj3",
+      "statement": "Wire strings to a combiner with correct polarity.",
+      "kind": "do"
+    },
+    {
+      "id": "pvdi-obj4",
+      "statement": "Install earthing and equipotential bonding.",
+      "kind": "do"
+    },
+    {
+      "id": "pvdi-obj5",
+      "statement": "Apply the labelling and safe-isolation requirements.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvdi-b01",
+      "type": "explanation",
+      "heading": "1. The DC side is the most dangerous part of the installation",
+      "paragraphs": [
+        "A PV array cannot be switched off. In daylight it produces voltage and current whenever the sun shines, and the DC side has no natural zero crossing to help extinguish an arc. Every connector, cable and terminal on the DC side is energised during the day, and a short circuit or a reversed polarity can release hundreds of amperes with no upstream protection until the string fuses or the DC breaker operates. The installation discipline on the DC side is therefore stricter than on the AC side.",
+        "This lesson covers connector assembly, cable routing and support, string wiring and polarity, earthing and bonding, and the labelling and safe-isolation requirements. It is written for supervised physical performance."
+      ],
+      "keyPoints": [
+        "A PV array cannot be switched off in daylight.",
+        "DC arcs do not self-extinguish.",
+        "Connectors must be mated only with their own type.",
+        "Polarity must be verified before every connection.",
+        "Labelling and safe isolation are part of the installation, not an afterthought."
+      ]
+    },
+    {
+      "id": "pvdi-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Solar connector",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A touch-proof DC connector designed for PV, rated for the system voltage and current."
+        },
+        {
+          "term": "Polarity",
+          "symbol": "+ / −",
+          "unit": "—",
+          "meaning": "The positive and negative identity of a conductor."
+        },
+        {
+          "term": "Equipotential bonding",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Connecting exposed conductive parts so that they remain at the same potential."
+        },
+        {
+          "term": "Safe isolation",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Isolating, locking off and proving dead before work."
+        },
+        {
+          "term": "Proving dead",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Testing with a proved instrument to confirm no voltage is present."
+        },
+        {
+          "term": "Two-pole tester",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A voltage tester that uses both probes to detect voltage."
+        }
+      ]
+    },
+    {
+      "id": "pvdi-b03",
+      "type": "diagram",
+      "kind": "pv-cable-routing",
+      "heading": "3. DC cable routing",
+      "caption": "DC cable routing, support and segregation affect both safety and ampacity.",
+      "description": "The figure shows DC cable routing from the array to the inverter, with support intervals, segregation and bend radius.",
+      "annotations": [
+        "Support intervals follow the cable type.",
+        "DC and AC cables are segregated.",
+        "Cables are kept clear of sharp edges and hot surfaces."
+      ]
+    },
+    {
+      "id": "pvdi-b04",
+      "type": "diagram",
+      "kind": "pv-earthing-bonding",
+      "heading": "4. Earthing and bonding",
+      "caption": "Module frames and rails are bonded to the protective conductor.",
+      "description": "The figure shows the bonding of module frames and rails to the protective conductor, with the earth electrode.",
+      "annotations": [
+        "Bonding conductors are continuous and correctly sized.",
+        "Exposed conductive parts are bonded.",
+        "The earth electrode resistance is measured and recorded."
+      ]
+    },
+    {
+      "id": "pvdi-b05",
+      "type": "workedExample",
+      "heading": "5. Worked example: string Voc at low temperature",
+      "given": [
+        {
+          "label": "Modules in series",
+          "value": "N = 10"
+        },
+        {
+          "label": "Module Voc (STC)",
+          "value": "49.6 V"
+        },
+        {
+          "label": "βVoc",
+          "value": "−0.25 %/°C"
+        },
+        {
+          "label": "Cell temperature",
+          "value": "15 °C"
+        }
+      ],
+      "unknown": "String Voc at 15 °C.",
+      "method": [
+        "Voc per module = 49.6 × (1 + (−0.25/100) × (15 − 25)) = 49.6 × 1.025 = 50.84 V.",
+        "String Voc = 10 × 50.84 = 508.4 V.",
+        "Measured value = 506 V; deviation = (508.4 − 506) / 508.4 = 0.47%.",
+        "Tolerance stated: ±3% plus meter uncertainty; 0.47% is within tolerance."
+      ],
+      "result": "Expected 508.4 V; measured 506 V is within tolerance.",
+      "unitCheck": "V × dimensionless = V; V/V = %.",
+      "assumptions": [
+        "The cell temperature is 15 °C.",
+        "βVoc is used as published.",
+        "Meter uncertainty is stated on the instrument."
+      ],
+      "limitations": [
+        "A larger deviation indicates a wiring or measurement error.",
+        "The tolerance must be stated before the test."
+      ],
+      "selfExplanationPrompt": "What would a deviation of 8% indicate?"
+    },
+    {
+      "id": "pvdi-b06",
+      "type": "misconceptions",
+      "heading": "6. Common misconceptions",
+      "items": [
+        {
+          "claim": "Solar connectors from different brands can be mixed.",
+          "correction": "DC connectors are not interchangeable between manufacturers; mixing them can cause high resistance, arcing and fire."
+        },
+        {
+          "claim": "Polarity does not matter if the inverter has protection.",
+          "correction": "Reverse polarity can damage the inverter and the array; polarity is verified before every connection, not relied on for protection."
+        },
+        {
+          "claim": "Earthing is only needed for the AC side.",
+          "correction": "Module frames and rails are exposed conductive parts and must be bonded to the protective conductor."
+        }
+      ]
+    },
+    {
+      "id": "pvdi-b07",
+      "type": "questionSet",
+      "heading": "7. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvdi-q1",
+          "question": "Why must solar connectors be mated only with their own type?",
+          "options": [
+            "For appearance",
+            "For electrical compatibility and safety",
+            "For speed",
+            "For cost"
+          ],
+          "correctIndex": 1,
+          "explanation": "Mating mismatched connectors can cause high resistance, arcing and fire.",
+          "hints": [
+            "Connector compatibility is a safety issue.",
+            "IP rating and mating force are type-specific."
+          ],
+          "misconceptions": {
+            "0": "Appearance is irrelevant.",
+            "2": "Speed is not a justification.",
+            "3": "Cost is not the reason."
+          },
+          "assesses": [
+            "pvdi-obj1"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvdi-q2",
+          "question": "A string measures normal Voc but the combiner shows reversed polarity. What is the most likely cause?",
+          "options": [
+            "A shaded module",
+            "A reversed connection at one end of the string",
+            "An inverter fault",
+            "A broken cable"
+          ],
+          "correctIndex": 1,
+          "explanation": "Reversed polarity at a connection reverses the string voltage; Voc magnitude is unchanged.",
+          "hints": [
+            "Polarity is set by the connections, not the modules.",
+            "A reversed connection flips the voltage sign."
+          ],
+          "misconceptions": {
+            "0": "Shading lowers current, not polarity.",
+            "2": "An inverter fault would not reverse string polarity.",
+            "3": "A broken cable opens the circuit, not reverses it."
+          },
+          "assesses": [
+            "pvdi-obj3"
+          ],
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "pvdi-q3",
+          "question": "What must be done before working on a DC conductor?",
+          "options": [
+            "Measure the irradiance",
+            " Isolate, lock off and prove dead with a two-pole tester",
+            " Remove the fuses only",
+            " Ask a colleague to watch"
+          ],
+          "correctIndex": 1,
+          "explanation": "Safe isolation requires isolation, lock-off and proving dead with a proved instrument.",
+          "hints": [
+            "Isolation alone is not enough.",
+            "Proving dead confirms no voltage is present."
+          ],
+          "misconceptions": {
+            "0": "Irradiance does not confirm isolation.",
+            "2": "Removing fuses alone does not isolate all sources.",
+            "3": "A watcher does not make the work safe."
+          },
+          "assesses": [
+            "pvdi-obj5"
+          ],
+          "cognitiveLevel": "understanding"
+        },
+        {
+          "id": "pvdi-q4",
+          "question": "Which cable routing practice is correct?",
+          "options": [
+            "Route DC cables through the same conduit as AC cables",
+            " Support cables at the manufacturer's specified intervals and keep them clear of sharp edges",
+            " Let cables rest on the roof surface",
+            " Bend cables to the smallest possible radius"
+          ],
+          "correctIndex": 1,
+          "explanation": "Cables must be supported at the specified intervals and kept clear of sharp edges and hot surfaces.",
+          "hints": [
+            "Segregation and support are safety requirements.",
+            "Sharp edges damage insulation."
+          ],
+          "misconceptions": {
+            "0": "DC and AC cables must be segregated.",
+            "2": "Cables on the roof surface are exposed to damage and UV.",
+            "3": "Bending below the minimum radius damages the conductor."
+          },
+          "assesses": [
+            "pvdi-obj2"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvdi-q5",
+          "question": "A measured string Voc is 8% below the expected value. The most defensible response is:",
+          "options": [
+            "Ignore it",
+            " Replace the inverter",
+            " Check the wiring, the measurement and the module temperature before concluding",
+            " Remove the string"
+          ],
+          "correctIndex": 2,
+          "explanation": "An 8% deviation is outside tolerance; the wiring, the measurement and the temperature must be checked before any conclusion.",
+          "hints": [
+            "A deviation outside tolerance needs investigation.",
+            "Temperature and measurement errors are common causes."
+          ],
+          "misconceptions": {
+            "0": "Ignoring a deviation is not defensible.",
+            "1": "The inverter is not in the string measurement.",
+            "3": "Removing the string is premature."
+          },
+          "assesses": [
+            "pvdi-obj3",
+            "pvdi-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What evidence would you record during the investigation?"
+        }
+      ]
+    },
+    {
+      "id": "pvdi-b08",
+      "type": "openResponse",
+      "heading": "8. Engineering response: DC installation plan",
+      "prompt": "You are to wire a 3-string array to a combiner and then to the inverter. Write the DC installation plan: connector assembly, cable routing, string wiring and polarity verification, earthing and bonding, and the labelling and safe-isolation requirements.",
+      "assesses": [
+        "pvdi-obj1",
+        "pvdi-obj2",
+        "pvdi-obj3",
+        "pvdi-obj4",
+        "pvdi-obj5"
+      ],
+      "criteria": [
+        "Describes connector assembly with the correct tool and pull test",
+        "Describes cable routing with support and segregation",
+        "Describes polarity verification before connection",
+        "Describes earthing and bonding",
+        "Describes labelling and safe isolation"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvdi-b09",
+      "type": "practical",
+      "heading": "9. Practical: DC wiring and connector assembly",
+      "objective": "Assemble and test a solar connector and wire a string under supervision.",
+      "steps": [
+        "Verify the connector type matches at both ends.",
+        "Strip and crimp the contact with the correct tool.",
+        "Perform a pull test on the crimp.",
+        "Insert the contact until it clicks and check the seal.",
+        "Verify polarity with a meter before mating.",
+        "Mate the connector and check the IP seal.",
+        "Route and support the cable and apply labels."
+      ],
+      "safety": [
+        "Isolate, lock off and prove dead before touching conductors.",
+        "Wear insulated gloves and eye protection.",
+        "Work with a second person present.",
+        "Do not mate connectors under load."
+      ],
+      "evidence": [
+        "Connector assembly photographs",
+        "Pull-test record",
+        "Polarity verification log",
+        "Cable routing photographs"
+      ],
+      "predictions": [
+        "Predict which step will be most error-prone.",
+        "Predict whether the polarity will be correct first time."
+      ],
+      "acceptanceCriteria": [
+        "Connectors are mated only with their own type",
+        "Crimps pass the pull test",
+        "Polarity is verified before mating",
+        "Cables are supported and labelled"
+      ]
+    },
+    {
+      "id": "pvdi-b10",
+      "type": "summary",
+      "heading": "10. Summary",
+      "points": [
+        "A PV array cannot be switched off in daylight.",
+        "DC connectors are not interchangeable between manufacturers.",
+        "Polarity is verified before every connection.",
+        "Module frames and rails are bonded to the protective conductor.",
+        "Labelling and safe isolation are part of the installation."
+      ],
+      "nextSteps": [
+        "Carry the DC installation into testing and commissioning.",
+        "Complete a supervised connector assembly exercise.",
+        "Confirm the connector and cable specifications with the manufacturer."
+      ]
+    },
+    {
+      "id": "pvdi-b11",
+      "type": "competencyEvidence",
+      "heading": "11. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.1",
+          "objectiveIds": [
+            "pvdi-obj1",
+            "pvdi-obj2"
+          ],
+          "evidenceType": "verified",
+          "note": "Physical connector assembly and cable routing under supervision."
+        },
+        {
+          "competencyId": "C4.2",
+          "objectiveIds": [
+            "pvdi-obj4"
+          ],
+          "evidenceType": "verified",
+          "note": "Earthing and bonding physical installation."
+        },
+        {
+          "competencyId": "C6.8",
+          "objectiveIds": [
+            "pvdi-obj5"
+          ],
+          "evidenceType": "simulated",
+          "note": "Safe isolation in simulation; physical verification requires supervision."
+        }
+      ]
+    },
+    {
+      "id": "pvdi-b12",
+      "type": "references",
+      "heading": "12. References",
+      "items": [
+        {
+          "id": "SRC-04",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364-7-712:2016 — Low-voltage electrical installations — Solar PV power supply systems",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 60364-7-712:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "PV installation requirements."
+        },
+        {
+          "id": "SRC-07",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364-5-54:2011 — Earthing arrangements and protective conductors",
+          "publisher": "IEC",
+          "year": "2011",
+          "identifier": "IEC 60364-5-54",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Earthing and bonding."
+        },
+        {
+          "id": "SRC-24",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62852:2014 — Connectors for DC application in photovoltaic systems",
+          "publisher": "IEC",
+          "year": "2014",
+          "identifier": "IEC 62852:2014",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "DC connector safety."
+        },
+        {
+          "id": "SRC-25",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62930:2017 — Electric cables for photovoltaic systems",
+          "publisher": "IEC",
+          "year": "2017",
+          "identifier": "IEC 62930:2017",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "PV cable construction."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-04",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60364-7-712:2016 — Low-voltage electrical installations — Solar PV power supply systems",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 60364-7-712:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "PV installation."
+    },
+    {
+      "id": "SRC-07",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60364-5-54:2011 — Earthing arrangements and protective conductors",
+      "publisher": "IEC",
+      "year": "2011",
+      "identifier": "IEC 60364-5-54",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Earthing and bonding."
+    },
+    {
+      "id": "SRC-24",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62852:2014 — Connectors for DC application in photovoltaic systems",
+      "publisher": "IEC",
+      "year": "2014",
+      "identifier": "IEC 62852:2014",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "DC connectors."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201.",
+    "synthesis": [
+      "The string Voc worked example uses the same module data as the components lesson.",
+      "Earthing is treated as a physical installation task, not only a design one."
+    ],
+    "verificationNotes": [
+      "Connector and cable specifications must come from the manufacturer.",
+      "Earthing requirements must be confirmed with the applicable standard."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "A PV array cannot be switched off in daylight.",
+      "DC arcs do not self-extinguish.",
+      "Solar connectors are not interchangeable between manufacturers.",
+      "Polarity must be verified before connection."
+    ],
+    "educationalModels": [
+      "String Voc is calculated from the module Voc coefficient.",
+      "Earthing is modelled as a bonding and electrode system.",
+      "Safe isolation is modelled as a three-step procedure."
+    ],
+    "illustrativeData": [
+      "Module voltage and coefficient are illustrative.",
+      "Earth electrode resistance requirements are not stated as a universal value."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "DC installation requirements are set by IEC 60364-7-712 and IEC 62852; the standards govern."
+    ]
+  }
+}

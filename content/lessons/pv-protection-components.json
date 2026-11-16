@@ -1,0 +1,641 @@
+{
+  "id": "pv-protection-components",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m5",
+  "title": "Protection, Isolation and Cable Components",
+  "subtitle": "Selecting fuses, breakers, isolators, SPDs, cables and connectors with correct ratings",
+  "estimatedMinutes": 90,
+  "prerequisites": [
+    "Selecting PV Modules, Inverters and Batteries"
+  ],
+  "objectives": [
+    {
+      "id": "pvpc-obj1",
+      "statement": "Select string fuses, DC breakers, AC breakers and RCDs.",
+      "kind": "do"
+    },
+    {
+      "id": "pvpc-obj2",
+      "statement": "Explain the role and placement of surge protective devices.",
+      "kind": "know"
+    },
+    {
+      "id": "pvpc-obj3",
+      "statement": "Select cable type, insulation rating and connector system.",
+      "kind": "do"
+    },
+    {
+      "id": "pvpc-obj4",
+      "statement": "Explain IP rating, DC rating and polarity requirements.",
+      "kind": "know"
+    },
+    {
+      "id": "pvpc-obj5",
+      "statement": "Produce a component schedule with ratings and justification.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvpc-b01",
+      "type": "explanation",
+      "heading": "1. Protection is a system, not a parts list",
+      "paragraphs": [
+        "Protection in a PV installation has to clear faults on the DC side, the AC side and the battery, in a coordinated way, without nuisance tripping under normal inrush or transient conditions. Selecting a fuse, a breaker and a cable independently usually produces a system that either fails to clear a fault or trips when it should not. The design must coordinate the rating of every protective device with the ampacity of the conductor it protects.",
+        "This lesson works through string overcurrent protection, DC isolation, AC protection, surge protection, cable and connector selection, and the IP and polarity requirements that make a DC installation safe. It ends with a component schedule that records the rating and the justification for every device."
+      ],
+      "keyPoints": [
+        "A string fuse rating sits between the design current and the module maximum series fuse rating.",
+        "An AC-rated breaker must not be used on a DC circuit unless it is DC-rated.",
+        "SPDs are placed at the DC and AC boundaries with short, straight leads.",
+        "Cable ampacity is the tabulated value multiplied by derating factors.",
+        "Connectors must be mated only with their own type."
+      ]
+    },
+    {
+      "id": "pvpc-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Design current",
+          "symbol": "Ib",
+          "unit": "A",
+          "meaning": "The current the conductor or device must carry in normal service."
+        },
+        {
+          "term": "Nominal rating",
+          "symbol": "In",
+          "unit": "A",
+          "meaning": "The rating of the protective device."
+        },
+        {
+          "term": "Tabulated ampacity",
+          "symbol": "It",
+          "unit": "A",
+          "meaning": "The current-carrying capacity from the manufacturer's table for a stated installation method."
+        },
+        {
+          "term": "Derated ampacity",
+          "symbol": "Iz",
+          "unit": "A",
+          "meaning": "The tabulated ampacity multiplied by the derating factors."
+        },
+        {
+          "term": "SPD",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Surge protective device."
+        },
+        {
+          "term": "IP rating",
+          "symbol": "IPxx",
+          "unit": "—",
+          "meaning": "Ingress protection rating against solids and water."
+        },
+        {
+          "term": "gPV fuse",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A fuse type designed for photovoltaic applications, with a high DC breaking capacity."
+        }
+      ]
+    },
+    {
+      "id": "pvpc-b03",
+      "type": "diagram",
+      "kind": "pv-dc-protection",
+      "heading": "3. DC protection layout",
+      "caption": "String fuses, the DC isolator, the SPD and the earthing conductor form the DC protection boundary.",
+      "description": "The figure shows a combiner box with string fuses, a DC isolator, an SPD and the protective conductor, and the inverter connection.",
+      "annotations": [
+        "String fuses protect against reverse current from parallel strings.",
+        "The DC isolator must be DC-rated and lockable.",
+        "The SPD is placed as close as possible to the equipment it protects."
+      ]
+    },
+    {
+      "id": "pvpc-b04",
+      "type": "workedExample",
+      "heading": "4. Worked example: string fuse selection",
+      "given": [
+        {
+          "label": "String short-circuit current",
+          "value": "Isc = 14.0 A"
+        },
+        {
+          "label": "Module maximum series fuse rating",
+          "value": "25 A"
+        },
+        {
+          "label": "Engineering margin factor",
+          "value": "1.25"
+        }
+      ],
+      "unknown": "String fuse rating and the combined array current check.",
+      "method": [
+        "Design current = 1.25 × 14.0 = 17.5 A.",
+        "The fuse rating must be at or above 17.5 A and at or below 25 A.",
+        "Select a 20 A gPV fuse: 17.5 ≤ 20 ≤ 25.",
+        "Combined array current = 3 × 14.0 = 42 A.",
+        "The DC isolator and the cable must be rated for at least 42 A, with the next standard size chosen and verified against the derated ampacity."
+      ],
+      "result": "20 A gPV string fuses; DC isolator and cable rated for at least 42 A.",
+      "unitCheck": "A × dimensionless = A.",
+      "assumptions": [
+        "The 1.25 factor is an engineering margin, not a quoted standard clause.",
+        "The module maximum series fuse rating is taken from the datasheet.",
+        "Final selection must be checked against IEC 62548 and IEC 60364-7-712."
+      ],
+      "limitations": [
+        "A single string in an array may not need a string fuse; the need arises from parallel strings.",
+        "The example does not include temperature derating of the fuse or the cable."
+      ]
+    },
+    {
+      "id": "pvpc-b05",
+      "type": "misconceptions",
+      "heading": "5. Common misconceptions",
+      "items": [
+        {
+          "claim": "An AC miniature circuit breaker can be used on a DC circuit if the rating matches.",
+          "correction": "AC breakers are not designed to extinguish a DC arc. A DC-rated breaker or fuse with the correct utilisation category must be used."
+        },
+        {
+          "claim": "A single string always needs a string fuse.",
+          "correction": "A single string may not need overcurrent protection; the need arises when parallel strings can feed reverse current into a faulted string."
+        },
+        {
+          "claim": "IP65 means waterproof.",
+          "correction": "IP65 protects against water jets; immersion requires IP67 or IP68. The rating must match the actual exposure."
+        }
+      ]
+    },
+    {
+      "id": "pvpc-b06",
+      "type": "questionSet",
+      "heading": "6. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvpc-q1",
+          "question": "Where must a string fuse rating lie relative to the design current and the module maximum series fuse rating?",
+          "options": [
+            "Below both",
+            "Above the module rating and below the design current",
+            "Between the design current and the module rating",
+            "Equal to the array current"
+          ],
+          "correctIndex": 2,
+          "explanation": "The fuse must be high enough to carry the design current without nuisance blowing and low enough to protect the module, i.e. between the two values.",
+          "hints": [
+            "A fuse that is too small nuisance-blows; one that is too large fails to protect.",
+            "The module maximum series fuse rating is the upper limit."
+          ],
+          "misconceptions": {
+            "0": "Below the design current would nuisance-blow.",
+            "1": "Above the module rating would not protect the module.",
+            "3": "The array current is a different quantity."
+          },
+          "assesses": [
+            "pvpc-obj1"
+          ],
+          "cognitiveLevel": "understanding"
+        },
+        {
+          "id": "pvpc-q2",
+          "question": "Why must a DC isolator be used on the DC side rather than an AC isolator?",
+          "options": [
+            "DC isolators are cheaper",
+            "AC isolators cannot extinguish a DC arc",
+            "DC voltage is always lower",
+            "AC isolators are not lockable"
+          ],
+          "correctIndex": 1,
+          "explanation": "A DC arc does not pass through zero, so an AC isolator may fail to break it safely.",
+          "hints": [
+            "AC current crosses zero 100 times per second, which helps extinguish an arc.",
+            "DC current never crosses zero."
+          ],
+          "misconceptions": {
+            "0": "Cost is not the reason.",
+            "2": "DC voltage in a PV array is often higher than AC voltage.",
+            "3": "AC isolators can be lockable; that is not the issue."
+          },
+          "assesses": [
+            "pvpc-obj1",
+            "pvpc-obj4"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvpc-q3",
+          "question": "Where should an SPD be placed for best protection?",
+          "options": [
+            "At the far end of the cable run",
+            "As close as possible to the equipment it protects, with short leads",
+            "Inside the module junction box",
+            "Only at the grid connection"
+          ],
+          "correctIndex": 1,
+          "explanation": "Lead length adds inductance and reduces the protection; short, straight leads to the SPD give the best clamping.",
+          "hints": [
+            "Inductance in the leads limits how fast the SPD can clamp.",
+            "Shorter leads mean lower inductance."
+          ],
+          "misconceptions": {
+            "0": "A long lead run defeats the purpose.",
+            "2": "The module junction box is not the protected boundary.",
+            "3": "Both DC and AC boundaries need protection."
+          },
+          "assesses": [
+            "pvpc-obj2"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvpc-q4",
+          "question": "A cable has a tabulated ampacity of 40 A and derating factors of 0.9 (temperature) and 0.8 (grouping). What is the derated ampacity?",
+          "options": [
+            "36 A",
+            "28.8 A",
+            "32 A",
+            "40 A"
+          ],
+          "correctIndex": 1,
+          "explanation": "Iz = 40 × 0.9 × 0.8 = 28.8 A.",
+          "hints": [
+            "Multiply the tabulated value by both factors.",
+            "The factors are less than one, so the result is less than 40 A."
+          ],
+          "misconceptions": {
+            "0": "36 A applies only the temperature factor.",
+            "2": "32 A applies only the grouping factor.",
+            "3": "40 A ignores derating entirely."
+          },
+          "assesses": [
+            "pvpc-obj3"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvpc-q5",
+          "question": "Two connectors of different brands but similar shape are to be mated on a DC string. The most defensible action is:",
+          "options": [
+            "Mate them and seal with tape",
+            " Use only the matching pair from the same manufacturer and type",
+            " Mate them and apply extra torque",
+            " Replace one with a terminal block"
+          ],
+          "correctIndex": 1,
+          "explanation": "DC connectors are not interchangeable between manufacturers; mating mismatched types can cause high resistance, arcing and fire.",
+          "hints": [
+            "Connector compatibility is a safety issue, not a convenience.",
+            "IP rating and mating force are type-specific."
+          ],
+          "misconceptions": {
+            "0": "Tape does not fix a poor electrical contact.",
+            "2": "Torque does not fix an incompatible contact geometry.",
+            "3": "A terminal block is a different solution with its own requirements."
+          },
+          "assesses": [
+            "pvpc-obj3",
+            "pvpc-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What evidence would you record if you found mismatched connectors on a commissioned site?"
+        }
+      ]
+    },
+    {
+      "id": "pvpc-b07",
+      "type": "table",
+      "heading": "7. Component schedule example",
+      "caption": "A schedule records the rating and the justification for every device.",
+      "columns": [
+        "Tag",
+        "Device",
+        "Rating",
+        "Location",
+        "Justification"
+      ],
+      "rows": [
+        [
+          "F1–F3",
+          "gPV string fuse",
+          "20 A",
+          "Combiner",
+          "17.5 A design ≤ 20 A ≤ 25 A module limit"
+        ],
+        [
+          "Q1",
+          "DC isolator",
+          "40 A, 1 000 V DC",
+          "Combiner output",
+          "Rated above combined array current"
+        ],
+        [
+          "SPD1",
+          "Type 2 SPD",
+          "Vpr ≤ system voltage",
+          "DC side",
+          "Surge protection at the DC boundary"
+        ],
+        [
+          "CB1",
+          "MCB curve C",
+          "20 A",
+          "AC distribution",
+          "Inverter output current with margin"
+        ],
+        [
+          "RCD1",
+          "Type A or B",
+          "30 mA",
+          "AC distribution",
+          "Residual current protection; type confirmed against inverter"
+        ],
+        [
+          "SPD2",
+          "Type 2 SPD",
+          "Vpr ≤ supply voltage",
+          "AC side",
+          "Surge protection at the AC boundary"
+        ]
+      ],
+      "source": "Author synthesis; values illustrative.",
+      "illustrative": true
+    },
+    {
+      "id": "pvpc-b08",
+      "type": "openResponse",
+      "heading": "8. Engineering response: protection schedule",
+      "prompt": "A three-string 12 kWp array uses modules with Isc 14.0 A and a 25 A maximum series fuse rating. Produce a protection schedule for the DC side and the AC side, state the rating of each device and the reason, and identify the one decision you would confirm with the inverter manufacturer.",
+      "assesses": [
+        "pvpc-obj1",
+        "pvpc-obj2",
+        "pvpc-obj3",
+        "pvpc-obj5"
+      ],
+      "criteria": [
+        "String fuse rating is between 17.5 A and 25 A",
+        "DC isolator and cable are rated for the combined array current",
+        "AC breaker and RCD are specified with a stated basis",
+        "SPDs are placed at both boundaries",
+        "The RCD type decision is flagged for confirmation with the manufacturer"
+      ],
+      "minWords": 200
+    },
+    {
+      "id": "pvpc-b09",
+      "type": "practical",
+      "heading": "9. Practical: component identification",
+      "objective": "Identify and rate the protection components of a real or training installation.",
+      "steps": [
+        "Locate the combiner box, DC isolator, inverter, AC isolator, AC breaker and RCD.",
+        "Record the rating and the standard marking of each device.",
+        "Check that each device is DC- or AC-rated as appropriate.",
+        "Check the SPD type and its voltage protection level against the system voltage.",
+        "Check the connector brand and type consistency.",
+        "Record any non-conformance and the required action."
+      ],
+      "safety": [
+        "Do not open or operate any device on a live installation without authorisation.",
+        "Use a voltage tester to confirm isolation before touching conductors.",
+        "Wear insulated gloves and eye protection.",
+        "Work with a supervisor present."
+      ],
+      "evidence": [
+        "Component identification log with ratings",
+        "Photographs of nameplates",
+        "Non-conformance list with actions"
+      ],
+      "predictions": [
+        "Predict which component is most likely to be incorrectly rated.",
+        "Predict whether the connectors are all the same type."
+      ],
+      "acceptanceCriteria": [
+        "Every protective device is identified and rated",
+        "DC and AC ratings are correctly distinguished",
+        "Any non-conformance is recorded with a recommended action"
+      ]
+    },
+    {
+      "id": "pvpc-b10",
+      "type": "summary",
+      "heading": "10. Summary",
+      "points": [
+        "Protection must be coordinated: Ib ≤ In ≤ Iz for every circuit.",
+        "String fuses sit between the design current and the module maximum series fuse rating.",
+        "DC circuits need DC-rated isolation and protection.",
+        "SPDs protect at the DC and AC boundaries with short leads.",
+        "Connectors are not interchangeable between manufacturers."
+      ],
+      "nextSteps": [
+        "Apply the protection schedule to the cable and voltage-drop lesson.",
+        "Carry the component ratings into the drawings lesson.",
+        "Audit a real installation using the practical exercise."
+      ]
+    },
+    {
+      "id": "pvpc-b11",
+      "type": "competencyEvidence",
+      "heading": "11. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.3",
+          "objectiveIds": [
+            "pvpc-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Overcurrent, short-circuit and earth-fault protection."
+        },
+        {
+          "competencyId": "C2.8",
+          "objectiveIds": [
+            "pvpc-obj3",
+            "pvpc-obj4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Enclosure and connector selection by environment and rating."
+        },
+        {
+          "competencyId": "C4.3",
+          "objectiveIds": [
+            "pvpc-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Component scheduling and inspection."
+        }
+      ]
+    },
+    {
+      "id": "pvpc-b12",
+      "type": "references",
+      "heading": "12. References",
+      "items": [
+        {
+          "id": "SRC-01",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62548:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Array protection and isolation context."
+        },
+        {
+          "id": "SRC-04",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364-7-712:2016 — Low-voltage electrical installations — Solar PV power supply systems",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 60364-7-712:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Installation requirements for PV supply systems."
+        },
+        {
+          "id": "SRC-24",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62852:2014 — Connectors for DC application in photovoltaic systems",
+          "publisher": "IEC",
+          "year": "2014",
+          "identifier": "IEC 62852:2014",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "DC connector safety and compatibility."
+        },
+        {
+          "id": "SRC-25",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62930:2017 — Electric cables for photovoltaic systems",
+          "publisher": "IEC",
+          "year": "2017",
+          "identifier": "IEC 62930:2017",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "PV DC cable construction and rating."
+        },
+        {
+          "id": "SRC-26",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60529 — Degrees of protection provided by enclosures (IP code)",
+          "publisher": "IEC",
+          "year": "1989",
+          "identifier": "IEC 60529",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "IP rating interpretation."
+        },
+        {
+          "id": "SRC-31",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60947-3:2015 — Low-voltage switchgear — Switches, disconnectors and fuse-combination units",
+          "publisher": "IEC",
+          "year": "2015",
+          "identifier": "IEC 60947-3",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "DC isolator selection."
+        },
+        {
+          "id": "SRC-32",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60269 — Low-voltage fuses",
+          "publisher": "IEC",
+          "year": "Current",
+          "identifier": "IEC 60269",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Fuse selection and DC application."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-01",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62548:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Array protection."
+    },
+    {
+      "id": "SRC-24",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62852:2014 — Connectors for DC application in photovoltaic systems",
+      "publisher": "IEC",
+      "year": "2014",
+      "identifier": "IEC 62852:2014",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "DC connectors."
+    },
+    {
+      "id": "SRC-25",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62930:2017 — Electric cables for photovoltaic systems",
+      "publisher": "IEC",
+      "year": "2017",
+      "identifier": "IEC 62930:2017",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "PV cable."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201. All ratings are illustrative.",
+    "synthesis": [
+      "The fuse selection worked example uses a 1.25 engineering margin, stated as such.",
+      "The component schedule is an illustrative example, not a real design."
+    ],
+    "verificationNotes": [
+      "Final component selection must be checked against the applicable standards and the manufacturer's datasheets.",
+      "RCD type for PV inverters must be confirmed with the manufacturer."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "A protective device rating must be coordinated with the conductor ampacity: Ib ≤ In ≤ Iz.",
+      "DC arcs are harder to extinguish than AC arcs because the current does not cross zero.",
+      "Connector compatibility is type-specific and not interchangeable between manufacturers.",
+      "SPD protection improves with shorter lead lengths."
+    ],
+    "educationalModels": [
+      "The 1.25 margin on Isc is an engineering allowance, not a quoted clause.",
+      "IP ratings are interpreted by their two digits, not by marketing terms.",
+      "Cable ampacity is treated as a tabulated value modified by scalar derating factors."
+    ],
+    "illustrativeData": [
+      "All ratings and component values are illustrative.",
+      "The component schedule uses illustrative values."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Protection and isolation requirements are set by IEC 62548 and IEC 60364-7-712; the standards govern."
+    ]
+  }
+}

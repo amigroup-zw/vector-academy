@@ -1,0 +1,764 @@
+{
+  "id": "pv-solar-geometry",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m1",
+  "title": "Solar Geometry, Sun Path and Shading Geometry",
+  "subtitle": "Predicting where the sun will be, and using that prediction to place and space an array",
+  "estimatedMinutes": 90,
+  "prerequisites": [
+    "Solar Irradiance, Irradiation and the Solar Resource"
+  ],
+  "objectives": [
+    {
+      "id": "pvg-obj1",
+      "statement": "Use latitude, declination, hour angle and solar time to locate the sun for a site and date.",
+      "kind": "do"
+    },
+    {
+      "id": "pvg-obj2",
+      "statement": "Calculate solar altitude and azimuth and relate them to the angle of incidence on a tilted surface.",
+      "kind": "do"
+    },
+    {
+      "id": "pvg-obj3",
+      "statement": "Design row spacing and distinguish near shading from far shading.",
+      "kind": "do"
+    },
+    {
+      "id": "pvg-obj4",
+      "statement": "Evaluate the effect of tilt and azimuth on annual irradiation and explain the trade-offs.",
+      "kind": "know"
+    },
+    {
+      "id": "pvg-obj5",
+      "statement": "Interpret a site shadow survey and justify a layout and mitigation decision.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvg-b01",
+      "type": "explanation",
+      "heading": "1. Why geometry is an engineering input, not a diagram",
+      "paragraphs": [
+        "The output of a PV array is set by the irradiance that actually reaches the modules, and that irradiance depends on the angle between the module plane and the sun. Geometry therefore decides three commercial quantities: how much energy the array collects over a year, how much roof or land area is wasted in row spacing, and whether an obstruction will shade the array during the hours that matter.",
+        "A designer who does not calculate solar position can still copy a rule of thumb, but cannot defend it when the site is constrained. This lesson builds the calculation from latitude and date, then applies it to tilt selection, row spacing and a shadow survey. The equations are the standard spherical-trigonometry relationships used in solar engineering; the engineering judgement is in choosing the design case."
+      ],
+      "keyPoints": [
+        "Latitude and date determine the noon altitude; time of day determines the hour angle.",
+        "The winter solstice is normally the shading design case because the sun is lowest.",
+        "Tilt is a compromise between annual yield, winter yield, self-cleaning and wind loading.",
+        "A shading survey is evidence: record the obstruction, the time, the sun position and the affected modules."
+      ]
+    },
+    {
+      "id": "pvg-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Latitude",
+          "symbol": "φ",
+          "unit": "°",
+          "meaning": "Angular distance north or south of the equator; Harare is approximately −17.8°."
+        },
+        {
+          "term": "Declination",
+          "symbol": "δ",
+          "unit": "°",
+          "meaning": "Angular position of the sun relative to the equatorial plane at solar noon; varies seasonally between about ±23.45°."
+        },
+        {
+          "term": "Hour angle",
+          "symbol": "ω",
+          "unit": "°",
+          "meaning": "Angular displacement of the sun from solar noon: −15° per hour before noon, +15° per hour after."
+        },
+        {
+          "term": "Solar altitude",
+          "symbol": "α",
+          "unit": "°",
+          "meaning": "Angle of the sun above the horizontal."
+        },
+        {
+          "term": "Solar azimuth",
+          "symbol": "γs",
+          "unit": "°",
+          "meaning": "Compass direction of the sun, measured from north (or south, depending on convention); state the convention."
+        },
+        {
+          "term": "Surface tilt",
+          "symbol": "β",
+          "unit": "°",
+          "meaning": "Angle of the module plane above the horizontal."
+        },
+        {
+          "term": "Surface azimuth",
+          "symbol": "γ",
+          "unit": "°",
+          "meaning": "Compass direction the module surface faces."
+        },
+        {
+          "term": "Angle of incidence",
+          "symbol": "θ",
+          "unit": "°",
+          "meaning": "Angle between the sun ray and the normal to the module surface; cos θ scales the beam component."
+        },
+        {
+          "term": "Solar time",
+          "symbol": "—",
+          "unit": "h",
+          "meaning": "Time based on the sun's apparent motion, not clock time; differs from local clock time by longitude and the equation of time."
+        }
+      ]
+    },
+    {
+      "id": "pvg-b03",
+      "type": "equation",
+      "heading": "3. Solar declination",
+      "symbol": "δ",
+      "expression": "δ = 23.45° × sin[360° × (284 + n) / 365]",
+      "unit": "°",
+      "description": "Approximate declination for day number n of the year (n = 1 on 1 January). The approximation is accurate to a few tenths of a degree, which is adequate for shading layout but not for precision solar-position software.",
+      "assumptions": [
+        "The Earth's orbit is treated as circular for this approximation.",
+        "n is the day of the year in local standard time.",
+        "Leap years shift the result by about one day near the end of the year."
+      ]
+    },
+    {
+      "id": "pvg-b04",
+      "type": "equation",
+      "heading": "4. Solar altitude at any time",
+      "symbol": "α",
+      "expression": "sin α = sin φ sin δ + cos φ cos δ cos ω",
+      "unit": "°",
+      "kind": "relationship",
+      "description": "The solar altitude for latitude φ, declination δ and hour angle ω. At solar noon ω = 0, giving sin α = sin φ sin δ + cos φ cos δ = cos(φ − δ), so α = 90° − |φ − δ|.",
+      "assumptions": [
+        "A spherical Earth and a point sun.",
+        "No refraction correction; near the horizon, refraction raises the apparent sun by about 0.5°.",
+        "Longitude and the equation of time are handled separately when converting clock time to solar time."
+      ]
+    },
+    {
+      "id": "pvg-b05",
+      "type": "diagram",
+      "kind": "solar-geometry",
+      "heading": "5. The geometry on a tilted surface",
+      "caption": "Beam irradiance on a tilted module is reduced by cos θ, where θ is the angle between the sun ray and the module normal.",
+      "description": "The diagram shows the horizontal plane, the tilted module plane, solar altitude α, tilt β and angle of incidence θ. Only the beam component is shown; diffuse and ground-reflected components are treated separately in the irradiance lesson.",
+      "annotations": [
+        "θ = 0 means the sun is normal to the module: maximum beam irradiance.",
+        "At θ = 90° the beam is parallel to the surface and contributes nothing.",
+        "A due-north array in the southern hemisphere has γ = 0° (north-facing) and γs measured consistently."
+      ]
+    },
+    {
+      "id": "pvg-b06",
+      "type": "workedExample",
+      "heading": "6. Worked example: noon altitude in Harare on the June solstice",
+      "given": [
+        {
+          "label": "Latitude of Harare",
+          "value": "φ = −17.83°"
+        },
+        {
+          "label": "Day number for 21 June",
+          "value": "n = 172"
+        },
+        {
+          "label": "Hour angle at solar noon",
+          "value": "ω = 0°"
+        }
+      ],
+      "unknown": "Solar altitude α at solar noon.",
+      "method": [
+        "Calculate declination: δ = 23.45 × sin[360 × (284 + 172) / 365].",
+        "360 × 456 / 365 = 449.75°; subtract 360° to obtain 89.75°.",
+        "sin 89.75° ≈ 1.000, so δ ≈ 23.45°.",
+        "At noon, α = 90° − |φ − δ| = 90° − |−17.83° − 23.45°|.",
+        "|−41.28°| = 41.28°, so α = 48.72°."
+      ],
+      "result": "α = 48.7° above the horizon at solar noon on 21 June.",
+      "unitCheck": "Angles in degrees; the inverse-sine result is an angle, not a ratio.",
+      "assumptions": [
+        "The site is at the stated latitude; a nearby site may differ by a fraction of a degree.",
+        "Solar noon is used, so the hour angle is zero.",
+        "Refraction and the finite solar disc are neglected for layout purposes."
+      ],
+      "limitations": [
+        "A real shading survey must use the actual obstruction geometry, not only the noon altitude.",
+        "Clock time differs from solar time; the difference must be applied before comparing with a site visit."
+      ],
+      "selfExplanationPrompt": "Why does the June solstice give the lowest noon sun in Harare, while it gives the highest noon sun in London?"
+    },
+    {
+      "id": "pvg-b07",
+      "type": "equation",
+      "heading": "7. Angle of incidence on a tilted plane",
+      "symbol": "θ",
+      "expression": "cos θ = sin α cos β + cos α sin β cos(γs − γ)",
+      "unit": "°",
+      "description": "A compact form for the angle of incidence, using solar altitude and azimuth and the surface tilt and azimuth. When the surface faces the sun directly (γ = γs) and is tilted to the zenith angle (β = 90° − α), cos θ = 1 and the beam is normal to the surface.",
+      "assumptions": [
+        "γs and γ use the same azimuth convention and sign.",
+        "The surface is plane; a curved or tracking surface needs a different treatment.",
+        "Only the beam component is described; diffuse and albedo components are added separately."
+      ],
+      "steps": [
+        "Resolve the sun vector into a vertical component (sin α) and a horizontal component (cos α).",
+        "Project the horizontal component onto the surface normal using the azimuth difference.",
+        "Add the vertical projection onto the tilted normal.",
+        "The dot product of the sun unit vector and the surface normal gives cos θ."
+      ]
+    },
+    {
+      "id": "pvg-b08",
+      "type": "workedExample",
+      "heading": "8. Worked example: beam irradiance on a 20° north-facing array",
+      "given": [
+        {
+          "label": "Direct normal irradiance (DNI)",
+          "value": "800 W/m²"
+        },
+        {
+          "label": "Solar altitude",
+          "value": "α = 48.7°"
+        },
+        {
+          "label": "Surface tilt",
+          "value": "β = 20°"
+        },
+        {
+          "label": "Surface azimuth equals solar azimuth",
+          "value": "γs − γ = 0°"
+        }
+      ],
+      "unknown": "Beam irradiance on the module plane, Gb.",
+      "method": [
+        "cos θ = sin(48.7°) cos(20°) + cos(48.7°) sin(20°) cos(0°).",
+        "sin 48.7° = 0.751; cos 20° = 0.940; product = 0.706.",
+        "cos 48.7° = 0.660; sin 20° = 0.342; product = 0.226.",
+        "cos θ = 0.706 + 0.226 = 0.932.",
+        "Gb = DNI × cos θ = 800 × 0.932 = 745.6 W/m²."
+      ],
+      "result": "Gb ≈ 746 W/m² on the module plane.",
+      "unitCheck": "W/m² × dimensionless cosine = W/m².",
+      "assumptions": [
+        "The array faces the sun in azimuth; a real array is fixed and the azimuth difference varies through the day.",
+        "No shading and no diffuse component are included.",
+        "DNI is the beam component normal to the sun ray, not the horizontal global irradiance."
+      ],
+      "limitations": [
+        "A full plane-of-array irradiance model adds diffuse sky and ground-reflected components.",
+        "Transposition models differ; state which one is used in a design report."
+      ]
+    },
+    {
+      "id": "pvg-b09",
+      "type": "diagram",
+      "kind": "pv-shading-geometry",
+      "heading": "9. Row spacing and near shading",
+      "caption": "Inter-row spacing is set from the collector height and the lowest design solar altitude; near obstructions need a separate shadow survey.",
+      "description": "The diagram shows two rows, the collector height h, the row spacing d and the solar altitude α. The winter-solstice noon altitude is normally used for the spacing calculation, with an additional allowance for the sun's finite disc and for terrain.",
+      "annotations": [
+        "Shadow length on the ground ≈ h / tan α.",
+        "Shading before 09:00 and after 15:00 is often accepted because the irradiance is low; state the acceptance criterion.",
+        "Near shading from a chimney or tree is not solved by row spacing; it requires layout or removal."
+      ]
+    },
+    {
+      "id": "pvg-b10",
+      "type": "workedExample",
+      "heading": "10. Worked example: minimum row spacing",
+      "given": [
+        {
+          "label": "Collector height above ground",
+          "value": "h = 1.5 m"
+        },
+        {
+          "label": "Design solar altitude (winter noon)",
+          "value": "α = 48.7°"
+        },
+        {
+          "label": "Allowance for the solar disc and survey error",
+          "value": "0.3 m"
+        }
+      ],
+      "unknown": "Minimum row spacing d so that the front row does not shade the row behind at noon.",
+      "method": [
+        "Shadow length L = h / tan α.",
+        "tan 48.7° = 1.139.",
+        "L = 1.5 / 1.139 = 1.317 m.",
+        "Add the allowance: d = 1.317 + 0.3 = 1.617 m."
+      ],
+      "result": "d ≈ 1.62 m between the back of one row and the front of the next.",
+      "unitCheck": "m / dimensionless = m.",
+      "assumptions": [
+        "Flat ground and a row running east–west.",
+        "The design case is solar noon at the winter solstice; a stricter criterion (e.g. 09:00) gives a longer spacing.",
+        "The collector height is the highest point of the tilted module above the ground, not the module length."
+      ],
+      "limitations": [
+        "On sloping ground the effective height and spacing change.",
+        "Wind loading and maintenance access may require more space than shading alone.",
+        "The calculation gives the geometric onset of shading, not the energy loss; a yield model is needed for that."
+      ]
+    },
+    {
+      "id": "pvg-b11",
+      "type": "table",
+      "heading": "11. Design cases for a southern-hemisphere site",
+      "caption": "Noon solar altitude for Harare (φ ≈ −17.8°) on the 21st of selected months, using α = 90° − |φ − δ|. Values are calculated, not measured.",
+      "columns": [
+        "Date",
+        "Approximate declination δ",
+        "Noon altitude α",
+        "Design relevance"
+      ],
+      "rows": [
+        [
+          "21 June",
+          "+23.4° (northern solstice)",
+          "48.7°",
+          "Lowest noon sun: shading design case"
+        ],
+        [
+          "21 September",
+          "0° (equinox)",
+          "72.2°",
+          "Average condition"
+        ],
+        [
+          "21 December",
+          "−23.4° (southern solstice)",
+          "84.4°",
+          "Highest sun, slightly south of zenith: check overhead and rear-row shading"
+        ],
+        [
+          "21 March",
+          "0° (equinox)",
+          "72.2°",
+          "Average condition"
+        ]
+      ],
+      "source": "Calculated from the declination approximation in this lesson; latitude from the site coordinates.",
+      "illustrative": false
+    },
+    {
+      "id": "pvg-b12",
+      "type": "misconceptions",
+      "heading": "12. Common misconceptions",
+      "items": [
+        {
+          "claim": "A north-facing array at 20° tilt collects the same energy all year in Zimbabwe.",
+          "correction": "The sun's declination changes by about 47° over the year, so the incidence angle and the diffuse/beam split change. Annual yield is reasonably stable, but the seasonal distribution is not, and winter performance is lower."
+        },
+        {
+          "claim": "Shading only matters at noon.",
+          "correction": "Shading before and after noon can be more damaging per unit irradiance because it affects the whole string and can activate bypass diodes; the design case must be chosen from the site's obstruction geometry and the accepted loss."
+        },
+        {
+          "claim": "Row spacing is a fixed multiple of module height.",
+          "correction": "The required spacing depends on latitude, the design solar altitude, the collector height and the accepted shading loss. A fixed rule is not a calculation."
+        }
+      ]
+    },
+    {
+      "id": "pvg-b13",
+      "type": "questionSet",
+      "heading": "13. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvg-q1",
+          "question": "At solar noon, which expression gives the solar altitude?",
+          "options": [
+            "α = 90° − |φ − δ|",
+            "α = 90° + |φ + δ|",
+            "α = φ − δ",
+            "α = 23.45° − φ"
+          ],
+          "correctIndex": 0,
+          "explanation": "At noon ω = 0, so sin α = cos(φ − δ), which gives α = 90° − |φ − δ|.",
+          "hints": [
+            "Start from the general altitude equation and set ω = 0.",
+            "cos(φ − δ) = sin(90° − |φ − δ|)."
+          ],
+          "misconceptions": {
+            "1": "Adding the latitude and declination gives the zenith angle, not the altitude.",
+            "2": "The difference φ − δ is an angle on the celestial sphere, not the altitude itself."
+          },
+          "assesses": [
+            "pvg-obj1",
+            "pvg-obj2"
+          ],
+          "cognitiveLevel": "understanding",
+          "secondTier": "Explain why the absolute value is needed in the noon expression."
+        },
+        {
+          "id": "pvg-q2",
+          "question": "In Harare (φ ≈ −17.8°), on which date is the noon sun lowest?",
+          "options": [
+            "21 December",
+            "21 March",
+            "21 June",
+            "It is the same on every date"
+          ],
+          "correctIndex": 2,
+          "explanation": "In the southern hemisphere the June solstice has the sun farthest north, so the noon altitude is lowest: 90° − |−17.8° − 23.4°| ≈ 48.7°.",
+          "hints": [
+            "The declination is about +23.4° in June.",
+            "A southern-hemisphere site is farthest from the sun when declination is positive."
+          ],
+          "misconceptions": {
+            "0": "December is the southern summer, so the noon sun is highest, not lowest.",
+            "1": "At the equinox the noon altitude is about 72°, not the minimum."
+          },
+          "assesses": [
+            "pvg-obj1",
+            "pvg-obj4"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvg-q3",
+          "question": "A module is tilted 20° and faces 30° west of north. The sun is due north at altitude 50°. Which change reduces the angle of incidence most?",
+          "options": [
+            "Rotate the module to face due north and increase the tilt to 40°",
+            "Rotate the module to face due north only",
+            "Increase the tilt to 30° only",
+            "None: the angle of incidence is independent of surface azimuth"
+          ],
+          "correctIndex": 0,
+          "explanation": "The sun's zenith angle is 40°, so a surface normal at 40° tilt facing due north is aligned with the sun (θ ≈ 0). Correcting only the azimuth removes the 30° azimuth error; correcting only the tilt leaves the azimuth error in place. Correcting both gives the largest reduction.",
+          "hints": [
+            "The normal-incidence tilt is 90° − α.",
+            "The azimuth difference and the tilt error both contribute to θ."
+          ],
+          "misconceptions": {
+            "1": "Aligning azimuth removes one component of the error but leaves a 20° tilt error.",
+            "2": "Changing tilt alone leaves the 30° azimuth error.",
+            "3": "The azimuth difference is an explicit term in the cos θ expression."
+          },
+          "assesses": [
+            "pvg-obj2"
+          ],
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "pvg-q4",
+          "question": "Row spacing is calculated with the winter-solstice noon altitude. What is the main consequence of using the summer-solstice altitude instead?",
+          "options": [
+            "Rows are spaced too far apart and land is wasted",
+            "Rows are spaced too close and winter yield is reduced by shading",
+            "The array tilt changes automatically",
+            "The inverter window is exceeded"
+          ],
+          "correctIndex": 1,
+          "explanation": "The summer sun is higher, so the calculated shadow is shorter and the spacing is too small for winter, when shading is worst.",
+          "hints": [
+            "A higher sun casts a shorter shadow.",
+            "The winter case is the limiting case in the southern hemisphere."
+          ],
+          "misconceptions": {
+            "0": "Using the summer altitude underestimates the shadow, so the spacing is too small, not too large.",
+            "2": "Tilt is a separate design decision; spacing does not change it."
+          },
+          "assesses": [
+            "pvg-obj3"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvg-q5",
+          "question": "A site survey shows a tree shading the array from 16:00 to 17:00 in winter. What is the most defensible next step?",
+          "options": [
+            "Ignore it because it is late in the day",
+            "Estimate the energy loss with a shading model and compare it with the cost of removal or relocation",
+            "Increase the inverter size to compensate",
+            "Remove the tree without further assessment"
+          ],
+          "correctIndex": 1,
+          "explanation": "The decision requires an energy-loss estimate and a cost comparison. Late-day shading may be tolerable, but that is a conclusion to be demonstrated, not assumed.",
+          "hints": [
+            "Shading loss is an energy quantity, not a yes/no condition.",
+            "Compare the loss with the cost and the risk of each mitigation."
+          ],
+          "misconceptions": {
+            "0": "Late-day irradiance is lower, but the loss is not automatically negligible; it must be quantified.",
+            "2": "Inverter sizing does not recover energy lost before generation."
+          },
+          "assesses": [
+            "pvg-obj3",
+            "pvg-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What evidence would you record to support your recommendation?"
+        }
+      ]
+    },
+    {
+      "id": "pvg-b14",
+      "type": "openResponse",
+      "heading": "14. Engineering response: interpret a shadow survey",
+      "prompt": "A proposed 8 kWp roof array in Harare faces north at 18° tilt. A neighbouring building casts a shadow across the lower two rows from 07:30 to 09:00 between May and August. The owner wants the full array. Explain how you would quantify the loss, what layout options you would compare, and what you would recommend. State the assumptions and the evidence you would record.",
+      "assesses": [
+        "pvg-obj5",
+        "pvg-obj3",
+        "pvg-obj4"
+      ],
+      "criteria": [
+        "Uses solar position and obstruction geometry rather than a rule of thumb",
+        "Quantifies the shaded fraction and the months/hours affected",
+        "Compares at least two layout or mitigation options with their energy and cost consequences",
+        "States assumptions and the limits of the estimate",
+        "Records survey evidence (time, sun position, photographs, affected modules)"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvg-b15",
+      "type": "practical",
+      "heading": "15. Site activity: sun-path and shadow survey",
+      "objective": "Record the solar geometry of a real site well enough to support a layout decision.",
+      "steps": [
+        "Record the site latitude and longitude and the date and clock time of the survey.",
+        "Measure the roof azimuth and pitch with a compass and inclinometer; record the measurement uncertainty.",
+        "Identify every obstruction within the solar window and record its height, distance and bearing.",
+        "At three times of day, photograph the shadow and note which modules or roof areas are affected.",
+        "Plot the obstruction on a sun-path diagram for the site latitude.",
+        "Estimate the shaded fraction for the winter design case and state the method used."
+      ],
+      "safety": [
+        "Do not access a roof without a documented fall-protection plan and a competent supervisor.",
+        "Keep clear of overhead lines and do not use a metal tape near live conductors.",
+        "Record weather conditions; a survey in cloud does not show the beam shadow."
+      ],
+      "evidence": [
+        "Site sketch with north arrow, azimuth, tilt and obstruction dimensions",
+        "Photographs with timestamps",
+        "Sun-path plot and shaded-fraction estimate",
+        "Assumptions and limitations note"
+      ],
+      "predictions": [
+        "Predict which hour and month will be worst before plotting the sun path.",
+        "Predict whether the obstruction affects the whole array or only the lower rows."
+      ],
+      "acceptanceCriteria": [
+        "Azimuth recorded to within ±5° and tilt to within ±2°",
+        "Every obstruction that can shade the array between 09:00 and 15:00 is recorded",
+        "The shaded-fraction estimate states its method and uncertainty"
+      ]
+    },
+    {
+      "id": "pvg-b16",
+      "type": "summary",
+      "heading": "16. Summary",
+      "points": [
+        "Solar position is calculable from latitude, declination and hour angle; it is not a matter of judgement.",
+        "The winter solstice is normally the shading design case in the southern hemisphere.",
+        "Tilt and azimuth change the angle of incidence and therefore the beam irradiance.",
+        "Row spacing follows from collector height and the design solar altitude, with an explicit acceptance criterion.",
+        "A shadow survey must record geometry, time and evidence, not just an impression."
+      ],
+      "nextSteps": [
+        "Complete the shadow survey activity for a real site.",
+        "Carry the winter design altitude into the site assessment and array layout lessons.",
+        "Use the design studio to test how tilt and row spacing change the energy estimate."
+      ]
+    },
+    {
+      "id": "pvg-b17",
+      "type": "competencyEvidence",
+      "heading": "17. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "pvg-obj1",
+            "pvg-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Trigonometric solar-position calculation with units."
+        },
+        {
+          "competencyId": "C4.3",
+          "objectiveIds": [
+            "pvg-obj3",
+            "pvg-obj5"
+          ],
+          "evidenceType": "simulated",
+          "note": "Shading survey and layout decision; physical survey requires supervision."
+        },
+        {
+          "competencyId": "C8.3",
+          "objectiveIds": [
+            "pvg-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Written technical recommendation with assumptions."
+        }
+      ]
+    },
+    {
+      "id": "pvg-b18",
+      "type": "references",
+      "heading": "18. References",
+      "items": [
+        {
+          "id": "PVG-REF-01",
+          "author": "Duffie, J.A. & Beckman, W.A.",
+          "title": "Solar Engineering of Thermal Processes",
+          "edition": "4th ed.",
+          "publisher": "Wiley",
+          "year": "2013",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "Solar position, declination, hour angle and angle of incidence relationships."
+        },
+        {
+          "id": "PVG-REF-02",
+          "author": "Honsberg, C. & Bowden, S.",
+          "title": "PVEducation — Motion of the Sun and Solar Radiation on a Tilted Surface",
+          "publisher": "PVEducation.org",
+          "year": "n.d.",
+          "url": "https://www.pveducation.org/pvcdrom/properties-of-sunlight/suns-position",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "verified": "retrieved",
+          "accessed": "2026-11-16",
+          "supports": "Declination, solar time, altitude and tilted-surface irradiance."
+        },
+        {
+          "id": "PVG-REF-03",
+          "author": "National Renewable Energy Laboratory",
+          "title": "Solar Position Algorithm and PVWatts documentation",
+          "publisher": "NREL",
+          "year": "2024",
+          "url": "https://pvwatts.nrel.gov/",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "verified": "retrieved",
+          "accessed": "2026-11-16",
+          "supports": "Solar position and plane-of-array irradiance modelling practice."
+        },
+        {
+          "id": "PVG-REF-04",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62548:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Design requirements context for array layout and shading; clause details must be read in the purchased standard."
+        },
+        {
+          "id": "PVG-REF-05",
+          "author": "Meteorological Services Department, Zimbabwe",
+          "title": "National climate and solar radiation data",
+          "publisher": "MSD Zimbabwe",
+          "year": "n.d.",
+          "url": "https://www.weather.co.zw/",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "verified": "title-verified",
+          "accessed": "2026-11-16",
+          "supports": "Local climate context; site-specific resource data must be requested from the Department."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "PVG-REF-01",
+      "author": "Duffie, J.A. & Beckman, W.A.",
+      "title": "Solar Engineering of Thermal Processes",
+      "edition": "4th ed.",
+      "publisher": "Wiley",
+      "year": "2013",
+      "sourceType": "textbook",
+      "access": "library",
+      "verified": "title-verified",
+      "supports": "Solar position and angle of incidence."
+    },
+    {
+      "id": "PVG-REF-02",
+      "author": "Honsberg, C. & Bowden, S.",
+      "title": "PVEducation — Motion of the Sun and Solar Radiation on a Tilted Surface",
+      "publisher": "PVEducation.org",
+      "year": "n.d.",
+      "url": "https://www.pveducation.org/pvcdrom/properties-of-sunlight/suns-position",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "verified": "retrieved",
+      "accessed": "2026-11-16",
+      "supports": "Solar geometry relationships."
+    },
+    {
+      "id": "PVG-REF-03",
+      "author": "National Renewable Energy Laboratory",
+      "title": "Solar Position Algorithm and PVWatts documentation",
+      "publisher": "NREL",
+      "year": "2024",
+      "url": "https://pvwatts.nrel.gov/",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "verified": "retrieved",
+      "accessed": "2026-11-16",
+      "supports": "Solar position modelling practice."
+    },
+    {
+      "id": "PVG-REF-04",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62548:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Array design requirements context."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for the Solar PV Engineering and Installation programme from standard solar-engineering relationships and cited references. Numerical examples are calculated by the author, not copied from a source.",
+    "synthesis": [
+      "Worked examples use Harare coordinates and a winter-solstice design case to make the method locally relevant.",
+      "The distinction between geometric shading onset and energy loss is made explicit because the two are often conflated."
+    ],
+    "verificationNotes": [
+      "Standards editions are recorded by title and year; clause-level requirements must be checked against the purchased standard before being used as a compliance claim.",
+      "Zimbabwean site data should be confirmed with the Meteorological Services Department for a real project."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Solar declination varies seasonally between approximately ±23.45°.",
+      "The solar altitude at noon is 90° − |latitude − declination|.",
+      "Beam irradiance on a plane is proportional to cos θ, the angle of incidence."
+    ],
+    "educationalModels": [
+      "Spherical-Earth point-sun geometry with a sinusoidal declination approximation.",
+      "Row spacing from h/tan α with an explicit allowance for the solar disc and survey error."
+    ],
+    "illustrativeData": [
+      "The worked examples use Harare latitude and hypothetical heights and irradiance; they are teaching values, not site measurements."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Shading and array layout are design considerations under IEC 62548; the standard itself must be consulted for binding requirements."
+    ]
+  }
+}

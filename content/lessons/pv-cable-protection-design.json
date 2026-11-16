@@ -1,0 +1,715 @@
+{
+  "id": "pv-cable-protection-design",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m7",
+  "title": "Cable Sizing, Voltage Drop and Protection Coordination",
+  "subtitle": "Selecting conductors and coordinating protective devices from current, method and voltage drop",
+  "estimatedMinutes": 100,
+  "prerequisites": [
+    "Battery Bank and Charge Controller Sizing"
+  ],
+  "objectives": [
+    {
+      "id": "pvc-obj1",
+      "statement": "Select cable cross-section from current, installation method and derating.",
+      "kind": "do"
+    },
+    {
+      "id": "pvc-obj2",
+      "statement": "Calculate two-wire DC and three-phase AC voltage drop.",
+      "kind": "do"
+    },
+    {
+      "id": "pvc-obj3",
+      "statement": "Select string and array overcurrent protection.",
+      "kind": "do"
+    },
+    {
+      "id": "pvc-obj4",
+      "statement": "Coordinate protection ratings with cable ampacity.",
+      "kind": "do"
+    },
+    {
+      "id": "pvc-obj5",
+      "statement": "Produce a cable and protection schedule.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvc-b01",
+      "type": "explanation",
+      "heading": "1. Cable sizing is a chain of inequalities, not a table lookup",
+      "paragraphs": [
+        "A cable must carry the design current without overheating, and the voltage drop across it must be small enough that the equipment at the far end still operates. These two requirements are expressed as a chain of inequalities: the design current Ib must be less than or equal to the protective device rating In, which must be less than or equal to the derated cable ampacity Iz. The voltage drop is then checked separately against the design target. Each step uses a different input and a different source of data, and the cable size is the smallest size that satisfies all of them.",
+        "This lesson works through the selection sequence, the derating factors, the DC and AC voltage-drop equations, the protection coordination and the schedule that records the result. The voltage-drop equations are the same as those in the platform's Design Studio, so a learner can reproduce every number."
+      ],
+      "keyPoints": [
+        "Ib ≤ In ≤ Iz is the coordination chain.",
+        "Derating converts tabulated ampacity into installed ampacity.",
+        "DC voltage drop uses a factor of 2 for the go-and-return path.",
+        "Three-phase AC voltage drop uses √3 and the line current.",
+        "The cable schedule is the design record."
+      ]
+    },
+    {
+      "id": "pvc-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Design current",
+          "symbol": "Ib",
+          "unit": "A",
+          "meaning": "The current the conductor must carry in normal service."
+        },
+        {
+          "term": "Protective device rating",
+          "symbol": "In",
+          "unit": "A",
+          "meaning": "The rated current of the fuse or breaker."
+        },
+        {
+          "term": "Tabulated ampacity",
+          "symbol": "It",
+          "unit": "A",
+          "meaning": "The current-carrying capacity from the manufacturer's table."
+        },
+        {
+          "term": "Derated ampacity",
+          "symbol": "Iz",
+          "unit": "A",
+          "meaning": "The tabulated ampacity multiplied by the derating factors."
+        },
+        {
+          "term": "Voltage drop",
+          "symbol": "ΔV",
+          "unit": "V",
+          "meaning": "The voltage lost in the conductor."
+        },
+        {
+          "term": "Resistivity",
+          "symbol": "ρ",
+          "unit": "Ω·mm²/m",
+          "meaning": "The resistance per unit length of a conductor of unit cross-section."
+        },
+        {
+          "term": "Loop resistance",
+          "symbol": "R_loop",
+          "unit": "Ω",
+          "meaning": "The resistance of the outgoing and return conductors together."
+        }
+      ]
+    },
+    {
+      "id": "pvc-b03",
+      "type": "equation",
+      "heading": "3. DC two-wire voltage drop",
+      "symbol": "ΔV",
+      "expression": "R_loop = 2 × ρ × L / A ;   ΔV = I × R_loop ;   ΔV% = 100 × ΔV / V_system",
+      "unit": "V",
+      "description": "The factor 2 accounts for the outgoing and return conductors. This is the equation used by engine/pvDesign.ts (voltageDrop).",
+      "assumptions": [
+        "The conductor temperature is reflected in the resistivity (copper ≈ 0.0225 Ω·mm²/m at 70 °C).",
+        "The current is the design current, not the fault current.",
+        "The length is the one-way route length."
+      ],
+      "kind": "relationship"
+    },
+    {
+      "id": "pvc-b04",
+      "type": "equation",
+      "heading": "4. AC voltage drop",
+      "symbol": "ΔV",
+      "expression": "Single-phase: ΔV = 2 × I × L × (R cos φ + X sin φ) ;   Three-phase (balanced): ΔV = √3 × I × L × (R cos φ + X sin φ)",
+      "unit": "V",
+      "description": "R and X are the resistance and reactance per unit length of the conductor. The two expressions differ by the factor 2 versus √3 and must not be interchanged.",
+      "assumptions": [
+        "Balanced three-phase load; an unbalanced load needs per-phase analysis.",
+        "R and X are at the operating temperature.",
+        "The power factor of the load is used, not the inverter's."
+      ],
+      "kind": "relationship"
+    },
+    {
+      "id": "pvc-b05",
+      "type": "diagram",
+      "kind": "pv-cable-routing",
+      "heading": "5. Cable routing",
+      "caption": "Cable routing, support and segregation affect both ampacity and voltage drop.",
+      "description": "The figure shows DC cable routing from the array to the inverter, with support intervals, segregation and bend radius.",
+      "annotations": [
+        "Support intervals follow the cable type and the installation method.",
+        "DC and AC cables are segregated.",
+        "Cables are kept clear of sharp edges and hot surfaces."
+      ]
+    },
+    {
+      "id": "pvc-b06",
+      "type": "workedExample",
+      "heading": "6. Worked example: DC voltage drop",
+      "given": [
+        {
+          "label": "String current",
+          "value": "I = 13.2 A"
+        },
+        {
+          "label": "One-way length",
+          "value": "L = 38 m"
+        },
+        {
+          "label": "Cable cross-section",
+          "value": "A = 6 mm²"
+        },
+        {
+          "label": "Resistivity (copper, 70 °C)",
+          "value": "ρ = 0.0225 Ω·mm²/m"
+        },
+        {
+          "label": "System voltage",
+          "value": "V = 600 V"
+        }
+      ],
+      "unknown": "Voltage drop in volts and percent.",
+      "method": [
+        "R_loop = 2 × 0.0225 × 38 / 6 = 0.285 Ω.",
+        "ΔV = 13.2 × 0.285 = 3.76 V.",
+        "ΔV% = 100 × 3.76 / 600 = 0.63%.",
+        "For 4 mm²: R_loop = 2 × 0.0225 × 38 / 4 = 0.4275 Ω; ΔV = 5.64 V; ΔV% = 0.94%."
+      ],
+      "result": "6 mm² gives 0.63%; 4 mm² gives 0.94%.",
+      "unitCheck": "Ω·mm²/m × m / mm² = Ω; A × Ω = V; V / V = %.",
+      "assumptions": [
+        "Resistivity is for copper at 70 °C.",
+        "The current is the string current at maximum power.",
+        "The length is the one-way route length."
+      ],
+      "limitations": [
+        "Temperature above 70 °C raises the resistivity.",
+        "Connector and termination resistances are not included.",
+        "The design target (typically 1–2% DC) is a design choice, not a quoted regulation."
+      ]
+    },
+    {
+      "id": "pvc-b07",
+      "type": "workedExample",
+      "heading": "7. Worked example: three-phase AC voltage drop",
+      "given": [
+        {
+          "label": "Power",
+          "value": "P = 15 000 W"
+        },
+        {
+          "label": "Line voltage",
+          "value": "Vl = 400 V"
+        },
+        {
+          "label": "Power factor",
+          "value": "cos φ = 0.95"
+        },
+        {
+          "label": "Length",
+          "value": "L = 45 m"
+        },
+        {
+          "label": "Conductor resistance",
+          "value": "R = 2.25 mΩ/m"
+        },
+        {
+          "label": "Conductor reactance",
+          "value": "X = 0.08 mΩ/m"
+        }
+      ],
+      "unknown": "Line current and voltage drop.",
+      "method": [
+        "I = 15 000 / (√3 × 400 × 0.95) = 15 000 / 623.5 = 22.79 A.",
+        "R cos φ = 0.00225 × 0.95 = 0.0021375 Ω/m.",
+        "X sin φ = 0.00008 × 0.312 = 0.0000250 Ω/m.",
+        "Sum = 0.0021625 Ω/m.",
+        "ΔV = √3 × 22.79 × 45 × 0.0021625 = 3.84 V.",
+        "ΔV% = 100 × 3.84 / 400 = 0.96%."
+      ],
+      "result": "Line current 22.8 A; voltage drop 3.84 V (0.96%).",
+      "unitCheck": "W / (V × dimensionless) = A; V × A × m × Ω/m = V.",
+      "assumptions": [
+        "Balanced three-phase load.",
+        "R and X are at operating temperature.",
+        "The power factor of the load is 0.95."
+      ],
+      "limitations": [
+        "Harmonics can raise the true RMS current.",
+        "An unbalanced load needs per-phase analysis.",
+        "The reactance term is small here but matters for long runs."
+      ]
+    },
+    {
+      "id": "pvc-b08",
+      "type": "diagram",
+      "kind": "pv-dc-protection",
+      "heading": "8. Protection coordination",
+      "caption": "String, array and AC protection must be coordinated with cable ampacity.",
+      "description": "The figure shows the protection devices from string to grid, with their ratings.",
+      "annotations": [
+        "String fuse: 1.25 × Isc ≤ rating ≤ module maximum series fuse.",
+        "Array device: rated for the combined array current.",
+        "AC device: rated for the inverter output current with margin."
+      ]
+    },
+    {
+      "id": "pvc-b09",
+      "type": "table",
+      "heading": "9. Cable and protection schedule",
+      "caption": "A schedule records the circuit, the cable and the protective device with justification.",
+      "columns": [
+        "Circuit",
+        "Cable",
+        "Length",
+        "Ib (A)",
+        "In (A)",
+        "Iz (A)",
+        "ΔV%",
+        "Device",
+        "Justification"
+      ],
+      "rows": [
+        [
+          "String 1–3",
+          "4 mm² PV",
+          "38 m",
+          "13.2",
+          "20",
+          "≥ 13.2",
+          "0.94",
+          "20 A gPV fuse",
+          "17.5 ≤ 20 ≤ 25 A module limit"
+        ],
+        [
+          "Array to inverter",
+          "10 mm² PV",
+          "12 m",
+          "39.6",
+          "63",
+          "≥ 39.6",
+          "0.3",
+          "63 A DC isolator",
+          "Rated above combined array current"
+        ],
+        [
+          "Inverter to AC board",
+          "10 mm² Cu",
+          "8 m",
+          "35",
+          "40",
+          "≥ 35",
+          "0.5",
+          "40 A MCB",
+          "Inverter output current with margin"
+        ],
+        [
+          "AC board to grid",
+          "16 mm² Cu",
+          "45 m",
+          "22.8",
+          "32",
+          "≥ 22.8",
+          "0.96",
+          "32 A MCB + RCD",
+          "Line current with margin"
+        ]
+      ],
+      "source": "Author synthesis; values illustrative.",
+      "illustrative": true
+    },
+    {
+      "id": "pvc-b10",
+      "type": "misconceptions",
+      "heading": "10. Common misconceptions",
+      "items": [
+        {
+          "claim": "The cable size is determined by the voltage drop alone.",
+          "correction": "The cable must satisfy both ampacity (Ib ≤ In ≤ Iz) and voltage drop; either can be the binding constraint."
+        },
+        {
+          "claim": "The DC voltage drop formula is the same as the AC one with I replaced by I.",
+          "correction": "DC uses a factor of 2 for the go-and-return path; AC single-phase also uses 2, but three-phase uses √3. Mixing them is a common error."
+        },
+        {
+          "claim": "A larger cable is always safer.",
+          "correction": "A larger cable costs more and may not fit the terminals; the correct size is the smallest that satisfies the constraints."
+        }
+      ]
+    },
+    {
+      "id": "pvc-b11",
+      "type": "questionSet",
+      "heading": "11. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvc-q1",
+          "question": "What is the correct coordination chain for a cable and its protective device?",
+          "options": [
+            "Iz ≤ In ≤ Ib",
+            "Ib ≤ In ≤ Iz",
+            "In ≤ Ib ≤ Iz",
+            "Ib ≤ Iz ≤ In"
+          ],
+          "correctIndex": 1,
+          "explanation": "The design current must not exceed the device rating, which must not exceed the derated cable ampacity.",
+          "hints": [
+            "The device sits between the load and the cable.",
+            "The cable must be able to carry more than the device will pass."
+          ],
+          "misconceptions": {
+            "0": "This reverses the chain.",
+            "2": "The device must be at least the design current.",
+            "3": "The cable must be above the device, not between."
+          },
+          "assesses": [
+            "pvc-obj1",
+            "pvc-obj4"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvc-q2",
+          "question": "A DC string carries 13.2 A over 38 m of 4 mm² copper (ρ = 0.0225). What is the voltage drop in percent at 600 V?",
+          "options": [
+            "0.63%",
+            "0.94%",
+            "1.88%",
+            "0.31%"
+          ],
+          "correctIndex": 1,
+          "explanation": "R_loop = 2 × 0.0225 × 38 / 4 = 0.4275 Ω; ΔV = 13.2 × 0.4275 = 5.64 V; 5.64/600 × 100 = 0.94%.",
+          "hints": [
+            "Use the factor of 2 for the go-and-return path.",
+            "Convert to percent using the system voltage."
+          ],
+          "misconceptions": {
+            "0": "0.63% is the result for 6 mm².",
+            "2": "1.88% doubles the drop again.",
+            "3": "0.31% uses half the length."
+          },
+          "assesses": [
+            "pvc-obj2"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvc-q3",
+          "question": "Which expression gives the voltage drop for a balanced three-phase circuit?",
+          "options": [
+            "2 × I × L × R",
+            "√3 × I × L × (R cos φ + X sin φ)",
+            "3 × I × L × R",
+            "I × L × R"
+          ],
+          "correctIndex": 1,
+          "explanation": "The balanced three-phase drop is √3 × I × L × (R cos φ + X sin φ), using the line current and the conductor impedance.",
+          "hints": [
+            "The factor is √3, not 2 or 3.",
+            "The impedance includes resistance and reactance weighted by power factor."
+          ],
+          "misconceptions": {
+            "0": "2 × I × L × R is the DC or single-phase form.",
+            "2": "3 × I × L × R ignores the phase relationships.",
+            "3": "I × L × R omits both the factor and the reactance."
+          },
+          "assesses": [
+            "pvc-obj2"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvc-q4",
+          "question": "A cable has a tabulated ampacity of 50 A with derating factors 0.85 and 0.9. The design current is 38 A. What is the outcome?",
+          "options": [
+            "Pass: 38 ≤ 50",
+            "Pass: 38 ≤ 38.25",
+            "Fail: 38 > 38.25",
+            "Fail: 50 < 38"
+          ],
+          "correctIndex": 1,
+          "explanation": "Iz = 50 × 0.85 × 0.9 = 38.25 A; 38 ≤ 38.25, so it passes with almost no margin.",
+          "hints": [
+            "Apply both derating factors.",
+            "Compare the design current with the derated value."
+          ],
+          "misconceptions": {
+            "0": "This ignores derating.",
+            "2": "38 is less than 38.25, so it passes.",
+            "3": "This reverses the comparison."
+          },
+          "assesses": [
+            "pvc-obj1",
+            "pvc-obj4"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvc-q5",
+          "question": "A design has a cable that passes ampacity but fails voltage drop. The most defensible response is:",
+          "options": [
+            "Ignore the voltage drop",
+            " Increase the cable size or shorten the run",
+            " Increase the fuse rating",
+            " Reduce the system voltage"
+          ],
+          "correctIndex": 1,
+          "explanation": "Voltage drop is a separate constraint; the fix is a larger conductor or a shorter route, not a change to protection or voltage.",
+          "hints": [
+            "Voltage drop depends on current, length and area.",
+            "Protection rating does not affect drop."
+          ],
+          "misconceptions": {
+            "0": "Voltage drop affects equipment operation.",
+            "2": "A larger fuse does not reduce drop.",
+            "3": "Reducing system voltage would increase the percent drop."
+          },
+          "assesses": [
+            "pvc-obj2",
+            "pvc-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What would you record to justify the chosen cable size?"
+        }
+      ]
+    },
+    {
+      "id": "pvc-b12",
+      "type": "openResponse",
+      "heading": "12. Engineering response: cable and protection schedule",
+      "prompt": "A 4 kWp array is 40 m from the inverter and the inverter is 25 m from the AC distribution board. Produce a cable and protection schedule with sizes, ratings and justification, and state the voltage drop for each circuit.",
+      "assesses": [
+        "pvc-obj1",
+        "pvc-obj2",
+        "pvc-obj3",
+        "pvc-obj4",
+        "pvc-obj5"
+      ],
+      "criteria": [
+        "DC string and array circuits are sized with ampacity and drop checks",
+        "AC circuit is sized with the three-phase drop expression",
+        "Protective devices are coordinated with cable ampacity",
+        "A schedule is presented with justification",
+        "Assumptions and limits are stated"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvc-b13",
+      "type": "practical",
+      "heading": "13. Practical: cable sizing exercise",
+      "objective": "Size a cable and protective device for a given circuit and record the verification.",
+      "steps": [
+        "State the design current, route length and installation method.",
+        "Select a trial cable size from the manufacturer's table.",
+        "Apply the derating factors for temperature and grouping.",
+        "Check Ib ≤ In ≤ Iz.",
+        "Calculate the voltage drop and compare with the design target.",
+        "Record the final size and the justification."
+      ],
+      "safety": [
+        "No live work is involved; this is a design exercise.",
+        "Do not install cable on the basis of this exercise without a qualified designer's review."
+      ],
+      "evidence": [
+        "Calculation sheet with Ib, In, Iz and ΔV",
+        "Manufacturer table extract with page reference",
+        "Final size and justification"
+      ],
+      "predictions": [
+        "Predict which constraint will bind before calculating.",
+        "Predict the required cable size before looking up the table."
+      ],
+      "acceptanceCriteria": [
+        "The coordination chain is shown",
+        "The voltage drop is calculated and compared with the target",
+        "The final size is justified"
+      ]
+    },
+    {
+      "id": "pvc-b14",
+      "type": "summary",
+      "heading": "14. Summary",
+      "points": [
+        "Cable sizing is the chain Ib ≤ In ≤ Iz plus a voltage-drop check.",
+        "Derating converts tabulated ampacity into installed ampacity.",
+        "DC voltage drop uses a factor of 2 for the go-and-return path.",
+        "Three-phase AC voltage drop uses √3 and the line current.",
+        "The cable and protection schedule is the design record."
+      ],
+      "nextSteps": [
+        "Carry the cable sizes into the drawings lesson.",
+        "Use the Design Studio to verify voltage drop.",
+        "Audit a real installation's cable sizing."
+      ]
+    },
+    {
+      "id": "pvc-b15",
+      "type": "competencyEvidence",
+      "heading": "15. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C4.1",
+          "objectiveIds": [
+            "pvc-obj1",
+            "pvc-obj2",
+            "pvc-obj4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Cable selection and voltage-drop calculation."
+        },
+        {
+          "competencyId": "C2.3",
+          "objectiveIds": [
+            "pvc-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Overcurrent protection selection."
+        },
+        {
+          "competencyId": "C8.3",
+          "objectiveIds": [
+            "pvc-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Written cable and protection schedule."
+        }
+      ]
+    },
+    {
+      "id": "pvc-b16",
+      "type": "references",
+      "heading": "16. References",
+      "items": [
+        {
+          "id": "SRC-04",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364-7-712:2016 — Low-voltage electrical installations — Solar PV power supply systems",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 60364-7-712:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "PV installation requirements."
+        },
+        {
+          "id": "SRC-05",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364-5-52:2009 — Selection and erection of wiring systems",
+          "publisher": "IEC",
+          "year": "2009",
+          "identifier": "IEC 60364-5-52:2009",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Cable selection and derating."
+        },
+        {
+          "id": "SRC-25",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62930:2017 — Electric cables for photovoltaic systems",
+          "publisher": "IEC",
+          "year": "2017",
+          "identifier": "IEC 62930:2017",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "PV DC cable construction."
+        },
+        {
+          "id": "SRC-45",
+          "author": "Messenger, R.A. & Abtahi, A.",
+          "title": "Photovoltaic Systems Engineering",
+          "edition": "4th ed.",
+          "publisher": "CRC Press",
+          "year": "2017",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "Cable sizing and voltage drop."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-04",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60364-7-712:2016 — Low-voltage electrical installations — Solar PV power supply systems",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 60364-7-712:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "PV installation."
+    },
+    {
+      "id": "SRC-05",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60364-5-52:2009 — Selection and erection of wiring systems",
+      "publisher": "IEC",
+      "year": "2009",
+      "identifier": "IEC 60364-5-52:2009",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Cable selection."
+    },
+    {
+      "id": "SRC-25",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62930:2017 — Electric cables for photovoltaic systems",
+      "publisher": "IEC",
+      "year": "2017",
+      "identifier": "IEC 62930:2017",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "PV cable."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201. The voltage-drop arithmetic matches engine/pvDesign.ts voltageDrop.",
+    "synthesis": [
+      "The DC example uses 4 mm² and 6 mm² to show the effect of area on drop.",
+      "The AC example uses a three-phase load to show the √3 form."
+    ],
+    "verificationNotes": [
+      "Cable ampacity tables and derating factors must come from the manufacturer and the standard.",
+      "Design targets for voltage drop are design choices, not quoted regulation."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Ib ≤ In ≤ Iz is the protection coordination chain.",
+      "DC voltage drop uses a factor of 2 for the go-and-return path.",
+      "Three-phase AC voltage drop uses √3 and the line current.",
+      "Voltage drop and ampacity are separate constraints."
+    ],
+    "educationalModels": [
+      "Resistivity is treated as a constant at 70 °C.",
+      "Derating factors are treated as scalar multipliers.",
+      "The load is treated as balanced in the three-phase example."
+    ],
+    "illustrativeData": [
+      "All cable sizes, lengths and currents are illustrative.",
+      "The schedule uses illustrative values."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Cable and protection requirements are set by IEC 60364-5-52 and IEC 60364-7-712; the standards govern."
+    ]
+  }
+}

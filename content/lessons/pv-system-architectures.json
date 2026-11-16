@@ -1,0 +1,682 @@
+{
+  "id": "pv-system-architectures",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m4",
+  "title": "Standalone, Grid-Connected and Hybrid Architectures",
+  "subtitle": "Choosing the system architecture from the load, the grid and the energy-storage requirement",
+  "estimatedMinutes": 90,
+  "prerequisites": [
+    "AC Fundamentals, Power Factor and Earthing"
+  ],
+  "objectives": [
+    {
+      "id": "pvsa-obj1",
+      "statement": "Distinguish standalone, grid-connected and hybrid PV architectures.",
+      "kind": "know"
+    },
+    {
+      "id": "pvsa-obj2",
+      "statement": "Compare DC-coupled and AC-coupled battery configurations.",
+      "kind": "do"
+    },
+    {
+      "id": "pvsa-obj3",
+      "statement": "Select an inverter and controller type for a defined application.",
+      "kind": "do"
+    },
+    {
+      "id": "pvsa-obj4",
+      "statement": "Explain MPPT and PWM charge control.",
+      "kind": "know"
+    },
+    {
+      "id": "pvsa-obj5",
+      "statement": "Explain anti-islanding and the grid-interconnection boundary.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvsa-b01",
+      "type": "explanation",
+      "heading": "1. Architecture is a decision, not a default",
+      "paragraphs": [
+        "The architecture of a PV system is the answer to four questions: is there a grid connection, is there battery storage, is the storage on the DC or the AC side, and how is the load supplied during a grid outage. Each answer changes the equipment, the efficiency, the cost and the regulatory boundary. Copying a friend's system is not a design method.",
+        "This lesson compares the three architectures on the quantities that matter — grid dependence, battery cost, expandability, efficiency, backup capability and control complexity — and then works through the DC-coupled versus AC-coupled choice with a numerical loss comparison. MPPT and PWM charge control are explained as mechanisms, not as marketing labels."
+      ],
+      "keyPoints": [
+        "Standalone systems have no grid; the battery is the only energy buffer.",
+        "Grid-connected systems export surplus and import deficit; they provide no backup unless designed for it.",
+        "Hybrid systems add storage and backup capability to a grid-connected system.",
+        "DC-coupled storage charges from the array at DC; AC-coupled storage charges through an inverter.",
+        "Anti-islanding is the requirement that a grid-tied inverter stops energising the grid during an outage."
+      ]
+    },
+    {
+      "id": "pvsa-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Standalone system",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A system with no grid connection; the load is supplied by the array and the battery."
+        },
+        {
+          "term": "Grid-connected system",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A system that exchanges energy with the public grid and has no battery (or a battery added later)."
+        },
+        {
+          "term": "Hybrid system",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A system with array, battery and grid connection, with backup capability."
+        },
+        {
+          "term": "DC-coupled storage",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Battery charged from the array through a DC charge controller, with a single inverter for load and grid."
+        },
+        {
+          "term": "AC-coupled storage",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Battery charged through its own inverter from the AC bus, independent of the PV inverter."
+        },
+        {
+          "term": "MPPT",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Maximum power point tracking: the converter adjusts its input voltage to maximise array power."
+        },
+        {
+          "term": "PWM charge control",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A controller that connects the array to the battery through a switch, clamping array voltage to battery voltage."
+        },
+        {
+          "term": "Anti-islanding",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The automatic disconnection of a grid-tied inverter from the grid during a grid outage."
+        }
+      ]
+    },
+    {
+      "id": "pvsa-b03",
+      "type": "diagram",
+      "kind": "pv-standalone-system",
+      "heading": "3. Standalone architecture",
+      "caption": "A standalone system has no grid connection: the array charges the battery through a charge controller and the battery supplies the load through an inverter.",
+      "description": "The figure shows the array, charge controller, battery, inverter and load, with the isolation points. There is no grid connection and no export.",
+      "annotations": [
+        "The battery is the only energy buffer; sizing must cover the design autonomy.",
+        "The charge controller must be rated for the array current and voltage.",
+        "A low-voltage disconnect protects the battery from deep discharge."
+      ]
+    },
+    {
+      "id": "pvsa-b04",
+      "type": "diagram",
+      "kind": "pv-grid-tied-system",
+      "heading": "4. Grid-connected architecture",
+      "caption": "A grid-connected system exports surplus and imports deficit; it provides no backup during an outage unless islanding is deliberately designed.",
+      "description": "The figure shows the array, string or central inverter, AC distribution, meter and grid connection, with the point of common coupling.",
+      "annotations": [
+        "No battery: the grid is the energy buffer.",
+        "Anti-islanding is mandatory for a grid-tied inverter.",
+        "Export limits and metering are set by the supply authority."
+      ]
+    },
+    {
+      "id": "pvsa-b05",
+      "type": "diagram",
+      "kind": "pv-hybrid-system",
+      "heading": "5. Hybrid architecture",
+      "caption": "A hybrid system combines array, battery and grid connection, with backup capability for selected loads during an outage.",
+      "description": "The figure shows the array, hybrid inverter, battery, grid connection and AC distribution, with the critical and non-critical load split.",
+      "annotations": [
+        "Backup is normally provided to a critical-loads board only.",
+        "The battery is sized for the critical load, not the whole site.",
+        "Grid charging of the battery may be permitted or prohibited by the tariff."
+      ]
+    },
+    {
+      "id": "pvsa-b06",
+      "type": "diagram",
+      "kind": "pv-ac-dc-coupled",
+      "heading": "6. DC-coupled and AC-coupled storage",
+      "caption": "DC-coupled storage charges from the array at DC through one inverter; AC-coupled storage charges through a separate battery inverter on the AC bus.",
+      "description": "The figure compares the two topologies and shows where the conversion losses occur in each path.",
+      "annotations": [
+        "DC-coupled: array → charge controller → battery → inverter → load/grid.",
+        "AC-coupled: array → PV inverter → AC bus → battery inverter → battery.",
+        "AC-coupled is easier to retrofit; DC-coupled is usually more efficient."
+      ]
+    },
+    {
+      "id": "pvsa-b07",
+      "type": "workedExample",
+      "heading": "7. Worked example: conversion loss of an AC-coupled retrofit",
+      "given": [
+        {
+          "label": "Array DC energy to the AC bus",
+          "value": "10 000 Wh"
+        },
+        {
+          "label": "PV inverter efficiency (DC to AC)",
+          "value": "97%"
+        },
+        {
+          "label": "Battery inverter discharge efficiency",
+          "value": "94%"
+        },
+        {
+          "label": "Battery round-trip efficiency",
+          "value": "96%"
+        }
+      ],
+      "unknown": "Energy delivered to the load from the battery for the AC-coupled path.",
+      "method": [
+        "AC energy from the array: 10 000 × 0.97 = 9 700 Wh.",
+        "Energy stored in the battery: 9 700 × 0.96 = 9 312 Wh (round-trip efficiency applied once for the charge/discharge cycle, as an approximation).",
+        "Energy delivered to the load: 9 312 × 0.94 = 8 753 Wh.",
+        "Overall efficiency: 8 753 / 10 000 = 0.875, or 87.5%.",
+        "A DC-coupled path with a single inverter at 97% and the same battery round-trip at 96% delivers 10 000 × 0.96 × 0.97 = 9 312 Wh, i.e. 93.1%."
+      ],
+      "result": "The AC-coupled path delivers about 8.8 kWh from 10 kWh; the DC-coupled path about 9.3 kWh.",
+      "unitCheck": "Wh × dimensionless = Wh.",
+      "assumptions": [
+        "Efficiencies are stated at the relevant operating point; real efficiency varies with load.",
+        "The round-trip efficiency is applied as a single factor, which understates the charge/discharge asymmetry.",
+        "No cable or temperature losses are included."
+      ],
+      "limitations": [
+        "The comparison ignores retrofit cost, expandability and the value of independent operation.",
+        "A DC-coupled system needs a hybrid inverter rated for the full array and the battery."
+      ]
+    },
+    {
+      "id": "pvsa-b08",
+      "type": "table",
+      "heading": "8. Architecture comparison",
+      "caption": "Comparison of the three architectures. The right choice depends on the site, the tariff and the client's priorities.",
+      "columns": [
+        "Criterion",
+        "Standalone",
+        "Grid-connected",
+        "Hybrid"
+      ],
+      "rows": [
+        [
+          "Grid dependence",
+          "None",
+          "Full",
+          "Partial (backup for critical loads)"
+        ],
+        [
+          "Battery required",
+          "Yes, sized for autonomy",
+          "No",
+          "Yes, sized for critical loads"
+        ],
+        [
+          "Battery cost",
+          "Highest (whole load)",
+          "None",
+          "Medium (critical loads only)"
+        ],
+        [
+          "Efficiency",
+          "Lower (battery in the path)",
+          "Highest",
+          "Medium"
+        ],
+        [
+          "Backup during outage",
+          "Full (within autonomy)",
+          "None",
+          "Critical loads only"
+        ],
+        [
+          "Expandability",
+          "Limited by controller/inverter",
+          "Easy (add strings)",
+          "Moderate"
+        ],
+        [
+          "Control complexity",
+          "Medium",
+          "Low",
+          "High"
+        ],
+        [
+          "Regulatory boundary",
+          "None beyond installation",
+          "Grid connection and metering",
+          "Grid connection plus battery safety"
+        ]
+      ],
+      "source": "Author synthesis from the cited texts; values are indicative.",
+      "illustrative": true
+    },
+    {
+      "id": "pvsa-b09",
+      "type": "diagram",
+      "kind": "pv-mppt-operation",
+      "heading": "9. MPPT and PWM charge control",
+      "caption": "MPPT tracks the maximum power point of the array; PWM clamps array voltage to battery voltage and wastes the surplus.",
+      "description": "The figure shows the I-V curve with the maximum power point marked, and the operating points of an MPPT and a PWM controller at the same irradiance.",
+      "annotations": [
+        "MPPT varies its input voltage to maximise power.",
+        "PWM wastes the voltage difference between array and battery as heat (or not at all, if the array voltage is close).",
+        "MPPT is worth its cost where the array voltage is much higher than the battery voltage."
+      ]
+    },
+    {
+      "id": "pvsa-b10",
+      "type": "misconceptions",
+      "heading": "10. Common misconceptions",
+      "items": [
+        {
+          "claim": "A grid-connected system provides backup during a power cut.",
+          "correction": "A standard grid-tied inverter shuts down on grid loss for safety (anti-islanding). Backup requires a hybrid inverter and a battery, and usually only for a critical-loads board."
+        },
+        {
+          "claim": "PWM and MPPT controllers are interchangeable.",
+          "correction": "They control differently: MPPT tracks the maximum power point and can use a higher array voltage; PWM clamps to battery voltage. The array design voltage and the cost differ."
+        },
+        {
+          "claim": "AC-coupled is always better because it is easier to retrofit.",
+          "correction": "It is easier to retrofit but less efficient and more expensive per kWh stored; the better choice depends on the project."
+        }
+      ]
+    },
+    {
+      "id": "pvsa-b11",
+      "type": "questionSet",
+      "heading": "11. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvsa-q1",
+          "question": "Which architecture has no grid connection and uses the battery as the only energy buffer?",
+          "options": [
+            "Grid-connected",
+            "Hybrid",
+            "Standalone",
+            "AC-coupled"
+          ],
+          "correctIndex": 2,
+          "explanation": "A standalone system has no grid; the array and battery must cover the whole load.",
+          "hints": [
+            "Look for the architecture with no grid in the comparison table.",
+            "The battery must be sized for the full autonomy."
+          ],
+          "misconceptions": {
+            "0": "Grid-connected systems rely on the grid as the buffer.",
+            "1": "Hybrid systems do have a grid connection.",
+            "3": "AC-coupled describes a storage topology, not an architecture."
+          },
+          "assesses": [
+            "pvsa-obj1"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvsa-q2",
+          "question": "In an AC-coupled retrofit, what is the main efficiency penalty relative to a DC-coupled system?",
+          "options": [
+            "The battery charges at a lower voltage",
+            "The energy passes through an extra inverter stage",
+            "The array voltage is limited to battery voltage",
+            "The inverter cannot export to the grid"
+          ],
+          "correctIndex": 1,
+          "explanation": "AC-coupled storage charges the battery through a separate inverter on the AC bus, adding a conversion stage and its losses.",
+          "hints": [
+            "Count the conversion stages in each path.",
+            "Each conversion stage has an efficiency below 100%."
+          ],
+          "misconceptions": {
+            "0": "Charge voltage is a design parameter, not the main penalty.",
+            "2": "That is the limitation of PWM, not AC coupling.",
+            "3": "AC-coupled systems can export; that is not the penalty."
+          },
+          "assesses": [
+            "pvsa-obj2"
+          ],
+          "cognitiveLevel": "understanding"
+        },
+        {
+          "id": "pvsa-q3",
+          "question": "When is MPPT control worth its extra cost?",
+          "options": [
+            "Always, in every system",
+            "When the array voltage is much higher than the battery voltage",
+            "Only for grid-connected systems",
+            "Never, PWM is always better"
+          ],
+          "correctIndex": 1,
+          "explanation": "MPPT recovers the voltage difference between array and battery as additional power; the gain is largest where that difference is large.",
+          "hints": [
+            "MPPT tracks the maximum power point; the gain depends on how far the battery voltage is from it.",
+            "A small difference gives a small gain."
+          ],
+          "misconceptions": {
+            "0": "The gain must exceed the cost of the controller.",
+            "2": "MPPT is used in standalone and hybrid systems too.",
+            "3": "PWM wastes the voltage difference; it is not always better."
+          },
+          "assesses": [
+            "pvsa-obj4"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvsa-q4",
+          "question": "A client wants full backup of a 20 kW load during a grid outage. Which design response is most defensible?",
+          "options": [
+            "Install a 5 kW hybrid inverter with a 10 kWh battery",
+            "Install a grid-tied inverter and rely on anti-islanding",
+            "Size a hybrid system for the critical loads only and explain the cost of full backup",
+            " Install a standalone system sized for 20 kW and 3 days autonomy",
+            "Ignore the outage risk"
+          ],
+          "correctIndex": 2,
+          "explanation": "Full backup of a large load is expensive; the defensible response is to size for critical loads, explain the cost and the trade-off, and let the client decide.",
+          "hints": [
+            "Backup capability is a cost question, not only a technical one.",
+            "A small hybrid inverter cannot back up 20 kW."
+          ],
+          "misconceptions": {
+            "0": "A 5 kW inverter cannot supply a 20 kW load.",
+            "1": "A grid-tied inverter provides no backup.",
+            "3": "A standalone system for a 20 kW load with 3 days autonomy is usually uneconomic and may not be what the client needs."
+          },
+          "assesses": [
+            "pvsa-obj3",
+            "pvsa-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What evidence would you gather before recommending a backup scope?"
+        },
+        {
+          "id": "pvsa-q5",
+          "question": "Why must a grid-tied inverter disconnect from the grid during an outage?",
+          "options": [
+            "To protect the inverter from overvoltage",
+            "To prevent the inverter from energising a grid that workers may be repairing",
+            "To save battery energy",
+            "To comply with power factor limits"
+          ],
+          "correctIndex": 1,
+          "explanation": "Anti-islanding protects line workers and the public by ensuring a de-energised grid stays de-energised.",
+          "hints": [
+            "Think about who might be working on the grid during an outage.",
+            "An energised line during an outage is a fatal hazard."
+          ],
+          "misconceptions": {
+            "0": "Overvoltage protection is a separate function.",
+            "2": "There is no battery in a standard grid-tied system.",
+            "3": "Power factor is unrelated to islanding."
+          },
+          "assesses": [
+            "pvsa-obj5"
+          ],
+          "cognitiveLevel": "understanding"
+        }
+      ]
+    },
+    {
+      "id": "pvsa-b12",
+      "type": "openResponse",
+      "heading": "12. Engineering response: choose an architecture",
+      "prompt": "A rural clinic in Zimbabwe has an unreliable grid, a 6 kW average load with a 2 kW critical load, a corrugated-iron roof with good sun access and a limited budget. Recommend an architecture, justify the choice with calculations or stated assumptions, and list what you would confirm with ZETDC, the clinic and the installer before proceeding.",
+      "assesses": [
+        "pvsa-obj1",
+        "pvsa-obj2",
+        "pvsa-obj3",
+        "pvsa-obj5"
+      ],
+      "criteria": [
+        "Recommends a specific architecture and justifies it against the load and the budget",
+        "Sizes the battery for the critical load, not the whole load",
+        "States the efficiency and backup implications of the choice",
+        "Names confirmation items for ZETDC, the client and the installer without asserting outcomes",
+        "Acknowledges the limits of the recommendation"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvsa-b13",
+      "type": "practical",
+      "heading": "13. Practical: compare two architectures",
+      "objective": "Compare a DC-coupled and an AC-coupled design for the same brief and record the trade-offs.",
+      "steps": [
+        "State the load, autonomy and grid conditions for the brief.",
+        "Draw the block diagram of both architectures.",
+        "Compute the overall efficiency of both paths using stated component efficiencies.",
+        "List the equipment for each and the cost driver.",
+        "Record the expandability and backup implications.",
+        "Present a recommendation with the reasoning."
+      ],
+      "safety": [
+        "No physical work is involved; this is a design exercise.",
+        "Do not connect any equipment to a live supply during the exercise."
+      ],
+      "evidence": [
+        "Block diagrams for both architectures",
+        "Efficiency calculation",
+        "Equipment list and trade-off table",
+        "Recommendation with reasoning"
+      ],
+      "predictions": [
+        "Predict which architecture will be more efficient before calculating.",
+        "Predict which will be cheaper to retrofit."
+      ],
+      "acceptanceCriteria": [
+        "Both architectures are described with the same load and conditions",
+        "The efficiency difference is calculated, not asserted",
+        "The recommendation states its assumptions and limits"
+      ]
+    },
+    {
+      "id": "pvsa-b14",
+      "type": "summary",
+      "heading": "14. Summary",
+      "points": [
+        "Architecture follows from the grid, the storage need and the budget.",
+        "Standalone, grid-connected and hybrid systems differ in buffer, backup and cost.",
+        "DC-coupled storage is usually more efficient; AC-coupled is easier to retrofit.",
+        "MPPT recovers array voltage that PWM wastes.",
+        "Anti-islanding is a safety requirement, not a convenience."
+      ],
+      "nextSteps": [
+        "Carry the architecture choice into component selection in Module 5.",
+        "Confirm the grid-connection boundary with ZETDC before design.",
+        "Size the battery for the critical load in the design lessons."
+      ]
+    },
+    {
+      "id": "pvsa-b15",
+      "type": "competencyEvidence",
+      "heading": "15. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.4",
+          "objectiveIds": [
+            "pvsa-obj1",
+            "pvsa-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Power supply and inverter/controller selection."
+        },
+        {
+          "competencyId": "C4.1",
+          "objectiveIds": [
+            "pvsa-obj2",
+            "pvsa-obj4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Wiring system and configuration selection."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": [
+            "pvsa-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Technical justification of the grid-interconnection boundary."
+        }
+      ]
+    },
+    {
+      "id": "pvsa-b16",
+      "type": "references",
+      "heading": "16. References",
+      "items": [
+        {
+          "id": "SRC-01",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62548:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Array design requirements."
+        },
+        {
+          "id": "SRC-19",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62116:2014 — Utility-interconnected PV inverters — Test procedure of islanding prevention measures",
+          "publisher": "IEC",
+          "year": "2014",
+          "identifier": "IEC 62116:2014",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Anti-islanding test principle."
+        },
+        {
+          "id": "SRC-21",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62509:2010 — Battery charge controllers for photovoltaic systems",
+          "publisher": "IEC",
+          "year": "2010",
+          "identifier": "IEC 62509:2010",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Charge controller performance."
+        },
+        {
+          "id": "SRC-45",
+          "author": "Messenger, R.A. & Abtahi, A.",
+          "title": "Photovoltaic Systems Engineering",
+          "edition": "4th ed.",
+          "publisher": "CRC Press",
+          "year": "2017",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "System design method."
+        },
+        {
+          "id": "SRC-46",
+          "author": "Häberlin, H.",
+          "title": "Photovoltaics: System Design and Practice",
+          "publisher": "Wiley",
+          "year": "2012",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "Grid-connected and hybrid design."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-01",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62548:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Array design."
+    },
+    {
+      "id": "SRC-19",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62116:2014 — Utility-interconnected PV inverters — Test procedure of islanding prevention measures",
+      "publisher": "IEC",
+      "year": "2014",
+      "identifier": "IEC 62116:2014",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Anti-islanding."
+    },
+    {
+      "id": "SRC-45",
+      "author": "Messenger, R.A. & Abtahi, A.",
+      "title": "Photovoltaic Systems Engineering",
+      "edition": "4th ed.",
+      "publisher": "CRC Press",
+      "year": "2017",
+      "sourceType": "textbook",
+      "access": "library",
+      "verified": "title-verified",
+      "supports": "System design method."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201 from standard system-design principles. Efficiency values are illustrative.",
+    "synthesis": [
+      "The AC-coupled loss comparison uses a 97% PV inverter, a 94% battery inverter and a 96% battery round-trip to give an overall 87.5% versus 93.1% for DC-coupled.",
+      "The architecture table is an author synthesis, not a standard."
+    ],
+    "verificationNotes": [
+      "Grid-connection rules, export limits and metering in Zimbabwe must be confirmed with ZETDC."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "A grid-tied inverter must disconnect from the grid during a grid outage (anti-islanding).",
+      "MPPT adjusts the operating point to maximise array power; PWM does not.",
+      "Each conversion stage has an efficiency below 100%, so more stages mean more loss.",
+      "Backup capability requires storage and a grid-forming or hybrid inverter."
+    ],
+    "educationalModels": [
+      "Efficiencies are treated as fixed scalars at a representative operating point.",
+      "Battery round-trip efficiency is applied as a single factor.",
+      "The architecture comparison uses qualitative ratings rather than a cost model."
+    ],
+    "illustrativeData": [
+      "Efficiency values of 97%, 94% and 96% are illustrative component ratings.",
+      "The architecture comparison table is an author synthesis."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Grid connection, metering and export limits are set by the supply authority and must be confirmed."
+    ]
+  }
+}

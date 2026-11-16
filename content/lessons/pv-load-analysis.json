@@ -1,0 +1,575 @@
+{
+  "id": "pv-load-analysis",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m6",
+  "title": "Load Inventory and Energy Demand Analysis",
+  "subtitle": "Building a load schedule and turning it into a defensible daily energy and peak demand",
+  "estimatedMinutes": 90,
+  "prerequisites": [
+    "Site Assessment and Shading Analysis"
+  ],
+  "objectives": [
+    {
+      "id": "pvla-obj1",
+      "statement": "Build a load inventory from appliance ratings and operating hours.",
+      "kind": "do"
+    },
+    {
+      "id": "pvla-obj2",
+      "statement": "Calculate daily and monthly energy demand.",
+      "kind": "do"
+    },
+    {
+      "id": "pvla-obj3",
+      "statement": "Distinguish starting, running and standby loads.",
+      "kind": "know"
+    },
+    {
+      "id": "pvla-obj4",
+      "statement": "Apply diversity and load factor correctly.",
+      "kind": "do"
+    },
+    {
+      "id": "pvla-obj5",
+      "statement": "Determine peak demand and design energy for a site.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvla-b01",
+      "type": "explanation",
+      "heading": "1. The load schedule is the foundation of the design",
+      "paragraphs": [
+        "Every subsequent decision — array size, battery size, inverter rating, cable size — is derived from the load schedule. An error of 30% in the load estimate becomes a 30% error in the array and a larger error in the battery, because the battery is sized for autonomy and the error compounds. Building the load schedule carefully, with measured rather than guessed values, is the highest-leverage activity in the whole design.",
+        "This lesson shows how to build a load inventory from appliance ratings and operating hours, how to convert it to daily and monthly energy, how to handle starting and standby loads, and how to apply diversity and load factor to obtain a peak demand that can be used to size the inverter. It ends with a worked household schedule and the arithmetic laid out step by step."
+      ],
+      "keyPoints": [
+        "Energy (Wh) = power (W) × time (h).",
+        "Starting current can be several times the running current.",
+        "Diversity factor reduces the summed connected load to a realistic peak demand.",
+        "Design energy includes a stated margin; it does not double-count losses already in the performance ratio.",
+        "The worst month and the worst day are the design cases, not the average."
+      ]
+    },
+    {
+      "id": "pvla-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Connected load",
+          "symbol": "Pconn",
+          "unit": "W",
+          "meaning": "The sum of the rated powers of all appliances."
+        },
+        {
+          "term": "Diversity factor",
+          "symbol": "kd",
+          "unit": "—",
+          "meaning": "The ratio of the sum of individual maximum demands to the maximum demand of the whole installation."
+        },
+        {
+          "term": "Load factor",
+          "symbol": "kl",
+          "unit": "—",
+          "meaning": "The ratio of average load to peak load over a period."
+        },
+        {
+          "term": "Peak demand",
+          "symbol": "Ppeak",
+          "unit": "W",
+          "meaning": "The maximum power drawn at any instant, after diversity."
+        },
+        {
+          "term": "Starting surge",
+          "symbol": "Istart",
+          "unit": "A",
+          "meaning": "The transient current drawn by a motor on start."
+        },
+        {
+          "term": "Standby load",
+          "symbol": "Psb",
+          "unit": "W",
+          "meaning": "The power drawn by an appliance when it is not performing its main function."
+        },
+        {
+          "term": "Design energy",
+          "symbol": "E_design",
+          "unit": "Wh/day",
+          "meaning": "The daily energy used for sizing, including a stated margin."
+        }
+      ]
+    },
+    {
+      "id": "pvla-b03",
+      "type": "diagram",
+      "kind": "pv-energy-balance",
+      "heading": "3. Energy balance",
+      "caption": "The load schedule sets the daily energy; the performance ratio and the resource set the array size.",
+      "description": "The figure shows the energy flow from array through inverter and battery to the load, with the losses at each stage.",
+      "annotations": [
+        "Load energy is the quantity the array must ultimately deliver.",
+        "Losses are applied through the performance ratio, not added twice.",
+        "Battery autonomy is sized on the design energy, not the average."
+      ]
+    },
+    {
+      "id": "pvla-b04",
+      "type": "table",
+      "heading": "4. Illustrative household load schedule",
+      "caption": "A small household load schedule used in the worked example.",
+      "columns": [
+        "Appliance",
+        "Power (W)",
+        "Quantity",
+        "Hours/day",
+        "Wh/day"
+      ],
+      "rows": [
+        [
+          "LED lighting",
+          "9",
+          "8",
+          "5",
+          "360"
+        ],
+        [
+          "Refrigerator",
+          "150",
+          "1",
+          "8 (duty)",
+          "1 200"
+        ],
+        [
+          "Television",
+          "80",
+          "1",
+          "4",
+          "320"
+        ],
+        [
+          "Laptop",
+          "65",
+          "1",
+          "6",
+          "390"
+        ],
+        [
+          "Borehole pump",
+          "750",
+          "1",
+          "2",
+          "1 500"
+        ],
+        [
+          "Phone chargers",
+          "30",
+          "1",
+          "4",
+          "120"
+        ]
+      ],
+      "source": "Illustrative household; values are teaching values, not a measurement.",
+      "illustrative": true
+    },
+    {
+      "id": "pvla-b05",
+      "type": "workedExample",
+      "heading": "5. Worked example: daily energy and peak demand",
+      "given": [
+        {
+          "label": "Load schedule (table above)",
+          "value": "6 appliances"
+        },
+        {
+          "label": "Design margin",
+          "value": "10%"
+        },
+        {
+          "label": "Diversity factor",
+          "value": "0.70 (stated assumption)"
+        }
+      ],
+      "unknown": "Daily design energy and diversified peak demand.",
+      "method": [
+        "Daily energy = 360 + 1 200 + 320 + 390 + 1 500 + 120 = 3 890 Wh/day.",
+        "Design energy = 3 890 × 1.10 = 4 279 Wh/day.",
+        "Connected power = 8×9 + 150 + 80 + 65 + 750 + 30 = 72 + 150 + 80 + 65 + 750 + 30 = 1 147 W.",
+        "Diversified peak demand = 1 147 × 0.70 = 803 W.",
+        "Pump starting surge = 3 × 750 = 2 250 W, checked separately against the inverter surge rating."
+      ],
+      "result": "Design energy 4 279 Wh/day; diversified peak demand 803 W; pump surge 2 250 W.",
+      "unitCheck": "W × h = Wh; W × dimensionless = W.",
+      "assumptions": [
+        "The refrigerator duty cycle of 8 h/day is an estimate; a measurement is better.",
+        "The diversity factor of 0.70 is a stated assumption for this household, not a standard value.",
+        "The pump starts direct-on-line with a 3× surge factor."
+      ],
+      "limitations": [
+        "A single day's schedule ignores seasonal and weekly variation.",
+        "Standby loads are not itemised in this schedule.",
+        "The diversity factor must be justified for the specific installation."
+      ],
+      "selfExplanationPrompt": "Why is the pump surge checked separately from the diversified peak demand?"
+    },
+    {
+      "id": "pvla-b06",
+      "type": "misconceptions",
+      "heading": "6. Common misconceptions",
+      "items": [
+        {
+          "claim": "The connected load is the design load.",
+          "correction": "The connected load is the sum of nameplate ratings; the design load applies diversity and load factor to reflect realistic coincidence."
+        },
+        {
+          "claim": "A 10% design margin is always enough.",
+          "correction": "The margin must be justified for the site; a clinic or a future expansion may need more, and the margin must not double-count the performance ratio."
+        },
+        {
+          "claim": "Starting current can be ignored for inverter sizing.",
+          "correction": "A motor's starting surge can exceed the inverter's continuous rating; it must be checked against the surge rating separately."
+        }
+      ]
+    },
+    {
+      "id": "pvla-b07",
+      "type": "questionSet",
+      "heading": "7. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvla-q1",
+          "question": "What is the daily energy of a 150 W refrigerator running for 8 hours a day?",
+          "options": [
+            "150 Wh",
+            "1 200 Wh",
+            "150 W",
+            "8 kWh"
+          ],
+          "correctIndex": 1,
+          "explanation": "Energy = power × time = 150 W × 8 h = 1 200 Wh.",
+          "hints": [
+            "Energy is power multiplied by time.",
+            "Keep the units consistent: W × h = Wh."
+          ],
+          "misconceptions": {
+            "0": "150 Wh ignores the 8 hours.",
+            "2": "Watts are power, not energy.",
+            "3": "8 kWh is ten times too large."
+          },
+          "assesses": [
+            "pvla-obj1",
+            "pvla-obj2"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvla-q2",
+          "question": "A household has a connected load of 2 000 W and a diversity factor of 0.6. What is the diversified peak demand?",
+          "options": [
+            "3 333 W",
+            "2 000 W",
+            "1 200 W",
+            "800 W"
+          ],
+          "correctIndex": 2,
+          "explanation": "Diversified peak demand = 2 000 × 0.6 = 1 200 W.",
+          "hints": [
+            "Multiply the connected load by the diversity factor.",
+            "The result must be less than the connected load."
+          ],
+          "misconceptions": {
+            "0": "3 333 W divides by 0.6 instead of multiplying.",
+            "1": "2 000 W ignores diversity entirely.",
+            "3": "800 W applies an unexplained 0.4 factor."
+          },
+          "assesses": [
+            "pvla-obj4",
+            "pvla-obj5"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvla-q3",
+          "question": "Which load type is most likely to be underestimated in a schedule?",
+          "options": [
+            "Lighting",
+            "Refrigeration",
+            "Standby and parasitic loads",
+            "Television"
+          ],
+          "correctIndex": 2,
+          "explanation": "Standby and parasitic loads are small individually and are often omitted, but they run continuously and add up.",
+          "hints": [
+            "Which loads run 24 hours a day at low power?",
+            "Small continuous loads accumulate."
+          ],
+          "misconceptions": {
+            "0": "Lighting is usually well estimated because it is visible.",
+            "1": "Refrigeration is usually measured or nameplated.",
+            "3": "Television use is usually estimated from viewing hours."
+          },
+          "assesses": [
+            "pvla-obj3"
+          ],
+          "cognitiveLevel": "understanding"
+        },
+        {
+          "id": "pvla-q4",
+          "question": "A load schedule totals 3 890 Wh/day. After adding a 10% design margin, what is the design energy?",
+          "options": [
+            "3 890 Wh/day",
+            "3 501 Wh/day",
+            "4 279 Wh/day",
+            "4 890 Wh/day"
+          ],
+          "correctIndex": 2,
+          "explanation": "Design energy = 3 890 × 1.10 = 4 279 Wh/day.",
+          "hints": [
+            "Multiply by 1.10, not add 10 Wh.",
+            "The margin increases the value."
+          ],
+          "misconceptions": {
+            "0": "3 890 ignores the margin.",
+            "1": "3 501 subtracts 10% instead of adding.",
+            "3": "4 890 adds 1 000 Wh instead of 10%."
+          },
+          "assesses": [
+            "pvla-obj2",
+            "pvla-obj5"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvla-q5",
+          "question": "A client plans to add an electric water heater next year but has not included it in the load schedule. The most defensible response is:",
+          "options": [
+            "Ignore it because it is not in the schedule",
+            " Size the system for the current load only and tell the client to upgrade later",
+            "Include a stated allowance or a staged design with a documented expansion path",
+            " Double the array size to be safe"
+          ],
+          "correctIndex": 2,
+          "explanation": "Future loads should be handled explicitly, with a stated allowance or a staged design, so the client understands the cost and the limits.",
+          "hints": [
+            "The schedule must reflect the intended use, not only the present use.",
+            "An unstated assumption is a design defect."
+          ],
+          "misconceptions": {
+            "0": "Ignoring a known future load is not defensible.",
+            "1": "An unupgradeable system is poor engineering.",
+            "3": "Doubling the size without justification wastes capital."
+          },
+          "assesses": [
+            "pvla-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What would you record so that the future upgrade is traceable?"
+        }
+      ]
+    },
+    {
+      "id": "pvla-b08",
+      "type": "openResponse",
+      "heading": "8. Engineering response: build a load schedule",
+      "prompt": "A small workshop in Harare has the following appliances: 12 LED lights of 12 W for 8 hours, a 1 500 W welder used 1 hour a day, a 300 W refrigerator running continuously, a 500 W computer for 6 hours and a 2 200 W air compressor that starts 4 times a day for 5 minutes each. Build the load schedule, compute the daily energy and the design energy with a 15% margin, and determine the peak demand with a stated diversity factor. State your assumptions.",
+      "assesses": [
+        "pvla-obj1",
+        "pvla-obj2",
+        "pvla-obj4",
+        "pvla-obj5"
+      ],
+      "criteria": [
+        "Builds a complete load table with power, quantity and hours",
+        "Converts to daily energy correctly",
+        "Applies a stated design margin",
+        "Computes peak demand with a stated and justified diversity factor",
+        "Handles the compressor starting surge separately"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvla-b09",
+      "type": "practical",
+      "heading": "9. Practical: load survey",
+      "objective": "Measure and record the loads of a real site and produce a load schedule.",
+      "steps": [
+        "List every appliance and its nameplate power.",
+        "Measure the actual power draw of at least three appliances with a power meter.",
+        "Record the operating hours for a typical day and a typical week.",
+        "Identify motor starting surges and standby loads.",
+        "Build the schedule and compute daily and monthly energy.",
+        "State the design margin and the diversity factor with their justification."
+      ],
+      "safety": [
+        "Do not open distribution boards or remove covers.",
+        "Use a clamp meter or plug-in power meter only on accessible circuits.",
+        "Do not measure on a live exposed conductor.",
+        "Record, do not adjust, any setting during the survey."
+      ],
+      "evidence": [
+        "Load schedule with measured and nameplate values",
+        "Measurement log with instrument details",
+        "Operating-hours record",
+        "Design margin and diversity factor justification"
+      ],
+      "predictions": [
+        "Predict which appliance dominates the daily energy before measuring.",
+        "Predict the peak demand before applying diversity."
+      ],
+      "acceptanceCriteria": [
+        "Every appliance is recorded with power and hours",
+        "At least three appliances are measured, not just nameplated",
+        "The design margin and diversity factor are stated and justified"
+      ]
+    },
+    {
+      "id": "pvla-b10",
+      "type": "summary",
+      "heading": "10. Summary",
+      "points": [
+        "The load schedule is the foundation of every subsequent design decision.",
+        "Energy is power multiplied by time; units must be carried through.",
+        "Starting and standby loads must be handled explicitly.",
+        "Diversity and load factor convert connected load into a realistic peak demand.",
+        "Design energy includes a stated margin and does not double-count the performance ratio."
+      ],
+      "nextSteps": [
+        "Carry the design energy into array sizing in Module 7.",
+        "Measure the loads of a real site using the practical exercise.",
+        "Revisit the schedule when the client's use changes."
+      ]
+    },
+    {
+      "id": "pvla-b11",
+      "type": "competencyEvidence",
+      "heading": "11. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "pvla-obj2",
+            "pvla-obj4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Electrical mathematics applied to load energy and demand."
+        },
+        {
+          "competencyId": "C8.3",
+          "objectiveIds": [
+            "pvla-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Written load analysis and design energy statement."
+        }
+      ]
+    },
+    {
+      "id": "pvla-b12",
+      "type": "references",
+      "heading": "12. References",
+      "items": [
+        {
+          "id": "SRC-01",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62548:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Design energy and array sizing context."
+        },
+        {
+          "id": "SRC-45",
+          "author": "Messenger, R.A. & Abtahi, A.",
+          "title": "Photovoltaic Systems Engineering",
+          "edition": "4th ed.",
+          "publisher": "CRC Press",
+          "year": "2017",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "Load analysis method."
+        },
+        {
+          "id": "SRC-46",
+          "author": "Häberlin, H.",
+          "title": "Photovoltaics: System Design and Practice",
+          "publisher": "Wiley",
+          "year": "2012",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "Load and energy analysis."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-01",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62548:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Design energy."
+    },
+    {
+      "id": "SRC-45",
+      "author": "Messenger, R.A. & Abtahi, A.",
+      "title": "Photovoltaic Systems Engineering",
+      "edition": "4th ed.",
+      "publisher": "CRC Press",
+      "year": "2017",
+      "sourceType": "textbook",
+      "access": "library",
+      "verified": "title-verified",
+      "supports": "Load analysis."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201. Load values are illustrative.",
+    "synthesis": [
+      "The worked example uses a small household with a borehole pump to illustrate starting surge.",
+      "The diversity factor is presented as a stated assumption, not a standard value."
+    ],
+    "verificationNotes": [
+      "Real load schedules should be built from measurements, not nameplates alone."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Energy is power multiplied by time.",
+      "Starting current exceeds running current for motors.",
+      "Diversity reduces the summed connected load to a realistic peak demand.",
+      "Design energy includes a stated margin."
+    ],
+    "educationalModels": [
+      "Diversity factor treated as a single scalar applied to connected load.",
+      "Refrigerator duty cycle estimated rather than measured.",
+      "Design margin applied as a percentage uplift."
+    ],
+    "illustrativeData": [
+      "All appliance powers and hours are illustrative.",
+      "The diversity factor of 0.70 is an illustrative assumption."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Load assessment and design energy are design considerations under IEC 62548."
+    ]
+  }
+}

@@ -62,7 +62,7 @@ describe("engineering projects data", () => {
   it("project ids are unique and resolvable", () => {
     const ids = new Set(engineeringProjects.map((p) => p.id));
     expect(ids.size).toBe(engineeringProjects.length);
-    expect(projectById("project-a-module")?.code).toBe("A");
+    expect(projectById("project-a-standalone")?.code).toBe("A");
     expect(projectById("nope")).toBeNull();
   });
 });
@@ -71,20 +71,20 @@ describe("project evidence records", () => {
   it("creates empty records on migration", async () => {
     const recs = await loadProjects(IDS);
     expect(recs.length).toBe(6);
-    const rec = getProjectRecord("project-a-module");
+    const rec = getProjectRecord("project-a-standalone");
     expect(rec.status).toBe("not_started");
     expect(rec.answers).toEqual({});
   });
 
   it("persists answers and self-assessment", async () => {
     await saveProjectRecord({
-      ...getProjectRecord("project-a-module"),
+      ...getProjectRecord("project-a-standalone"),
       status: "in_progress",
       answers: { a1: "FF = 306 / (41 x 9.5) = 0.786" },
       selfAssessment: { r1: "met" },
       hintsRevealed: { a1: 1 },
     });
-    const rec = getProjectRecord("project-a-module");
+    const rec = getProjectRecord("project-a-standalone");
     expect(rec.answers.a1).toContain("0.786");
     expect(rec.selfAssessment.r1).toBe("met");
     expect(rec.hintsRevealed.a1).toBe(1);
@@ -92,15 +92,15 @@ describe("project evidence records", () => {
   });
 
   it("reset clears project evidence", async () => {
-    await saveProjectRecord({ ...getProjectRecord("project-b-array"), status: "submitted", answers: { b1: "x" } });
-    const rec = await resetProject("project-b-array");
+    await saveProjectRecord({ ...getProjectRecord("project-b-hybrid"), status: "submitted", answers: { b1: "x" } });
+    const rec = await resetProject("project-b-hybrid");
     expect(rec.status).toBe("not_started");
     expect(rec.answers).toEqual({});
   });
 
   it("project evidence survives export and import", async () => {
     await saveProjectRecord({
-      ...getProjectRecord("project-c-offgrid"),
+      ...getProjectRecord("project-c-grid"),
       status: "submitted",
       answers: { c1: "4.2 kWp array" },
       selfAssessment: { r1: "met", r2: "partially_met", r3: "not_met" },
@@ -112,7 +112,7 @@ describe("project evidence records", () => {
     if (!validated.ok) return;
     expect(validated.payload.data.projects.length).toBe(6);
     await applyImport(validated.payload);
-    const rec = getProjectRecord("project-c-offgrid");
+    const rec = getProjectRecord("project-c-grid");
     expect(rec.status).toBe("submitted");
     expect(rec.answers.c1).toBe("4.2 kWp array");
     expect(rec.selfAssessment.r2).toBe("partially_met");

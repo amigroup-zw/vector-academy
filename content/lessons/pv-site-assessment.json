@@ -1,0 +1,576 @@
+{
+  "id": "pv-site-assessment",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m6",
+  "title": "Site Assessment and Shading Analysis",
+  "subtitle": "Recording the physical and environmental constraints that decide whether a site can host an array",
+  "estimatedMinutes": 90,
+  "prerequisites": [
+    "Protection, Isolation and Cable Components"
+  ],
+  "objectives": [
+    {
+      "id": "pvsa2-obj1",
+      "statement": "Conduct a structured site inspection and record constraints.",
+      "kind": "do"
+    },
+    {
+      "id": "pvsa2-obj2",
+      "statement": "Assess roof orientation, pitch, condition and available area.",
+      "kind": "do"
+    },
+    {
+      "id": "pvsa2-obj3",
+      "statement": "Perform and interpret a shading survey.",
+      "kind": "do"
+    },
+    {
+      "id": "pvsa2-obj4",
+      "statement": "Evaluate structural and access constraints.",
+      "kind": "know"
+    },
+    {
+      "id": "pvsa2-obj5",
+      "statement": "Produce a site assessment report with a recommendation.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvsa2-b01",
+      "type": "explanation",
+      "heading": "1. A site assessment is a measurement exercise, not an opinion",
+      "paragraphs": [
+        "The output of a PV system is decided at the site: by the orientation and pitch of the available surface, by the shading that the surroundings cast, by the structural capacity of the roof and by the access and electrical infrastructure that surround it. A designer who skips the site visit and works from a satellite image will produce a design that cannot be installed or that underperforms by 20% or more.",
+        "This lesson treats the site assessment as a documented measurement exercise with a written report and a recommendation. It covers the inspection sequence, the instruments and their uncertainty, the shading survey and its design case, and the structural and access constraints that must be recorded and handed to a structural engineer or the mounting manufacturer rather than assumed."
+      ],
+      "keyPoints": [
+        "Measure orientation and pitch; do not estimate them by eye.",
+        "The winter design case sets the shading limit.",
+        "Near shading and far shading need different mitigations.",
+        "Structural capacity is not calculated by the PV designer; it is confirmed by a structural engineer or the mounting manufacturer.",
+        "The deliverable is a written report with a recommendation and a constraints register."
+      ]
+    },
+    {
+      "id": "pvsa2-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Azimuth",
+          "symbol": "γ",
+          "unit": "°",
+          "meaning": "Compass direction the surface faces, measured consistently from north or south."
+        },
+        {
+          "term": "Pitch",
+          "symbol": "β",
+          "unit": "°",
+          "meaning": "Angle of the surface above the horizontal."
+        },
+        {
+          "term": "Near shading",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Shading from obstructions close to the array, such as chimneys and trees."
+        },
+        {
+          "term": "Far shading",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Shading from distant obstructions such as hills, buildings and the horizon."
+        },
+        {
+          "term": "Packing factor",
+          "symbol": "pf",
+          "unit": "—",
+          "meaning": "The fraction of a roof area that can actually be covered by modules after setbacks and access."
+        },
+        {
+          "term": "Setback",
+          "symbol": "—",
+          "unit": "m",
+          "meaning": "A clear margin kept between the array and roof edges, ridges and obstructions."
+        }
+      ]
+    },
+    {
+      "id": "pvsa2-b03",
+      "type": "diagram",
+      "kind": "pv-shading-geometry",
+      "heading": "3. Shading geometry",
+      "caption": "Inter-row and obstruction shading are set by the collector height and the lowest design solar altitude.",
+      "description": "The figure shows two rows, the collector height, the row spacing and the solar altitude, with the shadow cast by a near obstruction.",
+      "annotations": [
+        "The winter solstice noon altitude is the normal design case.",
+        "Near shading from a chimney is not solved by row spacing.",
+        "A shading survey records the obstruction, the time, the sun position and the affected modules."
+      ]
+    },
+    {
+      "id": "pvsa2-b04",
+      "type": "diagram",
+      "kind": "pv-mounting-structure",
+      "heading": "4. Mounting and roof constraints",
+      "caption": "The mounting system transfers wind, dead and access loads into the roof structure through the fixing points.",
+      "description": "The figure shows rails, clamps, fixings and the load path into the roof, with the setback and access zones marked.",
+      "annotations": [
+        "Fixings must land on rafters or purlins, not on sheeting alone.",
+        "Clamping zones on the module frame must be respected.",
+        "Wind uplift and water ingress are the two failure modes to control at penetrations."
+      ]
+    },
+    {
+      "id": "pvsa2-b05",
+      "type": "workedExample",
+      "heading": "5. Worked example: usable roof area",
+      "given": [
+        {
+          "label": "Roof dimensions",
+          "value": "14.0 m × 8.0 m"
+        },
+        {
+          "label": "Setback",
+          "value": "1.0 m on all sides"
+        },
+        {
+          "label": "Packing factor",
+          "value": "0.85"
+        },
+        {
+          "label": "Module dimensions",
+          "value": "2.278 m × 1.134 m (illustrative 550 W)"
+        }
+      ],
+      "unknown": "Maximum number of modules and the array rating.",
+      "method": [
+        "Usable area = (14.0 − 2.0) × (8.0 − 2.0) = 12.0 × 6.0 = 72.0 m².",
+        "Packed area = 72.0 × 0.85 = 61.2 m².",
+        "Module area = 2.278 × 1.134 = 2.583 m².",
+        "Maximum modules = floor(61.2 / 2.583) = 23.",
+        "Array rating = 23 × 550 = 12 650 Wp."
+      ],
+      "result": "Up to 23 modules, about 12.7 kWp, before row spacing and access are checked.",
+      "unitCheck": "m² / m² = dimensionless; modules × W = W.",
+      "assumptions": [
+        "The roof is a simple rectangle with a 1.0 m setback on all sides.",
+        "The packing factor of 0.85 is a rule of thumb for a pitched roof.",
+        "Module dimensions and rating are illustrative."
+      ],
+      "limitations": [
+        "Row spacing, access walkways and fire setbacks may reduce the count.",
+        "The number is an upper bound, not a design.",
+        "Structural capacity is not addressed by this calculation."
+      ]
+    },
+    {
+      "id": "pvsa2-b06",
+      "type": "misconceptions",
+      "heading": "6. Common misconceptions",
+      "items": [
+        {
+          "claim": "A satellite image is enough to design an array.",
+          "correction": "Satellite images cannot show roof condition, structural capacity, access, shading at ground level or the electrical infrastructure. They are a screening tool only."
+        },
+        {
+          "claim": "Shading in the early morning does not matter.",
+          "correction": "Early-morning shading can be significant on east-facing arrays and on strings; it must be quantified, not assumed negligible."
+        },
+        {
+          "claim": "Any roof can carry a PV array.",
+          "correction": "Roof capacity depends on the structure, the covering and the fixing; it must be confirmed before design."
+        }
+      ]
+    },
+    {
+      "id": "pvsa2-b07",
+      "type": "questionSet",
+      "heading": "7. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvsa2-q1",
+          "question": "Which instrument is appropriate for measuring roof pitch?",
+          "options": [
+            "A compass",
+            "An inclinometer",
+            "A multimeter",
+            "A tape measure"
+          ],
+          "correctIndex": 1,
+          "explanation": "An inclinometer measures angle above the horizontal.",
+          "hints": [
+            "Pitch is an angle.",
+            "A compass measures direction, not angle."
+          ],
+          "misconceptions": {
+            "0": "A compass measures azimuth.",
+            "2": "A multimeter measures electrical quantities.",
+            "3": "A tape measure measures length."
+          },
+          "assesses": [
+            "pvsa2-obj2"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvsa2-q2",
+          "question": "A chimney casts a shadow across the lower two rows of a roof array from 07:30 to 09:00 in winter. What is the most defensible response?",
+          "options": [
+            "Ignore it because it is early",
+            "Estimate the loss with a shading model and compare layout options",
+            " Increase the inverter size",
+            " Remove the chimney"
+          ],
+          "correctIndex": 1,
+          "explanation": "The decision requires a quantified loss and a comparison of options; the loss is not automatically negligible.",
+          "hints": [
+            "Shading loss is an energy quantity.",
+            "Mitigation options have different costs."
+          ],
+          "misconceptions": {
+            "0": "Early-morning irradiance is lower but the loss must be quantified.",
+            "2": "Inverter sizing does not recover lost energy.",
+            "3": "Removal may not be permitted or economic."
+          },
+          "assesses": [
+            "pvsa2-obj3",
+            "pvsa2-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What evidence would you record to support the recommendation?"
+        },
+        {
+          "id": "pvsa2-q3",
+          "question": "Which statement about structural assessment is correct?",
+          "options": [
+            "The PV designer can estimate roof capacity from the covering type",
+            " Structural capacity must be confirmed by a structural engineer or the mounting manufacturer",
+            "Asbestos roofs are suitable with standard fixings",
+            "Wind uplift is negligible on a low-pitch roof"
+          ],
+          "correctIndex": 1,
+          "explanation": "Structural capacity is outside the PV designer's scope and must be confirmed by the competent party.",
+          "hints": [
+            "Roof capacity depends on the structure, not only the covering.",
+            "The PV designer records constraints; they do not calculate capacity."
+          ],
+          "misconceptions": {
+            "0": "Covering type alone does not give capacity.",
+            "2": "Asbestos requires licensed handling and special fixings.",
+            "3": "Wind uplift can be severe on low-pitch roofs."
+          },
+          "assesses": [
+            "pvsa2-obj4"
+          ],
+          "cognitiveLevel": "understanding"
+        },
+        {
+          "id": "pvsa2-q4",
+          "question": "A packing factor of 0.85 on a pitched roof means:",
+          "options": [
+            "85% of the roof area is covered by modules",
+            "85% of the modules produce power",
+            "The array is 85% efficient",
+            "15% of the modules are shaded"
+          ],
+          "correctIndex": 0,
+          "explanation": "The packing factor is the fraction of the usable roof area that modules can cover after setbacks and access.",
+          "hints": [
+            "It is an area ratio, not an efficiency or a yield.",
+            "Setbacks and access reduce the covered area."
+          ],
+          "misconceptions": {
+            "1": "Module output is a separate quantity.",
+            "2": "Efficiency is a module property.",
+            "3": "Shading is not what the packing factor measures."
+          },
+          "assesses": [
+            "pvsa2-obj2"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvsa2-q5",
+          "question": "Which item belongs in a site assessment report?",
+          "options": [
+            "The inverter firmware version",
+            " The structural sign-off",
+            " A module price list",
+            " The client's electricity tariff"
+          ],
+          "correctIndex": 1,
+          "explanation": "Structural sign-off is a constraint that must be recorded and tracked; the other items are not site-assessment outputs.",
+          "hints": [
+            "The report records constraints and conditions at the site.",
+            "Prices and tariffs are commercial, not site, data."
+          ],
+          "misconceptions": {
+            "0": "Firmware is a commissioning item.",
+            "2": "Prices change and are not a site condition.",
+            "3": "Tariffs are a commercial confirmation item."
+          },
+          "assesses": [
+            "pvsa2-obj5"
+          ],
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "pvsa2-b08",
+      "type": "openResponse",
+      "heading": "8. Engineering response: site report",
+      "prompt": "A client proposes a 10 kWp array on a 20-year-old asbestos-cement roof with a chimney on the south side and a large tree to the west. Write the site assessment report: record the measurements you would take, the constraints, the shading risk, the structural and safety issues, and your recommendation.",
+      "assesses": [
+        "pvsa2-obj1",
+        "pvsa2-obj3",
+        "pvsa2-obj4",
+        "pvsa2-obj5"
+      ],
+      "criteria": [
+        "Lists the measurements to be taken with instruments and uncertainty",
+        "Identifies near and far shading with a design case",
+        "Records structural and asbestos-handling constraints",
+        "States access and safety requirements",
+        "Gives a recommendation with conditions"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvsa2-b09",
+      "type": "practical",
+      "heading": "9. Practical: site survey",
+      "objective": "Survey a real site and produce a site assessment report.",
+      "steps": [
+        "Record the site coordinates, date and weather.",
+        "Measure roof azimuth and pitch and record the instrument and its uncertainty.",
+        "Measure and sketch the roof, setbacks and obstructions.",
+        "Record obstruction height, distance and bearing for every object within the solar window.",
+        "Photograph the roof and the obstructions with timestamps.",
+        "Plot the obstructions on a sun-path diagram for the site latitude.",
+        "Estimate the shaded fraction for the winter design case and state the method."
+      ],
+      "safety": [
+        "Do not access a roof without a documented fall-protection plan and a competent supervisor.",
+        "Keep clear of overhead lines and do not use a metal tape near live conductors.",
+        "Record weather; a survey in cloud does not show the beam shadow.",
+        "Treat asbestos and fragile roofs as no-go until a competent person clears them."
+      ],
+      "evidence": [
+        "Site sketch with north arrow, azimuth, tilt and obstruction dimensions",
+        "Photographs with timestamps",
+        "Sun-path plot and shaded-fraction estimate",
+        "Assumptions and limitations note"
+      ],
+      "predictions": [
+        "Predict which hour and month will be worst before plotting the sun path.",
+        "Predict whether the obstruction affects the whole array or only part of it."
+      ],
+      "acceptanceCriteria": [
+        "Azimuth recorded to within ±5° and tilt to within ±2°",
+        "Every obstruction that can shade the array between 09:00 and 15:00 is recorded",
+        "The shaded-fraction estimate states its method and uncertainty"
+      ]
+    },
+    {
+      "id": "pvsa2-b10",
+      "type": "summary",
+      "heading": "10. Summary",
+      "points": [
+        "A site assessment is a documented measurement exercise.",
+        "Orientation, pitch and shading are measured, not estimated.",
+        "The winter design case sets the shading limit.",
+        "Structural capacity is confirmed by the competent party, not assumed.",
+        "The deliverable is a written report with a recommendation and a constraints register."
+      ],
+      "nextSteps": [
+        "Carry the site data into load analysis and array sizing.",
+        "Complete a shading survey on a real site.",
+        "Confirm structural capacity before design."
+      ]
+    },
+    {
+      "id": "pvsa2-b11",
+      "type": "competencyEvidence",
+      "heading": "11. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C4.5",
+          "objectiveIds": [
+            "pvsa2-obj1",
+            "pvsa2-obj2"
+          ],
+          "evidenceType": "simulated",
+          "note": "Inspection and verification checks; physical survey requires supervision."
+        },
+        {
+          "competencyId": "C8.1",
+          "objectiveIds": [
+            "pvsa2-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Planning and sequencing of a site survey."
+        },
+        {
+          "competencyId": "C8.3",
+          "objectiveIds": [
+            "pvsa2-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Written technical report."
+        }
+      ]
+    },
+    {
+      "id": "pvsa2-b12",
+      "type": "references",
+      "heading": "12. References",
+      "items": [
+        {
+          "id": "SRC-01",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62548:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Array layout and shading considerations."
+        },
+        {
+          "id": "SRC-35",
+          "author": "National Renewable Energy Laboratory",
+          "title": "PVWatts documentation",
+          "publisher": "NREL",
+          "year": "2024",
+          "url": "https://pvwatts.nrel.gov/",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "verified": "retrieved",
+          "supports": "Energy-yield modelling and loss assumptions."
+        },
+        {
+          "id": "SRC-40",
+          "author": "World Bank / ESMAP",
+          "title": "Global Solar Atlas",
+          "publisher": "World Bank",
+          "year": "Current",
+          "url": "https://globalsolaratlas.info/",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "verified": "retrieved",
+          "supports": "Screening-level solar resource."
+        },
+        {
+          "id": "SRC-56",
+          "author": "Meteorological Services Department, Zimbabwe",
+          "title": "National climate and solar radiation data",
+          "publisher": "MSD Zimbabwe",
+          "year": "n.d.",
+          "url": "https://www.weather.co.zw/",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "verified": "title-verified",
+          "supports": "Local climate context."
+        },
+        {
+          "id": "SRC-60",
+          "author": "Local authority",
+          "title": "Building and development approval",
+          "sourceType": "other",
+          "access": "publisher",
+          "verified": "title-verified",
+          "supports": "Approval authority for the installation."
+        },
+        {
+          "id": "SRC-61",
+          "author": "Employer and site owner",
+          "title": "Site rules and structural sign-off",
+          "sourceType": "other",
+          "access": "publisher",
+          "verified": "title-verified",
+          "supports": "Site-specific conditions and sign-off."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-01",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62548:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Array layout."
+    },
+    {
+      "id": "SRC-35",
+      "author": "National Renewable Energy Laboratory",
+      "title": "PVWatts documentation",
+      "publisher": "NREL",
+      "year": "2024",
+      "url": "https://pvwatts.nrel.gov/",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "verified": "retrieved",
+      "supports": "Yield modelling."
+    },
+    {
+      "id": "SRC-56",
+      "author": "Meteorological Services Department, Zimbabwe",
+      "title": "National climate and solar radiation data",
+      "publisher": "MSD Zimbabwe",
+      "year": "n.d.",
+      "url": "https://www.weather.co.zw/",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "verified": "title-verified",
+      "supports": "Local climate."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201. All site values are illustrative.",
+    "synthesis": [
+      "The usable-area worked example uses a packing factor of 0.85 as a rule of thumb.",
+      "Structural capacity is explicitly excluded from the PV designer's scope."
+    ],
+    "verificationNotes": [
+      "Structural capacity must be confirmed by the competent party.",
+      "Site-specific resource data must come from MSD or a measurement campaign."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Array output depends on orientation, pitch and shading.",
+      "The winter solstice is normally the shading design case in the southern hemisphere.",
+      "Structural capacity is not determined by the PV designer."
+    ],
+    "educationalModels": [
+      "Packing factor of 0.85 is a rule of thumb for pitched roofs.",
+      "Shaded fraction is estimated from geometry, not from a yield model.",
+      "Module dimensions are treated as fixed rectangles."
+    ],
+    "illustrativeData": [
+      "Roof dimensions and module dimensions are illustrative.",
+      "The packing factor is an indicative value."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Site assessment and shading are design considerations under IEC 62548; the standard governs."
+    ]
+  }
+}

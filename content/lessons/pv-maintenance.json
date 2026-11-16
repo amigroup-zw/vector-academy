@@ -1,0 +1,598 @@
+{
+  "id": "pv-maintenance",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m12",
+  "title": "Preventive Maintenance, Monitoring and Handover",
+  "subtitle": "Keeping a PV system performing and handing it over properly",
+  "estimatedMinutes": 90,
+  "prerequisites": [
+    "System-Level Faults: Inverters, Batteries and Earth Faults"
+  ],
+  "objectives": [
+    {
+      "id": "pvm-obj1",
+      "statement": "Build a preventive maintenance schedule.",
+      "kind": "do"
+    },
+    {
+      "id": "pvm-obj2",
+      "statement": "Interpret performance ratio and monitoring data.",
+      "kind": "do"
+    },
+    {
+      "id": "pvm-obj3",
+      "statement": "Specify cleaning, thermal and connection inspection methods.",
+      "kind": "do"
+    },
+    {
+      "id": "pvm-obj4",
+      "statement": "Prepare a handover pack and explain each document.",
+      "kind": "do"
+    },
+    {
+      "id": "pvm-obj5",
+      "statement": "Estimate installation cost and explain the basis.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvm-b01",
+      "type": "explanation",
+      "heading": "1. A PV system is an asset, not an installation",
+      "paragraphs": [
+        "A PV system that is not maintained degrades faster than one that is: soiling reduces yield, loose connections raise resistance and fire risk, degraded batteries fail early, and undetected faults become expensive repairs. Preventive maintenance is the scheduled work that keeps the system performing and the asset records that let the owner understand its condition over time.",
+        "This lesson builds a preventive maintenance schedule, explains how to interpret performance ratio and monitoring data, specifies cleaning, thermal and connection inspection methods, prepares a handover pack and explains each document, and works through a cost estimate with a stated basis."
+      ],
+      "keyPoints": [
+        "Maintenance intervals depend on the site and the equipment.",
+        "Performance ratio normalises yield for irradiance and array size.",
+        "Thermal inspection is evidence, not a diagnosis.",
+        "The handover pack is the owner's record of the system.",
+        "Cost estimates must state date, currency and assumptions."
+      ]
+    },
+    {
+      "id": "pvm-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Performance ratio",
+          "symbol": "PR",
+          "unit": "—",
+          "meaning": "The ratio of actual yield to the yield of an ideal array at the same irradiance."
+        },
+        {
+          "term": "Specific yield",
+          "symbol": "Yf",
+          "unit": "kWh/kWp/yr",
+          "meaning": "Annual energy yield per kilowatt of installed peak power."
+        },
+        {
+          "term": "Capacity factor",
+          "symbol": "CF",
+          "unit": "—",
+          "meaning": "The ratio of actual energy output to the maximum possible output over a period."
+        },
+        {
+          "term": "Soiling",
+          "symbol": "—",
+          "unit": "%",
+          "meaning": "The loss of output due to dirt, dust and deposits on the modules."
+        },
+        {
+          "term": "Thermal image",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "An infrared image showing temperature differences across the array."
+        },
+        {
+          "term": "Handover pack",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The document set given to the owner at commissioning."
+        }
+      ]
+    },
+    {
+      "id": "pvm-b03",
+      "type": "diagram",
+      "kind": "pv-grid-tied-system",
+      "heading": "3. System under maintenance",
+      "caption": "The system under maintenance, showing the array, inverter, battery and grid connection.",
+      "description": "The figure shows a grid-tied system with the monitoring and isolation points relevant to maintenance.",
+      "annotations": [
+        "Monitoring data comes from the inverter and the irradiance sensor.",
+        "Isolation points are used for safe maintenance.",
+        "The handover pack documents the as-built system."
+      ]
+    },
+    {
+      "id": "pvm-b04",
+      "type": "diagram",
+      "kind": "pv-test-setup",
+      "heading": "4. Test setup for maintenance",
+      "caption": "The test setup shows the instruments used for periodic verification.",
+      "description": "The figure shows the multimeter, insulation resistance tester and thermal camera used for maintenance.",
+      "annotations": [
+        "Insulation resistance is re-tested periodically.",
+        "Thermal imaging requires stated irradiance and wind conditions.",
+        "Results are recorded against the commissioning baseline."
+      ]
+    },
+    {
+      "id": "pvm-b05",
+      "type": "table",
+      "heading": "5. Preventive maintenance schedule",
+      "caption": "Intervals are indicative and depend on the site and the equipment.",
+      "columns": [
+        "Interval",
+        "Task",
+        "Evidence"
+      ],
+      "rows": [
+        [
+          "Daily/weekly",
+          "Review monitoring alarms and yield",
+          "Monitoring log"
+        ],
+        [
+          "Quarterly",
+          "Visual inspection, cleaning if needed, connection check",
+          "Inspection sheet"
+        ],
+        [
+          "Annual",
+          "IR test, earthing check, torque check, thermal scan, performance review",
+          "Test record"
+        ],
+        [
+          "5-yearly",
+          "Major inspection, cable and connector replacement as needed",
+          "Major inspection report"
+        ]
+      ],
+      "source": "Author synthesis from IEC 62446-2 and manufacturer guidance; intervals are indicative.",
+      "illustrative": true
+    },
+    {
+      "id": "pvm-b06",
+      "type": "workedExample",
+      "heading": "6. Worked example: performance ratio",
+      "given": [
+        {
+          "label": "Annual yield",
+          "value": "E = 14 200 kWh"
+        },
+        {
+          "label": "Array rating",
+          "value": "P = 10 kWp"
+        },
+        {
+          "label": "Annual in-plane irradiation",
+          "value": "H = 1 850 kWh/m²"
+        }
+      ],
+      "unknown": "Performance ratio and the energy at stake from a 6% combined loss.",
+      "method": [
+        "PR = E / (P × H) = 14 200 / (10 × 1 850) = 14 200 / 18 500 = 0.768.",
+        "A 6% combined loss (4% soiling + 2% availability) on 14 200 kWh = 0.06 × 14 200 = 852 kWh/yr.",
+        "Recovering half of that loss (3%) would add 426 kWh/yr."
+      ],
+      "result": "PR = 0.768; a 6% loss is about 852 kWh/yr.",
+      "unitCheck": "kWh / (kWp × kWh/m²) = dimensionless; % × kWh = kWh.",
+      "assumptions": [
+        "The irradiation is measured in the plane of the array.",
+        "The array rating is the STC rating.",
+        "The 6% loss is an illustrative combination."
+      ],
+      "limitations": [
+        "PR is sensitive to the irradiance sensor calibration.",
+        "A single year's data is affected by weather.",
+        "Soiling loss is site-specific and seasonal."
+      ],
+      "selfExplanationPrompt": "Why must PR be normalised for temperature and irradiance before comparing years?"
+    },
+    {
+      "id": "pvm-b07",
+      "type": "misconceptions",
+      "heading": "7. Common misconceptions",
+      "items": [
+        {
+          "claim": "A PV system needs no maintenance.",
+          "correction": "Soiling, degradation and connection loosening all reduce yield and raise risk; scheduled maintenance protects both."
+        },
+        {
+          "claim": "Cleaning always improves yield.",
+          "correction": "Cleaning helps where soiling is significant; unnecessary cleaning wastes water and can damage the glass. The decision should be based on measured soiling loss."
+        },
+        {
+          "claim": "A thermal image diagnoses a fault.",
+          "correction": "A thermal image is evidence of a temperature difference; the diagnosis requires further testing and interpretation."
+        }
+      ]
+    },
+    {
+      "id": "pvm-b08",
+      "type": "questionSet",
+      "heading": "8. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvm-q1",
+          "question": "What does the performance ratio normalise for?",
+          "options": [
+            "Cost",
+            "Irradiance and array size",
+            "Module brand",
+            "Installation date"
+          ],
+          "correctIndex": 1,
+          "explanation": "PR is the ratio of actual yield to the yield of an ideal array at the same irradiance, so it normalises for irradiance and array size.",
+          "hints": [
+            "PR is a ratio of energies.",
+            "It removes the effect of how much sun there was."
+          ],
+          "misconceptions": {
+            "0": "Cost is not in the PR.",
+            "2": "Module brand affects the result but is not normalised out.",
+            "3": "Installation date is not in the PR."
+          },
+          "assesses": [
+            "pvm-obj2"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvm-q2",
+          "question": "A 10 kWp array produced 14 200 kWh in a year with 1 850 kWh/m² in-plane irradiation. What is the PR?",
+          "options": [
+            "0.768",
+            "1.42",
+            "0.0768",
+            "7.68"
+          ],
+          "correctIndex": 0,
+          "explanation": "PR = 14 200 / (10 × 1 850) = 0.768.",
+          "hints": [
+            "Divide the yield by the product of array rating and irradiation.",
+            "The result must be between 0 and 1."
+          ],
+          "misconceptions": {
+            "1": "1.42 inverts the ratio.",
+            "2": "0.0768 divides by 100 too many.",
+            "3": "7.68 multiplies instead of dividing."
+          },
+          "assesses": [
+            "pvm-obj2"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvm-q3",
+          "question": "When is thermal inspection most useful?",
+          "options": [
+            "At night",
+            "In low irradiance",
+            "At adequate irradiance with low wind",
+            "During rain"
+          ],
+          "correctIndex": 2,
+          "explanation": "Thermal inspection needs adequate irradiance and low wind to produce meaningful temperature differences.",
+          "hints": [
+            "Temperature differences need a heat source.",
+            "Wind cools the modules and masks faults."
+          ],
+          "misconceptions": {
+            "0": "At night there is no heating.",
+            "1": "Low irradiance gives small temperature differences.",
+            "3": "Rain cools the modules and wets the surface."
+          },
+          "assesses": [
+            "pvm-obj3"
+          ],
+          "cognitiveLevel": "understanding"
+        },
+        {
+          "id": "pvm-q4",
+          "question": "Which document in a handover pack records the as-built electrical layout?",
+          "options": [
+            "The maintenance schedule",
+            "The as-built drawings",
+            "The warranty",
+            "The spare parts list"
+          ],
+          "correctIndex": 1,
+          "explanation": "The as-built drawings record the installed layout, including any changes from the design.",
+          "hints": [
+            "As-built means as installed.",
+            "The drawings are the layout record."
+          ],
+          "misconceptions": {
+            "0": "The maintenance schedule records tasks, not layout.",
+            "2": "The warranty records terms, not layout.",
+            "3": "The spare parts list records parts, not layout."
+          },
+          "assesses": [
+            "pvm-obj4"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvm-q5",
+          "question": "A cost estimate states a figure without a date or currency. The most defensible response is:",
+          "options": [
+            "Accept it",
+            " Ask for the date, currency and assumptions",
+            " Ignore the cost",
+            " Double it to be safe"
+          ],
+          "correctIndex": 1,
+          "explanation": "A cost figure without a date, currency and assumptions cannot be used; the missing information must be requested.",
+          "hints": [
+            "Costs are time- and currency-dependent.",
+            "Assumptions determine the scope."
+          ],
+          "misconceptions": {
+            "0": "Accepting an unqualified figure is not defensible.",
+            "2": "Ignoring cost is not a response.",
+            "3": "Doubling is arbitrary."
+          },
+          "assesses": [
+            "pvm-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What assumptions would you expect to see?"
+        }
+      ]
+    },
+    {
+      "id": "pvm-b09",
+      "type": "openResponse",
+      "heading": "9. Engineering response: handover pack",
+      "prompt": "You are handing over a 15 kWp hybrid system to a clinic. Write the handover pack contents, explain each document, state the maintenance schedule you would agree, and explain how you would estimate and present the installation cost.",
+      "assesses": [
+        "pvm-obj1",
+        "pvm-obj4",
+        "pvm-obj5"
+      ],
+      "criteria": [
+        "Lists the handover pack contents and explains each",
+        "States a maintenance schedule with intervals",
+        "Explains the cost estimation method with stated assumptions",
+        "Addresses training and emergency contacts",
+        "Acknowledges the limits of the estimate"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvm-b10",
+      "type": "practical",
+      "heading": "10. Practical: maintenance inspection",
+      "objective": "Perform a preventive maintenance inspection of a real or training installation.",
+      "steps": [
+        "Review the monitoring data and alarms.",
+        "Perform a visual inspection of the array, mounting and wiring.",
+        "Check cable supports, terminations and labels.",
+        "Measure insulation resistance and earthing resistance.",
+        "Perform a thermal scan if irradiance is adequate.",
+        "Record defects and recommended actions."
+      ],
+      "safety": [
+        "Isolate and prove dead before touching conductors.",
+        "Use instruments rated for the system voltage.",
+        "Do not work on a wet or windy roof.",
+        "Work with a supervisor present."
+      ],
+      "evidence": [
+        "Inspection sheet",
+        "Test records",
+        "Thermal images with conditions",
+        "Defect list with actions"
+      ],
+      "predictions": [
+        "Predict which defect will be most common.",
+        "Predict whether the PR will be above or below 0.75."
+      ],
+      "acceptanceCriteria": [
+        "All inspection items are recorded",
+        "Tests are performed with stated instrument and conditions",
+        "Defects are recorded with recommended actions"
+      ]
+    },
+    {
+      "id": "pvm-b11",
+      "type": "summary",
+      "heading": "11. Summary",
+      "points": [
+        "Preventive maintenance protects yield and safety.",
+        "Performance ratio normalises yield for irradiance and array size.",
+        "Thermal inspection is evidence, not a diagnosis.",
+        "The handover pack is the owner's record of the system.",
+        "Cost estimates must state date, currency and assumptions."
+      ],
+      "nextSteps": [
+        "Carry the maintenance method into professional practice.",
+        "Perform a maintenance inspection on a real installation.",
+        "Confirm the maintenance requirements with IEC 62446-2."
+      ]
+    },
+    {
+      "id": "pvm-b12",
+      "type": "competencyEvidence",
+      "heading": "12. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C8.3",
+          "objectiveIds": [
+            "pvm-obj4",
+            "pvm-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Written handover pack and cost estimate."
+        },
+        {
+          "competencyId": "C5.3",
+          "objectiveIds": [
+            "pvm-obj2",
+            "pvm-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Interpretation of monitoring and inspection data."
+        },
+        {
+          "competencyId": "C8.6",
+          "objectiveIds": [
+            "pvm-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Use of asset history for improvement."
+        }
+      ]
+    },
+    {
+      "id": "pvm-b13",
+      "type": "references",
+      "heading": "13. References",
+      "items": [
+        {
+          "id": "SRC-02",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62446-1:2016 — Grid connected PV systems — Documentation, commissioning tests and inspection",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62446-1:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Documentation and inspection."
+        },
+        {
+          "id": "SRC-03",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62446-2:2020 — Grid connected PV systems — Maintenance",
+          "publisher": "IEC",
+          "year": "2020",
+          "identifier": "IEC 62446-2:2020",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Maintenance scope."
+        },
+        {
+          "id": "SRC-34",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62446-3:2017 — Outdoor infrared thermography",
+          "publisher": "IEC",
+          "year": "2017",
+          "identifier": "IEC 62446-3:2017",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Thermal inspection."
+        },
+        {
+          "id": "SRC-16",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 61724-1:2021 — Photovoltaic system performance — Monitoring",
+          "publisher": "IEC",
+          "year": "2021",
+          "identifier": "IEC 61724-1:2021",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Performance monitoring."
+        },
+        {
+          "id": "SRC-39",
+          "author": "IRENA",
+          "title": "Renewable Power Generation Costs",
+          "publisher": "IRENA",
+          "year": "Annual",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "verified": "title-verified",
+          "supports": "Cost context."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-02",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62446-1:2016 — Grid connected PV systems — Documentation, commissioning tests and inspection",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62446-1:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Documentation."
+    },
+    {
+      "id": "SRC-03",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62446-2:2020 — Grid connected PV systems — Maintenance",
+      "publisher": "IEC",
+      "year": "2020",
+      "identifier": "IEC 62446-2:2020",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Maintenance."
+    },
+    {
+      "id": "SRC-16",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 61724-1:2021 — Photovoltaic system performance — Monitoring",
+      "publisher": "IEC",
+      "year": "2021",
+      "identifier": "IEC 61724-1:2021",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Monitoring."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201.",
+    "synthesis": [
+      "The PR worked example uses 14 200 kWh, 10 kWp and 1 850 kWh/m².",
+      "The maintenance schedule is an author synthesis of IEC 62446-2 and manufacturer guidance."
+    ],
+    "verificationNotes": [
+      "Maintenance intervals and test requirements must be confirmed against IEC 62446-2 and the manufacturer.",
+      "Cost data must be current for the stated date and currency."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Performance ratio normalises yield for irradiance and array size.",
+      "Preventive maintenance protects yield and safety.",
+      "Thermal inspection is evidence, not a diagnosis.",
+      "Cost estimates must state date, currency and assumptions."
+    ],
+    "educationalModels": [
+      "Maintenance intervals are presented as indicative ranges.",
+      "PR is treated as a single scalar.",
+      "Cost estimation is presented as a method, not a price list."
+    ],
+    "illustrativeData": [
+      "All maintenance intervals are indicative.",
+      "The PR example uses illustrative values."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Maintenance and monitoring requirements are set by IEC 62446-2 and IEC 61724-1; the standards govern."
+    ]
+  }
+}

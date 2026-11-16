@@ -1,0 +1,870 @@
+{
+  "id": "pv-components-selection",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m5",
+  "title": "Selecting PV Modules, Inverters and Batteries",
+  "subtitle": "Reading datasheets for compatibility, derating and lifetime cost",
+  "estimatedMinutes": 90,
+  "prerequisites": [
+    "Standalone, Grid-Connected and Hybrid Architectures"
+  ],
+  "objectives": [
+    {
+      "id": "pvcs-obj1",
+      "statement": "Interpret the datasheet parameters that govern compatibility.",
+      "kind": "do"
+    },
+    {
+      "id": "pvcs-obj2",
+      "statement": "Check module, inverter and battery compatibility.",
+      "kind": "do"
+    },
+    {
+      "id": "pvcs-obj3",
+      "statement": "Select a battery chemistry and configuration for an application.",
+      "kind": "do"
+    },
+    {
+      "id": "pvcs-obj4",
+      "statement": "Explain derating, efficiency and lifetime trade-offs.",
+      "kind": "know"
+    },
+    {
+      "id": "pvcs-obj5",
+      "statement": "Justify a selection against a written specification.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvcs-b01",
+      "type": "explanation",
+      "heading": "1. Selection is a compatibility problem, not a brand problem",
+      "paragraphs": [
+        "Selecting PV equipment is the process of proving that the module, the inverter and the battery can operate together within every limit that each manufacturer sets. A module with a high Voc can destroy an inverter input; an inverter with a narrow MPPT window can waste a module's output; a battery charged at the wrong voltage can fail in months. The datasheet is the contract, and the designer's job is to check every clause of it.",
+        "This lesson teaches the parameters that matter, the arithmetic that proves compatibility, the chemistry trade-offs that decide battery life, and the derating that turns a nameplate rating into an honest energy estimate. Every numerical value used here is illustrative; a real design substitutes the datasheet supplied with the project."
+      ],
+      "keyPoints": [
+        "Cold Voc must stay below the inverter maximum DC input voltage.",
+        "Hot Vmp must stay above the inverter minimum MPPT voltage.",
+        "String Isc multiplied by 1.25 must stay below the maximum input current per MPPT.",
+        "Battery voltage and charge profile must match the inverter or charge controller.",
+        "Derating turns a nameplate rating into a real annual energy estimate."
+      ]
+    },
+    {
+      "id": "pvcs-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Open-circuit voltage",
+          "symbol": "Voc",
+          "unit": "V",
+          "meaning": "Module voltage at zero current, at STC unless stated otherwise."
+        },
+        {
+          "term": "Short-circuit current",
+          "symbol": "Isc",
+          "unit": "A",
+          "meaning": "Module current at zero voltage, at STC."
+        },
+        {
+          "term": "Maximum power point voltage",
+          "symbol": "Vmp",
+          "unit": "V",
+          "meaning": "Module voltage at maximum power."
+        },
+        {
+          "term": "Maximum power point current",
+          "symbol": "Imp",
+          "unit": "A",
+          "meaning": "Module current at maximum power."
+        },
+        {
+          "term": "Temperature coefficient of Voc",
+          "symbol": "βVoc",
+          "unit": "%/°C",
+          "meaning": "Change in Voc per degree Celsius away from 25 °C."
+        },
+        {
+          "term": "Temperature coefficient of Pmax",
+          "symbol": "γPmax",
+          "unit": "%/°C",
+          "meaning": "Change in maximum power per degree Celsius away from 25 °C."
+        },
+        {
+          "term": "MPPT window",
+          "symbol": "Vmppt,min … Vmppt,max",
+          "unit": "V",
+          "meaning": "The DC input voltage range in which the inverter can track the maximum power point."
+        },
+        {
+          "term": "Depth of discharge",
+          "symbol": "DOD",
+          "unit": "%",
+          "meaning": "The fraction of battery capacity that is usable."
+        },
+        {
+          "term": "C-rate",
+          "symbol": "C",
+          "unit": "h⁻¹",
+          "meaning": "Charge or discharge current expressed as a fraction of the battery capacity."
+        }
+      ]
+    },
+    {
+      "id": "pvcs-b03",
+      "type": "datasheet",
+      "heading": "3. Illustrative module datasheet",
+      "caption": "Illustrative module parameters used in the worked examples. Substitute the real datasheet in any design.",
+      "rows": [
+        {
+          "label": "Maximum power Pmax",
+          "value": "550 W",
+          "note": "Illustrative"
+        },
+        {
+          "label": "Open-circuit voltage Voc",
+          "value": "49.6 V",
+          "note": "STC"
+        },
+        {
+          "label": "Short-circuit current Isc",
+          "value": "14.0 A",
+          "note": "STC"
+        },
+        {
+          "label": "Maximum power point voltage Vmp",
+          "value": "41.8 V",
+          "note": "STC"
+        },
+        {
+          "label": "Maximum power point current Imp",
+          "value": "13.2 A",
+          "note": "STC"
+        },
+        {
+          "label": "Temperature coefficient of Voc",
+          "value": "−0.25 %/°C",
+          "note": "Manufacturer value"
+        },
+        {
+          "label": "Temperature coefficient of Pmax",
+          "value": "−0.34 %/°C",
+          "note": "Manufacturer value"
+        },
+        {
+          "label": "Maximum system voltage",
+          "value": "1 500 V DC",
+          "note": "Application class"
+        },
+        {
+          "label": "Maximum series fuse rating",
+          "value": "25 A",
+          "note": "Manufacturer value"
+        }
+      ],
+      "source": "Illustrative teaching values; not a real manufacturer datasheet.",
+      "illustrative": true,
+      "note": "Every value above is an illustration. Use the datasheet supplied with the project."
+    },
+    {
+      "id": "pvcs-b04",
+      "type": "datasheet",
+      "heading": "4. Illustrative inverter datasheet",
+      "caption": "Illustrative inverter parameters used in the worked examples.",
+      "rows": [
+        {
+          "label": "Maximum DC input voltage",
+          "value": "1 000 V",
+          "note": "Illustrative"
+        },
+        {
+          "label": "MPPT voltage range",
+          "value": "200 V to 850 V",
+          "note": "Illustrative"
+        },
+        {
+          "label": "Maximum input current per MPPT",
+          "value": "16 A",
+          "note": "Illustrative"
+        },
+        {
+          "label": "AC output (single phase)",
+          "value": "230 V, 50 Hz",
+          "note": "Illustrative"
+        },
+        {
+          "label": "Rated AC power",
+          "value": "8 000 W",
+          "note": "Illustrative"
+        },
+        {
+          "label": "Maximum efficiency",
+          "value": "97.5%",
+          "note": "Illustrative"
+        },
+        {
+          "label": "Battery voltage (hybrid)",
+          "value": "48 V",
+          "note": "Illustrative"
+        }
+      ],
+      "source": "Illustrative teaching values.",
+      "illustrative": true,
+      "note": "Substitute the real inverter datasheet in any design."
+    },
+    {
+      "id": "pvcs-b05",
+      "type": "diagram",
+      "kind": "pv-string-voltage-window",
+      "heading": "5. The string voltage window",
+      "caption": "Cold Voc sets the maximum number of modules in series; hot Vmp sets the minimum.",
+      "description": "The figure shows the inverter voltage window with the cold Voc and hot Vmp lines, and the resulting feasible range of series module counts.",
+      "annotations": [
+        "Cold Voc is the worst case for overvoltage.",
+        "Hot Vmp is the worst case for MPPT tracking.",
+        "A window with no integer solution means the inverter or module choice must change."
+      ]
+    },
+    {
+      "id": "pvcs-b06",
+      "type": "workedExample",
+      "heading": "6. Worked example: string compatibility check",
+      "given": [
+        {
+          "label": "Module Voc (STC)",
+          "value": "49.6 V"
+        },
+        {
+          "label": "Module Vmp (STC)",
+          "value": "41.8 V"
+        },
+        {
+          "label": "βVoc",
+          "value": "−0.25 %/°C"
+        },
+        {
+          "label": "Minimum cell temperature",
+          "value": "−5 °C"
+        },
+        {
+          "label": "Maximum cell temperature",
+          "value": "70 °C"
+        },
+        {
+          "label": "Inverter maximum DC input voltage",
+          "value": "1 000 V"
+        },
+        {
+          "label": "Inverter minimum MPPT voltage",
+          "value": "200 V"
+        },
+        {
+          "label": "Module Isc (STC)",
+          "value": "14.0 A"
+        },
+        {
+          "label": "Inverter maximum input current per MPPT",
+          "value": "16 A"
+        }
+      ],
+      "unknown": "Maximum and minimum modules in series, and the input-current check.",
+      "method": [
+        "Cold Voc per module = 49.6 × (1 + (−0.25/100) × (−5 − 25)) = 49.6 × 1.075 = 53.32 V.",
+        "Maximum modules = floor(1 000 / 53.32) = 18.",
+        "Hot Vmp per module = 41.8 × (1 + (−0.25/100) × (70 − 25)) = 41.8 × 0.8875 = 37.10 V.",
+        "Minimum modules = ceil(200 / 37.10) = 6.",
+        "Feasible range: 6 to 18 modules in series.",
+        "Input current check: 14.0 × 1.25 = 17.5 A, which exceeds the 16 A input limit, so one string per MPPT or a larger-input inverter is required."
+      ],
+      "result": "6 to 18 modules per string; one string per MPPT (or a larger inverter) because 17.5 A > 16 A.",
+      "unitCheck": "V/V = dimensionless; A × dimensionless = A.",
+      "assumptions": [
+        "The Vmp temperature coefficient is approximated by βVoc, which is conservative for this check.",
+        "Cell temperature extremes are illustrative for the site.",
+        "The 1.25 factor is an engineering margin, not a quoted standard clause."
+      ],
+      "limitations": [
+        "A real design uses the manufacturer's Vmp coefficient where published.",
+        "Module tolerances and cable voltage rise are not included.",
+        "The inverter's start voltage and the array's operating voltage at low irradiance must also be checked."
+      ],
+      "selfExplanationPrompt": "What changes if the site minimum cell temperature is −15 °C instead of −5 °C?"
+    },
+    {
+      "id": "pvcs-b07",
+      "type": "table",
+      "heading": "7. Compatibility check table",
+      "caption": "Every parameter must pass before the combination is accepted.",
+      "columns": [
+        "Parameter",
+        "Module value",
+        "Inverter/battery limit",
+        "Result"
+      ],
+      "rows": [
+        [
+          "Cold Voc per module",
+          "53.32 V (at −5 °C)",
+          "≤ 1 000 V / N",
+          "Pass if N ≤ 18"
+        ],
+        [
+          "Hot Vmp per module",
+          "37.10 V (at 70 °C)",
+          "≥ 200 V / N",
+          "Pass if N ≥ 6"
+        ],
+        [
+          "String Isc × 1.25",
+          "17.5 A",
+          "≤ 16 A per MPPT",
+          "Fail — one string per MPPT"
+        ],
+        [
+          "Array power vs inverter rating",
+          "N × 550 W",
+          "≤ 8 000 W × 1.3 (DC/AC)",
+          "Check per design"
+        ],
+        [
+          "Battery voltage",
+          "48 V nominal",
+          "Must match inverter",
+          "Pass if matched"
+        ],
+        [
+          "Battery charge current",
+          "Controller output",
+          "≤ battery max charge current",
+          "Check per design"
+        ]
+      ],
+      "source": "Author synthesis; values illustrative.",
+      "illustrative": true
+    },
+    {
+      "id": "pvcs-b08",
+      "type": "diagram",
+      "kind": "pv-battery-bank",
+      "heading": "8. Battery chemistry and configuration",
+      "caption": "Series connections raise voltage; parallel connections raise capacity. The bank voltage must match the inverter or controller.",
+      "description": "The figure shows a battery bank in series and parallel, with the protective devices and the temperature sensor.",
+      "annotations": [
+        "Series: voltage adds, capacity (Ah) stays the same.",
+        "Parallel: capacity adds, voltage stays the same.",
+        "Equal cable lengths and a busbar arrangement share current between parallel strings."
+      ]
+    },
+    {
+      "id": "pvcs-b09",
+      "type": "table",
+      "heading": "9. Battery chemistry comparison",
+      "caption": "Ranges are indicative; the datasheet governs every value.",
+      "columns": [
+        "Property",
+        "Flooded lead-acid",
+        "AGM / GEL",
+        "LiFePO₄"
+      ],
+      "rows": [
+        [
+          "Usable DOD (typical)",
+          "50%",
+          "50–60%",
+          "80–90%"
+        ],
+        [
+          "Cycle life at stated DOD",
+          "Hundreds to low thousands",
+          "Hundreds to low thousands",
+          "Thousands"
+        ],
+        [
+          "Maintenance",
+          "Watering, equalisation",
+          "Low",
+          "Low (BMS-managed)"
+        ],
+        [
+          "Ventilation",
+          "Required (hydrogen)",
+          "Low",
+          "Low"
+        ],
+        [
+          "Temperature sensitivity",
+          "High",
+          "Medium",
+          "Medium (with BMS)"
+        ],
+        [
+          "Cost per usable kWh",
+          "Lowest capital, higher lifetime",
+          "Medium",
+          "Highest capital, lowest lifetime cost"
+        ],
+        [
+          "Safety",
+          "Acid, gas",
+          "Sealed",
+          "BMS-dependent; thermal runaway possible if abused"
+        ]
+      ],
+      "source": "Author synthesis from the cited texts and manufacturer literature; ranges are indicative.",
+      "illustrative": true
+    },
+    {
+      "id": "pvcs-b10",
+      "type": "misconceptions",
+      "heading": "10. Common misconceptions",
+      "items": [
+        {
+          "claim": "A higher-wattage module is always a better choice.",
+          "correction": "Compatibility, temperature coefficient, dimensions, clamping zones and the inverter window matter as much as wattage."
+        },
+        {
+          "claim": "The module with the highest efficiency gives the most energy.",
+          "correction": "Energy yield depends on the whole system and the site; a cheaper module with a better temperature coefficient can outperform a high-efficiency module in a hot climate."
+        },
+        {
+          "claim": "Any lithium battery can be dropped into an existing lead-acid system.",
+          "correction": "Voltage, charge profile, BMS communication and protection settings must match; otherwise the battery or the inverter can be damaged."
+        }
+      ]
+    },
+    {
+      "id": "pvcs-b11",
+      "type": "questionSet",
+      "heading": "11. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvcs-q1",
+          "question": "Which module parameter determines the maximum number of modules in series at a cold site?",
+          "options": [
+            "Vmp",
+            "Isc",
+            "Voc",
+            "Pmax"
+          ],
+          "correctIndex": 2,
+          "explanation": "Cold Voc is the worst case for overvoltage, so it sets the series limit.",
+          "hints": [
+            "Overvoltage occurs at high voltage and low temperature.",
+            "The parameter measured at zero current is the relevant one."
+          ],
+          "misconceptions": {
+            "0": "Vmp sets the minimum series count, not the maximum.",
+            "1": "Isc is a current, not a voltage.",
+            "3": "Pmax does not set a voltage limit."
+          },
+          "assesses": [
+            "pvcs-obj1",
+            "pvcs-obj2"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvcs-q2",
+          "question": "A module has Isc 14.0 A and the inverter accepts 16 A per MPPT. How many strings can be connected to one MPPT without exceeding the limit, using a 1.25 safety factor?",
+          "options": [
+            "1 string",
+            "2 strings",
+            "3 strings",
+            "4 strings"
+          ],
+          "correctIndex": 0,
+          "explanation": "Design current = 1.25 × 14.0 = 17.5 A, which already exceeds 16 A, so only one string per MPPT is allowed unless a larger inverter is used.",
+          "hints": [
+            "Apply the 1.25 factor to a single string first.",
+            "Compare the design current with the limit."
+          ],
+          "misconceptions": {
+            "1": "Two strings would give 35 A, far above the limit.",
+            "2": "Three strings is even further above.",
+            "3": "Four strings is not possible."
+          },
+          "assesses": [
+            "pvcs-obj2"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvcs-q3",
+          "question": "A client needs a battery for a system that is cycled daily to 80% depth of discharge. Which chemistry is most appropriate on lifetime-cost grounds?",
+          "options": [
+            "Flooded lead-acid",
+            "AGM",
+            "LiFePO₄",
+            "Any of them, because DOD does not affect life"
+          ],
+          "correctIndex": 2,
+          "explanation": "LiFePO₄ tolerates a high DOD with a long cycle life, which usually gives the lowest cost per usable kWh over the project life despite the higher capital cost.",
+          "hints": [
+            "Compare DOD tolerance and cycle life across chemistries.",
+            "Lifetime cost is capital cost divided by delivered energy."
+          ],
+          "misconceptions": {
+            "0": "Flooded lead-acid loses life rapidly at 80% DOD.",
+            "1": "AGM is better than flooded but still limited at 80% DOD.",
+            "3": "DOD has a large effect on cycle life for every chemistry."
+          },
+          "assesses": [
+            "pvcs-obj3",
+            "pvcs-obj4"
+          ],
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "pvcs-q4",
+          "question": "Which derating factor is most often underestimated in hot climates?",
+          "options": [
+            "Soiling",
+            "Temperature",
+            "Cable loss",
+            "Inverter efficiency"
+          ],
+          "correctIndex": 1,
+          "explanation": "Module power falls with temperature at typically −0.3 to −0.5 %/°C; in a hot climate this is the largest single derating after the design itself.",
+          "hints": [
+            "Which factor has the largest coefficient and the highest operating temperature?",
+            "Hot climates raise cell temperature well above 25 °C."
+          ],
+          "misconceptions": {
+            "0": "Soiling matters but is usually smaller and can be mitigated by cleaning.",
+            "2": "Cable loss is small if the cable is correctly sized.",
+            "3": "Inverter efficiency is a fixed property of the unit."
+          },
+          "assesses": [
+            "pvcs-obj4"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvcs-q5",
+          "question": "A module fits the inverter voltage window but its clamping zones do not match the mounting rail. What is the correct response?",
+          "options": [
+            "Clamp it anywhere on the frame with a higher torque",
+            " Use a different module or a different mounting system",
+            " Ignore the clamping zone and rely on the glass",
+            " Add extra clamps outside the marked zone"
+          ],
+          "correctIndex": 1,
+          "explanation": "Clamping outside the marked zone can crack the glass, damage the cells or void the warranty; the mounting system or the module must change.",
+          "hints": [
+            "The clamping zone is a structural and warranty requirement.",
+            "Over-torquing does not fix a geometry mismatch."
+          ],
+          "misconceptions": {
+            "0": "Higher torque outside the zone worsens the risk.",
+            "2": "The glass is not a structural load path.",
+            "3": "Extra clamps outside the zone still load the wrong part of the frame."
+          },
+          "assesses": [
+            "pvcs-obj1",
+            "pvcs-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What evidence would you record to support the change?"
+        }
+      ]
+    },
+    {
+      "id": "pvcs-b12",
+      "type": "openResponse",
+      "heading": "12. Engineering response: justify a selection",
+      "prompt": "You are given a written specification for a 6 kWp grid-connected system on a hot, dusty site with a 1 000 V inverter. Select a module and inverter combination from the illustrative data in this lesson, justify the selection with compatibility checks and derating, and state the assumptions and the limits of your recommendation.",
+      "assesses": [
+        "pvcs-obj1",
+        "pvcs-obj2",
+        "pvcs-obj4",
+        "pvcs-obj5"
+      ],
+      "criteria": [
+        "States the compatibility checks and their results",
+        "Applies a temperature and soiling derating with stated values",
+        "Justifies the choice against the written specification",
+        "Acknowledges the illustrative nature of the data",
+        "States the assumptions and the limits of the recommendation"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvcs-b13",
+      "type": "practical",
+      "heading": "13. Practical: datasheet compatibility audit",
+      "objective": "Audit a real module and inverter datasheet pair for compatibility.",
+      "steps": [
+        "Obtain the module and inverter datasheets for a real product pair.",
+        "Record Voc, Isc, Vmp, Imp, temperature coefficients and maximum system voltage.",
+        "Record the inverter maximum DC voltage, MPPT range and maximum input current.",
+        "Compute the cold Voc and hot Vmp per module and the feasible series range.",
+        "Check the input current with the 1.25 factor.",
+        "Record the result as pass/fail with the arithmetic."
+      ],
+      "safety": [
+        "No live work is involved; this is a desk exercise.",
+        "Do not connect equipment on the basis of this audit without a qualified designer's review."
+      ],
+      "evidence": [
+        "Datasheet extracts with page references",
+        "Compatibility calculation sheet",
+        "Pass/fail record with reasons"
+      ],
+      "predictions": [
+        "Predict whether the pair will be compatible before calculating.",
+        "Predict which parameter will be the binding constraint."
+      ],
+      "acceptanceCriteria": [
+        "All six compatibility checks are performed",
+        "The arithmetic is shown and units are stated",
+        "The result is recorded as pass or fail with a reason"
+      ]
+    },
+    {
+      "id": "pvcs-b14",
+      "type": "summary",
+      "heading": "14. Summary",
+      "points": [
+        "Selection is a compatibility problem solved against the datasheet.",
+        "Cold Voc, hot Vmp and input current are the three binding electrical checks.",
+        "Battery chemistry is a lifetime-cost decision, not only a capital-cost one.",
+        "Derating turns a nameplate rating into an honest energy estimate.",
+        "Every numerical value must come from a datasheet or be labelled illustrative."
+      ],
+      "nextSteps": [
+        "Apply the compatibility method to protection components in the next lesson.",
+        "Carry the derating into array sizing in Module 7.",
+        "Audit a real datasheet pair using the practical exercise."
+      ]
+    },
+    {
+      "id": "pvcs-b15",
+      "type": "competencyEvidence",
+      "heading": "15. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.8",
+          "objectiveIds": [
+            "pvcs-obj1",
+            "pvcs-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Enclosure and component selection by rating and environment."
+        },
+        {
+          "competencyId": "C4.1",
+          "objectiveIds": [
+            "pvcs-obj2",
+            "pvcs-obj4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Wiring system and equipment selection."
+        },
+        {
+          "competencyId": "C8.3",
+          "objectiveIds": [
+            "pvcs-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Written technical justification."
+        }
+      ]
+    },
+    {
+      "id": "pvcs-b16",
+      "type": "references",
+      "heading": "16. References",
+      "items": [
+        {
+          "id": "SRC-01",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62548:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Array design and component compatibility."
+        },
+        {
+          "id": "SRC-09",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 61215-1:2021 — Terrestrial PV modules — Design qualification and type approval",
+          "publisher": "IEC",
+          "year": "2021",
+          "identifier": "IEC 61215-1:2021",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Module qualification and what it proves."
+        },
+        {
+          "id": "SRC-10",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 61730-1:2023 — PV module safety qualification — Construction requirements",
+          "publisher": "IEC",
+          "year": "2023",
+          "identifier": "IEC 61730-1:2023",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Module safety class and application class."
+        },
+        {
+          "id": "SRC-12",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60904-3:2019 — Photovoltaic devices — Measurement principles",
+          "publisher": "IEC",
+          "year": "2019",
+          "identifier": "IEC 60904-3:2019",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "STC measurement basis."
+        },
+        {
+          "id": "SRC-22",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 61427-1:2013 — Secondary cells and batteries for renewable energy storage",
+          "publisher": "IEC",
+          "year": "2013",
+          "identifier": "IEC 61427-1:2013",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Battery duty cycle and test basis."
+        },
+        {
+          "id": "SRC-23",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62619:2022 — Safety requirements for secondary lithium cells and batteries",
+          "publisher": "IEC",
+          "year": "2022",
+          "identifier": "IEC 62619:2022",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Lithium battery safety."
+        },
+        {
+          "id": "SRC-50",
+          "author": "Module manufacturer",
+          "title": "Module datasheet supplied with the project",
+          "sourceType": "datasheet",
+          "access": "manufacturer",
+          "verified": "title-verified",
+          "supports": "Module ratings and coefficients."
+        },
+        {
+          "id": "SRC-51",
+          "author": "Inverter manufacturer",
+          "title": "Inverter datasheet supplied with the project",
+          "sourceType": "datasheet",
+          "access": "manufacturer",
+          "verified": "title-verified",
+          "supports": "Inverter limits and protection settings."
+        },
+        {
+          "id": "SRC-52",
+          "author": "Battery manufacturer",
+          "title": "Battery datasheet supplied with the project",
+          "sourceType": "datasheet",
+          "access": "manufacturer",
+          "verified": "title-verified",
+          "supports": "Battery ratings and charge profile."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-01",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62548:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Array design."
+    },
+    {
+      "id": "SRC-09",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 61215-1:2021 — Terrestrial PV modules",
+      "publisher": "IEC",
+      "year": "2021",
+      "identifier": "IEC 61215-1:2021",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Module qualification."
+    },
+    {
+      "id": "SRC-10",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 61730-1:2023 — PV module safety qualification",
+      "publisher": "IEC",
+      "year": "2023",
+      "identifier": "IEC 61730-1:2023",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Module safety."
+    },
+    {
+      "id": "SRC-50",
+      "author": "Module manufacturer",
+      "title": "Module datasheet supplied with the project",
+      "sourceType": "datasheet",
+      "access": "manufacturer",
+      "verified": "title-verified",
+      "supports": "Module ratings."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201. All module, inverter and battery values are illustrative.",
+    "synthesis": [
+      "The compatibility worked example uses the string-window arithmetic from engine/pvDesign.ts.",
+      "The battery chemistry table is an author synthesis of ranges from the cited texts."
+    ],
+    "verificationNotes": [
+      "Datasheet values, cycle life and charge profiles must come from the manufacturer.",
+      "Module and inverter editions of the standards must be confirmed before publication."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Cold Voc increases as temperature falls; hot Vmp decreases as temperature rises.",
+      "A module's maximum series fuse rating limits the overcurrent protection.",
+      "Battery cycle life decreases as depth of discharge increases.",
+      "Derating factors multiply to give the performance ratio."
+    ],
+    "educationalModels": [
+      "The Vmp temperature coefficient is approximated by βVoc where the manufacturer does not publish one.",
+      "Battery chemistry properties are presented as ranges, not universal values.",
+      "Efficiency and lifetime are treated as scalar values at a representative operating point."
+    ],
+    "illustrativeData": [
+      "All module, inverter and battery values in this lesson are illustrative.",
+      "The compatibility table uses illustrative values."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Component compatibility is governed by IEC 62548 and the manufacturer's instructions; the standards and datasheets govern."
+    ]
+  }
+}

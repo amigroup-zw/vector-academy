@@ -1,0 +1,561 @@
+{
+  "id": "pv-testing-commissioning",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m10",
+  "title": "Inspection, Testing and Commissioning",
+  "subtitle": "Verifying a PV installation before and after energisation",
+  "estimatedMinutes": 110,
+  "prerequisites": [
+    "DC Wiring, Connectors, Earthing and Labelling"
+  ],
+  "objectives": [
+    {
+      "id": "pvtc-obj1",
+      "statement": "Plan a commissioning sequence with safety controls.",
+      "kind": "do"
+    },
+    {
+      "id": "pvtc-obj2",
+      "statement": "Perform and interpret continuity, polarity and Voc tests.",
+      "kind": "do"
+    },
+    {
+      "id": "pvtc-obj3",
+      "statement": "Perform insulation resistance and earthing tests correctly.",
+      "kind": "do"
+    },
+    {
+      "id": "pvtc-obj4",
+      "statement": "Configure an inverter and verify functional operation.",
+      "kind": "do"
+    },
+    {
+      "id": "pvtc-obj5",
+      "statement": "Complete a commissioning record with acceptance criteria.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvtc-b01",
+      "type": "explanation",
+      "heading": "1. Commissioning is the proof that the design was built correctly",
+      "paragraphs": [
+        "A PV installation that has not been commissioned is an unverified claim. Commissioning is the structured process of inspecting, testing and documenting the installation before and after energisation, so that defects are found while they are still cheap to fix and before the client takes ownership. The sequence matters: tests that require the system to be de-energised must be done before energisation, and tests that require energisation must be done with the system isolated from the grid until the inverter is configured.",
+        "This lesson sets out the commissioning sequence, the instruments and methods, the interpretation of results, the inverter configuration and the documentation. It is written for supervised physical performance; no one should commission an installation from this lesson alone."
+      ],
+      "keyPoints": [
+        "Test before energising and test before connecting.",
+        "Instrument rating and calibration must be checked before use.",
+        "Insulation resistance is measured with the inverter disconnected.",
+        "String Voc must be corrected for irradiance and temperature to be meaningful.",
+        "The commissioning record is the handover evidence."
+      ]
+    },
+    {
+      "id": "pvtc-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Continuity",
+          "symbol": "R",
+          "unit": "Ω",
+          "meaning": "The resistance of a conductor, measured to confirm it is intact."
+        },
+        {
+          "term": "Insulation resistance",
+          "symbol": "Riso",
+          "unit": "MΩ",
+          "meaning": "The resistance between a conductor and earth."
+        },
+        {
+          "term": "Polarity",
+          "symbol": "+ / −",
+          "unit": "—",
+          "meaning": "The positive and negative identity of a conductor."
+        },
+        {
+          "term": "Open-circuit voltage",
+          "symbol": "Voc",
+          "unit": "V",
+          "meaning": "The voltage of a string at zero current."
+        },
+        {
+          "term": "Functional test",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A test that confirms the system operates as designed."
+        },
+        {
+          "term": "Commissioning record",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The document that records the test results and the acceptance."
+        }
+      ]
+    },
+    {
+      "id": "pvtc-b03",
+      "type": "diagram",
+      "kind": "pv-test-setup",
+      "heading": "3. Test setup",
+      "caption": "The test setup shows the instrument connections for string and insulation-resistance testing.",
+      "description": "The figure shows the multimeter, insulation resistance tester and two-pole voltage tester connected to a string and to the protective conductor.",
+      "annotations": [
+        "The insulation resistance tester is connected with the inverter disconnected.",
+        "The two-pole tester is proved before and after use.",
+        "Irradiance and temperature are recorded with every measurement."
+      ]
+    },
+    {
+      "id": "pvtc-b04",
+      "type": "workedExample",
+      "heading": "4. Worked example: expected string Isc at site conditions",
+      "given": [
+        {
+          "label": "Isc at STC",
+          "value": "14.0 A"
+        },
+        {
+          "label": "Irradiance",
+          "value": "G = 800 W/m²"
+        },
+        {
+          "label": "Cell temperature",
+          "value": "T = 45 °C"
+        },
+        {
+          "label": "Temperature coefficient of Isc",
+          "value": "αIsc = +0.05 %/°C"
+        }
+      ],
+      "unknown": "Expected Isc at site conditions.",
+      "method": [
+        "Isc = 14.0 × (800/1000) × (1 + 0.0005 × (45 − 25)).",
+        "14.0 × 0.8 = 11.2 A.",
+        "1 + 0.0005 × 20 = 1.01.",
+        "11.2 × 1.01 = 11.31 A."
+      ],
+      "result": "Expected Isc ≈ 11.3 A.",
+      "unitCheck": "A × (W/m²)/(W/m²) × dimensionless = A.",
+      "assumptions": [
+        "Isc scales linearly with irradiance.",
+        "The temperature coefficient is as published.",
+        "The string is unshaded."
+      ],
+      "limitations": [
+        "A measured value below this may indicate shading or a fault.",
+        "A measured value above this is not possible without irradiance above 1 000 W/m²."
+      ],
+      "selfExplanationPrompt": "Why must irradiance and temperature be recorded with every measurement?"
+    },
+    {
+      "id": "pvtc-b05",
+      "type": "misconceptions",
+      "heading": "5. Common misconceptions",
+      "items": [
+        {
+          "claim": "A passing insulation resistance test proves the installation is safe.",
+          "correction": "It proves the insulation resistance exceeded the criterion at the time of test; it does not prove the installation is free of all faults or that it will remain so."
+        },
+        {
+          "claim": "String Voc should match the STC value.",
+          "correction": "String Voc depends on irradiance and temperature; it must be corrected to STC before comparison, or compared with the expected value at the measured conditions."
+        },
+        {
+          "claim": "Commissioning is a formality after installation.",
+          "correction": "Commissioning is the verification step; defects found during commissioning are common and must be corrected before handover."
+        }
+      ]
+    },
+    {
+      "id": "pvtc-b06",
+      "type": "questionSet",
+      "heading": "6. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvtc-q1",
+          "question": "Which test must be performed with the inverter disconnected?",
+          "options": [
+            "String Voc",
+            "Insulation resistance",
+            "Functional test",
+            "Grid interaction test"
+          ],
+          "correctIndex": 1,
+          "explanation": "Insulation resistance is measured with the inverter disconnected and the SPDs isolated, so that the tester is not damaged and the measurement is valid.",
+          "hints": [
+            "The insulation resistance tester applies a high voltage.",
+            "The inverter must be out of the circuit."
+          ],
+          "misconceptions": {
+            "0": "String Voc is measured with the string connected to nothing but the meter.",
+            "2": "The functional test requires the inverter to be energised.",
+            "3": "Grid interaction requires the inverter to be connected."
+          },
+          "assesses": [
+            "pvtc-obj3"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvtc-q2",
+          "question": "A string has an STC Voc of 508 V. At an irradiance of 800 W/m² and a cell temperature of 45 °C, the measured Voc is 460 V. What is the most likely conclusion?",
+          "options": [
+            "The string is faulty",
+            "The string is normal for the conditions",
+            "The meter is broken",
+            "The inverter is faulty"
+          ],
+          "correctIndex": 1,
+          "explanation": "Voc falls with temperature and rises with irradiance; at 45 °C and 800 W/m² a lower Voc than STC is expected. The measured value must be compared with the corrected expectation, not with STC.",
+          "hints": [
+            "Voc is temperature-dependent.",
+            "STC is 25 °C and 1 000 W/m²."
+          ],
+          "misconceptions": {
+            "0": "A fault is not the first conclusion without a corrected comparison.",
+            "2": "A broken meter is not the first conclusion.",
+            "3": "The inverter is not in the Voc measurement."
+          },
+          "assesses": [
+            "pvtc-obj2"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvtc-q3",
+          "question": "An insulation resistance tester is rated at 500 V. The system voltage is 600 V. What is the correct action?",
+          "options": [
+            "Use it anyway",
+            " Use a tester rated for at least the system voltage",
+            " Test at 500 V and multiply by 1.2",
+            " Skip the test"
+          ],
+          "correctIndex": 1,
+          "explanation": "The tester must be rated for at least the system voltage; using a lower-rated tester gives an invalid result and may damage the instrument.",
+          "hints": [
+            "The test voltage must exceed or match the system voltage.",
+            "Instrument rating is a safety and validity issue."
+          ],
+          "misconceptions": {
+            "0": "Using an under-rated tester is unsafe and invalid.",
+            "2": "Multiplying the result is not a valid correction.",
+            "3": "Skipping the test leaves the installation unverified."
+          },
+          "assesses": [
+            "pvtc-obj3"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvtc-q4",
+          "question": "What is the purpose of the two-pole voltage tester's proving unit?",
+          "options": [
+            "To calibrate the meter",
+            "To confirm the tester is working before and after use",
+            " To measure current",
+            " To store results"
+          ],
+          "correctIndex": 1,
+          "explanation": "The proving unit confirms the tester detects voltage correctly before and after use, so that a 'no voltage' reading is trustworthy.",
+          "hints": [
+            "A dead tester gives a false 'no voltage' reading.",
+            "Proving is done before and after."
+          ],
+          "misconceptions": {
+            "0": "Calibration is a separate, periodic process.",
+            "2": "A voltage tester does not measure current.",
+            "3": "Storage is not the purpose of the proving unit."
+          },
+          "assesses": [
+            "pvtc-obj2",
+            "pvtc-obj5"
+          ],
+          "cognitiveLevel": "understanding"
+        },
+        {
+          "id": "pvtc-q5",
+          "question": "A commissioning record shows all tests passed but the inverter trips on first energisation. The most defensible response is:",
+          "options": [
+            "Declare the installation commissioned",
+            " Re-check the configuration, the wiring and the grid parameters before re-energising",
+            " Bypass the protection",
+            " Replace the inverter"
+          ],
+          "correctIndex": 1,
+          "explanation": "A trip on first energisation indicates a configuration or wiring issue; it must be investigated and corrected before re-energising.",
+          "hints": [
+            "Commissioning is not complete until the system runs.",
+            "Bypassing protection is never acceptable."
+          ],
+          "misconceptions": {
+            "0": "A trip means commissioning is not complete.",
+            "2": "Bypassing protection is dangerous and unacceptable.",
+            "3": "Replacing the inverter is premature."
+          },
+          "assesses": [
+            "pvtc-obj4",
+            "pvtc-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What would you record during the investigation?"
+        }
+      ]
+    },
+    {
+      "id": "pvtc-b07",
+      "type": "openResponse",
+      "heading": "7. Engineering response: commissioning plan",
+      "prompt": "You are to commission a 10 kWp hybrid system. Write the commissioning plan: the sequence, the instruments, the tests before and after energisation, the inverter configuration, the acceptance criteria and the documentation.",
+      "assesses": [
+        "pvtc-obj1",
+        "pvtc-obj2",
+        "pvtc-obj3",
+        "pvtc-obj4",
+        "pvtc-obj5"
+      ],
+      "criteria": [
+        "States a sequenced plan with safety controls",
+        "Lists the tests before and after energisation",
+        "States the instrument ratings and calibration",
+        "Includes inverter configuration items",
+        "Includes acceptance criteria and documentation"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvtc-b08",
+      "type": "practical",
+      "heading": "8. Practical: commissioning simulation",
+      "objective": "Complete a commissioning sheet for a simulated installation.",
+      "steps": [
+        "Review the documentation and the as-built drawings.",
+        "Perform the visual inspection and record defects.",
+        "Record continuity and polarity results.",
+        "Record string Voc with irradiance and temperature.",
+        "Record insulation resistance and earthing resistance.",
+        "Configure the inverter and perform the functional test.",
+        "Complete the commissioning record and sign off."
+      ],
+      "safety": [
+        "Use instruments rated for the system voltage.",
+        "Prove the tester before and after use.",
+        "Do not energise without a documented sequence.",
+        "Work with a supervisor present."
+      ],
+      "evidence": [
+        "Commissioning sheet with all results",
+        "Instrument calibration records",
+        "As-built drawings",
+        "Sign-off sheet"
+      ],
+      "predictions": [
+        "Predict which test will fail first.",
+        "Predict the string Voc before measuring."
+      ],
+      "acceptanceCriteria": [
+        "All tests are recorded with instrument and conditions",
+        "Defects are corrected and re-tested",
+        "The commissioning record is signed off"
+      ]
+    },
+    {
+      "id": "pvtc-b09",
+      "type": "summary",
+      "heading": "9. Summary",
+      "points": [
+        "Commissioning verifies that the design was built correctly.",
+        "Tests before energisation precede tests after energisation.",
+        "Insulation resistance is measured with the inverter disconnected.",
+        "String Voc must be corrected for conditions before comparison.",
+        "The commissioning record is the handover evidence."
+      ],
+      "nextSteps": [
+        "Carry the commissioning results into fault diagnosis.",
+        "Complete a commissioning simulation.",
+        "Confirm the test requirements with IEC 62446-1."
+      ]
+    },
+    {
+      "id": "pvtc-b10",
+      "type": "competencyEvidence",
+      "heading": "10. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C5.2",
+          "objectiveIds": [
+            "pvtc-obj2",
+            "pvtc-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Measurement interpretation in simulation; physical verification requires supervision."
+        },
+        {
+          "competencyId": "C5.3",
+          "objectiveIds": [
+            "pvtc-obj4",
+            "pvtc-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Interpretation of test results and configuration."
+        },
+        {
+          "competencyId": "C4.5",
+          "objectiveIds": [
+            "pvtc-obj1",
+            "pvtc-obj5"
+          ],
+          "evidenceType": "simulated",
+          "note": "Verification checks; physical commissioning requires supervision."
+        }
+      ]
+    },
+    {
+      "id": "pvtc-b11",
+      "type": "references",
+      "heading": "11. References",
+      "items": [
+        {
+          "id": "SRC-02",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62446-1:2016 — Grid connected PV systems — Documentation, commissioning tests and inspection",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62446-1:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Commissioning test categories and documentation."
+        },
+        {
+          "id": "SRC-04",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364-7-712:2016 — Low-voltage electrical installations — Solar PV power supply systems",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 60364-7-712:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "PV installation testing."
+        },
+        {
+          "id": "SRC-08",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364-6:2016 — Low-voltage electrical installations — Verification",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 60364-6:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Verification method."
+        },
+        {
+          "id": "SRC-12",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60904-3:2019 — Photovoltaic devices — Measurement principles",
+          "publisher": "IEC",
+          "year": "2019",
+          "identifier": "IEC 60904-3:2019",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "STC measurement basis."
+        },
+        {
+          "id": "SRC-14",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60891:2021 — Photovoltaic devices — Procedures for temperature and irradiance corrections",
+          "publisher": "IEC",
+          "year": "2021",
+          "identifier": "IEC 60891:2021",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Correction of field measurements."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-02",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62446-1:2016 — Grid connected PV systems — Documentation, commissioning tests and inspection",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62446-1:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Commissioning."
+    },
+    {
+      "id": "SRC-04",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60364-7-712:2016 — Low-voltage electrical installations — Solar PV power supply systems",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 60364-7-712:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "PV testing."
+    },
+    {
+      "id": "SRC-08",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60364-6:2016 — Low-voltage electrical installations — Verification",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 60364-6:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Verification."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201.",
+    "synthesis": [
+      "The expected Isc example uses the same module data as earlier lessons.",
+      "Insulation resistance pass criteria are deliberately not stated as universal values."
+    ],
+    "verificationNotes": [
+      "Test requirements and pass criteria must be confirmed against IEC 62446-1 and the applicable standard.",
+      "Inverter configuration must follow the manufacturer's manual and the grid code."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Commissioning verifies that the design was built correctly.",
+      "Tests before energisation precede tests after energisation.",
+      "Insulation resistance is measured with the inverter disconnected.",
+      "String Voc depends on irradiance and temperature."
+    ],
+    "educationalModels": [
+      "Isc is modelled as scaling linearly with irradiance.",
+      "Voc is modelled as depending on temperature.",
+      "Insulation resistance is modelled as a single scalar value."
+    ],
+    "illustrativeData": [
+      "All test values are illustrative.",
+      "Module data is illustrative."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Commissioning and testing requirements are set by IEC 62446-1 and IEC 60364-6; the standards govern."
+    ]
+  }
+}

@@ -1,0 +1,675 @@
+{
+  "id": "pv-battery-sizing",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m7",
+  "title": "Battery Bank and Charge Controller Sizing",
+  "subtitle": "Autonomy, depth of discharge and the cost of getting the battery wrong",
+  "estimatedMinutes": 100,
+  "prerequisites": [
+    "Array Sizing and Energy Balance"
+  ],
+  "objectives": [
+    {
+      "id": "pvbs-obj1",
+      "statement": "Calculate battery capacity from autonomy, DOD and efficiency.",
+      "kind": "do"
+    },
+    {
+      "id": "pvbs-obj2",
+      "statement": "Configure a bank in series and parallel.",
+      "kind": "do"
+    },
+    {
+      "id": "pvbs-obj3",
+      "statement": "Size a charge controller for array current and voltage.",
+      "kind": "do"
+    },
+    {
+      "id": "pvbs-obj4",
+      "statement": "Check battery compatibility and charge profile.",
+      "kind": "know"
+    },
+    {
+      "id": "pvbs-obj5",
+      "statement": "Evaluate the lifetime and cost consequences of a sizing choice.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvbs-b01",
+      "type": "explanation",
+      "heading": "1. The battery is the most expensive and most mistreated component",
+      "paragraphs": [
+        "The battery bank is usually the largest single cost in a standalone or hybrid system and the component with the shortest life. Sizing it too small shortens its life further and leaves the client without power; sizing it too large wastes capital and may never be cycled enough to justify the cost. The sizing equation is an energy balance on the battery: the stored energy must cover the load for the autonomy period, after depth of discharge, path efficiency and temperature derating.",
+        "This lesson builds the battery sizing equation, explains each term honestly (including the temperature effect that is often ignored), shows the series and parallel configuration arithmetic, sizes the charge controller, and works through the lifetime and cost consequences of a sizing choice."
+      ],
+      "keyPoints": [
+        "E_stored = (E_load × autonomy) / (DOD × η_path × f_temp).",
+        "Depth of discharge is chemistry-dependent and is the single biggest life determinant.",
+        "Temperature derating can reduce usable capacity by 20% or more in cold weather.",
+        "The charge controller must be rated for the array current with a margin.",
+        "A larger bank costs more now and less per kWh delivered over its life."
+      ]
+    },
+    {
+      "id": "pvbs-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Autonomy",
+          "symbol": "N",
+          "unit": "days",
+          "meaning": "Days the system must run without solar input."
+        },
+        {
+          "term": "Depth of discharge",
+          "symbol": "DOD",
+          "unit": "%",
+          "meaning": "The fraction of capacity that is usable."
+        },
+        {
+          "term": "Path efficiency",
+          "symbol": "η_path",
+          "unit": "—",
+          "meaning": "Efficiency from battery to load, including inverter and wiring."
+        },
+        {
+          "term": "Temperature derating",
+          "symbol": "f_temp",
+          "unit": "—",
+          "meaning": "Capacity available at the operating temperature relative to the rated capacity."
+        },
+        {
+          "term": "Series count",
+          "symbol": "Ns",
+          "unit": "—",
+          "meaning": "Number of battery units in series to reach the bank voltage."
+        },
+        {
+          "term": "Parallel count",
+          "symbol": "Np",
+          "unit": "—",
+          "meaning": "Number of parallel strings to reach the required capacity."
+        },
+        {
+          "term": "C-rate",
+          "symbol": "C",
+          "unit": "h⁻¹",
+          "meaning": "Charge or discharge current as a fraction of capacity."
+        }
+      ]
+    },
+    {
+      "id": "pvbs-b03",
+      "type": "equation",
+      "heading": "3. Battery sizing equations",
+      "symbol": "C_Ah",
+      "expression": "E_stored = (E_load × N) / (DOD × η_path × f_temp) ;   C_Ah = E_stored / V_bank",
+      "unit": "Ah",
+      "description": "The platform's engine (engine/pvDesign.ts, sizeBattery) uses these equations. Series and parallel counts are then applied to whole units.",
+      "assumptions": [
+        "The load energy is the design energy including margin.",
+        "DOD is the usable fraction for the chosen chemistry.",
+        "Path efficiency includes inverter and wiring losses."
+      ],
+      "kind": "relationship"
+    },
+    {
+      "id": "pvbs-b04",
+      "type": "diagram",
+      "kind": "pv-battery-bank",
+      "heading": "4. Battery bank configuration",
+      "caption": "Series connections raise voltage; parallel connections raise capacity.",
+      "description": "The figure shows a battery bank in series and parallel, with the protective devices and the temperature sensor.",
+      "annotations": [
+        "Series: voltage adds, capacity (Ah) stays the same.",
+        "Parallel: capacity adds, voltage stays the same.",
+        "Equal cable lengths share current between parallel strings."
+      ]
+    },
+    {
+      "id": "pvbs-b05",
+      "type": "table",
+      "heading": "5. Usable depth of discharge by chemistry",
+      "caption": "Ranges are indicative; the datasheet governs.",
+      "columns": [
+        "Chemistry",
+        "Usable DOD (typical)",
+        "Cycle life at stated DOD",
+        "Notes"
+      ],
+      "rows": [
+        [
+          "Flooded lead-acid",
+          "50%",
+          "Hundreds to low thousands",
+          "Requires ventilation and maintenance"
+        ],
+        [
+          "AGM / GEL",
+          "50–60%",
+          "Hundreds to low thousands",
+          "Sealed, low maintenance"
+        ],
+        [
+          "LiFePO₄",
+          "80–90%",
+          "Thousands",
+          "BMS-managed; higher capital cost"
+        ]
+      ],
+      "source": "Author synthesis from the cited texts; ranges are indicative.",
+      "illustrative": true
+    },
+    {
+      "id": "pvbs-b06",
+      "type": "workedExample",
+      "heading": "6. Worked example: battery bank sizing",
+      "given": [
+        {
+          "label": "Daily load energy",
+          "value": "E_load = 4 000 Wh/day"
+        },
+        {
+          "label": "Autonomy",
+          "value": "N = 2 days"
+        },
+        {
+          "label": "Bank voltage",
+          "value": "V_bank = 48 V"
+        },
+        {
+          "label": "Depth of discharge",
+          "value": "DOD = 0.50"
+        },
+        {
+          "label": "Path efficiency",
+          "value": "η_path = 0.90"
+        },
+        {
+          "label": "Temperature derating",
+          "value": "f_temp = 0.95"
+        },
+        {
+          "label": "Unit capacity",
+          "value": "100 Ah"
+        }
+      ],
+      "unknown": "Stored energy, capacity, series/parallel counts and installed capacity.",
+      "method": [
+        "E_stored = (4 000 × 2) / (0.50 × 0.90 × 0.95) = 8 000 / 0.4275 = 18 713 Wh.",
+        "C_Ah = 18 713 / 48 = 390 Ah.",
+        "Series count = 48 / 12 = 4 units.",
+        "Parallel count = ceil(390 / 100) = 4 strings.",
+        "Installed capacity = 4 × 100 = 400 Ah = 19.2 kWh nominal.",
+        "Usable capacity = 19.2 × 0.50 = 9.6 kWh."
+      ],
+      "result": "4 series × 4 parallel, 400 Ah (19.2 kWh) nominal, 9.6 kWh usable.",
+      "unitCheck": "Wh / V = Ah; Ah / Ah = dimensionless.",
+      "assumptions": [
+        "Unit voltage is 12 V.",
+        "Unit capacity is 100 Ah.",
+        "Autonomy of 2 days is a stated design requirement."
+      ],
+      "limitations": [
+        "The installed capacity exceeds the minimum; this is normal and provides margin.",
+        "Temperature derating is an estimate; cold-weather performance must be verified.",
+        "The manufacturer's maximum parallel strings must be checked."
+      ],
+      "selfExplanationPrompt": "Why is the installed capacity (400 Ah) larger than the calculated minimum (390 Ah)?"
+    },
+    {
+      "id": "pvbs-b07",
+      "type": "workedExample",
+      "heading": "7. Worked example: charge controller sizing",
+      "given": [
+        {
+          "label": "Array short-circuit current",
+          "value": "Isc = 14.0 A"
+        },
+        {
+          "label": "Parallel strings",
+          "value": "N_parallel = 3"
+        },
+        {
+          "label": "Safety factor",
+          "value": "1.25"
+        }
+      ],
+      "unknown": "Design current and controller rating.",
+      "method": [
+        "I_design = 1.25 × 14.0 × 3 = 52.5 A.",
+        "Select a controller rated at least 52.5 A, e.g. 60 A.",
+        "Also check the maximum PV voltage at the coldest expected temperature against the controller's maximum input voltage.",
+        "Check the battery charge current against the battery's maximum charge current."
+      ],
+      "result": "Design current 52.5 A; select a 60 A MPPT controller (or larger).",
+      "unitCheck": "A × dimensionless × dimensionless = A.",
+      "assumptions": [
+        "The 1.25 factor is an engineering margin.",
+        "The controller is MPPT.",
+        "Final selection must be checked against the datasheet."
+      ],
+      "limitations": [
+        "The example does not include the controller's maximum input voltage check.",
+        "Battery charge-current limits must be verified against the battery datasheet."
+      ]
+    },
+    {
+      "id": "pvbs-b08",
+      "type": "diagram",
+      "kind": "pv-mppt-operation",
+      "heading": "8. Charge control: MPPT vs PWM",
+      "caption": "MPPT tracks the maximum power point; PWM clamps array voltage to battery voltage.",
+      "description": "The figure shows the array I-V curve with the maximum power point and the operating points of an MPPT and a PWM controller.",
+      "annotations": [
+        "MPPT recovers the voltage difference as additional power.",
+        "PWM is cheaper but wastes the voltage difference.",
+        "The choice depends on the array voltage relative to the battery voltage."
+      ]
+    },
+    {
+      "id": "pvbs-b09",
+      "type": "misconceptions",
+      "heading": "9. Common misconceptions",
+      "items": [
+        {
+          "claim": "A battery's rated capacity is its usable capacity.",
+          "correction": "Usable capacity is the rated capacity multiplied by the depth of discharge. A 100 Ah battery at 50% DOD delivers 50 Ah of usable energy."
+        },
+        {
+          "claim": "Temperature does not affect battery capacity.",
+          "correction": "Capacity falls with temperature, particularly for lead-acid; a battery at 10 °C may deliver materially less than its rated capacity."
+        },
+        {
+          "claim": "Oversizing the battery always improves the system.",
+          "correction": "An oversized bank may not be cycled enough to justify its cost and may suffer from undercharging; the size must match the duty."
+        }
+      ]
+    },
+    {
+      "id": "pvbs-b10",
+      "type": "questionSet",
+      "heading": "10. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvbs-q1",
+          "question": "Which factor in the battery sizing equation accounts for the fraction of capacity that is usable?",
+          "options": [
+            "Autonomy",
+            "Path efficiency",
+            "Depth of discharge",
+            "Temperature derating"
+          ],
+          "correctIndex": 2,
+          "explanation": "Depth of discharge is the fraction of the rated capacity that can be used.",
+          "hints": [
+            "It is a fraction between 0 and 1 in the denominator.",
+            "It depends on the chemistry."
+          ],
+          "misconceptions": {
+            "0": "Autonomy is the number of days without solar.",
+            "1": "Path efficiency is the efficiency from battery to load.",
+            "3": "Temperature derating accounts for cold-weather capacity loss."
+          },
+          "assesses": [
+            "pvbs-obj1"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvbs-q2",
+          "question": "A system needs 4 000 Wh/day over 2 days of autonomy, with DOD 0.5, path efficiency 0.9 and temperature derating 0.95. What is the stored energy required?",
+          "options": [
+            "8 000 Wh",
+            "18 713 Wh",
+            "9 450 Wh",
+            "16 000 Wh"
+          ],
+          "correctIndex": 1,
+          "explanation": "E_stored = (4 000 × 2) / (0.5 × 0.9 × 0.95) = 8 000 / 0.4275 = 18 713 Wh.",
+          "hints": [
+            "Multiply load by autonomy in the numerator.",
+            "Multiply DOD, efficiency and derating in the denominator."
+          ],
+          "misconceptions": {
+            "0": "8 000 Wh ignores all the derating factors.",
+            "2": "9 450 Wh applies only DOD and ignores efficiency and temperature.",
+            "3": "16 000 Wh uses 4 000 × 4 days by mistake."
+          },
+          "assesses": [
+            "pvbs-obj1"
+          ],
+          "cognitiveLevel": "application",
+          "secondTier": "Which input has the largest effect on the result?"
+        },
+        {
+          "id": "pvbs-q3",
+          "question": "A 48 V bank is built from 12 V, 100 Ah units. How many units are needed for 400 Ah of capacity?",
+          "options": [
+            "4",
+            "16",
+            "8",
+            "32"
+          ],
+          "correctIndex": 1,
+          "explanation": "Series count = 48/12 = 4; parallel count = 400/100 = 4; total = 4 × 4 = 16 units.",
+          "hints": [
+            "First find the series count for voltage, then the parallel count for capacity.",
+            "Multiply the two counts."
+          ],
+          "misconceptions": {
+            "0": "4 is the series count only.",
+            "2": "8 confuses series and parallel.",
+            "3": "32 doubles the requirement."
+          },
+          "assesses": [
+            "pvbs-obj2"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvbs-q4",
+          "question": "What must be checked in addition to the charge controller's current rating?",
+          "options": [
+            "Its colour",
+            "Its maximum input voltage against the cold Voc",
+            "Its weight",
+            "Its brand"
+          ],
+          "correctIndex": 1,
+          "explanation": "The controller must be rated for the array's maximum voltage at the coldest temperature, as well as for the charge current and the battery charge profile.",
+          "hints": [
+            "Current is not the only limit.",
+            "Voltage at low temperature is the worst case."
+          ],
+          "misconceptions": {
+            "0": "Colour is irrelevant.",
+            "2": "Weight is irrelevant.",
+            "3": "Brand is not a technical check."
+          },
+          "assesses": [
+            "pvbs-obj3",
+            "pvbs-obj4"
+          ],
+          "cognitiveLevel": "understanding"
+        },
+        {
+          "id": "pvbs-q5",
+          "question": "A client wants the lowest capital cost battery. Which response is most defensible?",
+          "options": [
+            "Recommend the cheapest chemistry without further analysis",
+            "Compare the cost per usable kWh over the project life and state the trade-off",
+            " Always recommend lithium",
+            " Always recommend lead-acid"
+          ],
+          "correctIndex": 1,
+          "explanation": "The defensible response compares lifetime cost per usable kWh and explains the trade-off, rather than optimising for capital cost alone.",
+          "hints": [
+            "Capital cost is not lifetime cost.",
+            "The client's cycling pattern matters."
+          ],
+          "misconceptions": {
+            "0": "The cheapest capital cost may have the highest lifetime cost.",
+            "2": "Lithium is not always the right choice.",
+            "3": "Lead-acid is not always the right choice."
+          },
+          "assesses": [
+            "pvbs-obj4",
+            "pvbs-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What information would you need from the client to make the comparison?"
+        }
+      ]
+    },
+    {
+      "id": "pvbs-b11",
+      "type": "openResponse",
+      "heading": "11. Engineering response: size a battery bank",
+      "prompt": "A standalone system has a design energy of 6 kWh/day, requires 3 days of autonomy, uses a 48 V LiFePO₄ bank at 80% DOD, and has a path efficiency of 0.90 and a temperature derating of 0.90. Size the bank, state the series and parallel counts using 12 V, 100 Ah units, size the charge controller for a 3-string array with Isc 14 A per string, and state the assumptions and the limits.",
+      "assesses": [
+        "pvbs-obj1",
+        "pvbs-obj2",
+        "pvbs-obj3",
+        "pvbs-obj5"
+      ],
+      "criteria": [
+        "Computes stored energy and capacity correctly",
+        "States series and parallel counts",
+        "Sizes the charge controller with the 1.25 factor",
+        "States assumptions and limits",
+        "Discusses the lifetime and cost implications"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvbs-b12",
+      "type": "practical",
+      "heading": "12. Practical: Design Studio battery sizing",
+      "objective": "Use the Design Studio to size a battery bank and record the sensitivity to autonomy and DOD.",
+      "steps": [
+        "Open the Design Studio battery sizing tab.",
+        "Enter the daily energy, autonomy, bank voltage, DOD, efficiency and derating.",
+        "Record the capacity and the series/parallel counts.",
+        "Vary the autonomy from 1 to 5 days and record the capacity.",
+        "Vary the DOD from 0.5 to 0.9 and record the capacity.",
+        "Compare the results with a hand calculation."
+      ],
+      "safety": [
+        "No physical work is involved; this is a simulation exercise.",
+        "Do not connect equipment on the basis of a simulation without a designer's review."
+      ],
+      "evidence": [
+        "Design Studio output values",
+        "Sensitivity table",
+        "Hand calculation for comparison"
+      ],
+      "predictions": [
+        "Predict which input has the larger effect on capacity.",
+        "Predict the capacity before running the calculation."
+      ],
+      "acceptanceCriteria": [
+        "The studio result matches the hand calculation",
+        "The sensitivity is recorded",
+        "The inputs are stated with their sources"
+      ]
+    },
+    {
+      "id": "pvbs-b13",
+      "type": "summary",
+      "heading": "13. Summary",
+      "points": [
+        "Battery sizing is an energy balance on the storage element.",
+        "Depth of discharge is chemistry-dependent and dominates lifetime.",
+        "Temperature derating must be included in cold climates.",
+        "Series raises voltage; parallel raises capacity.",
+        "The charge controller must be rated for current and voltage."
+      ],
+      "nextSteps": [
+        "Carry the battery size into the string and cable design.",
+        "Use the Design Studio to test sensitivity.",
+        "Confirm the charge profile with the battery manufacturer."
+      ]
+    },
+    {
+      "id": "pvbs-b14",
+      "type": "competencyEvidence",
+      "heading": "14. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "pvbs-obj1",
+            "pvbs-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Electrical mathematics applied to battery sizing."
+        },
+        {
+          "competencyId": "C4.1",
+          "objectiveIds": [
+            "pvbs-obj3",
+            "pvbs-obj4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Equipment selection by calculation."
+        },
+        {
+          "competencyId": "C8.3",
+          "objectiveIds": [
+            "pvbs-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Written sizing justification."
+        }
+      ]
+    },
+    {
+      "id": "pvbs-b15",
+      "type": "references",
+      "heading": "15. References",
+      "items": [
+        {
+          "id": "SRC-01",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62548:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Array and battery design context."
+        },
+        {
+          "id": "SRC-21",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62509:2010 — Battery charge controllers for photovoltaic systems",
+          "publisher": "IEC",
+          "year": "2010",
+          "identifier": "IEC 62509:2010",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Charge controller performance."
+        },
+        {
+          "id": "SRC-22",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 61427-1:2013 — Secondary cells and batteries for renewable energy storage",
+          "publisher": "IEC",
+          "year": "2013",
+          "identifier": "IEC 61427-1:2013",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Battery duty cycle and test basis."
+        },
+        {
+          "id": "SRC-23",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62619:2022 — Safety requirements for secondary lithium cells and batteries",
+          "publisher": "IEC",
+          "year": "2022",
+          "identifier": "IEC 62619:2022",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Lithium battery safety."
+        },
+        {
+          "id": "SRC-45",
+          "author": "Messenger, R.A. & Abtahi, A.",
+          "title": "Photovoltaic Systems Engineering",
+          "edition": "4th ed.",
+          "publisher": "CRC Press",
+          "year": "2017",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "Battery sizing method."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-01",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62548:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Array and battery design."
+    },
+    {
+      "id": "SRC-21",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62509:2010 — Battery charge controllers",
+      "publisher": "IEC",
+      "year": "2010",
+      "identifier": "IEC 62509:2010",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Charge controller performance."
+    },
+    {
+      "id": "SRC-45",
+      "author": "Messenger, R.A. & Abtahi, A.",
+      "title": "Photovoltaic Systems Engineering",
+      "edition": "4th ed.",
+      "publisher": "CRC Press",
+      "year": "2017",
+      "sourceType": "textbook",
+      "access": "library",
+      "verified": "title-verified",
+      "supports": "Battery sizing."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201. The sizing arithmetic matches engine/pvDesign.ts sizeBattery and chargeControllerCurrent.",
+    "synthesis": [
+      "The worked example uses 12 V, 100 Ah units and produces a 4×4 bank.",
+      "The DOD table is an author synthesis of ranges from the cited texts."
+    ],
+    "verificationNotes": [
+      "Battery ratings, charge profiles and cycle life must come from the manufacturer.",
+      "Temperature derating must be verified for the site."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Battery stored energy must cover the load for the autonomy period after DOD, efficiency and temperature derating.",
+      "Series connections raise voltage; parallel connections raise capacity.",
+      "Charge controller current must include a safety margin on the array short-circuit current."
+    ],
+    "educationalModels": [
+      "DOD, efficiency and derating are treated as scalar factors.",
+      "Unit capacity and voltage are treated as fixed values.",
+      "Cycle life is presented as a range, not a universal value."
+    ],
+    "illustrativeData": [
+      "All battery and controller values are illustrative.",
+      "DOD and cycle-life ranges are indicative."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Battery and charge controller requirements are set by IEC 62548, IEC 61427-1 and the manufacturer; the standards and datasheets govern."
+    ]
+  }
+}

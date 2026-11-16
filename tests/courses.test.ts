@@ -6,7 +6,7 @@ import { courses, pathways, subjectRegister } from "../src/data/program";
 import c2 from "../content/courses/dc-power-systems.json";
 import c3 from "../content/courses/switching-protection.json";
 import c4 from "../content/courses/measurement-instrumentation.json";
-import c5 from "../content/courses/solar-pv-pilot.json";
+import c5 from "../content/courses/solar-pv-engineering.json";
 import c6 from "../content/courses/network-analysis-dc-phase2.json";
 import c7 from "../content/courses/electronic-components.json";
 import c8 from "../content/courses/microcontrollers-embedded.json";
@@ -18,7 +18,7 @@ const ALL_COURSE_JSONS = [
   ["dc-power-systems", c2],
   ["switching-protection", c3],
   ["measurement-instrumentation", c4],
-  ["solar-pv-pilot", c5],
+  ["solar-pv-engineering", c5],
   ["network-analysis-dc-phase2", c6],
   ["electronic-components", c7],
   ["microcontrollers-embedded", c8],
@@ -30,7 +30,7 @@ describe("new courses schema", () => {
   it("dc-power-systems valid", () => { expect(CourseSchema.safeParse(c2).success).toBe(true); });
   it("switching-protection valid", () => { expect(CourseSchema.safeParse(c3).success).toBe(true); });
   it("measurement-instrumentation valid", () => { expect(CourseSchema.safeParse(c4).success).toBe(true); });
-  it("solar-pv-pilot valid", () => { expect(CourseSchema.safeParse(c5).success).toBe(true); });
+  it("solar-pv-engineering valid", () => { expect(CourseSchema.safeParse(c5).success).toBe(true); });
   it("network-analysis-dc-phase2 valid", () => { expect(CourseSchema.safeParse(c6).success).toBe(true); });
   it("electronic-components valid", () => { expect(CourseSchema.safeParse(c7).success).toBe(true); });
   it("microcontrollers-embedded valid", () => { expect(CourseSchema.safeParse(c8).success).toBe(true); });

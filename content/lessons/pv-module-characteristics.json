@@ -1,0 +1,859 @@
+{
+  "id": "pv-module-characteristics",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m2",
+  "title": "Module Characteristics, I-V Curves and Temperature Effects",
+  "subtitle": "Reading a datasheet as an engineer: what the numbers mean, when they apply, and how they move",
+  "estimatedMinutes": 90,
+  "prerequisites": [
+    "Photovoltaic Conversion and Cell Physics",
+    "Solar Irradiance, Irradiation and the Solar Resource"
+  ],
+  "objectives": [
+    {
+      "id": "pvm-obj1",
+      "statement": "Read a module datasheet and identify the values that govern system compatibility.",
+      "kind": "know"
+    },
+    {
+      "id": "pvm-obj2",
+      "statement": "Calculate fill factor, efficiency and maximum power from datasheet quantities.",
+      "kind": "do"
+    },
+    {
+      "id": "pvm-obj3",
+      "statement": "Apply temperature coefficients to predict Voc and Vmp at the temperature extremes of a site.",
+      "kind": "do"
+    },
+    {
+      "id": "pvm-obj4",
+      "statement": "Explain mismatch and bypass-diode behaviour under partial shading and quantify the consequence.",
+      "kind": "do"
+    },
+    {
+      "id": "pvm-obj5",
+      "statement": "Select a module for a defined application and justify the selection against competing requirements.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvm-b01",
+      "type": "explanation",
+      "heading": "1. A datasheet is a set of conditions, not a set of constants",
+      "paragraphs": [
+        "A PV module datasheet reports measured or flash-tested values at standard test conditions: 1000 W/m² irradiance, 25 °C cell temperature and a specified reference spectrum. Those conditions almost never occur simultaneously in the field. The engineer's task is to understand which values are conservative, which are optimistic, and how each one moves when irradiance and temperature change.",
+        "Two modules with the same nameplate power can behave very differently in a real installation. Temperature coefficients, tolerance, operating voltage, bypass-diode arrangement and the maximum series fuse all affect what the module can safely do in a string. This lesson treats the datasheet as an engineering interface: it shows how to extract the design-relevant values, calculate the derived quantities, and check a module against an application."
+      ],
+      "keyPoints": [
+        "STC values are a reference, not an operating point.",
+        "Cold temperature raises Voc; hot temperature lowers Vmp.",
+        "Fill factor and efficiency describe different things: curve quality versus area productivity.",
+        "Partial shading is a system problem because a series string carries one current.",
+        "A module's maximum series fuse rating constrains the protection design."
+      ]
+    },
+    {
+      "id": "pvm-b02",
+      "type": "terminology",
+      "heading": "2. Datasheet terms, symbols and units",
+      "terms": [
+        {
+          "term": "Open-circuit voltage",
+          "symbol": "Voc",
+          "unit": "V",
+          "meaning": "Voltage at zero current under the stated irradiance and temperature."
+        },
+        {
+          "term": "Short-circuit current",
+          "symbol": "Isc",
+          "unit": "A",
+          "meaning": "Current at zero voltage under the stated irradiance and temperature."
+        },
+        {
+          "term": "Maximum power voltage",
+          "symbol": "Vmp",
+          "unit": "V",
+          "meaning": "Voltage at the maximum power point."
+        },
+        {
+          "term": "Maximum power current",
+          "symbol": "Imp",
+          "unit": "A",
+          "meaning": "Current at the maximum power point."
+        },
+        {
+          "term": "Maximum power",
+          "symbol": "Pmax",
+          "unit": "W",
+          "meaning": "Pmp = Vmp × Imp at STC; the nameplate rating."
+        },
+        {
+          "term": "Fill factor",
+          "symbol": "FF",
+          "unit": "—",
+          "meaning": "Pmax divided by Voc × Isc; a measure of the squareness of the I-V curve."
+        },
+        {
+          "term": "Efficiency",
+          "symbol": "η",
+          "unit": "%",
+          "meaning": "Electrical power output divided by incident irradiance times module area."
+        },
+        {
+          "term": "Temperature coefficient of Voc",
+          "symbol": "β",
+          "unit": "%/°C",
+          "meaning": "Fractional change in Voc per degree Celsius, normally negative."
+        },
+        {
+          "term": "Temperature coefficient of Isc",
+          "symbol": "α",
+          "unit": "%/°C",
+          "meaning": "Fractional change in Isc per degree Celsius, normally small and positive."
+        },
+        {
+          "term": "NOCT",
+          "symbol": "NOCT",
+          "unit": "°C",
+          "meaning": "Nominal operating cell temperature at 800 W/m², 20 °C ambient and 1 m/s wind."
+        },
+        {
+          "term": "Maximum series fuse rating",
+          "symbol": "—",
+          "unit": "A",
+          "meaning": "The largest fuse the manufacturer permits in series with the module for reverse-current protection."
+        }
+      ]
+    },
+    {
+      "id": "pvm-b03",
+      "type": "datasheet",
+      "heading": "3. An illustrative datasheet extract",
+      "caption": "Illustrative 60-cell monocrystalline module. These values are teaching data and are not a manufacturer's published specification.",
+      "rows": [
+        {
+          "label": "Rated maximum power Pmax",
+          "value": "330 W",
+          "note": "STC"
+        },
+        {
+          "label": "Open-circuit voltage Voc",
+          "value": "41.0 V"
+        },
+        {
+          "label": "Short-circuit current Isc",
+          "value": "9.50 A"
+        },
+        {
+          "label": "Voltage at maximum power Vmp",
+          "value": "34.0 V"
+        },
+        {
+          "label": "Current at maximum power Imp",
+          "value": "9.00 A"
+        },
+        {
+          "label": "Module efficiency",
+          "value": "19.2 %"
+        },
+        {
+          "label": "Temperature coefficient of Voc",
+          "value": "−0.29 %/°C"
+        },
+        {
+          "label": "Temperature coefficient of Isc",
+          "value": "+0.05 %/°C"
+        },
+        {
+          "label": "NOCT",
+          "value": "45 °C"
+        },
+        {
+          "label": "Maximum system voltage",
+          "value": "1000 V DC"
+        },
+        {
+          "label": "Maximum series fuse",
+          "value": "20 A"
+        },
+        {
+          "label": "Cells",
+          "value": "60 in series"
+        },
+        {
+          "label": "Bypass diodes",
+          "value": "3 (one per 20-cell sub-string)"
+        }
+      ],
+      "source": "Illustrative teaching data, not manufacturer data.",
+      "illustrative": true,
+      "note": "A real design must use the manufacturer's current datasheet and installation manual for the exact module model."
+    },
+    {
+      "id": "pvm-b04",
+      "type": "diagram",
+      "kind": "pv-iv-curve",
+      "heading": "4. The I-V and P-V characteristic",
+      "caption": "The I-V curve (solid) and P-V curve (dashed) with Isc, Voc and the maximum power point marked.",
+      "description": "The maximum power point is the largest rectangle that fits under the I-V curve. The inverter's MPPT searches for it; the fill factor describes how square the curve is.",
+      "annotations": [
+        "Isc is the current at V = 0; Voc is the voltage at I = 0.",
+        "Pmax = Vmp × Imp, not Voc × Isc.",
+        "A low fill factor indicates resistive loss, recombination or non-ideal behaviour.",
+        "The curve moves left and down as temperature rises; it moves down in current as irradiance falls."
+      ]
+    },
+    {
+      "id": "pvm-b05",
+      "type": "equation",
+      "heading": "5. Fill factor and efficiency",
+      "symbol": "FF, η",
+      "expression": "FF = Pmax / (Voc × Isc)    η = Pmax / (G × A)",
+      "unit": "— / %",
+      "description": "Fill factor compares the maximum power with the product of the two extreme points. Efficiency compares electrical output with the solar power incident on the module area A at irradiance G.",
+      "assumptions": [
+        "Voc, Isc and Pmax are taken at the same irradiance and temperature.",
+        "The area A is the module aperture area, not the cell area.",
+        "Efficiency at STC is not the annual average efficiency."
+      ]
+    },
+    {
+      "id": "pvm-b06",
+      "type": "workedExample",
+      "heading": "6. Worked example: fill factor and efficiency",
+      "given": [
+        {
+          "label": "Voc",
+          "value": "41.0 V"
+        },
+        {
+          "label": "Isc",
+          "value": "9.50 A"
+        },
+        {
+          "label": "Vmp",
+          "value": "34.0 V"
+        },
+        {
+          "label": "Imp",
+          "value": "9.00 A"
+        },
+        {
+          "label": "Module area",
+          "value": "1.72 m²"
+        },
+        {
+          "label": "Irradiance",
+          "value": "1000 W/m²"
+        }
+      ],
+      "unknown": "Fill factor FF and module efficiency η.",
+      "method": [
+        "Pmax = Vmp × Imp = 34.0 × 9.00 = 306 W.",
+        "Voc × Isc = 41.0 × 9.50 = 389.5 W.",
+        "FF = 306 / 389.5 = 0.786.",
+        "Incident power = G × A = 1000 × 1.72 = 1720 W.",
+        "η = 306 / 1720 = 0.178 = 17.8 %."
+      ],
+      "result": "FF = 0.79 and η = 17.8 %.",
+      "unitCheck": "W/W is dimensionless; efficiency is expressed as a percentage.",
+      "assumptions": [
+        "The values are measured at the same conditions.",
+        "The area is the full module aperture.",
+        "No inverter or cable loss is included; this is a module-level efficiency."
+      ],
+      "limitations": [
+        "The datasheet efficiency may use a different area convention.",
+        "A high efficiency module is not automatically the best choice: cost, area, voltage and warranty also matter."
+      ]
+    },
+    {
+      "id": "pvm-b07",
+      "type": "equation",
+      "heading": "7. Temperature adjustment",
+      "symbol": "Voc(T), Vmp(T)",
+      "expression": "X(T) = X_STC × [1 + (k / 100) × (T − 25)]",
+      "unit": "V",
+      "description": "Applies a percentage-per-degree coefficient k to a voltage or current at cell temperature T. For Voc, k is negative, so cold temperature increases the voltage. For Vmp, use the Vmp coefficient where the manufacturer publishes one; using the Voc coefficient is a teaching approximation.",
+      "assumptions": [
+        "The coefficient is constant over the temperature range.",
+        "T is the cell temperature, not the ambient temperature.",
+        "The module is operating at the irradiance for which the coefficient was determined."
+      ]
+    },
+    {
+      "id": "pvm-b08",
+      "type": "workedExample",
+      "heading": "8. Worked example: cold-morning and hot-afternoon voltage",
+      "given": [
+        {
+          "label": "Voc at STC",
+          "value": "41.0 V"
+        },
+        {
+          "label": "Vmp at STC",
+          "value": "34.0 V"
+        },
+        {
+          "label": "β (Voc)",
+          "value": "−0.29 %/°C"
+        },
+        {
+          "label": "Minimum cell temperature",
+          "value": "0 °C"
+        },
+        {
+          "label": "Maximum cell temperature",
+          "value": "65 °C"
+        },
+        {
+          "label": "Modules in series",
+          "value": "12"
+        }
+      ],
+      "unknown": "String Voc at 0 °C and string Vmp at 65 °C.",
+      "method": [
+        "Voc(0 °C) = 41.0 × [1 + (−0.29/100) × (0 − 25)] = 41.0 × 1.0725 = 43.97 V per module.",
+        "String Voc(cold) = 12 × 43.97 = 527.7 V.",
+        "Vmp(65 °C) = 34.0 × [1 + (−0.29/100) × (65 − 25)] = 34.0 × 0.884 = 30.06 V per module.",
+        "String Vmp(hot) = 12 × 30.06 = 360.7 V."
+      ],
+      "result": "Cold string Voc ≈ 528 V; hot string Vmp ≈ 361 V.",
+      "unitCheck": "V per module × number of modules = V.",
+      "assumptions": [
+        "All modules are at the same temperature.",
+        "The Voc coefficient is used for both calculations as a simplification.",
+        "Manufacturing tolerance and connector voltage rise are excluded."
+      ],
+      "limitations": [
+        "A real design adds the module tolerance (often 0 to +5 W, but voltage tolerance may differ).",
+        "Cell temperature can exceed ambient by 25–30 °C at high irradiance; use the NOCT model or measured data."
+      ],
+      "selfExplanationPrompt": "Which of the two results is the safety limit and which is the performance limit? Explain why they are different."
+    },
+    {
+      "id": "pvm-b09",
+      "type": "diagram",
+      "kind": "pv-bypass-diode",
+      "heading": "9. Bypass diodes and partial shading",
+      "caption": "A shaded module is bypassed by its diode so that the remaining modules in the string can continue to deliver current.",
+      "description": "In a series string the current is common. A shaded cell cannot carry the string current and becomes reverse-biased; the bypass diode provides an alternative path around the affected sub-string.",
+      "annotations": [
+        "Without a bypass diode, the shaded cell can overheat (hot spot).",
+        "A bypassed module contributes no voltage, so the string voltage falls by roughly one module.",
+        "Bypass diodes do not recover the shaded module's energy; they limit the loss and protect the module.",
+        "Repeated or complex shading needs a layout or technology solution, not more diodes."
+      ]
+    },
+    {
+      "id": "pvm-b10",
+      "type": "workedExample",
+      "heading": "10. Worked example: the cost of one shaded module in a string",
+      "given": [
+        {
+          "label": "String of 10 modules",
+          "value": "Vmp = 34.0 V per module, Imp = 9.0 A"
+        },
+        {
+          "label": "One module fully shaded",
+          "value": "Bypass diode conducts"
+        },
+        {
+          "label": "Irradiance and temperature",
+          "value": "STC, for arithmetic clarity"
+        }
+      ],
+      "unknown": "String power with and without the shaded module.",
+      "method": [
+        "Unshaded string power = 10 × 34.0 × 9.0 = 3060 W.",
+        "With one module bypassed, the remaining 9 modules carry the current: 9 × 34.0 × 9.0 = 2754 W.",
+        "Power lost = 3060 − 2754 = 306 W, which is 10 % of the string.",
+        "If the diode did not conduct and the shaded module limited the current, the loss could be much larger and the shaded cell could overheat."
+      ],
+      "result": "About 306 W (10 %) is lost, and the bypass diode protects the shaded module.",
+      "unitCheck": "V × A = W; the percentage is the lost power divided by the unshaded power.",
+      "assumptions": [
+        "The shaded module is fully bypassed and the other modules remain at STC.",
+        "The MPPT finds the new maximum power point.",
+        "No partial shading of other modules and no mismatch beyond the bypassed module."
+      ],
+      "limitations": [
+        "Real shading is rarely all-or-nothing; a partially shaded module may produce some power at a lower current.",
+        "The string I-V curve can have multiple local maxima, which challenges simple MPPT algorithms.",
+        "The thermal consequence depends on the bypass configuration and the duration of shading."
+      ]
+    },
+    {
+      "id": "pvm-b11",
+      "type": "table",
+      "heading": "11. What changes with irradiance and temperature",
+      "caption": "Direction of change for key parameters. The magnitudes depend on the module technology and manufacturer.",
+      "columns": [
+        "Parameter",
+        "As irradiance falls",
+        "As cell temperature rises",
+        "Design consequence"
+      ],
+      "rows": [
+        [
+          "Isc",
+          "Falls approximately in proportion",
+          "Rises slightly",
+          "Current sizing and fuse rating"
+        ],
+        [
+          "Voc",
+          "Falls logarithmically",
+          "Falls significantly",
+          "Cold-weather maximum voltage"
+        ],
+        [
+          "Vmp",
+          "Falls",
+          "Falls significantly",
+          "Hot-weather minimum MPPT voltage"
+        ],
+        [
+          "Pmax",
+          "Falls approximately in proportion",
+          "Falls (negative power coefficient)",
+          "Energy yield and DC/AC ratio"
+        ],
+        [
+          "Fill factor",
+          "Generally falls at very low irradiance",
+          "Falls",
+          "Part-load efficiency and inverter behaviour"
+        ]
+      ],
+      "source": "Standard crystalline-silicon behaviour; see PVEducation and IEC 60904-3 for measurement conditions.",
+      "illustrative": false
+    },
+    {
+      "id": "pvm-b12",
+      "type": "misconceptions",
+      "heading": "12. Common misconceptions",
+      "items": [
+        {
+          "claim": "A 330 W module always delivers 330 W.",
+          "correction": "330 W is the STC rating. At 800 W/m² and 60 °C it may deliver roughly 240–260 W, depending on the temperature coefficient and the operating point."
+        },
+        {
+          "claim": "Bypass diodes recover the output of a shaded module.",
+          "correction": "They route current around the shaded sub-string to protect it and preserve the rest of the string. The shaded module's energy is not recovered."
+        },
+        {
+          "claim": "Higher efficiency always means a better module.",
+          "correction": "Efficiency governs area productivity. Cost per kWh, degradation, warranty, voltage compatibility and availability may matter more for a given project."
+        }
+      ]
+    },
+    {
+      "id": "pvm-b13",
+      "type": "questionSet",
+      "heading": "13. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvm-q1",
+          "question": "A module has Voc = 41.0 V, Isc = 9.5 A, Vmp = 34.0 V and Imp = 9.0 A. What is its fill factor?",
+          "options": [
+            "0.706",
+            "0.786",
+            "0.829",
+            "1.000"
+          ],
+          "correctIndex": 1,
+          "explanation": "FF = (34.0 × 9.0) / (41.0 × 9.5) = 306 / 389.5 = 0.786.",
+          "hints": [
+            "Calculate Pmax first.",
+            "Divide by the product Voc × Isc, not by Pmax."
+          ],
+          "misconceptions": {
+            "0": "0.706 is Imp/Isc, not the fill factor.",
+            "2": "0.829 is Vmp/Voc, not the fill factor.",
+            "3": "A fill factor of 1 would require a perfectly rectangular I-V curve, which is not physical."
+          },
+          "assesses": [
+            "pvm-obj2"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvm-q2",
+          "question": "A module's Voc temperature coefficient is −0.29 %/°C. What happens to Voc at 0 °C compared with 25 °C?",
+          "options": [
+            "It falls by about 7.25 %",
+            "It rises by about 7.25 %",
+            "It is unchanged",
+            "It falls by 0.29 V"
+          ],
+          "correctIndex": 1,
+          "explanation": "The temperature difference is −25 °C. Multiplying by −0.29 %/°C gives +7.25 %, so Voc rises.",
+          "hints": [
+            "Substitute T − 25 = −25 into the coefficient expression.",
+            "A negative coefficient and a negative temperature difference give a positive change."
+          ],
+          "misconceptions": {
+            "0": "The sign is reversed: cold temperature increases Voc.",
+            "3": "0.29 is a percentage per degree, not a voltage."
+          },
+          "assesses": [
+            "pvm-obj3"
+          ],
+          "cognitiveLevel": "understanding"
+        },
+        {
+          "id": "pvm-q3",
+          "question": "Why does a fully shaded module in a series string reduce the string voltage rather than simply reducing the current?",
+          "options": [
+            "The bypass diode conducts and removes that module's voltage from the string",
+            "The inverter reduces its voltage setpoint",
+            "The shaded module's Voc becomes zero",
+            "The string current increases to compensate"
+          ],
+          "correctIndex": 0,
+          "explanation": "The bypass diode provides a low-resistance path around the shaded sub-string, so the string current flows through the diode and the shaded module contributes no voltage.",
+          "hints": [
+            "Think about the path the string current takes.",
+            "A conducting bypass diode is effectively a short across the module."
+          ],
+          "misconceptions": {
+            "2": "The shaded module still has a Voc; the issue is that it cannot carry the string current.",
+            "3": "Series current is set by the weakest element, not increased."
+          },
+          "assesses": [
+            "pvm-obj4"
+          ],
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "pvm-q4",
+          "question": "A module has a maximum series fuse rating of 20 A and Isc of 9.5 A. Two strings are connected in parallel. What does the rating constrain?",
+          "options": [
+            "The inverter AC output current",
+            "The maximum reverse current that may be allowed to flow through the module",
+            "The battery charge current",
+            "The module's open-circuit voltage"
+          ],
+          "correctIndex": 1,
+          "explanation": "The maximum series fuse rating is the largest fuse the manufacturer permits for reverse-current protection. It bounds the fault current that a parallel string may drive through a faulty module.",
+          "hints": [
+            "Consider a short circuit in one module while the other string is producing.",
+            "The fuse must protect the module, not the inverter."
+          ],
+          "misconceptions": {
+            "0": "The inverter AC current is a separate AC-side calculation.",
+            "3": "The rating is a current, not a voltage."
+          },
+          "assesses": [
+            "pvm-obj1"
+          ],
+          "cognitiveLevel": "understanding",
+          "secondTier": "How would you check that a proposed string-fuse rating is acceptable to the module manufacturer?"
+        },
+        {
+          "id": "pvm-q5",
+          "question": "A site has limited roof area and a hot climate. Which module choice is most defensible?",
+          "options": [
+            "The cheapest module per watt, regardless of efficiency",
+            "A higher-efficiency module with a documented temperature coefficient, if the area saving justifies the cost",
+            "The largest module available, regardless of voltage",
+            "A module with the highest Isc"
+          ],
+          "correctIndex": 1,
+          "explanation": "When area is the binding constraint, efficiency converts area into capacity. The temperature coefficient then governs hot-weather yield. The decision must still check voltage, current and mechanical compatibility.",
+          "hints": [
+            "Identify the binding constraint first.",
+            "Area-limited sites value W/m², not only R/W."
+          ],
+          "misconceptions": {
+            "0": "Cheapest per watt may be infeasible if the roof cannot hold enough modules.",
+            "2": "Module size does not determine whether the string fits the inverter window.",
+            "3": "High Isc increases cable and fuse requirements and is not itself a benefit."
+          },
+          "assesses": [
+            "pvm-obj1",
+            "pvm-obj2",
+            "pvm-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "pvm-b14",
+      "type": "openResponse",
+      "heading": "14. Engineering response: justify a module selection",
+      "prompt": "A client has 42 m² of unshaded roof, a 600 V DC inverter input limit and a hot inland site. Compare two module options: a 330 W module of 1.72 m² with β = −0.29 %/°C, and a 400 W module of 1.95 m² with β = −0.34 %/°C. Recommend one, showing the area check, the string-voltage check and the energy-relevant trade-off. State your assumptions.",
+      "assesses": [
+        "pvm-obj1",
+        "pvm-obj2",
+        "pvm-obj3",
+        "pvm-obj5"
+      ],
+      "criteria": [
+        "Converts available area into a maximum module count for each option",
+        "Calculates the cold string voltage or states the condition that must be checked",
+        "Compares annual-energy implications using the temperature coefficient, not nameplate power alone",
+        "Checks compatibility with the 600 V input limit and the maximum series fuse",
+        "States assumptions and recommends with a clear justification"
+      ],
+      "minWords": 240
+    },
+    {
+      "id": "pvm-b15",
+      "type": "scenario",
+      "heading": "15. Scenario: a datasheet that does not match the site",
+      "title": "The 330 W module that delivers 240 W",
+      "context": "A 6 kWp array of 330 W modules was commissioned in October. In January the owner reports that the inverter display never exceeds 4.6 kW even at midday on clear days. The installer measured 880 W/m² plane-of-array irradiance and a cell temperature of 58 °C. The array has no shading and the inverter is rated 5 kW.",
+      "data": [
+        {
+          "label": "Array rating",
+          "value": "18 × 330 W = 5.94 kWp"
+        },
+        {
+          "label": "Measured irradiance",
+          "value": "880 W/m²"
+        },
+        {
+          "label": "Cell temperature",
+          "value": "58 °C"
+        },
+        {
+          "label": "Inverter AC output",
+          "value": "4.6 kW"
+        },
+        {
+          "label": "Module β (Pmax)",
+          "value": "−0.39 %/°C (illustrative)"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "pvm-t1",
+          "prompt": "Estimate the expected DC power at the measured irradiance and temperature, using a simple irradiance scaling and the Pmax temperature coefficient. Show your working and state the assumptions.",
+          "assesses": [
+            "pvm-obj2",
+            "pvm-obj3"
+          ],
+          "guidance": [
+            "Scale Pmax by G/1000 first.",
+            "Then apply the Pmax temperature coefficient for (58 − 25) °C.",
+            "A result near 4.6–5.0 kW would be consistent with the measurement."
+          ]
+        },
+        {
+          "id": "pvm-t2",
+          "prompt": "Is the reported output a fault? Justify your answer with the estimate and explain what further evidence you would collect before concluding.",
+          "assesses": [
+            "pvm-obj1",
+            "pvm-obj5"
+          ],
+          "guidance": [
+            "Compare the estimate with the measurement.",
+            "Consider inverter efficiency, soiling, mismatch and measurement uncertainty.",
+            "A fault conclusion needs a discriminating measurement, not just a lower-than-nameplate reading."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pvm-b16",
+      "type": "summary",
+      "heading": "16. Summary",
+      "points": [
+        "Datasheet values apply at defined test conditions and must be adjusted for the site.",
+        "Fill factor describes curve quality; efficiency describes power per unit area.",
+        "Cold temperature sets the maximum voltage; hot temperature sets the minimum MPPT voltage.",
+        "A series string is current-limited, so partial shading is a system-level problem.",
+        "Bypass diodes protect shaded cells and preserve string output; they do not recover the shaded energy.",
+        "Module selection is a multi-criteria decision constrained by area, voltage, current and fuse ratings."
+      ],
+      "nextSteps": [
+        "Apply the temperature calculation to the modules you intend to use in the design project.",
+        "Use the PV laboratory to observe how the I-V curve moves with irradiance and temperature.",
+        "Carry the maximum series fuse rating into the protection design lesson."
+      ]
+    },
+    {
+      "id": "pvm-b17",
+      "type": "competencyEvidence",
+      "heading": "17. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C2.8",
+          "objectiveIds": [
+            "pvm-obj1",
+            "pvm-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Datasheet interpretation and derived quantities."
+        },
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "pvm-obj3",
+            "pvm-obj4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Temperature and shading calculations with units."
+        },
+        {
+          "competencyId": "C2.8",
+          "objectiveIds": [
+            "pvm-obj5"
+          ],
+          "evidenceType": "simulated",
+          "note": "Module selection justified against a written brief."
+        }
+      ]
+    },
+    {
+      "id": "pvm-b18",
+      "type": "references",
+      "heading": "18. References",
+      "items": [
+        {
+          "id": "PVM-REF-01",
+          "author": "Honsberg, C. & Bowden, S.",
+          "title": "PVEducation — IV Curve, Fill Factor, Effect of Temperature and Bypass Diodes",
+          "publisher": "PVEducation.org",
+          "year": "n.d.",
+          "url": "https://www.pveducation.org/pvcdrom/solar-cell-operation/iv-curve",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "verified": "retrieved",
+          "accessed": "2026-11-16",
+          "supports": "I-V curve definitions, fill factor, temperature and bypass-diode behaviour."
+        },
+        {
+          "id": "PVM-REF-02",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 61215-1:2021 — Terrestrial photovoltaic (PV) modules — Design qualification and type approval — Part 1: Test requirements",
+          "publisher": "IEC",
+          "year": "2021",
+          "identifier": "IEC 61215-1:2021",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Qualification test context for module performance and robustness."
+        },
+        {
+          "id": "PVM-REF-03",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 61730-1:2023 — Photovoltaic (PV) module safety qualification — Part 1: Requirements for construction",
+          "publisher": "IEC",
+          "year": "2023",
+          "identifier": "IEC 61730-1:2023",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Module construction safety requirements, including maximum series fuse context."
+        },
+        {
+          "id": "PVM-REF-04",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60904-3:2019 — Photovoltaic devices — Part 3: Measurement principles for terrestrial photovoltaic (PV) solar devices with reference spectral irradiance data",
+          "publisher": "IEC",
+          "year": "2019",
+          "identifier": "IEC 60904-3:2019",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Reference spectral irradiance and measurement principles behind STC ratings."
+        },
+        {
+          "id": "PVM-REF-05",
+          "author": "Messenger, R.A. & Abtahi, A.",
+          "title": "Photovoltaic Systems Engineering",
+          "edition": "4th ed.",
+          "publisher": "CRC Press",
+          "year": "2017",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "Module characteristics, string behaviour and system design practice."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "PVM-REF-01",
+      "author": "Honsberg, C. & Bowden, S.",
+      "title": "PVEducation — IV Curve, Fill Factor, Effect of Temperature and Bypass Diodes",
+      "publisher": "PVEducation.org",
+      "year": "n.d.",
+      "url": "https://www.pveducation.org/pvcdrom/solar-cell-operation/iv-curve",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "verified": "retrieved",
+      "accessed": "2026-11-16",
+      "supports": "Module characteristics and bypass-diode behaviour."
+    },
+    {
+      "id": "PVM-REF-02",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 61215-1:2021 — Terrestrial photovoltaic (PV) modules — Design qualification and type approval — Part 1: Test requirements",
+      "publisher": "IEC",
+      "year": "2021",
+      "identifier": "IEC 61215-1:2021",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Module qualification context."
+    },
+    {
+      "id": "PVM-REF-03",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 61730-1:2023 — Photovoltaic (PV) module safety qualification — Part 1: Requirements for construction",
+      "publisher": "IEC",
+      "year": "2023",
+      "identifier": "IEC 61730-1:2023",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Module safety and construction requirements."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for the Solar PV Engineering and Installation programme from cited technical references. The datasheet is illustrative teaching data and is labelled as such.",
+    "synthesis": [
+      "The shaded-module example separates the protection function of a bypass diode from the energy loss, which are commonly conflated.",
+      "The scenario uses a realistic hot-climate shortfall so that learners practise explaining a non-fault before diagnosing a fault."
+    ],
+    "verificationNotes": [
+      "The illustrative module values are internally consistent but are not a manufacturer datasheet.",
+      "Standards editions are recorded; clause-level requirements must be checked against the purchased standards."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "The maximum power point satisfies P = V × I at the largest rectangle under the I-V curve.",
+      "Fill factor is Pmax divided by Voc × Isc.",
+      "Crystalline-silicon Voc falls as temperature rises and Isc rises slightly.",
+      "Bypass diodes provide an alternative current path around shaded sub-strings."
+    ],
+    "educationalModels": [
+      "A single temperature coefficient applied to Vmp and Voc as a teaching approximation.",
+      "A fully bypassed module treated as contributing zero voltage."
+    ],
+    "illustrativeData": [
+      "All datasheet values, efficiencies and the 330 W module are illustrative teaching data."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Module safety and construction are addressed by IEC 61730-1; qualification testing by IEC 61215-1.",
+      "The maximum series fuse rating is a manufacturer limit that constrains array protection."
+    ]
+  }
+}

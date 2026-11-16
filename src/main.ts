@@ -12,6 +12,7 @@ import "./styles/mobile.css";
 import "./styles/motion.css";
 import { renderLampLab } from "./views/labLamp";
 import { renderPvLab } from "./views/labPv";
+import { renderPvDesignLab } from "./views/labPvDesign";
 import { renderElectronicsLab } from "./views/labElectronics";
 import { renderLabDocs } from "./views/labDocs";
 import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
@@ -605,6 +606,7 @@ function route(): void | Promise<void> {
     return renderLab(labId);
   }
   if (path === "#/lab-pv") return renderLabPv();
+  if (path === "#/lab-pv-design" || path === "#/design-studio") return renderLabPvDesign();
   if (path === "#/lab-docs" || path === "#/missions") return renderLabDocs(view);
   if (path === "#/projects") return renderProjects();
   if (path === "#/project") return renderProject(params.get("id") || "");
@@ -1688,6 +1690,12 @@ function renderLabPv(): void {
   view.innerHTML = `<div id="labRoot"></div>`;
   const root = document.getElementById("labRoot");
   if (root) renderPvLab(root);
+}
+
+function renderLabPvDesign(): void {
+  view.innerHTML = `<div id="labRoot"></div>`;
+  const root = document.getElementById("labRoot");
+  if (root) renderPvDesignLab(root);
 }
 
 function projectReportMarkdown(project: EngineeringProject, record: ProjectRecord): string {

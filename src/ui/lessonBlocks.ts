@@ -15,6 +15,8 @@ import { virtualLabs } from "../data/program";
 import { canSee } from "../data/visibility";
 import { renderCircuitBlock, activateCircuitBlock } from "./circuitBlock";
 import { renderSchematic, activateSchematic } from "./schematic";
+import { pvFigureSvg } from "./pvFigures";
+import { getSchematic } from "../data/schematicLibrary";
 
 /**
  * Resolves a laboratory identifier to the route that opens it.
@@ -58,8 +60,28 @@ export function escapeText(value: unknown): string {
 // Diagrams
 // ---------------------------------------------------------------------------
 
-function diagramSvg(kind: string): string {
-  switch (kind) {
+// Diagram kinds that are first-class engineering schematics: they render
+// through the canonical schematic model (engine/schematic.ts) instead of a
+// decorative placeholder drawing.
+const ENGINEERING_DIAGRAM_KINDS: ReadonlySet<string> = new Set([
+  "nodal-circuit",
+  "mesh-circuit",
+  "thevenin-circuit",
+  "equivalent-circuit",
+  "electrical-network",
+]);
+
+function diagramSvg(block: DiagramBlock): string {
+  // PV engineering figures are drawn by the dedicated figure library so that a
+  // scheme, a protection arrangement or a characteristic curve is a real
+  // labelled engineering drawing rather than a placeholder.
+  const pvFigure = pvFigureSvg(block.kind);
+  if (pvFigure) return pvFigure;
+  if (ENGINEERING_DIAGRAM_KINDS.has(block.kind)) {
+    const schematic = getSchematic(block.schematicId);
+    if (schematic) return renderSchematic(schematic);
+  }
+  switch (block.kind) {
     case "solar-spectrum":
       return `
         <svg viewBox="0 0 640 260" role="img" aria-label="Schematic of the solar spectrum and the silicon band gap">
@@ -634,6 +656,222 @@ case "ohms-law-analogy":
           <text x="330" y="92" fill="#dbe6ee" font-size="12">area under the curve = irradiation (Wh/m²)</text>
           <text x="320" y="24" text-anchor="middle" fill="var(--slate-400)" font-size="11">A measured profile integrates to daily energy; a single peak value does not.</text>
         </svg>`;
+    case "nodal-circuit":
+      return `
+        <svg viewBox="0 0 640 320" role="img" aria-label="Nodal analysis: two-source network with node X and KCL">
+          <defs>
+            <marker id="arrow-cyan" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="var(--cyan)" /></marker>
+          </defs>
+          <text x="320" y="22" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Nodal analysis — two-source network</text>
+          <text x="320" y="40" text-anchor="middle" fill="var(--slate-400)" font-size="10">Reference node (ground) = 0 V; unknown node voltage V_X</text>
+          <!-- wires -->
+          <line x1="120" y1="90" x2="120" y2="250" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="120" y1="90" x2="260" y2="90" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="260" y1="90" x2="260" y2="160" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="260" y1="160" x2="260" y2="250" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="260" y1="90" x2="400" y2="90" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="400" y1="90" x2="400" y2="250" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="260" y1="250" x2="120" y2="250" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="400" y1="250" x2="260" y2="250" stroke="var(--graphite-700)" stroke-width="2"/>
+          <!-- sources -->
+          <rect x="100" y="150" width="40" height="60" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2"/>
+          <text x="120" y="172" text-anchor="middle" fill="var(--signal-amber)" font-size="11" font-weight="600">+</text>
+          <text x="120" y="202" text-anchor="middle" fill="var(--signal-amber)" font-size="11" font-weight="600">−</text>
+          <text x="120" y="140" text-anchor="middle" fill="var(--slate-400)" font-size="10">V1 = 12 V</text>
+          <!-- R1 -->
+          <polyline points="120,90 150,80 180,100 210,80 240,100 260,90" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+          <text x="190" y="72" text-anchor="middle" fill="var(--cyan)" font-size="10">R1 = 3 Ω</text>
+          <!-- R2 -->
+          <polyline points="260,160 250,180 270,200 250,220 270,240 260,250" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+          <text x="282" y="205" fill="var(--cyan)" font-size="10">R2 = 6 Ω</text>
+          <!-- R3 -->
+          <polyline points="260,90 290,80 320,100 350,80 380,100 400,90" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+          <text x="330" y="72" text-anchor="middle" fill="var(--cyan)" font-size="10">R3 = 3 Ω</text>
+          <!-- source V2 on right -->
+          <rect x="380" y="150" width="40" height="60" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2"/>
+          <text x="400" y="172" text-anchor="middle" fill="var(--signal-amber)" font-size="11" font-weight="600">+</text>
+          <text x="400" y="202" text-anchor="middle" fill="var(--signal-amber)" font-size="11" font-weight="600">−</text>
+          <text x="400" y="140" text-anchor="middle" fill="var(--slate-400)" font-size="10">V2 = 6 V</text>
+          <!-- node X -->
+          <circle cx="260" cy="90" r="5" fill="var(--cyan)"/>
+          <text x="272" y="86" fill="var(--cyan)" font-size="11" font-weight="600">X  V_X = 7.2 V</text>
+          <!-- ground -->
+          <line x1="120" y1="250" x2="120" y2="262" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="110" y1="262" x2="130" y2="262" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="113" y1="266" x2="127" y2="266" stroke="var(--graphite-700)" stroke-width="1.5"/>
+          <line x1="116" y1="270" x2="124" y2="270" stroke="var(--graphite-700)" stroke-width="1"/>
+          <text x="120" y="286" text-anchor="middle" fill="var(--slate-400)" font-size="10">0 V reference</text>
+          <!-- KCL annotation -->
+          <text x="320" y="302" text-anchor="middle" fill="var(--slate-400)" font-size="10">KCL at X: (V_X−12)/3 + V_X/6 + (V_X−6)/3 = 0  →  V_X = 7.2 V</text>
+        </svg>`;
+    case "mesh-circuit":
+      return `
+        <svg viewBox="0 0 640 320" role="img" aria-label="Mesh analysis: two meshes with shared resistor R2">
+          <text x="320" y="22" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Mesh analysis — two independent meshes</text>
+          <text x="320" y="40" text-anchor="middle" fill="var(--slate-400)" font-size="10">i1 clockwise in left mesh; i2 clockwise in right mesh; shared branch R2 carries i1 − i2</text>
+          <!-- same network geometry -->
+          <line x1="120" y1="90" x2="120" y2="250" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="120" y1="90" x2="260" y2="90" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="260" y1="90" x2="260" y2="160" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="260" y1="160" x2="260" y2="250" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="260" y1="90" x2="400" y2="90" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="400" y1="90" x2="400" y2="250" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="260" y1="250" x2="120" y2="250" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="400" y1="250" x2="260" y2="250" stroke="var(--graphite-700)" stroke-width="2"/>
+          <!-- source V1 -->
+          <rect x="100" y="150" width="40" height="60" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2"/>
+          <text x="120" y="172" text-anchor="middle" fill="var(--signal-amber)" font-size="11" font-weight="600">+</text>
+          <text x="120" y="202" text-anchor="middle" fill="var(--signal-amber)" font-size="11" font-weight="600">−</text>
+          <text x="120" y="140" text-anchor="middle" fill="var(--slate-400)" font-size="10">V1 = 12 V</text>
+          <!-- R1 -->
+          <polyline points="120,90 150,80 180,100 210,80 240,100 260,90" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+          <text x="190" y="72" text-anchor="middle" fill="var(--cyan)" font-size="10">R1 = 3 Ω</text>
+          <!-- R2 shared -->
+          <polyline points="260,160 250,180 270,200 250,220 270,240 260,250" fill="none" stroke="var(--signal-amber)" stroke-width="2.5"/>
+          <text x="282" y="205" fill="var(--signal-amber)" font-size="10">R2 = 6 Ω</text>
+          <!-- R3 -->
+          <polyline points="260,90 290,80 320,100 350,80 380,100 400,90" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+          <text x="330" y="72" text-anchor="middle" fill="var(--cyan)" font-size="10">R3 = 3 Ω</text>
+          <!-- source V2 -->
+          <rect x="380" y="150" width="40" height="60" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2"/>
+          <text x="400" y="172" text-anchor="middle" fill="var(--signal-amber)" font-size="11" font-weight="600">+</text>
+          <text x="400" y="202" text-anchor="middle" fill="var(--signal-amber)" font-size="11" font-weight="600">−</text>
+          <text x="400" y="140" text-anchor="middle" fill="var(--slate-400)" font-size="10">V2 = 6 V</text>
+          <!-- mesh loop arrows -->
+          <path d="M 180 120 A 40 40 0 1 1 220 160" fill="none" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+          <text x="175" y="170" fill="#3fbf7a" font-size="11" font-weight="600">i1 = 1.6 A</text>
+          <path d="M 340 120 A 40 40 0 1 0 300 160" fill="none" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+          <text x="345" y="170" fill="#3fbf7a" font-size="11" font-weight="600">i2 = 0.4 A</text>
+          <!-- ground -->
+          <line x1="120" y1="250" x2="120" y2="262" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="110" y1="262" x2="130" y2="262" stroke="var(--graphite-700)" stroke-width="2"/>
+          <text x="120" y="286" text-anchor="middle" fill="var(--slate-400)" font-size="10">ground</text>
+          <text x="320" y="302" text-anchor="middle" fill="var(--slate-400)" font-size="10">I_R2 = i1 − i2 = 1.2 A  (matches nodal result)</text>
+        </svg>`;
+    case "thevenin-circuit":
+      return `
+        <svg viewBox="0 0 640 300" role="img" aria-label="Thevenin equivalent of a divider network">
+          <text x="320" y="22" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Thevenin's theorem — original network and equivalent</text>
+          <!-- Original divider (left) -->
+          <text x="160" y="46" text-anchor="middle" fill="var(--slate-400)" font-size="11">Original network</text>
+          <rect x="60" y="70" width="40" height="60" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2"/>
+          <text x="80" y="92" text-anchor="middle" fill="var(--signal-amber)" font-size="10" font-weight="600">+</text>
+          <text x="80" y="122" text-anchor="middle" fill="var(--signal-amber)" font-size="10" font-weight="600">−</text>
+          <text x="80" y="60" text-anchor="middle" fill="var(--slate-400)" font-size="10">12 V</text>
+          <line x1="80" y1="70" x2="80" y2="50" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="80" y1="50" x2="220" y2="50" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="80" y1="130" x2="80" y2="230" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="80" y1="230" x2="220" y2="230" stroke="var(--graphite-700)" stroke-width="2"/>
+          <polyline points="220,50 220,90 210,110 230,130 210,150 230,170 220,190 220,230" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+          <text x="245" y="120" fill="var(--cyan)" font-size="10">R1 = 2 Ω</text>
+          <polyline points="220,190 210,200 230,210 220,220" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+          <text x="245" y="205" fill="var(--cyan)" font-size="10">R2 = 4 Ω</text>
+          <circle cx="220" cy="190" r="4" fill="var(--signal-amber)"/>
+          <text x="232" y="186" fill="var(--signal-amber)" font-size="10">a</text>
+          <circle cx="220" cy="230" r="4" fill="var(--signal-amber)"/>
+          <text x="232" y="234" fill="var(--signal-amber)" font-size="10">b</text>
+          <text x="160" y="260" text-anchor="middle" fill="var(--slate-400)" font-size="10">terminals a–b across R2</text>
+          <!-- Arrow -->
+          <path d="M 270 150 L 310 150" stroke="var(--slate-500)" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+          <text x="290" y="140" text-anchor="middle" fill="var(--slate-400)" font-size="10">equiv.</text>
+          <!-- Equivalent (right) -->
+          <text x="480" y="46" text-anchor="middle" fill="var(--slate-400)" font-size="11">Thevenin equivalent</text>
+          <rect x="400" y="70" width="40" height="60" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2"/>
+          <text x="420" y="92" text-anchor="middle" fill="var(--signal-amber)" font-size="10" font-weight="600">+</text>
+          <text x="420" y="122" text-anchor="middle" fill="var(--signal-amber)" font-size="10" font-weight="600">−</text>
+          <text x="420" y="60" text-anchor="middle" fill="var(--slate-400)" font-size="10">V_TH = 8 V</text>
+          <line x1="420" y1="70" x2="420" y2="50" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="420" y1="50" x2="540" y2="50" stroke="var(--graphite-700)" stroke-width="2"/>
+          <polyline points="540,50 540,110 530,120 550,130 530,140 550,150 540,160 540,190" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+          <text x="565" y="125" fill="var(--cyan)" font-size="10">R_TH = 1.33 Ω</text>
+          <line x1="540" y1="190" x2="420" y2="190" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="420" y1="190" x2="420" y2="130" stroke="var(--graphite-700)" stroke-width="2"/>
+          <circle cx="540" cy="190" r="4" fill="var(--signal-amber)"/>
+          <text x="552" y="194" fill="var(--signal-amber)" font-size="10">b</text>
+          <circle cx="540" cy="50" r="4" fill="var(--signal-amber)"/>
+          <text x="552" y="46" fill="var(--signal-amber)" font-size="10">a</text>
+          <text x="480" y="260" text-anchor="middle" fill="var(--slate-400)" font-size="10">V_TH in series with R_TH; load current = V_TH/(R_TH+R_L)</text>
+        </svg>`;
+    case "equivalent-circuit":
+      return `
+        <svg viewBox="0 0 640 220" role="img" aria-label="Equivalent circuit with load">
+          <text x="320" y="22" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Equivalent circuit with a load</text>
+          <rect x="80" y="70" width="40" height="60" rx="4" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2"/>
+          <text x="100" y="92" text-anchor="middle" fill="var(--signal-amber)" font-size="10" font-weight="600">+</text>
+          <text x="100" y="122" text-anchor="middle" fill="var(--signal-amber)" font-size="10" font-weight="600">−</text>
+          <text x="100" y="60" text-anchor="middle" fill="var(--slate-400)" font-size="10">V_TH</text>
+          <line x1="100" y1="70" x2="100" y2="50" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="100" y1="50" x2="220" y2="50" stroke="var(--graphite-700)" stroke-width="2"/>
+          <polyline points="220,50 220,90 210,100 230,110 210,120 230,130 220,140 220,160" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+          <text x="245" y="100" fill="var(--cyan)" font-size="10">R_TH</text>
+          <line x1="220" y1="160" x2="360" y2="160" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="220" y1="50" x2="360" y2="50" stroke="var(--graphite-700)" stroke-width="2"/>
+          <polyline points="360,50 360,90 350,100 370,110 350,120 370,130 360,140 360,160" fill="none" stroke="var(--signal-amber)" stroke-width="2.5"/>
+          <text x="385" y="100" fill="var(--signal-amber)" font-size="10">R_L</text>
+          <line x1="360" y1="160" x2="100" y2="160" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="100" y1="160" x2="100" y2="130" stroke="var(--graphite-700)" stroke-width="2"/>
+          <text x="320" y="195" text-anchor="middle" fill="var(--slate-400)" font-size="10">I_L = V_TH / (R_TH + R_L)</text>
+        </svg>`;
+    case "phasor-diagram":
+      return `
+        <svg viewBox="0 0 320 300" role="img" aria-label="Phasor diagram">
+          <line x1="40" y1="260" x2="280" y2="260" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="40" y1="40" x2="40" y2="260" stroke="var(--graphite-700)" stroke-width="2"/>
+          <line x1="40" y1="260" x2="230" y2="120" stroke="var(--cyan)" stroke-width="3"/>
+          <circle cx="230" cy="120" r="4" fill="var(--cyan)"/>
+          <text x="238" y="116" fill="var(--cyan)" font-size="11">V</text>
+          <line x1="40" y1="260" x2="150" y2="180" stroke="var(--signal-amber)" stroke-width="3"/>
+          <circle cx="150" cy="180" r="4" fill="var(--signal-amber)"/>
+          <text x="158" y="176" fill="var(--signal-amber)" font-size="11">I</text>
+          <text x="160" y="285" text-anchor="middle" fill="var(--slate-400)" font-size="10">Phasor representation (magnitude and phase)</text>
+        </svg>`;
+    case "waveform":
+      return `
+        <svg viewBox="0 0 640 220" role="img" aria-label="Waveform">
+          <line x1="40" y1="110" x2="600" y2="110" stroke="var(--graphite-700)" stroke-width="2"/>
+          <path d="M 40 110 Q 100 30, 160 110 T 280 110 T 400 110 T 520 110 T 600 110" fill="none" stroke="var(--cyan)" stroke-width="3"/>
+          <text x="320" y="195" text-anchor="middle" fill="var(--slate-400)" font-size="10">Sinusoidal waveform: amplitude, period and phase</text>
+        </svg>`;
+    case "timing-diagram":
+      return `
+        <svg viewBox="0 0 640 200" role="img" aria-label="Timing diagram">
+          <text x="40" y="40" fill="var(--text)" font-size="11" font-weight="600">CLK</text>
+          <path d="M 80 30 L 80 50 L 160 50 L 160 30 L 240 30 L 240 50 L 320 50 L 320 30" fill="none" stroke="var(--cyan)" stroke-width="2"/>
+          <text x="40" y="90" fill="var(--text)" font-size="11" font-weight="600">DATA</text>
+          <path d="M 80 80 L 200 80 L 200 100 L 320 100" fill="none" stroke="var(--signal-amber)" stroke-width="2"/>
+          <text x="320" y="160" text-anchor="middle" fill="var(--slate-400)" font-size="10">Timing relationship between clock and data</text>
+        </svg>`;
+    case "block-diagram":
+      return `
+        <svg viewBox="0 0 640 200" role="img" aria-label="Block diagram">
+          <rect x="60" y="70" width="120" height="60" rx="6" fill="var(--surface-inset)" stroke="var(--cyan)" stroke-width="2"/>
+          <text x="120" y="105" text-anchor="middle" fill="var(--cyan)" font-size="11">Input</text>
+          <line x1="180" y1="100" x2="260" y2="100" stroke="var(--graphite-700)" stroke-width="2"/>
+          <rect x="260" y="70" width="120" height="60" rx="6" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2"/>
+          <text x="320" y="105" text-anchor="middle" fill="var(--signal-amber)" font-size="11">Process</text>
+          <line x1="380" y1="100" x2="460" y2="100" stroke="var(--graphite-700)" stroke-width="2"/>
+          <rect x="460" y="70" width="120" height="60" rx="6" fill="var(--surface-inset)" stroke="#3fbf7a" stroke-width="2"/>
+          <text x="520" y="105" text-anchor="middle" fill="#9fe3b8" font-size="11">Output</text>
+          <text x="320" y="170" text-anchor="middle" fill="var(--slate-400)" font-size="10">Block-level system view</text>
+        </svg>`;
+    case "system-architecture":
+      return `
+        <svg viewBox="0 0 640 240" role="img" aria-label="System architecture">
+          <rect x="40" y="40" width="560" height="40" rx="6" fill="var(--surface-inset)" stroke="var(--cyan)" stroke-width="2"/>
+          <text x="320" y="65" text-anchor="middle" fill="var(--cyan)" font-size="11">Presentation layer</text>
+          <rect x="40" y="100" width="560" height="40" rx="6" fill="var(--surface-inset)" stroke="var(--signal-amber)" stroke-width="2"/>
+          <text x="320" y="125" text-anchor="middle" fill="var(--signal-amber)" font-size="11">Application / engine layer</text>
+          <rect x="40" y="160" width="560" height="40" rx="6" fill="var(--surface-inset)" stroke="#3fbf7a" stroke-width="2"/>
+          <text x="320" y="185" text-anchor="middle" fill="#9fe3b8" font-size="11">Data / storage layer</text>
+          <text x="320" y="225" text-anchor="middle" fill="var(--slate-400)" font-size="10">Layered system architecture</text>
+        </svg>`;
+    case "electrical-network":
+      return `
+        <svg viewBox="0 0 640 260" role="img" aria-label="Generic electrical network">
+          <rect x="40" y="40" width="560" height="180" rx="8" fill="none" stroke="var(--graphite-700)" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="320" y="130" text-anchor="middle" fill="var(--slate-400)" font-size="12">Electrical network (see annotations)</text>
+          <text x="320" y="245" text-anchor="middle" fill="var(--slate-400)" font-size="10">Components, nodes and branches as labelled</text>
+        </svg>`;
     default:
       return `<svg viewBox="0 0 640 200" role="img" aria-label="Diagram"><text x="320" y="100" text-anchor="middle" fill="var(--slate-400)" font-size="12">Diagram</text></svg>`;
   }
@@ -644,9 +882,15 @@ case "ohms-law-analogy":
 // ---------------------------------------------------------------------------
 
 function renderDiagram(block: DiagramBlock): string {
-  return `<figure class="lesson-figure">
-    <div class="lesson-figure-canvas">${diagramSvg(block.kind)}</div>
+  const stateLabel = block.state ? `<span class="lesson-figure-state">${escapeText(block.state)}</span>` : "";
+  const annotations = block.annotations && block.annotations.length
+    ? `<ul class="lesson-figure-annotations">${block.annotations.map((a) => `<li>${escapeText(a)}</li>`).join("")}</ul>`
+    : "";
+  const interactive = block.interactive ? `<span class="lesson-figure-interactive">Interactive</span>` : "";
+  return `<figure class="lesson-figure" data-diagram-state="${escapeText(block.state ?? "")}">
+    <div class="lesson-figure-canvas">${diagramSvg(block)}${stateLabel}${interactive}</div>
     <figcaption><strong>${escapeText(block.caption)}</strong>${block.description ? `<span>${escapeText(block.description)}</span>` : ""}</figcaption>
+    ${annotations}
   </figure>`;
 }
 

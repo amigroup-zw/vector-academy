@@ -1,0 +1,637 @@
+{
+  "id": "pv-ac-fundamentals",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m3",
+  "title": "AC Fundamentals, Power Factor and Earthing",
+  "subtitle": "Alternating current, power and the safety architecture of the AC side of a PV installation",
+  "estimatedMinutes": 90,
+  "prerequisites": [
+    "DC Circuit Laws Applied to PV Arrays"
+  ],
+  "objectives": [
+    {
+      "id": "pvac-obj1",
+      "statement": "Explain RMS, frequency, phase and the difference between DC and AC quantities.",
+      "kind": "know"
+    },
+    {
+      "id": "pvac-obj2",
+      "statement": "Calculate real, reactive and apparent power and power factor for single-phase and three-phase systems.",
+      "kind": "do"
+    },
+    {
+      "id": "pvac-obj3",
+      "statement": "Distinguish single-phase and three-phase voltage and current relationships.",
+      "kind": "do"
+    },
+    {
+      "id": "pvac-obj4",
+      "statement": "Explain the purpose of earthing and equipotential bonding.",
+      "kind": "know"
+    },
+    {
+      "id": "pvac-obj5",
+      "statement": "Interpret the meaning and limits of an RCD test.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvac-b01",
+      "type": "explanation",
+      "heading": "1. Why the AC side is a separate discipline",
+      "paragraphs": [
+        "The DC side of a PV installation is a low-voltage direct-current circuit governed by Ohm's law. The AC side is an alternating-current network whose voltage and current vary sinusoidally, whose power has three components (real, reactive and apparent), and whose safety architecture depends on earthing and automatic disconnection rather than on isolation alone. A designer who applies DC intuition to an AC inverter output will mis-size conductors, misunderstand power factor and underestimate the protection requirements.",
+        "This lesson builds the AC quantities from first principles, derives the power relationships for single-phase and three-phase systems, and then treats earthing, bonding and residual-current protection as an engineering system with stated limits. The emphasis throughout is on what each quantity means physically and on the point at which a calculation stops being sufficient and a standard or a specialist is required."
+      ],
+      "keyPoints": [
+        "RMS is the DC-equivalent value of an alternating quantity.",
+        "Real power does the work; reactive power sustains the fields; apparent power is their vector sum.",
+        "Power factor is the ratio of real to apparent power and determines conductor current for a given real power.",
+        "Earthing and bonding create the fault path that makes automatic disconnection possible.",
+        "An RCD test proves the device operates; it does not prove the installation is safe."
+      ]
+    },
+    {
+      "id": "pvac-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Root-mean-square value",
+          "symbol": "Vrms, Irms",
+          "unit": "V, A",
+          "meaning": "The DC value that would deliver the same average power to a resistor."
+        },
+        {
+          "term": "Peak value",
+          "symbol": "Vpeak",
+          "unit": "V",
+          "meaning": "The maximum instantaneous value of the sinusoid."
+        },
+        {
+          "term": "Frequency",
+          "symbol": "f",
+          "unit": "Hz",
+          "meaning": "Cycles per second; 50 Hz in Zimbabwe and most of Africa, 60 Hz in the Americas."
+        },
+        {
+          "term": "Phase",
+          "symbol": "φ",
+          "unit": "° or rad",
+          "meaning": "The angular displacement between two sinusoids of the same frequency."
+        },
+        {
+          "term": "Real power",
+          "symbol": "P",
+          "unit": "W",
+          "meaning": "The average power that does work or produces heat."
+        },
+        {
+          "term": "Reactive power",
+          "symbol": "Q",
+          "unit": "var",
+          "meaning": "The power that oscillates between source and reactive elements without doing net work."
+        },
+        {
+          "term": "Apparent power",
+          "symbol": "S",
+          "unit": "VA",
+          "meaning": "The product of RMS voltage and RMS current, the vector sum of P and Q."
+        },
+        {
+          "term": "Power factor",
+          "symbol": "PF = cos φ",
+          "unit": "—",
+          "meaning": "The ratio of real to apparent power."
+        },
+        {
+          "term": "Line voltage",
+          "symbol": "Vl",
+          "unit": "V",
+          "meaning": "The voltage between two phase conductors in a three-phase system."
+        },
+        {
+          "term": "Phase voltage",
+          "symbol": "Vph",
+          "unit": "V",
+          "meaning": "The voltage between a phase conductor and neutral."
+        }
+      ]
+    },
+    {
+      "id": "pvac-b03",
+      "type": "equation",
+      "heading": "3. RMS and peak",
+      "symbol": "Vrms",
+      "expression": "Vrms = Vpeak / √2  (for a pure sinusoid)",
+      "unit": "V",
+      "description": "The RMS value is the heating-equivalent value. A 230 V mains supply has a peak of about 325 V, which is why insulation and clearance ratings must be checked against peak, not RMS.",
+      "assumptions": [
+        "Pure sinusoidal waveform; distorted waveforms need a true-RMS instrument and a different conversion.",
+        "The supply is treated as a voltage source."
+      ],
+      "kind": "definition"
+    },
+    {
+      "id": "pvac-b04",
+      "type": "equation",
+      "heading": "4. Single-phase and three-phase power",
+      "symbol": "P",
+      "expression": "Single-phase: P = Vrms × Irms × cos φ ;   Three-phase (balanced): P = √3 × Vl × Il × cos φ",
+      "unit": "W",
+      "description": "In a balanced three-phase system the line voltage is √3 times the phase voltage and the total power is three times the per-phase power, which collapses to √3 × Vl × Il × cos φ.",
+      "assumptions": [
+        "Balanced three-phase load; an unbalanced load must be analysed per phase.",
+        "Sinusoidal voltages and currents."
+      ],
+      "kind": "relationship"
+    },
+    {
+      "id": "pvac-b05",
+      "type": "diagram",
+      "kind": "phasor-diagram",
+      "heading": "5. The power triangle",
+      "caption": "Real power P, reactive power Q and apparent power S form a right-angled triangle; power factor is P/S = cos φ.",
+      "description": "The phasor diagram shows voltage and current separated by angle φ, with P = S cos φ and Q = S sin φ. A low power factor means more current for the same real power.",
+      "annotations": [
+        "P in watts, Q in var, S in VA.",
+        "PF = cos φ = P/S.",
+        "Conductor sizing follows apparent power, not real power."
+      ]
+    },
+    {
+      "id": "pvac-b06",
+      "type": "workedExample",
+      "heading": "6. Worked example: inverter current at a given real power",
+      "given": [
+        {
+          "label": "Inverter real power output",
+          "value": "P = 5 000 W"
+        },
+        {
+          "label": "AC voltage",
+          "value": "230 V (single phase)"
+        },
+        {
+          "label": "Power factor",
+          "value": "0.95"
+        }
+      ],
+      "unknown": "RMS current drawn from the inverter.",
+      "method": [
+        "Apparent power S = P / cos φ = 5 000 / 0.95 = 5 263 VA.",
+        "Current I = S / V = 5 263 / 230 = 22.88 A.",
+        "Alternatively I = P / (V × cos φ) = 5 000 / (230 × 0.95) = 22.88 A."
+      ],
+      "result": "I ≈ 22.9 A RMS at 230 V.",
+      "unitCheck": "W / (V × dimensionless) = A.",
+      "assumptions": [
+        "The inverter delivers at unity or near-unity power factor on its AC output; the load side may not.",
+        "Voltage is the RMS value at the inverter terminals."
+      ],
+      "limitations": [
+        "A real load with a lower power factor draws more current for the same real power.",
+        "Starting currents of motors are not captured by this steady-state calculation."
+      ]
+    },
+    {
+      "id": "pvac-b07",
+      "type": "workedExample",
+      "heading": "7. Worked example: three-phase line current",
+      "given": [
+        {
+          "label": "Balanced three-phase load",
+          "value": "P = 15 000 W"
+        },
+        {
+          "label": "Line voltage",
+          "value": "Vl = 400 V"
+        },
+        {
+          "label": "Power factor",
+          "value": "cos φ = 0.90"
+        }
+      ],
+      "unknown": "Line current Il.",
+      "method": [
+        "P = √3 × Vl × Il × cos φ.",
+        "Il = P / (√3 × Vl × cos φ) = 15 000 / (1.732 × 400 × 0.90).",
+        "Denominator = 1.732 × 400 × 0.90 = 623.5.",
+        "Il = 15 000 / 623.5 = 24.06 A."
+      ],
+      "result": "Il ≈ 24.1 A per phase.",
+      "unitCheck": "W / (V × dimensionless) = A.",
+      "assumptions": [
+        "Balanced load; an unbalanced load requires per-phase analysis.",
+        "The power factor is stated for the load, not for the inverter."
+      ],
+      "limitations": [
+        "Harmonics from inverter output can raise the true RMS current above the fundamental value.",
+        "Neutral current is zero only for a balanced load."
+      ]
+    },
+    {
+      "id": "pvac-b08",
+      "type": "diagram",
+      "kind": "pv-earthing-bonding",
+      "heading": "8. Earthing and bonding",
+      "caption": "Earthing provides a low-impedance path for fault current so that a protective device can disconnect the supply; bonding connects exposed conductive parts to that path.",
+      "description": "The figure shows the protective conductor from an exposed conductive part to the main earthing terminal, the earth electrode and the fault loop. It distinguishes functional earthing from protective earthing.",
+      "annotations": [
+        "A protective conductor carries fault current, not load current.",
+        "Equipotential bonding reduces touch voltage between simultaneously accessible parts.",
+        "The fault loop impedance must be low enough for the protective device to operate in time."
+      ]
+    },
+    {
+      "id": "pvac-b09",
+      "type": "misconceptions",
+      "heading": "9. Common misconceptions",
+      "items": [
+        {
+          "claim": "Power factor is a property of the inverter only.",
+          "correction": "The inverter output power factor is near unity, but the load side power factor determines the current the installation draws; the two are different quantities."
+        },
+        {
+          "claim": "An RCD test proves the installation is safe.",
+          "correction": "It proves the device operates at its rated residual current under the test conditions; it says nothing about the adequacy of the earthing, the conductor sizes or the isolation."
+        },
+        {
+          "claim": "Three-phase neutral current is always zero.",
+          "correction": "It is zero only for a balanced load; an unbalanced load returns current in the neutral."
+        }
+      ]
+    },
+    {
+      "id": "pvac-b10",
+      "type": "questionSet",
+      "heading": "10. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvac-q1",
+          "question": "For a pure sinusoid, how is the RMS value related to the peak value?",
+          "options": [
+            "Vrms = Vpeak / √2",
+            "Vrms = Vpeak × √2",
+            "Vrms = Vpeak / 2",
+            "Vrms = Vpeak"
+          ],
+          "correctIndex": 0,
+          "explanation": "The RMS value is the heating-equivalent value; for a sinusoid Vrms = Vpeak/√2.",
+          "hints": [
+            "RMS is always less than peak for a sinusoid.",
+            "The factor comes from averaging the square of a sine wave."
+          ],
+          "misconceptions": {
+            "1": "Multiplying by √2 gives peak from RMS, not the reverse.",
+            "2": "Dividing by 2 is the average of a half-wave rectified sine, not the RMS.",
+            "3": "RMS and peak are equal only for DC."
+          },
+          "assesses": [
+            "pvac-obj1"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvac-q2",
+          "question": "A 5 kW single-phase load at 230 V with power factor 0.8 draws what current?",
+          "options": [
+            "21.7 A",
+            "27.2 A",
+            "21.7 A at PF 1.0",
+            "32.8 A"
+          ],
+          "correctIndex": 1,
+          "explanation": "I = P / (V × cos φ) = 5 000 / (230 × 0.8) = 27.17 A.",
+          "hints": [
+            "Use real power, not apparent power, in the numerator.",
+            "Divide by both voltage and power factor."
+          ],
+          "misconceptions": {
+            "0": "21.7 A is the current at unity power factor; a lower power factor raises the current.",
+            "2": "The option repeats the unity-PF value.",
+            "3": "32.8 A uses a 0.67 power factor by mistake."
+          },
+          "assesses": [
+            "pvac-obj2"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvac-q3",
+          "question": "In a balanced three-phase system at 400 V line voltage, the phase voltage is:",
+          "options": [
+            "400 V",
+            "231 V",
+            "693 V",
+            "133 V"
+          ],
+          "correctIndex": 1,
+          "explanation": "Vph = Vl / √3 = 400 / 1.732 = 230.9 V.",
+          "hints": [
+            "Line voltage is the larger quantity in a star connection.",
+            "Divide by √3, not multiply."
+          ],
+          "misconceptions": {
+            "0": "400 V is the line voltage, not the phase voltage.",
+            "2": "Multiplying by √3 gives the wrong direction.",
+            "3": "Dividing by 3 ignores the phase angle."
+          },
+          "assesses": [
+            "pvac-obj3"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvac-q4",
+          "question": "What is the primary purpose of equipotential bonding in a PV installation?",
+          "options": [
+            "To carry the load current back to the source",
+            "To reduce touch voltage between simultaneously accessible conductive parts during a fault",
+            "To improve power factor",
+            "To provide a path for lightning current only"
+          ],
+          "correctIndex": 1,
+          "explanation": "Bonding connects exposed conductive parts so that they remain at the same potential during a fault, limiting touch voltage.",
+          "hints": [
+            "Bonding is about potential difference, not load current.",
+            "A fault current needs a path to operate the protective device."
+          ],
+          "misconceptions": {
+            "0": "Load current returns through the neutral or line conductors, not the bonding conductor.",
+            "2": "Power factor is unrelated to bonding.",
+            "3": "Lightning protection is a separate system, though bonding interacts with it."
+          },
+          "assesses": [
+            "pvac-obj4"
+          ],
+          "cognitiveLevel": "understanding"
+        },
+        {
+          "id": "pvac-q5",
+          "question": "An RCD trips at its rated residual current during a test. Which conclusion is NOT justified?",
+          "options": [
+            "The RCD mechanism operates",
+            "The test current reached the device",
+            "The installation has no earth faults",
+            "The test was performed correctly"
+          ],
+          "correctIndex": 2,
+          "explanation": "A tripping RCD confirms the device operates; it does not prove the installation is free of earth faults, because a fault below the tripping threshold or a high-impedance fault may not trigger it.",
+          "hints": [
+            "The test injects a known current; it does not scan the whole installation.",
+            "A device test is not an installation test."
+          ],
+          "misconceptions": {
+            "0": "The mechanism did operate, so this is justified.",
+            "1": "The test current is what caused the trip.",
+            "3": "Correct procedure is a separate judgement from the trip itself."
+          },
+          "assesses": [
+            "pvac-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What additional evidence would you need before declaring the installation free of earth faults?"
+        }
+      ]
+    },
+    {
+      "id": "pvac-b11",
+      "type": "openResponse",
+      "heading": "11. Engineering response: size and justify",
+      "prompt": "A 12 kWp hybrid inverter is to be connected to a 400 V three-phase supply at a clinic in Harare. The clinic has a 15 kW air-conditioning unit that starts direct-on-line. Explain how you would determine the conductor size, the breaker rating and the RCD type, what power factor assumption you would state, and what you would confirm with ZETDC before connection.",
+      "assesses": [
+        "pvac-obj2",
+        "pvac-obj3",
+        "pvac-obj4",
+        "pvac-obj5"
+      ],
+      "criteria": [
+        "Computes or states the line current from real power, voltage and power factor",
+        "Distinguishes continuous current from inrush and sizes protection for both",
+        "States an earthing and bonding requirement and the need for a fault-loop check",
+        "Treats RCD type as a selection to be confirmed against the inverter and the standard",
+        "Names ZETDC confirmation items without asserting a tariff or limit"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvac-b12",
+      "type": "practical",
+      "heading": "12. Practical: measure and verify",
+      "objective": "Measure AC voltage, current and power factor on a single-phase circuit and verify the result against a calculation.",
+      "steps": [
+        "Verify the meter is CAT III or CAT IV rated for the circuit voltage and is in date for calibration.",
+        "Measure the supply voltage and record it.",
+        "Measure the load current with a clamp meter on a single conductor.",
+        "Measure real power and power factor with a power analyser if available.",
+        "Compute the expected current from P/(V × PF) and compare with the measured value.",
+        "Record any deviation and explain it (meter accuracy, waveform distortion, unbalanced load)."
+      ],
+      "safety": [
+        "Use a meter rated for the circuit voltage and category.",
+        "Do not break the circuit to insert an ammeter; use a clamp meter.",
+        "Keep probes and fingers clear of live parts; use one hand where possible.",
+        "Do not remove or bypass an RCD or breaker for a measurement."
+      ],
+      "evidence": [
+        "Measurement log with voltage, current, PF and computed current",
+        "Meter calibration status",
+        "Deviation explanation"
+      ],
+      "predictions": [
+        "Predict the current before measuring.",
+        "Predict whether a non-linear load will raise or lower the true RMS current relative to the fundamental."
+      ],
+      "acceptanceCriteria": [
+        "Measured and computed currents agree within the meter accuracy",
+        "Power factor is recorded with the measurement",
+        "Any deviation is explained, not ignored"
+      ]
+    },
+    {
+      "id": "pvac-b13",
+      "type": "summary",
+      "heading": "13. Summary",
+      "points": [
+        "RMS is the heating-equivalent value of an alternating quantity.",
+        "Real, reactive and apparent power are related by the power triangle; power factor is their ratio.",
+        "Three-phase power uses √3 × Vl × Il × cos φ for a balanced load.",
+        "Earthing and bonding create the fault path that makes automatic disconnection possible.",
+        "An RCD test proves the device operates; it is not a full installation safety verification."
+      ],
+      "nextSteps": [
+        "Apply the power relationships to inverter sizing in Module 7.",
+        "Carry the earthing principles into the installation and testing lessons.",
+        "Confirm the local grid code and RCD requirements with ZETDC before design."
+      ]
+    },
+    {
+      "id": "pvac-b14",
+      "type": "competencyEvidence",
+      "heading": "14. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.3",
+          "objectiveIds": [
+            "pvac-obj1",
+            "pvac-obj2",
+            "pvac-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "AC fundamentals, power and power factor."
+        },
+        {
+          "competencyId": "C4.2",
+          "objectiveIds": [
+            "pvac-obj4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Earthing and bonding principles."
+        },
+        {
+          "competencyId": "C5.3",
+          "objectiveIds": [
+            "pvac-obj5"
+          ],
+          "evidenceType": "simulated",
+          "note": "RCD test interpretation; physical verification requires supervision."
+        }
+      ]
+    },
+    {
+      "id": "pvac-b15",
+      "type": "references",
+      "heading": "15. References",
+      "items": [
+        {
+          "id": "SRC-06",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364-4-41:2005 + AMD1:2017 — Low-voltage electrical installations — Protection against electric shock",
+          "publisher": "IEC",
+          "year": "2017",
+          "identifier": "IEC 60364-4-41",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Shock protection and automatic disconnection."
+        },
+        {
+          "id": "SRC-07",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364-5-54:2011 — Earthing arrangements and protective conductors",
+          "publisher": "IEC",
+          "year": "2011",
+          "identifier": "IEC 60364-5-54",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Earthing and bonding arrangements."
+        },
+        {
+          "id": "SRC-17",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62109-1:2010 — Safety of power converters for use in PV power systems — Part 1: General requirements",
+          "publisher": "IEC",
+          "year": "2010",
+          "identifier": "IEC 62109-1",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Inverter safety context."
+        },
+        {
+          "id": "SRC-47",
+          "author": "Masters, G.M.",
+          "title": "Renewable and Efficient Electric Power Systems",
+          "edition": "2nd ed.",
+          "publisher": "Wiley-IEEE",
+          "year": "2013",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "AC analysis and grid interconnection."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-06",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60364-4-41 — Protection against electric shock",
+      "publisher": "IEC",
+      "year": "2017",
+      "identifier": "IEC 60364-4-41",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Shock protection."
+    },
+    {
+      "id": "SRC-07",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60364-5-54 — Earthing arrangements and protective conductors",
+      "publisher": "IEC",
+      "year": "2011",
+      "identifier": "IEC 60364-5-54",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Earthing and bonding."
+    },
+    {
+      "id": "SRC-47",
+      "author": "Masters, G.M.",
+      "title": "Renewable and Efficient Electric Power Systems",
+      "edition": "2nd ed.",
+      "publisher": "Wiley-IEEE",
+      "year": "2013",
+      "sourceType": "textbook",
+      "access": "library",
+      "verified": "title-verified",
+      "supports": "AC analysis."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201 from standard AC circuit principles. Numerical values are illustrative.",
+    "synthesis": [
+      "The RCD limitation is stated explicitly because RCD testing is frequently presented as a safety guarantee.",
+      "Power factor is treated as a load-side quantity distinct from inverter output power factor."
+    ],
+    "verificationNotes": [
+      "Grid code and RCD requirements in Zimbabwe must be confirmed with ZETDC before design."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "For a pure sinusoid, Vrms = Vpeak/√2.",
+      "Real power P = Vrms Irms cos φ; reactive power Q = Vrms Irms sin φ; apparent power S = Vrms Irms.",
+      "For a balanced three-phase system, P = √3 Vl Il cos φ.",
+      "Earthing provides a low-impedance fault path; bonding equalises potential.",
+      "An RCD trips when the residual current exceeds its rated value."
+    ],
+    "educationalModels": [
+      "Sinusoidal supply and balanced three-phase load.",
+      "Power factor treated as a single scalar cos φ (no harmonic distortion).",
+      "RCD modelled as an ideal differential current sensor."
+    ],
+    "illustrativeData": [
+      "Supply voltages of 230 V and 400 V are nominal values; site measurements govern.",
+      "Load powers in the examples are illustrative."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "AC protection, earthing and grid connection requirements are set by the applicable standard and the supply authority; confirm with ZETDC."
+    ]
+  }
+}

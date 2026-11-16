@@ -1,0 +1,555 @@
+{
+  "id": "pv-system-faults",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m11",
+  "title": "System-Level Faults: Inverters, Batteries and Earth Faults",
+  "subtitle": "Evidence-based diagnosis of inverter, battery and earth faults",
+  "estimatedMinutes": 100,
+  "prerequisites": [
+    "Inspection, Testing and Commissioning"
+  ],
+  "objectives": [
+    {
+      "id": "pvsys-obj1",
+      "statement": "Diagnose inverter shutdown and fault-code conditions.",
+      "kind": "do"
+    },
+    {
+      "id": "pvsys-obj2",
+      "statement": "Diagnose battery charge and discharge failures.",
+      "kind": "do"
+    },
+    {
+      "id": "pvsys-obj3",
+      "statement": "Locate an earth fault on a PV array safely.",
+      "kind": "do"
+    },
+    {
+      "id": "pvsys-obj4",
+      "statement": "Distinguish a measurement error from a system fault.",
+      "kind": "prove"
+    },
+    {
+      "id": "pvsys-obj5",
+      "statement": "Produce a fault report with evidence and verification.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvsys-b01",
+      "type": "explanation",
+      "heading": "1. Fault finding is a method, not a guess",
+      "paragraphs": [
+        "A fault in a PV system is located by evidence, not by replacing parts. The method is always the same: record the symptoms, form a hypothesis, design a discriminating test, record the evidence, conclude, and verify. Replacing a component without evidence costs money and can introduce new faults; guessing from a fault code without reading the manual can be dangerous on a DC array.",
+        "This lesson applies that method to inverter shutdowns, battery charge and discharge failures and earth faults, and distinguishes measurement errors from system faults. It does not repeat the array mismatch and bypass-diode material of the Array Faults lesson; it covers the system-level faults that appear downstream of the array."
+      ],
+      "keyPoints": [
+        "Record symptoms before touching anything.",
+        "A fault code is manufacturer-specific; read the manual.",
+        "An earth fault is located by sectional isolation, not by assumption.",
+        "A measurement error can mimic a system fault.",
+        "The fault report is the evidence of the work."
+      ]
+    },
+    {
+      "id": "pvsys-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Fault code",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A manufacturer-specific indication of a detected fault condition."
+        },
+        {
+          "term": "Earth fault",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "An unintended connection between a live conductor and earth."
+        },
+        {
+          "term": "Sectional isolation",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "Isolating parts of a system to locate a fault."
+        },
+        {
+          "term": "Discriminating test",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "A test that distinguishes between two or more hypotheses."
+        },
+        {
+          "term": "Root cause",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The underlying reason a fault occurred."
+        },
+        {
+          "term": "Verification",
+          "symbol": "—",
+          "unit": "—",
+          "meaning": "The test that confirms the repair restored function."
+        }
+      ]
+    },
+    {
+      "id": "pvsys-b03",
+      "type": "diagram",
+      "kind": "pv-fault-paths",
+      "heading": "3. Fault paths",
+      "caption": "Fault currents follow defined paths through the protective conductors and devices.",
+      "description": "The figure shows the fault paths for a DC earth fault, an AC earth fault and a short circuit, with the protective devices that must operate.",
+      "annotations": [
+        "An earth fault on the DC side can be intermittent and weather-dependent.",
+        "The protective conductor carries fault current, not load current.",
+        "Fault paths must be low enough in impedance for the device to operate."
+      ]
+    },
+    {
+      "id": "pvsys-b04",
+      "type": "diagram",
+      "kind": "pv-test-setup",
+      "heading": "4. Test setup for fault location",
+      "caption": "The test setup shows the instrument connections for fault location.",
+      "description": "The figure shows the multimeter, insulation resistance tester and two-pole voltage tester connected to the system for fault location.",
+      "annotations": [
+        "Instruments must be rated for the system voltage.",
+        "Proving dead is required before touching conductors.",
+        "Irradiance and temperature are recorded with every measurement."
+      ]
+    },
+    {
+      "id": "pvsys-b05",
+      "type": "workedExample",
+      "heading": "5. Worked example: locating an earth fault",
+      "given": [
+        {
+          "label": "Strings",
+          "value": "10 strings of 10 modules"
+        },
+        {
+          "label": "Insulation resistance per string (positive to earth, 500 V)",
+          "value": "0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.2, 0.4 MΩ"
+        },
+        {
+          "label": "System voltage",
+          "value": "600 V"
+        }
+      ],
+      "unknown": "Which string is faulted and what is the leakage current.",
+      "method": [
+        "String 9 at 0.2 MΩ is the outlier; the others are 0.4 MΩ.",
+        "Leakage current of string 9 = 600 V / 0.2 MΩ = 3.0 mA.",
+        "Leakage current of the others = 600 V / 0.4 MΩ = 1.5 mA.",
+        "The outlier carries twice the leakage current of the healthy strings.",
+        "The next discriminating test is to isolate string 9 and measure each module section, or to re-test after disconnecting the suspect string to confirm the inverter clears."
+      ],
+      "result": "String 9 is the faulted string; its leakage current is 3.0 mA against 1.5 mA for the others.",
+      "unitCheck": "V / MΩ = mA (since 1 MΩ gives 1 µA per volt; 600 V / 0.2 MΩ = 3.0 mA).",
+      "assumptions": [
+        "The test was performed with the inverter disconnected.",
+        "The module sections are accessible for further isolation.",
+        "The fault is on string 9, not on the shared wiring."
+      ],
+      "limitations": [
+        "The fault could be in the shared wiring rather than the string.",
+        "A low insulation resistance can be caused by moisture and may be intermittent.",
+        "The distance-to-fault estimate requires cable data not available here."
+      ],
+      "selfExplanationPrompt": "Why must the shared wiring be checked before condemning the string?"
+    },
+    {
+      "id": "pvsys-b06",
+      "type": "misconceptions",
+      "items": [
+        {
+          "claim": "A fault code tells you exactly what to replace.",
+          "correction": "Fault codes are manufacturer-specific indications; they must be read in the manual and confirmed by measurement before any replacement."
+        },
+        {
+          "claim": "If the inverter trips, the inverter is faulty.",
+          "correction": "The inverter may be tripping on a real fault elsewhere in the system; the cause must be diagnosed before the inverter is condemned."
+        },
+        {
+          "claim": "An earth fault on a PV array is always in a module.",
+          "correction": "Earth faults can be in cables, connectors, combiner boxes or the inverter; sectional isolation is required to locate them."
+        }
+      ],
+      "heading": "6. Common misconceptions"
+    },
+    {
+      "id": "pvsys-b07",
+      "type": "questionSet",
+      "heading": "7. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvsys-q1",
+          "question": "What is the first step in fault diagnosis?",
+          "options": [
+            "Replace the most likely faulty part",
+            " Record the symptoms",
+            " Reset the inverter",
+            " Call the manufacturer"
+          ],
+          "correctIndex": 1,
+          "explanation": "Symptoms must be recorded before anything is changed, so that the evidence is preserved.",
+          "hints": [
+            "Evidence is lost if the system is changed first.",
+            "Recording is cheap and irreversible changes are not."
+          ],
+          "misconceptions": {
+            "0": "Replacing parts without evidence is guesswork.",
+            "2": "Resetting can clear the evidence.",
+            "3": "Calling the manufacturer is appropriate after recording."
+          },
+          "assesses": [
+            "pvsys-obj1",
+            "pvsys-obj5"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvsys-q2",
+          "question": "An inverter shows a 'low insulation resistance' fault. What is the most defensible first action?",
+          "options": [
+            "Replace the inverter",
+            " Reset and ignore",
+            " Isolate the array and measure each string's insulation resistance",
+            " Increase the fuse rating"
+          ],
+          "correctIndex": 2,
+          "explanation": "The fault indicates a possible earth fault on the array; sectional isolation and measurement locate it.",
+          "hints": [
+            "The fault is on the DC side, not necessarily the inverter.",
+            "Sectional isolation is the locating method."
+          ],
+          "misconceptions": {
+            "0": "The inverter may be responding correctly to a real fault.",
+            "1": "Ignoring the fault is unsafe.",
+            "3": "Increasing the fuse rating does not fix an earth fault."
+          },
+          "assesses": [
+            "pvsys-obj1",
+            "pvsys-obj3"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvsys-q3",
+          "question": "A battery is not charging. Which check is most discriminating?",
+          "options": [
+            "Replace the battery",
+            " Measure the charge current at the controller and the array current",
+            " Reset the inverter",
+            " Add more panels"
+          ],
+          "correctIndex": 1,
+          "explanation": "Measuring the charge current and the array current distinguishes an array fault, a controller fault and a battery fault.",
+          "hints": [
+            "The charge path has three stages: array, controller, battery.",
+            "Current measurements locate the break."
+          ],
+          "misconceptions": {
+            "0": "Replacing the battery without evidence is guesswork.",
+            "2": "Resetting does not diagnose.",
+            "3": "Adding panels does not diagnose."
+          },
+          "assesses": [
+            "pvsys-obj2"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvsys-q4",
+          "question": "A clamp meter reads 0 A on a string that is producing power. The most likely explanation is:",
+          "options": [
+            "The string is faulty",
+            "The meter is on the wrong range or measuring the wrong conductor",
+            " The inverter is off",
+            " The string is shaded"
+          ],
+          "correctIndex": 1,
+          "explanation": "A clamp meter reading 0 A on a live string is usually a measurement error: wrong range, wrong conductor, or DC mode not selected.",
+          "hints": [
+            "A live string producing power must carry current.",
+            "Check the instrument before condemning the plant."
+          ],
+          "misconceptions": {
+            "0": "A fault is possible but the instrument is the first suspect.",
+            "2": "An off inverter does not stop string current from existing.",
+            "3": "Shading reduces current but rarely to exactly zero."
+          },
+          "assesses": [
+            "pvsys-obj4"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What would you do to confirm the measurement?"
+        },
+        {
+          "id": "pvsys-q5",
+          "question": "What must a fault report contain?",
+          "options": [
+            "Only the part replaced",
+            " Symptoms, evidence, root cause, corrective action, verification",
+            " The cost",
+            " The weather"
+          ],
+          "correctIndex": 1,
+          "explanation": "A fault report records the symptoms, the evidence, the root cause, the corrective action and the verification.",
+          "hints": [
+            "The report is the evidence of the work.",
+            "Verification confirms the repair."
+          ],
+          "misconceptions": {
+            "0": "The part replaced is only one element.",
+            "2": "Cost is a commercial record, not a technical one.",
+            "3": "Weather may be relevant but is not the core content."
+          },
+          "assesses": [
+            "pvsys-obj5"
+          ],
+          "cognitiveLevel": "understanding"
+        }
+      ]
+    },
+    {
+      "id": "pvsys-b08",
+      "type": "openResponse",
+      "heading": "8. Engineering response: fault investigation",
+      "prompt": "A hybrid system at a clinic has stopped providing backup. The inverter shows no fault code, the battery is at 40% state of charge and the array is producing 6 kW. Write the fault investigation: the symptoms, the hypotheses, the discriminating tests, the evidence, the conclusion and the verification.",
+      "assesses": [
+        "pvsys-obj1",
+        "pvsys-obj2",
+        "pvsys-obj4",
+        "pvsys-obj5"
+      ],
+      "criteria": [
+        "Lists symptoms and forms hypotheses",
+        "Designs discriminating tests",
+        "Distinguishes measurement error from system fault",
+        "States a conclusion with evidence",
+        "Includes a verification step"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvsys-b09",
+      "type": "practical",
+      "heading": "9. Practical: fault scenario investigation",
+      "objective": "Investigate a simulated fault and produce a fault report.",
+      "steps": [
+        "Record the symptoms and the operating conditions.",
+        "Form at least two hypotheses.",
+        "Design a discriminating test for each hypothesis.",
+        "Perform the tests and record the evidence.",
+        "Conclude the root cause.",
+        "Perform the repair or recommend it, and verify."
+      ],
+      "safety": [
+        "Isolate and prove dead before touching conductors.",
+        "Do not bypass protection to test a hypothesis.",
+        "Use instruments rated for the system voltage.",
+        "Work with a supervisor present."
+      ],
+      "evidence": [
+        "Symptom record",
+        "Hypothesis and test plan",
+        "Measurement evidence",
+        "Fault report with verification"
+      ],
+      "predictions": [
+        "Predict the root cause before testing.",
+        "Predict which test will be most discriminating."
+      ],
+      "acceptanceCriteria": [
+        "At least two hypotheses are tested",
+        "Evidence is recorded for each test",
+        "The report includes verification"
+      ]
+    },
+    {
+      "id": "pvsys-b10",
+      "type": "summary",
+      "heading": "10. Summary",
+      "points": [
+        "Fault finding is a method: symptoms, hypothesis, test, evidence, conclusion, verification.",
+        "Fault codes are manufacturer-specific and must be read in the manual.",
+        "Earth faults are located by sectional isolation.",
+        "Measurement errors can mimic system faults.",
+        "The fault report is the evidence of the work."
+      ],
+      "nextSteps": [
+        "Carry the method into maintenance and monitoring.",
+        "Practise on fault scenarios in the laboratories.",
+        "Confirm the manufacturer's fault-code list."
+      ]
+    },
+    {
+      "id": "pvsys-b11",
+      "type": "competencyEvidence",
+      "heading": "11. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C6.1",
+          "objectiveIds": [
+            "pvsys-obj1",
+            "pvsys-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Systematic fault-finding in simulation."
+        },
+        {
+          "competencyId": "C6.2",
+          "objectiveIds": [
+            "pvsys-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Diagnosis of earth-fault conditions."
+        },
+        {
+          "competencyId": "C6.7",
+          "objectiveIds": [
+            "pvsys-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Fault documentation."
+        }
+      ]
+    },
+    {
+      "id": "pvsys-b12",
+      "type": "references",
+      "heading": "12. References",
+      "items": [
+        {
+          "id": "SRC-02",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62446-1:2016 — Grid connected PV systems — Documentation, commissioning tests and inspection",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62446-1:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Inspection and testing."
+        },
+        {
+          "id": "SRC-03",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62446-2:2020 — Grid connected PV systems — Maintenance",
+          "publisher": "IEC",
+          "year": "2020",
+          "identifier": "IEC 62446-2:2020",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Maintenance scope."
+        },
+        {
+          "id": "SRC-06",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 60364-4-41 — Protection against electric shock",
+          "publisher": "IEC",
+          "year": "2017",
+          "identifier": "IEC 60364-4-41",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Earth-fault protection."
+        },
+        {
+          "id": "SRC-34",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62446-3:2017 — Outdoor infrared thermography",
+          "publisher": "IEC",
+          "year": "2017",
+          "identifier": "IEC 62446-3:2017",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Thermal inspection."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-02",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62446-1:2016 — Grid connected PV systems — Documentation, commissioning tests and inspection",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62446-1:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Inspection and testing."
+    },
+    {
+      "id": "SRC-03",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62446-2:2020 — Grid connected PV systems — Maintenance",
+      "publisher": "IEC",
+      "year": "2020",
+      "identifier": "IEC 62446-2:2020",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Maintenance scope."
+    },
+    {
+      "id": "SRC-06",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 60364-4-41 — Protection against electric shock",
+      "publisher": "IEC",
+      "year": "2017",
+      "identifier": "IEC 60364-4-41",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Earth-fault protection."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201.",
+    "synthesis": [
+      "The earth-fault worked example uses 10 strings with one outlier at 0.2 MΩ.",
+      "Fault codes are deliberately not listed as universal meanings."
+    ],
+    "verificationNotes": [
+      "Fault codes and test requirements must be confirmed against the manufacturer's manual and the standard."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Fault finding is an evidence-based method.",
+      "Earth faults are located by sectional isolation.",
+      "Measurement errors can mimic system faults.",
+      "Fault reports document the evidence and the verification."
+    ],
+    "educationalModels": [
+      "Fault codes are treated as manufacturer-specific.",
+      "Earth-fault location is modelled as sectional isolation.",
+      "Leakage current is modelled as V/R."
+    ],
+    "illustrativeData": [
+      "All insulation resistance values are illustrative.",
+      "The 10-string example is illustrative."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Fault diagnosis and protection requirements are set by IEC 62446-1 and IEC 60364; the standards govern."
+    ]
+  }
+}

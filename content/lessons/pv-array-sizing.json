@@ -1,0 +1,651 @@
+{
+  "id": "pv-array-sizing",
+  "courseId": "solar-pv-engineering",
+  "moduleId": "pv-m7",
+  "title": "Array Sizing and Energy Balance",
+  "subtitle": "From daily energy demand to array rating, module count and yield estimate",
+  "estimatedMinutes": 100,
+  "prerequisites": [
+    "Load Inventory and Energy Demand Analysis"
+  ],
+  "objectives": [
+    {
+      "id": "pvas-obj1",
+      "statement": "Calculate the array rating from daily energy, resource and performance ratio.",
+      "kind": "do"
+    },
+    {
+      "id": "pvas-obj2",
+      "statement": "Build and justify a loss schedule.",
+      "kind": "do"
+    },
+    {
+      "id": "pvas-obj3",
+      "statement": "Check the design against available area and module count.",
+      "kind": "do"
+    },
+    {
+      "id": "pvas-obj4",
+      "statement": "Estimate annual yield and specific yield.",
+      "kind": "do"
+    },
+    {
+      "id": "pvas-obj5",
+      "statement": "State the dominant uncertainty in an energy estimate.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "pvas-b01",
+      "type": "explanation",
+      "heading": "1. Array sizing is an energy balance, not a wattage guess",
+      "paragraphs": [
+        "The array must deliver enough energy over the year to cover the load, after every loss between the module and the load has been accounted for. The sizing equation is an energy balance: the array's gross DC energy equals the load energy divided by the performance ratio, and the array power equals that energy divided by the peak sun hours. Every term in that equation is an assumption, and the designer's job is to state each one and to know which dominates the uncertainty.",
+        "This lesson builds the energy balance from the demand side, constructs a loss schedule that multiplies to a performance ratio, checks the result against the available area, and estimates the annual yield and the specific yield. It uses the same arithmetic as the platform's Design Studio so that a learner can reproduce every number."
+      ],
+      "keyPoints": [
+        "E_gross = E_load / PR; P_array = E_gross / PSH.",
+        "PR bundles temperature, soiling, mismatch, cable, inverter and availability losses.",
+        "A PR near 1.0 is not conservative; typical values are 0.70 to 0.80.",
+        "Losses multiply, they do not add.",
+        "The area check can override the energy calculation."
+      ]
+    },
+    {
+      "id": "pvas-b02",
+      "type": "terminology",
+      "heading": "2. Terms, symbols and units",
+      "terms": [
+        {
+          "term": "Peak sun hours",
+          "symbol": "PSH",
+          "unit": "h/day",
+          "meaning": "The number of hours per day at 1 000 W/m² that would deliver the same energy as the actual irradiance profile."
+        },
+        {
+          "term": "Performance ratio",
+          "symbol": "PR",
+          "unit": "—",
+          "meaning": "The ratio of actual yield to the yield of an ideal array at the same irradiance; it bundles all losses."
+        },
+        {
+          "term": "Gross DC energy",
+          "symbol": "E_gross",
+          "unit": "Wh/day",
+          "meaning": "The DC energy the array must produce to cover the load after losses."
+        },
+        {
+          "term": "Specific yield",
+          "symbol": "Yf",
+          "unit": "kWh/kWp/yr",
+          "meaning": "Annual energy yield per kilowatt of installed peak power."
+        },
+        {
+          "term": "Installed peak power",
+          "symbol": "P_array",
+          "unit": "Wp",
+          "meaning": "The array rating at standard test conditions."
+        }
+      ]
+    },
+    {
+      "id": "pvas-b03",
+      "type": "equation",
+      "heading": "3. Array sizing equations",
+      "symbol": "P_array",
+      "expression": "E_gross = E_load / PR ;   P_array = E_gross / PSH",
+      "unit": "W",
+      "description": "The platform's engine (engine/pvDesign.ts, sizeArray) uses exactly these equations. PR is an assumption that must be stated.",
+      "assumptions": [
+        "PSH is the daily equivalent for the design month or year.",
+        "PR is a single scalar for the whole system.",
+        "The load energy is the design energy including any margin."
+      ],
+      "kind": "relationship"
+    },
+    {
+      "id": "pvas-b04",
+      "type": "diagram",
+      "kind": "pv-energy-balance",
+      "heading": "4. Energy balance",
+      "caption": "The load sets the demand; the performance ratio and the resource set the array size.",
+      "description": "The figure shows the energy flow from array through inverter and battery to the load, with the losses at each stage.",
+      "annotations": [
+        "The array is sized from the gross DC energy.",
+        "The performance ratio bundles all downstream losses.",
+        "The battery is sized separately, on the load side."
+      ]
+    },
+    {
+      "id": "pvas-b05",
+      "type": "table",
+      "heading": "5. Illustrative loss schedule",
+      "caption": "Losses multiply to give the performance ratio.",
+      "columns": [
+        "Loss",
+        "Factor",
+        "Typical range"
+      ],
+      "rows": [
+        [
+          "Temperature",
+          "0.92",
+          "0.85–0.95"
+        ],
+        [
+          "Soiling",
+          "0.95",
+          "0.92–0.99"
+        ],
+        [
+          "Mismatch",
+          "0.98",
+          "0.97–0.99"
+        ],
+        [
+          "DC cable",
+          "0.985",
+          "0.98–0.995"
+        ],
+        [
+          "Inverter",
+          "0.96",
+          "0.95–0.98"
+        ],
+        [
+          "Availability",
+          "0.995",
+          "0.98–0.998"
+        ]
+      ],
+      "source": "Author synthesis from NREL and the cited texts; ranges are indicative.",
+      "illustrative": true
+    },
+    {
+      "id": "pvas-b06",
+      "type": "workedExample",
+      "heading": "6. Worked example: performance ratio from the loss schedule",
+      "given": [
+        {
+          "label": "Temperature factor",
+          "value": "0.92"
+        },
+        {
+          "label": "Soiling factor",
+          "value": "0.95"
+        },
+        {
+          "label": "Mismatch factor",
+          "value": "0.98"
+        },
+        {
+          "label": "DC cable factor",
+          "value": "0.985"
+        },
+        {
+          "label": "Inverter factor",
+          "value": "0.96"
+        },
+        {
+          "label": "Availability factor",
+          "value": "0.995"
+        }
+      ],
+      "unknown": "Performance ratio PR.",
+      "method": [
+        "PR = 0.92 × 0.95 × 0.98 × 0.985 × 0.96 × 0.995.",
+        "0.92 × 0.95 = 0.874.",
+        "0.874 × 0.98 = 0.8565.",
+        "0.8565 × 0.985 = 0.8437.",
+        "0.8437 × 0.96 = 0.8099.",
+        "0.8099 × 0.995 = 0.8059."
+      ],
+      "result": "PR ≈ 0.806.",
+      "unitCheck": "Dimensionless factors multiply to a dimensionless ratio.",
+      "assumptions": [
+        "The factors are independent and multiply.",
+        "The values are representative of a hot, dusty site.",
+        "Degradation is not included in this PR; it is handled separately."
+      ],
+      "limitations": [
+        "A real design should use site-specific factors.",
+        "The factors are not independent in practice.",
+        "PR is an assumption, not a measurement."
+      ]
+    },
+    {
+      "id": "pvas-b07",
+      "type": "workedExample",
+      "heading": "7. Worked example: array sizing",
+      "given": [
+        {
+          "label": "Daily design energy",
+          "value": "E_load = 12 000 Wh/day"
+        },
+        {
+          "label": "Peak sun hours",
+          "value": "PSH = 5.2 h/day"
+        },
+        {
+          "label": "Performance ratio",
+          "value": "PR = 0.78"
+        },
+        {
+          "label": "Module rating",
+          "value": "550 Wp"
+        }
+      ],
+      "unknown": "Array rating, module count and specific yield.",
+      "method": [
+        "E_gross = 12 000 / 0.78 = 15 385 Wh/day.",
+        "P_array = 15 385 / 5.2 = 2 959 W.",
+        "Modules = ceil(2 959 / 550) = 6.",
+        "Installed rating = 6 × 550 = 3 300 Wp.",
+        "Specific yield = 3 300 × 5.2 × 0.78 / 3.3 = 4 056 Wh/kWp/day = 4.06 kWh/kWp/day.",
+        "Annual specific yield = 4.06 × 365 = 1 482 kWh/kWp/yr."
+      ],
+      "result": "6 modules, 3.3 kWp; specific yield about 1 480 kWh/kWp/yr.",
+      "unitCheck": "Wh / (dimensionless) = Wh; Wh / h = W; W / W = dimensionless; Wh / kW = kWh/kW.",
+      "assumptions": [
+        "PSH of 5.2 h/day is a design value for the site and month.",
+        "PR of 0.78 is a stated assumption.",
+        "Module rating is the STC rating."
+      ],
+      "limitations": [
+        "The area check may reduce the module count.",
+        "Annual yield needs monthly PSH data for accuracy.",
+        "Degradation is not included."
+      ],
+      "selfExplanationPrompt": "Why is the installed rating (3.3 kWp) larger than the calculated array rating (2.96 kWp)?"
+    },
+    {
+      "id": "pvas-b08",
+      "type": "misconceptions",
+      "heading": "8. Common misconceptions",
+      "items": [
+        {
+          "claim": "A performance ratio of 0.95 is a realistic design value.",
+          "correction": "0.95 leaves almost no room for temperature, soiling, mismatch, cable and inverter losses. Realistic values are 0.70 to 0.80 for most sites."
+        },
+        {
+          "claim": "Losses add up to the performance ratio.",
+          "correction": "Losses multiply: PR = (1 − L1) × (1 − L2) × ... . Adding them overstates the loss."
+        },
+        {
+          "claim": "The array rating equals the load divided by the peak sun hours.",
+          "correction": "The load must first be divided by the performance ratio to obtain the gross DC energy; otherwise the array is undersized."
+        }
+      ]
+    },
+    {
+      "id": "pvas-b09",
+      "type": "questionSet",
+      "heading": "9. Knowledge checks",
+      "questions": [
+        {
+          "id": "pvas-q1",
+          "question": "Which equation correctly sizes the array power from the daily load energy?",
+          "options": [
+            "P_array = E_load / PSH",
+            "P_array = E_load / (PSH × PR)",
+            "P_array = (E_load / PR) / PSH",
+            "P_array = E_load × PR / PSH"
+          ],
+          "correctIndex": 2,
+          "explanation": "The load is first divided by PR to obtain the gross DC energy, which is then divided by PSH.",
+          "hints": [
+            "The performance ratio is in the denominator of the energy step.",
+            "Two divisions, not one."
+          ],
+          "misconceptions": {
+            "0": "This ignores the performance ratio.",
+            "1": "This multiplies PSH and PR instead of dividing sequentially.",
+            "3": "This multiplies by PR, which would shrink the array."
+          },
+          "assesses": [
+            "pvas-obj1"
+          ],
+          "cognitiveLevel": "recall"
+        },
+        {
+          "id": "pvas-q2",
+          "question": "A site has a daily load of 8 000 Wh, PSH of 4.5 h and PR of 0.75. What is the array power?",
+          "options": [
+            "2 370 W",
+            "1 778 W",
+            "2 963 W",
+            "1 333 W"
+          ],
+          "correctIndex": 0,
+          "explanation": "P_array = (8 000 / 0.75) / 4.5 = 10 667 / 4.5 = 2 370 W.",
+          "hints": [
+            "Divide by PR first, then by PSH.",
+            "The result must be larger than E_load / PSH."
+          ],
+          "misconceptions": {
+            "1": "1 778 W divides by PSH only.",
+            "2": "2 963 W multiplies by PR instead of dividing.",
+            "3": "1 333 W divides by PSH and then by PR."
+          },
+          "assesses": [
+            "pvas-obj1"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvas-q3",
+          "question": "A loss schedule has factors 0.90, 0.95 and 0.98. What is the combined factor?",
+          "options": [
+            "0.839",
+            "2.83",
+            "0.943",
+            "0.83"
+          ],
+          "correctIndex": 0,
+          "explanation": "0.90 × 0.95 × 0.98 = 0.8389 ≈ 0.839.",
+          "hints": [
+            "Multiply, do not add.",
+            "The result must be less than the smallest factor."
+          ],
+          "misconceptions": {
+            "1": "2.83 adds the factors.",
+            "2": "0.943 averages them.",
+            "3": "0.83 rounds too early."
+          },
+          "assesses": [
+            "pvas-obj2"
+          ],
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "pvas-q4",
+          "question": "The calculated array rating is 2.96 kWp but the roof only fits 2.2 kWp. What is the correct response?",
+          "options": [
+            "Install 2.2 kWp and accept the shortfall silently",
+            " Re-check the load, the PR and the available area, then re-scope or re-site",
+            " Add a larger inverter to compensate",
+            " Ignore the area constraint"
+          ],
+          "correctIndex": 1,
+          "explanation": "The area constraint overrides the energy calculation; the designer must re-check the assumptions and re-scope or re-site, not silently accept a shortfall.",
+          "hints": [
+            "Area is a hard constraint.",
+            "The design must be consistent with all constraints."
+          ],
+          "misconceptions": {
+            "0": "A silent shortfall is not defensible.",
+            "2": "A larger inverter does not create energy.",
+            "3": "Ignoring a constraint is a design failure."
+          },
+          "assesses": [
+            "pvas-obj3",
+            "pvas-obj5"
+          ],
+          "cognitiveLevel": "engineering-judgement",
+          "secondTier": "What would you record to make the re-scoping decision traceable?"
+        },
+        {
+          "id": "pvas-q5",
+          "question": "What is the dominant uncertainty in a typical energy estimate?",
+          "options": [
+            "The module tolerance",
+            "The solar resource (inter-annual variability)",
+            "The cable resistance",
+            "The inverter efficiency curve"
+          ],
+          "correctIndex": 1,
+          "explanation": "Inter-annual variability of the solar resource is usually the largest source of uncertainty in an annual yield estimate.",
+          "hints": [
+            "Which input varies most from year to year?",
+            "Module, cable and inverter values are comparatively well known."
+          ],
+          "misconceptions": {
+            "0": "Module tolerance is small and known.",
+            "2": "Cable resistance is small and calculable.",
+            "3": "Inverter efficiency is a measured property of the unit."
+          },
+          "assesses": [
+            "pvas-obj5"
+          ],
+          "cognitiveLevel": "understanding"
+        }
+      ]
+    },
+    {
+      "id": "pvas-b10",
+      "type": "openResponse",
+      "heading": "10. Engineering response: size an array",
+      "prompt": "A clinic has a design energy of 18 kWh/day, a site PSH of 5.0 h in the worst month and a roof that fits 24 modules of 550 W. Size the array, state the PR and its basis, check the area, estimate the specific yield, and state the dominant uncertainty.",
+      "assesses": [
+        "pvas-obj1",
+        "pvas-obj2",
+        "pvas-obj3",
+        "pvas-obj4",
+        "pvas-obj5"
+      ],
+      "criteria": [
+        "Sizes the array from energy, PR and PSH",
+        "States the PR with a loss basis",
+        "Checks the area constraint",
+        "Estimates specific yield",
+        "States the dominant uncertainty"
+      ],
+      "minWords": 220
+    },
+    {
+      "id": "pvas-b11",
+      "type": "practical",
+      "heading": "11. Practical: Design Studio array sizing",
+      "objective": "Use the Design Studio to size an array and record the effect of changing PR and PSH.",
+      "steps": [
+        "Open the Design Studio array sizing tab.",
+        "Enter the daily energy, PR and PSH for a stated site.",
+        "Record the array rating and module count.",
+        "Vary PR from 0.70 to 0.85 and record the array rating each time.",
+        "Vary PSH from 4.0 to 6.0 and record the array rating each time.",
+        "Plot or tabulate the sensitivity."
+      ],
+      "safety": [
+        "No physical work is involved; this is a simulation exercise.",
+        "Do not connect equipment on the basis of a simulation without a designer's review."
+      ],
+      "evidence": [
+        "Design Studio output screenshots or values",
+        "Sensitivity table",
+        "Stated PR and PSH with their sources"
+      ],
+      "predictions": [
+        "Predict which input has the larger effect on array size.",
+        "Predict the array rating before running the calculation."
+      ],
+      "acceptanceCriteria": [
+        "The calculation is reproduced by hand and matches the studio",
+        "The sensitivity of PR and PSH is recorded",
+        "The PR and PSH are stated with their sources"
+      ]
+    },
+    {
+      "id": "pvas-b12",
+      "type": "summary",
+      "heading": "12. Summary",
+      "points": [
+        "Array sizing is an energy balance: E_gross = E_load / PR; P_array = E_gross / PSH.",
+        "PR bundles all losses and must be stated with its basis.",
+        "Losses multiply, they do not add.",
+        "The area check can override the energy calculation.",
+        "The solar resource is the dominant uncertainty in most estimates."
+      ],
+      "nextSteps": [
+        "Carry the array rating into battery and string sizing.",
+        "Use the Design Studio to test sensitivity.",
+        "Refine the PR with site-specific loss factors."
+      ]
+    },
+    {
+      "id": "pvas-b13",
+      "type": "competencyEvidence",
+      "heading": "13. Competency evidence",
+      "items": [
+        {
+          "competencyId": "C1.4",
+          "objectiveIds": [
+            "pvas-obj1",
+            "pvas-obj4"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Electrical mathematics applied to energy balance."
+        },
+        {
+          "competencyId": "C4.1",
+          "objectiveIds": [
+            "pvas-obj2",
+            "pvas-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Wiring system and equipment selection by calculation."
+        },
+        {
+          "competencyId": "C8.3",
+          "objectiveIds": [
+            "pvas-obj5"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Written energy estimate with uncertainty."
+        }
+      ]
+    },
+    {
+      "id": "pvas-b14",
+      "type": "references",
+      "heading": "14. References",
+      "items": [
+        {
+          "id": "SRC-01",
+          "author": "International Electrotechnical Commission",
+          "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+          "publisher": "IEC",
+          "year": "2016",
+          "identifier": "IEC 62548:2016",
+          "sourceType": "standard",
+          "access": "standards-body",
+          "verified": "title-verified",
+          "supports": "Array design requirements."
+        },
+        {
+          "id": "SRC-35",
+          "author": "National Renewable Energy Laboratory",
+          "title": "PVWatts documentation",
+          "publisher": "NREL",
+          "year": "2024",
+          "url": "https://pvwatts.nrel.gov/",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "verified": "retrieved",
+          "supports": "Energy-yield modelling and loss assumptions."
+        },
+        {
+          "id": "SRC-36",
+          "author": "National Renewable Energy Laboratory",
+          "title": "System Advisor Model (SAM) documentation",
+          "publisher": "NREL",
+          "year": "Current",
+          "url": "https://sam.nrel.gov/",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "verified": "retrieved",
+          "supports": "Performance modelling practice."
+        },
+        {
+          "id": "SRC-45",
+          "author": "Messenger, R.A. & Abtahi, A.",
+          "title": "Photovoltaic Systems Engineering",
+          "edition": "4th ed.",
+          "publisher": "CRC Press",
+          "year": "2017",
+          "sourceType": "textbook",
+          "access": "library",
+          "verified": "title-verified",
+          "supports": "Array sizing method."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "id": "SRC-01",
+      "author": "International Electrotechnical Commission",
+      "title": "IEC 62548:2016 — Photovoltaic (PV) arrays — Design requirements",
+      "publisher": "IEC",
+      "year": "2016",
+      "identifier": "IEC 62548:2016",
+      "sourceType": "standard",
+      "access": "standards-body",
+      "verified": "title-verified",
+      "supports": "Array design."
+    },
+    {
+      "id": "SRC-35",
+      "author": "National Renewable Energy Laboratory",
+      "title": "PVWatts documentation",
+      "publisher": "NREL",
+      "year": "2024",
+      "url": "https://pvwatts.nrel.gov/",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "verified": "retrieved",
+      "supports": "Yield modelling."
+    },
+    {
+      "id": "SRC-45",
+      "author": "Messenger, R.A. & Abtahi, A.",
+      "title": "Photovoltaic Systems Engineering",
+      "edition": "4th ed.",
+      "publisher": "CRC Press",
+      "year": "2017",
+      "sourceType": "textbook",
+      "access": "library",
+      "verified": "title-verified",
+      "supports": "Array sizing."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "requiresReview": true,
+    "note": "Authored for PV-201. The sizing arithmetic matches engine/pvDesign.ts sizeArray.",
+    "synthesis": [
+      "The loss schedule uses illustrative factors that multiply to a PR of 0.806.",
+      "The specific yield example uses the same numbers as the array sizing example."
+    ],
+    "verificationNotes": [
+      "PSH and PR values must come from site data and a stated loss basis.",
+      "Annual yield needs monthly resource data for accuracy."
+    ]
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-16",
+    "reviewVersion": "2.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Array energy must cover the load after all losses.",
+      "Losses multiply to give the performance ratio.",
+      "A performance ratio near 1.0 is not conservative."
+    ],
+    "educationalModels": [
+      "PR treated as a single scalar for the whole system.",
+      "PSH treated as a daily equivalent for the design month.",
+      "Module rating treated as the STC rating."
+    ],
+    "illustrativeData": [
+      "All PSH, PR and loss values are illustrative.",
+      "Module rating of 550 Wp is illustrative."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Array design is governed by IEC 62548; the standard governs."
+    ]
+  }
+}

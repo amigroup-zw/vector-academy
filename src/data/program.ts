@@ -2,7 +2,7 @@ import course1Json from "../../content/courses/electrical-fundamentals.json";
 import course2Json from "../../content/courses/dc-power-systems.json";
 import course3Json from "../../content/courses/switching-protection.json";
 import course4Json from "../../content/courses/measurement-instrumentation.json";
-import course5Json from "../../content/courses/solar-pv-pilot.json";
+import course5Json from "../../content/courses/solar-pv-engineering.json";
 import course6Json from "../../content/courses/network-analysis-dc-phase2.json";
 import course7Json from "../../content/courses/electronic-components.json";
 import course8Json from "../../content/courses/microcontrollers-embedded.json";
@@ -169,10 +169,10 @@ export const pathways: PathwayStage[] = [
   {
     id: "stage-10-solar-pv",
     title: "Stage 10 — Solar PV Engineering",
-    description: "Solar energy science, PV conversion, module characteristics, string design and DC fault-finding.",
-    moduleIds: ["pv-pilot-m1", "pv-pilot-m2", "pv-pilot-m3"],
-    courseId: "solar-pv-pilot",
-    level: 2,
+    description: "A full engineering and practical training programme: solar resource and PV physics, electrical engineering, system architectures, component selection, site assessment, design calculations, drawings, installation, testing, commissioning, fault diagnosis, maintenance and professional practice.",
+    moduleIds: ["pv-m1", "pv-m2", "pv-m3", "pv-m4", "pv-m5", "pv-m6", "pv-m7", "pv-m8", "pv-m9", "pv-m10", "pv-m11", "pv-m12"],
+    courseId: "solar-pv-engineering",
+    level: 4,
   },
   {
     id: "stage-11-microcontrollers",
@@ -458,6 +458,114 @@ export const engineeringCompetencies: Competency[] = [
     simulatedSources: [],
     requiresVerifiedPerformance: false,
   },
+  {
+    id: "C1.3",
+    name: "Explain AC fundamentals (frequency, phase, RMS/peak, reactance, impedance) and the basic structure of three-phase systems.",
+    domain: "Electrical science & analysis",
+    status: "not_started",
+    knowledgeRefs: ["pv-ac-fundamentals"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C1.5",
+    name: "Interpret electrical schematics, symbols, reference designators, terminal numbers and revision information.",
+    domain: "Electrical science & analysis",
+    status: "not_started",
+    knowledgeRefs: ["pv-electrical-drawings"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C2.1",
+    name: "Identify conductors, cables, insulation types and terminations, and explain current-carrying capacity and derating.",
+    domain: "Components & equipment",
+    status: "not_started",
+    knowledgeRefs: ["pv-cable-protection-design", "pv-dc-installation"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C2.8",
+    name: "Select enclosures and industrial connectors appropriate to environmental conditions, IP rating and hazardous-area awareness.",
+    domain: "Components & equipment",
+    status: "not_started",
+    knowledgeRefs: ["pv-components-selection", "pv-protection-components", "pv-dc-installation"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C4.2",
+    name: "Explain earthing, bonding and protective-conductor arrangements and their role in fault protection.",
+    domain: "Installation & distribution",
+    status: "not_started",
+    knowledgeRefs: ["pv-ac-fundamentals", "pv-dc-installation"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: true,
+  },
+  {
+    id: "C4.3",
+    name: "Explain distribution-board, switchgear and assembly construction, scheduling and inspection.",
+    domain: "Installation & distribution",
+    status: "not_started",
+    knowledgeRefs: ["pv-protection-components", "pv-electrical-drawings"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C4.5",
+    name: "Apply inspection principles and complete basic verification checks for an industrial installation.",
+    domain: "Installation & distribution",
+    status: "not_started",
+    knowledgeRefs: ["pv-site-assessment", "pv-testing-commissioning"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: true,
+  },
+  {
+    id: "C6.7",
+    name: "Document the fault, evidence, root cause, corrective action and preventive action.",
+    domain: "Fault diagnosis & repair",
+    status: "not_started",
+    knowledgeRefs: ["pv-system-faults"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C8.1",
+    name: "Plan work safely, including permits, isolation, sequence, resources and stop criteria.",
+    domain: "Professional practice",
+    status: "not_started",
+    knowledgeRefs: ["pv-site-assessment", "pv-mechanical-installation"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: true,
+  },
+  {
+    id: "C8.3",
+    name: "Maintain accurate records, reports and asset history.",
+    domain: "Professional practice",
+    status: "not_started",
+    knowledgeRefs: ["pv-capstone-assessment"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
+  {
+    id: "C8.4",
+    name: "Work ethically within scope of competence, escalate appropriately and refuse unsafe work.",
+    domain: "Professional practice",
+    status: "not_started",
+    knowledgeRefs: ["pv-capstone-assessment"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: true,
+  },
+  {
+    id: "C8.6",
+    name: "Use asset history and failure evidence to propose reliability and continuous-improvement actions.",
+    domain: "Professional practice",
+    status: "not_started",
+    knowledgeRefs: ["pv-maintenance"],
+    simulatedSources: [],
+    requiresVerifiedPerformance: false,
+  },
 ];
 
 /** The competency ids addressed by each course, for cross-checking coverage. */
@@ -545,6 +653,19 @@ export const virtualLabs = [
       "Compare series and parallel configurations",
       "Investigate partial shading and bypass diode behaviour",
       "Locate the maximum power point and check inverter compatibility",
+    ],
+  },
+  {
+    id: "pv-design-studio",
+    title: "Solar PV Design Studio",
+    route: "#/lab-pv-design",
+    difficulty: "Advanced" as const,
+    minutes: 45,
+    objectives: [
+      "Size an array from a daily energy demand and stated performance ratio",
+      "Size a battery bank from autonomy, depth of discharge and efficiency",
+      "Find the feasible string-length window from cold Voc and hot Vmp",
+      "Check DC voltage drop and solar pumping energy",
     ],
   },
 ];

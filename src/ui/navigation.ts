@@ -53,7 +53,7 @@ export const navGroups: NavGroup[] = [
     label: "Practice",
     items: [
       { id: "practice-studio", route: "#/practice", label: "Practice Studio", icon: "flask", aliases: ["#/question"] },
-      { id: "labs", route: "#/labs", label: "Practice Labs", icon: "flask", aliases: ["#/lab", "#/lab-pv", "#/lab-docs"] },
+      { id: "labs", route: "#/labs", label: "Practice Labs", icon: "flask", aliases: ["#/lab", "#/lab-pv", "#/lab-pv-design", "#/lab-docs"] },
       { id: "projects", route: "#/projects", label: "Engineering Projects", icon: "layers", aliases: ["#/project"] },
       { id: "assessments", route: "#/assessments", label: "Assessments", icon: "file-text", aliases: ["#/question", "#/attempt"] },
       { id: "competencies", route: "#/competencies", label: "Competencies", icon: "activity", aliases: ["#/attempt"] },

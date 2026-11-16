@@ -3,7 +3,7 @@ import { LessonContentDocumentSchema, ContentBlockSchema } from "../schemas/cont
 import { lessonDocuments, lessonDocument, assessedObjectives, unassessedObjectives } from "../src/data/lessonContent";
 import { publishedDocumentIds } from "../src/data/publishedContent";
 import { renderBlock, renderBlocks } from "../src/ui/lessonBlocks";
-import courseJson from "../content/courses/solar-pv-pilot.json";
+import courseJson from "../content/courses/solar-pv-engineering.json";
 import efJson from "../content/courses/electrical-fundamentals.json";
 import dcJson from "../content/courses/dc-power-systems.json";
 import spJson from "../content/courses/switching-protection.json";
@@ -107,7 +107,7 @@ describe("structured lesson content model", () => {
     }
   });
 
-  it("pilot course lessons reference registered documents", () => {
+  it("solar pv course lessons reference registered documents", () => {
     const course = CourseSchema.parse(courseJson);
     const lessons = course.modules.flatMap((m) => m.lessons).filter((l) => !!l.contentRef);
     expect(lessons.length).toBeGreaterThanOrEqual(4);

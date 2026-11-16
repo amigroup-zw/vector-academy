@@ -69,6 +69,40 @@ export const DiagramKindSchema = z.enum([
   "superposition-network",
   "safe-isolation-sequence",
   "resistance-conductor",
+  // First-class engineering diagrams (circuit analysis)
+  "nodal-circuit",
+  "mesh-circuit",
+  "thevenin-circuit",
+  "equivalent-circuit",
+  "phasor-diagram",
+  "waveform",
+  "timing-diagram",
+  "block-diagram",
+  "system-architecture",
+  "electrical-network",
+  // Solar PV engineering figures (src/ui/pvFigures.ts)
+  "pv-cell-construction",
+  "pv-pn-junction",
+  "pv-iv-curve",
+  "pv-series-parallel",
+  "pv-bypass-diode",
+  "pv-standalone-system",
+  "pv-grid-tied-system",
+  "pv-hybrid-system",
+  "pv-ac-dc-coupled",
+  "pv-mppt-operation",
+  "pv-dc-protection",
+  "pv-single-line-diagram",
+  "pv-earthing-bonding",
+  "pv-mounting-structure",
+  "pv-installation-sequence",
+  "pv-test-setup",
+  "pv-fault-paths",
+  "pv-battery-bank",
+  "pv-shading-geometry",
+  "pv-string-voltage-window",
+  "pv-energy-balance",
+  "pv-cable-routing",
 ]);
 
 export const DiagramBlockSchema = z.object({
@@ -78,6 +112,16 @@ export const DiagramBlockSchema = z.object({
   kind: DiagramKindSchema,
   caption: z.string().min(1),
   description: z.string().optional(),
+  /** Instructional state label for progressive revelation. */
+  state: z.string().optional(),
+  /** Progressive annotations revealed with this diagram. */
+  annotations: z.array(z.string()).optional(),
+  /** Whether the diagram supports interactive exploration. */
+  interactive: z.boolean().optional(),
+  /** Multiple teaching states for the same underlying diagram. */
+  states: z.array(z.object({ id: z.string().min(1), label: z.string().min(1), caption: z.string().optional() })).optional(),
+  /** Key into the schematic library (engine/schematic + src/data/schematicLibrary). */
+  schematicId: z.string().optional(),
 });
 
 export const WorkedExampleBlockSchema = z.object({
