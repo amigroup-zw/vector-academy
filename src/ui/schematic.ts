@@ -92,9 +92,9 @@ function labelAnchor(x1: number, y1: number, x2: number, y2: number): { x: numbe
   const dy = y2 - y1;
   const horizontal = Math.abs(dx) >= Math.abs(dy);
   if (horizontal) {
-    return { x: mx, y: my - 12 };
+    return { x: mx, y: my - 24 };
   }
-  return { x: mx + 14, y: my };
+  return { x: mx + 20, y: my };
 }
 
 function elementLabelText(e: SchematicElement): string {
@@ -150,10 +150,12 @@ function drawElement(e: SchematicElement, ctx: DrawContext): string {
 
   // Passive component identifier/value label (sources draw their own labels).
   if (e.kind !== "wire" && e.kind !== "voltageSource" && e.kind !== "currentSource" && e.kind !== "dependentVoltageSource") {
-    const label = elementLabelText(e);
-    if (label) {
-      const anchor = labelAnchor(a.x, a.y, b.x, b.y);
-      parts.push(text(anchor.x, anchor.y, label, { color: LABEL, size: 13, mono: true }));
+    const anchor = labelAnchor(a.x, a.y, b.x, b.y);
+    if (e.label) {
+      parts.push(text(anchor.x, anchor.y, e.label, { color: LABEL, size: 20, mono: false, weight: 650, anchor: "middle" }));
+    }
+    if (e.value) {
+      parts.push(text(anchor.x, anchor.y + 24, e.value, { color: DIM, size: 17, mono: false, anchor: "middle" }));
     }
   }
   return parts.join("");
@@ -169,7 +171,7 @@ function drawNode(n: SchematicNode, ctx: DrawContext, degree: number): string {
     if (degree >= 3) parts.push(junction(n.x, n.y));
     // A node-voltage annotation replaces the plain label with "name = value".
     if (n.label && !ctx.voltageNodes.has(n.id)) {
-      parts.push(text(n.x + 9, n.y - 8, n.label, { color: highlighted ? HIGHLIGHT : DIM, size: 12, anchor: "start", mono: true }));
+      parts.push(text(n.x + 9, n.y - 8, n.label, { color: highlighted ? HIGHLIGHT : CURRENT, size: 21, anchor: "start", mono: false, weight: 650 }));
     }
   }
   return parts.join("");
@@ -184,7 +186,7 @@ function drawAnnotation(ann: SchematicAnnotation, ctx: DrawContext): string {
     if (!n) return "";
     const value = ctx.executable && ctx.solved ? ctx.solved.nodeVoltages[ann.nodeId] : undefined;
     const label = value !== undefined && Number.isFinite(value) ? `${ann.label} = ${formatVoltage(value)}` : ann.label;
-    return text(n.x + ann.dx, n.y + ann.dy, label, { color: ann.color ?? VOLTAGE, size: 13, mono: true, weight: 600 });
+    return text(n.x + ann.dx, n.y + ann.dy, label, { color: ann.color ?? CURRENT, size: 17, mono: true, weight: 600 });
   }
 
   if (ann.kind === "current" && ann.elementId) {
@@ -224,9 +226,9 @@ function drawAnnotation(ann: SchematicAnnotation, ctx: DrawContext): string {
     const ny = ux / len;
     const off = 14;
     return (
-      text(a.x + nx * off, a.y + ny * off, "+", { color: VOLTAGE, size: 13, weight: 600 }) +
-      text(b.x + nx * off, b.y + ny * off, "−", { color: VOLTAGE, size: 13, weight: 600 }) +
-      text(mx + nx * off * 1.6, my + ny * off * 1.6, ann.label, { color: ann.color ?? VOLTAGE, size: 12, mono: true })
+      text(a.x + nx * off, a.y + ny * off, "+", { color: VOLTAGE, size: 22, weight: 700 }) +
+      text(b.x + nx * off, b.y + ny * off, "−", { color: VOLTAGE, size: 22, weight: 700 }) +
+      text(mx + nx * off * 1.6, my + ny * off * 1.6, ann.label, { color: ann.color ?? CURRENT, size: 17, mono: true })
     );
   }
 

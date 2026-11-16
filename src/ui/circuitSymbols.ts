@@ -51,19 +51,19 @@ function num(n: number): string {
  * ------------------------------------------------------------------------- */
 
 /** A straight conductor between two points. */
-export function wire(x1: number, y1: number, x2: number, y2: number, color = WIRE, width = 2): string {
-  return `<line x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+export function wire(x1: number, y1: number, x2: number, y2: number, color = WIRE, width = 3): string {
+  return `<line x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" stroke="${color}" stroke-width="${width}" stroke-linecap="square" stroke-linejoin="miter"/>`;
 }
 
 /** An orthogonal conductor (an elbow) joining two points. */
-export function elbow(x1: number, y1: number, x2: number, y2: number, color = WIRE, width = 2): string {
+export function elbow(x1: number, y1: number, x2: number, y2: number, color = WIRE, width = 3): string {
   const midY = (y1 + y2) / 2;
-  return `<path d="M ${num(x1)} ${num(y1)} V ${num(midY)} H ${num(x2)} V ${num(y2)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  return `<path d="M ${num(x1)} ${num(y1)} V ${num(midY)} H ${num(x2)} V ${num(y2)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="miter" stroke-linecap="square"/>`;
 }
 
 /** A filled connection dot (where three or more conductors meet). */
-export function junction(x: number, y: number, r = 3.5, color = WIRE): string {
-  return `<circle cx="${num(x)}" cy="${num(y)}" r="${r}" fill="${color}"/>`;
+export function junction(x: number, y: number, r = 8, color = CURRENT): string {
+  return `<circle cx="${num(x)}" cy="${num(y)}" r="${r}" fill="${color}" stroke="white" stroke-width="2"/>`;
 }
 
 /** A small open terminal dot (the end of a switch or measurement point). */
@@ -78,7 +78,7 @@ export function terminal(x: number, y: number, r = 3, color = WIRE): string {
 /** A resistor drawn as the classic zig-zag between two points. */
 export function resistor(x1: number, y1: number, x2: number, y2: number, opts: SymbolOptions = {}): string {
   const color = opts.color ?? COMPONENT;
-  const width = opts.width ?? 2.2;
+  const width = opts.width ?? 3;
   const dx = x2 - x1;
   const dy = y2 - y1;
   const len = Math.hypot(dx, dy) || 1;
@@ -86,7 +86,7 @@ export function resistor(x1: number, y1: number, x2: number, y2: number, opts: S
   const uy = dy / len;
   const nx = -uy;
   const ny = ux;
-  const amp = 6; // half-height of the zig-zag
+  const amp = 7; // half-height of the zig-zag
   const segs = 6;
   const pts: string[] = [`${num(x1)} ${num(y1)}`];
   for (let s = 1; s < segs; s += 1) {
@@ -97,7 +97,7 @@ export function resistor(x1: number, y1: number, x2: number, y2: number, opts: S
     pts.push(`${num(cx + nx * amp * dir)} ${num(cy + ny * amp * dir)}`);
   }
   pts.push(`${num(x2)} ${num(y2)}`);
-  return `<polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  return `<polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linejoin="miter" stroke-linecap="square"/>`;
 }
 
 /** An incandescent lamp: a circle with a filament, and an optional glow. */
@@ -218,12 +218,12 @@ export function ground(x: number, y: number, opts: { color?: string; label?: str
   const color = opts.color ?? WIRE;
   const label = opts.label ?? "";
   const parts: string[] = [];
-  parts.push(`<line x1="${num(x)}" y1="${num(y)}" x2="${num(x)}" y2="${num(y + 12)}" stroke="${color}" stroke-width="2.2"/>`);
-  parts.push(`<line x1="${num(x - 12)}" y1="${num(y + 12)}" x2="${num(x + 12)}" y2="${num(y + 12)}" stroke="${color}" stroke-width="2.4"/>`);
+  parts.push(`<line x1="${num(x)}" y1="${num(y)}" x2="${num(x)}" y2="${num(y + 12)}" stroke="${color}" stroke-width="2.5"/>`);
+  parts.push(`<line x1="${num(x - 12)}" y1="${num(y + 12)}" x2="${num(x + 12)}" y2="${num(y + 12)}" stroke="${color}" stroke-width="2.5"/>`);
   parts.push(`<line x1="${num(x - 8)}" y1="${num(y + 17)}" x2="${num(x + 8)}" y2="${num(y + 17)}" stroke="${color}" stroke-width="2.2"/>`);
   parts.push(`<line x1="${num(x - 4)}" y1="${num(y + 22)}" x2="${num(x + 4)}" y2="${num(y + 22)}" stroke="${color}" stroke-width="2"/>`);
   if (label) {
-    parts.push(`<text x="${num(x + 16)}" y="${num(y + 16)}" text-anchor="start" fill="${DIM}" font-size="11" font-family="${MONO}">${escapeXml(label)}</text>`);
+    parts.push(`<text x="${num(x + 16)}" y="${num(y + 16)}" text-anchor="start" fill="${DIM}" font-size="17" font-family="var(--font-sans, sans-serif)">${escapeXml(label)}</text>`);
   }
   return parts.join("");
 }
@@ -284,8 +284,8 @@ export function capacitor(x1: number, y1: number, x2: number, y2: number, opts: 
   const parts: string[] = [];
   parts.push(wire(x1, y1, p1x, p1y, color, opts.width ?? 2));
   parts.push(wire(p2x, p2y, x2, y2, color, opts.width ?? 2));
-  parts.push(`<line x1="${num(p1x - nx * half)}" y1="${num(p1y - ny * half)}" x2="${num(p1x + nx * half)}" y2="${num(p1y + ny * half)}" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`);
-  parts.push(`<line x1="${num(p2x - nx * half)}" y1="${num(p2y - ny * half)}" x2="${num(p2x + nx * half)}" y2="${num(p2y + ny * half)}" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`);
+  parts.push(`<line x1="${num(p1x - nx * half)}" y1="${num(p1y - ny * half)}" x2="${num(p1x + nx * half)}" y2="${num(p1y + ny * half)}" stroke="${color}" stroke-width="3" stroke-linecap="square"/>`);
+  parts.push(`<line x1="${num(p2x - nx * half)}" y1="${num(p2y - ny * half)}" x2="${num(p2x + nx * half)}" y2="${num(p2y + ny * half)}" stroke="${color}" stroke-width="3" stroke-linecap="square"/>`);
   return parts.join("");
 }
 
@@ -315,7 +315,7 @@ export function inductor(x1: number, y1: number, x2: number, y2: number, opts: S
   const parts: string[] = [];
   parts.push(wire(x1, y1, s1x, s1y, color, opts.width ?? 2));
   parts.push(wire(s2x, s2y, x2, y2, color, opts.width ?? 2));
-  parts.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`);
+  parts.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>`);
   return parts.join("");
 }
 
@@ -349,11 +349,20 @@ export function voltageSourceAxis(x1: number, y1: number, x2: number, y2: number
   const parts: string[] = [];
   parts.push(wire(x1, y1, cx - ux * r, cy - uy * r, color));
   parts.push(wire(cx + ux * r, cy + uy * r, x2, y2, color));
-  parts.push(`<circle cx="${num(cx)}" cy="${num(cy)}" r="${r}" fill="none" stroke="${color}" stroke-width="2.2"/>`);
-  parts.push(`<text x="${num(plusX)}" y="${num(plusY)}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="14" font-family="${MONO}" font-weight="600">+</text>`);
-  parts.push(`<text x="${num(minusX)}" y="${num(minusY)}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="14" font-family="${MONO}" font-weight="600">−</text>`);
-  if (label) parts.push(`<text x="${num(cx + nx * (r + 12))}" y="${num(cy + ny * (r + 12) + 4)}" text-anchor="middle" fill="${LABEL}" font-size="12" font-family="${MONO}">${escapeXml(label)}</text>`);
-  if (value) parts.push(`<text x="${num(cx + nx * (r + 12))}" y="${num(cy + ny * (r + 12) - 10)}" text-anchor="middle" fill="${LABEL}" font-size="11" font-family="${MONO}">${escapeXml(value)}</text>`);
+  parts.push(`<circle cx="${num(cx)}" cy="${num(cy)}" r="${r}" fill="#ffffff" stroke="${color}" stroke-width="3"/>`);
+  parts.push(`<text x="${num(plusX)}" y="${num(plusY)}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="12" font-family="${MONO}" font-weight="600">+</text>`);
+  parts.push(`<text x="${num(minusX)}" y="${num(minusY)}" text-anchor="middle" dominant-baseline="central" fill="${VOLTAGE}" font-size="22" font-family="var(--font-sans, sans-serif)" font-weight="700">−</text>`);
+  // Labels: below the source when vertical, to the side when horizontal.
+  const vertical = Math.abs(uy) >= Math.abs(ux);
+  if (vertical) {
+    const sign = uy >= 0 ? 1 : -1;
+    if (label) parts.push(`<text x="${num(cx)}" y="${num(cy + sign * (r + 45))}" text-anchor="middle" fill="${LABEL}" font-size="20" font-family="var(--font-sans, sans-serif)" font-weight="650">${escapeXml(label)}</text>`);
+    if (value) parts.push(`<text x="${num(cx)}" y="${num(cy + sign * (r + 69))}" text-anchor="middle" fill="${DIM}" font-size="17" font-family="var(--font-sans, sans-serif)">${escapeXml(value)}</text>`);
+  } else {
+    const sign = ux >= 0 ? 1 : -1;
+    if (label) parts.push(`<text x="${num(cx + sign * (r + 12))}" y="${num(cy + 4)}" text-anchor="start" fill="${LABEL}" font-size="20" font-family="var(--font-sans, sans-serif)" font-weight="650">${escapeXml(label)}</text>`);
+    if (value) parts.push(`<text x="${num(cx + sign * (r + 12))}" y="${num(cy + 24)}" text-anchor="start" fill="${DIM}" font-size="17" font-family="var(--font-sans, sans-serif)">${escapeXml(value)}</text>`);
+  }
   return parts.join("");
 }
 
@@ -375,17 +384,25 @@ export function currentSourceAxis(x1: number, y1: number, x2: number, y2: number
   const parts: string[] = [];
   parts.push(wire(x1, y1, cx - ux * r, cy - uy * r, color));
   parts.push(wire(cx + ux * r, cy + uy * r, x2, y2, color));
-  parts.push(`<circle cx="${num(cx)}" cy="${num(cy)}" r="${r}" fill="none" stroke="${color}" stroke-width="2.2"/>`);
+  parts.push(`<circle cx="${num(cx)}" cy="${num(cy)}" r="${r}" fill="#ffffff" stroke="${color}" stroke-width="3"/>`);
   const tailX = cx - ux * r * 0.55;
   const tailY = cy - uy * r * 0.55;
   const headX = cx + ux * r * 0.55;
   const headY = cy + uy * r * 0.55;
   const bx = headX - ux * 7;
   const by = headY - uy * 7;
-  parts.push(`<line x1="${num(tailX)}" y1="${num(tailY)}" x2="${num(headX)}" y2="${num(headY)}" stroke="${color}" stroke-width="1.8"/>`);
-  parts.push(`<polygon points="${num(headX)},${num(headY)} ${num(bx + nx * 3.5)},${num(by + ny * 3.5)} ${num(bx - nx * 3.5)},${num(by - ny * 3.5)}" fill="${color}"/>`);
-  if (label) parts.push(`<text x="${num(cx + nx * (r + 12))}" y="${num(cy + ny * (r + 12) + 4)}" text-anchor="middle" fill="${LABEL}" font-size="12" font-family="${MONO}">${escapeXml(label)}</text>`);
-  if (value) parts.push(`<text x="${num(cx + nx * (r + 12))}" y="${num(cy + ny * (r + 12) - 10)}" text-anchor="middle" fill="${LABEL}" font-size="11" font-family="${MONO}">${escapeXml(value)}</text>`);
+  parts.push(`<line x1="${num(tailX)}" y1="${num(tailY)}" x2="${num(headX)}" y2="${num(headY)}" stroke="${CURRENT}" stroke-width="2.5"/>`);
+  parts.push(`<polygon points="${num(headX)},${num(headY)} ${num(bx + nx * 3.5)},${num(by + ny * 3.5)} ${num(bx - nx * 3.5)},${num(by - ny * 3.5)}" fill="${CURRENT}"/>`);
+  const vertical = Math.abs(uy) >= Math.abs(ux);
+  if (vertical) {
+    const sign = uy >= 0 ? 1 : -1;
+    if (label) parts.push(`<text x="${num(cx)}" y="${num(cy + sign * (r + 45))}" text-anchor="middle" fill="${LABEL}" font-size="20" font-family="var(--font-sans, sans-serif)" font-weight="650">${escapeXml(label)}</text>`);
+    if (value) parts.push(`<text x="${num(cx)}" y="${num(cy + sign * (r + 69))}" text-anchor="middle" fill="${DIM}" font-size="17" font-family="var(--font-sans, sans-serif)">${escapeXml(value)}</text>`);
+  } else {
+    const sign = ux >= 0 ? 1 : -1;
+    if (label) parts.push(`<text x="${num(cx + sign * (r + 12))}" y="${num(cy + 4)}" text-anchor="start" fill="${LABEL}" font-size="20" font-family="var(--font-sans, sans-serif)" font-weight="650">${escapeXml(label)}</text>`);
+    if (value) parts.push(`<text x="${num(cx + sign * (r + 12))}" y="${num(cy + 24)}" text-anchor="start" fill="${DIM}" font-size="17" font-family="var(--font-sans, sans-serif)">${escapeXml(value)}</text>`);
+  }
   return parts.join("");
 }
 
@@ -413,13 +430,13 @@ export function dependentVoltageSourceAxis(x1: number, y1: number, x2: number, y
     `${num(cx + ux * r)} ${num(cy + uy * r)}`,
     `${num(cx + nx * r * 0.62)} ${num(cy + ny * r * 0.62)}`,
   ].join(" ");
-  parts.push(`<polygon points="${diamond}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>`);
+  parts.push(`<polygon points="${diamond}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="miter"/>`);
   const plusX = cx - ux * r * 0.45;
   const plusY = cy - uy * r * 0.45;
   const minusX = cx + ux * r * 0.45;
   const minusY = cy + uy * r * 0.45;
   parts.push(`<text x="${num(plusX)}" y="${num(plusY)}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="12" font-family="${MONO}" font-weight="600">+</text>`);
-  parts.push(`<text x="${num(minusX)}" y="${num(minusY)}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="12" font-family="${MONO}" font-weight="600">−</text>`);
+  parts.push(`<text x="${num(minusX)}" y="${num(minusY)}" text-anchor="middle" dominant-baseline="central" fill="${VOLTAGE}" font-size="22" font-family="var(--font-sans, sans-serif)" font-weight="700">−</text>`);
   if (label) parts.push(`<text x="${num(cx + nx * (r + 12))}" y="${num(cy + ny * (r + 12) + 4)}" text-anchor="middle" fill="${LABEL}" font-size="12" font-family="${MONO}">${escapeXml(label)}</text>`);
   if (value) parts.push(`<text x="${num(cx + nx * (r + 12))}" y="${num(cy + ny * (r + 12) - 10)}" text-anchor="middle" fill="${LABEL}" font-size="11" font-family="${MONO}">${escapeXml(value)}</text>`);
   return parts.join("");
@@ -442,10 +459,10 @@ export function currentArrow(x1: number, y1: number, x2: number, y2: number, opt
   const baseX = x2 - ux * size * 1.9;
   const baseY = y2 - uy * size * 1.9;
   const parts: string[] = [];
-  parts.push(`<line x1="${num(x1)}" y1="${num(y1)}" x2="${num(tipX)}" y2="${num(tipY)}" stroke="${color}" stroke-width="1.8"/>`);
+  parts.push(`<line x1="${num(x1)}" y1="${num(y1)}" x2="${num(tipX)}" y2="${num(tipY)}" stroke="${color}" stroke-width="2.5"/>`);
   parts.push(`<polygon points="${num(tipX)},${num(tipY)} ${num(baseX + px * size * 0.6)},${num(baseY + py * size * 0.6)} ${num(baseX - px * size * 0.6)},${num(baseY - py * size * 0.6)}" fill="${color}"/>`);
   if (label) {
-    parts.push(`<text x="${num((x1 + x2) / 2 + px * 13)}" y="${num((y1 + y2) / 2 + py * 13)}" text-anchor="middle" fill="${color}" font-size="12" font-family="${MONO}" font-weight="600">${escapeXml(label)}</text>`);
+    parts.push(`<text x="${num((x1 + x2) / 2 + px * 13)}" y="${num((y1 + y2) / 2 + py * 13)}" text-anchor="middle" fill="${color}" font-size="17" font-family="var(--font-sans, sans-serif)" font-weight="700">${escapeXml(label)}</text>`);
   }
   return parts.join("");
 }
