@@ -49,6 +49,39 @@
       ]
     },
     {
+      "id": "ef13-diagram-mesh",
+      "type": "diagram",
+      "heading": "The circuit behind the equations",
+      "kind": "mesh-circuit",
+      "schematicId": "two-source-network",
+      "caption": "The same two-source network, now interpreted as two independent meshes sharing resistor R2.",
+      "description": "Mesh currents i1 = 1.6 A and i2 = 0.4 A give the shared-branch current 1.2 A, matching nodal analysis.",
+      "state": "Mesh-current annotations",
+      "annotations": [
+        "Left mesh: 3*i1 - 2*i2 = 4.",
+        "Right mesh: 2*i1 - 3*i2 = 2.",
+        "Shared branch current I_R2 = i1 - i2 = 1.2 A."
+      ],
+      "interactive": true,
+      "states": [
+        {
+          "id": "original",
+          "label": "Original circuit",
+          "caption": "The same network, unannotated."
+        },
+        {
+          "id": "mesh-currents",
+          "label": "Mesh-current annotations",
+          "caption": "Mesh currents i1 and i2 are shown."
+        },
+        {
+          "id": "equations",
+          "label": "Mesh equations",
+          "caption": "KVL per mesh is written and solved."
+        }
+      ]
+    },
+    {
       "id": "ef13-b02",
       "type": "workedExample",
       "heading": "Worked example: the same two-source network",
@@ -73,6 +106,33 @@
       ],
       "limitations": [
         "Non-planar circuits need a different (loop) formulation; the principle is unchanged."
+      ]
+    },
+    {
+      "id": "ef13-b02b",
+      "type": "workedExample",
+      "heading": "Worked example: a supermesh",
+      "given": [
+        {
+          "label": "Network",
+          "value": "10 V source on the left; R1 = 4 Ω (top left), R2 = 4 Ω (top right); a 2 A current source in the shared vertical branch between the two meshes"
+        }
+      ],
+      "unknown": "The two mesh currents i1 and i2",
+      "method": [
+        "The current source is shared, so the two meshes form a supermesh.",
+        "Constraint from the current source: i1 - i2 = 2 A.",
+        "KVL around the supermesh (outer loop): 10 - 4 i1 - 4 i2 = 0 -> i1 + i2 = 2.5 A.",
+        "Solve: i1 = 2.25 A, i2 = 0.25 A.",
+        "Shared branch current = i1 - i2 = 2.0 A, matching the source."
+      ],
+      "result": "i1 = 2.25 A, i2 = 0.25 A.",
+      "unitCheck": "V/Ω = A.",
+      "assumptions": [
+        "Planar circuit; ideal current source; ohmic resistors."
+      ],
+      "limitations": [
+        "Non-planar circuits require a loop (not mesh) formulation."
       ]
     },
     {

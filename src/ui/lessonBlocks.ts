@@ -16,7 +16,6 @@ import { canSee } from "../data/visibility";
 import { renderCircuitBlock, activateCircuitBlock } from "./circuitBlock";
 import { renderSchematic, activateSchematic } from "./schematic";
 import { pvFigureSvg } from "./pvFigures";
-import { getSchematic } from "../data/schematicLibrary";
 
 /**
  * Resolves a laboratory identifier to the route that opens it.
@@ -63,24 +62,12 @@ export function escapeText(value: unknown): string {
 // Diagram kinds that are first-class engineering schematics: they render
 // through the canonical schematic model (engine/schematic.ts) instead of a
 // decorative placeholder drawing.
-const ENGINEERING_DIAGRAM_KINDS: ReadonlySet<string> = new Set([
-  "nodal-circuit",
-  "mesh-circuit",
-  "thevenin-circuit",
-  "equivalent-circuit",
-  "electrical-network",
-]);
-
 function diagramSvg(block: DiagramBlock): string {
   // PV engineering figures are drawn by the dedicated figure library so that a
   // scheme, a protection arrangement or a characteristic curve is a real
   // labelled engineering drawing rather than a placeholder.
   const pvFigure = pvFigureSvg(block.kind);
   if (pvFigure) return pvFigure;
-  if (ENGINEERING_DIAGRAM_KINDS.has(block.kind)) {
-    const schematic = getSchematic(block.schematicId);
-    if (schematic) return renderSchematic(schematic);
-  }
   switch (block.kind) {
     case "solar-spectrum":
       return `

@@ -49,6 +49,39 @@
       ]
     },
     {
+      "id": "ef12-diagram-nodal",
+      "type": "diagram",
+      "heading": "The circuit behind the equations",
+      "kind": "nodal-circuit",
+      "schematicId": "two-source-network",
+      "caption": "Two-source network used for the nodal worked example: node X is the single unknown, with V_X = 7.2 V.",
+      "description": "The same network is reused for mesh analysis so the two methods can be compared directly.",
+      "state": "Node-voltage annotations",
+      "annotations": [
+        "Reference node (ground) is 0 V.",
+        "KCL at X: (V_X-12)/3 + V_X/6 + (V_X-6)/3 = 0.",
+        "V_X = 7.2 V; branch currents 1.6 A, 1.2 A, 0.4 A."
+      ],
+      "interactive": true,
+      "states": [
+        {
+          "id": "original",
+          "label": "Original circuit",
+          "caption": "The two-source network with no annotations."
+        },
+        {
+          "id": "node-voltages",
+          "label": "Node-voltage annotations",
+          "caption": "Node X and its voltage V_X = 7.2 V are labelled."
+        },
+        {
+          "id": "kcl",
+          "label": "Nodal equations",
+          "caption": "KCL at X is written and solved."
+        }
+      ]
+    },
+    {
       "id": "ef12-b02",
       "type": "workedExample",
       "heading": "Worked example: a two-source network",
@@ -73,6 +106,86 @@
       ],
       "limitations": [
         "Three or more unknown nodes produce larger linear systems; the method is unchanged."
+      ]
+    },
+    {
+      "id": "ef12-b02b",
+      "type": "workedExample",
+      "heading": "Worked example: a single-node circuit",
+      "given": [
+        {
+          "label": "Network",
+          "value": "12 V source feeding node X through R1 = 2 Ω; X to ground through R2 = 4 Ω and R3 = 6 Ω in parallel"
+        }
+      ],
+      "unknown": "The node voltage V_X and the three branch currents",
+      "method": [
+        "Choose ground as the 0 V reference.",
+        "KCL at X: (V_X - 12)/2 + V_X/4 + V_X/6 = 0.",
+        "Multiply by 12: 6(V_X-12) + 3 V_X + 2 V_X = 0 -> 11 V_X = 72 -> V_X = 6.55 V.",
+        "I_R1 = (12 - 6.55)/2 = 2.73 A; I_R2 = 6.55/4 = 1.64 A; I_R3 = 6.55/6 = 1.09 A.",
+        "Check KCL: 2.73 = 1.64 + 1.09."
+      ],
+      "result": "V_X = 6.55 V; I_R1 = 2.73 A, I_R2 = 1.64 A, I_R3 = 1.09 A.",
+      "unitCheck": "V; (V-V)/Ω = A.",
+      "assumptions": [
+        "Ideal source; ohmic resistors."
+      ],
+      "limitations": [
+        "More parallel branches only add terms to the same KCL equation."
+      ]
+    },
+    {
+      "id": "ef12-b02c",
+      "type": "workedExample",
+      "heading": "Worked example: a supernode",
+      "given": [
+        {
+          "label": "Network",
+          "value": "An ideal 4 V source connects node A to node B (A is 4 V above B); R_A = 2 Ω from A to ground, R_B = 3 Ω from B to ground"
+        }
+      ],
+      "unknown": "The node voltages V_A and V_B",
+      "method": [
+        "Nodes A and B form a supernode because an ideal voltage source connects them.",
+        "Constraint: V_A - V_B = 4 V.",
+        "KCL for the supernode: V_A/2 + V_B/3 = 0.",
+        "Substitute V_A = V_B + 4: (V_B+4)/2 + V_B/3 = 0 -> 3(V_B+4)+2 V_B = 0 -> 5 V_B = -12 -> V_B = -2.4 V.",
+        "V_A = 1.6 V."
+      ],
+      "result": "V_A = 1.6 V, V_B = -2.4 V.",
+      "unitCheck": "V.",
+      "assumptions": [
+        "Ideal voltage source; ohmic resistors."
+      ],
+      "limitations": [
+        "A current source in a branch would instead create a supermesh in mesh analysis."
+      ]
+    },
+    {
+      "id": "ef12-b02d",
+      "type": "workedExample",
+      "heading": "Worked example: cross-method consistency on the two-source network",
+      "given": [
+        {
+          "label": "Network",
+          "value": "The two-source network of ef12-b02 (V1 = 12 V, V2 = 6 V; R1 = R3 = 3 Ω, R2 = 6 Ω)"
+        }
+      ],
+      "unknown": "The node voltage V_X and the shared-branch current, found two ways",
+      "method": [
+        "Nodal: KCL at X gives V_X = 7.2 V and I_R2 = 1.2 A.",
+        "Mesh: the same network gives mesh currents i1 = 1.6 A and i2 = 0.4 A, so I_R2 = i1 - i2 = 1.2 A.",
+        "Both methods agree on V_X and I_R2, confirming the solution.",
+        "Thevenin is not applied to the whole network here: it is a two-terminal reduction tool, used when a load or a sub-network must be replaced by an equivalent (see the divider example in the Thevenin lesson)."
+      ],
+      "result": "V_X = 7.2 V; I_R2 = 1.2 A by both nodal and mesh analysis.",
+      "unitCheck": "V; A.",
+      "assumptions": [
+        "Linear resistive network; ideal sources."
+      ],
+      "limitations": [
+        "Nodal is usually easier with many nodes; mesh is usually easier with many loops and current sources."
       ]
     },
     {

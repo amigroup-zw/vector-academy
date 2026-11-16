@@ -58,13 +58,16 @@ export function renderPvLab(container: HTMLElement): void {
 
   container.innerHTML = `
     <section class="lab-page">
-      <header class="lab-toolbar">
-        <div class="lab-toolbar-left">
-          <span class="eyebrow">Virtual laboratory</span>
-          <h1 class="lab-title">PV Module and String Characterisation</h1>
-          <p class="lab-subtitle">Single-diode model · illustrative module data · Vector PV engine</p>
+      <header class="lab-header">
+        <div class="lab-brand">
+          <img src="/logo-v.png" class="lab-logo" alt="Vector" width="46" height="31" decoding="async" />
+          <div class="lab-text">
+            <span class="eyebrow">Lab · PV String Characterisation</span>
+            <h1 class="lab-title">PV Module and String Characterisation</h1>
+            <p class="lab-sub">Single-diode model · illustrative module data · SIMULATED via PV engine · Source: PV laboratory content</p>
+          </div>
         </div>
-        <div class="lab-toolbar-right">
+        <div class="lab-status">
           <span class="badge badge-warning">Illustrative data</span>
           <button class="btn btn-ghost btn-sm" id="pvReset" type="button">Reset</button>
           <a class="btn btn-ghost btn-sm" href="#/labs">Exit lab</a>

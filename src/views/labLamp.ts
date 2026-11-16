@@ -46,19 +46,22 @@ export function renderLampLab(container: HTMLElement): void {
 
   container.innerHTML = `
     <section class="lab-page">
-      <header class="lab-toolbar">
-        <div class="lab-toolbar-left">
-          <span class="eyebrow">Investigation workspace</span>
-          <h1 class="lab-title">12 V DC Lamp — Open Fault</h1>
-          <p class="lab-subtitle">Scenario lamp-12v-open-fuse · interactive DC circuit · Vector engine</p>
+      <header class="lab-header">
+        <div class="lab-brand">
+          <img src="/logo-v.png" class="lab-logo" alt="Vector" width="46" height="31" decoding="async" />
+          <div class="lab-text">
+            <span class="eyebrow">Lab · Fault-finding Investigation</span>
+            <h1 class="lab-title">12 V DC Lamp — Open Fault</h1>
+            <p class="lab-sub">Scenario lamp-12v-open-fuse · interactive DC circuit · SIMULATED via MNA solver · Source: Electronics Laboratory.pdf</p>
+          </div>
         </div>
-        <div class="lab-toolbar-right">
+        <div class="lab-status">
           <span id="resumeNotice" class="lab-resume" style="display:none">
             <span id="resumeText"></span>
             <button class="btn btn-ghost btn-sm" id="startOver" type="button">Start over</button>
           </span>
           <span class="badge badge-info mono">lamp-12v-open-fuse</span>
-          <span class="lab-save-status" id="saveStatus">Saved</span>
+          <span class="badge" id="saveStatus">Saved</span>
           <a class="btn btn-ghost btn-sm" href="#/labs">Exit lab</a>
         </div>
       </header>

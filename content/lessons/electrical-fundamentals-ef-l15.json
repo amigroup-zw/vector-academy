@@ -48,6 +48,66 @@
       ]
     },
     {
+      "id": "ef15-diagram-thevenin",
+      "type": "diagram",
+      "heading": "Original network and its Thevenin equivalent",
+      "kind": "thevenin-circuit",
+      "schematicId": "thevenin-divider",
+      "caption": "A divider network reduced to its Thevenin equivalent as seen at terminals a-b.",
+      "description": "V_TH is the open-circuit voltage; R_TH is the resistance seen with the source de-activated.",
+      "state": "Original circuit",
+      "annotations": [
+        "Terminals a-b are across R2.",
+        "V_TH = 12 * 4/(2+4) = 8 V.",
+        "R_TH = 2 || 4 = 1.333 Ω."
+      ],
+      "interactive": true,
+      "states": [
+        {
+          "id": "original",
+          "label": "Original circuit",
+          "caption": "Divider network with terminals a-b."
+        },
+        {
+          "id": "open-circuit",
+          "label": "Open-circuit voltage",
+          "caption": "V_TH measured with the terminals open."
+        },
+        {
+          "id": "equivalent",
+          "label": "Equivalent circuit",
+          "caption": "V_TH in series with R_TH."
+        }
+      ]
+    },
+    {
+      "id": "ef15-diagram-equivalent",
+      "type": "diagram",
+      "heading": "Equivalent circuit with a load",
+      "kind": "equivalent-circuit",
+      "schematicId": "thevenin-equivalent",
+      "caption": "Thevenin equivalent driving a load R_L = 4 Ω.",
+      "description": "Load current follows from the two-element equivalent: I_L = V_TH/(R_TH + R_L).",
+      "state": "Equivalent circuit",
+      "annotations": [
+        "I_L = 8/(1.333+4) = 1.5 A.",
+        "Direct reduction gives the same 1.5 A in the load."
+      ],
+      "interactive": true,
+      "states": [
+        {
+          "id": "equivalent",
+          "label": "Equivalent circuit",
+          "caption": "V_TH and R_TH alone."
+        },
+        {
+          "id": "loaded",
+          "label": "Loaded equivalent",
+          "caption": "Load R_L connected; current computed."
+        }
+      ]
+    },
+    {
       "id": "ef15-b02",
       "type": "workedExample",
       "heading": "Worked example: a divider as a Thevenin source",
@@ -71,6 +131,59 @@
       ],
       "limitations": [
         "Dependent sources would require a test-source method for R_TH."
+      ]
+    },
+    {
+      "id": "ef15-b02b",
+      "type": "workedExample",
+      "heading": "Worked example: load variation and maximum power transfer",
+      "given": [
+        {
+          "label": "Equivalent",
+          "value": "V_TH = 8 V, R_TH = 1.333 Ω; load R_L varied"
+        }
+      ],
+      "unknown": "Load current and power for several loads",
+      "method": [
+        "I_L = V_TH/(R_TH + R_L).",
+        "R_L = 2 Ω: I_L = 8/(1.333+2) = 2.4 A; P_L = I_L^2 R_L = 11.5 W.",
+        "R_L = 4 Ω: I_L = 8/(1.333+4) = 1.5 A; P_L = 9.0 W.",
+        "R_L = 8 Ω: I_L = 8/(1.333+8) = 0.87 A; P_L = 6.0 W.",
+        "Maximum power transfer occurs when R_L = R_TH = 1.333 Ω, giving I_L = 3.0 A and P_L,max = 12 W."
+      ],
+      "result": "Load current and power fall as R_L moves away from R_TH; maximum power at R_L = R_TH.",
+      "unitCheck": "V/Ω = A; A^2 Ω = W.",
+      "assumptions": [
+        "Linear network; resistive load."
+      ],
+      "limitations": [
+        "Maximum power transfer is an efficiency trade-off, not a design target for power systems."
+      ]
+    },
+    {
+      "id": "ef15-b02c",
+      "type": "workedExample",
+      "heading": "Worked example: dependent sources (method note)",
+      "given": [
+        {
+          "label": "Network",
+          "value": "A linear network containing a dependent source controlled by a branch current or node voltage"
+        }
+      ],
+      "unknown": "The Thevenin resistance R_TH",
+      "method": [
+        "V_TH is still the open-circuit voltage, found with all independent sources in their normal state and dependent sources active.",
+        "For R_TH, de-activate independent sources as usual, but keep dependent sources active.",
+        "Apply a 1 A (or 1 V) test source at the terminals and compute the resulting terminal voltage (or current); R_TH = V_test/I_test.",
+        "This avoids the incorrect shorted-source result that dependent sources would otherwise produce."
+      ],
+      "result": "R_TH found by the test-source method, not by simple de-activation.",
+      "unitCheck": "V/A = Ω.",
+      "assumptions": [
+        "Linear network; dependent source is linear and active."
+      ],
+      "limitations": [
+        "Requires solving the network with the test source in place."
       ]
     },
     {
