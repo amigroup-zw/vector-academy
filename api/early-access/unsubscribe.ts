@@ -1,4 +1,4 @@
-import { kv, kvConfigured, normalizeEmail, subKey } from "./kv";
+import { kv, kvConfigured, normalizeEmail, subKey } from "./kv.js";
 
 export default async function handler(req: any, res: any): Promise<void> {
   const email = normalizeEmail((req.query && req.query.email) || (req.body && req.body.email) || "");

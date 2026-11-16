@@ -7,7 +7,7 @@ import {
   subKey,
   SUBS_SET,
   type Subscriber,
-} from "./kv";
+} from "./kv.js";
 
 export default async function handler(req: any, res: any): Promise<void> {
   if (req.method !== "POST") {
