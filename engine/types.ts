@@ -12,7 +12,9 @@ export type ComponentType =
   | "lamp"
   | "resistor"
   | "wire"
-  | "testPoint";
+  | "testPoint"
+  | "voltageSource"
+  | "currentSource";
 
 export interface ComponentBase {
   id: ComponentId;
@@ -41,6 +43,21 @@ export interface LampParams {
 
 export interface ResistorParams {
   resistance: number;
+}
+
+export interface VoltageSourceParams {
+  /** Terminal voltage in volts: V[nodes[0]] − V[nodes[1]] = voltage. */
+  voltage: number;
+}
+
+export interface CurrentSourceParams {
+  /**
+   * Current in amps. The arrow points from nodes[0] to nodes[1]: the source
+   * injects `current` into nodes[1] and extracts it from nodes[0], i.e. the
+   * conventional current it drives in the external circuit flows from
+   * nodes[1] to nodes[0].
+   */
+  current: number;
 }
 
 export interface ComponentState {

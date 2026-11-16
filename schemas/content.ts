@@ -500,6 +500,109 @@ export const ProvenanceReportBlockSchema = z.object({
   gapAnalysis: z.string().optional(),
 });
 
+/* ---------------------------------------------------------------------------
+ * Engineering schematic block
+ *
+ * A structured, data-driven engineering diagram. Unlike the legacy `diagram`
+ * block (a fixed catalogue of hand-drawn illustrations), a `schematic` block
+ * describes the drawing as data — nodes, elements, annotations and teaching
+ * states — and the renderer turns that data into consistent, mobile-readable
+ * SVG using the shared schematic symbol library.
+ *
+ * When `executable` is true the circuit's component values and connections are
+ * also a model: the renderer (and the content-validation tests) solve it with
+ * the Vector MNA solver and display solver-derived node voltages and branch
+ * currents, never hand-typed readouts. When `executable` is false the drawing
+ * is an explanatory illustration, and that distinction is preserved on screen.
+ * ------------------------------------------------------------------------- */
+
+export const SchematicElementKindSchema = z.enum([
+  "resistor",
+  "capacitor",
+  "inductor",
+  "voltageSource",
+  "currentSource",
+  "dependentVoltageSource",
+  "wire",
+]);
+
+export const SchematicNodeSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  x: z.number(),
+  y: z.number(),
+  /** True when this node is the reference/ground node. */
+  ground: z.boolean().default(false),
+});
+
+export const SchematicElementSchema = z.object({
+  id: z.string().min(1),
+  kind: SchematicElementKindSchema,
+  /** Component identifier shown beside the symbol, e.g. "R1". */
+  label: z.string().optional(),
+  /** Terminal node ids. Two for two-terminal elements; a single node for ground/label. */
+  nodes: z.tuple([z.string(), z.string()]).optional(),
+  /** Display value, e.g. "10 Ω", "12 V", "2 A". */
+  value: z.string().optional(),
+  /** Numeric value in SI base units, used by the solver when `executable`. */
+  numericValue: z.number().optional(),
+  /** Optional override of the element's geometric position (defaults to the midpoint of its nodes). */
+  x: z.number().optional(),
+  y: z.number().optional(),
+});
+
+export const SchematicAnnotationSchema = z.object({
+  id: z.string().min(1),
+  kind: z.enum(["nodeVoltage", "nodeLabel", "current", "voltagePolarity", "equation", "note"]),
+  label: z.string().min(1),
+  /** Node or element the annotation is attached to. */
+  nodeId: z.string().optional(),
+  elementId: z.string().optional(),
+  /** Screen offset from the anchor point. */
+  dx: z.number().default(0),
+  dy: z.number().default(0),
+  color: z.string().optional(),
+});
+
+export const SchematicStateSchema = z.object({
+  id: z.string().min(1),
+  /** Label shown on the reveal control, e.g. "Node voltages". */
+  label: z.string().min(1),
+  /** Annotation ids revealed when this state is active. */
+  annotations: z.array(z.string()).default([]),
+  /** Element ids emphasised when this state is active. */
+  highlightElements: z.array(z.string()).default([]),
+  /** Node ids emphasised when this state is active. */
+  highlightNodes: z.array(z.string()).default([]),
+  /** Short note rendered beneath the diagram for this teaching state. */
+  note: z.string().optional(),
+});
+
+export const SchematicBlockSchema = z.object({
+  ...base,
+  type: z.literal("schematic"),
+  heading: z.string().optional(),
+  kind: z
+    .enum(["circuit", "blockDiagram", "equivalentCircuit", "waveform", "graph"])
+    .default("circuit"),
+  caption: z.string().min(1),
+  description: z.string().optional(),
+  /** Canonical circuit id (see src/engineering/circuits.ts) when the topology is shared. */
+  circuitRef: z.string().optional(),
+  /** Inline topology, used when `circuitRef` is absent. */
+  nodes: z.array(SchematicNodeSchema).default([]),
+  elements: z.array(SchematicElementSchema).default([]),
+  annotations: z.array(SchematicAnnotationSchema).default([]),
+  /** Ordered teaching states; annotations are revealed progressively. */
+  states: z.array(SchematicStateSchema).default([]),
+  /** True when the circuit is an executable model (validated by the solver). */
+  executable: z.boolean().default(false),
+  /** True when the learner can step through states / highlight branches. */
+  interactive: z.boolean().default(false),
+  /** SVG viewBox dimensions. */
+  viewBox: z.tuple([z.number(), z.number()]).default([640, 360]),
+});
+
 export const ContentBlockSchema = z.discriminatedUnion("type", [
   ExplanationBlockSchema,
   TerminologyBlockSchema,
@@ -511,6 +614,7 @@ export const ContentBlockSchema = z.discriminatedUnion("type", [
   ExperimentBlockSchema,
   SimulationBlockSchema,
   CircuitBlockSchema,
+  SchematicBlockSchema,
   GuidedCalculationBlockSchema,
   QuestionSetBlockSchema,
   OpenResponseBlockSchema,
@@ -526,6 +630,11 @@ export const ContentBlockSchema = z.discriminatedUnion("type", [
 
 export type ContentBlock = z.infer<typeof ContentBlockSchema>;
 export type ContentBlockType = ContentBlock["type"];
+export type SchematicBlock = z.infer<typeof SchematicBlockSchema>;
+export type SchematicElement = z.infer<typeof SchematicElementSchema>;
+export type SchematicNode = z.infer<typeof SchematicNodeSchema>;
+export type SchematicAnnotation = z.infer<typeof SchematicAnnotationSchema>;
+export type SchematicState = z.infer<typeof SchematicStateSchema>;
 
 export const LessonObjectiveSchema = z.object({
   id: ObjectiveIdSchema,

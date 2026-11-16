@@ -14,6 +14,7 @@ import type { ContentBlock, LessonContentDocument } from "../../schemas/content"
 import { virtualLabs } from "../data/program";
 import { canSee } from "../data/visibility";
 import { renderCircuitBlock, activateCircuitBlock } from "./circuitBlock";
+import { renderSchematic, activateSchematic } from "./schematic";
 
 /**
  * Resolves a laboratory identifier to the route that opens it.
@@ -34,6 +35,7 @@ type GuidedCalculationBlock = Extract<ContentBlock, { type: "guidedCalculation" 
 type QuestionSetBlock = Extract<ContentBlock, { type: "questionSet" }>;
 type OpenResponseBlock = Extract<ContentBlock, { type: "openResponse" }>;
 type ScenarioBlock = Extract<ContentBlock, { type: "scenario" }>;
+type SchematicBlock = Extract<ContentBlock, { type: "schematic" }>;
 
 export interface LessonBlockHandlers {
   /** Called when an assessment demonstrates one or more learning objectives. */
@@ -999,6 +1001,7 @@ export function renderBlock(block: ContentBlock): string {
     case "experiment": return renderExperiment(block);
     case "simulation": return renderSimulation(block);
     case "circuit": return renderCircuitBlock(block as Extract<ContentBlock, { type: "circuit" }>);
+    case "schematic": return renderSchematic(block as SchematicBlock);
     case "guidedCalculation": return renderGuidedCalculation(block);
     case "questionSet": return renderQuestionSet(block);
     case "openResponse": return renderOpenResponse(block);
@@ -1194,6 +1197,13 @@ export function activateLessonBlocks(root: HTMLElement, doc: LessonContentDocume
     activateCircuitBlock(container, block, {
       onExperimentRecorded: handlers.onExperimentRecorded,
     });
+  });
+
+  // --- Engineering schematics (progressive annotation reveal) --------------
+  root.querySelectorAll<HTMLElement>("[data-schematic]").forEach((container) => {
+    const block = doc.blocks.find((b) => b.id === container.getAttribute("data-schematic"));
+    if (!block || block.type !== "schematic") return;
+    activateSchematic(container, block);
   });
 
   // --- Guided calculations ---------------------------------------------

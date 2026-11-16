@@ -257,6 +257,172 @@ export function switchSymbol(x1: number, y1: number, x2: number, y2: number, clo
  * Annotations
  * ------------------------------------------------------------------------- */
 
+/* ---------------------------------------------------------------------------
+ * Capacitor and inductor (energy-storage elements)
+ * ------------------------------------------------------------------------- */
+
+/** A capacitor drawn as two parallel plates perpendicular to the wire axis. */
+export function capacitor(x1: number, y1: number, x2: number, y2: number, opts: SymbolOptions = {}): string {
+  const color = opts.color ?? COMPONENT;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  const half = 8;
+  const gap = 4;
+  const cx = (x1 + x2) / 2;
+  const cy = (y1 + y2) / 2;
+  const p1x = cx - ux * gap;
+  const p1y = cy - uy * gap;
+  const p2x = cx + ux * gap;
+  const p2y = cy + uy * gap;
+  const parts: string[] = [];
+  parts.push(wire(x1, y1, p1x, p1y, color, opts.width ?? 2));
+  parts.push(wire(p2x, p2y, x2, y2, color, opts.width ?? 2));
+  parts.push(`<line x1="${num(p1x - nx * half)}" y1="${num(p1y - ny * half)}" x2="${num(p1x + nx * half)}" y2="${num(p1y + ny * half)}" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`);
+  parts.push(`<line x1="${num(p2x - nx * half)}" y1="${num(p2y - ny * half)}" x2="${num(p2x + nx * half)}" y2="${num(p2y + ny * half)}" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/>`);
+  return parts.join("");
+}
+
+/** An inductor drawn as a chain of semicircular loops along the wire axis. */
+export function inductor(x1: number, y1: number, x2: number, y2: number, opts: SymbolOptions = {}): string {
+  const color = opts.color ?? COMPONENT;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const loops = 4;
+  const lead = 4;
+  const s1x = x1 + ux * lead;
+  const s1y = y1 + uy * lead;
+  const s2x = x2 - ux * lead;
+  const s2y = y2 - uy * lead;
+  const inner = len - lead * 2;
+  const step = inner / loops;
+  let d = `M ${num(s1x)} ${num(s1y)}`;
+  for (let i = 0; i < loops; i += 1) {
+    const arcX = s1x + ux * step * (i + 1);
+    const arcY = s1y + uy * step * (i + 1);
+    const dir = i % 2 === 0 ? 0 : 1;
+    d += ` A ${num(step / 2)} ${num(step / 2)} 0 0 ${dir} ${num(arcX)} ${num(arcY)}`;
+  }
+  const parts: string[] = [];
+  parts.push(wire(x1, y1, s1x, s1y, color, opts.width ?? 2));
+  parts.push(wire(s2x, s2y, x2, y2, color, opts.width ?? 2));
+  parts.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`);
+  return parts.join("");
+}
+
+/* ---------------------------------------------------------------------------
+ * Active sources along an axis
+ *
+ * Unlike `voltageSource` (which assumes a vertical orientation), these draw
+ * the source along the segment connecting its two terminals so it can sit on a
+ * horizontal or vertical wire without manual rotation.
+ * ------------------------------------------------------------------------- */
+
+/** An ideal independent voltage source along a wire segment: + toward (x1,y1). */
+export function voltageSourceAxis(x1: number, y1: number, x2: number, y2: number, opts: { color?: string; value?: string; label?: string; r?: number } = {}): string {
+  const color = opts.color ?? SOURCE;
+  const value = opts.value ?? "";
+  const label = opts.label ?? "";
+  const r = opts.r ?? 16;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  const cx = (x1 + x2) / 2;
+  const cy = (y1 + y2) / 2;
+  const plusX = cx - ux * r * 0.42;
+  const plusY = cy - uy * r * 0.42;
+  const minusX = cx + ux * r * 0.42;
+  const minusY = cy + uy * r * 0.42;
+  const parts: string[] = [];
+  parts.push(wire(x1, y1, cx - ux * r, cy - uy * r, color));
+  parts.push(wire(cx + ux * r, cy + uy * r, x2, y2, color));
+  parts.push(`<circle cx="${num(cx)}" cy="${num(cy)}" r="${r}" fill="none" stroke="${color}" stroke-width="2.2"/>`);
+  parts.push(`<text x="${num(plusX)}" y="${num(plusY)}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="14" font-family="${MONO}" font-weight="600">+</text>`);
+  parts.push(`<text x="${num(minusX)}" y="${num(minusY)}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="14" font-family="${MONO}" font-weight="600">−</text>`);
+  if (label) parts.push(`<text x="${num(cx + nx * (r + 12))}" y="${num(cy + ny * (r + 12) + 4)}" text-anchor="middle" fill="${LABEL}" font-size="12" font-family="${MONO}">${escapeXml(label)}</text>`);
+  if (value) parts.push(`<text x="${num(cx + nx * (r + 12))}" y="${num(cy + ny * (r + 12) - 10)}" text-anchor="middle" fill="${LABEL}" font-size="11" font-family="${MONO}">${escapeXml(value)}</text>`);
+  return parts.join("");
+}
+
+/** An independent current source: a circle with an arrow pointing (x1,y1)→(x2,y2). */
+export function currentSourceAxis(x1: number, y1: number, x2: number, y2: number, opts: { color?: string; value?: string; label?: string; r?: number } = {}): string {
+  const color = opts.color ?? SOURCE;
+  const value = opts.value ?? "";
+  const label = opts.label ?? "";
+  const r = opts.r ?? 16;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  const cx = (x1 + x2) / 2;
+  const cy = (y1 + y2) / 2;
+  const parts: string[] = [];
+  parts.push(wire(x1, y1, cx - ux * r, cy - uy * r, color));
+  parts.push(wire(cx + ux * r, cy + uy * r, x2, y2, color));
+  parts.push(`<circle cx="${num(cx)}" cy="${num(cy)}" r="${r}" fill="none" stroke="${color}" stroke-width="2.2"/>`);
+  const tailX = cx - ux * r * 0.55;
+  const tailY = cy - uy * r * 0.55;
+  const headX = cx + ux * r * 0.55;
+  const headY = cy + uy * r * 0.55;
+  const bx = headX - ux * 7;
+  const by = headY - uy * 7;
+  parts.push(`<line x1="${num(tailX)}" y1="${num(tailY)}" x2="${num(headX)}" y2="${num(headY)}" stroke="${color}" stroke-width="1.8"/>`);
+  parts.push(`<polygon points="${num(headX)},${num(headY)} ${num(bx + nx * 3.5)},${num(by + ny * 3.5)} ${num(bx - nx * 3.5)},${num(by - ny * 3.5)}" fill="${color}"/>`);
+  if (label) parts.push(`<text x="${num(cx + nx * (r + 12))}" y="${num(cy + ny * (r + 12) + 4)}" text-anchor="middle" fill="${LABEL}" font-size="12" font-family="${MONO}">${escapeXml(label)}</text>`);
+  if (value) parts.push(`<text x="${num(cx + nx * (r + 12))}" y="${num(cy + ny * (r + 12) - 10)}" text-anchor="middle" fill="${LABEL}" font-size="11" font-family="${MONO}">${escapeXml(value)}</text>`);
+  return parts.join("");
+}
+
+/** A dependent voltage source drawn as a diamond with + and − inside. */
+export function dependentVoltageSourceAxis(x1: number, y1: number, x2: number, y2: number, opts: { color?: string; value?: string; label?: string; r?: number } = {}): string {
+  const color = opts.color ?? SOURCE;
+  const value = opts.value ?? "";
+  const label = opts.label ?? "";
+  const r = opts.r ?? 18;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  const cx = (x1 + x2) / 2;
+  const cy = (y1 + y2) / 2;
+  const parts: string[] = [];
+  parts.push(wire(x1, y1, cx - ux * r, cy - uy * r, color));
+  parts.push(wire(cx + ux * r, cy + uy * r, x2, y2, color));
+  const diamond = [
+    `${num(cx - ux * r)} ${num(cy - uy * r)}`,
+    `${num(cx - nx * r * 0.62)} ${num(cy - ny * r * 0.62)}`,
+    `${num(cx + ux * r)} ${num(cy + uy * r)}`,
+    `${num(cx + nx * r * 0.62)} ${num(cy + ny * r * 0.62)}`,
+  ].join(" ");
+  parts.push(`<polygon points="${diamond}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>`);
+  const plusX = cx - ux * r * 0.45;
+  const plusY = cy - uy * r * 0.45;
+  const minusX = cx + ux * r * 0.45;
+  const minusY = cy + uy * r * 0.45;
+  parts.push(`<text x="${num(plusX)}" y="${num(plusY)}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="12" font-family="${MONO}" font-weight="600">+</text>`);
+  parts.push(`<text x="${num(minusX)}" y="${num(minusY)}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="12" font-family="${MONO}" font-weight="600">−</text>`);
+  if (label) parts.push(`<text x="${num(cx + nx * (r + 12))}" y="${num(cy + ny * (r + 12) + 4)}" text-anchor="middle" fill="${LABEL}" font-size="12" font-family="${MONO}">${escapeXml(label)}</text>`);
+  if (value) parts.push(`<text x="${num(cx + nx * (r + 12))}" y="${num(cy + ny * (r + 12) - 10)}" text-anchor="middle" fill="${LABEL}" font-size="11" font-family="${MONO}">${escapeXml(value)}</text>`);
+  return parts.join("");
+}
+
 /** A current arrow along a conductor, with an optional label. */
 export function currentArrow(x1: number, y1: number, x2: number, y2: number, opts: { color?: string; label?: string; size?: number } = {}): string {
   const color = opts.color ?? CURRENT;

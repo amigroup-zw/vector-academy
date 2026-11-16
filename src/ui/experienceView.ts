@@ -54,6 +54,7 @@ function modeForBlock(block: ContentBlock): ExperienceMode {
     case "explanation":
     case "terminology":
     case "diagram":
+    case "schematic":
     case "table":
     case "datasheet":
       return "concept";

@@ -2,86 +2,798 @@
   "id": "network-analysis-dc-phase2-l5",
   "courseId": "network-analysis-dc-phase2",
   "moduleId": "na-m2",
-  "title": "Mesh and Nodal Analysis (Introduction)",
-  "subtitle": "Systematic circuit analysis from Electronics_L2",
-  "estimatedMinutes": 40,
+  "title": "Systematic Circuit Analysis: Nodal, Mesh and Thévenin",
+  "subtitle": "Reading, annotating and solving networks from their diagrams",
+  "estimatedMinutes": 60,
+  "instructionalPattern": "diagram-first worked example",
+  "instructionalApproach": "analytical",
   "prerequisites": [
+    "network-analysis-dc-phase2-l3",
     "network-analysis-dc-phase2-l4"
   ],
   "objectives": [
     {
       "id": "na-l5-obj1",
-      "statement": "Identify meshes and assign mesh currents.",
-      "kind": "know"
+      "statement": "Apply nodal analysis (KCL) to find node voltages in DC networks.",
+      "kind": "do"
     },
     {
       "id": "na-l5-obj2",
-      "statement": "Set up and solve simple mesh equations.",
+      "statement": "Apply mesh analysis (KVL) to find mesh currents in planar DC networks.",
       "kind": "do"
     },
     {
       "id": "na-l5-obj3",
-      "statement": "Identify nodes and apply nodal analysis basics.",
+      "statement": "Find the Thévenin equivalent (V_th and R_th) of a linear network.",
       "kind": "do"
+    },
+    {
+      "id": "na-l5-obj4",
+      "statement": "Select an appropriate analysis method and compare results across methods.",
+      "kind": "prove"
     }
   ],
   "blocks": [
     {
       "id": "na-l5-b1",
       "type": "explanation",
-      "heading": "Source provenance",
+      "heading": "Three ways to read the same network",
       "paragraphs": [
-        "Derived from Electronics_L2. Basic introduction."
+        "A DC network is a drawing first and a set of equations second. This lesson works through three systematic methods — nodal analysis, mesh analysis and Thévenin's theorem — each of which reads the same circuit diagram in a different way.",
+        "Nodal analysis treats node voltages as the unknowns and applies Kirchhoff's current law (KCL) at every node. Mesh analysis treats circulating mesh currents as the unknowns and applies Kirchhoff's voltage law (KVL) around every independent loop. Thévenin's theorem collapses any two-terminal linear network into a single voltage source and a single resistance, which is the fastest way to reason about a load.",
+        "Every worked example below is driven by its circuit diagram. Step through the annotation states on each schematic, then follow the calculation, and check that the numbers in the equations are exactly the numbers the solver computes for that circuit."
       ],
       "keyPoints": [
-        "Source-traceable"
+        "Nodal = KCL on node voltages",
+        "Mesh = KVL on mesh currents",
+        "Thévenin = one voltage source in series with one resistance",
+        "The diagram and the arithmetic must agree"
       ]
     },
     {
       "id": "na-l5-b2",
-      "type": "explanation",
-      "heading": "Mesh analysis",
-      "paragraphs": [
-        "Assign mesh currents, apply KVL to each mesh, solve system of equations. Works well for planar circuits."
-      ],
-      "keyPoints": [
-        "KVL-based",
-        "Mesh currents"
+      "type": "terminology",
+      "heading": "Vocabulary",
+      "terms": [
+        { "term": "Node", "symbol": "v", "unit": "V", "meaning": "A point where two or more elements meet. Node voltages are measured relative to a chosen reference." },
+        { "term": "Reference node", "symbol": "0 V", "unit": "V", "meaning": "The node chosen as 0 V; every other node voltage is a difference from it." },
+        { "term": "Mesh", "symbol": "i", "unit": "A", "meaning": "A loop that encloses no other elements — a window of a planar circuit." },
+        { "term": "Supernode", "symbol": "—", "unit": "—", "meaning": "A voltage source floating between two non-reference nodes, treated as one combined KCL surface." },
+        { "term": "Supermesh", "symbol": "—", "unit": "—", "meaning": "Two meshes sharing a current source, treated as one combined KVL loop." },
+        { "term": "Thévenin equivalent", "symbol": "V_th, R_th", "unit": "V, Ω", "meaning": "A single voltage source in series with a single resistance, equivalent at two terminals." }
       ]
     },
     {
       "id": "na-l5-b3",
       "type": "explanation",
-      "heading": "Nodal analysis",
+      "heading": "Nodal analysis method",
       "paragraphs": [
-        "Choose reference node, assign node voltages, apply KCL at each node. Works well with voltage sources transformed."
+        "Choose a reference node and label the unknown node voltages. Then apply KCL at each non-reference node: the sum of currents leaving the node equals the currents injected into it.",
+        "A voltage source connected directly between two non-reference nodes creates a supernode: write one KCL equation for the combined surface and one constraint equation (the source voltage) for the extra unknown. A current source simply injects its value into the node on its arrow side."
       ],
       "keyPoints": [
-        "KCL-based",
-        "Node voltages"
+        "KCL at every node but the reference",
+        "A floating voltage source makes a supernode",
+        "Each node gives one equation in the node voltages"
       ]
     },
     {
-      "id": "na-l5-b4",
-      "type": "workedExample",
-      "heading": "Worked example: Two-mesh concept",
-      "given": [
-        {
-          "label": "Two loops",
-          "value": "Resistive network"
-        }
+      "id": "na-l5-n1",
+      "type": "schematic",
+      "heading": "Example 1 — a single unknown node",
+      "kind": "circuit",
+      "caption": "A 6 A current source drives two resistors to ground. Only one node voltage is unknown.",
+      "description": "Is = 6 A, R1 = 2 Ω, R2 = 3 Ω. Find v₁.",
+      "circuitRef": "nodal-single-node",
+      "executable": true,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "n1-v1", "kind": "nodeVoltage", "label": "v₁", "nodeId": "v1", "dx": 24, "dy": -6 },
+        { "id": "n1-i1", "kind": "current", "label": "I_R1", "elementId": "r1" },
+        { "id": "n1-i2", "kind": "current", "label": "I_R2", "elementId": "r2" }
       ],
-      "unknown": "Approach",
-      "method": [
-        "Define mesh currents I1,I2",
-        "Write KVL for mesh 1 and mesh 2",
-        "Solve equations"
-      ],
-      "result": "Systematic solution",
-      "unitCheck": "Consistent",
-      "assumptions": [
-        "Linear resistors"
+      "states": [
+        { "id": "n1-s1", "label": "Node voltage", "annotations": ["n1-v1"], "note": "KCL at v₁: 6 = v₁/2 + v₁/3, so v₁ = 7.2 V." },
+        { "id": "n1-s2", "label": "Branch currents", "annotations": ["n1-i1", "n1-i2"], "note": "I_R1 = 3.6 A and I_R2 = 2.4 A; they sum to the 6 A source." }
       ]
+    },
+    {
+      "id": "na-l5-w1",
+      "type": "workedExample",
+      "heading": "Worked example 1 — single node",
+      "given": [
+        { "label": "Source current", "value": "Is = 6 A" },
+        { "label": "R1", "value": "2 Ω" },
+        { "label": "R2", "value": "3 Ω" }
+      ],
+      "unknown": "Node voltage v₁",
+      "method": [
+        "Choose ground and label the unknown node voltage v₁.",
+        "KCL at v₁: current in = current out → 6 = v₁/2 + v₁/3.",
+        "Combine: 6 = v₁(1/2 + 1/3) = v₁ × 5/6.",
+        "Solve: v₁ = 6 × 6/5 = 7.2 V.",
+        "Verify: I_R1 = 7.2/2 = 3.6 A, I_R2 = 7.2/3 = 2.4 A; 3.6 + 2.4 = 6 A ✓."
+      ],
+      "result": "v₁ = 7.2 V (I_R1 = 3.6 A, I_R2 = 2.4 A)",
+      "unitCheck": "V/Ω = A, so 7.2 V ÷ 2 Ω = 3.6 A ✓",
+      "assumptions": ["Linear resistors", "Ideal current source"],
+      "limitations": ["A single unknown node is a warm-up; real networks have several."]
+    },
+    {
+      "id": "na-l5-n2",
+      "type": "schematic",
+      "heading": "Example 2 — two unknown node voltages",
+      "kind": "circuit",
+      "caption": "A two-node network: the source feeds v₁, and R1 couples v₁ to v₂.",
+      "description": "Is = 5 A, R1 = 2 Ω (v₁–v₂), R3 = 2 Ω (v₁–g), R2 = 4 Ω (v₂–g).",
+      "circuitRef": "nodal-two-nodes",
+      "executable": true,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "n2-v1", "kind": "nodeVoltage", "label": "v₁", "nodeId": "v1", "dx": -20, "dy": -8 },
+        { "id": "n2-v2", "kind": "nodeVoltage", "label": "v₂", "nodeId": "v2", "dx": 24, "dy": -6 },
+        { "id": "n2-eq1", "kind": "equation", "label": "KCL v₁: (v₁−v₂)/2 + v₁/2 = 5", "dx": 40, "dy": 330 },
+        { "id": "n2-eq2", "kind": "equation", "label": "KCL v₂: (v₂−v₁)/2 + v₂/4 = 0", "dx": 400, "dy": 330 }
+      ],
+      "states": [
+        { "id": "n2-s1", "label": "Node voltages", "annotations": ["n2-v1", "n2-v2"], "note": "v₁ = 7.5 V, v₂ = 5 V." },
+        { "id": "n2-s2", "label": "Equations", "annotations": ["n2-eq1", "n2-eq2"], "note": "Two nodes give two simultaneous equations." }
+      ]
+    },
+    {
+      "id": "na-l5-w2",
+      "type": "workedExample",
+      "heading": "Worked example 2 — two unknowns",
+      "given": [
+        { "label": "Source current", "value": "Is = 5 A" },
+        { "label": "R1", "value": "2 Ω (v₁–v₂)" },
+        { "label": "R3", "value": "2 Ω (v₁–g)" },
+        { "label": "R2", "value": "4 Ω (v₂–g)" }
+      ],
+      "unknown": "Node voltages v₁ and v₂",
+      "method": [
+        "KCL at v₁: (v₁−v₂)/2 + v₁/2 = 5.",
+        "KCL at v₂: (v₂−v₁)/2 + v₂/4 = 0.",
+        "From v₂: multiply by 4 → 2(v₂−v₁) + v₂ = 0 → 3v₂ = 2v₁.",
+        "Substitute v₂ = 2v₁/3 into the v₁ equation: v₁ + v₁ − (2/3)v₁ = 10 → (4/3)v₁ = 10.",
+        "Solve: v₁ = 7.5 V, then v₂ = 5 V.",
+        "Verify: I_R1 = 1.25 A, I_R3 = 3.75 A, I_R2 = 1.25 A; 3.75 + 1.25 = 5 A ✓."
+      ],
+      "result": "v₁ = 7.5 V, v₂ = 5 V",
+      "unitCheck": "Each term has units A (V/Ω); the two KCL equations are dimensionally consistent.",
+      "assumptions": ["Linear resistors", "Ideal current source"],
+      "limitations": ["Two equations are solved by substitution here; larger networks use matrix methods."]
+    },
+    {
+      "id": "na-l5-n3",
+      "type": "schematic",
+      "heading": "Example 3 — a supernode",
+      "kind": "circuit",
+      "caption": "A 6 V source floats between v₁ and v₂: the two nodes form a supernode.",
+      "description": "Vs = 6 V (v₁ − v₂), R1 = 2 Ω, R2 = 2 Ω, Is = 5 A.",
+      "circuitRef": "nodal-supernode",
+      "executable": true,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "n3-v1", "kind": "nodeVoltage", "label": "v₁", "nodeId": "v1", "dx": -20, "dy": -8 },
+        { "id": "n3-v2", "kind": "nodeVoltage", "label": "v₂", "nodeId": "v2", "dx": 24, "dy": -6 },
+        { "id": "n3-eq1", "kind": "equation", "label": "constraint: v₁ − v₂ = 6", "dx": 40, "dy": 330 },
+        { "id": "n3-eq2", "kind": "equation", "label": "supernode: v₁/2 + v₂/2 = 5", "dx": 400, "dy": 330 }
+      ],
+      "states": [
+        { "id": "n3-s1", "label": "Supernode", "highlightElements": ["vs"], "highlightNodes": ["v1", "v2"], "annotations": [], "note": "The floating voltage source defines a supernode: v₁ − v₂ = 6." },
+        { "id": "n3-s2", "label": "Node voltages", "annotations": ["n3-v1", "n3-v2"], "note": "v₁ = 8 V, v₂ = 2 V." },
+        { "id": "n3-s3", "label": "Equations", "annotations": ["n3-eq1", "n3-eq2"], "note": "One KCL for the surface plus one constraint." }
+      ]
+    },
+    {
+      "id": "na-l5-w3",
+      "type": "workedExample",
+      "heading": "Worked example 3 — supernode",
+      "given": [
+        { "label": "Floating source", "value": "Vs = 6 V (v₁ − v₂)" },
+        { "label": "R1, R2", "value": "2 Ω each" },
+        { "label": "Source current", "value": "Is = 5 A into v₁" }
+      ],
+      "unknown": "v₁ and v₂",
+      "method": [
+        "The 6 V source floats between two non-reference nodes, so v₁ − v₂ = 6 (constraint).",
+        "Treat v₁ and v₂ as one supernode and write a single KCL: v₁/2 + v₂/2 = 5.",
+        "Substitute v₁ = v₂ + 6: (v₂ + 6)/2 + v₂/2 = 5 → v₂ + 3 + v₂/2 = 5.",
+        "Solve: v₂ = 2 V, v₁ = 8 V.",
+        "Verify: v₁/2 = 4 A, v₂/2 = 1 A, total 5 A ✓."
+      ],
+      "result": "v₁ = 8 V, v₂ = 2 V",
+      "unitCheck": "Constraint is in volts; KCL terms are amperes; the two types combine into one solvable pair.",
+      "assumptions": ["Linear resistors", "Ideal sources"],
+      "limitations": ["A supernode is required whenever a voltage source has no reference terminal."]
+    },
+    {
+      "id": "na-l5-n4",
+      "type": "schematic",
+      "heading": "Example 4 — simultaneous equations",
+      "kind": "circuit",
+      "caption": "Three unknown node voltages require a 3 × 3 system of equations.",
+      "description": "Is1 = 6 A, Is2 = 4 A, R1 = 1 Ω, R2 = 2 Ω, R3 = 4 Ω.",
+      "circuitRef": "nodal-complex",
+      "executable": true,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "n4-v1", "kind": "nodeVoltage", "label": "v₁", "nodeId": "v1", "dx": -24, "dy": -6 },
+        { "id": "n4-v2", "kind": "nodeVoltage", "label": "v₂", "nodeId": "v2", "dx": 0, "dy": -8 },
+        { "id": "n4-v3", "kind": "nodeVoltage", "label": "v₃", "nodeId": "v3", "dx": 24, "dy": -6 },
+        { "id": "n4-eq", "kind": "equation", "label": "3 nodes → 3 equations → matrix solve", "dx": 40, "dy": 330 }
+      ],
+      "states": [
+        { "id": "n4-s1", "label": "Node voltages", "annotations": ["n4-v1", "n4-v2", "n4-v3"], "note": "v₁ = 58 V, v₂ = 52 V, v₃ = 40 V." },
+        { "id": "n4-s2", "label": "System", "annotations": ["n4-eq"], "note": "Back-substitution or a 3 × 3 matrix solve both give the same result." }
+      ]
+    },
+    {
+      "id": "na-l5-w4",
+      "type": "workedExample",
+      "heading": "Worked example 4 — three unknowns",
+      "given": [
+        { "label": "Is1", "value": "6 A into v₁" },
+        { "label": "Is2", "value": "4 A into v₃" },
+        { "label": "R1, R2, R3", "value": "1 Ω, 2 Ω, 4 Ω" }
+      ],
+      "unknown": "v₁, v₂, v₃",
+      "method": [
+        "KCL at v₁: (v₁−v₂)/1 = 6 → v₁ − v₂ = 6.",
+        "KCL at v₂: (v₂−v₁)/1 + (v₂−v₃)/2 = 0 → v₂ − v₁ + (v₂−v₃)/2 = 0.",
+        "KCL at v₃: (v₃−v₂)/2 + v₃/4 = 4.",
+        "From (1) v₁ = v₂ + 6; from (2) v₂ − v₃ = 12.",
+        "Substitute into (3): (v₃ − (v₃+12))/2 + v₃/4 = 4 → −6 + v₃/4 = 4 → v₃ = 40 V.",
+        "Back-substitute: v₂ = 52 V, v₁ = 58 V.",
+        "Verify: I_R1 = 6 A, I_R2 = 6 A, I_R3 = 10 A; at v₃, 6 A + 4 A = 10 A ✓."
+      ],
+      "result": "v₁ = 58 V, v₂ = 52 V, v₃ = 40 V",
+      "unitCheck": "All KCL terms are amperes; node voltages are volts; no unit is mixed.",
+      "assumptions": ["Linear resistors", "Ideal current sources"],
+      "limitations": ["Three or more unknowns are best handled by matrix methods rather than substitution."]
+    },
+    {
+      "id": "na-l5-b4",
+      "type": "explanation",
+      "heading": "Mesh analysis method",
+      "paragraphs": [
+        "Mesh analysis assigns a clockwise current to each independent loop (window) of a planar circuit and applies KVL around every mesh: the sum of voltage rises around a closed loop is zero.",
+        "A resistor shared by two meshes carries the difference of their currents. A current source shared by two meshes creates a supermesh: exclude the source, write one KVL around the outer combined loop, and add one constraint equation from the source current."
+      ],
+      "keyPoints": [
+        "KVL around every independent mesh",
+        "A shared resistor couples two mesh currents",
+        "A shared current source makes a supermesh"
+      ]
+    },
+    {
+      "id": "na-l5-m1",
+      "type": "schematic",
+      "heading": "Example 5 — two independent meshes",
+      "kind": "circuit",
+      "caption": "Two loops share R3 = 6 Ω in the middle branch.",
+      "description": "Vs1 = 10 V, Vs2 = 4 V, R1 = 2 Ω, R3 = 6 Ω, R2 = 2 Ω.",
+      "circuitRef": "mesh-two-meshes",
+      "executable": true,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "m1-i1", "kind": "current", "label": "I₁", "elementId": "r1" },
+        { "id": "m1-i3", "kind": "current", "label": "I₁−I₂", "elementId": "r3" },
+        { "id": "m1-i2", "kind": "current", "label": "I₂", "elementId": "r2" },
+        { "id": "m1-eq1", "kind": "equation", "label": "mesh 1: 10 = 8I₁ − 6I₂", "dx": 40, "dy": 330 },
+        { "id": "m1-eq2", "kind": "equation", "label": "mesh 2: −4 = −6I₁ + 8I₂", "dx": 400, "dy": 330 }
+      ],
+      "states": [
+        { "id": "m1-s1", "label": "Mesh currents", "annotations": ["m1-i1", "m1-i3", "m1-i2"], "note": "I₁ = 2 A, I₂ = 1 A; the shared branch carries I₁ − I₂ = 1 A." },
+        { "id": "m1-s2", "label": "Equations", "annotations": ["m1-eq1", "m1-eq2"], "note": "Two meshes give two KVL equations." }
+      ]
+    },
+    {
+      "id": "na-l5-w5",
+      "type": "workedExample",
+      "heading": "Worked example 5 — two meshes",
+      "given": [
+        { "label": "Vs1, Vs2", "value": "10 V, 4 V" },
+        { "label": "R1", "value": "2 Ω" },
+        { "label": "R3 (shared)", "value": "6 Ω" },
+        { "label": "R2", "value": "2 Ω" }
+      ],
+      "unknown": "Mesh currents I₁ and I₂",
+      "method": [
+        "Assign clockwise mesh currents I₁ (left) and I₂ (right).",
+        "Mesh 1: 10 = (2+6)I₁ − 6I₂ = 8I₁ − 6I₂.",
+        "Mesh 2: −4 = −6I₁ + (6+2)I₂ = −6I₁ + 8I₂.",
+        "Solve: multiply mesh 1 by 4 and mesh 2 by 3, then add → 14I₁ = 28 → I₁ = 2 A.",
+        "Substitute: 8(2) − 6I₂ = 10 → I₂ = 1 A.",
+        "Verify: I_R1 = 2 A, I_R3 = I₁ − I₂ = 1 A, I_R2 = 1 A."
+      ],
+      "result": "I₁ = 2 A, I₂ = 1 A",
+      "unitCheck": "Volts = ohms × amperes on both sides of each KVL equation.",
+      "assumptions": ["Linear resistors", "Ideal voltage sources"],
+      "limitations": ["Mesh analysis requires a planar circuit."]
+    },
+    {
+      "id": "na-l5-m2",
+      "type": "schematic",
+      "heading": "Example 6 — meshes sharing resistors",
+      "kind": "circuit",
+      "caption": "Three meshes coupled by two shared resistors.",
+      "description": "Vs = 12 V, R1 = 2 Ω, R12 = 6 Ω, R2 = 1 Ω, R23 = 4 Ω, R3 = 1 Ω, R4 = 3 Ω.",
+      "circuitRef": "mesh-three-meshes",
+      "executable": true,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "m2-i1", "kind": "current", "label": "I₁", "elementId": "r1" },
+        { "id": "m2-i12", "kind": "current", "label": "I₁−I₂", "elementId": "r12" },
+        { "id": "m2-i2", "kind": "current", "label": "I₂", "elementId": "r2" },
+        { "id": "m2-i23", "kind": "current", "label": "I₂−I₃", "elementId": "r23" },
+        { "id": "m2-i3", "kind": "current", "label": "I₃", "elementId": "r3" }
+      ],
+      "states": [
+        { "id": "m2-s1", "label": "Mesh currents", "annotations": ["m2-i1", "m2-i12", "m2-i2", "m2-i23", "m2-i3"], "note": "I₁ = 3 A, I₂ = 2 A, I₃ = 1 A." }
+      ]
+    },
+    {
+      "id": "na-l5-w6",
+      "type": "workedExample",
+      "heading": "Worked example 6 — three meshes",
+      "given": [
+        { "label": "Vs", "value": "12 V" },
+        { "label": "R1, R12", "value": "2 Ω, 6 Ω" },
+        { "label": "R2, R23", "value": "1 Ω, 4 Ω" },
+        { "label": "R3, R4", "value": "1 Ω, 3 Ω" }
+      ],
+      "unknown": "I₁, I₂, I₃",
+      "method": [
+        "Mesh 1: 12 = (2+6)I₁ − 6I₂ = 8I₁ − 6I₂.",
+        "Mesh 2: 0 = −6I₁ + (6+1+4)I₂ − 4I₃ = −6I₁ + 11I₂ − 4I₃.",
+        "Mesh 3: 0 = −4I₂ + (4+1+3)I₃ = −4I₂ + 8I₃.",
+        "Solve the 3 × 3 system → I₁ = 3 A, I₂ = 2 A, I₃ = 1 A.",
+        "Verify: I_R1 = 3 A, I_R12 = 1 A, I_R2 = 2 A, I_R23 = 1 A, I_R3 = 1 A, I_R4 = 1 A."
+      ],
+      "result": "I₁ = 3 A, I₂ = 2 A, I₃ = 1 A",
+      "unitCheck": "Each row is volts = Σ(ohms × amperes).",
+      "assumptions": ["Linear resistors", "Ideal voltage source"],
+      "limitations": ["Larger meshes are solved by matrix methods, not by hand substitution."]
+    },
+    {
+      "id": "na-l5-m3",
+      "type": "schematic",
+      "heading": "Example 7 — a supermesh",
+      "kind": "circuit",
+      "caption": "A 2 A current source is shared between two meshes: a supermesh.",
+      "description": "Vs1 = 12 V, Vs2 = 4 V, R1 = 4 Ω, R2 = 4 Ω, Is = 2 A.",
+      "circuitRef": "mesh-supermesh",
+      "executable": true,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "m3-i1", "kind": "current", "label": "I₁", "elementId": "r1" },
+        { "id": "m3-i2", "kind": "current", "label": "I₂", "elementId": "r2" },
+        { "id": "m3-eq1", "kind": "equation", "label": "constraint: I₂ − I₁ = 2", "dx": 40, "dy": 330 },
+        { "id": "m3-eq2", "kind": "equation", "label": "supermesh: 12 − 4I₁ − 4I₂ + 4 = 0", "dx": 400, "dy": 330 }
+      ],
+      "states": [
+        { "id": "m3-s1", "label": "Supermesh", "highlightElements": ["is"], "annotations": [], "note": "Exclude the current source and trace one KVL loop around the outside." },
+        { "id": "m3-s2", "label": "Mesh currents", "annotations": ["m3-i1", "m3-i2"], "note": "I₁ = 1 A, I₂ = 3 A." },
+        { "id": "m3-s3", "label": "Equations", "annotations": ["m3-eq1", "m3-eq2"], "note": "One KVL for the supermesh plus one source constraint." }
+      ]
+    },
+    {
+      "id": "na-l5-w7",
+      "type": "workedExample",
+      "heading": "Worked example 7 — supermesh",
+      "given": [
+        { "label": "Vs1, Vs2", "value": "12 V, 4 V" },
+        { "label": "R1, R2", "value": "4 Ω each" },
+        { "label": "Shared source", "value": "Is = 2 A" }
+      ],
+      "unknown": "I₁ and I₂",
+      "method": [
+        "The shared current source gives the constraint I₂ − I₁ = 2.",
+        "Exclude the source and take one KVL around the outer loop: 12 − 4I₁ − 4I₂ + 4 = 0.",
+        "Rearrange: 4I₁ + 4I₂ = 16 → I₁ + I₂ = 4.",
+        "With I₂ = I₁ + 2: 2I₁ + 2 = 4 → I₁ = 1 A, I₂ = 3 A.",
+        "Verify: V_b = 12 − 4(1) = 8 V, and also 4(3) − 4 = 8 V ✓."
+      ],
+      "result": "I₁ = 1 A, I₂ = 3 A",
+      "unitCheck": "Constraint is amperes; KVL is volts; combined they determine both currents.",
+      "assumptions": ["Linear resistors", "Ideal sources"],
+      "limitations": ["A supermesh is required whenever a current source is shared between meshes."]
+    },
+    {
+      "id": "na-l5-m4",
+      "type": "schematic",
+      "heading": "Example 8 — a complex planar network",
+      "kind": "circuit",
+      "caption": "Three meshes with mixed sources and two shared resistors.",
+      "description": "Vs1 = 8 V, Vs2 = 1 V, R1 = 1 Ω, R4 = 2 Ω, R2 = 1 Ω, R5 = 2 Ω, R3 = 1 Ω.",
+      "circuitRef": "mesh-complex",
+      "executable": true,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "m4-i1", "kind": "current", "label": "I₁", "elementId": "r1" },
+        { "id": "m4-i4", "kind": "current", "label": "I₁−I₂", "elementId": "r4" },
+        { "id": "m4-i2", "kind": "current", "label": "I₂", "elementId": "r2" },
+        { "id": "m4-i5", "kind": "current", "label": "I₂−I₃", "elementId": "r5" },
+        { "id": "m4-i3", "kind": "current", "label": "I₃", "elementId": "r3" }
+      ],
+      "states": [
+        { "id": "m4-s1", "label": "Mesh currents", "annotations": ["m4-i1", "m4-i4", "m4-i2", "m4-i5", "m4-i3"], "note": "I₁ = 4 A, I₂ = 2 A, I₃ = 1 A." }
+      ]
+    },
+    {
+      "id": "na-l5-w8",
+      "type": "workedExample",
+      "heading": "Worked example 8 — complex planar network",
+      "given": [
+        { "label": "Vs1, Vs2", "value": "8 V, 1 V" },
+        { "label": "R1, R4", "value": "1 Ω, 2 Ω" },
+        { "label": "R2, R5", "value": "1 Ω, 2 Ω" },
+        { "label": "R3", "value": "1 Ω" }
+      ],
+      "unknown": "I₁, I₂, I₃",
+      "method": [
+        "Mesh 1: 8 = (1+2)I₁ − 2I₂ = 3I₁ − 2I₂.",
+        "Mesh 2: 0 = −2I₁ + (2+1+2)I₂ − 2I₃ = −2I₁ + 5I₂ − 2I₃.",
+        "Mesh 3: 1 = 2I₂ − 3I₃.",
+        "Solve the 3 × 3 system → I₁ = 4 A, I₂ = 2 A, I₃ = 1 A.",
+        "Verify: I_R4 = I₁ − I₂ = 2 A, I_R5 = I₂ − I₃ = 1 A."
+      ],
+      "result": "I₁ = 4 A, I₂ = 2 A, I₃ = 1 A",
+      "unitCheck": "Volts = ohms × amperes in every row.",
+      "assumptions": ["Linear resistors", "Ideal voltage sources"],
+      "limitations": ["Mesh analysis applies only to planar circuits."]
+    },
+    {
+      "id": "na-l5-b5",
+      "type": "explanation",
+      "heading": "Thévenin's theorem",
+      "paragraphs": [
+        "Any linear two-terminal network can be replaced by a single voltage source V_th in series with a single resistance R_th, with no change to the behaviour seen from the two terminals.",
+        "V_th is the open-circuit voltage at the terminals. R_th is the resistance seen looking back into the network with all independent sources deactivated: voltage sources become short circuits and current sources become open circuits.",
+        "The Thévenin equivalent makes load analysis trivial: once you have V_th and R_th, any load is just a series circuit."
+      ],
+      "keyPoints": [
+        "V_th = open-circuit voltage",
+        "R_th = resistance with independent sources deactivated",
+        "Dependent sources stay active when finding R_th"
+      ]
+    },
+    {
+      "id": "na-l5-t1",
+      "type": "schematic",
+      "heading": "Example 9 — basic Thévenin equivalent",
+      "kind": "circuit",
+      "caption": "A divider seen from the terminals across R2.",
+      "description": "Vs = 12 V, R1 = 6 Ω, R2 = 3 Ω. Terminals at n₂–g.",
+      "circuitRef": "thevenin-basic",
+      "executable": true,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "t1-vth", "kind": "nodeVoltage", "label": "V_th", "nodeId": "n2", "dx": 24, "dy": -6 }
+      ],
+      "states": [
+        { "id": "t1-s1", "label": "Open-circuit voltage", "annotations": ["t1-vth"], "note": "V_th = 12 × 3/(6+3) = 4 V." }
+      ]
+    },
+    {
+      "id": "na-l5-w9",
+      "type": "workedExample",
+      "heading": "Worked example 9 — basic Thévenin equivalent",
+      "given": [
+        { "label": "Vs", "value": "12 V" },
+        { "label": "R1", "value": "6 Ω" },
+        { "label": "R2", "value": "3 Ω" }
+      ],
+      "unknown": "V_th and R_th at the R2 terminals",
+      "method": [
+        "V_th is the open-circuit voltage across R2.",
+        "By voltage division: V_th = 12 × 3/(6+3) = 4 V.",
+        "For R_th, deactivate the source (short it), leaving R1 ∥ R2 = 6 ∥ 3 = 2 Ω.",
+        "Thévenin equivalent: 4 V in series with 2 Ω."
+      ],
+      "result": "V_th = 4 V, R_th = 2 Ω",
+      "unitCheck": "Volts by division; ohms by parallel combination; both are unit-correct.",
+      "assumptions": ["Linear resistors", "Ideal voltage source"],
+      "limitations": ["Thévenin applies only to linear networks."]
+    },
+    {
+      "id": "na-l5-t2",
+      "type": "schematic",
+      "heading": "Example 10 — open-circuit voltage from a current source",
+      "kind": "circuit",
+      "caption": "A current source drives a two-resistor chain; the output is across R2.",
+      "description": "Is = 2 A, R1 = 3 Ω, R2 = 6 Ω. Terminals at n₂–g.",
+      "circuitRef": "thevenin-open-circuit",
+      "executable": true,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "t2-vth", "kind": "nodeVoltage", "label": "V_th", "nodeId": "n2", "dx": 24, "dy": -6 }
+      ],
+      "states": [
+        { "id": "t2-s1", "label": "Open-circuit voltage", "annotations": ["t2-vth"], "note": "All 2 A flows through R2, so V_th = 2 × 6 = 12 V." }
+      ]
+    },
+    {
+      "id": "na-l5-w10",
+      "type": "workedExample",
+      "heading": "Worked example 10 — open-circuit voltage",
+      "given": [
+        { "label": "Is", "value": "2 A" },
+        { "label": "R1", "value": "3 Ω" },
+        { "label": "R2", "value": "6 Ω" }
+      ],
+      "unknown": "V_th and R_th at the R2 terminals",
+      "method": [
+        "With the output open, all 2 A flows through R1 and R2 in series.",
+        "V_th = V_R2 = Is × R2 = 2 × 6 = 12 V.",
+        "For R_th, deactivate the current source (open it). R1 is then in series with an open, so it contributes nothing: R_th = R2 = 6 Ω.",
+        "Check: a Norton equivalent is 12 V / 6 Ω = 2 A in parallel with 6 Ω, which is exactly the original source across R2."
+      ],
+      "result": "V_th = 12 V, R_th = 6 Ω",
+      "unitCheck": "V_th = A × Ω = V ✓; R_th = Ω.",
+      "assumptions": ["Linear resistors", "Ideal current source"],
+      "limitations": ["A deactivated current source is an open circuit, not a short."]
+    },
+    {
+      "id": "na-l5-t3",
+      "type": "schematic",
+      "heading": "Example 11 — equivalent resistance by deactivation",
+      "kind": "circuit",
+      "caption": "Mixed sources: deactivate both to find R_th.",
+      "description": "Vs = 6 V, Is = 1 A into n₂, R1 = 2 Ω, R2 = 2 Ω.",
+      "circuitRef": "thevenin-resistance",
+      "executable": true,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "t3-vth", "kind": "nodeVoltage", "label": "V_th", "nodeId": "n2", "dx": 24, "dy": -6 },
+        { "id": "t3-eq", "kind": "equation", "label": "KCL n₂: (n₂−6)/2 + n₂/2 = 1", "dx": 40, "dy": 330 }
+      ],
+      "states": [
+        { "id": "t3-s1", "label": "Open-circuit voltage", "annotations": ["t3-vth"], "note": "V_th = 4 V." },
+        { "id": "t3-s2", "label": "Equation", "annotations": ["t3-eq"], "note": "Then deactivate: Vs → short, Is → open, so R_th = 2 ∥ 2 = 1 Ω." }
+      ]
+    },
+    {
+      "id": "na-l5-w11",
+      "type": "workedExample",
+      "heading": "Worked example 11 — equivalent resistance",
+      "given": [
+        { "label": "Vs", "value": "6 V" },
+        { "label": "Is", "value": "1 A into n₂" },
+        { "label": "R1, R2", "value": "2 Ω each" }
+      ],
+      "unknown": "V_th and R_th at the R2 terminals",
+      "method": [
+        "V_th = V(n₂) with no load. KCL at n₂: (n₂−6)/2 + n₂/2 = 1.",
+        "Solve: n₂ − 6 + n₂ = 2 → 2n₂ = 8 → V_th = 4 V.",
+        "For R_th, deactivate both sources: Vs becomes a short, Is becomes an open.",
+        "Then R_th = R1 ∥ R2 = 2 ∥ 2 = 1 Ω.",
+        "Thévenin equivalent: 4 V in series with 1 Ω."
+      ],
+      "result": "V_th = 4 V, R_th = 1 Ω",
+      "unitCheck": "V_th from KCL (amperes balance); R_th from a parallel combination (ohms).",
+      "assumptions": ["Linear resistors", "Ideal sources"],
+      "limitations": ["A voltage source deactivates to a short; a current source deactivates to an open."]
+    },
+    {
+      "id": "na-l5-t4",
+      "type": "schematic",
+      "heading": "Example 12 — a network with a dependent source",
+      "kind": "circuit",
+      "caption": "A current-controlled voltage source 4i in parallel with R2.",
+      "description": "Is = 2 A, R1 = 4 Ω, R2 = 4 Ω, dependent source = 4·i (i = current through R1).",
+      "circuitRef": "thevenin-dependent",
+      "executable": false,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "t4-vth", "kind": "nodeVoltage", "label": "V_th = 8 V", "nodeId": "n2", "dx": 24, "dy": -6 },
+        { "id": "t4-eq", "kind": "equation", "label": "test source: 1 A = i + v₂/4, v₂ = 4i → R_th = 2 Ω", "dx": 40, "dy": 330 }
+      ],
+      "states": [
+        { "id": "t4-s1", "label": "V_th", "annotations": ["t4-vth"], "note": "Open circuit: i = 2 A, so v₂ = 4 × 2 = 8 V = V_th." },
+        { "id": "t4-s2", "label": "R_th (test source)", "annotations": ["t4-eq"], "note": "Keep the dependent source active and apply a test source." }
+      ]
+    },
+    {
+      "id": "na-l5-w12",
+      "type": "workedExample",
+      "heading": "Worked example 12 — dependent source",
+      "given": [
+        { "label": "Is", "value": "2 A" },
+        { "label": "R1, R2", "value": "4 Ω each" },
+        { "label": "Dependent source", "value": "4·i (i through R1)" }
+      ],
+      "unknown": "V_th and R_th",
+      "method": [
+        "Let i be the current through R1; the dependent source sets v₂ = 4i.",
+        "Open circuit: i = (v₁ − v₂)/4 and KCL at v₁ gives 2 = i, so i = 2 A.",
+        "Then V_th = v₂ = 4 × 2 = 8 V.",
+        "For R_th, open the independent source and inject a 1 A test source at the terminals.",
+        "Then i = v₂/4 and v₂ = 4i, so KCL at v₂ gives 1 = v₂/4 + v₂/4 → v₂ = 2 V.",
+        "R_th = v₂ / 1 A = 2 Ω."
+      ],
+      "result": "V_th = 8 V, R_th = 2 Ω",
+      "unitCheck": "Dependent source: V = 4 × i (volts = dimensionless × amperes).",
+      "assumptions": ["Linear dependent source", "Controlling variable i well defined"],
+      "limitations": ["The dependent source must remain active when R_th is found; use the test-source method, not deactivation."]
+    },
+    {
+      "id": "na-l5-t5",
+      "type": "schematic",
+      "heading": "Example 13 — load variation",
+      "kind": "equivalentCircuit",
+      "caption": "The Thévenin equivalent (12 V, 3 Ω) feeding a variable load R_L.",
+      "description": "V_th = 12 V, R_th = 3 Ω. The load R_L is varied to explore power transfer.",
+      "circuitRef": "thevenin-load",
+      "executable": false,
+      "interactive": false,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "t5-a", "kind": "nodeLabel", "label": "a", "nodeId": "a", "dx": 0, "dy": -14 },
+        { "id": "t5-b", "kind": "nodeLabel", "label": "b", "nodeId": "b", "dx": 0, "dy": -14 }
+      ],
+      "states": []
+    },
+    {
+      "id": "na-l5-t5-table",
+      "type": "table",
+      "heading": "Load variation and maximum power transfer",
+      "caption": "Load current, voltage and power for V_th = 12 V, R_th = 3 Ω.",
+      "columns": ["R_L (Ω)", "I = V_th/(R_th+R_L) (A)", "V_L = I·R_L (V)", "P = I²·R_L (W)"],
+      "rows": [
+        ["1", "3.00", "3.0", "9.0"],
+        ["3", "2.00", "6.0", "12.0"],
+        ["6", "1.33", "8.0", "10.7"],
+        ["∞ (open)", "0", "12.0", "0"]
+      ],
+      "illustrative": true
+    },
+    {
+      "id": "na-l5-w13",
+      "type": "workedExample",
+      "heading": "Worked example 13 — maximum power transfer",
+      "given": [
+        { "label": "V_th", "value": "12 V" },
+        { "label": "R_th", "value": "3 Ω" },
+        { "label": "Load", "value": "variable R_L" }
+      ],
+      "unknown": "The load that draws maximum power, and that power",
+      "method": [
+        "Load power P = I²R_L with I = V_th/(R_th + R_L).",
+        "P is maximised when R_L = R_th (maximum power transfer theorem).",
+        "With R_L = 3 Ω: I = 12/6 = 2 A, P = 2² × 3 = 12 W.",
+        "Check the table: R_L = 1 Ω gives 9 W, R_L = 6 Ω gives 10.7 W — both below 12 W."
+      ],
+      "result": "Maximum power at R_L = R_th = 3 Ω: P_max = 12 W",
+      "unitCheck": "P = I²R = A² × Ω = W ✓; P_max = V_th²/(4R_th) = 144/12 = 12 W ✓.",
+      "assumptions": ["Linear network", "R_th fixed"],
+      "limitations": ["Maximum power transfer is a matched-load condition, not an efficiency optimum."]
+    },
+    {
+      "id": "na-l5-gc1",
+      "type": "guidedCalculation",
+      "heading": "Exercise — maximum power transfer",
+      "prompt": "A network has a Thévenin equivalent of V_th in series with R_th. Find the maximum power the network can deliver to a matched load.",
+      "inputs": [
+        { "key": "vth", "label": "V_th", "value": 12, "unit": "V" },
+        { "key": "rth", "label": "R_th", "value": 3, "unit": "Ω" }
+      ],
+      "steps": [
+        "Match the load: R_L = R_th.",
+        "The matched current is I = V_th / (2·R_th).",
+        "Power P = I² · R_th = V_th² / (4·R_th)."
+      ],
+      "answer": "P_max = V_th² / (4·R_th) = 144 / 12 = 12 W.",
+      "numericAnswer": 12,
+      "toleranceValue": 0.01,
+      "answerUnit": "W",
+      "tolerance": "1%",
+      "recompute": "vth * vth / (4 * rth)"
+    },
+    {
+      "id": "na-l5-b6",
+      "type": "explanation",
+      "heading": "One network, three methods",
+      "paragraphs": [
+        "The circuit below is a single, fixed network. Read it three ways: find the node voltage by nodal analysis, find the mesh currents by mesh analysis, and collapse it to a Thévenin equivalent at the terminals n₂–g.",
+        "Each method should give a result that is consistent with the others. If they disagree, one of the calculations is wrong — that is the point of the cross-check."
+      ],
+      "keyPoints": [
+        "Same network, three interpretations",
+        "Consistency is the proof"
+      ]
+    },
+    {
+      "id": "na-l5-c1",
+      "type": "schematic",
+      "heading": "The cross-method network",
+      "kind": "circuit",
+      "caption": "One network analysed by nodal, mesh and Thévenin methods.",
+      "description": "Vs = 12 V, R1 = 3 Ω, R2 = 6 Ω, R3 = 2 Ω.",
+      "circuitRef": "cross-method",
+      "executable": true,
+      "interactive": true,
+      "viewBox": [640, 360],
+      "nodes": [],
+      "elements": [],
+      "annotations": [
+        { "id": "c1-v2", "kind": "nodeVoltage", "label": "v₂", "nodeId": "n2", "dx": 24, "dy": -6 },
+        { "id": "c1-i1", "kind": "current", "label": "I₁", "elementId": "r1" },
+        { "id": "c1-i2", "kind": "current", "label": "I₁−I₂", "elementId": "r2" },
+        { "id": "c1-i3", "kind": "current", "label": "I₂", "elementId": "r3" },
+        { "id": "c1-eq", "kind": "equation", "label": "nodal: (v₂−12)/3 + v₂/6 + v₂/2 = 0  →  v₂ = 4 V", "dx": 40, "dy": 330 }
+      ],
+      "states": [
+        { "id": "c1-s1", "label": "Nodal", "annotations": ["c1-v2", "c1-eq"], "note": "v₂ = 4 V by KCL." },
+        { "id": "c1-s2", "label": "Mesh", "annotations": ["c1-i1", "c1-i2", "c1-i3"], "note": "I₁ = 8/3 A, I₂ = 2 A." },
+        { "id": "c1-s3", "label": "Thévenin", "annotations": ["c1-v2"], "note": "V_th = v₂ = 4 V, R_th = 3 ∥ 6 ∥ 2 = 1 Ω." }
+      ]
+    },
+    {
+      "id": "na-l5-c1-table",
+      "type": "table",
+      "heading": "Consistency check",
+      "caption": "The three methods agree on the same network.",
+      "columns": ["Method", "Unknown(s)", "Result", "Cross-check"],
+      "rows": [
+        ["Nodal", "v₂", "4 V", "V_th = 4 V"],
+        ["Mesh", "I₁, I₂", "8/3 A, 2 A", "I_R1 = (12−4)/3 = 8/3 A"],
+        ["Thévenin", "V_th, R_th", "4 V, 1 Ω", "I_L = 4/(1+R_L) for any load"]
+      ],
+      "illustrative": true
+    },
+    {
+      "id": "na-l5-or1",
+      "type": "openResponse",
+      "heading": "Engineering judgement",
+      "prompt": "For the cross-method network, state which method you would choose if you only needed the current in R3, and justify your choice. Then explain a case where each of the three methods is the wrong tool.",
+      "assesses": ["na-l5-obj4"],
+      "criteria": [
+        "Chooses a method appropriate to the specific unknown (e.g. mesh for a single branch current).",
+        "Justifies the choice in terms of the number of equations and the type of sources.",
+        "Identifies that nodal is awkward with many floating voltage sources, mesh requires a planar circuit, and Thévenin only answers questions about two terminals."
+      ],
+      "minWords": 40
     },
     {
       "id": "network-analysis-dc-phase2-l5-qs1",
@@ -90,79 +802,111 @@
       "questions": [
         {
           "id": "na-l5-q1",
-          "question": "A planar circuit with three independent loops has how many mesh currents?",
+          "question": "In nodal analysis, a voltage source connected between two non-reference nodes is handled by:",
           "options": [
-            "3",
-            "2",
-            "4",
-            "1"
+            "Writing a supernode KCL plus a voltage constraint",
+            "Ignoring the source and solving the remaining nodes",
+            "Replacing the source with a resistor",
+            "Choosing the source terminal as the reference"
           ],
           "correctIndex": 0,
-          "explanation": "Mesh analysis assigns one current to each independent mesh. Three independent loops means three mesh currents.",
+          "explanation": "A floating voltage source ties two node voltages together with the constraint v₁ − v₂ = V_s, so you combine the two nodes into a supernode and write one KCL for the combined surface.",
           "hints": [
-            "One mesh current is assigned per independent loop.",
-            "The number of mesh currents equals the number of independent meshes."
+            "The source fixes the difference between two node voltages.",
+            "Combine the two nodes into one KCL surface and add the source equation."
           ],
           "misconceptions": {
-            "0": "This option is the correct answer; check the working again to see why the others are not.",
-            "1": "Two is the count for a circuit with two independent loops.",
-            "2": "Four would be the count if the circuit had four independent loops.",
-            "3": "One is the count for a single-loop circuit."
+            "1": "Ignoring a source removes its effect from the solution entirely.",
+            "2": "A voltage source has (ideally) zero resistance, not a resistance you can choose.",
+            "3": "You can always pick any reference node, but that does not make the source disappear."
           },
-          "assesses": [
-            "na-l5-obj1"
-          ]
+          "assesses": ["na-l5-obj1"],
+          "cognitiveLevel": "understanding",
+          "secondTier": "Why must a supernode have both a KCL equation and a constraint equation?"
         },
         {
           "id": "na-l5-q2",
-          "question": "A single mesh contains a 12 V source and a total resistance of 4 ohm. The mesh current is:",
+          "question": "A circuit has two meshes sharing one 6 Ω resistor. Mesh currents are I₁ = 2 A and I₂ = 1 A (both clockwise). The current through the shared resistor is:",
           "options": [
+            "1 A",
             "3 A",
-            "48 A",
-            "0.33 A",
-            "12 A"
+            "2 A",
+            "6 A"
           ],
           "correctIndex": 0,
-          "explanation": "KVL for the single mesh gives I = 12 V / 4 ohm = 3 A.",
+          "explanation": "The shared resistor carries the difference of the two mesh currents: |I₁ − I₂| = 1 A.",
           "hints": [
-            "Apply KVL around the mesh and solve for the current.",
-            "I = V / R_total = 12 / 4 = 3 A."
+            "Two mesh currents flow through a shared branch.",
+            "The branch current is the difference of the mesh currents."
           ],
           "misconceptions": {
-            "0": "This option is the correct answer; check the working again to see why the others are not.",
-            "1": "48 A comes from multiplying instead of dividing.",
-            "2": "0.33 A comes from dividing 4 by 12.",
-            "3": "12 A ignores the resistance entirely."
+            "1": "Adding the currents assumes both flow the same way through the branch, which they do not.",
+            "2": "That is only I₁, ignoring the opposite contribution of I₂.",
+            "3": "Multiplying current by resistance gives a voltage, not a current."
           },
-          "assesses": [
-            "na-l5-obj2"
-          ]
+          "assesses": ["na-l5-obj2"],
+          "cognitiveLevel": "application",
+          "secondTier": "What would the shared-branch current be if I₂ were counter-clockwise?"
         },
         {
           "id": "na-l5-q3",
-          "question": "In nodal analysis, the reference node is the node chosen as:",
+          "question": "To find R_th of a network containing an independent voltage source and an independent current source, you:",
           "options": [
-            "0 V potential",
-            "The highest potential",
-            "The node with the most branches",
-            "The source positive terminal"
+            "Short the voltage source and open the current source",
+            "Open both sources",
+            "Short both sources",
+            "Leave both sources active"
           ],
           "correctIndex": 0,
-          "explanation": "Nodal analysis takes one node as the reference and assigns it 0 V. Every other node voltage is then measured relative to it, which reduces the number of simultaneous equations by one.",
+          "explanation": "Deactivating an independent voltage source means shorting it, and deactivating an independent current source means opening it.",
           "hints": [
-            "Nodal analysis is stated in terms of node voltages relative to a chosen reference.",
-            "What potential is assigned to the reference node?"
+            "Each source type is deactivated in a different way.",
+            "A voltage source has zero resistance when deactivated; a current source has infinite resistance."
           ],
           "misconceptions": {
-            "0": "This option is the correct answer; check the working again to see why the others are not.",
-            "1": "The reference node can be any node, but its potential is set to zero by definition.",
-            "2": "The number of branches at a node does not determine the reference.",
-            "3": "The source positive terminal is often a convenient choice, but it is not the definition."
+            "1": "Opening a voltage source would leave the circuit broken.",
+            "2": "Shorting a current source is meaningless for an ideal source.",
+            "3": "Keeping sources active would give a result that depends on the sources, not R_th."
           },
-          "assesses": [
-            "na-l5-obj3"
-          ]
+          "assesses": ["na-l5-obj3"],
+          "cognitiveLevel": "understanding",
+          "secondTier": "Why must a dependent source be treated differently when finding R_th?"
+        },
+        {
+          "id": "na-l5-q4",
+          "question": "The Thévenin equivalent of the cross-method network (Vs = 12 V, R1 = 3 Ω, R2 = 6 Ω, R3 = 2 Ω) at n₂–g has:",
+          "options": [
+            "V_th = 4 V and R_th = 1 Ω",
+            "V_th = 12 V and R_th = 11 Ω",
+            "V_th = 4 V and R_th = 11 Ω",
+            "V_th = 12 V and R_th = 1 Ω"
+          ],
+          "correctIndex": 0,
+          "explanation": "V_th is the open-circuit node voltage v₂ = 4 V. R_th is the parallel combination of R1, R2 and R3 with the source shorted: 3 ∥ 6 ∥ 2 = 1 Ω.",
+          "hints": [
+            "V_th equals the node voltage v₂, found by nodal analysis.",
+            "R_th is the parallel combination of all three resistors with the source shorted."
+          ],
+          "misconceptions": {
+            "1": "12 V is the source voltage, not the divided node voltage; 11 Ω is the series sum.",
+            "2": "11 Ω is the series sum, but the resistors are in parallel once the source is shorted.",
+            "3": "V_th is not the full source voltage because R1 drops 8 V."
+          },
+          "assesses": ["na-l5-obj3", "na-l5-obj4"],
+          "cognitiveLevel": "analysis",
+          "secondTier": "How would you confirm this Thévenin equivalent using nodal analysis independently?"
         }
+      ]
+    },
+    {
+      "id": "network-analysis-dc-phase2-l5-mis1",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        { "claim": "Nodal and mesh analysis are interchangeable but always equally easy.", "correction": "Nodal analysis is easier when current sources dominate; mesh analysis is easier when voltage sources dominate and the circuit is planar. Mesh analysis does not apply to non-planar circuits." },
+        { "claim": "A deactivated voltage source becomes an open circuit.", "correction": "A deactivated voltage source becomes a short circuit (zero volts, zero resistance). A deactivated current source becomes an open circuit." },
+        { "claim": "The Thévenin resistance can be found by deactivating dependent sources too.", "correction": "Dependent sources must remain active when finding R_th; use a test source at the terminals instead." },
+        { "claim": "A shared resistor carries the sum of two mesh currents.", "correction": "It carries their difference, because the two mesh currents oppose each other through the shared branch." }
       ]
     },
     {
@@ -170,10 +914,15 @@
       "type": "summary",
       "heading": "Summary",
       "points": [
-        "Key concepts covered",
-        "Apply to problems"
+        "Nodal analysis applies KCL at every node but the reference, treating node voltages as unknowns.",
+        "Mesh analysis applies KVL around every independent mesh, treating mesh currents as unknowns.",
+        "A floating voltage source creates a supernode; a shared current source creates a supermesh.",
+        "Thévenin's theorem reduces any linear two-terminal network to V_th in series with R_th.",
+        "V_th is the open-circuit voltage; R_th is found by deactivating independent sources (dependent sources stay active).",
+        "The same network can be solved by different methods, and the results must agree."
       ],
       "nextSteps": [
+        "Apply the three methods to unfamiliar circuits in the assessment lesson.",
         "Continue to Module 3: Diode Characteristics and Resistance."
       ]
     },
@@ -182,6 +931,15 @@
       "type": "references",
       "heading": "References",
       "items": [
+        {
+          "author": "Irwin, J. D. and Nelms, B. M.",
+          "title": "Basic Engineering Circuit Analysis",
+          "edition": "12th edition",
+          "publisher": "Wiley",
+          "access": "library",
+          "verified": "title-verified",
+          "note": "Standard treatment of nodal analysis, mesh analysis, supernodes, supermeshes and Thévenin's theorem."
+        },
         {
           "author": "Boylestad, R. L.",
           "title": "Introductory Circuit Analysis",
@@ -202,74 +960,96 @@
       ]
     },
     {
-      "id": "network-analysis-dc-phase2-l5-m1",
-      "type": "misconceptions",
-      "heading": "Common misconceptions",
-      "items": [
-        {
-          "claim": "Current is used up",
-          "correction": "Charge is conserved"
-        }
-      ]
-    },
-    {
-      "id": "network-analysis-dc-phase2-l5-p1",
-      "type": "practical",
-      "objective": "Practice application",
-      "steps": [
-        "Apply method",
-        "Verify units"
-      ],
-      "safety": []
-    },
-    {
-      "id": "network-analysis-dc-phase2-l5-or1",
-      "type": "openResponse",
-      "heading": "Reflection",
-      "prompt": "Explain why units and assumptions matter in circuit analysis.",
-      "assesses": [
-        "na-l5-obj1"
-      ],
-      "criteria": [
-        "Uses correct terminology",
-        "References units/assumptions"
-      ],
-      "minWords": 20
-    },
-    {
       "id": "network-analysis-dc-phase2-l5-ce1",
       "type": "competencyEvidence",
       "heading": "Competency evidence",
       "items": [
         {
-          "competencyId": "C1.2",
-          "objectiveIds": [
-            "na-l5-obj1",
-            "na-l5-obj2"
-          ],
+          "competencyId": "C1.4",
+          "objectiveIds": ["na-l5-obj1", "na-l5-obj2"],
           "evidenceType": "knowledge",
-          "note": "Worked calculations with correct units, stated assumptions and a unit check."
+          "note": "Worked nodal and mesh calculations with correct units and stated assumptions."
         },
         {
-          "competencyId": "C1.6",
-          "objectiveIds": [
-            "na-l5-obj3"
-          ],
-          "evidenceType": "simulated",
-          "note": "Guided laboratory investigation comparing theoretical and measured results."
+          "competencyId": "C1.4",
+          "objectiveIds": ["na-l5-obj3"],
+          "evidenceType": "knowledge",
+          "note": "Thévenin equivalent derivations, verified against the solver."
+        },
+        {
+          "competencyId": "C8.2",
+          "objectiveIds": ["na-l5-obj4"],
+          "evidenceType": "knowledge",
+          "note": "Justified choice of analysis method and cross-method consistency check."
         }
       ]
     }
   ],
-  "assessment": {
-    "objectives": [
-      "na-l5-obj1",
-      "na-l5-obj2",
-      "na-l5-obj3"
-    ],
-    "passThreshold": 0.7
-  },
+  "experiences": [
+    {
+      "id": "na-l5-exp1",
+      "mode": "concept",
+      "title": "Three ways to read a network",
+      "purpose": "Establish that a circuit diagram is the source of truth and that nodal, mesh and Thévenin are three readings of the same drawing.",
+      "blockIds": ["na-l5-b1", "na-l5-b2"]
+    },
+    {
+      "id": "na-l5-exp2",
+      "mode": "worked-problem",
+      "title": "Nodal analysis",
+      "purpose": "Learn KCL on node voltages, from a single node to a full simultaneous-equation system.",
+      "learnerTask": "Step through each circuit's annotation states, then follow the worked calculation and check it against the diagram.",
+      "blockIds": ["na-l5-b3", "na-l5-n1", "na-l5-w1", "na-l5-n2", "na-l5-w2", "na-l5-n3", "na-l5-w3", "na-l5-n4", "na-l5-w4"]
+    },
+    {
+      "id": "na-l5-exp3",
+      "mode": "worked-problem",
+      "title": "Mesh analysis",
+      "purpose": "Learn KVL on mesh currents, including shared resistors and supermeshes.",
+      "learnerTask": "Trace the mesh currents on each diagram and verify that each KVL equation matches the annotated currents.",
+      "blockIds": ["na-l5-b4", "na-l5-m1", "na-l5-w5", "na-l5-m2", "na-l5-w6", "na-l5-m3", "na-l5-w7", "na-l5-m4", "na-l5-w8"]
+    },
+    {
+      "id": "na-l5-exp4",
+      "mode": "worked-problem",
+      "title": "Thévenin's theorem",
+      "purpose": "Reduce two-terminal networks to V_th and R_th, including dependent sources and load variation.",
+      "learnerTask": "For each example, identify V_th and R_th on the diagram before reading the calculation.",
+      "blockIds": ["na-l5-b5", "na-l5-t1", "na-l5-w9", "na-l5-t2", "na-l5-w10", "na-l5-t3", "na-l5-w11", "na-l5-t4", "na-l5-w12", "na-l5-t5", "na-l5-t5-table", "na-l5-w13", "na-l5-gc1"]
+    },
+    {
+      "id": "na-l5-exp5",
+      "mode": "derivation",
+      "title": "One network, three methods",
+      "purpose": "Solve the same network three ways and confirm the results agree.",
+      "learnerTask": "Switch the schematic between its nodal, mesh and Thévenin states and confirm each result is consistent.",
+      "blockIds": ["na-l5-b6", "na-l5-c1", "na-l5-c1-table"]
+    },
+    {
+      "id": "na-l5-exp6",
+      "mode": "assessment",
+      "title": "Check your understanding",
+      "purpose": "Demonstrate that you can choose and apply the right method and justify the choice.",
+      "blockIds": ["network-analysis-dc-phase2-l5-qs1", "na-l5-or1", "network-analysis-dc-phase2-l5-mis1"]
+    },
+    {
+      "id": "na-l5-exp7",
+      "mode": "competency",
+      "title": "Consolidate and evidence",
+      "purpose": "Review what the lesson evidenced and where it leads next.",
+      "blockIds": ["network-analysis-dc-phase2-l5-s1", "network-analysis-dc-phase2-l5-r1", "network-analysis-dc-phase2-l5-ce1"]
+    }
+  ],
   "references": [
+    {
+      "author": "Irwin, J. D. and Nelms, B. M.",
+      "title": "Basic Engineering Circuit Analysis",
+      "edition": "12th edition",
+      "publisher": "Wiley",
+      "access": "library",
+      "verified": "title-verified",
+      "note": "Standard treatment of nodal analysis, mesh analysis, supernodes, supermeshes and Thévenin's theorem."
+    },
     {
       "author": "Boylestad, R. L.",
       "title": "Introductory Circuit Analysis",
@@ -293,31 +1073,37 @@
     "sourceLessonId": "vector-phase2-pilot",
     "migratedAt": "2026-11-12",
     "requiresReview": true,
-    "note": "Derived from university Electronics materials (Electronics_L1/L2, lab guides) with validation and provenance. Lesson network-analysis-dc-phase2-l5."
+    "note": "Rebuilt as a diagram-first benchmark section for the Circuit Analysis course. Circuit diagrams are structured data (content/lessons) referencing canonical circuits in src/engineering/circuits.ts, and every numerical result is solver-verified by tests/schematic.test.ts.",
+    "synthesis": [
+      "Worked examples authored as original Vector synthesis, each tied to a structured circuit whose values are validated by the MNA solver.",
+      "Cross-method comparison demonstrating nodal, mesh and Thévenin agreement on one network."
+    ]
   },
   "review": {
     "reviewer": "unreviewed",
     "reviewDate": "2026-11-12",
-    "reviewVersion": "2.0.0",
+    "reviewVersion": "3.0.0",
     "status": "unreviewed"
   },
   "integrity": {
     "establishedPrinciples": [
-      "Ohm's law for ohmic elements",
-      "KCL and KVL (conservation laws)",
-      "Superposition for linear circuits",
-      "Thevenin/Norton theorems"
+      "Kirchhoff's current law (charge conservation)",
+      "Kirchhoff's voltage law (energy conservation)",
+      "Thévenin's theorem for linear networks",
+      "Maximum power transfer at R_L = R_th"
     ],
     "educationalModels": [
-      "Resistors modeled as linear elements",
-      "Sources ideal unless stated"
+      "Resistors modelled as linear elements",
+      "Independent sources ideal unless stated",
+      "Dependent source example presented as an explanatory illustration (not an executable model)"
     ],
     "illustrativeData": [
-      "Values chosen for educational clarity"
+      "Component values chosen for educational clarity and verified against the solver",
+      "Load-variation table computed from the Thévenin equivalent"
     ],
     "manufacturerData": [],
     "engineeringRequirements": [
-      "Follow safe practice in laboratory work"
+      "The distinction between an executable circuit model and an explanatory illustration is preserved on screen"
     ]
   }
 }

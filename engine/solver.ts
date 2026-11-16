@@ -96,6 +96,29 @@ export function solveCircuit(circuit: RuntimeCircuit, opts: SolveOptions): Solve
       if (rInt <= 0) { uf.union(comp.nodes[0], internalNode); } else { batteryResistors.push({ id: `__batr_${comp.id}`, a: comp.nodes[0], b: internalNode, r: rInt }); }
       vsources.push({ id: comp.id, a: internalNode, b: comp.nodes[1], value: v });
     }
+    // Ideal independent voltage sources (no internal resistance). The positive
+    // terminal is nodes[0], so V[nodes[0]] − V[nodes[1]] = voltage.
+    for (const comp of circuit.components) {
+      if (comp.type !== "voltageSource") continue;
+      const st = comp.state as Record<string, unknown>;
+      if (st.removed === true || st.open === true) continue;
+      const voltage = isNum(comp.params.voltage) ? (comp.params.voltage as number) : 0;
+      const reversed = comp.params.reversed === true;
+      const v = reversed ? -voltage : voltage;
+      vsources.push({ id: comp.id, a: comp.nodes[0], b: comp.nodes[1], value: v });
+    }
+  }
+
+  // Independent current sources. The arrow points from nodes[0] to nodes[1]:
+  // the source injects `current` into nodes[1] and extracts it from nodes[0].
+  const isources: Array<{ id: string; a: string; b: string; value: number }> = [];
+  for (const comp of circuit.components) {
+    if (comp.type !== "currentSource") continue;
+    const st = comp.state as Record<string, unknown>;
+    if (st.removed === true || st.open === true) continue;
+    const current = isNum(comp.params.current) ? (comp.params.current as number) : 0;
+    if (current === 0) continue;
+    isources.push({ id: comp.id, a: comp.nodes[0], b: comp.nodes[1], value: current });
   }
 
   // test source for resistance measurement
@@ -167,6 +190,7 @@ export function solveCircuit(circuit: RuntimeCircuit, opts: SolveOptions): Solve
   };
   for (const res of resistors) link(res.a, res.b);
   for (const vs of vsources) link(vs.a, vs.b);
+  for (const is of isources) link(is.a, is.b);
   const anchored = new Set<string>([groundRoot]);
   const queue: string[] = [groundRoot];
   while (queue.length > 0) {
@@ -239,6 +263,16 @@ export function solveCircuit(circuit: RuntimeCircuit, opts: SolveOptions): Solve
     if (ib >= 0) A[ib][row] -= 1;
     b[row] = vs.value;
   });
+
+  // stamp independent current sources into the KCL right-hand side.
+  // An ideal current source does not contribute to the conductance matrix:
+  // it only injects/extracts a fixed current at its two terminals.
+  for (const is of isources) {
+    const ia = nodeIndex(is.a);
+    const ib = nodeIndex(is.b);
+    if (ia >= 0) b[ia] -= is.value; // current leaves node a
+    if (ib >= 0) b[ib] += is.value; // current enters node b
+  }
 
   // solve
   const sol = solveLinear(A, b);

@@ -1517,6 +1517,84 @@ body::after {
   .circuit-block .experiment-readouts { grid-template-columns: 1fr 1fr; }
 }
 
+/* ------------------------------------------------------------------ */
+/* Engineering schematic (`schematic` block)                           */
+/* ------------------------------------------------------------------ */
+.schematic {
+  margin: 16px 0;
+}
+.schematic h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.schematic-canvas {
+  background:
+    linear-gradient(rgba(96, 165, 250, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 165, 250, 0.04) 1px, transparent 1px),
+    var(--graphite-950);
+  background-size: 22px 22px;
+  border: 1px solid var(--graphite-800);
+  border-radius: var(--panel-radius);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.schematic-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+}
+.schematic-states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.schematic-state {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--graphite-800);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+}
+.schematic-state:hover {
+  background: #f1f5f9;
+}
+.schematic-state.is-active {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #ffffff;
+}
+.schematic-state-note {
+  margin: 8px 0 0;
+  min-height: 1em;
+}
+.schematic-badge {
+  margin-top: 8px;
+}
+.schematic figcaption {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+.schematic figcaption strong {
+  display: block;
+  color: var(--graphite-800);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+@media (max-width: 420px) {
+  .schematic-svg { max-height: 300px; }
+}
+
+
 /* Lesson metadata collapsible (objectives, integrity record) below a journey */
 .lesson-meta {
   border: 1px solid #e2e8f0;

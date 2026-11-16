@@ -88,4 +88,38 @@ describe("solver", () => {
     expect(res.ok).toBe(true);
     expect(res.nodeVoltages["n1"]).toBeLessThan(0);
   });
+
+  it("ideal voltage source sets node voltage directly", () => {
+    const c = C(["n0", "n1"], [
+      { id: "vs", type: "voltageSource", label: "Vs", nodes: ["n1", "n0"], params: { voltage: 12 } },
+      { id: "r", type: "resistor", label: "R", nodes: ["n1", "n0"], params: { resistance: 3 } },
+    ]);
+    const res = solveCircuit(c, { sourcesEnabled: true });
+    expect(res.ok).toBe(true);
+    expect(res.nodeVoltages["n1"]).toBeCloseTo(12, 6);
+    expect(res.resistorCurrents["r"]).toBeCloseTo(4, 6);
+  });
+
+  it("current source feeding a resistor (arrow ground→node)", () => {
+    // 2 A injected into n1, single 4 Ω resistor to ground: V = I·R = 8 V.
+    const c = C(["n0", "n1"], [
+      { id: "is", type: "currentSource", label: "Is", nodes: ["n0", "n1"], params: { current: 2 } },
+      { id: "r", type: "resistor", label: "R", nodes: ["n1", "n0"], params: { resistance: 4 } },
+    ]);
+    const res = solveCircuit(c, { sourcesEnabled: true });
+    expect(res.ok).toBe(true);
+    expect(res.nodeVoltages["n1"]).toBeCloseTo(8, 6);
+    expect(res.resistorCurrents["r"]).toBeCloseTo(2, 6);
+  });
+
+  it("current source reversed (arrow node→ground)", () => {
+    // Arrow n1→n0 means the source draws 2 A out of n1: V = −8 V.
+    const c = C(["n0", "n1"], [
+      { id: "is", type: "currentSource", label: "Is", nodes: ["n1", "n0"], params: { current: 2 } },
+      { id: "r", type: "resistor", label: "R", nodes: ["n1", "n0"], params: { resistance: 4 } },
+    ]);
+    const res = solveCircuit(c, { sourcesEnabled: true });
+    expect(res.ok).toBe(true);
+    expect(res.nodeVoltages["n1"]).toBeCloseTo(-8, 6);
+  });
 });

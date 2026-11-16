@@ -382,7 +382,7 @@ async function main() {
 
     // G. Conditional quality (recommended but not required)
     const objectiveText = doc.objectives.map((o) => o.statement).join(" ").toLowerCase();
-    if (/circuit|system|process|network|flow|path|loop/.test(objectiveText) && !types.has("diagram")) {
+    if (/circuit|system|process|network|flow|path|loop/.test(objectiveText) && !types.has("diagram") && !types.has("schematic")) {
       warnings.push(`document ${doc.id}: objectives mention a circuit/system/process but no diagram is present (recommended)`);
     }
     if (types.has("equation") && !types.has("terminology")) {
