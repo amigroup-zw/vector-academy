@@ -43,19 +43,64 @@ export const TerminologyBlockSchema = z.object({
   ).min(1),
 });
 
+/**
+ * One symbol in a "Where:" list: the symbol, what it names and its SI unit.
+ * This separates the mathematical expression from the definition of each
+ * variable, so the renderer can typeset both independently and no symbol is
+ * ever shown without its meaning or unit.
+ */
+export const MathVariableSchema = z.object({
+  /** LaTeX for the symbol, e.g. "V", "W", "Q", "R_1", "\\rho". */
+  symbol: z.string().min(1),
+  /** Plain-language name, e.g. "voltage", "energy transferred". */
+  name: z.string().min(1),
+  /** SI unit (rendered as-is), e.g. "V", "J", "C", "Ω". */
+  unit: z.string().optional(),
+});
+
 export const EquationBlockSchema = z.object({
   ...base,
   type: z.literal("equation"),
   heading: z.string().optional(),
+  /**
+   * Legacy comma-separated symbol list (e.g. "V, W, Q"). Used as a fallback
+   * for the "Where:" list when `variables` is absent.
+   */
   symbol: z.string().min(1),
+  /**
+   * The governing relationship as ASCII mathematics (e.g. "V = W / Q"). This
+   * remains the single source of truth for the relationship; `latex` is an
+   * optional typesetting override, not a replacement.
+   */
   expression: z.string().min(1),
+  /** SI units, comma-separated and aligned with `symbol` (legacy fallback). */
   unit: z.string().optional(),
   description: z.string().optional(),
   assumptions: z.array(z.string()).default([]),
   kind: z.enum(["definition", "relationship", "derivation", "approximation"]).default("relationship"),
   /** Optional step-by-step derivation lines shown when expanded. */
   steps: z.array(z.string()).optional(),
+  /**
+   * Exact LaTeX for the display equation. When present it is rendered
+   * verbatim (typeset with KaTeX); when absent the renderer derives LaTeX from
+   * `expression` using the ASCII→LaTeX converter. Content authors use this to
+   * express exactly the form they intend (fractions, sub/superscripts, Greek).
+   */
+  latex: z.string().optional(),
+  /**
+   * Structured variable definitions ("Where:" list). Each item pairs a symbol,
+   * its name and its unit. When absent the renderer derives a list from the
+   * legacy `symbol`/`unit` fields.
+   */
+  variables: z.array(MathVariableSchema).optional(),
+  /**
+   * Equivalent or related forms shown below the main equation, e.g. the
+   * rearrangements "W = QV" or "I = V/R". Each string is LaTeX.
+   */
+  related: z.array(z.string()).optional(),
 });
+
+export type MathVariable = z.infer<typeof MathVariableSchema>;
 
 export const DiagramKindSchema = z.enum([
   "solar-geometry",

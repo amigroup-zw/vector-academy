@@ -16,6 +16,7 @@ import { canSee } from "../data/visibility";
 import { renderCircuitBlock, activateCircuitBlock } from "./circuitBlock";
 import { renderSchematic, activateSchematic } from "./schematic";
 import { pvFigureSvg } from "./pvFigures";
+import { typesetDisplay, typesetInline, asciiToLatex, richText } from "./math";
 
 /**
  * Resolves a laboratory identifier to the route that opens it.
@@ -77,7 +78,7 @@ function diagramSvg(block: DiagramBlock): string {
               <stop offset="0%" stop-color="#3b1d5e" />
               <stop offset="18%" stop-color="#2b4fb8" />
               <stop offset="34%" stop-color="#2f9fd6" />
-              <stop offset="52%" stop-color="#3fbf7a" />
+              <stop offset="52%" stop-color="#16a34a" />
               <stop offset="70%" stop-color="#e0c23c" />
               <stop offset="86%" stop-color="#e07a2a" />
               <stop offset="100%" stop-color="#a8322a" />
@@ -90,11 +91,11 @@ function diagramSvg(block: DiagramBlock): string {
           <line x1="300" y1="110" x2="300" y2="215" stroke="var(--signal-amber)" stroke-width="2" stroke-dasharray="5 4" />
           <text x="300" y="232" text-anchor="middle" fill="var(--signal-amber)" font-size="12">silicon band gap cut-off (E ≥ 1.12 eV)</text>
           <rect x="60" y="110" width="240" height="90" fill="rgba(0,166,199,0.10)" stroke="var(--cyan)" rx="4" />
-          <text x="180" y="150" text-anchor="middle" fill="#dbe6ee" font-size="12">usable band</text>
+          <text x="180" y="150" text-anchor="middle" fill="#172331" font-size="12">usable band</text>
           <text x="180" y="168" text-anchor="middle" fill="var(--slate-400)" font-size="11">photons above the gap</text>
           <text x="180" y="184" text-anchor="middle" fill="var(--slate-400)" font-size="11">create electron–hole pairs</text>
           <rect x="330" y="110" width="250" height="90" fill="rgba(242,169,0,0.08)" stroke="var(--signal-amber)" rx="4" />
-          <text x="455" y="150" text-anchor="middle" fill="#e8dcc0" font-size="12">long-wave tail</text>
+          <text x="455" y="150" text-anchor="middle" fill="#78350f" font-size="12">long-wave tail</text>
           <text x="455" y="168" text-anchor="middle" fill="var(--slate-400)" font-size="11">below the gap: reflected or</text>
           <text x="455" y="184" text-anchor="middle" fill="var(--slate-400)" font-size="11">transmitted, no useful pair</text>
         </svg>`;
@@ -111,8 +112,8 @@ function diagramSvg(block: DiagramBlock): string {
             <line x1="124" y1="136" x2="560" y2="140" />
             <line x1="124" y1="150" x2="560" y2="160" />
           </g>
-          <text x="330" y="88" fill="#dbe6ee" font-size="11">short wavelengths: Rayleigh scattering (blue sky)</text>
-          <text x="330" y="178" fill="#dbe6ee" font-size="11">longer wavelengths: water vapour and aerosol absorption</text>
+          <text x="330" y="88" fill="#172331" font-size="11">short wavelengths: Rayleigh scattering (blue sky)</text>
+          <text x="330" y="178" fill="#172331" font-size="11">longer wavelengths: water vapour and aerosol absorption</text>
           <line x1="300" y1="215" x2="560" y2="215" stroke="var(--schematic-wire, #93a3b8)" stroke-width="3" />
           <text x="430" y="236" text-anchor="middle" fill="var(--slate-400)" font-size="11">ground</text>
         </svg>`;
@@ -159,7 +160,7 @@ function diagramSvg(block: DiagramBlock): string {
                 ${i < 4 ? `<path d="M ${x + 118} 93 L ${x + 138} 93" stroke="var(--slate-600)" stroke-width="2" marker-end="none"/>` : ""}`;
             })
             .join("")}
-          <text x="360" y="26" text-anchor="middle" fill="#dbe6ee" font-size="12">Every box is a loss with its own physics</text>
+          <text x="360" y="26" text-anchor="middle" fill="#172331" font-size="12">Every box is a loss with its own physics</text>
           <text x="360" y="168" text-anchor="middle" fill="var(--slate-400)" font-size="11">clipping, availability, grid constraints and temperature also bound the delivered energy</text>
           <text x="360" y="192" text-anchor="middle" fill="var(--slate-400)" font-size="11">a defensible estimate states the loss schedule and the resource data source</text>
         </svg>`;
@@ -171,7 +172,7 @@ function diagramSvg(block: DiagramBlock): string {
               <polygon points="0 0, 8 3, 0 6" fill="var(--signal-amber)" />
             </marker>
             <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-              <polygon points="0 0, 8 3, 0 6" fill="#3fbf7a" />
+              <polygon points="0 0, 8 3, 0 6" fill="#16a34a" />
             </marker>
           </defs>
 
@@ -189,12 +190,12 @@ function diagramSvg(block: DiagramBlock): string {
 
           <!-- Charge moving from high to low potential -->
           <path d="M156 80 L484 80" stroke="var(--slate-500)" stroke-width="2" stroke-dasharray="6,4" />
-          <circle cx="320" cy="80" r="12" fill="rgba(63,191,122,0.2)" stroke="#3fbf7a" stroke-width="2" />
-          <text x="320" y="84" text-anchor="middle" fill="#9fe3b8" font-size="11" font-weight="600">q</text>
-          <path d="M156 80 L484 80" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-green)" fill="none" />
+          <circle cx="320" cy="80" r="12" fill="rgba(63,191,122,0.2)" stroke="#16a34a" stroke-width="2" />
+          <text x="320" y="84" text-anchor="middle" fill="#15803d" font-size="11" font-weight="600">q</text>
+          <path d="M156 80 L484 80" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-green)" fill="none" />
 
           <!-- Energy transfer label -->
-          <text x="320" y="60" text-anchor="middle" fill="#9fe3b8" font-size="11" font-weight="600">Energy transferred: W = q × V</text>
+          <text x="320" y="60" text-anchor="middle" fill="#15803d" font-size="11" font-weight="600">Energy transferred: W = q × V</text>
           <text x="320" y="130" text-anchor="middle" fill="var(--slate-400)" font-size="10">Charge q moves from high to low potential, transferring energy W</text>
 
           <!-- Voltage as difference -->
@@ -207,7 +208,7 @@ function diagramSvg(block: DiagramBlock): string {
           <!-- Bottom explanation -->
           <text x="320" y="240" text-anchor="middle" fill="var(--slate-400)" font-size="10">Voltage is not a substance that flows. It is the energy per unit charge (J/C) available</text>
           <text x="320" y="254" text-anchor="middle" fill="var(--slate-400)" font-size="10">to move charge between two points. Current is the flow of charge; voltage is what drives it.</text>
-          <text x="320" y="272" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="600">Conventional current (positive charge flow) points from + to −, opposite to electron drift.</text>
+          <text x="320" y="272" text-anchor="middle" fill="#b91c1c" font-size="10" font-weight="600">Conventional current (positive charge flow) points from + to −, opposite to electron drift.</text>
         </svg>`;
 
     case "superposition-network":
@@ -215,10 +216,10 @@ function diagramSvg(block: DiagramBlock): string {
         <svg viewBox="0 0 640 340" role="img" aria-label="Superposition: original circuit (left), V2 deactivated (centre), V1 deactivated (right)">
           <defs>
             <marker id="arrow-grn" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-              <polygon points="0 0, 8 3, 0 6" fill="#3fbf7a" />
+              <polygon points="0 0, 8 3, 0 6" fill="#16a34a" />
             </marker>
             <marker id="arrow-gry" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-              <polygon points="0 0, 8 3, 0 6" fill="#94a3b8" />
+              <polygon points="0 0, 8 3, 0 6" fill="#475569" />
             </marker>
           </defs>
 
@@ -273,8 +274,8 @@ function diagramSvg(block: DiagramBlock): string {
           <line x1="45" y1="180" x2="150" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- Current arrow (R2, downward) -->
-          <path d="M160 105 L160 140" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-grn)" />
-          <text x="145" y="125" fill="#9fe3b8" font-size="9" font-weight="600">I_R2</text>
+          <path d="M160 105 L160 140" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-grn)" />
+          <text x="145" y="125" fill="#15803d" font-size="9" font-weight="600">I_R2</text>
 
           <!-- DIVIDER -->
           <line x1="320" y1="15" x2="320" y2="330" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4" />
@@ -318,9 +319,9 @@ function diagramSvg(block: DiagramBlock): string {
 
           <!-- V2 shorted (replaced by wire) -->
           <line x1="580" y1="60" x2="580" y2="70" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
-          <line x1="575" y1="70" x2="585" y2="70" stroke="#3fbf7a" stroke-width="3" />
-          <line x1="570" y1="75" x2="590" y2="75" stroke="#3fbf7a" stroke-width="3" />
-          <text x="580" y="92" text-anchor="middle" fill="#9fe3b8" font-size="9">V2 → short</text>
+          <line x1="575" y1="70" x2="585" y2="70" stroke="#16a34a" stroke-width="3" />
+          <line x1="570" y1="75" x2="590" y2="75" stroke="#16a34a" stroke-width="3" />
+          <text x="580" y="92" text-anchor="middle" fill="#15803d" font-size="9">V2 → short</text>
           <line x1="580" y1="95" x2="580" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
           <line x1="580" y1="180" x2="490" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
@@ -329,11 +330,11 @@ function diagramSvg(block: DiagramBlock): string {
           <line x1="365" y1="180" x2="470" y2="180" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- Current arrow (R2, downward) -->
-          <path d="M480 105 L480 140" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-grn)" />
-          <text x="465" y="125" fill="#9fe3b8" font-size="9" font-weight="600">0.8 A</text>
+          <path d="M480 105 L480 140" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-grn)" />
+          <text x="465" y="125" fill="#15803d" font-size="9" font-weight="600">0.8 A</text>
 
           <!-- Result label -->
-          <text x="480" y="210" text-anchor="middle" fill="#9fe3b8" font-size="10" font-weight="600">I_R2(V1) = 0.8 A</text>
+          <text x="480" y="210" text-anchor="middle" fill="#15803d" font-size="10" font-weight="600">I_R2(V1) = 0.8 A</text>
           <text x="480" y="224" text-anchor="middle" fill="var(--slate-400)" font-size="9">R2 || R3 = 2 Ω; total = 5 Ω; I = 2.4 A; divider → 0.8 A</text>
 
           <!-- PANEL 3: V1 deactivated (shorted) -->
@@ -342,9 +343,9 @@ function diagramSvg(block: DiagramBlock): string {
 
           <!-- V1 shorted (replaced by wire) -->
           <rect x="350" y="275" width="30" height="20" rx="2" fill="var(--surface-inset)" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
-          <line x1="360" y1="285" x2="370" y2="285" stroke="#3fbf7a" stroke-width="3" />
-          <line x1="355" y1="290" x2="375" y2="290" stroke="#3fbf7a" stroke-width="3" />
-          <text x="365" y="310" text-anchor="middle" fill="#9fe3b8" font-size="9">V1 → short</text>
+          <line x1="360" y1="285" x2="370" y2="285" stroke="#16a34a" stroke-width="3" />
+          <line x1="355" y1="290" x2="375" y2="290" stroke="#16a34a" stroke-width="3" />
+          <text x="365" y="310" text-anchor="middle" fill="#15803d" font-size="9">V1 → short</text>
 
           <!-- R1 (top left, connected to shorted V1) -->
           <line x1="380" y1="275" x2="380" y2="260" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
@@ -387,17 +388,17 @@ function diagramSvg(block: DiagramBlock): string {
           <line x1="365" y1="285" x2="365" y2="395" stroke="var(--schematic-wire, #93a3b8)" stroke-width="1.5" />
 
           <!-- Current arrow (R2, downward) -->
-          <path d="M480 320 L480 355" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-grn)" />
-          <text x="465" y="340" fill="#9fe3b8" font-size="9" font-weight="600">0.4 A</text>
+          <path d="M480 320 L480 355" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-grn)" />
+          <text x="465" y="340" fill="#15803d" font-size="9" font-weight="600">0.4 A</text>
 
           <!-- Result label -->
-          <text x="480" y="415" text-anchor="middle" fill="#9fe3b8" font-size="10" font-weight="600">I_R2(V2) = 0.4 A</text>
+          <text x="480" y="415" text-anchor="middle" fill="#15803d" font-size="10" font-weight="600">I_R2(V2) = 0.4 A</text>
           <text x="480" y="429" text-anchor="middle" fill="var(--slate-400)" font-size="9">R2 || R1 = 2 Ω; total = 5 Ω; I = 1.2 A; divider → 0.4 A</text>
 
           <!-- Superposition result -->
           <text x="320" y="300" text-anchor="middle" fill="var(--schematic-label, #e2e8f0)" font-size="12" font-weight="600">Superposition: I_R2 = 0.8 + 0.4 = 1.2 A</text>
           <text x="320" y="316" text-anchor="middle" fill="var(--slate-400)" font-size="10">Independent check (nodal): KCL at A: (12-V_A)/3 + (6-V_A)/3 = V_A/6</text>
-          <text x="320" y="330" text-anchor="middle" fill="#9fe3b8" font-size="10" font-weight="600">Solving: 36 - 4V_A = V_A, so V_A = 7.2 V, I_R2 = 7.2/6 = 1.2 A. Verified.</text>
+          <text x="320" y="330" text-anchor="middle" fill="#15803d" font-size="10" font-weight="600">Solving: 36 - 4V_A = V_A, so V_A = 7.2 V, I_R2 = 7.2/6 = 1.2 A. Verified.</text>
         </svg>`;
 
     case "safe-isolation-sequence":
@@ -426,16 +427,16 @@ function diagramSvg(block: DiagramBlock): string {
           <path d="M320 160 L320 175" stroke="var(--slate-500)" stroke-width="2" marker-end="url(#arrow-down)" />
 
           <!-- Step 3: Secure -->
-          <rect x="220" y="175" width="200" height="45" rx="8" fill="rgba(63,191,122,0.12)" stroke="#3fbf7a" stroke-width="2" />
-          <text x="320" y="195" text-anchor="middle" fill="#9fe3b8" font-size="12" font-weight="600">3. SECURE</text>
+          <rect x="220" y="175" width="200" height="45" rx="8" fill="rgba(63,191,122,0.12)" stroke="#16a34a" stroke-width="2" />
+          <text x="320" y="195" text-anchor="middle" fill="#15803d" font-size="12" font-weight="600">3. SECURE</text>
           <text x="320" y="212" text-anchor="middle" fill="var(--slate-400)" font-size="9">Lock, tag, or otherwise secure the isolation</text>
           <path d="M320 220 L320 235" stroke="var(--slate-500)" stroke-width="2" marker-end="url(#arrow-down)" />
 
           <!-- Step 4: Verify (highlighted) -->
           <rect x="200" y="235" width="240" height="55" rx="8" fill="rgba(220,38,38,0.12)" stroke="var(--error, #dc2626)" stroke-width="3" />
-          <text x="320" y="258" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="700">4. VERIFY</text>
+          <text x="320" y="258" text-anchor="middle" fill="#b91c1c" font-size="13" font-weight="700">4. VERIFY</text>
           <text x="320" y="275" text-anchor="middle" fill="var(--slate-400)" font-size="9">Prove-test-prove: test tester, test circuit, test tester</text>
-          <text x="320" y="287" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="600">THE DECISIVE STEP</text>
+          <text x="320" y="287" text-anchor="middle" fill="#b91c1c" font-size="9" font-weight="600">THE DECISIVE STEP</text>
           <path d="M320 290 L320 305" stroke="var(--slate-500)" stroke-width="2" marker-end="url(#arrow-down)" />
 
           <!-- Step 5: Work -->
@@ -445,8 +446,8 @@ function diagramSvg(block: DiagramBlock): string {
           <path d="M320 350 L320 365" stroke="var(--slate-500)" stroke-width="2" marker-end="url(#arrow-down)" />
 
           <!-- Step 6: Restore -->
-          <rect x="220" y="365" width="200" height="45" rx="8" fill="rgba(63,191,122,0.12)" stroke="#3fbf7a" stroke-width="2" />
-          <text x="320" y="385" text-anchor="middle" fill="#9fe3b8" font-size="12" font-weight="600">6. RESTORE</text>
+          <rect x="220" y="365" width="200" height="45" rx="8" fill="rgba(63,191,122,0.12)" stroke="#16a34a" stroke-width="2" />
+          <text x="320" y="385" text-anchor="middle" fill="#15803d" font-size="12" font-weight="600">6. RESTORE</text>
           <text x="320" y="402" text-anchor="middle" fill="var(--slate-400)" font-size="9">Re-energise only after work is complete and safe</text>
 
           <!-- Left side notes -->
@@ -456,9 +457,9 @@ function diagramSvg(block: DiagramBlock): string {
           <text x="100" y="152" text-anchor="middle" fill="var(--slate-400)" font-size="9">disconnect</text>
           <text x="100" y="198" text-anchor="middle" fill="var(--slate-400)" font-size="9">Lock / tag /</text>
           <text x="100" y="212" text-anchor="middle" fill="var(--slate-400)" font-size="9">secure</text>
-          <text x="100" y="260" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="600">Prove tester</text>
-          <text x="100" y="274" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="600">Test circuit</text>
-          <text x="100" y="288" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="600">Prove tester</text>
+          <text x="100" y="260" text-anchor="middle" fill="#b91c1c" font-size="9" font-weight="600">Prove tester</text>
+          <text x="100" y="274" text-anchor="middle" fill="#b91c1c" font-size="9" font-weight="600">Test circuit</text>
+          <text x="100" y="288" text-anchor="middle" fill="#b91c1c" font-size="9" font-weight="600">Prove tester</text>
           <text x="100" y="328" text-anchor="middle" fill="var(--slate-400)" font-size="9">Resistance/</text>
           <text x="100" y="342" text-anchor="middle" fill="var(--slate-400)" font-size="9">continuity work</text>
           <text x="100" y="388" text-anchor="middle" fill="var(--slate-400)" font-size="9">Controlled</text>
@@ -471,8 +472,8 @@ function diagramSvg(block: DiagramBlock): string {
           <text x="540" y="152" text-anchor="middle" fill="var(--slate-400)" font-size="9">is not proof</text>
           <text x="540" y="198" text-anchor="middle" fill="var(--slate-400)" font-size="9">Prevent</text>
           <text x="540" y="212" text-anchor="middle" fill="var(--slate-400)" font-size="9">re-energisation</text>
-          <text x="540" y="260" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="600">Tester could</text>
-          <text x="540" y="274" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="600">be faulty</text>
+          <text x="540" y="260" text-anchor="middle" fill="#b91c1c" font-size="9" font-weight="600">Tester could</text>
+          <text x="540" y="274" text-anchor="middle" fill="#b91c1c" font-size="9" font-weight="600">be faulty</text>
           <text x="540" y="328" text-anchor="middle" fill="var(--slate-400)" font-size="9">Only after</text>
           <text x="540" y="342" text-anchor="middle" fill="var(--slate-400)" font-size="9">verification</text>
           <text x="540" y="388" text-anchor="middle" fill="var(--slate-400)" font-size="9">Handover and</text>
@@ -515,23 +516,23 @@ function diagramSvg(block: DiagramBlock): string {
           <text x="320" y="195" text-anchor="middle" fill="var(--slate-400)" font-size="10">Resistance grows with length: a longer conductor has more collisions.</text>
           <text x="320" y="210" text-anchor="middle" fill="var(--slate-400)" font-size="10">Resistance falls with area: a thicker conductor offers more paths for current.</text>
           <text x="320" y="225" text-anchor="middle" fill="var(--slate-400)" font-size="10">Resistivity ρ is the material property: copper ≈ 1.724 × 10⁻⁸ Ω·m; nichrome ≈ 1.1 × 10⁻⁶ Ω·m.</text>
-          <text x="320" y="245" text-anchor="middle" fill="#9fe3b8" font-size="10" font-weight="600">R = ρ × L / A: long and thin means high resistance; short and thick means low resistance.</text>
+          <text x="320" y="245" text-anchor="middle" fill="#15803d" font-size="10" font-weight="600">R = ρ × L / A: long and thin means high resistance; short and thick means low resistance.</text>
         </svg>`;
 
 case "ohms-law-analogy":
       return `
         <svg viewBox="0 0 640 220" role="img" aria-label="Analogy for voltage, current and resistance">
           <rect x="40" y="90" width="120" height="50" rx="6" fill="rgba(242,169,0,0.15)" stroke="var(--signal-amber)" />
-          <text x="100" y="112" text-anchor="middle" fill="#f2c879" font-size="13">Voltage</text>
+          <text x="100" y="112" text-anchor="middle" fill="#b45309" font-size="13">Voltage</text>
           <text x="100" y="130" text-anchor="middle" fill="var(--slate-400)" font-size="11">push (potential)</text>
           <path d="M160 115 L260 115" stroke="var(--slate-500)" stroke-width="3" marker-end="url(#arrow)" />
           <rect x="260" y="70" width="120" height="90" rx="8" fill="rgba(0,166,199,0.12)" stroke="var(--cyan)" />
-          <text x="320" y="102" text-anchor="middle" fill="#8fe8f7" font-size="13">Resistance</text>
+          <text x="320" y="102" text-anchor="middle" fill="#0369a1" font-size="13">Resistance</text>
           <text x="320" y="120" text-anchor="middle" fill="var(--slate-400)" font-size="11">opposition</text>
           <text x="320" y="148" text-anchor="middle" fill="var(--slate-400)" font-size="10">narrows/eases flow</text>
           <path d="M380 115 L480 115" stroke="var(--slate-500)" stroke-width="3" />
-          <rect x="480" y="90" width="120" height="50" rx="6" fill="rgba(63,191,122,0.15)" stroke="#3fbf7a" />
-          <text x="540" y="112" text-anchor="middle" fill="#9fe3b8" font-size="13">Current</text>
+          <rect x="480" y="90" width="120" height="50" rx="6" fill="rgba(63,191,122,0.15)" stroke="#16a34a" />
+          <text x="540" y="112" text-anchor="middle" fill="#15803d" font-size="13">Current</text>
           <text x="540" y="130" text-anchor="middle" fill="var(--slate-400)" font-size="11">resulting flow</text>
           <text x="320" y="190" text-anchor="middle" fill="var(--slate-400)" font-size="11">More push or less opposition → more flow. I = V / R, P = V × I.</text>
         </svg>`;
@@ -540,10 +541,10 @@ case "ohms-law-analogy":
         <svg viewBox="0 0 640 300" role="img" aria-label="DC circuit: closed (left) and open (right)">
           <defs>
             <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-              <polygon points="0 0, 8 3, 0 6" fill="#3fbf7a" />
+              <polygon points="0 0, 8 3, 0 6" fill="#16a34a" />
             </marker>
             <marker id="arrow-grey" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-              <polygon points="0 0, 8 3, 0 6" fill="#94a3b8" />
+              <polygon points="0 0, 8 3, 0 6" fill="#475569" />
             </marker>
           </defs>
 
@@ -575,8 +576,8 @@ case "ohms-law-analogy":
           <line x1="390" y1="50" x2="390" y2="90" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
 
           <!-- Bottom wire with current arrow -->
-          <line x1="390" y1="150" x2="76" y2="150" stroke="#3fbf7a" stroke-width="2" marker-end="url(#arrow-green)" />
-          <text x="233" y="170" text-anchor="middle" fill="#9fe3b8" font-size="10">I = V/R (conventional current)</text>
+          <line x1="390" y1="150" x2="76" y2="150" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-green)" />
+          <text x="233" y="170" text-anchor="middle" fill="#15803d" font-size="10">I = V/R (conventional current)</text>
 
           <!-- Right wire -->
           <line x1="390" y1="90" x2="390" y2="150" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
@@ -586,7 +587,7 @@ case "ohms-law-analogy":
           <!-- Conventional current label -->
           <text x="160" y="210" text-anchor="middle" fill="var(--slate-400)" font-size="10">Conventional current: positive charge flows</text>
           <text x="160" y="224" text-anchor="middle" fill="var(--slate-400)" font-size="10">from + to − (opposite to electron drift)</text>
-          <text x="160" y="245" text-anchor="middle" fill="#9fe3b8" font-size="11" font-weight="600">Ammeter in series: reads the loop current</text>
+          <text x="160" y="245" text-anchor="middle" fill="#15803d" font-size="11" font-weight="600">Ammeter in series: reads the loop current</text>
 
           <!-- RIGHT PANEL: Open circuit -->
           <text x="480" y="24" text-anchor="middle" fill="var(--schematic-label, #e2e8f0)" font-size="13" font-weight="600">Open circuit — no current</text>
@@ -608,7 +609,7 @@ case "ohms-law-analogy":
           <circle cx="505" cy="50" r="3" fill="var(--schematic-wire, #93a3b8)" />
           <circle cx="525" cy="50" r="3" fill="var(--schematic-wire, #93a3b8)" />
           <line x1="505" y1="50" x2="520" y2="35" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
-          <text x="515" y="28" text-anchor="middle" fill="#fca5a5" font-size="9">switch open</text>
+          <text x="515" y="28" text-anchor="middle" fill="#b91c1c" font-size="9">switch open</text>
           <line x1="528" y1="50" x2="550" y2="50" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <!-- Resistor (lamp) -->
           <polyline points="550,50 570,40 590,60 610,40 630,60 630,50" fill="none" stroke="var(--slate-500)" stroke-width="2" stroke-dasharray="4,3" />
@@ -617,7 +618,7 @@ case "ohms-law-analogy":
 
           <!-- Bottom wire (no current) -->
           <line x1="630" y1="150" x2="396" y2="150" stroke="var(--slate-500)" stroke-width="2" stroke-dasharray="4,3" />
-          <text x="513" y="170" text-anchor="middle" fill="#94a3b8" font-size="10">I = 0 A (no complete path)</text>
+          <text x="513" y="170" text-anchor="middle" fill="#475569" font-size="10">I = 0 A (no complete path)</text>
 
           <!-- Right wire -->
           <line x1="630" y1="90" x2="630" y2="150" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
@@ -626,7 +627,7 @@ case "ohms-law-analogy":
 
           <text x="480" y="210" text-anchor="middle" fill="var(--slate-400)" font-size="10">Open path: no charge can flow.</text>
           <text x="480" y="224" text-anchor="middle" fill="var(--slate-400)" font-size="10">Voltage still exists across the source.</text>
-          <text x="480" y="245" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="600">Ammeter reads 0 A; lamp is dark</text>
+          <text x="480" y="245" text-anchor="middle" fill="#b91c1c" font-size="11" font-weight="600">Ammeter reads 0 A; lamp is dark</text>
 
           <!-- Divider -->
           <line x1="320" y1="30" x2="320" y2="260" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4" />
@@ -640,7 +641,7 @@ case "ohms-law-analogy":
           <line x1="60" y1="50" x2="60" y2="200" stroke="var(--schematic-wire, #93a3b8)" stroke-width="2" />
           <text x="320" y="226" text-anchor="middle" fill="var(--slate-400)" font-size="11">time of day</text>
           <text x="34" y="130" fill="var(--slate-400)" font-size="11">G (W/m²)</text>
-          <text x="330" y="92" fill="#dbe6ee" font-size="12">area under the curve = irradiation (Wh/m²)</text>
+          <text x="330" y="92" fill="#172331" font-size="12">area under the curve = irradiation (Wh/m²)</text>
           <text x="320" y="24" text-anchor="middle" fill="var(--slate-400)" font-size="11">A measured profile integrates to daily energy; a single peak value does not.</text>
         </svg>`;
     case "nodal-circuit":
@@ -884,9 +885,9 @@ function renderDiagram(block: DiagramBlock): string {
 function renderExplanation(block: Extract<ContentBlock, { type: "explanation" }>): string {
   return `<section class="lesson-section" data-block="${block.id}">
     ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
-    ${block.paragraphs.map((p) => `<p>${escapeText(p)}</p>`).join("")}
-    ${block.keyPoints.length ? `<ul class="key-points">${block.keyPoints.map((k) => `<li>${escapeText(k)}</li>`).join("")}</ul>` : ""}
-    ${block.note ? `<p class="lesson-note">${escapeText(block.note)}</p>` : ""}
+    ${block.paragraphs.map((p) => `<p>${richText(p)}</p>`).join("")}
+    ${block.keyPoints.length ? `<ul class="key-points">${block.keyPoints.map((k) => `<li>${richText(k)}</li>`).join("")}</ul>` : ""}
+    ${block.note ? `<p class="lesson-note">${richText(block.note)}</p>` : ""}
   </section>`;
 }
 
@@ -896,23 +897,58 @@ function renderTerminology(block: Extract<ContentBlock, { type: "terminology" }>
     <div class="table-wrap"><table class="table">
       <thead><tr><th>Term</th><th>Symbol</th><th>Unit</th><th>Meaning</th></tr></thead>
       <tbody>${block.terms
-        .map((t) => `<tr><td data-label="Term"><strong>${escapeText(t.term)}</strong></td><td data-label="Symbol" class="mono">${escapeText(t.symbol ?? "—")}</td><td data-label="Unit" class="mono">${escapeText(t.unit ?? "—")}</td><td data-label="Meaning">${escapeText(t.meaning)}</td></tr>`)
+        .map((t) => `<tr><td data-label="Term"><strong>${richText(t.term)}</strong></td><td data-label="Symbol" class="mono">${t.symbol ? typesetInline(asciiToLatex(t.symbol)) : "—"}</td><td data-label="Unit" class="mono">${escapeText(t.unit ?? "—")}</td><td data-label="Meaning">${richText(t.meaning)}</td></tr>`)
         .join("")}</tbody>
     </table></div>
   </section>`;
 }
 
 function renderEquation(block: Extract<ContentBlock, { type: "equation" }>): string {
+  // The relationship is the single source of truth; `latex` is a typesetting
+  // override. Without an override the ASCII expression is converted to LaTeX.
+  const latex = block.latex ?? asciiToLatex(block.expression);
+  const variables = block.variables;
+  const related = block.related ?? [];
+
+  // "Where:" list — authored variable definitions, or a legacy fallback from
+  // the comma-separated symbol/unit fields when no structured list exists.
+  let where = "";
+  if (variables && variables.length) {
+    where = `<div class="equation-variables">
+      <p class="equation-variables-title">Where:</p>
+      <dl class="equation-vars">${variables
+        .map(
+          (v) => `<div><dt><span class="math-inline">${typesetInline(v.symbol)}</span></dt><dd>${richText(v.name)}${v.unit ? ` <span class="equation-var-unit">(${escapeText(v.unit)})</span>` : ""}</dd></div>`,
+        )
+        .join("")}</dl>
+    </div>`;
+  } else {
+    const symbols = block.symbol.split(",").map((s) => s.trim()).filter(Boolean);
+    const units = (block.unit ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+    if (symbols.length) {
+      where = `<p class="equation-symbols small muted">Symbols: ${symbols.map((s) => `<span class="math-inline">${typesetInline(asciiToLatex(s))}</span>`).join(", ")}${units.length ? ` &nbsp;·&nbsp; Units: ${units.map((u) => escapeText(u)).join(", ")}` : ""}</p>`;
+    }
+  }
+
+  const relatedHtml = related.length
+    ? `<div class="equation-related">${related
+        .map(
+          (r, i) =>
+            `<div class="equation-related-item"><span class="equation-related-label">${i === 0 ? "Equivalently:" : "and:"}</span><span class="math-display-inline">${typesetDisplay(r)}</span></div>`,
+        )
+        .join("")}</div>`
+    : "";
+
   return `<section class="lesson-section" data-block="${block.id}">
     ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
+    ${block.description ? `<p class="equation-description">${richText(block.description)}</p>` : ""}
     <div class="equation" data-kind="${block.kind}">
-      <span class="equation-symbol">${escapeText(block.symbol)}</span>
-      <span class="equation-expr">${escapeText(block.expression)}</span>
-      ${block.unit ? `<span class="equation-unit">[${escapeText(block.unit)}]</span>` : ""}
+      <div class="equation-display">${typesetDisplay(latex)}</div>
+      ${where}
+      ${relatedHtml}
     </div>
-    ${block.description ? `<p>${escapeText(block.description)}</p>` : ""}
-    ${block.steps && block.steps.length ? `<details class="derivation"><summary class="small"><strong>Derivation (step by step)</strong></summary><ol class="small">${block.steps.map((s) => `<li>${escapeText(s)}</li>`).join("")}</ol></details>` : ""}
-    ${block.assumptions.length ? `<div class="assumption-box"><p class="small"><strong>Assumptions</strong></p><ul class="small">${block.assumptions.map((a) => `<li>${escapeText(a)}</li>`).join("")}</ul></div>` : ""}
+    ${block.steps && block.steps.length ? `<details class="derivation"><summary class="small"><strong>Derivation (step by step)</strong></summary><ol class="small">${block.steps.map((s) => `<li>${richText(s)}</li>`).join("")}</ol></details>` : ""}
+    ${block.assumptions.length ? `<div class="assumption-box"><p class="small"><strong>Assumptions</strong></p><ul class="small">${block.assumptions.map((a) => `<li>${richText(a)}</li>`).join("")}</ul></div>` : ""}
   </section>`;
 }
 
@@ -922,21 +958,21 @@ function renderWorkedExample(block: Extract<ContentBlock, { type: "workedExample
     <div class="worked-example">
       <div class="we-given">
         <p class="small"><strong>Given</strong></p>
-        <ul class="small">${block.given.map((g) => `<li><span class="mono">${escapeText(g.value)}</span> — ${escapeText(g.label)}</li>`).join("")}</ul>
+        <ul class="small">${block.given.map((g) => `<li><span class="mono">${richText(g.value)}</span> — ${richText(g.label)}</li>`).join("")}</ul>
         <p class="small"><strong>Find</strong></p>
-        <p class="small">${escapeText(block.unknown)}</p>
+        <p class="small">${richText(block.unknown)}</p>
       </div>
       <div class="we-method">
         <p class="small"><strong>Method</strong></p>
-        <ol class="small">${block.method.map((m) => `<li>${escapeText(m)}</li>`).join("")}</ol>
-        ${block.result ? `<p class="we-result"><strong>Result:</strong> ${escapeText(block.result)}</p>` : ""}
-        ${block.unitCheck ? `<p class="small"><strong>Unit check:</strong> ${escapeText(block.unitCheck)}</p>` : ""}
+        <ol class="small">${block.method.map((m) => `<li>${richText(m)}</li>`).join("")}</ol>
+        ${block.result ? `<p class="we-result"><strong>Result:</strong> ${richText(block.result)}</p>` : ""}
+        ${block.unitCheck ? `<p class="small"><strong>Unit check:</strong> ${richText(block.unitCheck)}</p>` : ""}
       </div>
     </div>
-    ${block.assumptions.length ? `<div class="assumption-box"><p class="small"><strong>Assumptions</strong></p><ul class="small">${block.assumptions.map((a) => `<li>${escapeText(a)}</li>`).join("")}</ul></div>` : ""}
-    ${block.limitations.length ? `<div class="limitation-box"><p class="small"><strong>Limitations of this method</strong></p><ul class="small">${block.limitations.map((a) => `<li>${escapeText(a)}</li>`).join("")}</ul></div>` : ""}
+    ${block.assumptions.length ? `<div class="assumption-box"><p class="small"><strong>Assumptions</strong></p><ul class="small">${block.assumptions.map((a) => `<li>${richText(a)}</li>`).join("")}</ul></div>` : ""}
+    ${block.limitations.length ? `<div class="limitation-box"><p class="small"><strong>Limitations of this method</strong></p><ul class="small">${block.limitations.map((a) => `<li>${richText(a)}</li>`).join("")}</ul></div>` : ""}
     ${block.stages ? `<p class="small muted">Instructional stage: ${escapeText(block.stages)}</p>` : ""}
-    ${block.selfExplanationPrompt ? `<div class="self-explain"><p class="small"><strong>Explain to yourself:</strong> ${escapeText(block.selfExplanationPrompt)}</p></div>` : ""}
+    ${block.selfExplanationPrompt ? `<div class="self-explain"><p class="small"><strong>Explain to yourself:</strong> ${richText(block.selfExplanationPrompt)}</p></div>` : ""}
   </section>`;
 }
 
@@ -1196,8 +1232,8 @@ function renderRubric(block: Extract<ContentBlock, { type: "rubric" }>): string 
 function renderSummary(block: Extract<ContentBlock, { type: "summary" }>): string {
   return `<section class="lesson-section" data-block="${block.id}">
     ${block.heading ? `<h2>${escapeText(block.heading)}</h2>` : ""}
-    <ul class="key-points">${block.points.map((p) => `<li>${escapeText(p)}</li>`).join("")}</ul>
-    ${block.nextSteps.length ? `<p class="small"><strong>Next</strong></p><ul class="small">${block.nextSteps.map((n) => `<li>${escapeText(n)}</li>`).join("")}</ul>` : ""}
+    <ul class="key-points">${block.points.map((p) => `<li>${richText(p)}</li>`).join("")}</ul>
+    ${block.nextSteps.length ? `<p class="small"><strong>Next</strong></p><ul class="small">${block.nextSteps.map((n) => `<li>${richText(n)}</li>`).join("")}</ul>` : ""}
   </section>`;
 }
 

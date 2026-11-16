@@ -35,6 +35,8 @@ import {
   COMPONENT,
   SOURCE,
   CURRENT,
+  VOLTAGE,
+  HIGHLIGHT,
   DIM,
   LABEL,
 } from "./circuitSymbols";
@@ -119,7 +121,7 @@ function drawElement(e: SchematicElement, ctx: DrawContext): string {
   const b = ctx.nodes.get(e.nodes?.[1] ?? "");
   if (!a || !b) return "";
   const highlighted = ctx.highlightElements.has(e.id);
-  const stroke = highlighted ? SOURCE : undefined;
+  const stroke = highlighted ? HIGHLIGHT : undefined;
   const parts: string[] = [];
 
   switch (e.kind) {
@@ -151,7 +153,7 @@ function drawElement(e: SchematicElement, ctx: DrawContext): string {
     const label = elementLabelText(e);
     if (label) {
       const anchor = labelAnchor(a.x, a.y, b.x, b.y);
-      parts.push(text(anchor.x, anchor.y, label, { color: COMPONENT, size: 12, mono: true }));
+      parts.push(text(anchor.x, anchor.y, label, { color: LABEL, size: 13, mono: true }));
     }
   }
   return parts.join("");
@@ -167,7 +169,7 @@ function drawNode(n: SchematicNode, ctx: DrawContext, degree: number): string {
     if (degree >= 3) parts.push(junction(n.x, n.y));
     // A node-voltage annotation replaces the plain label with "name = value".
     if (n.label && !ctx.voltageNodes.has(n.id)) {
-      parts.push(text(n.x + 9, n.y - 8, n.label, { color: highlighted ? SOURCE : DIM, size: 11, anchor: "start", mono: true }));
+      parts.push(text(n.x + 9, n.y - 8, n.label, { color: highlighted ? HIGHLIGHT : DIM, size: 12, anchor: "start", mono: true }));
     }
   }
   return parts.join("");
@@ -182,7 +184,7 @@ function drawAnnotation(ann: SchematicAnnotation, ctx: DrawContext): string {
     if (!n) return "";
     const value = ctx.executable && ctx.solved ? ctx.solved.nodeVoltages[ann.nodeId] : undefined;
     const label = value !== undefined && Number.isFinite(value) ? `${ann.label} = ${formatVoltage(value)}` : ann.label;
-    return text(n.x + ann.dx, n.y + ann.dy, label, { color, size: 12, mono: true, weight: 600 });
+    return text(n.x + ann.dx, n.y + ann.dy, label, { color: ann.color ?? VOLTAGE, size: 13, mono: true, weight: 600 });
   }
 
   if (ann.kind === "current" && ann.elementId) {
@@ -222,9 +224,9 @@ function drawAnnotation(ann: SchematicAnnotation, ctx: DrawContext): string {
     const ny = ux / len;
     const off = 14;
     return (
-      text(a.x + nx * off, a.y + ny * off, "+", { color: SOURCE, size: 13, weight: 600 }) +
-      text(b.x + nx * off, b.y + ny * off, "−", { color: SOURCE, size: 13, weight: 600 }) +
-      text(mx + nx * off * 1.6, my + ny * off * 1.6, ann.label, { color, size: 11, mono: true })
+      text(a.x + nx * off, a.y + ny * off, "+", { color: VOLTAGE, size: 13, weight: 600 }) +
+      text(b.x + nx * off, b.y + ny * off, "−", { color: VOLTAGE, size: 13, weight: 600 }) +
+      text(mx + nx * off * 1.6, my + ny * off * 1.6, ann.label, { color: ann.color ?? VOLTAGE, size: 12, mono: true })
     );
   }
 
@@ -308,7 +310,7 @@ export function renderSchematicSvg(block: SchematicBlock, activeStateIndex: numb
   for (const ann of block.annotations) parts.push(drawAnnotation(ann, ctx));
 
   const badge = block.executable
-    ? `<text x="${vw - 10}" y="${vh - 10}" text-anchor="end" fill="${DIM}" font-size="10" font-family="var(--font-mono, monospace)">solver-verified</text>`
+    ? `<text x="${vw - 10}" y="${vh - 10}" text-anchor="end" fill="${DIM}" font-size="11" font-family="var(--font-mono, monospace)">solver-verified</text>`
     : "";
 
   return `<svg viewBox="0 0 ${vw} ${vh}" role="img" aria-label="${escapeText(block.caption)}" class="schematic-svg">${badge}${parts.join("\n")}</svg>`;

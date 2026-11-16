@@ -479,7 +479,7 @@ function singleLineDiagram(): string {
     <line x1="90" y1="120" x2="90" y2="330" stroke="${C.ac}" stroke-width="2"/>
     ${label(64, 220, "Main DB", 10.5, C.muted, "middle")}
     <rect x="72" y="150" width="36" height="30" fill="${C.panel}" stroke="${C.wire}"/>
-    ${label(90, 170, "MCB", 8, C.text, "middle")}
+    ${label(90, 170, "MCB", 10, C.text, "middle")}
     ${acSource(90, 84, "Grid")}
     <line x1="90" y1="102" x2="90" y2="150" stroke="${C.ac}" stroke-width="2"/>
     ${label(140, 84, "Import/export meter", 9.5, C.muted)}

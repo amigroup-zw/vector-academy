@@ -4,6 +4,12 @@ import "./styles/premium.css";
 // Version 2 visual language: warm ivory, deep navy, strong blue and lime.
 // It is loaded before the mobile layer so the phone rules remain authoritative.
 import "./styles/v2.css";
+// KaTeX stylesheet for the mathematical typesetting layer (src/ui/math.ts).
+import "katex/dist/katex.min.css";
+// The engineering visual standard: schematics, equations, mathematics and
+// diagrams. Loaded after the base layers so it is authoritative for technical
+// figures, and before the mobile layer so phone rules remain authoritative.
+import "./styles/engineering.css";
 // The mobile layer is imported last on purpose: it is the only stylesheet
 // allowed to override the desktop shell on a phone.
 import "./styles/mobile.css";
