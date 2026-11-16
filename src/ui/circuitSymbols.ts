@@ -156,14 +156,14 @@ export function voltageSource(cx: number, cy: number, r: number, opts: { color?:
   const value = opts.value ?? "";
   const label = opts.label ?? "";
   const parts: string[] = [];
-  parts.push(`<circle cx="${num(cx)}" cy="${num(cy)}" r="${r}" fill="none" stroke="${color}" stroke-width="2.2"/>`);
-  parts.push(`<text x="${num(cx)}" y="${num(cy - r * 0.34)}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="${Math.round(r * 0.9)}" font-family="${MONO}" font-weight="600">+</text>`);
-  parts.push(`<text x="${num(cx)}" y="${num(cy + r * 0.44)}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="${Math.round(r * 0.9)}" font-family="${MONO}" font-weight="600">−</text>`);
+  parts.push(`<circle cx="${num(cx)}" cy="${num(cy)}" r="${r}" fill="#ffffff" stroke="${color}" stroke-width="3"/>`);
+  parts.push(`<text x="${num(cx)}" y="${num(cy - r * 0.34)}" text-anchor="middle" dominant-baseline="central" fill="${VOLTAGE}" font-size="22" font-family="var(--font-sans, sans-serif)" font-weight="700">+</text>`);
+  parts.push(`<text x="${num(cx)}" y="${num(cy + r * 0.44)}" text-anchor="middle" dominant-baseline="central" fill="${VOLTAGE}" font-size="22" font-family="var(--font-sans, sans-serif)" font-weight="700">−</text>`);
   if (label) {
-    parts.push(`<text x="${num(cx)}" y="${num(cy - r - 10)}" text-anchor="middle" fill="${LABEL}" font-size="12" font-family="${MONO}">${escapeXml(label)}</text>`);
+    parts.push(`<text x="${num(cx)}" y="${num(cy - r - 24)}" text-anchor="middle" fill="${LABEL}" font-size="20" font-family="var(--font-sans, sans-serif)" font-weight="650">${escapeXml(label)}</text>`);
   }
   if (value) {
-    parts.push(`<text x="${num(cx + r + 9)}" y="${num(cy + 4)}" text-anchor="start" fill="${LABEL}" font-size="12" font-family="${MONO}">${escapeXml(value)}</text>`);
+    parts.push(`<text x="${num(cx)}" y="${num(cy - r - 2)}" text-anchor="middle" fill="${DIM}" font-size="17" font-family="var(--font-sans, sans-serif)">${escapeXml(value)}</text>`);
   }
   return parts.join("");
 }

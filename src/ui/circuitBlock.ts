@@ -30,6 +30,7 @@ import {
   DIM,
   ERROR,
   CURRENT,
+  LABEL,
 } from "./circuitSymbols";
 
 type CircuitBlock = Extract<ContentBlock, { type: "circuit" }>;
@@ -237,18 +238,24 @@ function drawSchematic(block: CircuitBlock, s: CircuitSolution, supplyV: number,
     parts.push(wire(srcX, topY, swX1, topY));
     parts.push(switchSymbol(swX1, topY, swX2, topY, !open));
     parts.push(wire(swX2, topY, rX, topY));
-    parts.push(text((swX1 + swX2) / 2, topY - 12, open ? "open" : "closed", { color: open ? ERROR : CURRENT, size: 10 }));
+    parts.push(text((swX1 + swX2) / 2, topY - 12, open ? "open" : "closed", { color: open ? ERROR : CURRENT, size: 13, mono: false }));
   } else {
     parts.push(wire(srcX, topY, rX, topY));
   }
 
   // --- upper element (vertical) ---
   parts.push(resistor(rX, topY, rX, midY));
-  parts.push(text(rX + 16, (topY + midY) / 2 + 4, `${escapeText(upper ? upper.label : "R1")}  ${fmtResistance(upper?.resistance ?? 0)}`, { color: COMPONENT, size: 12, anchor: "start" }));
+  if (upper) {
+    parts.push(text(rX + 16, (topY + midY) / 2, upper.label, { color: LABEL, size: 20, mono: false, anchor: "start", weight: 650 }));
+    parts.push(text(rX + 16, (topY + midY) / 2 + 24, fmtResistance(upper.resistance), { color: DIM, size: 17, mono: false, anchor: "start" }));
+  }
 
   // --- lower element (vertical) ---
   parts.push(resistor(rX, midY, rX, bottomY));
-  parts.push(text(rX + 16, (midY + bottomY) / 2 + 4, `${escapeText(lower ? lower.label : "R2")}  ${fmtResistance(lower?.resistance ?? 0)}`, { color: COMPONENT, size: 12, anchor: "start" }));
+  if (lower) {
+    parts.push(text(rX + 16, (midY + bottomY) / 2, lower.label, { color: LABEL, size: 20, mono: false, anchor: "start", weight: 650 }));
+    parts.push(text(rX + 16, (midY + bottomY) / 2 + 24, fmtResistance(lower.resistance), { color: DIM, size: 17, mono: false, anchor: "start" }));
+  }
 
   // --- bottom rail ---
   parts.push(wire(rX, bottomY, srcX, bottomY));
@@ -261,23 +268,24 @@ function drawSchematic(block: CircuitBlock, s: CircuitSolution, supplyV: number,
   if (loadOn && load) {
     parts.push(wire(rX, midY, loadX, midY));
     parts.push(resistor(loadX, midY, loadX, bottomY));
-    parts.push(text(loadX - 10, (midY + bottomY) / 2 + 4, `${escapeText(load.label)}  ${fmtResistance(load.resistance)}`, { color: COMPONENT, size: 12, anchor: "end" }));
+    parts.push(text(loadX - 10, (midY + bottomY) / 2, load.label, { color: LABEL, size: 20, mono: false, anchor: "end", weight: 650 }));
+    parts.push(text(loadX - 10, (midY + bottomY) / 2 + 24, fmtResistance(load.resistance), { color: DIM, size: 17, mono: false, anchor: "end" }));
     parts.push(junction(rX, midY)); // tap: upper, lower and load meet
     parts.push(junction(loadX, bottomY)); // load bottom joins the rail
   } else if (load) {
     // load disconnected: dashed hint so the learner can see where it would go
     parts.push(`<line x1="${rX}" y1="${midY}" x2="${loadX}" y2="${midY}" stroke="${DIM}" stroke-width="1.5" stroke-dasharray="4 4"/>`);
     parts.push(`<line x1="${loadX}" y1="${midY}" x2="${loadX}" y2="${bottomY}" stroke="${DIM}" stroke-width="1.5" stroke-dasharray="4 4"/>`);
-    parts.push(text(loadX + 6, (midY + bottomY) / 2, `${escapeText(load.label)} (not connected)`, { color: DIM, size: 10, anchor: "start" }));
+    parts.push(text(loadX + 6, (midY + bottomY) / 2, `${escapeText(load.label)} (not connected)`, { color: DIM, size: 13, mono: false, anchor: "start" }));
   }
 
   // --- conventional current (clockwise) ---
   parts.push(currentArrow(srcX + 26, topY + 16, rX - 26, topY + 16, { label: `I ${fmtCurrent(s.sourceCurrent)}` }));
 
   // --- node labels ---
-  parts.push(text(srcX - 8, topY - 8, "n1", { color: DIM, size: 10, anchor: "end" }));
+  parts.push(text(srcX - 8, topY - 8, "n1", { color: DIM, size: 17, mono: false, anchor: "end" }));
   parts.push(junction(rX, midY));
-  parts.push(text(rX - 12, midY - 8, "tap", { color: SOURCE, size: 11, anchor: "end" }));
+  parts.push(text(rX - 12, midY - 8, "tap", { color: CURRENT, size: 17, mono: false, anchor: "end", weight: 650 }));
 
   return `<svg viewBox="0 0 460 300" role="img" aria-label="Interactive series circuit schematic" class="circuit-svg">${parts.join("\n")}</svg>`;
 }
