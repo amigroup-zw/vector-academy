@@ -200,7 +200,7 @@ export function renderExperienceView(
                   <circle cx="22" cy="22" r="${r}" class="g-bg"></circle>
                   <circle cx="22" cy="22" r="${r}" class="g-fg" style="stroke-dasharray:${dash.toFixed(2)} ${circ.toFixed(2)}"></circle>
                 </svg>
-                <div class="journey-gauge-text"><strong>${compPct}%</strong><span>competence</span></div>
+                <div class="journey-gauge-text"><strong>${compPct}%</strong></div>
               </div>
               <div class="journey-progress" aria-label="Journey progress">
                 <div class="journey-progress-track" role="presentation">
