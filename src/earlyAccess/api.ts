@@ -25,7 +25,10 @@ export async function apiSubscribe(input: { email: string; consent: boolean; sou
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 503 || data.reason === "storage_not_configured") {
+      throw new Error("storage_not_configured");
+    }
     if (data && data.ok === true) {
       return { ok: true, subscriber: data.subscriber, duplicate: false };
     }
