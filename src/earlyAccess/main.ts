@@ -1,22 +1,18 @@
 import "./styles.css";
 
 import {
-  subscribe,
-  unsubscribe,
-  listSubscribers,
-  countSubscribers,
   toCsv,
   downloadText,
-  buildUnsubscribeUrl,
-  updateLaunchStatus,
 } from "./storage";
+import {
+  apiSubscribe,
+  apiListSubscribers,
+  apiUnsubscribe,
+  apiSendLaunch,
+} from "./api";
 import { validateRegistration } from "./validation";
 import { checkRateLimit, recordAttempt } from "./rateLimit";
-import {
-  sendLaunchAnnouncement,
-  getEmailProvider,
-  configureResend,
-} from "./email";
+// Email sending is now handled server-side via /api/early-access/send-launch.
 
 const root = document.getElementById("app")!;
 
@@ -138,7 +134,7 @@ async function handleSubmit(event: Event, renderedAt: number): Promise<void> {
   submitBtn.textContent = "Submitting…";
 
   try {
-    const result = await subscribe({
+    const result = await apiSubscribe({
       email: validation.email!,
       consent: true,
       source: "early-access-page",
@@ -192,7 +188,7 @@ async function handleUnsubscribe(): Promise<void> {
     </section>
   `;
   qs("#ea-unsub-confirm")?.addEventListener("click", async () => {
-    const ok = await unsubscribe(email, token);
+    const ok = await apiUnsubscribe(email, token);
     const msg = qs("#ea-message")!;
     if (ok) {
       msg.innerHTML = `<div class="ea-success"><h2>Unsubscribed</h2><p>You will no longer receive Vector launch announcements.</p></div>`;
@@ -207,15 +203,14 @@ function renderAdmin(): string {
     <div class="ea-admin">
       <h3>Early access — administration</h3>
       <div class="ea-admin-row">
+        <input id="ea-admin-token" type="password" placeholder="Admin token" style="height:40px;padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);flex:1;min-width:200px" />
+      </div>
+      <div class="ea-admin-row">
         <button id="ea-admin-refresh">Refresh counts</button>
         <button id="ea-admin-export-json">Export JSON</button>
         <button id="ea-admin-export-csv">Export CSV</button>
       </div>
       <div id="ea-admin-status" class="ea-error" style="color:var(--text-muted);min-height:20px"></div>
-      <div class="ea-admin-row">
-        <input id="ea-admin-resend-key" type="password" placeholder="Resend API key (optional)" style="height:40px;padding:0 12px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);flex:1;min-width:200px" />
-        <button id="ea-admin-configure-resend">Configure Resend</button>
-      </div>
       <div class="ea-admin-row">
         <button id="ea-admin-send-launch">Send launch announcement</button>
       </div>
@@ -225,51 +220,42 @@ function renderAdmin(): string {
 }
 
 async function wireAdmin(): Promise<void> {
+  const tokenInput = qs("#ea-admin-token") as HTMLInputElement;
+  const token = () => tokenInput.value.trim() || localStorage.getItem("vector-ea-admin-token") || "";
+
   const refresh = async () => {
-    const counts = await countSubscribers();
+    const subs = await apiListSubscribers(token());
+    const active = subs.filter((s) => s.status !== "unsubscribed").length;
+    const unsub = subs.filter((s) => s.status === "unsubscribed").length;
     const status = qs("#ea-admin-status")!;
-    status.textContent = `Total: ${counts.total} · Active: ${counts.active} · Unsubscribed: ${counts.unsubscribed}`;
+    status.textContent = `Total: ${subs.length} · Active: ${active} · Unsubscribed: ${unsub}`;
+    localStorage.setItem("vector-ea-admin-token", token());
   };
   await refresh();
 
   qs("#ea-admin-refresh")?.addEventListener("click", refresh);
 
   qs("#ea-admin-export-json")?.addEventListener("click", async () => {
-    const subs = await listSubscribers({ status: "all" });
+    const subs = await apiListSubscribers(token());
     downloadText("vector-early-access.json", JSON.stringify(subs, null, 2), "application/json");
   });
 
   qs("#ea-admin-export-csv")?.addEventListener("click", async () => {
-    const subs = await listSubscribers({ status: "all" });
-    downloadText("vector-early-access.csv", toCsv(subs), "text/csv");
-  });
-
-  qs("#ea-admin-configure-resend")?.addEventListener("click", () => {
-    const key = (qs("#ea-admin-resend-key") as HTMLInputElement).value.trim();
-    if (!key) return;
-    configureResend(key);
-    const progress = qs("#ea-admin-progress")!;
-    progress.textContent = "Resend configured (client-side; use a server in production).";
+    const subs = await apiListSubscribers(token());
+    downloadText("vector-early-access.csv", toCsv(subs as any), "text/csv");
   });
 
   qs("#ea-admin-send-launch")?.addEventListener("click", async () => {
     const progress = qs("#ea-admin-progress")!;
-    const subs = await listSubscribers({ status: "active" });
-    progress.textContent = `Sending to ${subs.length} subscribers…`;
-    const result = await sendLaunchAnnouncement(subs, {
-      baseUrl: window.location.origin,
-      provider: getEmailProvider(),
-      onProgress: (sent, total) => {
-        progress.textContent = `Sent ${sent} of ${total}…`;
-      },
-    });
-    // Track delivery status.
-    for (const r of result.results) {
-      await updateLaunchStatus(r.email, r.ok ? "sent" : "failed", {
-        error: r.error,
-      });
+    progress.textContent = "Sending launch announcement…";
+    try {
+      const result = (await apiSendLaunch({ token: token(), baseUrl: window.location.origin })) as {
+        sent: number; failed: number; skipped: number;
+      };
+      progress.textContent = `Done. Sent ${result.sent}, failed ${result.failed}, skipped ${result.skipped}.`;
+    } catch (e) {
+      progress.textContent = "Failed to send: " + String(e);
     }
-    progress.textContent = `Done. Sent ${result.sent}, failed ${result.failed}, skipped ${result.skipped}.`;
   });
 }
 
