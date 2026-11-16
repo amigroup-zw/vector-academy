@@ -86,7 +86,7 @@ export function resistor(x1: number, y1: number, x2: number, y2: number, opts: S
   const uy = dy / len;
   const nx = -uy;
   const ny = ux;
-  const amp = 7; // half-height of the zig-zag
+  const amp = 10; // half-height of the zig-zag
   const segs = 6;
   const pts: string[] = [`${num(x1)} ${num(y1)}`];
   for (let s = 1; s < segs; s += 1) {
@@ -223,7 +223,7 @@ export function ground(x: number, y: number, opts: { color?: string; label?: str
   parts.push(`<line x1="${num(x - 8)}" y1="${num(y + 17)}" x2="${num(x + 8)}" y2="${num(y + 17)}" stroke="${color}" stroke-width="2.2"/>`);
   parts.push(`<line x1="${num(x - 4)}" y1="${num(y + 22)}" x2="${num(x + 4)}" y2="${num(y + 22)}" stroke="${color}" stroke-width="2"/>`);
   if (label) {
-    parts.push(`<text x="${num(x + 16)}" y="${num(y + 16)}" text-anchor="start" fill="${DIM}" font-size="17" font-family="var(--font-sans, sans-serif)">${escapeXml(label)}</text>`);
+    parts.push(`<text x="${num(x + 16)}" y="${num(y + 40)}" text-anchor="start" fill="${DIM}" font-size="17" font-family="var(--font-sans, sans-serif)">${escapeXml(label)}</text>`);
   }
   return parts.join("");
 }

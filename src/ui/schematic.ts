@@ -92,7 +92,7 @@ function labelAnchor(x1: number, y1: number, x2: number, y2: number): { x: numbe
   const dy = y2 - y1;
   const horizontal = Math.abs(dx) >= Math.abs(dy);
   if (horizontal) {
-    return { x: mx, y: my - 24 };
+    return { x: mx, y: my - 48 };
   }
   return { x: mx + 20, y: my };
 }
@@ -171,7 +171,7 @@ function drawNode(n: SchematicNode, ctx: DrawContext, degree: number): string {
     if (degree >= 3) parts.push(junction(n.x, n.y));
     // A node-voltage annotation replaces the plain label with "name = value".
     if (n.label && !ctx.voltageNodes.has(n.id)) {
-      parts.push(text(n.x + 9, n.y - 8, n.label, { color: highlighted ? HIGHLIGHT : CURRENT, size: 21, anchor: "start", mono: false, weight: 650 }));
+      parts.push(text(n.x, n.y - 30, n.label, { color: highlighted ? HIGHLIGHT : CURRENT, size: 18, anchor: "middle", mono: false, weight: 650 }));
     }
   }
   return parts.join("");
