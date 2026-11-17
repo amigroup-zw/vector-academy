@@ -60,6 +60,9 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,json,png,svg,ico}"],
         globIgnores: ["**/VECTOR/**", "**/node_modules/**", "**/dist/**"],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // The early-access page is a separate, standalone experience and must
+        // never be intercepted by the app's navigation fallback.
+        navigateFallbackDenylist: [/^\/early-access/],
       },
     }),
   ],
