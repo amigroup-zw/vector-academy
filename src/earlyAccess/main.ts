@@ -260,6 +260,12 @@ async function wireAdmin(): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  // The early-access page is standalone; make sure the app's service worker
+  // never caches or serves this page.
+  if (typeof navigator !== "undefined" && navigator.serviceWorker) {
+    void navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => void r.unregister()));
+  }
+
   const p = params();
   if (p.get("unsubscribe") === "1") {
     await handleUnsubscribe();
