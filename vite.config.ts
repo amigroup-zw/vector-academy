@@ -62,7 +62,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // The early-access page is a separate, standalone experience and must
         // never be intercepted by the app's navigation fallback.
-        navigateFallbackDenylist: [/^\/early-access/],
+        navigateFallbackDenylist: [/^\/(early-access|ea)/],
       },
     }),
   ],
