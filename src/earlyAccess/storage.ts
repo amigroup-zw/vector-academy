@@ -223,5 +223,5 @@ export async function updateLaunchStatus(
 export function buildUnsubscribeUrl(email: string, token: string, baseUrl?: string): string {
   const base = baseUrl ?? (typeof window !== "undefined" ? window.location.origin : "");
   const params = new URLSearchParams({ email, token });
-  return `${base}/early-access.html?unsubscribe=1&${params.toString()}`;
+  return `${base}/ea?unsubscribe=1&${params.toString()}`;
 }

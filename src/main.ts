@@ -2187,7 +2187,7 @@ async function renderInstructor(): Promise<void> {
         <article class="card">
           <h2 class="card-title">Early access subscribers</h2>
           <p class="small muted">Manage the Vector early-access list: export subscribers and send the launch announcement.</p>
-          <div class="row"><a class="btn" href="/early-access.html?admin=1" target="_blank" rel="noopener">Open early-access admin</a></div>
+          <div class="row"><a class="btn" href="/ea-admin" target="_blank" rel="noopener">Open early-access admin</a></div>
         </article>
       </div>
       <article class="card">
