@@ -1,15 +1,16 @@
 /**
  * The navigation model.
  *
- * One list of destinations, rendered into two surfaces that every screen
+ * One list of destinations, rendered into the surfaces that every screen
  * size shares:
  *
+ *   - the desktop sidebar rail (the Cisco-inspired shell),
  *   - the tab bar (four primary destinations plus "More"), and
  *   - the "More" sheet, which holds every other destination.
  *
- * There is no sidebar. Keeping a single source of truth means a destination
- * can never be missing from the "More" sheet, which is the failure mode that
- * matters most: it is the only way to reach anything without its own tab.
+ * Keeping a single source of truth means a destination can never be missing
+ * from the "More" sheet, which is the failure mode that matters most: it is
+ * the only way to reach anything without its own tab.
  */
 
 import { type IconName } from "./icons";
@@ -152,4 +153,21 @@ export function renderBottomNav(target: HTMLElement): void {
   // positioned by script; see src/ui/motion.ts.
   const indicator = `<span class="bottom-nav-indicator" id="bottomNavIndicator" aria-hidden="true"></span>`;
   target.innerHTML = indicator + tabs + more;
+}
+
+function sidebarItemHtml(item: NavItem): string {
+  const glyph = `<span class="nav-icon" data-nav-icon="${item.icon}" aria-hidden="true"></span>`;
+  const audience = item.audience === "staff" ? ' data-audience="staff"' : "";
+  return `<a class="nav-item" href="${item.route}" data-route="${item.route}" data-nav-item="${item.id}"${audience}>${glyph}<span class="nav-text">${item.label}</span></a>`;
+}
+
+/** Renders the desktop navigation rail from the same model as the tab bar. */
+export function renderSidebarNav(target: HTMLElement): void {
+  target.innerHTML = navGroups
+    .map((group) => {
+      const items = group.items.map(sidebarItemHtml).join("");
+      const audience = group.audience === "staff" ? ' data-audience="staff"' : "";
+      return `<div class="nav-group"${audience}><p class="nav-label">${group.label}</p>${items}</div>`;
+    })
+    .join("");
 }
