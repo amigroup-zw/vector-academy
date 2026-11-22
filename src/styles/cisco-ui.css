@@ -1,0 +1,265 @@
+/* ==========================================================================
+   Vector Technical Academy — Cisco-inspired shell
+
+   A presentation-only layer: navy navigation rail, warm paper canvas,
+   blueprint grid and hard-offset technical panels. It styles the existing
+   markup and navigation model; no course data, routes or behaviour change.
+
+   Load order: after engineering.css, before mobile.css and motion.css, so
+   the phone rules stay authoritative on small screens.
+   ========================================================================== */
+
+:root {
+  /* Warm paper canvas */
+  --v2-bg: #f6f1e4;
+  --v2-paper: #fffdf7;
+  --v2-ink: #0b1f2e;
+  --v2-muted: #56606a;
+  --v2-line: #d6cbb2;
+  --v2-blue: #1f4ed8;
+  --v2-blue-dark: #173f9f;
+  --v2-blue-pale: #e7ecff;
+  --v2-lime: #c8f36a;
+  --v2-soft: #efe7d5;
+  --v2-radius: 6px;
+  --v2-shadow: 4px 4px 0 rgba(18, 24, 31, 0.10);
+
+  /* Navy rail */
+  --cisco-navy: #071b2b;
+  --cisco-navy-2: #0a2338;
+  --cisco-blue: #1f4ed8;
+  --cisco-lime: #c8f36a;
+  --cisco-sidebar-width: 264px;
+
+  /* Legacy token aliases: technical, flat, hard-edged panels */
+  --shadow-panel: var(--v2-shadow);
+  --shadow-raised: 6px 6px 0 rgba(18, 24, 31, 0.14);
+}
+
+:focus-visible { outline: 2px solid var(--cisco-blue); outline-offset: 2px; }
+::selection { background: #d9f0ad; color: var(--v2-ink); }
+
+/* ------------------------------------------------------------------ Shell */
+
+.app-shell {
+  display: grid !important;
+  grid-template-columns: var(--cisco-sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.app-main {
+  margin-left: 0 !important;
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* Blueprint grid on warm paper */
+  background-color: var(--v2-bg);
+  background-image:
+    linear-gradient(rgba(11, 31, 46, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11, 31, 46, 0.022) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ----------------------------------------------------------------- Rail */
+
+.sidebar {
+  position: sticky;
+  inset: 0 auto auto 0;
+  align-self: start;
+  height: 100vh;
+  width: auto;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 16px 16px;
+  color: #dbe9ef;
+  background:
+    radial-gradient(650px 320px at 10% -5%, rgba(31, 78, 216, 0.28), transparent 65%),
+    radial-gradient(500px 400px at 120% 100%, rgba(200, 243, 106, 0.06), transparent 60%),
+    linear-gradient(180deg, #071b2b 0%, #0a2338 55%, #061827 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 3px 0 0 rgba(7, 27, 43, 0.12);
+  overflow-y: auto;
+}
+.sidebar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 36px 36px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 78%);
+  mask-image: linear-gradient(to bottom, #000, transparent 78%);
+}
+.sidebar > * { position: relative; z-index: 1; }
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 2px 8px 18px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  text-decoration: none;
+}
+.sidebar-brand:hover { text-decoration: none; }
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 0 12px rgba(200, 243, 106, 0.28));
+}
+.brand-mark .sidebar-logo { width: 34px; height: 23px; }
+.brand-copy { display: flex; flex-direction: column; line-height: 1.05; }
+.brand-name { color: #fff; font-size: 21px; font-weight: 800; letter-spacing: 0.14em; }
+.brand-tag {
+  color: #8fb3c1;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-top: 5px;
+}
+.sidebar-kicker {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6c93a4;
+  padding: 0 11px 8px;
+}
+
+.sidebar-nav { display: flex; flex-direction: column; gap: 2px; padding: 0; overflow-y: auto; }
+.nav-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+.nav-group[data-audience="staff"] { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 14px; }
+.nav-label {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #628a9b;
+  padding: 0 11px 6px;
+}
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #bcd2db;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.nav-item:hover { background: rgba(255, 255, 255, 0.055); color: #fff; text-decoration: none; }
+.nav-item:active { background: rgba(255, 255, 255, 0.08); }
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(31, 78, 216, 0.34), rgba(31, 78, 216, 0.06));
+  border-color: rgba(31, 78, 216, 0.35);
+  color: #fff;
+  font-weight: 600;
+}
+.nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 20px;
+  border-radius: 0 3px 3px 0;
+  background: var(--cisco-lime);
+  box-shadow: 0 0 14px rgba(200, 243, 106, 0.5);
+}
+.nav-icon { color: #7da4b3; transition: color 0.16s ease; }
+.nav-item:hover .nav-icon,
+.nav-item.active .nav-icon { color: var(--cisco-lime); }
+.nav-text { flex: 1; }
+
+.sidebar-foot { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.local-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.045);
+  color: #c7dde5;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.local-status:hover { background: rgba(255, 255, 255, 0.075); }
+.local-status strong { display: block; color: #fff; font-size: 12px; font-weight: 600; }
+.local-status span span { color: #85a7b5; font-size: 11px; }
+.local-status-arrow { width: 14px; height: 14px; margin-left: auto; color: #6f95a5; display: inline-grid; place-items: center; }
+.status-beacon {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--cisco-lime);
+  box-shadow: 0 0 0 4px rgba(200, 243, 106, 0.12), 0 0 14px rgba(200, 243, 106, 0.55);
+}
+.sidebar-note { font-size: 10.5px; color: #5f8494; padding: 0 4px; }
+
+/* -------------------------------------------------------------- Top bar */
+
+.topbar {
+  background: #fffdf7 !important;
+  border-bottom: 1px solid var(--v2-line) !important;
+  box-shadow: 0 3px 0 rgba(18, 24, 31, 0.06) !important;
+}
+.topbar-search {
+  background: #fffdf7 !important;
+  border: 1px solid var(--v2-line) !important;
+  box-shadow: 2px 2px 0 rgba(18, 24, 31, 0.06) !important;
+}
+.topbar-search:hover { box-shadow: 3px 3px 0 rgba(18, 24, 31, 0.1) !important; }
+
+/* ------------------------------------------------------- Technical panels */
+
+.card, .v2-panel {
+  background: var(--v2-paper) !important;
+  border: 1px solid var(--v2-line) !important;
+  border-radius: var(--v2-radius) !important;
+  box-shadow: var(--v2-shadow) !important;
+}
+.card:hover {
+  border-color: #a89b7f !important;
+  box-shadow: 6px 6px 0 rgba(18, 24, 31, 0.12) !important;
+}
+.btn {
+  border-radius: 6px !important;
+  box-shadow: 2px 2px 0 rgba(11, 31, 46, 0.16) !important;
+}
+.btn:hover { transform: translateY(1px) !important; box-shadow: 1px 1px 0 rgba(11, 31, 46, 0.16) !important; }
+.eyebrow, .kicker { color: var(--v2-blue-dark) !important; letter-spacing: 0.11em !important; }
+
+/* --------------------------------------------------------------- Responsive
+   The rail is a desktop-only surface. On tablets and phones the existing
+   bottom tab bar and "More" sheet remain the navigation, exactly as before. */
+
+@media (max-width: 1023px) {
+  .app-shell { display: block !important; }
+  .sidebar { display: none; }
+  .app-main { margin-left: 0 !important; }
+  .topbar { padding-left: 16px !important; padding-right: 16px !important; }
+}

@@ -10,6 +10,10 @@ import "katex/dist/katex.min.css";
 // diagrams. Loaded after the base layers so it is authoritative for technical
 // figures, and before the mobile layer so phone rules remain authoritative.
 import "./styles/engineering.css";
+// Cisco-inspired academy shell: navy navigation rail, warm paper canvas and
+// hard-offset technical panels. Loaded after the engineering layer and before
+// the mobile layer so phone rules remain authoritative.
+import "./styles/cisco-ui.css";
 // The mobile layer is imported last on purpose: it is the only stylesheet
 // allowed to override the desktop shell on a phone.
 import "./styles/mobile.css";
@@ -28,7 +32,7 @@ import { courses as allCourses, primaryCourse } from "./data/program";
 import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport, loadCompetencies, getCompetencyRecord, recordKnowledgeEvidence, recordSimulatedEvidence, setVerifiedStatus, loadProjects, getProjectRecord, saveProjectRecord, resetProject, addDemonstratedObjectives, setLessonResponse, type CompetencyRecord, type ProjectRecord } from "./storage";
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
 import { icon, icons, type IconName } from "./ui/icons";
-import { isTabRoute, matchesRoute, navItemById, renderBottomNav, renderMoreSheet } from "./ui/navigation";
+import { isTabRoute, matchesRoute, navItemById, renderBottomNav, renderMoreSheet, renderSidebarNav } from "./ui/navigation";
 import { moveNavIndicator, observeNavIndicator, runExit } from "./ui/motion";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
 import { engineeringCompetencies, labs, virtualLabs, pathways, subjectRegister } from "./data/program";
@@ -2542,6 +2546,9 @@ async function main(): Promise<void> {
   }
   const moreSheetList = document.getElementById("moreSheetList");
   if (moreSheetList) renderMoreSheet(moreSheetList);
+  // The desktop rail uses the same navigation model as the tab bar and sheet.
+  const sidebarNav = document.getElementById("sidebarNav");
+  if (sidebarNav) renderSidebarNav(sidebarNav);
 
   // The view (and lab roots) are re-rendered on every route change, which
   // drops any icons inside them. Re-run the icon pass whenever the DOM
