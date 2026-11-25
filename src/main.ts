@@ -21,7 +21,9 @@ import "./styles/mobile.css";
 // how the interface moves.
 import "lenis/dist/lenis.css";
 import "./styles/motion.css";
+import "./styles/ambient3d.css";
 import { initUiMotion } from "./ui/uiMotion";
+import { initAmbient3d } from "./ui/ambient3d";
 import { renderLampLab } from "./views/labLamp";
 import { renderPvLab } from "./views/labPv";
 import { renderPvDesignLab } from "./views/labPvDesign";
@@ -2555,6 +2557,10 @@ async function main(): Promise<void> {
   // Optional GSAP/Lenis runtime: pointer-only polish and wheel smoothing.
   // It is inert for reduced-motion readers, and touch scrolling stays native.
   initUiMotion();
+
+  // Optional ambient 3D lattice in the top bar. It is desktop-only,
+  // pointer-only and absent entirely for reduced-motion readers.
+  initAmbient3d();
 
   // The view (and lab roots) are re-rendered on every route change, which
   // drops any icons inside them. Re-run the icon pass whenever the DOM
