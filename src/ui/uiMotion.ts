@@ -19,13 +19,13 @@ import gsap from "gsap";
 import Lenis from "lenis";
 import { prefersReducedMotion } from "./motion";
 
-const HOVER_TARGETS = ".nav-item, .bottom-nav a, .bottom-nav button";
+const HOVER_TARGETS =
+  ".nav-item, .bottom-nav a, .bottom-nav button, .topbar-search, .workspace-chip, .icon-btn";
 
 let lenis: Lenis | null = null;
 let tick: ((time: number) => void) | null = null;
 let media: MediaQueryList | null = null;
 let running = false;
-let chrome: HTMLElement[] = [];
 const touched = new Set<HTMLElement>();
 
 function hovered(event: PointerEvent): HTMLElement | null {
@@ -39,13 +39,30 @@ function onPointerEnter(event: PointerEvent): void {
   const element = hovered(event);
   if (!element || (event.relatedTarget instanceof Node && element.contains(event.relatedTarget))) return;
   touched.add(element);
-  gsap.to(element, { x: 3, duration: 0.18, ease: "power2.out", overwrite: "auto" });
+  const rect = element.getBoundingClientRect();
+  const dx = rect.width > 0 ? ((event.clientX - rect.left) / rect.width - 0.5) * 6 : 0;
+  const dy = rect.height > 0 ? ((event.clientY - rect.top) / rect.height - 0.5) * 4 : 0;
+  gsap.to(element, {
+    x: dx,
+    y: dy,
+    scale: 1.02,
+    duration: 0.24,
+    ease: "power3.out",
+    overwrite: "auto",
+  });
 }
 
 function onPointerLeave(event: PointerEvent): void {
   const element = hovered(event);
   if (!element || (event.relatedTarget instanceof Node && element.contains(event.relatedTarget))) return;
-  gsap.to(element, { x: 0, duration: 0.22, ease: "power2.out", overwrite: "auto" });
+  gsap.to(element, {
+    x: 0,
+    y: 0,
+    scale: 1,
+    duration: 0.26,
+    ease: "power3.out",
+    overwrite: "auto",
+  });
 }
 
 function onRouteChange(): void {
@@ -74,7 +91,7 @@ function start(): void {
 
   // The persistent chrome is the only part of the shell present before the
   // first view renders, so it gets a single, quiet arrival.
-  chrome = [
+  const chrome = [
     document.querySelector(".sidebar-brand"),
     document.querySelector(".topbar-heading"),
   ].filter((node): node is HTMLElement => node instanceof HTMLElement);
@@ -106,11 +123,6 @@ function stop(): void {
     lenis.destroy();
     lenis = null;
     tick = null;
-  }
-  if (chrome.length > 0) {
-    gsap.killTweensOf(chrome);
-    gsap.set(chrome, { clearProps: "opacity,transform" });
-    chrome = [];
   }
   if (touched.size > 0) {
     gsap.set([...touched], { clearProps: "transform" });
