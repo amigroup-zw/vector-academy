@@ -19,7 +19,9 @@ import "./styles/cisco-ui.css";
 import "./styles/mobile.css";
 // The motion layer is imported last of all: it is the single authority on
 // how the interface moves.
+import "lenis/dist/lenis.css";
 import "./styles/motion.css";
+import { initUiMotion } from "./ui/uiMotion";
 import { renderLampLab } from "./views/labLamp";
 import { renderPvLab } from "./views/labPv";
 import { renderPvDesignLab } from "./views/labPvDesign";
@@ -2549,6 +2551,10 @@ async function main(): Promise<void> {
   // The desktop rail uses the same navigation model as the tab bar and sheet.
   const sidebarNav = document.getElementById("sidebarNav");
   if (sidebarNav) renderSidebarNav(sidebarNav);
+
+  // Optional GSAP/Lenis runtime: pointer-only polish and wheel smoothing.
+  // It is inert for reduced-motion readers, and touch scrolling stays native.
+  initUiMotion();
 
   // The view (and lab roots) are re-rendered on every route change, which
   // drops any icons inside them. Re-run the icon pass whenever the DOM
