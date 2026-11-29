@@ -30,7 +30,7 @@ export default async function handler(req: any, res: any): Promise<void> {
   const subject = body.subject || "Vector is now available — early access";
   const headline = body.headline || "Vector is now available";
   const bodyText = body.bodyText || "Vector — engineering knowledge, applied — is now available.";
-  const baseUrl = body.baseUrl || "https://vector-academy-rust.vercel.app";
+  const baseUrl = body.baseUrl || "https://vector-academy-liart.vercel.app";
 
   const emails = (await kv(["SMEMBERS", SUBS_SET])) as string[] | null;
   const list = emails || [];
