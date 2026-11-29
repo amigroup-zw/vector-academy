@@ -748,31 +748,52 @@ function renderHome(): void {
 function renderExplore(): void {
   const subjects = subjectRegister.subjects;
   const featured = courses.find((c) => c.id === "electrical-fundamentals") ?? primaryCourse;
+  const computerScienceCourses = courses.filter((c) => c.vector.strand.startsWith("Computer Science"));
+  const subjectGlyphs = ["ϟ", "⌘", "⌁", "∑", "{ }", "⚙"];
+  const csGlyphs = ["{ }", "</>", "◈", "⌨", "▤", "☕", "◆"];
+
+  const disciplineCard = (glyph: string, title: string, note: string, courseId: string | null, status: string): string =>
+    `<a class="v2-panel v2-discipline" href="${courseId ? `#/course?id=${courseId}` : "#/learning"}">
+      <div class="v2-subject-icon">${glyph}</div>
+      <h3>${title}</h3>
+      <p>${note}</p>
+      <small>${status.toUpperCase()} ↗</small>
+    </a>`;
+
   view.innerHTML = `
     <section class="page v2-explore">
       <div class="kicker">Find your next area of mastery</div>
-      <h1>Explore engineering.</h1>
-      <p class="intro">Structured learning for people who want to understand how things work — and why.</p>
+      <h1>Explore engineering and computing.</h1>
+      <p class="intro">Structured learning for people who want to understand how things work — and how to build them.</p>
 
       <div class="v2-filters" role="group" aria-label="Filter disciplines">
         <span class="v2-filter selected">All disciplines</span>
         ${subjects.slice(0, 5).map((s) => `<span class="v2-filter">${s.title.split(" ")[0]}</span>`).join("")}
+        ${computerScienceCourses.length ? `<span class="v2-filter">Computer Science</span>` : ""}
       </div>
 
       <div class="v2-heading-row"><h3>Choose a discipline</h3><span class="muted small">Explore by subject area</span></div>
       <div class="v2-disciplines">
-        ${subjects.slice(0, 6).map((s, i) => {
-          const courseLink = s.courseId ? `#/course?id=${s.courseId}` : "#/learning";
-          const glyphs = ["ϟ", "⌘", "⌁", "∑", "{ }", "⚙"];
+        ${subjects.slice(0, 5).map((s, i) => {
           const status = s.status === "authored" ? "Explore courses" : s.status === "partially-authored" ? "In development" : "Mapped";
-          return `<a class="v2-panel v2-discipline" href="${courseLink}">
-            <div class="v2-subject-icon">${glyphs[i % glyphs.length]}</div>
-            <h3>${s.title}</h3>
-            <p>${s.note}</p>
-            <small>${status.toUpperCase()} ↗</small>
-          </a>`;
+          return disciplineCard(subjectGlyphs[i % subjectGlyphs.length], s.title, s.note, s.courseId, status);
         }).join("")}
       </div>
+
+      ${computerScienceCourses.length ? `
+        <div class="v2-heading-row" style="margin-top:22px">
+          <h3>Computer Science</h3>
+          <span class="muted small">Write and run code in your browser</span>
+        </div>
+        <div class="v2-disciplines">
+          ${computerScienceCourses.map((c, i) => disciplineCard(
+            csGlyphs[i % csGlyphs.length],
+            c.title,
+            truncateText(c.description, 150),
+            c.id,
+            "Course available",
+          )).join("")}
+        </div>` : ""}
 
       <div class="v2-heading-row"><h3>Recommended for your next step</h3></div>
       <article class="v2-panel v2-feature-course">
