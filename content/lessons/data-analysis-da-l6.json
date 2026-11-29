@@ -1,0 +1,320 @@
+{
+  "id": "data-analysis-da-l6",
+  "courseId": "data-analysis",
+  "moduleId": "da-m6",
+  "title": "Capstone - sales insight brief with evidence",
+  "subtitle": "From rows to a defended conclusion",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "da-l1 through da-l5."
+  ],
+  "objectives": [
+    {
+      "id": "da-l6-obj1",
+      "statement": "Combine cleaning, grouping, summarising and charting steps into one short analysis.",
+      "kind": "do"
+    },
+    {
+      "id": "da-l6-obj2",
+      "statement": "State an insight and support it with a number from the computed results.",
+      "kind": "do"
+    },
+    {
+      "id": "da-l6-obj3",
+      "statement": "Explain a limitation of the analysis and what extra data would improve it.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "da-l6-b1",
+      "type": "explanation",
+      "heading": "The brief is the product",
+      "paragraphs": [
+        "A capstone turns separate techniques into one answer: ask a question, clean the rows, group them, chart the totals, then write a brief. The brief is the product, not the code.",
+        "Real CSV work would read a file; this teaching subset uses embedded rows and no imports. The arithmetic and the reasoning are the same.",
+        "An insight must point to a computed number, and a limitation must say what the data cannot support. Both belong in the brief."
+      ],
+      "keyPoints": [
+        "Follow the chain: question, clean, group, chart, brief.",
+        "Cite a number that the code actually printed.",
+        "Name a limitation instead of overstating the result."
+      ],
+      "note": "The playground uses a teaching subset: no imports, no csv module and no file access."
+    },
+    {
+      "id": "da-l6-b2",
+      "type": "terminology",
+      "heading": "Brief vocabulary",
+      "terms": [
+        {
+          "term": "Insight",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A useful conclusion drawn from the computed results."
+        },
+        {
+          "term": "Evidence",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The computed number that supports the insight."
+        },
+        {
+          "term": "Limitation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A constraint that stops the data from supporting a stronger claim."
+        },
+        {
+          "term": "Metric",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A measured quantity such as revenue or units sold."
+        },
+        {
+          "term": "Brief",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A short written report for a reader who did not run the code."
+        }
+      ]
+    },
+    {
+      "id": "da-l6-b3",
+      "type": "workedExample",
+      "heading": "Turn grouped totals into an insight",
+      "given": [
+        {
+          "label": "Regional units",
+          "value": "North 20, South 5, East 7, West 12"
+        },
+        {
+          "label": "Question",
+          "value": "Which region leads by units?"
+        }
+      ],
+      "unknown": "A comparative insight with evidence.",
+      "method": [
+        "Compare the largest total, 20 for North, with the next largest, 12 for West.",
+        "Compute the gap: 20 - 12 = 8 units over the runner-up.",
+        "State the gap and note that the data has no cost or customer information."
+      ],
+      "result": "North leads the next region by 8 units",
+      "unitCheck": "The gap is measured in the same units as the totals.",
+      "assumptions": [
+        "Every row is complete and represents one sale."
+      ],
+      "limitations": [
+        "Units alone do not reveal profit or customer satisfaction."
+      ]
+    },
+    {
+      "id": "da-l6-b4",
+      "type": "codePlayground",
+      "heading": "Run the full analysis",
+      "prompt": "Run the code. It computes revenue, groups units by region and prints a scaled ASCII chart from the same embedded rows.",
+      "language": "python",
+      "starterPython": "rows = [{'product': 'Pen', 'region': 'North', 'units': 12, 'price': 2}, {'product': 'Notebook', 'region': 'South', 'units': 5, 'price': 4}, {'product': 'Pen', 'region': 'North', 'units': 8, 'price': 2}, {'product': 'Folder', 'region': 'East', 'units': 7, 'price': 3}, {'product': 'Pen', 'region': 'West', 'units': 12, 'price': 2}]\n\ndef revenue(row):\n    return row['units'] * row['price']\n\ndef total_by_region(data):\n    totals = {}\n    for row in data:\n        region = row['region']\n        if region in totals:\n            totals[region] = totals[region] + row['units']\n        else:\n            totals[region] = row['units']\n    return totals\n\nregion_totals = total_by_region(rows)\nsales = 0\nfor row in rows:\n    sales = sales + revenue(row)\n\nprint('Revenue:', sales)\nprint('Units by region (1 # = 4 units)')\nfor region in region_totals:\n    bar = '#' * (region_totals[region] // 4)\n    print(region + ':', bar, region_totals[region])",
+      "task": "Add one row for a new region, rerun, then write a one-sentence insight that cites the printed revenue or a regional total.",
+      "hints": [
+        "Keep the four keys used by the other rows so revenue can be computed.",
+        "Your insight should name a number that appears in the console output."
+      ],
+      "expectedOutput": "Revenue: 105",
+      "editorRows": 22,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "da-l6-b5",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "The insight can be written before running the analysis.",
+          "correction": "Write it from the computed output, otherwise the brief is a guess."
+        },
+        {
+          "claim": "One metric proves why something happened.",
+          "correction": "A metric shows what happened; explaining why needs further data or a stated assumption."
+        },
+        {
+          "claim": "A brief does not need a limitation when the numbers are correct.",
+          "correction": "Correct numbers can still be incomplete, so the limits of the data belong in the brief."
+        }
+      ]
+    },
+    {
+      "id": "da-l6-b6",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "da-l6-q1",
+          "question": "The capstone prints revenue 105 and regional units North 20, South 5, East 7, West 12. Which brief line is best supported?",
+          "options": [
+            "Customers prefer Pen because it appears three times.",
+            "North has the highest unit total among the four regions at 20 units.",
+            "The business will grow next quarter because revenue is 105.",
+            "East is the least profitable region because its total is 7 units."
+          ],
+          "correctIndex": 1,
+          "explanation": "The computed totals directly support the claim that North leads by units. The other lines infer preference, future growth or profit without evidence in the data.",
+          "hints": [
+            "Choose the claim that uses only a printed number.",
+            "Ask whether the data contains customers, forecasts or costs."
+          ],
+          "misconceptions": {
+            "0": "Counting appearances does not measure customer preference.",
+            "2": "A single revenue figure is not a forecast.",
+            "3": "Units are not profit; cost data is missing."
+          },
+          "assesses": [
+            "da-l6-obj1",
+            "da-l6-obj2",
+            "da-l6-obj3"
+          ],
+          "secondTier": "What extra field would be needed to support a claim about profitability?",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "da-l6-b7",
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "Write a three-sentence insight brief for this sales data. Cite one computed number and state one limitation.",
+      "assesses": [
+        "da-l6-obj1",
+        "da-l6-obj2",
+        "da-l6-obj3"
+      ],
+      "criteria": [
+        "States a clear insight about the sales rows.",
+        "Cites a number that the code printed, such as revenue 105 or North unit total 20.",
+        "States a limitation such as missing costs, dates or customer information.",
+        "Suggests one additional field that would improve the brief."
+      ],
+      "minWords": 60
+    },
+    {
+      "id": "da-l6-b8",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "The analysis chain ends in a brief, not just a console dump.",
+        "Every insight needs a computed number as evidence.",
+        "A limitation keeps the conclusion within what the data supports."
+      ],
+      "nextSteps": [
+        "Revisit da-l2 and add a cleaning rule for a missing value before repeating the capstone.",
+        "Try the same brief with a dataset you know and state its limitation."
+      ]
+    },
+    {
+      "id": "da-l6-b9",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "da-l6-obj2",
+            "da-l6-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Wrote an insight tied to printed evidence and identified a data limitation."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "da-l6-obj1"
+          ],
+          "evidenceType": "simulated",
+          "note": "Combined cleaning, grouping, revenue and charting in one in-memory analysis."
+        }
+      ]
+    },
+    {
+      "id": "da-l6-b10",
+      "type": "references",
+      "heading": "Sources and further reading",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-PYTHON-TUTORIAL",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "publisher": "Python Software Foundation",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Functions, dictionaries and loops used across the capstone analysis."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-PANDAS-GETTING-STARTED",
+          "title": "pandas Getting started",
+          "publisher": "pandas / NumFOCUS",
+          "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Further reading only: full DataFrame workflows for larger analyses."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-PYTHON-TUTORIAL",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "publisher": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Functions, dictionaries and loops used across the capstone analysis."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-PANDAS-GETTING-STARTED",
+      "title": "pandas Getting started",
+      "publisher": "pandas / NumFOCUS",
+      "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Further reading only: full DataFrame workflows for larger analyses."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "da-l6",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Data Literacy strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "A conclusion must be supported by computed evidence",
+      "Limitations bound the claims a dataset can support"
+    ],
+    "educationalModels": [
+      "End-to-end pipeline over embedded rows",
+      "Brief with evidence and limitation"
+    ],
+    "illustrativeData": [
+      "The five capstone sales rows are teaching data."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

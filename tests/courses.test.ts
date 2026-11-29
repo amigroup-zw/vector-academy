@@ -12,6 +12,13 @@ import c7 from "../content/courses/electronic-components.json";
 import c8 from "../content/courses/microcontrollers-embedded.json";
 import c9 from "../content/courses/telecommunications-fundamentals.json";
 import c10 from "../content/courses/semiconductor-diode-foundations.json";
+import c11 from "../content/courses/python-programming.json";
+import c12 from "../content/courses/web-development.json";
+import c13 from "../content/courses/java-programming.json";
+import c14 from "../content/courses/object-oriented-programming.json";
+import c15 from "../content/courses/data-analysis.json";
+import c16 from "../content/courses/software-engineering.json";
+import c17 from "../content/courses/cybersecurity.json";
 
 const ALL_COURSE_JSONS = [
   ["electrical-fundamentals", undefined],
@@ -24,6 +31,13 @@ const ALL_COURSE_JSONS = [
   ["microcontrollers-embedded", c8],
   ["telecommunications-fundamentals", c9],
   ["semiconductor-diode-foundations", c10],
+  ["python-programming", c11],
+  ["web-development", c12],
+  ["java-programming", c13],
+  ["object-oriented-programming", c14],
+  ["data-analysis", c15],
+  ["software-engineering", c16],
+  ["cybersecurity", c17],
 ] as const;
 
 describe("new courses schema", () => {
@@ -36,6 +50,13 @@ describe("new courses schema", () => {
   it("microcontrollers-embedded valid", () => { expect(CourseSchema.safeParse(c8).success).toBe(true); });
   it("telecommunications-fundamentals valid", () => { expect(CourseSchema.safeParse(c9).success).toBe(true); });
   it("semiconductor-diode-foundations valid", () => { expect(CourseSchema.safeParse(c10).success).toBe(true); });
+  it("python-programming valid", () => { expect(CourseSchema.safeParse(c11).success).toBe(true); });
+  it("web-development valid", () => { expect(CourseSchema.safeParse(c12).success).toBe(true); });
+  it("java-programming valid", () => { expect(CourseSchema.safeParse(c13).success).toBe(true); });
+  it("object-oriented-programming valid", () => { expect(CourseSchema.safeParse(c14).success).toBe(true); });
+  it("data-analysis valid", () => { expect(CourseSchema.safeParse(c15).success).toBe(true); });
+  it("software-engineering valid", () => { expect(CourseSchema.safeParse(c16).success).toBe(true); });
+  it("cybersecurity valid", () => { expect(CourseSchema.safeParse(c17).success).toBe(true); });
 });
 
 describe("programme structure", () => {

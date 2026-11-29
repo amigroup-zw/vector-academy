@@ -1,0 +1,365 @@
+{
+  "id": "data-analysis-da-l1",
+  "courseId": "data-analysis",
+  "moduleId": "da-m1",
+  "title": "Ask a question and inspect CSV data",
+  "subtitle": "Question first, data second",
+  "estimatedMinutes": 20,
+  "prerequisites": [
+    "Python variables, lists, dictionaries, loops and functions."
+  ],
+  "objectives": [
+    {
+      "id": "da-l1-obj1",
+      "statement": "State a question that tabular data can answer and name the fields it needs.",
+      "kind": "know"
+    },
+    {
+      "id": "da-l1-obj2",
+      "statement": "Describe how CSV rows and columns become dictionaries in the teaching subset.",
+      "kind": "do"
+    },
+    {
+      "id": "da-l1-obj3",
+      "statement": "Inspect embedded rows and count records and distinct field values.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "da-l1-b1",
+      "type": "explanation",
+      "heading": "Start with the question",
+      "paragraphs": [
+        "Data analysis starts with a question, not with a tool. Ask what you want to know, then list the fields that could answer it. If a required field is missing, the dataset cannot answer the question.",
+        "A CSV file is plain text: one row per record, values separated by commas, and usually a header row naming the columns. Real tools read that file with a library, but this playground is a teaching subset with no imports or file I/O, so the same rows are embedded as dictionaries.",
+        "Inspection means counting records, looking at the first row and listing distinct values in a field. Those checks come before calculation because they show what the data actually contains."
+      ],
+      "keyPoints": [
+        "Write the question before choosing a calculation.",
+        "CSV rows become dictionaries keyed by the header names.",
+        "Count records and distinct values before trusting a result."
+      ],
+      "note": "The playground uses a teaching subset: no imports, no csv module and no file access."
+    },
+    {
+      "id": "da-l1-b2",
+      "type": "terminology",
+      "heading": "Words for tabular data",
+      "terms": [
+        {
+          "term": "CSV",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Comma-separated values, a plain-text way to store a table."
+        },
+        {
+          "term": "Record",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One row describing one item or event."
+        },
+        {
+          "term": "Field",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One column of a table, such as region or units."
+        },
+        {
+          "term": "Header",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The first row that names the fields."
+        },
+        {
+          "term": "Distinct value",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A value counted once however often it appears."
+        }
+      ]
+    },
+    {
+      "id": "da-l1-b3",
+      "type": "workedExample",
+      "heading": "Inspect four sales rows",
+      "given": [
+        {
+          "label": "Rows",
+          "value": "4 records"
+        },
+        {
+          "label": "Fields",
+          "value": "date, product, region, units, price"
+        }
+      ],
+      "unknown": "The number of records and the number of distinct products.",
+      "method": [
+        "Count the embedded list with len(rows) to get 4.",
+        "Walk the rows and add a product name only when it has not been seen before.",
+        "The distinct names are Pen, Notebook and Folder."
+      ],
+      "result": "4 records and 3 distinct products",
+      "unitCheck": "Records and product names are counted as whole numbers, not summed as units.",
+      "assumptions": [
+        "The real CSV header is represented here as dictionary keys."
+      ],
+      "limitations": [
+        "A larger file could contain products that this small sample does not show."
+      ]
+    },
+    {
+      "id": "da-l1-b4",
+      "type": "codePlayground",
+      "heading": "Inspect the embedded rows",
+      "prompt": "Run the code to see the record count, the first row and the distinct products. The rows stand in for CSV records that a real program would read from a file.",
+      "language": "python",
+      "starterPython": "rows = [{'date': '2026-01-04', 'product': 'Pen', 'region': 'North', 'units': 12, 'price': 2}, {'date': '2026-01-04', 'product': 'Notebook', 'region': 'South', 'units': 5, 'price': 4}, {'date': '2026-01-05', 'product': 'Pen', 'region': 'North', 'units': 8, 'price': 2}, {'date': '2026-01-05', 'product': 'Folder', 'region': 'East', 'units': 7, 'price': 3}]\n\nprint('Records:', len(rows))\nprint('First row:', rows[0])\n\nproducts = []\nfor row in rows:\n    if row['product'] in products:\n        continue\n    products.append(row['product'])\n\nprint('Products:', products)",
+      "task": "Add one more row for a product of your choice, then rerun and report how many distinct products appear.",
+      "hints": [
+        "Append a dictionary with the same five keys as the other rows.",
+        "The products list grows only when a name is not already present."
+      ],
+      "expectedOutput": "Records: 4",
+      "editorRows": 16,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "da-l1-b5",
+      "type": "table",
+      "heading": "Dataset dictionary",
+      "caption": "The fields in the sales rows used throughout this lesson.",
+      "columns": [
+        "Field",
+        "Meaning",
+        "Example",
+        "Type"
+      ],
+      "rows": [
+        [
+          "date",
+          "Day the sale was recorded",
+          "2026-01-04",
+          "string"
+        ],
+        [
+          "product",
+          "Item sold",
+          "Pen",
+          "string"
+        ],
+        [
+          "region",
+          "Sales region",
+          "North",
+          "string"
+        ],
+        [
+          "units",
+          "Quantity sold",
+          "12",
+          "integer"
+        ],
+        [
+          "price",
+          "Unit price in currency units",
+          "2",
+          "integer"
+        ]
+      ],
+      "source": "Vector Academy illustrative dataset.",
+      "illustrative": true
+    },
+    {
+      "id": "da-l1-b6",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "CSV data must be opened in a spreadsheet before it can be analysed.",
+          "correction": "CSV is plain text. A program can work with the rows directly, and this playground keeps them in memory."
+        },
+        {
+          "claim": "The header row is another sale that should be counted.",
+          "correction": "The header names the fields. In this lesson it is represented as dictionary keys, not as a record."
+        },
+        {
+          "claim": "More rows always produce a better answer.",
+          "correction": "The rows must contain the fields the question needs and must be trustworthy."
+        }
+      ]
+    },
+    {
+      "id": "da-l1-b7",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "da-l1-q1",
+          "question": "A CSV file has a header row followed by rows of values. Which statement about this playground is correct?",
+          "options": [
+            "Each later row can be represented as a dictionary keyed by the header names.",
+            "The header row must be deleted before any question can be asked.",
+            "CSV data can only be analysed after opening a spreadsheet application.",
+            "A column always contains text, so numbers must stay as strings."
+          ],
+          "correctIndex": 0,
+          "explanation": "The header supplies the keys and each data row supplies the values. Numbers can be stored as integers once the rows are in memory.",
+          "hints": [
+            "Think about where the field names go when a row becomes a dictionary.",
+            "The teaching subset has no file I/O, so records are embedded in the code."
+          ],
+          "misconceptions": {
+            "1": "The header is useful as names for the fields; it is not a data record to delete.",
+            "2": "No spreadsheet is needed. CSV is plain text that code can process.",
+            "3": "CSV stores text, but a program may convert numeric fields to numbers."
+          },
+          "assesses": [
+            "da-l1-obj1",
+            "da-l1-obj2",
+            "da-l1-obj3"
+          ],
+          "secondTier": "Why does keeping the header names as dictionary keys make an inspection task easier?",
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "da-l1-b8",
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "State one question this sales dataset can answer, name the fields required, and explain what you would inspect before trusting the answer.",
+      "assesses": [
+        "da-l1-obj1",
+        "da-l1-obj2",
+        "da-l1-obj3"
+      ],
+      "criteria": [
+        "States a specific question about the sales rows rather than a vague topic.",
+        "Names the fields needed and links each one to the question.",
+        "Explains that record count, first row and distinct values are checked first."
+      ],
+      "minWords": 60
+    },
+    {
+      "id": "da-l1-b9",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A question defines which fields matter.",
+        "CSV rows map to dictionaries keyed by header names in this playground.",
+        "Inspect record counts and distinct values before calculating."
+      ],
+      "nextSteps": [
+        "Continue to da-l2: clean messy data.",
+        "Write down a question you could ask of a table you use at work or study."
+      ]
+    },
+    {
+      "id": "da-l1-b10",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "da-l1-obj1",
+            "da-l1-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained how a question maps to fields and how CSV rows become dictionaries."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "da-l1-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Counted records and distinct products in the in-memory playground rows."
+        }
+      ]
+    },
+    {
+      "id": "da-l1-b11",
+      "type": "references",
+      "heading": "Sources and further reading",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-PYTHON-TUTORIAL",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "publisher": "Python Software Foundation",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Lists, dictionaries, loops and functions used to inspect in-memory rows."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-PANDAS-GETTING-STARTED",
+          "title": "pandas Getting started",
+          "publisher": "pandas / NumFOCUS",
+          "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Further reading only: the DataFrame model for tabular data beyond this teaching subset."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-PYTHON-TUTORIAL",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "publisher": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Lists, dictionaries, loops and functions used to inspect in-memory rows."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-PANDAS-GETTING-STARTED",
+      "title": "pandas Getting started",
+      "publisher": "pandas / NumFOCUS",
+      "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Further reading only: the DataFrame model for tabular data beyond this teaching subset."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "da-l1",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Data Literacy strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "A data question determines the required fields",
+      "CSV is a plain-text table representation"
+    ],
+    "educationalModels": [
+      "CSV rows represented as in-memory dictionaries",
+      "Distinct values counted by a single pass"
+    ],
+    "illustrativeData": [
+      "The four sales rows are teaching data, not measured sales."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

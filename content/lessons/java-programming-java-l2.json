@@ -1,0 +1,322 @@
+{
+  "id": "java-programming-java-l2",
+  "courseId": "java-programming",
+  "moduleId": "java-m2",
+  "title": "Conditionals and loops",
+  "subtitle": "Choosing a branch and repeating a known number of times",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "java-l1 Program structure, variables and output"
+  ],
+  "objectives": [
+    {
+      "id": "java-l2-obj1",
+      "statement": "Explain how an if/else statement selects exactly one branch.",
+      "kind": "know"
+    },
+    {
+      "id": "java-l2-obj2",
+      "statement": "Write a for loop that sums a small range of whole numbers.",
+      "kind": "do"
+    },
+    {
+      "id": "java-l2-obj3",
+      "statement": "Rewrite a for loop as a while loop without changing the output.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "java-l2-blk-explanation",
+      "type": "explanation",
+      "heading": "Branching and repeating",
+      "paragraphs": [
+        "An if statement evaluates a condition. If the condition is true, the first block runs; otherwise the else block runs when it is present. Only one of the two blocks runs for a given evaluation.",
+        "A for loop keeps a counter in one line: start, continue condition and update. A while loop does the same work with the update written inside the body. Both forms can produce identical output when the counter follows the same sequence."
+      ],
+      "keyPoints": [
+        "if/else chooses one branch per evaluation.",
+        "A for loop collects the counter start, condition and update in its header.",
+        "A while loop needs its own counter update inside the body."
+      ],
+      "note": "The runner supports if/else, for and while, but not switch or do-while."
+    },
+    {
+      "id": "java-l2-blk-terminology",
+      "type": "terminology",
+      "heading": "Words used in this lesson",
+      "terms": [
+        {
+          "term": "condition",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An expression that evaluates to true or false."
+        },
+        {
+          "term": "branch",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One block of statements selected by a condition."
+        },
+        {
+          "term": "counter",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A variable that changes on each loop pass."
+        },
+        {
+          "term": "iteration",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One pass through a loop body."
+        }
+      ]
+    },
+    {
+      "id": "java-l2-blk-workedExample",
+      "type": "workedExample",
+      "heading": "Trace a loop and a branch",
+      "given": [
+        {
+          "label": "Starting total",
+          "value": "0"
+        },
+        {
+          "label": "Loop",
+          "value": "i from 1 to 3, adding i each time"
+        },
+        {
+          "label": "Branch test",
+          "value": "total > 4"
+        }
+      ],
+      "unknown": "The final total and the selected branch",
+      "method": [
+        "Pass 1 adds 1, giving total 1.",
+        "Pass 2 adds 2, giving total 3.",
+        "Pass 3 adds 3, giving total 6.",
+        "Since 6 is greater than 4, the true branch is selected."
+      ],
+      "result": "Total 6 and the true branch",
+      "unitCheck": "The total is a count with no physical unit.",
+      "assumptions": [
+        "The counter starts at 1 and the condition uses less than or equal to 3."
+      ],
+      "limitations": [
+        "A different bound would change both the total and the branch."
+      ]
+    },
+    {
+      "id": "java-l2-blk-playground",
+      "type": "codePlayground",
+      "heading": "Try it: total and branch",
+      "prompt": "Run the for loop, then change the bound and repeat the work with a while loop.",
+      "language": "java",
+      "starterJava": "public class Counter {\n    public static void main(String[] args) {\n        int total = 0;\n        for (int i = 1; i <= 4; i++) {\n            total = total + i;\n        }\n        System.out.println(\"Total: \" + total);\n        if (total > 8) {\n            System.out.println(\"High\");\n        } else {\n            System.out.println(\"Low\");\n        }\n    }\n}",
+      "task": "Change the upper bound from 4 to 5, then replace the for loop with a while loop that gives the same output.",
+      "hints": [
+        "The upper bound is the number after the <= sign.",
+        "A while version needs int i = 1 before the loop and i++ inside it."
+      ],
+      "expectedOutput": "Total: 15\nHigh",
+      "editorRows": 18,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "java-l2-blk-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "An if/else statement runs both blocks.",
+          "correction": "It runs one branch. The else block runs only when the condition is false."
+        },
+        {
+          "claim": "A for loop counter must start at 0.",
+          "correction": "The start is chosen by the program. Starting at 1 is common when counting items directly."
+        },
+        {
+          "claim": "A while loop updates its counter automatically.",
+          "correction": "The body must change the counter, or the loop will not finish."
+        }
+      ]
+    },
+    {
+      "id": "java-l2-blk-questionSet",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "java-l2-q1",
+          "question": "With total starting at 0, how many times does for (int i = 1; i <= 3; i++) add to total, and what is the final value?",
+          "options": [
+            "2 times, total 3",
+            "3 times, total 6",
+            "3 times, total 3",
+            "4 times, total 10"
+          ],
+          "correctIndex": 1,
+          "explanation": "The counter takes the values 1, 2 and 3, so the body runs three times and the total becomes 1 + 2 + 3 = 6.",
+          "hints": [
+            "List the counter values one by one.",
+            "The condition includes 3 because it uses <=."
+          ],
+          "misconceptions": {
+            "0": "The counter also takes the value 3, so there are three passes.",
+            "2": "The total is the sum of the counter values, not the last counter value.",
+            "3": "The counter stops at 3; it does not reach 4."
+          },
+          "assesses": [
+            "java-l2-obj1",
+            "java-l2-obj2",
+            "java-l2-obj3"
+          ],
+          "secondTier": "Explain which part of the header decides when the loop stops.",
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "java-l2-blk-openResponse",
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Explain how you would change a for loop into a while loop without changing its output. State which part of each loop controls the number of repeats and how you would check that both versions agree.",
+      "assesses": [
+        "java-l2-obj1",
+        "java-l2-obj2",
+        "java-l2-obj3"
+      ],
+      "criteria": [
+        "States that the counter must start at the same value in both versions.",
+        "Identifies the for header condition and the matching while condition.",
+        "Notes that the while body must update the counter, and that identical output confirms equivalence."
+      ],
+      "minWords": 60
+    },
+    {
+      "id": "java-l2-blk-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "if/else selects one branch from a condition.",
+        "A for loop puts start, condition and update in the header.",
+        "A while loop moves the update into the body and can match a for loop exactly."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 3: methods and arrays.",
+        "Predict the output before you press Run on each playground."
+      ]
+    },
+    {
+      "id": "java-l2-blk-competencyEvidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "java-l2-obj2",
+            "java-l2-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Edited loop bounds and substituted a while loop while matching the expected output."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "java-l2-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained branch selection from a boolean condition."
+        }
+      ]
+    },
+    {
+      "id": "java-l2-blk-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-W3SCHOOLS-TRYIT",
+          "title": "HTML Introduction / Tryit editor",
+          "publisher": "W3Schools",
+          "url": "https://www.w3schools.com/html/html_intro.asp",
+          "accessed": "2026-11-29",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Demonstrates the edit-and-run exercise pattern used for loop practice."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-ORACLE-JAVA-OOP",
+          "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+          "publisher": "Oracle Corporation",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+          "accessed": "2026-11-29",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Provides the authoritative context for Java class-based examples."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-W3SCHOOLS-TRYIT",
+      "title": "HTML Introduction / Tryit editor",
+      "publisher": "W3Schools",
+      "url": "https://www.w3schools.com/html/html_intro.asp",
+      "accessed": "2026-11-29",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Demonstrates the edit-and-run exercise pattern used for loop practice."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-ORACLE-JAVA-OOP",
+      "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+      "publisher": "Oracle Corporation",
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "accessed": "2026-11-29",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Provides the authoritative context for Java class-based examples."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "java-l2",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "A boolean condition selects one branch",
+      "A loop repeats a body while a condition holds",
+      "Counter updates determine iteration count"
+    ],
+    "educationalModels": [
+      "Integer counter loops",
+      "Deterministic branch tracing"
+    ],
+    "illustrativeData": [
+      "The totals 10 and 15 are teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

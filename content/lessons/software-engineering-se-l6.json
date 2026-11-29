@@ -1,0 +1,388 @@
+{
+  "id": "software-engineering-se-l6",
+  "courseId": "software-engineering",
+  "moduleId": "se-m6",
+  "title": "Capstone - plan, implement, test and document a small module",
+  "subtitle": "One small tag-counting module with checks and a review note",
+  "estimatedMinutes": 40,
+  "prerequisites": [
+    "se-l5 Code review and secure coding",
+    "Python dictionaries and functions"
+  ],
+  "objectives": [
+    {
+      "id": "se-l6-obj1",
+      "statement": "Write acceptance criteria that define the scope of a small module.",
+      "kind": "do"
+    },
+    {
+      "id": "se-l6-obj2",
+      "statement": "Implement and extend a small module using plain Python checks.",
+      "kind": "do"
+    },
+    {
+      "id": "se-l6-obj3",
+      "statement": "Document one assumption and one secure review note for the module.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "se-l6-explanation",
+      "type": "explanation",
+      "heading": "A small module, finished properly",
+      "paragraphs": [
+        "The capstone combines the habits from the course. First state what the module must do in checkable sentences. Then implement only that scope, add checks for a typical case and a boundary, and keep the checks runnable after each edit. Finally write down what you assumed and what a reviewer should look at next.",
+        "The module counts tags from lines of text. A tag is the first comma-separated field, normalised to lower case with spaces replaced by hyphens. Blank lines are ignored. The summary function returns one key=value pair per tag in sorted order. These rules are deliberately small enough to finish in one sitting.",
+        "Use the Python teaching subset again. There are no imports and no file access, so the input lives in a list inside the file. That constraint is useful: it forces the design to be expressed as functions with clear inputs and outputs before any storage or interface work is added."
+      ],
+      "keyPoints": [
+        "Define scope with checkable criteria before writing functions.",
+        "Keep checks in the file so the module can be re-verified.",
+        "Document assumptions and a review note, not just code."
+      ]
+    },
+    {
+      "id": "se-l6-terminology",
+      "type": "terminology",
+      "heading": "Terms used in this lesson",
+      "terms": [
+        {
+          "term": "Module scope",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The boundary of what this piece of code will and will not do."
+        },
+        {
+          "term": "Normalisation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Converting different spellings of a value into one canonical form."
+        },
+        {
+          "term": "Invariant",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A rule that should hold every time a function runs."
+        },
+        {
+          "term": "Assumption",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Something taken as true because it was not specified in the request."
+        },
+        {
+          "term": "Review note",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A short statement to a reviewer about risk or a decision made during implementation."
+        }
+      ]
+    },
+    {
+      "id": "se-l6-workedExample",
+      "type": "workedExample",
+      "heading": "Plan before code",
+      "given": [
+        {
+          "label": "Request",
+          "value": "Count tags in lines of text and print a summary."
+        },
+        {
+          "label": "Format",
+          "value": "Each line starts with a tag followed by a comma."
+        }
+      ],
+      "unknown": "The functions and checks that define a finished module",
+      "method": [
+        "Write criteria for normalisation, counting and summary output.",
+        "Implement three functions: normalise_tag, count_tags and summary.",
+        "Add one check per function and re-run after each edit.",
+        "Record the assumption that an empty line is not a tag."
+      ],
+      "result": "3 functions, 3 checks and 1 documented assumption",
+      "unitCheck": "Each function has one output that can be compared with an expected value in the playground.",
+      "assumptions": [
+        "Input lines are plain text held in memory.",
+        "The first comma-separated field is the only tag field."
+      ],
+      "limitations": [
+        "No parsing library, file input or network access is used in the teaching subset."
+      ]
+    },
+    {
+      "id": "se-l6-code",
+      "type": "codePlayground",
+      "heading": "Capstone tag counter",
+      "prompt": "Run the module and its three checks. Then extend count_tags to skip a header line whose first field is 'tag', add a fourth check for that case, and write your assumption as a comment.",
+      "language": "python",
+      "starterPython": "def check(name, actual, expected):\n    if actual == expected:\n        print('PASS ' + name)\n    else:\n        print('FAIL ' + name + ': expected ' + str(expected) + ' got ' + str(actual))\n\ndef normalise_tag(text):\n    tag = text.strip().lower()\n    return tag.replace(' ', '-')\n\ndef count_tags(lines):\n    counts = {}\n    for line in lines:\n        if line.strip() == '':\n            continue\n        tag = normalise_tag(line.split(',')[0])\n        counts[tag] = counts.get(tag, 0) + 1\n    return counts\n\ndef summary(counts):\n    keys = sorted(counts.keys())\n    parts = []\n    for key in keys:\n        parts.append(key + '=' + str(counts[key]))\n    return ', '.join(parts)\n\ncheck('normalise', normalise_tag('  Bug Report '), 'bug-report')\ncheck('count', count_tags(['bug, a', 'Bug, b', 'docs, c', 'docs, d']), {'bug': 2, 'docs': 2})\ncheck('summary', summary({'bug': 2, 'docs': 1}), 'bug=2, docs=1')",
+      "task": "Add a header line 'tag, note' to a new check input, skip that line in count_tags, and make all four checks print PASS.",
+      "hints": [
+        "Normalise the first field before deciding whether the line is a header.",
+        "Keep the original three checks unchanged as regression checks."
+      ],
+      "expectedOutput": "PASS normalise\nPASS count\nPASS summary",
+      "editorRows": 18,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "se-l6-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A capstone should use as many features as possible.",
+          "correction": "A good small capstone finishes a clear scope with checks and documentation. Extra features without checks increase risk."
+        },
+        {
+          "claim": "Documentation is only needed for large systems.",
+          "correction": "One assumption and one review note prevent a small module from being misused or reviewed incorrectly."
+        },
+        {
+          "claim": "Checks can be removed once the code works.",
+          "correction": "Checks are the evidence that the code still works after the next edit. Keep them with the module."
+        }
+      ]
+    },
+    {
+      "id": "se-l6-questionSet",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "se-l6-q1",
+          "question": "Which submission best meets the capstone definition of done?",
+          "options": [
+            "Working code with no checks because it was run once.",
+            "Three criteria, three passing checks, one assumption and one review note.",
+            "A long description of every possible future feature.",
+            "Code that prints a summary but skips the boundary case."
+          ],
+          "correctIndex": 1,
+          "explanation": "It covers scope, evidence and documentation. The other options leave checks, a boundary or review information missing.",
+          "hints": [
+            "Look for criteria, evidence and notes together.",
+            "A single manual run is not a repeatable check."
+          ],
+          "misconceptions": {
+            "0": "Running once does not prove the module still works after an edit.",
+            "2": "Future features outside the agreed scope do not make the module done.",
+            "3": "A boundary case is part of the evidence, not an optional extra."
+          },
+          "assesses": [
+            "se-l6-obj1",
+            "se-l6-obj2",
+            "se-l6-obj3"
+          ],
+          "secondTier": "State which rubric criterion would fail for a submission that has checks but no assumption.",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "se-l6-openResponse",
+      "type": "openResponse",
+      "heading": "Document the module",
+      "prompt": "State three acceptance criteria for the tag counter, then write one assumption and one secure review note a teammate should check.",
+      "assesses": [
+        "se-l6-obj1",
+        "se-l6-obj2",
+        "se-l6-obj3"
+      ],
+      "criteria": [
+        "Each criterion names an input and an expected output.",
+        "At least one criterion covers a boundary such as a blank or header line.",
+        "The assumption is specific and could be false in another context.",
+        "The review note points to a concrete risk or decision, not a generic warning."
+      ],
+      "minWords": 80
+    },
+    {
+      "id": "se-l6-rubric",
+      "type": "rubric",
+      "heading": "Capstone rubric",
+      "criteria": [
+        {
+          "id": "se-l6-rubric-c1",
+          "title": "Scope and criteria",
+          "description": "The submission states what the module does in checkable terms.",
+          "levels": [
+            {
+              "level": "Strong",
+              "descriptor": "Lists three criteria with inputs and expected outputs before describing code."
+            },
+            {
+              "level": "Developing",
+              "descriptor": "Lists features but not expected outputs."
+            },
+            {
+              "level": "Needs work",
+              "descriptor": "Describes the implementation only."
+            }
+          ]
+        },
+        {
+          "id": "se-l6-rubric-c2",
+          "title": "Checks and result",
+          "description": "The submission includes checks for typical and boundary behaviour and reports the result.",
+          "levels": [
+            {
+              "level": "Strong",
+              "descriptor": "All checks pass and a boundary case is included."
+            },
+            {
+              "level": "Developing",
+              "descriptor": "Checks exist but only cover typical input."
+            },
+            {
+              "level": "Needs work",
+              "descriptor": "No checks are included or failures are ignored."
+            }
+          ]
+        },
+        {
+          "id": "se-l6-rubric-c3",
+          "title": "Documentation and review",
+          "description": "The submission records one assumption and one secure review note.",
+          "levels": [
+            {
+              "level": "Strong",
+              "descriptor": "Names the assumption and a concrete item for a reviewer to check."
+            },
+            {
+              "level": "Developing",
+              "descriptor": "Records an assumption but no review item."
+            },
+            {
+              "level": "Needs work",
+              "descriptor": "Provides no notes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "se-l6-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A finished small module has criteria, checks and notes.",
+        "Keep regression checks in the same file as the code.",
+        "Assumptions and review notes make the module safe to hand over."
+      ],
+      "nextSteps": [
+        "Repeat the capstone with a different small function and the same definition of done.",
+        "Ask a teammate to apply the capstone rubric to your submission."
+      ]
+    },
+    {
+      "id": "se-l6-competencyEvidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "se-l6-obj1",
+            "se-l6-obj2"
+          ],
+          "evidenceType": "simulated",
+          "note": "Implemented and extended a Python module with four repeatable checks."
+        },
+        {
+          "competencyId": "CS-SE-WORKFLOW",
+          "objectiveIds": [
+            "se-l6-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Recorded an assumption and a concrete review note for handover."
+        }
+      ]
+    },
+    {
+      "id": "se-l6-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "author": "Python Software Foundation",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Function, dictionary and control-flow patterns used in the capstone teaching subset."
+        },
+        {
+          "verified": "title-verified",
+          "title": "Secure Code Review Cheat Sheet",
+          "author": "OWASP Cheat Sheet Series",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Review-note habit of identifying assumptions and concrete items for a reviewer."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "author": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Function, dictionary and control-flow patterns used in the capstone teaching subset."
+    },
+    {
+      "verified": "title-verified",
+      "title": "Secure Code Review Cheat Sheet",
+      "author": "OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Review-note habit of identifying assumptions and concrete items for a reviewer."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "se-l6",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Software Engineering strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Definition of done must be checkable",
+      "Regression checks preserve earlier behaviour",
+      "Assumptions require explicit documentation"
+    ],
+    "educationalModels": [
+      "In-memory tag counter with three functions and four checks",
+      "Teaching subset without imports or file access"
+    ],
+    "illustrativeData": [
+      "Tag names and input lines are synthetic teaching data"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [],
+    "criticalVoices": []
+  }
+}

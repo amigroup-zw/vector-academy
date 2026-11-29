@@ -1,0 +1,298 @@
+{
+  "id": "python-programming-py-l1",
+  "courseId": "python-programming",
+  "moduleId": "py-m1",
+  "title": "Print, variables and types",
+  "subtitle": "Store values, format them, and read the console",
+  "estimatedMinutes": 20,
+  "prerequisites": [
+    "No prior programming experience is required"
+  ],
+  "objectives": [
+    {
+      "id": "py-l1-obj1",
+      "statement": "Name what print() does with text and numbers.",
+      "kind": "know"
+    },
+    {
+      "id": "py-l1-obj2",
+      "statement": "Create variables for a name, age and score, then format them in an f-string.",
+      "kind": "do"
+    },
+    {
+      "id": "py-l1-obj3",
+      "statement": "Change a stored value and predict which printed line changes.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Values, names and printed text",
+      "paragraphs": [
+        "A program stores values under names called variables. Writing name = 'Ada' gives the text Ada a name; age = 36 stores a whole number; score = 9.5 stores a decimal. The kind of value, called its type, decides which operations make sense.",
+        "print() writes values to the console. An f-string starts with f and lets you place expressions between braces, as in print(f'{name} scored {score}'). Text outside the braces is copied exactly into the output.",
+        "Edit a value and run again to see how a program reacts. Only the lines that use the changed name will look different, which is a quick way to check that you understand your own code."
+      ],
+      "keyPoints": [
+        "A variable is a name for a stored value.",
+        "An f-string inserts values into text with braces.",
+        "print() sends the finished text to the console, not to a preview."
+      ],
+      "id": "python-programming-py-l1-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Small vocabulary",
+      "terms": [
+        {
+          "term": "Variable",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A name that refers to a stored value."
+        },
+        {
+          "term": "String",
+          "symbol": "str",
+          "unit": "-",
+          "meaning": "Text written with quotes."
+        },
+        {
+          "term": "Integer",
+          "symbol": "int",
+          "unit": "-",
+          "meaning": "A whole number such as 36."
+        },
+        {
+          "term": "Float",
+          "symbol": "float",
+          "unit": "-",
+          "meaning": "A number with a decimal part such as 9.5."
+        },
+        {
+          "term": "f-string",
+          "symbol": "f'...'",
+          "unit": "-",
+          "meaning": "Text that evaluates expressions written inside braces."
+        }
+      ],
+      "id": "python-programming-py-l1-b02"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Build one line of a profile card",
+      "given": [
+        {
+          "label": "Name",
+          "value": "Ada"
+        },
+        {
+          "label": "Age",
+          "value": "36"
+        },
+        {
+          "label": "Score",
+          "value": "9.5"
+        }
+      ],
+      "unknown": "The line produced by the f-string",
+      "method": [
+        "Store the three values under the names name, age and score.",
+        "Write f'{name}: {age} years, score {score}'.",
+        "Pass that f-string to print() so the finished text appears in the console."
+      ],
+      "result": "Ada: 36 years, score 9.5",
+      "unitCheck": "The text is copied; the two numerical values keep their written form.",
+      "assumptions": [
+        "The f-string uses the same three variable names that were assigned."
+      ],
+      "limitations": [
+        "Full Python controls decimal formatting with extra syntax; here the stored value is shown directly."
+      ],
+      "id": "python-programming-py-l1-b03"
+    },
+    {
+      "type": "codePlayground",
+      "heading": "Profile card",
+      "prompt": "Run the starter program, then edit the values to make the card your own.",
+      "language": "python",
+      "starterPython": "name = 'Ada'\nrole = 'trainee'\nage = 36\nscore = 9.5\n\nprint(f'Profile: {name}')\nprint(f'Role: {role}, age: {age}')\nprint(f'Score: {score}')",
+      "task": "Change role to 'developer' and add one more line that prints f'{name} is learning Python'.",
+      "hints": [
+        "Each print() call writes one line to the console.",
+        "Inside an f-string, put a variable name between { and }."
+      ],
+      "expectedOutput": "Profile: Ada",
+      "showPreview": false,
+      "showConsole": true,
+      "editorRows": 12,
+      "id": "python-programming-py-l1-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A variable keeps its old value after you assign a new one.",
+          "correction": "Assignment replaces the value associated with the name. The old value is gone unless you stored it under another name."
+        },
+        {
+          "claim": "An f-string changes a number into different text before printing.",
+          "correction": "The value keeps its type. The f-string converts its display form so it can be placed into the output line."
+        },
+        {
+          "claim": "print() returns text that you must store in a variable.",
+          "correction": "print() writes to the console. You do not need to assign its result."
+        }
+      ],
+      "id": "python-programming-py-l1-b04"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "py-l1-q1",
+          "question": "What does print(f'{name} scored {score}') write when name is 'Ada' and score is 9.5?",
+          "options": [
+            "Ada scored 9.5",
+            "The literal text {name} scored {score}",
+            "A number, because score is a float",
+            "Nothing, because print() stores rather than writes"
+          ],
+          "correctIndex": 0,
+          "explanation": "The f-string evaluates each expression in braces and copies the surrounding text, so the console shows Ada scored 9.5.",
+          "hints": [
+            "Look at the text outside the braces; it is copied exactly.",
+            "The braces are instructions, not characters that appear in the output."
+          ],
+          "misconceptions": {
+            "1": "Braces are evaluated in an f-string; they are not printed literally.",
+            "2": "The whole line is text after formatting, even though one inserted value started as a float.",
+            "3": "print() sends text to the console; it does not act like a storage box."
+          },
+          "assesses": [
+            "py-l1-obj1",
+            "py-l1-obj2",
+            "py-l1-obj3"
+          ],
+          "secondTier": "Explain why changing only the score variable cannot change the word Ada in the output.",
+          "cognitiveLevel": "application"
+        }
+      ],
+      "id": "python-programming-py-l1-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Explain how you would change the profile card to show a new name and a new score, and predict exactly which printed lines would change.",
+      "assesses": [
+        "py-l1-obj1",
+        "py-l1-obj2",
+        "py-l1-obj3"
+      ],
+      "criteria": [
+        "States that assigning a new value to a name replaces the old value.",
+        "Identifies which f-string expressions use each changed variable.",
+        "Correctly predicts the printed lines and keeps the unchanged lines separate."
+      ],
+      "minWords": 50,
+      "id": "python-programming-py-l1-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Variables give names to stored values.",
+        "Strings, integers and floats behave differently.",
+        "An f-string inserts values into printed text."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 2, where comparisons choose which lines run."
+      ],
+      "id": "python-programming-py-l1-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "py-l1-obj2",
+            "py-l1-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Edited and ran a profile card in the browser playground."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "py-l1-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained the role of print() and the types of stored values."
+        }
+      ],
+      "id": "python-programming-py-l1-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Sequence for learning basic Python syntax, values and control flow."
+        }
+      ],
+      "id": "python-programming-py-l1-b10"
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Sequence for learning basic Python syntax, values and control flow."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "py-l1",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Variables bind names to values",
+      "Values have types that determine valid operations",
+      "Formatted strings insert evaluated expressions"
+    ],
+    "educationalModels": [
+      "A profile card as three named values",
+      "Console output as the visible result of print()"
+    ],
+    "illustrativeData": [
+      "The name, age and score in the example are teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

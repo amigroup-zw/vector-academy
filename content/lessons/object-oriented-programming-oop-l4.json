@@ -1,0 +1,387 @@
+{
+  "id": "object-oriented-programming-oop-l4",
+  "courseId": "object-oriented-programming",
+  "moduleId": "oop-m4",
+  "title": "Interfaces, Protocols and Polymorphism",
+  "subtitle": "Call the same method on different objects",
+  "estimatedMinutes": 35,
+  "prerequisites": [
+    "oop-l3 Composition over inheritance"
+  ],
+  "objectives": [
+    {
+      "id": "oop-l4-obj1",
+      "statement": "Describe a protocol as required methods rather than a required base class.",
+      "kind": "know"
+    },
+    {
+      "id": "oop-l4-obj2",
+      "statement": "Write two unrelated classes with the same method and call them through one function.",
+      "kind": "do"
+    },
+    {
+      "id": "oop-l4-obj3",
+      "statement": "Compare structural typing in Python with explicit implements clauses in Java.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "oop-l4-b1",
+      "type": "explanation",
+      "heading": "The method name is the contract",
+      "paragraphs": [
+        "Polymorphism means that one call site can work with objects of different classes. In Python this is usually structural: if an object has the method the call needs, it can be used. That expectation is often called a protocol. It is a description of behaviour, not a class that every participant must inherit from.",
+        "Java interfaces make the contract explicit. A class says implements and the compiler checks that the required methods exist. Python does not need that declaration for a small call, but a missing method is only discovered when the code runs. The playground uses duck-typed classes and a teaching subset with no imports, typing module or abstract base classes, so the protocol is shown purely through matching method names."
+      ],
+      "keyPoints": [
+        "A protocol names the methods a caller expects.",
+        "Duck typing checks suitability by use, not by declared ancestry.",
+        "Java interfaces declare the contract explicitly with implements."
+      ]
+    },
+    {
+      "id": "oop-l4-b2",
+      "type": "terminology",
+      "heading": "Words used in this lesson",
+      "terms": [
+        {
+          "term": "Protocol",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A set of method names and meanings that a caller expects."
+        },
+        {
+          "term": "Duck typing",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Using an object because it has the needed behaviour, not because of its class."
+        },
+        {
+          "term": "Interface",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "In Java, an explicit contract that a class declares it implements."
+        },
+        {
+          "term": "Polymorphism",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One call working with objects of several compatible types."
+        },
+        {
+          "term": "Structural typing",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Compatibility decided by the members an object actually has."
+        }
+      ]
+    },
+    {
+      "id": "oop-l4-b3",
+      "type": "workedExample",
+      "heading": "One call, two notifiers",
+      "given": [
+        {
+          "label": "First object",
+          "value": "ConsoleNotifier with prefix [log]"
+        },
+        {
+          "label": "Second object",
+          "value": "MailNotifier with address team@example.test"
+        },
+        {
+          "label": "Message",
+          "value": "build ok"
+        }
+      ],
+      "unknown": "The text returned by announce for each object",
+      "method": [
+        "announce does not check class names; it calls send on whatever object it receives.",
+        "ConsoleNotifier.send adds its prefix to the message.",
+        "MailNotifier.send adds an address before the message."
+      ],
+      "result": "The two returned strings are [log] build ok and to team@example.test: build ok",
+      "unitCheck": "Both results are strings, so the operation is concatenation and no unit applies.",
+      "assumptions": [
+        "Both classes define a send method with one text argument.",
+        "The caller passes objects that have that method."
+      ],
+      "limitations": [
+        "A missing send method would be found only when announce tries to call it."
+      ]
+    },
+    {
+      "id": "oop-l4-b4",
+      "type": "codePlayground",
+      "heading": "Playground: two unrelated notifiers",
+      "prompt": "Run the starter code. ConsoleNotifier and MailNotifier share no base class, but both define send, so announce can use either. Then add a third class with a send method and print one more announce call.",
+      "language": "python",
+      "starterPython": "class ConsoleNotifier:\n    def __init__(self, prefix):\n        self.prefix = prefix\n\n    def send(self, message):\n        return self.prefix + message\n\nclass MailNotifier:\n    def __init__(self, address):\n        self.address = address\n\n    def send(self, message):\n        return 'to ' + self.address + ': ' + message\n\ndef announce(channel, text):\n    return channel.send(text)\n\na = ConsoleNotifier('[log] ')\nb = MailNotifier('team@example.test')\nprint(announce(a, 'build ok'))\nprint(announce(b, 'build ok'))",
+      "task": "Define a BannerNotifier with __init__ and send, create one object, and print announce with it.",
+      "hints": [
+        "Your send method can return the message inside a pair of brackets.",
+        "You do not need to change announce at all; that is the point of the protocol."
+      ],
+      "expectedOutput": "to team@example.test: build ok",
+      "editorRows": 18,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "oop-l4-b5",
+      "type": "table",
+      "heading": "Python protocols compared with Java interfaces",
+      "caption": "Two ways to express the same idea: a required set of methods.",
+      "columns": [
+        "Aspect",
+        "Python protocol",
+        "Java interface"
+      ],
+      "rows": [
+        [
+          "How a class joins",
+          "By defining the expected methods",
+          "By writing implements in the class header"
+        ],
+        [
+          "Who checks",
+          "The call at run time",
+          "The compiler before the program runs"
+        ],
+        [
+          "Shared base class",
+          "Not required",
+          "Not required either; the interface is a type, not a parent implementation"
+        ],
+        [
+          "Unrelated classes",
+          "Can be used together if methods match",
+          "Can implement the same interface"
+        ],
+        [
+          "Cost of a mistake",
+          "Fails when a missing method is called",
+          "Reported as a compile error"
+        ]
+      ],
+      "source": "Original Vector Academy comparison based on the cited Python and Oracle references.",
+      "illustrative": false
+    },
+    {
+      "id": "oop-l4-b6",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Duck typing requires every class to inherit from one common class.",
+          "correction": "It does not. Compatibility comes from having the method that the caller uses."
+        },
+        {
+          "claim": "A Python protocol is checked by the interpreter before the program runs.",
+          "correction": "For the simple structural pattern shown here, a missing method is discovered when the call is made."
+        },
+        {
+          "claim": "A Java interface supplies the full implementation of its methods.",
+          "correction": "Java classes must provide the required behaviour; the interface declares the contract."
+        }
+      ]
+    },
+    {
+      "id": "oop-l4-b7",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "oop-l4-q1",
+          "question": "Why can announce call send on both notifier objects?",
+          "options": [
+            "They inherit from the same parent class",
+            "They both define a send method, which is the expected protocol",
+            "The function checks their class names first",
+            "Python converts both objects into strings"
+          ],
+          "correctIndex": 1,
+          "explanation": "The call only needs a send method with the right argument, so class ancestry is irrelevant.",
+          "hints": [
+            "Look at the single line inside announce.",
+            "Think about behaviour rather than type names."
+          ],
+          "misconceptions": {
+            "0": "They share no base class in the starter code.",
+            "2": "There is no name check in announce.",
+            "3": "No conversion happens; the objects are used directly."
+          },
+          "assesses": [
+            "oop-l4-obj1",
+            "oop-l4-obj2",
+            "oop-l4-obj3"
+          ],
+          "secondTier": "Explain what would happen if a third object had no send method.",
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "oop-l4-q2",
+          "question": "Which statement correctly compares a Python protocol with a Java interface?",
+          "options": [
+            "Both require an explicit implements clause",
+            "Python uses matching methods at run time; Java declares the contract with implements",
+            "Java interfaces must be parent classes; Python protocols cannot be documented",
+            "Neither can be used by unrelated classes"
+          ],
+          "correctIndex": 1,
+          "explanation": "Python compatibility here is structural at run time, while Java requires an explicit declaration checked by the compiler.",
+          "hints": [
+            "Compare when a mistake is discovered.",
+            "An interface is a contract, not an implementation parent."
+          ],
+          "misconceptions": {
+            "0": "Python has no implements clause in this pattern.",
+            "2": "An interface is not a parent implementation class.",
+            "3": "Unrelated classes can satisfy either kind of contract."
+          },
+          "assesses": [
+            "oop-l4-obj1",
+            "oop-l4-obj2",
+            "oop-l4-obj3"
+          ],
+          "secondTier": "Give one practical reason a team might prefer a Java interface in a large program.",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "oop-l4-b8",
+      "type": "openResponse",
+      "heading": "Explain the contract",
+      "prompt": "Explain what protocol the announce function expects and compare how Python and Java would express that contract.",
+      "assesses": [
+        "oop-l4-obj1",
+        "oop-l4-obj2",
+        "oop-l4-obj3"
+      ],
+      "criteria": [
+        "States that announce expects a send method taking one text argument.",
+        "Explains that either notifier satisfies the protocol without sharing a base class.",
+        "States that Java would use an interface and an implements clause checked by the compiler.",
+        "Notes that the Python version discovers a missing method at call time."
+      ],
+      "minWords": 75
+    },
+    {
+      "id": "oop-l4-b9",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A protocol is a set of expected methods, not necessarily a parent class.",
+        "Duck typing lets unrelated objects share one call site.",
+        "Java interfaces declare the contract explicitly; Python checks by use."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 5, where responsibilities are separated.",
+        "Add a new notifier class without editing announce."
+      ]
+    },
+    {
+      "id": "oop-l4-b10",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "oop-l4-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Defined a protocol as expected behaviour rather than ancestry."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "oop-l4-obj2",
+            "oop-l4-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Used two duck-typed notifiers through one function and completed a comparison table."
+        }
+      ]
+    },
+    {
+      "id": "oop-l4-b11",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-ORACLE-JAVA-OOP",
+          "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Canonical definitions of interface and polymorphism for the comparison table."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-PYTHON-TUTORIAL",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Sequence for classes and methods used in the duck-typed playground."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-ORACLE-JAVA-OOP",
+      "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Canonical definitions of interface and polymorphism for the comparison table."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-PYTHON-TUTORIAL",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Sequence for classes and methods used in the duck-typed playground."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "oop-l4",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Software Design strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Polymorphism allows one call site for several compatible types",
+      "Java interfaces declare contracts explicitly"
+    ],
+    "educationalModels": [
+      "Duck typing with a send method",
+      "Comparison of structural and declared contracts"
+    ],
+    "illustrativeData": [
+      "The notifier prefixes and address are teaching strings, not live endpoints"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

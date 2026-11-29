@@ -68,6 +68,7 @@ function modeForBlock(block: ContentBlock): ExperienceMode {
     case "experiment":
       return "simulation";
     case "practical":
+    case "codePlayground":
       return "laboratory";
     case "scenario":
       return "case-study";

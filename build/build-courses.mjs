@@ -124,6 +124,7 @@ const BLOCK_ORDER = [
   "equation",
   "diagram",
   "workedExample",
+  "codePlayground",
   "table",
   "datasheet",
   "experiment",

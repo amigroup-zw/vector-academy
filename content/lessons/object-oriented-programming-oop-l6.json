@@ -1,0 +1,347 @@
+{
+  "id": "object-oriented-programming-oop-l6",
+  "courseId": "object-oriented-programming",
+  "moduleId": "oop-m6",
+  "title": "Design Exercise: A Library Loan Model",
+  "subtitle": "Capstone: model books, members and loans",
+  "estimatedMinutes": 40,
+  "prerequisites": [
+    "oop-l5 Refactor a messy class"
+  ],
+  "objectives": [
+    {
+      "id": "oop-l6-obj1",
+      "statement": "Map simple loan requirements to classes and responsibilities.",
+      "kind": "know"
+    },
+    {
+      "id": "oop-l6-obj2",
+      "statement": "Implement Book and Member classes that enforce borrowing and returning rules.",
+      "kind": "do"
+    },
+    {
+      "id": "oop-l6-obj3",
+      "statement": "Justify the chosen object boundaries and the invariants they protect.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "oop-l6-b1",
+      "type": "explanation",
+      "heading": "From requirements to objects",
+      "paragraphs": [
+        "Start from nouns and rules. A book has a title and a number of copies. A member has a name and a record of titles currently on loan. A borrow succeeds only when a copy is available, and a return succeeds only when that member actually holds a copy of the title. Those rules become methods, because methods are where invariants are checked.",
+        "The design keeps Book responsible for its own copies and Member responsible for its own loans. Neither class needs to know how the other stores data, only which methods to call. The playground uses a teaching subset of Python with dictionaries, lists, f-strings and basic builtins, but no imports or exceptions, so success and failure are returned as True or False."
+      ],
+      "keyPoints": [
+        "Nouns suggest classes; rules suggest methods.",
+        "Book owns copies; Member owns a record of titles on loan.",
+        "Return True or False so the caller can react to a failed request."
+      ]
+    },
+    {
+      "id": "oop-l6-b2",
+      "type": "terminology",
+      "heading": "Words used in this lesson",
+      "terms": [
+        {
+          "term": "Requirement",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A statement about what the design must do."
+        },
+        {
+          "term": "Responsibility",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The part of a requirement that one class owns."
+        },
+        {
+          "term": "Availability",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The state of having at least one copy that can be lent."
+        },
+        {
+          "term": "Invariant",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A rule that must remain true after each successful operation."
+        },
+        {
+          "term": "Capstone",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An exercise that combines several earlier ideas."
+        }
+      ]
+    },
+    {
+      "id": "oop-l6-b3",
+      "type": "workedExample",
+      "heading": "Checking the loan rules",
+      "given": [
+        {
+          "label": "Copies of Signals",
+          "value": "1"
+        },
+        {
+          "label": "Borrow requests",
+          "value": "2"
+        },
+        {
+          "label": "Return requests",
+          "value": "1"
+        }
+      ],
+      "unknown": "The result of each request and the final availability",
+      "method": [
+        "The first borrow sees one copy, lends it and leaves 0 copies.",
+        "The second borrow sees 0 copies and returns False.",
+        "The return restores the copy, so availability is True again."
+      ],
+      "result": "The results are True, False and True at the end, with 1 copy available",
+      "unitCheck": "Copies are counted in whole numbers, so no unit conversion applies.",
+      "assumptions": [
+        "A member cannot return a title they do not hold.",
+        "Copies are identical for this model."
+      ],
+      "limitations": [
+        "A real catalogue would also model due dates, reservations and fines."
+      ]
+    },
+    {
+      "id": "oop-l6-b4",
+      "type": "codePlayground",
+      "heading": "Playground: book, member, loan",
+      "prompt": "Run the starter code and trace the four printed lines. Then give the book 2 copies and borrow it twice before printing the member report.",
+      "language": "python",
+      "starterPython": "class Book:\n    def __init__(self, title, copies):\n        self.title = title\n        self.copies = copies\n\n    def available(self):\n        return self.copies > 0\n\n    def lend(self):\n        if self.copies > 0:\n            self.copies = self.copies - 1\n            return True\n        return False\n\n    def restore(self):\n        self.copies = self.copies + 1\n\nclass Member:\n    def __init__(self, name):\n        self.name = name\n        self.titles = {}\n\n    def borrow(self, book):\n        if book.lend():\n            if book.title in self.titles:\n                self.titles[book.title] = self.titles[book.title] + 1\n            else:\n                self.titles[book.title] = 1\n            return True\n        return False\n\n    def return_one(self, book):\n        if self.titles.get(book.title, 0) > 0:\n            self.titles[book.title] = self.titles[book.title] - 1\n            book.restore()\n            return True\n        return False\n\n    def report(self):\n        return self.name + ' has ' + str(sum(self.titles.values())) + ' loan(s)'\n\nbook = Book('Signals', 1)\nmember = Member('Rae')\nprint(member.borrow(book))\nprint(member.borrow(book))\nprint(member.report())\nprint(member.return_one(book))\nprint(book.available())",
+      "task": "Create the book with 2 copies and add a second member.borrow(book) call before the report.",
+      "hints": [
+        "Change the 1 in Book('Signals', 1) to 2.",
+        "Each successful borrow adds one entry to the member's titles dictionary."
+      ],
+      "expectedOutput": "Rae has 1 loan(s)",
+      "editorRows": 24,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "oop-l6-b5",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Member should subtract copies from Book directly.",
+          "correction": "Book owns its copies and exposes lend and restore, so the rule stays with the data it protects."
+        },
+        {
+          "claim": "A failed borrow should still add a title to the member record.",
+          "correction": "The record changes only after lend succeeds, otherwise the two objects disagree."
+        },
+        {
+          "claim": "Returning a book is safe even if the member never borrowed it.",
+          "correction": "return_one checks the member's own title count before restoring a copy."
+        }
+      ]
+    },
+    {
+      "id": "oop-l6-b6",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "oop-l6-q1",
+          "question": "Why does Member.borrow call book.lend() before changing its own titles dictionary?",
+          "options": [
+            "To make the book class larger",
+            "So the member records a loan only when a copy is actually available",
+            "Because dictionaries cannot be changed directly",
+            "To hide the member name"
+          ],
+          "correctIndex": 1,
+          "explanation": "The book owns the copies, so its lend method decides availability. The member updates its record only after success.",
+          "hints": [
+            "Ask which class owns the copy count.",
+            "Both objects must agree after every operation."
+          ],
+          "misconceptions": {
+            "0": "Class size is not a design goal.",
+            "2": "The playground updates dictionaries throughout.",
+            "3": "The name is independent of the loan rule."
+          },
+          "assesses": [
+            "oop-l6-obj1",
+            "oop-l6-obj2",
+            "oop-l6-obj3"
+          ],
+          "secondTier": "Explain what would go wrong if the dictionary were updated before lend was called.",
+          "cognitiveLevel": "engineering-judgement"
+        },
+        {
+          "id": "oop-l6-q2",
+          "question": "With one copy and two borrow requests, what does the starter program print for the second request?",
+          "options": [
+            "True",
+            "False",
+            "1",
+            "Rae has 0 loan(s)"
+          ],
+          "correctIndex": 1,
+          "explanation": "The first request takes the only copy, so lend returns False for the second request.",
+          "hints": [
+            "Trace the copy count after the first borrow.",
+            "A successful lend returns True; a failed one returns False."
+          ],
+          "misconceptions": {
+            "0": "That is the result of the first request.",
+            "2": "The borrow method does not print a count.",
+            "3": "The member has one loan, but that is printed on a later line."
+          },
+          "assesses": [
+            "oop-l6-obj1",
+            "oop-l6-obj2",
+            "oop-l6-obj3"
+          ],
+          "secondTier": "Predict all five printed lines and explain the order.",
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "oop-l6-b7",
+      "type": "openResponse",
+      "heading": "Justify the design",
+      "prompt": "Explain how the Book and Member classes divide responsibility and prove that the loan rules still hold after a successful borrow and a successful return.",
+      "assesses": [
+        "oop-l6-obj1",
+        "oop-l6-obj2",
+        "oop-l6-obj3"
+      ],
+      "criteria": [
+        "States that Book owns titles and copies while Member owns the title loan record.",
+        "Explains that borrow updates the member record only when lend returns True.",
+        "Explains that return_one checks the member count before calling restore on the book.",
+        "Traces a one-copy example to show that copies and loan counts agree after each operation."
+      ],
+      "minWords": 85
+    },
+    {
+      "id": "oop-l6-b8",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Requirements map to classes through nouns and rules.",
+        "The class that owns data should also enforce its invariants.",
+        "Borrow and return succeed only when both objects can agree on the state."
+      ],
+      "nextSteps": [
+        "Add a second member and check that the book copy count stays consistent.",
+        "Extend the model with a due date field and a rule for late returns."
+      ]
+    },
+    {
+      "id": "oop-l6-b9",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "oop-l6-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Mapped loan requirements to classes and responsibilities."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "oop-l6-obj2",
+            "oop-l6-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Implemented borrowing and returning in the playground and justified the object boundaries."
+        }
+      ]
+    },
+    {
+      "id": "oop-l6-b10",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-PYTHON-TUTORIAL",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Classes, instance fields, dictionaries and data structures used in the capstone."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-ORACLE-JAVA-OOP",
+          "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Object state and behaviour terminology used when dividing responsibilities."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-PYTHON-TUTORIAL",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Classes, instance fields, dictionaries and data structures used in the capstone."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-ORACLE-JAVA-OOP",
+      "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Object state and behaviour terminology used when dividing responsibilities."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "oop-l6",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Software Design strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Object boundaries should match the data and rules they protect",
+      "Invariants are checked at each state change"
+    ],
+    "educationalModels": [
+      "Book with a whole-number copy count",
+      "Member with a dictionary of title counts"
+    ],
+    "illustrativeData": [
+      "The title Signals and the name Rae are invented teaching data"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

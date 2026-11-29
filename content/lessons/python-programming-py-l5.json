@@ -1,0 +1,294 @@
+{
+  "id": "python-programming-py-l5",
+  "courseId": "python-programming",
+  "moduleId": "py-m5",
+  "title": "Lists and dictionaries",
+  "subtitle": "Indexing, iteration and a word-frequency count",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "py-l4 Functions"
+  ],
+  "objectives": [
+    {
+      "id": "py-l5-obj1",
+      "statement": "State the index of the first item in a list and explain why it is 0.",
+      "kind": "know"
+    },
+    {
+      "id": "py-l5-obj2",
+      "statement": "Iterate over a list of words and count them in a dictionary.",
+      "kind": "do"
+    },
+    {
+      "id": "py-l5-obj3",
+      "statement": "Predict the printed counts after adding new words to the list.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Two ways to hold many values",
+      "paragraphs": [
+        "A list keeps values in order. The first item has index 0, the second index 1, and so on. Iterating with for word in words visits each item without needing to know its position.",
+        "A dictionary stores key-to-value pairs. For a word count, the key is the word and the value is how often it has appeared. Before adding 1, check whether the key already exists; if it does not, start its count at 1.",
+        "Full Python also has a compact expression called a comprehension for building collections. This playground keeps the steps visible with a plain for statement, so you can see exactly when a count is created and when it is increased."
+      ],
+      "keyPoints": [
+        "List indexes start at 0.",
+        "A dictionary maps a key to a value.",
+        "Check for a key before increasing its count."
+      ],
+      "id": "python-programming-py-l5-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Small vocabulary",
+      "terms": [
+        {
+          "term": "List",
+          "symbol": "[]",
+          "unit": "-",
+          "meaning": "An ordered collection of values."
+        },
+        {
+          "term": "Index",
+          "symbol": "0",
+          "unit": "-",
+          "meaning": "The position of an item; the first position is 0."
+        },
+        {
+          "term": "Dictionary",
+          "symbol": "{}",
+          "unit": "-",
+          "meaning": "A collection of key-to-value pairs."
+        },
+        {
+          "term": "Key",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The name used to look up a dictionary value."
+        },
+        {
+          "term": "Membership",
+          "symbol": "in",
+          "unit": "-",
+          "meaning": "A test for whether a key or item is present."
+        }
+      ],
+      "id": "python-programming-py-l5-b02"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Count three rivers",
+      "given": [
+        {
+          "label": "Words",
+          "value": "river, stone, river"
+        },
+        {
+          "label": "Starting count for river",
+          "value": "0"
+        }
+      ],
+      "unknown": "The stored count for the key river",
+      "method": [
+        "Visit river: it is not a key yet, so set counts['river'] to 1.",
+        "Visit stone: set counts['stone'] to 1.",
+        "Visit river again: the key exists, so increase its count from 1 to 2."
+      ],
+      "result": "river: 2 from 3 words visited",
+      "unitCheck": "Counts are whole numbers and their total matches the number of words visited.",
+      "assumptions": [
+        "Words are compared exactly as written, including letter case."
+      ],
+      "limitations": [
+        "The visible loop is used instead of a comprehension because the playground has a deliberately small instruction set."
+      ],
+      "id": "python-programming-py-l5-b03"
+    },
+    {
+      "type": "codePlayground",
+      "heading": "Word frequency",
+      "prompt": "Run the program to count a short list of words, then add your own words.",
+      "language": "python",
+      "starterPython": "words = ['river', 'stone', 'river', 'cloud', 'stone', 'river']\ncounts = {}\n\nfor word in words:\n    if word in counts:\n        counts[word] += 1\n    else:\n        counts[word] = 1\n\nprint(f'Words: {len(words)}')\nfor word in counts:\n    print(f'{word}: {counts[word]}')",
+      "task": "Add the words 'fog' and 'fog' to the list, then add a line that prints the count for 'fog' only.",
+      "hints": [
+        "Add new strings inside the list, separated by commas.",
+        "Look up counts['fog'] after the counting loop has finished."
+      ],
+      "expectedOutput": "river: 3",
+      "showPreview": false,
+      "showConsole": true,
+      "editorRows": 14,
+      "id": "python-programming-py-l5-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "The first item of a list is at index 1.",
+          "correction": "The first item is at index 0, so a list of three items uses indexes 0, 1 and 2."
+        },
+        {
+          "claim": "A dictionary can store two different counts under the same key.",
+          "correction": "Assigning the same key again replaces the old value, which is why you add 1 to the existing count."
+        },
+        {
+          "claim": "The expression word in counts checks the stored counts.",
+          "correction": "It checks the keys. Here the keys are the words themselves."
+        }
+      ],
+      "id": "python-programming-py-l5-b04"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "py-l5-q1",
+          "question": "After the starter program runs, what does the dictionary store for the key 'river'?",
+          "options": [
+            "3",
+            "2",
+            "1",
+            "The text river"
+          ],
+          "correctIndex": 0,
+          "explanation": "The list contains river three times, so the count is increased twice after it is first created.",
+          "hints": [
+            "Count how many times the string river appears in the list.",
+            "The first appearance starts the count at 1."
+          ],
+          "misconceptions": {
+            "1": "2 would be the count if river appeared only twice.",
+            "2": "1 would be the count after the first appearance only.",
+            "3": "The word is the key; the value stored for it is a number."
+          },
+          "assesses": [
+            "py-l5-obj1",
+            "py-l5-obj2",
+            "py-l5-obj3"
+          ],
+          "secondTier": "Explain why adding 'River' with a capital letter does not increase the count for 'river'.",
+          "cognitiveLevel": "application"
+        }
+      ],
+      "id": "python-programming-py-l5-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Describe how you would add a count for a new word and explain what happens on the first and second appearances of that word.",
+      "assesses": [
+        "py-l5-obj1",
+        "py-l5-obj2",
+        "py-l5-obj3"
+      ],
+      "criteria": [
+        "States that a new key is created with a count of 1.",
+        "States that later appearances increase the stored value by 1.",
+        "Explains that the loop visits list items in order from index 0."
+      ],
+      "minWords": 50,
+      "id": "python-programming-py-l5-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Lists hold ordered values indexed from 0.",
+        "Dictionaries map keys to values.",
+        "A membership test lets you create or update a count safely."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 6, where records are checked before their fields are used."
+      ],
+      "id": "python-programming-py-l5-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "py-l5-obj2",
+            "py-l5-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Built and extended a word-frequency count in the browser playground."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "py-l5-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained list indexing and dictionary keys."
+        }
+      ],
+      "id": "python-programming-py-l5-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Data structures section covering lists and dictionaries."
+        }
+      ],
+      "id": "python-programming-py-l5-b10"
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Data structures section covering lists and dictionaries."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "py-l5",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Ordered lists and zero-based indexing",
+      "Key-to-value dictionaries",
+      "Counting with membership tests"
+    ],
+    "educationalModels": [
+      "A word list as a sequence of strings",
+      "A frequency table as a dictionary"
+    ],
+    "illustrativeData": [
+      "The six words in the list are teaching data"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

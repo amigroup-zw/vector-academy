@@ -1,0 +1,412 @@
+{
+  "id": "cybersecurity-cy-l2",
+  "courseId": "cybersecurity",
+  "moduleId": "cy-m2",
+  "title": "Injection and Safe Input Handling",
+  "subtitle": "Why a quote in user input can change the meaning of a query",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "cy-l1 Threat classification basics"
+  ],
+  "objectives": [
+    {
+      "id": "cy-l2-obj1",
+      "statement": "Explain the difference between a query template and user-supplied data.",
+      "kind": "know"
+    },
+    {
+      "id": "cy-l2-obj2",
+      "statement": "Compare concatenated and parameter-shaped strings in the playground.",
+      "kind": "do"
+    },
+    {
+      "id": "cy-l2-obj3",
+      "statement": "State why parameterised queries are the correct control for injection.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "cy-l2-b01",
+      "type": "explanation",
+      "heading": "Data and instructions must stay separate",
+      "paragraphs": [
+        "A query template has a fixed shape and a slot for a value. Concatenation pastes a value into that shape as raw text, so a quote inside the value can change where the text ends and the query continues. The learner exercise only builds strings; it never runs a database command.",
+        "A parameterised query sends the template and the values separately. The database library keeps the value as data even when it contains punctuation. That is the primary control for injection, while validation is a useful extra check on length, type and format.",
+        "Validation alone cannot know every way a value might be interpreted by another component. Treat it as a filter for obviously bad input, not as a substitute for binding values."
+      ],
+      "keyPoints": [
+        "Concatenation merges data with instructions.",
+        "A placeholder keeps the value separate from the template.",
+        "Validation supports binding; it does not replace it."
+      ]
+    },
+    {
+      "id": "cy-l2-b02",
+      "type": "terminology",
+      "heading": "Working terms",
+      "terms": [
+        {
+          "term": "Injection",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Untrusted input is interpreted as part of a command or query."
+        },
+        {
+          "term": "Concatenation",
+          "symbol": "+",
+          "unit": "-",
+          "meaning": "Joining strings end to end with no separation of roles."
+        },
+        {
+          "term": "Parameterised query",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A template with placeholders plus separate values."
+        },
+        {
+          "term": "Placeholder",
+          "symbol": "?",
+          "unit": "-",
+          "meaning": "A marker in a template where a bound value will go."
+        },
+        {
+          "term": "Validation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A check that input has an expected type, length or format."
+        }
+      ]
+    },
+    {
+      "id": "cy-l2-b03",
+      "type": "workedExample",
+      "heading": "Two shapes for one name",
+      "given": [
+        {
+          "label": "Template",
+          "value": "WHERE name = ?"
+        },
+        {
+          "label": "Synthetic input",
+          "value": "sam with an extra quote"
+        },
+        {
+          "label": "Action",
+          "value": "Build a string in the playground only"
+        }
+      ],
+      "unknown": "Which shape keeps the input as data",
+      "method": [
+        "The concatenated shape puts the input inside the quoted text.",
+        "The parameter shape keeps one placeholder and a separate list of values.",
+        "No query is executed in this lesson; only the string shape is compared."
+      ],
+      "result": "1 placeholder and 0 executed queries in the parameter shape",
+      "unitCheck": "Counts describe string shapes, not database operations.",
+      "assumptions": [
+        "The exercise is a string-handling analogy in the Python teaching subset."
+      ],
+      "limitations": [
+        "A real database library performs the binding; this model only shows the shape."
+      ]
+    },
+    {
+      "id": "cy-l2-b05",
+      "type": "codePlayground",
+      "heading": "Compare string shapes",
+      "prompt": "Run the starter to compare a concatenated string with a parameter-shaped template. The text is never executed as a query.",
+      "language": "python",
+      "starterPython": "def concatenated(name):\n    return \"WHERE name = '\" + name + \"'\"\n\ndef parameter_shape(name):\n    return {\"template\": \"WHERE name = ?\", \"values\": [name]}\n\nnames = [\"sam\", \"sam' OR 'x'='x\"]\nfor name in names:\n    print(\"concat:\", concatenated(name))\n    print(\"bound:\", parameter_shape(name))\n",
+      "task": "Add a third synthetic name and run the code again. Do not change the template text.",
+      "hints": [
+        "Add one more string to the names list.",
+        "The bound line should still show a single question mark."
+      ],
+      "expectedOutput": "WHERE name = ?",
+      "editorRows": 14,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "cy-l2-b04",
+      "type": "scenario",
+      "heading": "A search box in a teaching app",
+      "title": "One name field, two builders",
+      "context": "A local app searches a list of invented names. The code under review only assembles text; the exercise runs no database command.",
+      "data": [
+        {
+          "label": "Template",
+          "value": "WHERE name = ?"
+        },
+        {
+          "label": "Synthetic input",
+          "value": "sam"
+        },
+        {
+          "label": "Rule",
+          "value": "No query execution, no network, no real records"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "cy-l2-sc1",
+          "prompt": "State what a template is and which part of the safe shape holds the name.",
+          "assesses": [
+            "cy-l2-obj1"
+          ],
+          "guidance": [
+            "Look for the placeholder and the separate value list."
+          ]
+        },
+        {
+          "id": "cy-l2-sc2",
+          "prompt": "Compare the two strings produced by the playground.",
+          "assesses": [
+            "cy-l2-obj2"
+          ],
+          "guidance": [
+            "Notice where the quote characters end up."
+          ]
+        },
+        {
+          "id": "cy-l2-sc3",
+          "prompt": "Name the real fix and explain why validation alone is not enough.",
+          "assesses": [
+            "cy-l2-obj3"
+          ],
+          "guidance": [
+            "Think about which component knows the query grammar."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cy-l2-b06",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Escaping quotes is the same as parameter binding.",
+          "correction": "Escaping depends on getting every context right. Binding keeps the value out of the template grammar entirely."
+        },
+        {
+          "claim": "If input is validated, concatenation is safe.",
+          "correction": "Validation narrows input but cannot cover every interpretation by another component. Binding remains the control."
+        },
+        {
+          "claim": "The playground runs a query against a database.",
+          "correction": "It only prints strings built from invented names; no query is executed and no data is stored."
+        }
+      ]
+    },
+    {
+      "id": "cy-l2-b07",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cy-l2-q1",
+          "question": "Which change removes the risk that input becomes part of a query's meaning?",
+          "options": [
+            "Make the input string longer",
+            "Use a template with placeholders and separate values",
+            "Remove all punctuation from the template",
+            "Print the query before running it"
+          ],
+          "correctIndex": 1,
+          "explanation": "Parameterised queries keep the value outside the template grammar, so punctuation in the value stays data.",
+          "hints": [
+            "Think about which part holds the grammar.",
+            "A placeholder plus a value list separates the two roles."
+          ],
+          "misconceptions": {
+            "0": "Length says nothing about which component interprets the text.",
+            "2": "The grammar is still concatenated if values are pasted into the template.",
+            "3": "Printing shows the string but does not change its construction."
+          },
+          "assesses": [
+            "cy-l2-obj1",
+            "cy-l2-obj2",
+            "cy-l2-obj3"
+          ],
+          "secondTier": "Why does the position of the quote matter in the concatenated string?",
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "cy-l2-q2",
+          "question": "What is the best role for validation in this lesson?",
+          "options": [
+            "It replaces the need for placeholders",
+            "It checks length and format but keeps binding as the main control",
+            "It executes the template to confirm the result",
+            "It hides all punctuation from the database"
+          ],
+          "correctIndex": 1,
+          "explanation": "Validation rejects clearly wrong input early, while binding is the control that keeps data separate from instructions.",
+          "hints": [
+            "Look for a defence that complements binding.",
+            "Validation is a filter, not a grammar boundary."
+          ],
+          "misconceptions": {
+            "0": "Validation cannot replace binding; the two work together.",
+            "2": "This lesson never executes a query.",
+            "3": "Hiding punctuation is not the same as binding it as data."
+          },
+          "assesses": [
+            "cy-l2-obj1",
+            "cy-l2-obj2",
+            "cy-l2-obj3"
+          ],
+          "secondTier": "Give one input check that validation could perform and one thing binding still does.",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "cy-l2-b08",
+      "type": "openResponse",
+      "heading": "Explain the difference",
+      "prompt": "Using the two string shapes from the playground, explain why concatenation is unsafe and what a parameterised query changes.",
+      "assesses": [
+        "cy-l2-obj1",
+        "cy-l2-obj2",
+        "cy-l2-obj3"
+      ],
+      "criteria": [
+        "Describes a template as fixed text with a slot for a value.",
+        "Shows that concatenation lets input punctuation change the string's meaning.",
+        "States that binding sends values separately and is the primary control.",
+        "Gives validation a supporting role and notes that no query is executed here."
+      ],
+      "minWords": 80
+    },
+    {
+      "id": "cy-l2-b09",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Concatenation mixes data with instructions.",
+        "Placeholders plus separate values keep the roles distinct.",
+        "Validation helps, but binding is the control."
+      ],
+      "nextSteps": [
+        "Continue to lesson 3: XSS and safe DOM sinks.",
+        "Change the synthetic name list in the playground and watch the bound shape stay fixed."
+      ]
+    },
+    {
+      "id": "cy-l2-b10",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "cy-l2-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Described templates, values and placeholders in the check questions."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "cy-l2-obj2",
+            "cy-l2-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Compared concatenated and parameter-shaped strings in the playground and justified the control."
+        }
+      ]
+    },
+    {
+      "id": "cy-l2-b11",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "REF-OWASP-TOP10",
+          "author": "OWASP Foundation",
+          "title": "OWASP Top 10",
+          "publisher": "OWASP Foundation",
+          "url": "https://owasp.org/www-project-top-ten/",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Injection as a standard web application risk category."
+        },
+        {
+          "verified": "retrieved",
+          "id": "REF-PORTSWIGGER-ACADEMY",
+          "author": "PortSwigger",
+          "title": "Web Security Academy",
+          "publisher": "PortSwigger",
+          "url": "https://portswigger.net/web-security",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Topic coverage of injection and free interactive practice labs for later study."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "REF-OWASP-TOP10",
+      "author": "OWASP Foundation",
+      "title": "OWASP Top 10",
+      "publisher": "OWASP Foundation",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Injection as a standard web application risk category."
+    },
+    {
+      "verified": "retrieved",
+      "id": "REF-PORTSWIGGER-ACADEMY",
+      "author": "PortSwigger",
+      "title": "Web Security Academy",
+      "publisher": "PortSwigger",
+      "url": "https://portswigger.net/web-security",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Topic coverage of injection and free interactive practice labs for later study."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cy-l2",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Security strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Parameterised queries separate code from data",
+      "Validation narrows input but is not a boundary for query grammar"
+    ],
+    "educationalModels": [
+      "String-shape analogy in the Python teaching subset",
+      "No database execution in the lab"
+    ],
+    "illustrativeData": [
+      "All names and query strings are synthetic"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

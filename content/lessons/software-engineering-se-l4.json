@@ -1,0 +1,375 @@
+{
+  "id": "software-engineering-se-l4",
+  "courseId": "software-engineering",
+  "moduleId": "se-m4",
+  "title": "Debugging with evidence",
+  "subtitle": "Read the failure, trace the state, change one thing",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "se-l3 Unit tests and edge cases"
+  ],
+  "objectives": [
+    {
+      "id": "se-l4-obj1",
+      "statement": "Extract useful information from a failing check.",
+      "kind": "know"
+    },
+    {
+      "id": "se-l4-obj2",
+      "statement": "Trace a variable through a loop on a small input.",
+      "kind": "do"
+    },
+    {
+      "id": "se-l4-obj3",
+      "statement": "Make one targeted fix and confirm it with the existing checks.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "se-l4-explanation",
+      "type": "explanation",
+      "heading": "Evidence before edits",
+      "paragraphs": [
+        "Debugging is a short investigation. Start with the exact failure: which check failed, what was expected and what was returned. That tells you where to look. Then trace the smallest input that reproduces the failure and write down the value of the suspect variable after each step.",
+        "In the example below, the average of three values is wrong but the average of one value is right. That pattern points at the loop, not at the division. Tracing total after each iteration shows whether it accumulates or simply replaces its previous value.",
+        "Change one thing at a time and re-run every check. If you edit several things at once, a new failure may come from any of them. Keep the original failing case in the checks so the same bug cannot quietly return."
+      ],
+      "keyPoints": [
+        "Read expected and actual values before touching code.",
+        "Trace the smallest failing input by hand.",
+        "Change one thing, then re-run all checks."
+      ]
+    },
+    {
+      "id": "se-l4-terminology",
+      "type": "terminology",
+      "heading": "Terms used in this lesson",
+      "terms": [
+        {
+          "term": "Reproduce",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Make a failure happen again with a known input."
+        },
+        {
+          "term": "Trace",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Record how a value changes step by step through the code."
+        },
+        {
+          "term": "Accumulator",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A variable that collects a running total inside a loop."
+        },
+        {
+          "term": "Targeted fix",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A change to the specific cause identified by the evidence."
+        },
+        {
+          "term": "Regression check",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A check kept in place to catch the return of an earlier bug."
+        }
+      ]
+    },
+    {
+      "id": "se-l4-workedExample",
+      "type": "workedExample",
+      "heading": "Trace the accumulator",
+      "given": [
+        {
+          "label": "Failing check",
+          "value": "average([2, 4, 6]) expected 4, got 6"
+        },
+        {
+          "label": "Passing check",
+          "value": "average([9]) expected 9, got 9"
+        }
+      ],
+      "unknown": "Why the three-value case returns the last value",
+      "method": [
+        "Start total at 0 before the loop.",
+        "For value 2, the statement total = value makes total 2.",
+        "For value 4, the same statement replaces 2 with 4; for value 6 it replaces 4 with 6.",
+        "Change the statement to total = total + value and re-run all three checks."
+      ],
+      "result": "Average 4 from 3 values after one targeted change",
+      "unitCheck": "The traced values 0, 2, 6, 12 give 12 / 3 = 4, which matches the expectation.",
+      "assumptions": [
+        "The input list contains at least one number.",
+        "The average is the arithmetic mean."
+      ],
+      "limitations": [
+        "An empty list is not covered by this example; add a guard before using it in production code."
+      ]
+    },
+    {
+      "id": "se-l4-code",
+      "type": "codePlayground",
+      "heading": "Fix the accumulator",
+      "prompt": "The first check fails. Use the output as evidence, trace the loop, then change one line so all checks pass. The playground uses the Python teaching subset, so no debugger or imports are available.",
+      "language": "python",
+      "starterPython": "def check(name, actual, expected):\n    if actual == expected:\n        print('PASS ' + name)\n    else:\n        print('FAIL ' + name + ': expected ' + str(expected) + ' got ' + str(actual))\n\ndef average(values):\n    total = 0\n    for value in values:\n        total = value\n    return total / len(values)\n\ndef median(values):\n    ordered = sorted(values)\n    middle = len(ordered) // 2\n    return ordered[middle]\n\ncheck('average of three', average([2, 4, 6]), 4)\ncheck('average single', average([9]), 9)\ncheck('median odd', median([3, 1, 2]), 2)",
+      "task": "Change the accumulator line, add a guard for an empty list, then re-run so all original checks still pass.",
+      "hints": [
+        "The single-value case passes because one iteration hides the difference between replacing and adding.",
+        "Guard with if len(values) == 0 before dividing."
+      ],
+      "expectedOutput": "PASS average of three\nPASS average single\nPASS median odd",
+      "editorRows": 15,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "se-l4-scenario",
+      "type": "scenario",
+      "heading": "Scenario: the bug report",
+      "title": "A short report with two clues",
+      "context": "A teammate reports that the average is wrong for a list of several values but fine for a single value. The report includes the failing output from the playground.",
+      "data": [
+        {
+          "label": "Failing output",
+          "value": "FAIL average of three: expected 4 got 6"
+        },
+        {
+          "label": "Passing output",
+          "value": "PASS average single"
+        },
+        {
+          "label": "Suspect code",
+          "value": "total = value inside the loop"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "se-l4-scenario-t1",
+          "prompt": "State what the two output lines tell you about where to look.",
+          "assesses": [
+            "se-l4-obj1"
+          ],
+          "guidance": [
+            "Compare which cases fail and which pass."
+          ]
+        },
+        {
+          "id": "se-l4-scenario-t2",
+          "prompt": "Trace total for [2, 4, 6] and name the first wrong value.",
+          "assesses": [
+            "se-l4-obj2"
+          ],
+          "guidance": [
+            "Write the value after each loop iteration."
+          ]
+        },
+        {
+          "id": "se-l4-scenario-t3",
+          "prompt": "Propose one edit and say which existing check confirms it.",
+          "assesses": [
+            "se-l4-obj3"
+          ],
+          "guidance": [
+            "The three-value check is the regression check for this bug."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "se-l4-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "If one check fails, every line in the function is suspect.",
+          "correction": "Use the passing and failing cases to narrow the search. Here the single-value case passes, so the loop body is the useful suspect."
+        },
+        {
+          "claim": "Adding print statements everywhere is the same as tracing.",
+          "correction": "Tracing means following one value through a small input and predicting each step. Print statements help only when you know what to compare."
+        },
+        {
+          "claim": "Rewriting the whole function is safer than a one-line fix.",
+          "correction": "A broad rewrite changes more than the evidence supports and can introduce new failures. Prefer the smallest change that explains the failure."
+        }
+      ]
+    },
+    {
+      "id": "se-l4-questionSet",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "se-l4-q1",
+          "question": "average([2, 4, 6]) returns 6 while average([9]) returns 9. Which observation best guides the first edit?",
+          "options": [
+            "The division is wrong for all inputs.",
+            "The loop body replaces the total instead of adding to it.",
+            "The sorting in median is broken.",
+            "The expected value should be 6."
+          ],
+          "correctIndex": 1,
+          "explanation": "A single iteration produces the correct value, but repeated iterations return only the last value. That points at the accumulator update in the loop.",
+          "hints": [
+            "Compare one iteration with three iterations.",
+            "Write down total after each value is processed."
+          ],
+          "misconceptions": {
+            "0": "Division works for the single-value case, so it is not the first suspect.",
+            "2": "median is a different function and its check passes.",
+            "3": "Changing the expectation would hide the wrong accumulation."
+          },
+          "assesses": [
+            "se-l4-obj1",
+            "se-l4-obj2",
+            "se-l4-obj3"
+          ],
+          "secondTier": "Give the traced sequence of total values that proves your diagnosis.",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "se-l4-openResponse",
+      "type": "openResponse",
+      "heading": "Explain the evidence",
+      "prompt": "Explain how you would use the failing output and a hand trace to decide on a fix. State why the single-value check is important evidence.",
+      "assesses": [
+        "se-l4-obj1",
+        "se-l4-obj2",
+        "se-l4-obj3"
+      ],
+      "criteria": [
+        "Names the expected and actual values from the failing check.",
+        "Traces the accumulator over the small input and identifies the first wrong value.",
+        "Connects the passing single-value case to the loop-body diagnosis.",
+        "Describes one targeted edit and the re-run that confirms it."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "se-l4-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Start from expected and actual values, not from a hunch.",
+        "Trace one small input to find the first wrong value.",
+        "Make one targeted change and keep the failing case as a regression check."
+      ],
+      "nextSteps": [
+        "Continue to code review and secure coding.",
+        "Keep a failing case from a past bug and re-run it after your next edit."
+      ]
+    },
+    {
+      "id": "se-l4-competencyEvidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "se-l4-obj2",
+            "se-l4-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Traced and repaired an accumulator in the Python teaching subset, then re-ran all checks."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "se-l4-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Read failing and passing output to narrow the suspected code."
+        }
+      ]
+    },
+    {
+      "id": "se-l4-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "title-verified",
+          "title": "The Python Tutorial: Errors and Exceptions",
+          "author": "Python Software Foundation",
+          "url": "https://docs.python.org/3/tutorial/errors.html",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Documentation context for reading runtime failures and handling an empty-input guard."
+        },
+        {
+          "verified": "retrieved",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "author": "Python Software Foundation",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Sequence for control flow and functions used in the debugging exercise."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "title-verified",
+      "title": "The Python Tutorial: Errors and Exceptions",
+      "author": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/errors.html",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Documentation context for reading runtime failures and handling an empty-input guard."
+    },
+    {
+      "verified": "retrieved",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "author": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Sequence for control flow and functions used in the debugging exercise."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "se-l4",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Software Engineering strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Failures provide evidence about the violated rule",
+      "Tracing a small input narrows the cause"
+    ],
+    "educationalModels": [
+      "Single accumulator bug with one failing and two passing checks",
+      "No external debugger"
+    ],
+    "illustrativeData": [
+      "The lists [2, 4, 6] and [9] are teaching inputs"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [],
+    "criticalVoices": []
+  }
+}

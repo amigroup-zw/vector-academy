@@ -1,0 +1,357 @@
+{
+  "id": "software-engineering-se-l2",
+  "courseId": "software-engineering",
+  "moduleId": "se-m2",
+  "title": "Version control workflow",
+  "subtitle": "Commit, branch and merge as a sequence of checkable steps",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "se-l1 Acceptance criteria for a testable task"
+  ],
+  "objectives": [
+    {
+      "id": "se-l2-obj1",
+      "statement": "Explain what a commit records and what a branch changes.",
+      "kind": "know"
+    },
+    {
+      "id": "se-l2-obj2",
+      "statement": "Order the commands for a small branch-and-merge workflow.",
+      "kind": "do"
+    },
+    {
+      "id": "se-l2-obj3",
+      "statement": "Check a simulated command sequence against a workflow checklist.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "se-l2-explanation",
+      "type": "explanation",
+      "heading": "Small snapshots, short branches, clear merges",
+      "paragraphs": [
+        "A commit is a snapshot of the tracked files plus a message explaining why the change exists. Small commits are easier to review because each one has a single purpose. A branch is a movable label on a commit: creating one lets a change grow without disturbing the main line of work.",
+        "A common workflow is to branch from main, edit a file, stage the intended change, commit it with a short message, return to main and merge the feature branch. The exact commands are less important than the order: a commit made on the wrong branch is a fact you must correct, not a step you can quietly skip.",
+        "This lesson uses an in-platform simulator. No Git installation, account or network is involved. The simulator tracks only a branch name, a staged file and a list of commits, which is enough to practise the decision sequence and to see when a checklist item is still open."
+      ],
+      "keyPoints": [
+        "A commit records a snapshot and a reason, not just a file name.",
+        "A feature branch isolates work until it is ready to merge.",
+        "Check the branch before you commit and before you merge."
+      ]
+    },
+    {
+      "id": "se-l2-terminology",
+      "type": "terminology",
+      "heading": "Terms used in this lesson",
+      "terms": [
+        {
+          "term": "Commit",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A recorded snapshot of tracked files with a message."
+        },
+        {
+          "term": "Branch",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A named pointer to a commit that can move as work is added."
+        },
+        {
+          "term": "Staging",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Selecting the changes that will be included in the next commit."
+        },
+        {
+          "term": "Merge",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Combining the work of one branch into another."
+        },
+        {
+          "term": "Working tree",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The current files you can edit before staging them."
+        }
+      ]
+    },
+    {
+      "id": "se-l2-workedExample",
+      "type": "workedExample",
+      "heading": "A branch-and-merge trace",
+      "given": [
+        {
+          "label": "Starting branch",
+          "value": "main at commit c0"
+        },
+        {
+          "label": "Planned change",
+          "value": "one file, note.txt"
+        }
+      ],
+      "unknown": "The order of commands that leaves the change on main",
+      "method": [
+        "Create a feature branch so main stays unchanged.",
+        "Edit and stage note.txt, then commit it on the feature branch as c1.",
+        "Switch back to main and merge the feature branch.",
+        "Check the trace: the new commit belongs to the feature branch and the merge brings it into main."
+      ],
+      "result": "2 commits and 1 merge, with note.txt on main at the end",
+      "unitCheck": "Each command changes exactly one part of the simulated state: branch, staged list or commit list.",
+      "assumptions": [
+        "There are no conflicting edits from another branch.",
+        "The simulator models file names, not file contents."
+      ],
+      "limitations": [
+        "Real Git also tracks parents of commits and detects conflicts; this simulation deliberately does not."
+      ]
+    },
+    {
+      "id": "se-l2-code",
+      "type": "codePlayground",
+      "heading": "Command sequence simulator",
+      "prompt": "This is an in-platform Git simulation, not an external install. Edit the command list, run it and use the checklist to see which workflow steps were reached.",
+      "language": "web",
+      "starterHtml": "<h2>Branch and merge simulator</h2>\n<p>Start: main at c0, no staged files. One command per line.</p>\n<textarea id='commands' rows='7'>git checkout -b feature-note\neddit note.txt\ngit add note.txt\ngit commit -m 'add note'\ngit checkout main\ngit merge feature-note</textarea>\n<button id='run'>Run sequence</button>\n<pre id='trace'>Press Run sequence.</pre>\n<ul id='checklist'></ul>",
+      "starterCss": "textarea{width:100%;font-family:monospace}pre{white-space:pre-wrap;background:#f5f5f5;padding:8px}ul{padding-left:20px}li.good{color:#17603b}li.open{color:#8a2c2c}",
+      "starterJavaScript": "var state = {};\nfunction reset() {\n  state = { branch: 'main', staged: [], edited: [], commits: ['c0'], commitBranch: '', merged: false, branches: [] };\n}\nfunction simulate(text) {\n  reset();\n  var trace = [];\n  var lines = text.split('\\n');\n  for (var i = 0; i < lines.length; i++) {\n    var line = lines[i].trim();\n    if (line === '' || line.charAt(0) === '#') continue;\n    if (line.indexOf('git checkout -b ') === 0) {\n      state.branch = line.slice(16);\n      state.branches.push(state.branch);\n      trace.push('created branch ' + state.branch);\n    } else if (line === 'edit note.txt') {\n      state.edited.push('note.txt');\n      trace.push('edited note.txt');\n    } else if (line.indexOf('git add ') === 0) {\n      state.staged.push(line.slice(8));\n      trace.push('staged ' + line.slice(8));\n    } else if (line.indexOf('git commit -m ') === 0) {\n      state.commits.push(line.slice(14));\n      state.commitBranch = state.branch;\n      state.staged = [];\n      trace.push('committed on ' + state.branch);\n    } else if (line === 'git checkout main') {\n      state.branch = 'main';\n      trace.push('switched to main');\n    } else if (line.indexOf('git merge ') === 0) {\n      if (state.branch === 'main') state.merged = true;\n      trace.push('merge requested while on ' + state.branch);\n    } else {\n      trace.push('not modelled: ' + line);\n    }\n  }\n  return trace;\n}\nfunction checklist() {\n  var items = [\n    ['Feature branch created', state.branches.length > 0],\n    ['File edited', state.edited.indexOf('note.txt') >= 0],\n    ['Change staged', state.staged.length === 0 && state.commitBranch !== ''],\n    ['Commit made on feature branch', state.commitBranch.indexOf('feature') === 0],\n    ['Back on main', state.branch === 'main'],\n    ['Feature merged into main', state.merged]\n  ];\n  return items.map(function (item) {\n    return '<li class=' + (item[1] ? 'good' : 'open') + '>' + (item[1] ? 'done: ' : 'open: ') + item[0] + '</li>';\n  }).join('');\n}\ndocument.getElementById('run').addEventListener('click', function () {\n  var trace = simulate(document.getElementById('commands').value);\n  document.getElementById('trace').textContent = trace.join('\\n') || 'No commands run.';\n  document.getElementById('checklist').innerHTML = checklist();\n  console.log('Simulation complete:', state.branch, state.commits.length + ' commits, merged=' + state.merged);\n});",
+      "task": "Change 'eddit note.txt' to 'edit note.txt', run again and confirm all six checklist items turn green.",
+      "hints": [
+        "The simulator matches command text exactly, including spelling.",
+        "A commit must happen while the feature branch is active."
+      ],
+      "editorRows": 12,
+      "showPreview": true,
+      "showConsole": true
+    },
+    {
+      "id": "se-l2-scenario",
+      "type": "scenario",
+      "heading": "Scenario: review the command list",
+      "title": "A teammate sends six commands",
+      "context": "The team wants the export criterion from the previous lesson committed on a feature branch and then merged. A teammate proposes a command list, but the order may be wrong.",
+      "data": [
+        {
+          "label": "Start",
+          "value": "main at c0, no staged files"
+        },
+        {
+          "label": "Proposed list",
+          "value": "git add note.txt; git commit -m 'add note'; git checkout -b feature-note; git checkout main; git merge feature-note"
+        },
+        {
+          "label": "Goal",
+          "value": "Commit on the feature branch, then merge into main"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "se-l2-scenario-t1",
+          "prompt": "Explain why the commit in the proposed list lands on the wrong branch.",
+          "assesses": [
+            "se-l2-obj1"
+          ],
+          "guidance": [
+            "Identify the active branch at the moment of the commit."
+          ]
+        },
+        {
+          "id": "se-l2-scenario-t2",
+          "prompt": "Reorder the list so the branch is created before the commit.",
+          "assesses": [
+            "se-l2-obj2"
+          ],
+          "guidance": [
+            "Create the branch first, stage, commit, then switch back."
+          ]
+        },
+        {
+          "id": "se-l2-scenario-t3",
+          "prompt": "State which checklist item proves the merge actually happened.",
+          "assesses": [
+            "se-l2-obj3"
+          ],
+          "guidance": [
+            "Look for a merge command executed while main is active."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "se-l2-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Staging and committing are the same step.",
+          "correction": "Staging selects what will go into the next snapshot. Committing records that selection with a reason."
+        },
+        {
+          "claim": "A branch copies all the files, so work on a branch cannot affect main.",
+          "correction": "A branch is a pointer to a commit. Isolation comes from working on that pointer until you deliberately merge."
+        },
+        {
+          "claim": "You can merge before checking which branch is active.",
+          "correction": "The merge lands on the current branch. Check the branch first, or you may combine work in the wrong place."
+        }
+      ]
+    },
+    {
+      "id": "se-l2-questionSet",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "se-l2-q1",
+          "question": "In the branch-and-merge workflow, which order leaves a new commit on main after starting from main?",
+          "options": [
+            "Commit, create a branch, switch to main, merge",
+            "Create a branch, edit and stage, commit, switch to main, merge",
+            "Switch to main, merge, create a branch, commit",
+            "Stage, merge, commit, create a branch"
+          ],
+          "correctIndex": 1,
+          "explanation": "The branch must exist before the commit so the commit is recorded on it. The merge is then requested while main is active.",
+          "hints": [
+            "Ask where the commit is recorded at the moment it is made.",
+            "A merge needs an active destination branch."
+          ],
+          "misconceptions": {
+            "0": "The commit would be recorded on main before the branch is created.",
+            "2": "Merging before there is a feature commit has nothing useful to bring in.",
+            "3": "Staging does not create a branch, and merging before committing has no feature change to merge."
+          },
+          "assesses": [
+            "se-l2-obj1",
+            "se-l2-obj2",
+            "se-l2-obj3"
+          ],
+          "secondTier": "Describe one checklist item that would fail if the commit were made on main instead of the feature branch.",
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "se-l2-openResponse",
+      "type": "openResponse",
+      "heading": "Explain the trace",
+      "prompt": "Explain why a commit message alone is not enough to know where a change lives. Use branch, staging and merge in your answer, and state what the simulator checklist proves.",
+      "assesses": [
+        "se-l2-obj1",
+        "se-l2-obj2",
+        "se-l2-obj3"
+      ],
+      "criteria": [
+        "States that a commit is recorded on the active branch.",
+        "Distinguishes staging the selected change from recording the commit.",
+        "Explains that a merge combines the feature work into the current branch.",
+        "Names at least one checklist item that verifies the workflow state."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "se-l2-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A commit is a snapshot plus a reason, recorded on the active branch.",
+        "A feature branch keeps a change separate until it is merged.",
+        "Check the active branch before committing and merging."
+      ],
+      "nextSteps": [
+        "Continue to unit tests and edge cases.",
+        "Write the branch-and-merge sequence you would use for your next small change."
+      ]
+    },
+    {
+      "id": "se-l2-competencyEvidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-SE-WORKFLOW",
+          "objectiveIds": [
+            "se-l2-obj2",
+            "se-l2-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Ran and corrected a command sequence against a six-item checklist."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "se-l2-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained commits, branches and merges in a simulated workflow."
+        }
+      ]
+    },
+    {
+      "id": "se-l2-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "title": "Pro Git, 2nd Edition",
+          "author": "Scott Chacon and Ben Straub / Git community",
+          "url": "https://git-scm.com/book/en/v2",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Conceptual reference for snapshots, branching and merging; the lesson activity is an original in-platform simulation."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "title": "Pro Git, 2nd Edition",
+      "author": "Scott Chacon and Ben Straub / Git community",
+      "url": "https://git-scm.com/book/en/v2",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Conceptual reference for snapshots, branching and merging; the lesson activity is an original in-platform simulation."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "se-l2",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Software Engineering strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Commits are snapshots with messages",
+      "Branches are movable pointers",
+      "Merging combines branch histories"
+    ],
+    "educationalModels": [
+      "Simplified state with one staged file and a commit list",
+      "Exact-match command simulation"
+    ],
+    "illustrativeData": [
+      "Commit labels c0 and c1 are teaching placeholders"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [],
+    "criticalVoices": []
+  }
+}

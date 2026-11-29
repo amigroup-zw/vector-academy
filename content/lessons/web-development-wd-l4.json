@@ -1,0 +1,328 @@
+{
+  "id": "web-development-wd-l4",
+  "courseId": "web-development",
+  "moduleId": "wd-m4",
+  "title": "Flexbox and responsive layout",
+  "subtitle": "Flex axes, wrapping and media queries",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "wd-l3 CSS selectors and the box model"
+  ],
+  "objectives": [
+    {
+      "id": "wd-l4-obj1",
+      "statement": "Explain the main axis and cross axis of a default flex row.",
+      "kind": "know"
+    },
+    {
+      "id": "wd-l4-obj2",
+      "statement": "Use flex properties to arrange and size items in a container.",
+      "kind": "do"
+    },
+    {
+      "id": "wd-l4-obj3",
+      "statement": "Write or change a media query breakpoint for a narrow layout.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "wd-l4-explanation",
+      "type": "explanation",
+      "heading": "One container, two axes",
+      "paragraphs": [
+        "Setting display: flex on a container makes its children flex items. In the default row direction, the main axis runs left to right and the cross axis runs top to bottom. justify-content distributes space on the main axis; align-items positions items on the cross axis.",
+        "The flex property tells an item how to share leftover space. Three items with flex: 1 divide the available width evenly. The gap property puts consistent space between items without extra margin rules, and flex-wrap lets items move onto another line when there is not enough room.",
+        "A media query applies a block of CSS only when its condition is true. A max-width query is useful for changing a wide row into a stacked column on a narrow screen. The playground prints the active layout name so you can see which branch is running even before you resize the window."
+      ],
+      "keyPoints": [
+        "In a default flex row, justify-content works on the horizontal main axis.",
+        "flex: 1 shares space; gap adds space between items; flex-wrap allows new lines.",
+        "A media query changes rules only when its width condition matches."
+      ]
+    },
+    {
+      "id": "wd-l4-terminology",
+      "type": "terminology",
+      "heading": "Layout terms",
+      "terms": [
+        {
+          "term": "Flex container",
+          "symbol": "display: flex",
+          "unit": "-",
+          "meaning": "The parent that lays out its children as flex items."
+        },
+        {
+          "term": "Main axis",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The direction in which flex items are laid out; row by default."
+        },
+        {
+          "term": "Cross axis",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The axis perpendicular to the main axis."
+        },
+        {
+          "term": "Gap",
+          "symbol": "gap",
+          "unit": "px",
+          "meaning": "Fixed space between flex items."
+        },
+        {
+          "term": "Media query",
+          "symbol": "@media",
+          "unit": "-",
+          "meaning": "A conditional block of CSS applied when its condition matches."
+        }
+      ]
+    },
+    {
+      "id": "wd-l4-worked",
+      "type": "workedExample",
+      "heading": "Share a row equally",
+      "given": [
+        {
+          "label": "Container width",
+          "value": "600px"
+        },
+        {
+          "label": "Number of tiles",
+          "value": "3"
+        },
+        {
+          "label": "Gap between tiles",
+          "value": "12px"
+        }
+      ],
+      "unknown": "Width of one tile when each has flex: 1",
+      "method": [
+        "There are two gaps between three tiles, so gaps take 24px.",
+        "The remaining space is 600 - 24 = 576px.",
+        "Divide 576px by 3 tiles to get 192px each."
+      ],
+      "result": "Each tile receives 192px of the remaining row before padding",
+      "unitCheck": "Pixel widths subtract and divide consistently.",
+      "assumptions": [
+        "The flex direction is row and no item has a min-width rule.",
+        "flex-basis is effectively zero for equal sharing."
+      ],
+      "limitations": [
+        "A narrow preview triggers the media query and stacks the tiles instead."
+      ]
+    },
+    {
+      "id": "wd-l4-code",
+      "type": "codePlayground",
+      "heading": "Move the breakpoint",
+      "prompt": "Run the flex layout, then change the breakpoint that switches to a stacked layout.",
+      "language": "web",
+      "starterHtml": "<p class='status'>Current layout: </p>\n<div class='row'>\n  <div class='tile'>One</div>\n  <div class='tile'>Two</div>\n  <div class='tile'>Three</div>\n</div>",
+      "starterCss": ".row { display: flex; gap: 12px; }\n.tile {\n  flex: 1;\n  padding: 16px;\n  background: #e6f0ff;\n  border: 1px solid #2b6cb0;\n  border-radius: 6px;\n}\n.status::after { content: 'wide layout'; color: #2b6cb0; }\n\n@media (max-width: 700px) {\n  .row { flex-direction: column; }\n  .status::after { content: 'narrow layout'; color: #805ad5; }\n}",
+      "starterJavaScript": "",
+      "task": "Change the media query breakpoint from 700px to 900px, then run and read the layout label.",
+      "hints": [
+        "Look for @media (max-width: 700px) at the bottom of the CSS editor.",
+        "A larger max-width makes the stacked rules apply across more preview widths."
+      ],
+      "editorRows": 16,
+      "showPreview": true,
+      "showConsole": false
+    },
+    {
+      "id": "wd-l4-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "align-items moves items along a default flex row.",
+          "correction": "justify-content works along the main axis of a row; align-items works on the cross axis."
+        },
+        {
+          "claim": "flex: 1 makes three items overlap so they share one space.",
+          "correction": "It makes them share the available space. With a gap, each item gets one share and the gaps are reserved first."
+        },
+        {
+          "claim": "A media query rewrites the HTML for small screens.",
+          "correction": "It only selects which CSS declarations apply at that viewport width. The markup stays the same."
+        }
+      ]
+    },
+    {
+      "id": "wd-l4-questions",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "wd-l4-q1",
+          "question": "In a default flex row, which property distributes spare space along the main axis?",
+          "options": [
+            "align-items",
+            "justify-content",
+            "flex-wrap",
+            "border-radius"
+          ],
+          "correctIndex": 1,
+          "explanation": "The row's main axis is horizontal, so justify-content controls how spare horizontal space is distributed.",
+          "hints": [
+            "The main axis and the cross axis have different alignment properties.",
+            "One of these names says what it does to justification along the row."
+          ],
+          "misconceptions": {
+            "0": "align-items works on the cross axis, not the main axis of a row.",
+            "2": "flex-wrap controls line breaking, not distribution along one line.",
+            "3": "border-radius only rounds corners."
+          },
+          "assesses": [
+            "wd-l4-obj1",
+            "wd-l4-obj2",
+            "wd-l4-obj3"
+          ],
+          "secondTier": "Describe how the roles of justify-content and align-items change when flex-direction is set to column.",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "wd-l4-open",
+      "type": "openResponse",
+      "heading": "Explain the layout",
+      "prompt": "Describe the main and cross axes of a default flex row, then explain how flex: 1 and a media query keep three cards usable on a narrow screen.",
+      "assesses": [
+        "wd-l4-obj1",
+        "wd-l4-obj2",
+        "wd-l4-obj3"
+      ],
+      "criteria": [
+        "Identifies the main axis as horizontal and the cross axis as vertical for a row.",
+        "Explains that flex: 1 shares leftover space and gap reserves space between items.",
+        "Describes a max-width media query that changes flex-direction to column.",
+        "Refers to the visible layout label as evidence that the media query matched."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "wd-l4-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A flex row has a horizontal main axis and a vertical cross axis.",
+        "flex: 1 and gap share and separate items without manual widths.",
+        "A media query swaps wide and narrow rules without changing the HTML."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 5 to change page content with JavaScript.",
+        "Resize a browser window and watch when a site's navigation layout changes."
+      ]
+    },
+    {
+      "id": "wd-l4-evidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "wd-l4-obj1",
+            "wd-l4-obj2",
+            "wd-l4-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Changed a media query breakpoint and observed the resulting flex layout in the web playground."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "wd-l4-obj2",
+            "wd-l4-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained axis alignment and breakpoint behaviour in the open response."
+        }
+      ]
+    },
+    {
+      "id": "wd-l4-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-MDN-LEARN",
+          "title": "Learn web development",
+          "author": "MDN Web Docs (Mozilla)",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Structured CSS layout learning sequence and edit-and-run practice pattern."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-W3SCHOOLS-TRYIT",
+          "title": "HTML Introduction / Tryit editor",
+          "author": "W3Schools",
+          "url": "https://www.w3schools.com/html/html_intro.asp",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Interaction pattern only: short explanation, editable example and visible result. No text was copied."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-MDN-LEARN",
+      "title": "Learn web development",
+      "author": "MDN Web Docs (Mozilla)",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Structured CSS layout learning sequence and edit-and-run practice pattern."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-W3SCHOOLS-TRYIT",
+      "title": "HTML Introduction / Tryit editor",
+      "author": "W3Schools",
+      "url": "https://www.w3schools.com/html/html_intro.asp",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Interaction pattern only: short explanation, editable example and visible result. No text was copied."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "wd-l4",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Web Development strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Flex layout defines main and cross axes",
+      "Flexible items share available space",
+      "Media queries conditionally apply CSS rules"
+    ],
+    "educationalModels": [
+      "Three equal tiles in a container",
+      "A visible label that reports the active breakpoint branch"
+    ],
+    "illustrativeData": [
+      "The 600px row and 12px gap are teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

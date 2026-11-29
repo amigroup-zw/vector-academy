@@ -1,0 +1,327 @@
+{
+  "id": "java-programming-java-l6",
+  "courseId": "java-programming",
+  "moduleId": "java-m6",
+  "title": "Capstone - grade book application",
+  "subtitle": "Combine the teaching subset and verify the printed result",
+  "estimatedMinutes": 35,
+  "prerequisites": [
+    "java-l5 Inheritance and interfaces"
+  ],
+  "objectives": [
+    {
+      "id": "java-l6-obj1",
+      "statement": "Combine an array, a class and a method to compute an average of four marks.",
+      "kind": "do"
+    },
+    {
+      "id": "java-l6-obj2",
+      "statement": "Use String methods and Math.round to format the printed result.",
+      "kind": "do"
+    },
+    {
+      "id": "java-l6-obj3",
+      "statement": "Verify the printed result against a hand calculation.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "java-l6-blk-explanation",
+      "type": "explanation",
+      "heading": "A small program made of earlier parts",
+      "paragraphs": [
+        "The grade book uses a class with an owner field and a constructor. Its average method scans an int array, adds the marks and returns a scaled total. The main method creates the object, fills the array and prints one labelled line.",
+        "The teaching runner truncates integer division, so this example multiplies the total by 0.25 for four marks instead of dividing by the array length. String trim and toUpperCase clean and format the owner name, and Math.round turns the average into a whole number for display."
+      ],
+      "keyPoints": [
+        "The class keeps the owner name; the method computes the result.",
+        "The runner truncates integer division, so the example scales by 0.25.",
+        "A hand calculation confirms what the console should show."
+      ],
+      "note": "This capstone uses only features supported by the teaching subset."
+    },
+    {
+      "id": "java-l6-blk-terminology",
+      "type": "terminology",
+      "heading": "Words used in this lesson",
+      "terms": [
+        {
+          "term": "grade book",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A small program that stores marks and reports a result."
+        },
+        {
+          "term": "average",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A single value representing a set of marks."
+        },
+        {
+          "term": "scaling factor",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A multiplier used instead of division in this teaching subset."
+        },
+        {
+          "term": "rounding",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Reducing a numeric result to the nearest whole number."
+        },
+        {
+          "term": "format",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Preparing text for display with string methods."
+        }
+      ]
+    },
+    {
+      "id": "java-l6-blk-workedExample",
+      "type": "workedExample",
+      "heading": "Check the average by hand",
+      "given": [
+        {
+          "label": "Marks",
+          "value": "8, 6, 9, 7"
+        },
+        {
+          "label": "Scaling factor",
+          "value": "0.25"
+        },
+        {
+          "label": "Display step",
+          "value": "Math.round"
+        }
+      ],
+      "unknown": "The number printed after the label",
+      "method": [
+        "Add the four marks: 8 + 6 + 9 + 7 = 30.",
+        "Scale the total: 30 x 0.25 = 7.5.",
+        "Round 7.5 with Math.round to get 8."
+      ],
+      "result": "The printed number is 8",
+      "unitCheck": "The result is a rounded mark with no physical unit.",
+      "assumptions": [
+        "There are exactly four marks, so 0.25 is the correct scaling factor."
+      ],
+      "limitations": [
+        "A different number of marks would need a different scaling factor in this subset."
+      ]
+    },
+    {
+      "id": "java-l6-blk-playground",
+      "type": "codePlayground",
+      "heading": "Try it: finish the grade book",
+      "prompt": "Run the capstone, then change one mark and check the printed result against your own arithmetic.",
+      "language": "java",
+      "starterJava": "public class GradeBook {\n    private String owner;\n\n    public GradeBook(String name) {\n        this.owner = name;\n    }\n\n    public double average(int[] marks) {\n        int total = 0;\n        for (int i = 0; i < marks.length; i++) {\n            total = total + marks[i];\n        }\n        return total * 0.25;\n    }\n\n    public static void main(String[] args) {\n        GradeBook book = new GradeBook(\"Ada\");\n        int[] marks = new int[4];\n        marks[0] = 8;\n        marks[1] = 6;\n        marks[2] = 9;\n        marks[3] = 7;\n        double result = book.average(marks);\n        String label = book.owner.trim().toUpperCase();\n        System.out.println(label + \" average: \" + Math.round(result));\n    }\n}",
+      "task": "Change the last mark from 7 to 5, then run the program again and verify the printed number.",
+      "hints": [
+        "Adding the four new marks gives a different total before scaling by 0.25.",
+        "Math.round changes 7.0 to 7, not to 8."
+      ],
+      "expectedOutput": "ADA average: 7",
+      "editorRows": 28,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "java-l6-blk-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "The runner evaluates 30 / 4 as 7.5.",
+          "correction": "It truncates integer division, so the example multiplies the total by 0.25 instead."
+        },
+        {
+          "claim": "Math.round returns a String.",
+          "correction": "Math.round returns a numeric value; string concatenation creates the printed text."
+        },
+        {
+          "claim": "trim removes spaces inside a name.",
+          "correction": "trim removes leading and trailing whitespace only."
+        }
+      ]
+    },
+    {
+      "id": "java-l6-blk-questionSet",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "java-l6-q1",
+          "question": "Why does the capstone use total * 0.25 instead of total / marks.length?",
+          "options": [
+            "marks.length is not supported",
+            "The teaching runner truncates division, and 0.25 scales four marks correctly",
+            "double values cannot be divided",
+            "Math.round requires a fraction"
+          ],
+          "correctIndex": 1,
+          "explanation": "Division truncates in the teaching runner. For exactly four marks, multiplying by 0.25 gives the same non-truncated scaling as dividing by four.",
+          "hints": [
+            "Think about what the runner does to 30 / 4.",
+            "Four equal parts correspond to a multiplier of 0.25."
+          ],
+          "misconceptions": {
+            "0": "marks.length works and is used in the loop condition.",
+            "2": "The issue is the runner's division rule, not the double type.",
+            "3": "Math.round works for whole numbers too."
+          },
+          "assesses": [
+            "java-l6-obj1",
+            "java-l6-obj2",
+            "java-l6-obj3"
+          ],
+          "secondTier": "Hand-check the original marks 8, 6, 9 and 7 and explain why the printed value is 8.",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "java-l6-blk-openResponse",
+      "type": "openResponse",
+      "heading": "Verify the capstone",
+      "prompt": "Predict the printed result when the last mark changes from 7 to 5. Justify it with a hand calculation, and explain how the class, the array and the String method each contribute to that line.",
+      "assesses": [
+        "java-l6-obj1",
+        "java-l6-obj2",
+        "java-l6-obj3"
+      ],
+      "criteria": [
+        "Adds the four marks as 8 + 6 + 9 + 5 = 28.",
+        "Scales 28 by 0.25 to get 7.0 and rounds to 7.",
+        "Explains that the class stores the owner, the array stores marks and toUpperCase formats the label."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "java-l6-blk-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "The grade book combines a class, a method, an array and a loop.",
+        "The runner truncates division, so four marks are scaled by 0.25.",
+        "A hand calculation confirms the printed rounded value."
+      ],
+      "nextSteps": [
+        "Change all four marks and verify the new output by hand.",
+        "Review Lessons 1 to 5 and rebuild the capstone from an empty editor."
+      ]
+    },
+    {
+      "id": "java-l6-blk-competencyEvidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "java-l6-obj1",
+            "java-l6-obj2"
+          ],
+          "evidenceType": "simulated",
+          "note": "Edited a mark, ran the capstone and matched the expected formatted output."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "java-l6-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Verified the printed result against an independent hand calculation."
+        }
+      ]
+    },
+    {
+      "id": "java-l6-blk-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-ORACLE-JAVA-OOP",
+          "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+          "publisher": "Oracle Corporation",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+          "accessed": "2026-11-29",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Supports the object state and behaviour used by the grade book class."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-W3SCHOOLS-TRYIT",
+          "title": "HTML Introduction / Tryit editor",
+          "publisher": "W3Schools",
+          "url": "https://www.w3schools.com/html/html_intro.asp",
+          "accessed": "2026-11-29",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Supports the edit, run and verify pattern used in the capstone."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-ORACLE-JAVA-OOP",
+      "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+      "publisher": "Oracle Corporation",
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "accessed": "2026-11-29",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Supports the object state and behaviour used by the grade book class."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-W3SCHOOLS-TRYIT",
+      "title": "HTML Introduction / Tryit editor",
+      "publisher": "W3Schools",
+      "url": "https://www.w3schools.com/html/html_intro.asp",
+      "accessed": "2026-11-29",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Supports the edit, run and verify pattern used in the capstone."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "java-l6",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "A class encapsulates state and behaviour",
+      "Loops accumulate values from an array",
+      "Independent calculation verifies program output"
+    ],
+    "educationalModels": [
+      "Four-mark scaling by 0.25",
+      "Console output as verifiable evidence"
+    ],
+    "illustrativeData": [
+      "All marks and the owner name are teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

@@ -1,0 +1,347 @@
+{
+  "id": "object-oriented-programming-oop-l3",
+  "courseId": "object-oriented-programming",
+  "moduleId": "oop-m3",
+  "title": "Composition over Inheritance",
+  "subtitle": "Choose has-a before reaching for is-a",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "oop-l2 Encapsulation and invariants"
+  ],
+  "objectives": [
+    {
+      "id": "oop-l3-obj1",
+      "statement": "Distinguish a has-a relationship from an is-a relationship.",
+      "kind": "know"
+    },
+    {
+      "id": "oop-l3-obj2",
+      "statement": "Build a class that stores another object as a field.",
+      "kind": "do"
+    },
+    {
+      "id": "oop-l3-obj3",
+      "statement": "Delegate an operation to a contained object and interpret the result.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "oop-l3-b1",
+      "type": "explanation",
+      "heading": "Own another object or become a kind of it",
+      "paragraphs": [
+        "Inheritance says that one class is a special kind of another: a Lamp is a Device. Composition says that one class has another object as a part: a Flashlight has a Battery. The first relationship widens a type; the second assembles behaviour from parts. When the relationship is really has-a, composition keeps the classes simpler and avoids inheriting methods that do not apply.",
+        "In the playground, Flashlight stores a Battery object in its power field. Its use method asks the battery to drain and turns the returned number into a message, which is delegation. The teaching subset supports simple inheritance too: a subclass can be written as class Lamp(Device), and inherited methods are found on the base class. This lesson uses composition because a flashlight is not a kind of battery."
+      ],
+      "keyPoints": [
+        "Is-a suggests inheritance; has-a suggests composition.",
+        "A composed object is stored as a field in another object.",
+        "Delegation means asking a contained object to do its own job."
+      ]
+    },
+    {
+      "id": "oop-l3-b2",
+      "type": "terminology",
+      "heading": "Words used in this lesson",
+      "terms": [
+        {
+          "term": "Composition",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Building a class from other objects stored as fields."
+        },
+        {
+          "term": "Inheritance",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Defining a class as a special kind of an existing class."
+        },
+        {
+          "term": "Has-a",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A relationship where one object contains or uses another."
+        },
+        {
+          "term": "Is-a",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A relationship where one class is a subtype of another."
+        },
+        {
+          "term": "Delegation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Passing work to another object by calling its method."
+        }
+      ]
+    },
+    {
+      "id": "oop-l3-b3",
+      "type": "workedExample",
+      "heading": "Choosing the relationship",
+      "given": [
+        {
+          "label": "Pair 1",
+          "value": "Flashlight and Battery"
+        },
+        {
+          "label": "Pair 2",
+          "value": "Lamp and Device"
+        },
+        {
+          "label": "Battery charge",
+          "value": "8 units"
+        }
+      ],
+      "unknown": "Which pair should use composition",
+      "method": [
+        "A flashlight contains a battery but is not a battery, so the relationship is has-a.",
+        "A lamp can be treated as a device in this model, so the relationship is is-a.",
+        "Draining 3 units from 8 leaves 5 units for the flashlight to report."
+      ],
+      "result": "Flashlight and Battery should use composition, and the first report shows 5 units",
+      "unitCheck": "The charge values are counted in simple units, so subtraction is valid.",
+      "assumptions": [
+        "A battery is a replaceable part of a flashlight.",
+        "A lamp is a subtype of device in this model."
+      ],
+      "limitations": [
+        "Real designs can use both relationships; the choice depends on the behaviour being modelled."
+      ]
+    },
+    {
+      "id": "oop-l3-b4",
+      "type": "codePlayground",
+      "heading": "Playground: a flashlight with a battery",
+      "prompt": "Run the starter code. Flashlight builds a Battery object and delegates draining to it. Then change the first use call so it drains 4 units instead of 3.",
+      "language": "python",
+      "starterPython": "class Battery:\n    def __init__(self, charge):\n        self.charge = charge\n\n    def drain(self, amount):\n        self.charge = self.charge - amount\n        return self.charge\n\nclass Flashlight:\n    def __init__(self, label, charge):\n        self.label = label\n        self.power = Battery(charge)\n\n    def use(self, minutes):\n        left = self.power.drain(minutes)\n        if left < 0:\n            return self.label + ': battery empty'\n        return self.label + ': ' + str(left) + ' units left'\n\nlamp = Flashlight('camp lamp', 8)\nprint(lamp.use(3))\nprint(lamp.use(6))",
+      "task": "Change lamp.use(3) to lamp.use(4), then run the program and read both lines.",
+      "hints": [
+        "Only the first call needs to change.",
+        "The battery keeps its charge between calls because it is stored on the flashlight."
+      ],
+      "expectedOutput": "camp lamp: 5 units left",
+      "editorRows": 17,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "oop-l3-b5",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Composition means copying the battery's methods into the flashlight.",
+          "correction": "The flashlight stores a battery object and calls its methods; it does not copy the code."
+        },
+        {
+          "claim": "Inheritance is always better because it removes duplicate code.",
+          "correction": "Inheritance is right for is-a relationships. Using it for has-a relationships brings in methods that do not belong."
+        },
+        {
+          "claim": "A flashlight and its battery share one charge field.",
+          "correction": "The battery owns the charge field. The flashlight holds a reference to that battery in its power field."
+        }
+      ]
+    },
+    {
+      "id": "oop-l3-b6",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "oop-l3-q1",
+          "question": "In the playground, which statement best describes the relationship between Flashlight and Battery?",
+          "options": [
+            "Flashlight is a kind of Battery",
+            "Flashlight has a Battery and delegates draining to it",
+            "Battery inherits the use method from Flashlight",
+            "The two classes are unrelated"
+          ],
+          "correctIndex": 1,
+          "explanation": "Flashlight stores a Battery in its power field and calls power.drain, which is composition and delegation.",
+          "hints": [
+            "Look for a class name used in an assignment inside __init__.",
+            "Ask which object owns the charge field."
+          ],
+          "misconceptions": {
+            "0": "A flashlight contains a battery; it is not a subtype of battery.",
+            "2": "The battery defines drain itself and does not inherit from Flashlight.",
+            "3": "They are connected through the power field."
+          },
+          "assesses": [
+            "oop-l3-obj1",
+            "oop-l3-obj2",
+            "oop-l3-obj3"
+          ],
+          "secondTier": "Explain what would be wrong with making Flashlight inherit from Battery.",
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "oop-l3-q2",
+          "question": "After the starter program runs, what is the battery charge?",
+          "options": [
+            "5 units",
+            "2 units",
+            "8 units",
+            "11 units"
+          ],
+          "correctIndex": 1,
+          "explanation": "The first call drains 3 from 8, leaving 5. The second call drains 6, leaving -1, which produces the empty message.",
+          "hints": [
+            "Apply both drain calls in order.",
+            "Negative charge is allowed by this simple model so the second message can be produced."
+          ],
+          "misconceptions": {
+            "0": "That is the charge after only the first call.",
+            "2": "The charge changes because drain mutates the battery field.",
+            "3": "The amounts are subtracted, not added."
+          },
+          "assesses": [
+            "oop-l3-obj1",
+            "oop-l3-obj2",
+            "oop-l3-obj3"
+          ],
+          "secondTier": "Explain why the second printed line is a message rather than a number.",
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "oop-l3-b7",
+      "type": "openResponse",
+      "heading": "Explain the design choice",
+      "prompt": "Compare inheritance and composition for the flashlight example and justify why composition fits this pair of classes.",
+      "assesses": [
+        "oop-l3-obj1",
+        "oop-l3-obj2",
+        "oop-l3-obj3"
+      ],
+      "criteria": [
+        "States that inheritance expresses is-a and composition expresses has-a.",
+        "Identifies the power field as the place where the Battery object is stored.",
+        "Explains that use delegates draining to the battery object.",
+        "Gives a reason why inheriting from Battery would model the wrong relationship."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "oop-l3-b8",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Use inheritance for is-a and composition for has-a.",
+        "A composed object is stored as a field in its owner.",
+        "Delegation lets the owner ask the part to do its own work."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 4, where unrelated objects share a protocol.",
+        "Replace the Battery with a different part and keep the Flashlight method unchanged."
+      ]
+    },
+    {
+      "id": "oop-l3-b9",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "oop-l3-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Distinguished has-a from is-a with concrete class pairs."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "oop-l3-obj2",
+            "oop-l3-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Built a flashlight with a battery field and delegated a drain call in the playground."
+        }
+      ]
+    },
+    {
+      "id": "oop-l3-b10",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-ORACLE-JAVA-OOP",
+          "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Definitions of inheritance and object relationships used for comparison."
+        },
+        {
+          "verified": "title-verified",
+          "id": "EXT-PYTHON-ERRORS-CLASSES",
+          "title": "The Python Tutorial: Classes",
+          "url": "https://docs.python.org/3/tutorial/classes.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Class and instance terminology for the teaching subset."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-ORACLE-JAVA-OOP",
+      "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Definitions of inheritance and object relationships used for comparison."
+    },
+    {
+      "verified": "title-verified",
+      "id": "EXT-PYTHON-ERRORS-CLASSES",
+      "title": "The Python Tutorial: Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Class and instance terminology for the teaching subset."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "oop-l3",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Software Design strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Has-a relationships are modelled by composition",
+      "Is-a relationships are modelled by inheritance"
+    ],
+    "educationalModels": [
+      "Flashlight storing a Battery",
+      "Simple inheritance without multiple base classes"
+    ],
+    "illustrativeData": [
+      "The charge values 8, 3 and 6 are teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

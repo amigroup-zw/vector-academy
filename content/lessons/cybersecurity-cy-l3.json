@@ -1,0 +1,413 @@
+{
+  "id": "cybersecurity-cy-l3",
+  "courseId": "cybersecurity",
+  "moduleId": "cy-m3",
+  "title": "XSS and Safe DOM Sinks",
+  "subtitle": "Compare innerHTML with textContent in a sandboxed iframe",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "Basic HTML and JavaScript DOM access"
+  ],
+  "objectives": [
+    {
+      "id": "cy-l3-obj1",
+      "statement": "Define cross-site scripting in terms of untrusted data and a page sink.",
+      "kind": "know"
+    },
+    {
+      "id": "cy-l3-obj2",
+      "statement": "Run the iframe comparison and record what each sink displays.",
+      "kind": "do"
+    },
+    {
+      "id": "cy-l3-obj3",
+      "statement": "Select a safe sink for a plain-text note and justify the choice.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "cy-l3-b01",
+      "type": "explanation",
+      "heading": "A sink decides what the text becomes",
+      "paragraphs": [
+        "Cross-site scripting, often shortened to XSS, happens when untrusted data is put into a page so the browser treats part of it as code. The place where the data lands is called a sink. The same note can appear as literal characters or as markup, depending on the sink chosen.",
+        "textContent writes characters exactly as they are. innerHTML parses the characters as markup before display. For a plain note, textContent is the safe default; if markup is genuinely required, it must be sanitised and the context must be understood.",
+        "The preview runs inside a sandboxed iframe with local, synthetic text. There is no network access and no real user content."
+      ],
+      "keyPoints": [
+        "XSS is about data becoming code at a sink.",
+        "textContent displays characters literally.",
+        "innerHTML parses markup and is not a plain-text sink."
+      ]
+    },
+    {
+      "id": "cy-l3-b02",
+      "type": "terminology",
+      "heading": "Working terms",
+      "terms": [
+        {
+          "term": "XSS",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Untrusted data is rendered as code in a page."
+        },
+        {
+          "term": "DOM sink",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A property or method that places data into the page."
+        },
+        {
+          "term": "innerHTML",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A sink that parses the supplied string as markup."
+        },
+        {
+          "term": "textContent",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A sink that writes the supplied string as characters."
+        },
+        {
+          "term": "Output encoding",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Transforming data for the exact context where it will be shown."
+        }
+      ]
+    },
+    {
+      "id": "cy-l3-b03",
+      "type": "workedExample",
+      "heading": "One note, two results",
+      "given": [
+        {
+          "label": "Synthetic note",
+          "value": "<em>synthetic note</em>"
+        },
+        {
+          "label": "Sink one",
+          "value": "textContent"
+        },
+        {
+          "label": "Sink two",
+          "value": "innerHTML"
+        }
+      ],
+      "unknown": "Which sink shows the tag characters",
+      "method": [
+        "textContent writes every character, including the angle brackets.",
+        "innerHTML parses the em tags and shows only the styled words.",
+        "The preview is local and uses no external content."
+      ],
+      "result": "textContent shows 2 literal tags; innerHTML shows 0 literal tags",
+      "unitCheck": "Counts refer to visible tag characters in the synthetic note.",
+      "assumptions": [
+        "The note is fixed teaching text with no event attributes."
+      ],
+      "limitations": [
+        "A real app must consider many contexts; a safe sink is one part of output handling."
+      ]
+    },
+    {
+      "id": "cy-l3-b05",
+      "type": "codePlayground",
+      "heading": "Safe sink and risky sink",
+      "prompt": "Run the code and compare the two paragraphs, then change the note to a plain sentence and run it again. The preview is a sandboxed iframe with local text only.",
+      "language": "web",
+      "starterHtml": "<div id=\"app\">\n  <h2>Safe sink comparison</h2>\n  <p id=\"plain\"></p>\n  <p id=\"markup\"></p>\n  <button id=\"compare\">Compare again</button>\n</div>\n",
+      "starterCss": "#app { font-family: sans-serif; max-width: 480px; }\n#plain { color: #1b5e20; }\n#markup { color: #b71c1c; }\n",
+      "starterJavaScript": "const note = \"<em>synthetic note</em>\";\nconst plain = document.getElementById(\"plain\");\nconst markup = document.getElementById(\"markup\");\n\nfunction render() {\n  plain.textContent = note;\n  markup.innerHTML = note;\n}\n\ndocument.getElementById(\"compare\").addEventListener(\"click\", render);\nrender();\n",
+      "task": "Replace the note with a plain sentence without any angle brackets and run the code again.",
+      "hints": [
+        "Change only the value assigned to note.",
+        "With no markup in the note, both paragraphs display the same characters."
+      ],
+      "editorRows": 12,
+      "showPreview": true,
+      "showConsole": false
+    },
+    {
+      "id": "cy-l3-b04",
+      "type": "scenario",
+      "heading": "A username in a comment list",
+      "title": "Two sibling paragraphs",
+      "context": "A teaching page shows the same invented note in two paragraphs so the learner can see the difference between sinks.",
+      "data": [
+        {
+          "label": "Plain paragraph",
+          "value": "Written with textContent"
+        },
+        {
+          "label": "Markup paragraph",
+          "value": "Written with innerHTML"
+        },
+        {
+          "label": "Note",
+          "value": "<em>synthetic note</em>"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "cy-l3-sc1",
+          "prompt": "Define XSS using the note and the two sinks.",
+          "assesses": [
+            "cy-l3-obj1"
+          ],
+          "guidance": [
+            "Name the data and the sink."
+          ]
+        },
+        {
+          "id": "cy-l3-sc2",
+          "prompt": "State what each paragraph shows after the code runs.",
+          "assesses": [
+            "cy-l3-obj2"
+          ],
+          "guidance": [
+            "Look for literal angle brackets."
+          ]
+        },
+        {
+          "id": "cy-l3-sc3",
+          "prompt": "Choose a sink for a plain note and explain the trade-off.",
+          "assesses": [
+            "cy-l3-obj3"
+          ],
+          "guidance": [
+            "Consider whether styling is actually required."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cy-l3-b06",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "innerHTML is safe when the string is short.",
+          "correction": "Length says nothing about how the browser parses the string. The sink decides whether markup is interpreted."
+        },
+        {
+          "claim": "textContent is never useful because it removes formatting.",
+          "correction": "Plain text rarely needs formatting, and displaying characters literally is exactly what protects the page."
+        },
+        {
+          "claim": "XSS only happens on a server.",
+          "correction": "Client-side code creates DOM XSS when it writes untrusted data into an interpreting sink."
+        }
+      ]
+    },
+    {
+      "id": "cy-l3-b07",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cy-l3-q1",
+          "question": "Why does the markup paragraph differ from the plain paragraph in the preview?",
+          "options": [
+            "The note changes between the two writes",
+            "innerHTML parses the note as markup while textContent writes characters",
+            "The browser blocks the second write",
+            "The button only refreshes one paragraph"
+          ],
+          "correctIndex": 1,
+          "explanation": "The same string is written twice, but innerHTML interprets it as markup and textContent does not.",
+          "hints": [
+            "Both writes use the same note variable.",
+            "Think about what each sink does with angle brackets."
+          ],
+          "misconceptions": {
+            "0": "The note variable is unchanged between the two writes.",
+            "2": "Both paragraphs are written; they are interpreted differently.",
+            "3": "The button calls the same render function for both paragraphs."
+          },
+          "assesses": [
+            "cy-l3-obj1",
+            "cy-l3-obj2",
+            "cy-l3-obj3"
+          ],
+          "secondTier": "What would change if the note contained no markup at all?",
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "cy-l3-q2",
+          "question": "A comment is plain text supplied by a user. Which write is the safe default?",
+          "options": [
+            "element.innerHTML = comment",
+            "element.textContent = comment",
+            "element.innerHTML = comment.toUpperCase()",
+            "element.setAttribute(\"id\", comment)"
+          ],
+          "correctIndex": 1,
+          "explanation": "textContent writes the supplied characters without parsing them as markup, which is the right default for plain text.",
+          "hints": [
+            "Choose the sink that does no parsing.",
+            "Changing case does not change how a sink interprets text."
+          ],
+          "misconceptions": {
+            "0": "innerHTML would still parse any markup in the comment.",
+            "2": "Case changes do not prevent parsing by a markup sink.",
+            "3": "An attribute is a different context and still needs context-aware handling."
+          },
+          "assesses": [
+            "cy-l3-obj1",
+            "cy-l3-obj2",
+            "cy-l3-obj3"
+          ],
+          "secondTier": "If styled text really were required, what extra step would be needed before using a markup sink?",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "cy-l3-b08",
+      "type": "openResponse",
+      "heading": "Describe what changed",
+      "prompt": "Compare the two sinks in the preview and explain why textContent is the safer default for a plain-text note.",
+      "assesses": [
+        "cy-l3-obj1",
+        "cy-l3-obj2",
+        "cy-l3-obj3"
+      ],
+      "criteria": [
+        "Defines XSS as untrusted data becoming code at a sink.",
+        "Records the literal display in textContent and the parsed display in innerHTML.",
+        "Chooses textContent for plain text and explains what formatting is given up.",
+        "Mentions that the lab uses synthetic text in a sandboxed preview."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "cy-l3-b09",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "The sink decides whether text becomes markup.",
+        "textContent writes characters literally.",
+        "Use safe sinks by default; handle markup as a deliberate exception."
+      ],
+      "nextSteps": [
+        "Continue to lesson 4: authentication and password storage.",
+        "Change the synthetic note in the playground and predict both outputs before running."
+      ]
+    },
+    {
+      "id": "cy-l3-b10",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "cy-l3-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Defined XSS and DOM sinks in the check questions."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "cy-l3-obj2",
+            "cy-l3-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Ran the sandboxed sink comparison and chose a safe sink for a plain note."
+        }
+      ]
+    },
+    {
+      "id": "cy-l3-b11",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "REF-OWASP-XSS",
+          "author": "OWASP Cheat Sheet Series",
+          "title": "Cross Site Scripting Prevention Cheat Sheet",
+          "publisher": "OWASP Foundation",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Untrusted data in a page becoming code, safe sinks such as textContent and context-aware encoding."
+        },
+        {
+          "verified": "retrieved",
+          "id": "REF-PORTSWIGGER-ACADEMY",
+          "author": "PortSwigger",
+          "title": "Web Security Academy",
+          "publisher": "PortSwigger",
+          "url": "https://portswigger.net/web-security",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Progression of safe, interactive labs covering XSS topics for later practice."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "REF-OWASP-XSS",
+      "author": "OWASP Cheat Sheet Series",
+      "title": "Cross Site Scripting Prevention Cheat Sheet",
+      "publisher": "OWASP Foundation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Untrusted data in a page becoming code, safe sinks such as textContent and context-aware encoding."
+    },
+    {
+      "verified": "retrieved",
+      "id": "REF-PORTSWIGGER-ACADEMY",
+      "author": "PortSwigger",
+      "title": "Web Security Academy",
+      "publisher": "PortSwigger",
+      "url": "https://portswigger.net/web-security",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Progression of safe, interactive labs covering XSS topics for later practice."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cy-l3",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Security strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "XSS as untrusted data interpreted as code",
+      "Safe sinks and context-specific output encoding"
+    ],
+    "educationalModels": [
+      "Sandboxed iframe comparison of two DOM sinks",
+      "Fixed synthetic note with no event attributes"
+    ],
+    "illustrativeData": [
+      "The note and colours are teaching values, not user data"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

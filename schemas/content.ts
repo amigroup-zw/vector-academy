@@ -693,6 +693,47 @@ export const SchematicBlockSchema = z.object({
   viewBox: z.tuple([z.number(), z.number()]).default([640, 360]),
 });
 
+/* ---------------------------------------------------------------------------
+ * In-platform code playground
+ *
+ * A practice block in which the learner edits real code and runs it inside the
+ * lesson. Web and JavaScript run in a sandboxed iframe; Python and Java run in
+ * a deliberately small, documented teaching interpreter implemented in plain
+ * TypeScript. Nothing is evaluated in the parent document and no local tooling
+ * or third-party application is required.
+ * ------------------------------------------------------------------------- */
+
+export const CodePlaygroundLanguageSchema = z.enum([
+  "web",
+  "javascript",
+  "python",
+  "java",
+]);
+
+export const CodePlaygroundBlockSchema = z.object({
+  ...base,
+  type: z.literal("codePlayground"),
+  heading: z.string().optional(),
+  /** What the learner should do with the starter code. */
+  prompt: z.string().min(1),
+  language: CodePlaygroundLanguageSchema.default("web"),
+  /** Files are separate so the web runner can compose HTML, CSS and JavaScript. */
+  starterHtml: z.string().default(""),
+  starterCss: z.string().default(""),
+  starterJavaScript: z.string().default(""),
+  starterPython: z.string().default(""),
+  starterJava: z.string().default(""),
+  /** One concrete change the learner should make before running. */
+  task: z.string().optional(),
+  /** Optional substring; when present the playground offers a self-check. */
+  expectedOutput: z.string().optional(),
+  /** Progressive hints that do not give away the full solution. */
+  hints: z.array(z.string()).default([]),
+  editorRows: z.number().int().min(4).max(30).default(12),
+  showPreview: z.boolean().default(true),
+  showConsole: z.boolean().default(true),
+});
+
 export const ContentBlockSchema = z.discriminatedUnion("type", [
   ExplanationBlockSchema,
   TerminologyBlockSchema,
@@ -716,10 +757,13 @@ export const ContentBlockSchema = z.discriminatedUnion("type", [
   SummaryBlockSchema,
   CompetencyEvidenceBlockSchema,
   ProvenanceReportBlockSchema,
+  CodePlaygroundBlockSchema,
 ]);
 
 export type ContentBlock = z.infer<typeof ContentBlockSchema>;
 export type ContentBlockType = ContentBlock["type"];
+export type CodePlaygroundBlock = z.infer<typeof CodePlaygroundBlockSchema>;
+export type CodePlaygroundLanguage = z.infer<typeof CodePlaygroundLanguageSchema>;
 export type SchematicBlock = z.infer<typeof SchematicBlockSchema>;
 export type SchematicElement = z.infer<typeof SchematicElementSchema>;
 export type SchematicNode = z.infer<typeof SchematicNodeSchema>;

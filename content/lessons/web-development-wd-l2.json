@@ -1,0 +1,323 @@
+{
+  "id": "web-development-wd-l2",
+  "courseId": "web-development",
+  "moduleId": "wd-m2",
+  "title": "Links, images and forms",
+  "subtitle": "Attributes, labels and input types",
+  "estimatedMinutes": 20,
+  "prerequisites": [
+    "wd-l1 HTML document structure"
+  ],
+  "objectives": [
+    {
+      "id": "wd-l2-obj1",
+      "statement": "Explain how attributes modify elements, using href, src, alt and for as examples.",
+      "kind": "know"
+    },
+    {
+      "id": "wd-l2-obj2",
+      "statement": "Build a labelled input with a matching for and id pair and a suitable type.",
+      "kind": "do"
+    },
+    {
+      "id": "wd-l2-obj3",
+      "statement": "Write alt text that describes the purpose of a simple image.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "wd-l2-explanation",
+      "type": "explanation",
+      "heading": "Attributes carry the details",
+      "paragraphs": [
+        "An attribute is a name and value inside an opening tag. The href attribute gives an anchor its destination, src tells an image where its picture data comes from, and alt supplies the text alternative. An attribute does not change the element's name; it changes that element's behaviour or meaning.",
+        "This playground stays offline, so the example image uses a small data URI that is drawn locally. The alt text still matters: it should say what the picture communicates in this page, not merely name a file. A decorative picture can have empty alt text, but an informative one needs words.",
+        "A form control needs a label. Setting the label's for attribute to the input's id connects them, so clicking the label focuses the input and assistive technology announces the field's purpose. The type attribute chooses the kind of value expected; a placeholder can show an example but never replaces a label."
+      ],
+      "keyPoints": [
+        "Attributes are name and value pairs in opening tags.",
+        "href sets a link target; src supplies image data; alt gives the text alternative.",
+        "A label's for value must match its input's id."
+      ]
+    },
+    {
+      "id": "wd-l2-terminology",
+      "type": "terminology",
+      "heading": "Attribute vocabulary",
+      "terms": [
+        {
+          "term": "Attribute",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A name and value pair inside an opening tag."
+        },
+        {
+          "term": "Href",
+          "symbol": "href",
+          "unit": "-",
+          "meaning": "The destination of an anchor, which may be a fragment on the same page."
+        },
+        {
+          "term": "Source",
+          "symbol": "src",
+          "unit": "-",
+          "meaning": "The location of image data; this course uses a local data URI."
+        },
+        {
+          "term": "Alternative text",
+          "symbol": "alt",
+          "unit": "-",
+          "meaning": "Text that conveys the purpose of an image when it cannot be seen."
+        },
+        {
+          "term": "Label association",
+          "symbol": "for and id",
+          "unit": "-",
+          "meaning": "The matching pair that connects a label to its form control."
+        }
+      ]
+    },
+    {
+      "id": "wd-l2-worked",
+      "type": "workedExample",
+      "heading": "Connect a label to an input",
+      "given": [
+        {
+          "label": "Field purpose",
+          "value": "Email address"
+        },
+        {
+          "label": "Chosen id",
+          "value": "email"
+        }
+      ],
+      "unknown": "The label and input markup",
+      "method": [
+        "Write a label whose for attribute is email.",
+        "Give the input id='email' and type='email'.",
+        "Add a placeholder as a hint, but keep the visible label."
+      ],
+      "result": "1 label linked to 1 input with type email",
+      "unitCheck": "These are element counts, not physical units.",
+      "assumptions": [
+        "The form is not submitted to a server in this playground."
+      ],
+      "limitations": [
+        "A production form also needs server-side validation, which this lesson does not cover."
+      ]
+    },
+    {
+      "id": "wd-l2-code",
+      "type": "codePlayground",
+      "heading": "Add a second field",
+      "prompt": "Run the page, then add a labelled email field to the existing form.",
+      "language": "web",
+      "starterHtml": "<h1>Field trip kit</h1>\n<p>Jump to the <a href='#signup'>sign-up form</a>.</p>\n<img src='data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2264%22%3E%3Crect%20width=%2296%22%20height=%2264%22%20fill=%22%232b6cb0%22/%3E%3C/svg%3E' alt='Blue kit bag icon representing the equipment list'>\n<h2 id='signup'>Sign-up form</h2>\n<form>\n  <label for='learner'>Learner name</label>\n  <input id='learner' name='learner' type='text' placeholder='Your name'>\n</form>",
+      "starterCss": "label { display: block; margin-top: 12px; font-weight: 600; }\ninput { display: block; margin-top: 4px; padding: 6px; }\nimg { display: block; margin: 12px 0; }",
+      "starterJavaScript": "",
+      "task": "Add a second label and input for an email address. Use for='email' on the label and type='email' on the input.",
+      "hints": [
+        "The label's for value must match the new input's id exactly.",
+        "Keep the label text visible; the placeholder is only an example."
+      ],
+      "editorRows": 14,
+      "showPreview": true,
+      "showConsole": false
+    },
+    {
+      "id": "wd-l2-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Alt text is a caption printed under every image.",
+          "correction": "Alt text is the text alternative in the markup. It may not be visible, but it conveys the image's purpose."
+        },
+        {
+          "claim": "A placeholder means the form control no longer needs a label.",
+          "correction": "A placeholder disappears when text is entered. A matching label stays available and is announced by assistive technology."
+        },
+        {
+          "claim": "The href attribute must always point to another website.",
+          "correction": "A href can target a fragment on the same page, as the jump link in the playground does."
+        }
+      ]
+    },
+    {
+      "id": "wd-l2-questions",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "wd-l2-q1",
+          "question": "Which change makes the form field easier to use with assistive technology?",
+          "options": [
+            "Delete the label and rely on the placeholder",
+            "Set the label's for value to the same text as the input's id",
+            "Make the input wider than the page",
+            "Put the input before the heading"
+          ],
+          "correctIndex": 1,
+          "explanation": "A matching for and id pair connects the label to the control, so the field's purpose is announced and clicking the label focuses the input.",
+          "hints": [
+            "Look for the pair of attributes that links two elements.",
+            "A placeholder is temporary; a label is persistent."
+          ],
+          "misconceptions": {
+            "0": "A placeholder vanishes during typing and is not a reliable label.",
+            "2": "Width affects layout, not the field's accessible name.",
+            "3": "Document order helps, but it does not replace the label association."
+          },
+          "assesses": [
+            "wd-l2-obj1",
+            "wd-l2-obj2",
+            "wd-l2-obj3"
+          ],
+          "secondTier": "Why is a visible label more reliable than a placeholder when a user returns to edit the field?",
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "wd-l2-open",
+      "type": "openResponse",
+      "heading": "Explain the attributes",
+      "prompt": "Explain what href, src and alt do on the example page, then describe how to connect a label to an input and why that connection matters.",
+      "assesses": [
+        "wd-l2-obj1",
+        "wd-l2-obj2",
+        "wd-l2-obj3"
+      ],
+      "criteria": [
+        "Describes href as the link destination and notes that a same-page fragment is valid.",
+        "Describes src as the source of image data and alt as the text alternative.",
+        "Matches the label's for value to the input's id and names a suitable type.",
+        "Explains that the label gives the field a persistent accessible name and can focus it when clicked."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "wd-l2-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Attributes supply the details that an element needs to do its job.",
+        "Informative images need alt text that states their purpose.",
+        "A label with a matching for and id pair names a form control."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 3 to style these elements with CSS.",
+        "Inspect a form on a site you know and find its label associations."
+      ]
+    },
+    {
+      "id": "wd-l2-evidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "wd-l2-obj1",
+            "wd-l2-obj2",
+            "wd-l2-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Added a labelled email input and inspected link and image attributes in the web playground."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "wd-l2-obj2",
+            "wd-l2-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained label association and alternative text in the open response."
+        }
+      ]
+    },
+    {
+      "id": "wd-l2-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-MDN-LEARN",
+          "title": "Learn web development",
+          "author": "MDN Web Docs (Mozilla)",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Structured HTML learning sequence and edit-and-run practice pattern."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-W3SCHOOLS-TRYIT",
+          "title": "HTML Introduction / Tryit editor",
+          "author": "W3Schools",
+          "url": "https://www.w3schools.com/html/html_intro.asp",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Interaction pattern only: short explanation, editable example and visible result. No text was copied."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-MDN-LEARN",
+      "title": "Learn web development",
+      "author": "MDN Web Docs (Mozilla)",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Structured HTML learning sequence and edit-and-run practice pattern."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-W3SCHOOLS-TRYIT",
+      "title": "HTML Introduction / Tryit editor",
+      "author": "W3Schools",
+      "url": "https://www.w3schools.com/html/html_intro.asp",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Interaction pattern only: short explanation, editable example and visible result. No text was copied."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "wd-l2",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Web Development strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Attributes modify element behaviour",
+      "Images require a text alternative matched to their purpose",
+      "Form controls need persistent labels"
+    ],
+    "educationalModels": [
+      "Offline image data through a local data URI",
+      "A form that is displayed but never submitted"
+    ],
+    "illustrativeData": [
+      "The kit bag icon is a locally generated teaching image"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

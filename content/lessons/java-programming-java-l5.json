@@ -1,0 +1,327 @@
+{
+  "id": "java-programming-java-l5",
+  "courseId": "java-programming",
+  "moduleId": "java-m5",
+  "title": "Inheritance and interfaces",
+  "subtitle": "extends, implements and one method call for several objects",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "java-l4 Classes and objects"
+  ],
+  "objectives": [
+    {
+      "id": "java-l5-obj1",
+      "statement": "Explain how extends lets a subclass reuse a parent method.",
+      "kind": "know"
+    },
+    {
+      "id": "java-l5-obj2",
+      "statement": "Write a class that implements a simple interface and overrides a parent method.",
+      "kind": "do"
+    },
+    {
+      "id": "java-l5-obj3",
+      "statement": "Store related objects in one array and call the same method on each object.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "java-l5-blk-explanation",
+      "type": "explanation",
+      "heading": "Reuse, specialise and group",
+      "paragraphs": [
+        "The extends keyword makes a subclass based on a parent class. The subclass can use an inherited method or provide its own version with the same name. That second form is called overriding, and it is what lets one method call produce different results for different objects.",
+        "The implements keyword attaches an interface to a class. In this teaching subset the interface is a marker with an empty body; the full JDK normally uses interfaces to declare method contracts. Because the subclasses share a parent, they can be stored in one parent-type array and the loop can call report on every element."
+      ],
+      "keyPoints": [
+        "extends builds a subclass from a parent class.",
+        "Overriding replaces an inherited method for that subclass.",
+        "A parent-type array can hold subclass objects and call a shared method."
+      ],
+      "note": "The interface in this playground is a tag. It shows the implements syntax without requiring unsupported method declarations."
+    },
+    {
+      "id": "java-l5-blk-terminology",
+      "type": "terminology",
+      "heading": "Words used in this lesson",
+      "terms": [
+        {
+          "term": "superclass",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The parent class that a subclass extends."
+        },
+        {
+          "term": "subclass",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A class declared with extends from a parent."
+        },
+        {
+          "term": "override",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A subclass method with the same name as a parent method."
+        },
+        {
+          "term": "interface",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A named type a class can implement; a marker here."
+        },
+        {
+          "term": "polymorphism",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One method call taking different forms for different object types."
+        }
+      ]
+    },
+    {
+      "id": "java-l5-blk-workedExample",
+      "type": "workedExample",
+      "heading": "One call, two answers",
+      "given": [
+        {
+          "label": "Parent method",
+          "value": "label() returns Item"
+        },
+        {
+          "label": "Child override 1",
+          "value": "label() returns Item: book"
+        },
+        {
+          "label": "Child override 2",
+          "value": "label() returns Item: pen"
+        }
+      ],
+      "unknown": "The two lines printed by one loop over two child objects",
+      "method": [
+        "Store both child objects in an array of the parent type.",
+        "Call label on the first element and get the first override.",
+        "Call label on the second element and get the second override."
+      ],
+      "result": "2 lines: Item: book then Item: pen",
+      "unitCheck": "The count 2 matches the two array slots.",
+      "assumptions": [
+        "Both child classes override the same parent method name."
+      ],
+      "limitations": [
+        "The marker interface in this subset does not declare methods."
+      ]
+    },
+    {
+      "id": "java-l5-blk-playground",
+      "type": "codePlayground",
+      "heading": "Try it: one loop, two report methods",
+      "prompt": "Run the program, then change one override so the second output line changes.",
+      "language": "java",
+      "starterJava": "interface Marked {\n}\n\npublic class Assessment {\n    public String report() {\n        return \"Assessment\";\n    }\n\n    public static void main(String[] args) {\n        Assessment[] work = new Assessment[2];\n        work[0] = new Quiz();\n        work[1] = new Essay();\n        for (int i = 0; i < work.length; i++) {\n            System.out.println(work[i].report());\n        }\n    }\n}\n\nclass Quiz extends Assessment implements Marked {\n    public String report() {\n        return \"Quiz scored\";\n    }\n}\n\nclass Essay extends Assessment implements Marked {\n    public String report() {\n        return \"Essay scored\";\n    }\n}",
+      "task": "Change the Essay report text to Essay graded, then run the program.",
+      "hints": [
+        "Each subclass supplies the text returned by its own report method.",
+        "The loop calls report on both array elements without testing their types."
+      ],
+      "expectedOutput": "Essay graded",
+      "editorRows": 26,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "java-l5-blk-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "extends copies parent code into the child at runtime.",
+          "correction": "The subclass can reuse inherited methods through lookup; it does not copy a second version of each method."
+        },
+        {
+          "claim": "implements always requires method bodies inside the interface in this playground.",
+          "correction": "This subset uses an empty marker interface. Full JDK interfaces declare method signatures, which the runner does not parse."
+        },
+        {
+          "claim": "A parent-type array cannot hold subclass objects.",
+          "correction": "A subclass object can be assigned to a parent-type slot, which is what makes one shared loop possible."
+        }
+      ]
+    },
+    {
+      "id": "java-l5-blk-questionSet",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "java-l5-q1",
+          "question": "In class Quiz extends Assessment implements Marked, what is true?",
+          "options": [
+            "Assessment is a subclass of Quiz",
+            "Quiz reuses Assessment and is marked as Marked",
+            "Marked is a subclass of Quiz",
+            "Quiz cannot define its own report method"
+          ],
+          "correctIndex": 1,
+          "explanation": "extends makes Quiz a subclass of Assessment, and implements attaches the Marked interface. Quiz can override report with its own text.",
+          "hints": [
+            "The keyword before a class name tells you the direction of the relationship.",
+            "The implements keyword names a type the class agrees to implement."
+          ],
+          "misconceptions": {
+            "0": "The direction is the other way: Quiz extends Assessment.",
+            "2": "Marked is an interface here, not a subclass of Quiz.",
+            "3": "Defining a method with the same name is exactly how overriding works."
+          },
+          "assesses": [
+            "java-l5-obj1",
+            "java-l5-obj2",
+            "java-l5-obj3"
+          ],
+          "secondTier": "Explain why the loop can call report on both objects with one line of code.",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "java-l5-blk-openResponse",
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Describe how extends, implements and an overridden method work together in the playground example. Predict what would happen if you added a third subclass object to the array and called the same loop.",
+      "assesses": [
+        "java-l5-obj1",
+        "java-l5-obj2",
+        "java-l5-obj3"
+      ],
+      "criteria": [
+        "States that extends makes a subclass of the parent class.",
+        "Explains that an override supplies a different method body for that subclass.",
+        "Predicts that a third object would be printed by the loop using its own report text."
+      ],
+      "minWords": 60
+    },
+    {
+      "id": "java-l5-blk-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "extends makes a subclass that can reuse or override parent methods.",
+        "implements attaches an interface; this subset uses an empty marker.",
+        "A parent-type array allows one method call to produce different results."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 6: the grade book capstone.",
+        "Add a third subclass to the playground and predict the printed lines."
+      ]
+    },
+    {
+      "id": "java-l5-blk-competencyEvidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "java-l5-obj2",
+            "java-l5-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Edited an override and verified the printed output changed for one array element."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "java-l5-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained inheritance, interface implementation and overriding in the example."
+        }
+      ]
+    },
+    {
+      "id": "java-l5-blk-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-ORACLE-JAVA-OOP",
+          "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+          "publisher": "Oracle Corporation",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+          "accessed": "2026-11-29",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Gives canonical definitions of object, class, inheritance, interface and package."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-W3SCHOOLS-TRYIT",
+          "title": "HTML Introduction / Tryit editor",
+          "publisher": "W3Schools",
+          "url": "https://www.w3schools.com/html/html_intro.asp",
+          "accessed": "2026-11-29",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Supports the edit, run and observe pattern used for the inheritance exercise."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-ORACLE-JAVA-OOP",
+      "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+      "publisher": "Oracle Corporation",
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "accessed": "2026-11-29",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Gives canonical definitions of object, class, inheritance, interface and package."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-W3SCHOOLS-TRYIT",
+      "title": "HTML Introduction / Tryit editor",
+      "publisher": "W3Schools",
+      "url": "https://www.w3schools.com/html/html_intro.asp",
+      "accessed": "2026-11-29",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Supports the edit, run and observe pattern used for the inheritance exercise."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "java-l5",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Inheritance supports reuse and overriding",
+      "Interfaces name a type a class implements",
+      "Dynamic dispatch selects the overriding method"
+    ],
+    "educationalModels": [
+      "Marker interface without method contracts",
+      "Array of a parent type holding subclass objects"
+    ],
+    "illustrativeData": [
+      "Quiz and Essay labels are teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

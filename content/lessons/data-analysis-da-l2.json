@@ -1,0 +1,320 @@
+{
+  "id": "data-analysis-da-l2",
+  "courseId": "data-analysis",
+  "moduleId": "da-m2",
+  "title": "Clean messy data",
+  "subtitle": "Missing values, types and duplicates",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "da-l1 Inspecting tabular data."
+  ],
+  "objectives": [
+    {
+      "id": "da-l2-obj1",
+      "statement": "Identify missing values, mistyped values and duplicate records in a small table.",
+      "kind": "know"
+    },
+    {
+      "id": "da-l2-obj2",
+      "statement": "Write a function that converts numeric strings to integers and flags blanks.",
+      "kind": "do"
+    },
+    {
+      "id": "da-l2-obj3",
+      "statement": "Remove duplicate records using a stated key and explain the rule.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "da-l2-b1",
+      "type": "explanation",
+      "heading": "Cleaning is a set of rules",
+      "paragraphs": [
+        "Messy data is normal: blanks appear, numbers arrive as text, and the same record may be entered twice. Cleaning is the set of explicit rules you apply before calculating anything.",
+        "A real CSV workflow might read the file with a library. The teaching subset has no imports, no csv module and no file I/O, so the rows here are already in memory as dictionaries.",
+        "Record each rule: what counts as missing, how text becomes a number, and which fields form the duplicate key. A rule you cannot state is a rule you cannot defend."
+      ],
+      "keyPoints": [
+        "Decide how to treat blanks before summing a column.",
+        "Convert numeric text only when every character is a digit.",
+        "A duplicate key states which fields make two rows the same."
+      ],
+      "note": "The playground uses a teaching subset with no imports and no file access."
+    },
+    {
+      "id": "da-l2-b2",
+      "type": "terminology",
+      "heading": "Cleaning vocabulary",
+      "terms": [
+        {
+          "term": "Missing value",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A field with no usable value, shown here as an empty string."
+        },
+        {
+          "term": "Type conversion",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Changing a value such as '12' into the integer 12."
+        },
+        {
+          "term": "Duplicate key",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The combination of fields used to decide that two rows are the same."
+        },
+        {
+          "term": "Normalisation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Putting text into a consistent form, such as title case."
+        },
+        {
+          "term": "Cleaning rule",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An explicit decision about how a problem value is handled."
+        }
+      ]
+    },
+    {
+      "id": "da-l2-b3",
+      "type": "workedExample",
+      "heading": "Clean five unit values",
+      "given": [
+        {
+          "label": "Raw unit values",
+          "value": "12, 12, blank, 7, 7"
+        },
+        {
+          "label": "Rule",
+          "value": "Keep digit strings, then remove rows with the same key"
+        }
+      ],
+      "unknown": "How many rows are kept, skipped and removed as duplicates.",
+      "method": [
+        "Strip whitespace and treat an empty string as missing.",
+        "Check each remaining character before calling int().",
+        "Normalise product and region, then form a key from product, units and region.",
+        "Keep the first Pen 12 North row and the first Folder 7 East row."
+      ],
+      "result": "2 kept rows, 1 skipped row and 2 duplicates removed",
+      "unitCheck": "Counts are whole records, so each source row contributes to exactly one category.",
+      "assumptions": [
+        "Missing values are skipped rather than replaced with zero."
+      ],
+      "limitations": [
+        "A different business rule could impute a missing value instead of skipping it."
+      ]
+    },
+    {
+      "id": "da-l2-b4",
+      "type": "codePlayground",
+      "heading": "Clean the rows",
+      "prompt": "Run the code. It normalises product names, converts units to integers, skips blanks and removes rows with the same product, units and region.",
+      "language": "python",
+      "starterPython": "rows = [{'product': 'Pen', 'units': '12', 'region': 'north'}, {'product': 'Pen', 'units': '12', 'region': 'north'}, {'product': 'Notebook', 'units': '', 'region': 'South'}, {'product': 'folder', 'units': '7', 'region': 'East'}, {'product': 'Folder', 'units': '7', 'region': 'East'}]\n\ndef to_number(text):\n    value = text.strip()\n    if value == '':\n        return None\n    for ch in value:\n        if ch in '0123456789':\n            continue\n        return None\n    return int(value)\n\nseen = {}\nclean = []\nfor row in rows:\n    name = row['product'].strip().title()\n    units = to_number(row['units'])\n    if units == None:\n        print('Skipped:', row['product'])\n        continue\n    region = row['region'].strip().title()\n    key = name + '|' + str(units) + '|' + region\n    if key in seen:\n        continue\n    seen[key] = True\n    clean.append({'product': name, 'units': units, 'region': region})\n\nprint('Kept:', len(clean))\nfor row in clean:\n    print(row)",
+      "task": "Change one units value to 'x', rerun, and confirm that the row is skipped.",
+      "hints": [
+        "The to_number function returns None when a character is not a digit.",
+        "The duplicate key joins product, units and region with a separator."
+      ],
+      "expectedOutput": "Kept: 2",
+      "editorRows": 20,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "da-l2-b5",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A blank cell can be treated as zero without recording the decision.",
+          "correction": "Zero is a value. A blank is missing, and replacing it changes the meaning unless the rule is stated."
+        },
+        {
+          "claim": "Two rows with different letter case are always different records.",
+          "correction": "Case can be an entry inconsistency. Normalising text before forming the key prevents false duplicates."
+        },
+        {
+          "claim": "Cleaning should happen after the statistics are calculated.",
+          "correction": "Dirty values flow into every later calculation, so cleaning comes first."
+        }
+      ]
+    },
+    {
+      "id": "da-l2-b6",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "da-l2-q1",
+          "question": "The units column contains '12', '' and 'x'. What is the safest first cleaning step in this playground?",
+          "options": [
+            "Treat every value as zero so the total stays simple.",
+            "Convert all three values to integers with int().",
+            "Classify blanks and non-digit text as unusable, then keep only digit strings.",
+            "Delete the whole column because it contains an error."
+          ],
+          "correctIndex": 2,
+          "explanation": "A blank and a letter are different problems from a valid digit string. Classify them first, then convert only the values that pass the rule.",
+          "hints": [
+            "int('x') is not a valid conversion in the teaching subset.",
+            "Ask which values can be trusted before doing arithmetic."
+          ],
+          "misconceptions": {
+            "0": "Turning missing data into zero changes the meaning of the field.",
+            "1": "int() fails on a blank or a letter, so the values must be checked first.",
+            "3": "One bad entry does not make an entire field useless."
+          },
+          "assesses": [
+            "da-l2-obj1",
+            "da-l2-obj2",
+            "da-l2-obj3"
+          ],
+          "secondTier": "Why must the digit check happen before calling int()?",
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "da-l2-b7",
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "Explain the duplicate rule used in the playground and state what would change if the rule used only product as the key.",
+      "assesses": [
+        "da-l2-obj1",
+        "da-l2-obj2",
+        "da-l2-obj3"
+      ],
+      "criteria": [
+        "States that the key combines product, converted units and normalised region.",
+        "Explains that rows with the same key are kept once.",
+        "Predicts that a product-only key would merge genuine separate sales of the same product."
+      ],
+      "minWords": 60
+    },
+    {
+      "id": "da-l2-b8",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Classify missing and invalid values before converting them.",
+        "Convert digit strings with int() only after a character check.",
+        "A stated duplicate key decides which rows are the same."
+      ],
+      "nextSteps": [
+        "Continue to da-l3: descriptive statistics.",
+        "Write the cleaning rule as a sentence before changing code."
+      ]
+    },
+    {
+      "id": "da-l2-b9",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "da-l2-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Classified blanks, text numbers and duplicates in a small table."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "da-l2-obj2",
+            "da-l2-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Implemented conversion and duplicate removal in the in-memory playground."
+        }
+      ]
+    },
+    {
+      "id": "da-l2-b10",
+      "type": "references",
+      "heading": "Sources and further reading",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-PYTHON-TUTORIAL",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "publisher": "Python Software Foundation",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "String methods, loops and functions used in the cleaning exercise."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-PANDAS-GETTING-STARTED",
+          "title": "pandas Getting started",
+          "publisher": "pandas / NumFOCUS",
+          "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Further reading only: library-based data cleaning beyond the teaching subset."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-PYTHON-TUTORIAL",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "publisher": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "String methods, loops and functions used in the cleaning exercise."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-PANDAS-GETTING-STARTED",
+      "title": "pandas Getting started",
+      "publisher": "pandas / NumFOCUS",
+      "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Further reading only: library-based data cleaning beyond the teaching subset."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "da-l2",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Data Literacy strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Cleaning decisions must be explicit",
+      "Type conversion requires valid input"
+    ],
+    "educationalModels": [
+      "Missing values represented by empty strings",
+      "Duplicate key formed by joining normalised fields"
+    ],
+    "illustrativeData": [
+      "The five raw rows are teaching data."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

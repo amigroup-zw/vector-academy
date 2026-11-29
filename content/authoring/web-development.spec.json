@@ -1,0 +1,1329 @@
+{
+  "course": {
+    "id": "web-development",
+    "title": "Web Development",
+    "description": "Build small web pages by hand: structure content with HTML, style it with CSS, and add behaviour with JavaScript in a browser-only playground.",
+    "difficulty": "beginner",
+    "outcomes": [
+      "Structure a page with semantic HTML elements and a clear heading outline",
+      "Use attributes for links, images and labelled form controls",
+      "Apply class and id selectors, padding, margin and box-sizing",
+      "Create flexible layouts with Flexbox and media queries",
+      "Read and update page elements with querySelector, textContent and classList",
+      "Handle form events with addEventListener and preventDefault",
+      "Assemble and justify an accessible personal profile page"
+    ],
+    "prerequisites": [
+      "Basic browser use: opening a page, resizing a window and editing text"
+    ],
+    "estimatedHours": 3,
+    "reviewVersion": "1.0.0",
+    "technicalReferences": [
+      "MDN Web Docs: Learn web development - https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "W3Schools: HTML Introduction / Tryit editor - https://www.w3schools.com/html/html_intro.asp (interaction pattern only)",
+      "MDN Web Docs: JavaScript Guide - https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"
+    ],
+    "limitationNotice": "Teaching subset runs locally in the browser; no third-party tools or accounts are required.",
+    "vector": {
+      "level": 1,
+      "strand": "Computer Science - Web Development",
+      "blueprintModules": [],
+      "deliveryTier": "Tier 0 - Conceptual simulator",
+      "licensingCategory": "A - reusable",
+      "jurisdictionNote": "Original Vector Academy authored content with cited open references; no jurisdiction-specific statutory advice.",
+      "competencyIds": ["CS-GENERAL", "CS-PRACTICE"],
+      "sourceDocuments": ["DOC-CS-WEB"]
+    }
+  },
+  "modules": [
+    {
+      "id": "wd-m1",
+      "title": "Module 1 - HTML document structure",
+      "description": "The skeleton of a page and the difference between metadata, visible content and semantic sections.",
+      "lessons": [
+        {
+          "id": "wd-l1",
+          "title": "HTML document structure",
+          "type": "lesson",
+          "minutes": 20,
+          "subtitle": "Headings, paragraphs and elements that describe purpose",
+          "prerequisites": ["Basic browser use: opening a page and editing text"],
+          "outcomes": [
+            "Identify the roles of doctype, html, head and body",
+            "Write a heading hierarchy with supporting paragraphs",
+            "Choose semantic elements for a simple page"
+          ],
+          "objectives": [
+            { "id": "wd-l1-obj1", "statement": "Identify what doctype, html, head and body each contribute to a document.", "kind": "know" },
+            { "id": "wd-l1-obj2", "statement": "Write one main heading and supporting headings with paragraphs underneath.", "kind": "do" },
+            { "id": "wd-l1-obj3", "statement": "Choose header, main, section and footer for a simple teaching page.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "wd-l1-explanation",
+              "type": "explanation",
+              "heading": "A page is a small tree of elements",
+              "paragraphs": [
+                "An HTML document starts with a doctype, which tells the browser to use standards mode. The html element is the root, head carries metadata such as the title, and body holds what the reader sees. The browser turns those nested tags into a tree.",
+                "Headings describe an outline, not a font size. Use one h1 for the page topic, then h2 elements for its main parts. A paragraph sits under a heading and holds a single idea, so the outline still makes sense if the styling disappears.",
+                "Semantic elements name a job. A header introduces the page, main holds the primary content, section groups a topic, and footer closes the page. Assistive technology and later maintainers use those names; a generic div says only that something is a box."
+              ],
+              "keyPoints": [
+                "Doctype selects standards mode; head holds metadata; body holds visible content.",
+                "One h1 names the page, and h2 elements divide it into topics.",
+                "Semantic elements describe purpose rather than appearance."
+              ]
+            },
+            {
+              "id": "wd-l1-terminology",
+              "type": "terminology",
+              "heading": "Terms for page structure",
+              "terms": [
+                { "term": "Doctype", "symbol": "-", "unit": "-", "meaning": "The first line that tells the browser which HTML mode to use." },
+                { "term": "Root element", "symbol": "html", "unit": "-", "meaning": "The element that contains head and body." },
+                { "term": "Metadata", "symbol": "head", "unit": "-", "meaning": "Information about the page, such as its title, that is not shown as body content." },
+                { "term": "Semantic element", "symbol": "-", "unit": "-", "meaning": "An element whose name states the role of its content." },
+                { "term": "Heading hierarchy", "symbol": "h1 to h6", "unit": "-", "meaning": "The ordered levels that form the page outline." }
+              ]
+            },
+            {
+              "id": "wd-l1-worked",
+              "type": "workedExample",
+              "heading": "From notes to a document skeleton",
+              "given": [
+                { "label": "Page topic", "value": "Study notes" },
+                { "label": "Content parts", "value": "One topic and one closing note" }
+              ],
+              "unknown": "The element structure of the page",
+              "method": [
+                "Start with a doctype and an html element that declares lang='en'.",
+                "Put a title inside head so the tab has a useful label.",
+                "Place a header with one h1 in body.",
+                "Add main with one section for the topic, then a footer for the closing note."
+              ],
+              "result": "1 page with 1 h1, 1 section in main and 1 footer",
+              "unitCheck": "These are element counts, not physical units.",
+              "assumptions": ["This is a teaching page with a single topic."],
+              "limitations": ["A production page may also need navigation and links, which are introduced later."]
+            },
+            {
+              "id": "wd-l1-code",
+              "type": "codePlayground",
+              "heading": "Build the outline",
+              "prompt": "Run the document skeleton, then add one more topic section inside main.",
+              "language": "web",
+              "starterHtml": "<!doctype html>\n<html lang='en'>\n<head>\n  <meta charset='utf-8'>\n  <title>My study page</title>\n</head>\n<body>\n  <header>\n    <h1>Study notes</h1>\n  </header>\n  <main>\n    <section>\n      <h2>Today's topic</h2>\n      <p>HTML gives each part of the page a role.</p>\n    </section>\n  </main>\n  <footer>\n    <p>Built in the Vector playground.</p>\n  </footer>\n</body>\n</html>",
+              "starterCss": "",
+              "starterJavaScript": "",
+              "task": "Add a second section inside main with an h2 heading and one paragraph.",
+              "hints": [
+                "Find the main element; the new section belongs between its opening and closing tags.",
+                "Use an h2 for the new topic and put a short p element underneath it."
+              ],
+              "editorRows": 14,
+              "showPreview": true,
+              "showConsole": false
+            },
+            {
+              "id": "wd-l1-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Choose h1 because the text should be largest.", "correction": "Choose the heading level from the outline. CSS controls size separately." },
+                { "claim": "The head element holds the banner at the top of the page.", "correction": "Head holds metadata. The visible banner belongs in body, usually inside header." },
+                { "claim": "A section and a div are interchangeable names for a box.", "correction": "A section says the content is a themed group; a div carries no meaning about the content." }
+              ]
+            },
+            {
+              "id": "wd-l1-questions",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "wd-l1-q1",
+                  "question": "Which edit makes a simple page easier to navigate with a screen reader?",
+                  "options": [
+                    "Replace each h2 with a paragraph that has large text",
+                    "Put the page title in head and use one h1 with h2 subtopics in main",
+                    "Use several h1 elements so every topic is equally prominent",
+                    "Move the main content into head so it appears first in the file"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "A single h1 names the page and h2 elements form its outline. Metadata stays in head, while content stays in body.",
+                  "hints": [
+                    "Think about the outline a reader hears when headings are listed.",
+                    "Only one element should name the whole page, and head is not for visible content."
+                  ],
+                  "misconceptions": {
+                    "0": "Large text is a styling choice; it does not create a heading in the outline.",
+                    "2": "Several h1 elements flatten the outline instead of grouping topics under a page title.",
+                    "3": "Head is metadata. Screen readers expect the main content in body."
+                  },
+                  "assesses": ["wd-l1-obj1", "wd-l1-obj2", "wd-l1-obj3"],
+                  "secondTier": "Explain what a reader loses when every topic is promoted to h1.",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "id": "wd-l1-open",
+              "type": "openResponse",
+              "heading": "Explain the structure",
+              "prompt": "Explain how doctype, head and body work together, then describe how you would structure a short article with one main heading and two subtopics.",
+              "assesses": ["wd-l1-obj1", "wd-l1-obj2", "wd-l1-obj3"],
+              "criteria": [
+                "States that doctype selects standards mode and that html is the root.",
+                "Explains that head holds metadata such as the title while body holds visible content.",
+                "Uses one h1 for the article and an h2 for each subtopic, with paragraphs beneath.",
+                "Names at least one semantic element and says what job it gives the content."
+              ],
+              "minWords": 70
+            },
+            {
+              "id": "wd-l1-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Doctype, html, head and body set up every page.",
+                "One h1 plus h2 subtopics gives a usable outline.",
+                "Semantic elements state the role of content, not its size or colour."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 2 to add links, images and labelled inputs.",
+                "Open a page you use often and list its heading levels."
+              ]
+            },
+            {
+              "id": "wd-l1-evidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["wd-l1-obj1", "wd-l1-obj2", "wd-l1-obj3"], "evidenceType": "simulated", "note": "Edited a document skeleton and added a semantic section in the web playground." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["wd-l1-obj2", "wd-l1-obj3"], "evidenceType": "knowledge", "note": "Justified heading hierarchy and semantic element choice in the open response." }
+              ]
+            },
+            {
+              "id": "wd-l1-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-MDN-LEARN", "title": "Learn web development", "author": "MDN Web Docs (Mozilla)", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Structured HTML learning sequence and edit-and-run practice pattern." },
+                { "id": "EXT-W3SCHOOLS-TRYIT", "title": "HTML Introduction / Tryit editor", "author": "W3Schools", "url": "https://www.w3schools.com/html/html_intro.asp", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Interaction pattern only: short explanation, editable example and visible result. No text was copied." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["HTML documents are parsed into a tree of elements", "Metadata belongs in head and visible content in body", "Semantic elements describe the role of content"],
+            "educationalModels": ["A single-page teaching document with header, main and footer"],
+            "illustrativeData": ["The study-page example is a teaching illustration"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "wd-m2",
+      "title": "Module 2 - Links, images and forms",
+      "description": "Attributes that make anchors, pictures and labelled inputs useful.",
+      "lessons": [
+        {
+          "id": "wd-l2",
+          "title": "Links, images and forms",
+          "type": "lesson",
+          "minutes": 20,
+          "subtitle": "Attributes, labels and input types",
+          "prerequisites": ["wd-l1 HTML document structure"],
+          "outcomes": [
+            "Explain the role of href, src, alt and for attributes",
+            "Build a labelled form control with an appropriate input type",
+            "Write alt text that describes an image's purpose"
+          ],
+          "objectives": [
+            { "id": "wd-l2-obj1", "statement": "Explain how attributes modify elements, using href, src, alt and for as examples.", "kind": "know" },
+            { "id": "wd-l2-obj2", "statement": "Build a labelled input with a matching for and id pair and a suitable type.", "kind": "do" },
+            { "id": "wd-l2-obj3", "statement": "Write alt text that describes the purpose of a simple image.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "wd-l2-explanation",
+              "type": "explanation",
+              "heading": "Attributes carry the details",
+              "paragraphs": [
+                "An attribute is a name and value inside an opening tag. The href attribute gives an anchor its destination, src tells an image where its picture data comes from, and alt supplies the text alternative. An attribute does not change the element's name; it changes that element's behaviour or meaning.",
+                "This playground stays offline, so the example image uses a small data URI that is drawn locally. The alt text still matters: it should say what the picture communicates in this page, not merely name a file. A decorative picture can have empty alt text, but an informative one needs words.",
+                "A form control needs a label. Setting the label's for attribute to the input's id connects them, so clicking the label focuses the input and assistive technology announces the field's purpose. The type attribute chooses the kind of value expected; a placeholder can show an example but never replaces a label."
+              ],
+              "keyPoints": [
+                "Attributes are name and value pairs in opening tags.",
+                "href sets a link target; src supplies image data; alt gives the text alternative.",
+                "A label's for value must match its input's id."
+              ]
+            },
+            {
+              "id": "wd-l2-terminology",
+              "type": "terminology",
+              "heading": "Attribute vocabulary",
+              "terms": [
+                { "term": "Attribute", "symbol": "-", "unit": "-", "meaning": "A name and value pair inside an opening tag." },
+                { "term": "Href", "symbol": "href", "unit": "-", "meaning": "The destination of an anchor, which may be a fragment on the same page." },
+                { "term": "Source", "symbol": "src", "unit": "-", "meaning": "The location of image data; this course uses a local data URI." },
+                { "term": "Alternative text", "symbol": "alt", "unit": "-", "meaning": "Text that conveys the purpose of an image when it cannot be seen." },
+                { "term": "Label association", "symbol": "for and id", "unit": "-", "meaning": "The matching pair that connects a label to its form control." }
+              ]
+            },
+            {
+              "id": "wd-l2-worked",
+              "type": "workedExample",
+              "heading": "Connect a label to an input",
+              "given": [
+                { "label": "Field purpose", "value": "Email address" },
+                { "label": "Chosen id", "value": "email" }
+              ],
+              "unknown": "The label and input markup",
+              "method": [
+                "Write a label whose for attribute is email.",
+                "Give the input id='email' and type='email'.",
+                "Add a placeholder as a hint, but keep the visible label."
+              ],
+              "result": "1 label linked to 1 input with type email",
+              "unitCheck": "These are element counts, not physical units.",
+              "assumptions": ["The form is not submitted to a server in this playground."],
+              "limitations": ["A production form also needs server-side validation, which this lesson does not cover."]
+            },
+            {
+              "id": "wd-l2-code",
+              "type": "codePlayground",
+              "heading": "Add a second field",
+              "prompt": "Run the page, then add a labelled email field to the existing form.",
+              "language": "web",
+              "starterHtml": "<h1>Field trip kit</h1>\n<p>Jump to the <a href='#signup'>sign-up form</a>.</p>\n<img src='data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2296%22%20height=%2264%22%3E%3Crect%20width=%2296%22%20height=%2264%22%20fill=%22%232b6cb0%22/%3E%3C/svg%3E' alt='Blue kit bag icon representing the equipment list'>\n<h2 id='signup'>Sign-up form</h2>\n<form>\n  <label for='learner'>Learner name</label>\n  <input id='learner' name='learner' type='text' placeholder='Your name'>\n</form>",
+              "starterCss": "label { display: block; margin-top: 12px; font-weight: 600; }\ninput { display: block; margin-top: 4px; padding: 6px; }\nimg { display: block; margin: 12px 0; }",
+              "starterJavaScript": "",
+              "task": "Add a second label and input for an email address. Use for='email' on the label and type='email' on the input.",
+              "hints": [
+                "The label's for value must match the new input's id exactly.",
+                "Keep the label text visible; the placeholder is only an example."
+              ],
+              "editorRows": 14,
+              "showPreview": true,
+              "showConsole": false
+            },
+            {
+              "id": "wd-l2-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Alt text is a caption printed under every image.", "correction": "Alt text is the text alternative in the markup. It may not be visible, but it conveys the image's purpose." },
+                { "claim": "A placeholder means the form control no longer needs a label.", "correction": "A placeholder disappears when text is entered. A matching label stays available and is announced by assistive technology." },
+                { "claim": "The href attribute must always point to another website.", "correction": "A href can target a fragment on the same page, as the jump link in the playground does." }
+              ]
+            },
+            {
+              "id": "wd-l2-questions",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "wd-l2-q1",
+                  "question": "Which change makes the form field easier to use with assistive technology?",
+                  "options": [
+                    "Delete the label and rely on the placeholder",
+                    "Set the label's for value to the same text as the input's id",
+                    "Make the input wider than the page",
+                    "Put the input before the heading"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "A matching for and id pair connects the label to the control, so the field's purpose is announced and clicking the label focuses the input.",
+                  "hints": [
+                    "Look for the pair of attributes that links two elements.",
+                    "A placeholder is temporary; a label is persistent."
+                  ],
+                  "misconceptions": {
+                    "0": "A placeholder vanishes during typing and is not a reliable label.",
+                    "2": "Width affects layout, not the field's accessible name.",
+                    "3": "Document order helps, but it does not replace the label association."
+                  },
+                  "assesses": ["wd-l2-obj1", "wd-l2-obj2", "wd-l2-obj3"],
+                  "secondTier": "Why is a visible label more reliable than a placeholder when a user returns to edit the field?",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "id": "wd-l2-open",
+              "type": "openResponse",
+              "heading": "Explain the attributes",
+              "prompt": "Explain what href, src and alt do on the example page, then describe how to connect a label to an input and why that connection matters.",
+              "assesses": ["wd-l2-obj1", "wd-l2-obj2", "wd-l2-obj3"],
+              "criteria": [
+                "Describes href as the link destination and notes that a same-page fragment is valid.",
+                "Describes src as the source of image data and alt as the text alternative.",
+                "Matches the label's for value to the input's id and names a suitable type.",
+                "Explains that the label gives the field a persistent accessible name and can focus it when clicked."
+              ],
+              "minWords": 70
+            },
+            {
+              "id": "wd-l2-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Attributes supply the details that an element needs to do its job.",
+                "Informative images need alt text that states their purpose.",
+                "A label with a matching for and id pair names a form control."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 3 to style these elements with CSS.",
+                "Inspect a form on a site you know and find its label associations."
+              ]
+            },
+            {
+              "id": "wd-l2-evidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["wd-l2-obj1", "wd-l2-obj2", "wd-l2-obj3"], "evidenceType": "simulated", "note": "Added a labelled email input and inspected link and image attributes in the web playground." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["wd-l2-obj2", "wd-l2-obj3"], "evidenceType": "knowledge", "note": "Explained label association and alternative text in the open response." }
+              ]
+            },
+            {
+              "id": "wd-l2-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-MDN-LEARN", "title": "Learn web development", "author": "MDN Web Docs (Mozilla)", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Structured HTML learning sequence and edit-and-run practice pattern." },
+                { "id": "EXT-W3SCHOOLS-TRYIT", "title": "HTML Introduction / Tryit editor", "author": "W3Schools", "url": "https://www.w3schools.com/html/html_intro.asp", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Interaction pattern only: short explanation, editable example and visible result. No text was copied." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Attributes modify element behaviour", "Images require a text alternative matched to their purpose", "Form controls need persistent labels"],
+            "educationalModels": ["Offline image data through a local data URI", "A form that is displayed but never submitted"],
+            "illustrativeData": ["The kit bag icon is a locally generated teaching image"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "wd-m3",
+      "title": "Module 3 - CSS selectors and the box model",
+      "description": "Targeting elements with classes and ids, and predicting spacing with padding, margin and box-sizing.",
+      "lessons": [
+        {
+          "id": "wd-l3",
+          "title": "CSS selectors and the box model",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "Class, id, padding, margin and box-sizing",
+          "prerequisites": ["wd-l2 Links, images and forms"],
+          "outcomes": [
+            "Distinguish class and id selectors",
+            "Apply padding and margin to control spacing",
+            "Predict rendered width under content-box and border-box"
+          ],
+          "objectives": [
+            { "id": "wd-l3-obj1", "statement": "Distinguish class and id selectors and say when each is appropriate.", "kind": "know" },
+            { "id": "wd-l3-obj2", "statement": "Apply padding and margin to change spacing inside and outside a box.", "kind": "do" },
+            { "id": "wd-l3-obj3", "statement": "Predict how box-sizing changes the rendered width of a padded element.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "wd-l3-explanation",
+              "type": "explanation",
+              "heading": "Select, then size",
+              "paragraphs": [
+                "A CSS rule has a selector and declarations. A class selector starts with a full stop and can be reused on many elements; an id selector starts with a hash and should name one element on a page. Use a class for a repeating style and an id for a unique state or a link target.",
+                "Every element is a box. Padding is space between the content and the border, border is the edge, and margin is space outside that edge. Padding changes the space available to the content; margin separates the box from its neighbours.",
+                "With box-sizing: content-box, a declared width covers content only, so padding and border are added on top. With border-box, the declared width already includes padding and border. The playground baseline uses border-box for all elements, which is why increasing padding in the editor moves text inward without widening the card."
+              ],
+              "keyPoints": [
+                "A class is reusable; an id should be unique on a page.",
+                "Padding sits inside the border; margin sits outside it.",
+                "border-box includes padding and border in the declared width."
+              ]
+            },
+            {
+              "id": "wd-l3-terminology",
+              "type": "terminology",
+              "heading": "Selector and box terms",
+              "terms": [
+                { "term": "Class selector", "symbol": ".name", "unit": "-", "meaning": "Matches every element carrying that class." },
+                { "term": "Id selector", "symbol": "#name", "unit": "-", "meaning": "Matches the single element with that id." },
+                { "term": "Padding", "symbol": "-", "unit": "px", "meaning": "Space between content and border." },
+                { "term": "Margin", "symbol": "-", "unit": "px", "meaning": "Space outside the border." },
+                { "term": "Box sizing", "symbol": "box-sizing", "unit": "-", "meaning": "Chooses whether declared width includes padding and border." }
+              ]
+            },
+            {
+              "id": "wd-l3-worked",
+              "type": "workedExample",
+              "heading": "Predict a rendered width",
+              "given": [
+                { "label": "Declared width", "value": "200px" },
+                { "label": "Padding each side", "value": "16px" },
+                { "label": "Border each side", "value": "2px" }
+              ],
+              "unknown": "Outer width under content-box and border-box",
+              "method": [
+                "For content-box, add both padding sides and both border sides: 200 + 32 + 4.",
+                "That gives an outer width of 236px.",
+                "For border-box, the declared 200px already includes padding and border, so the content area is 200 - 36."
+              ],
+              "result": "content-box renders 236px; border-box renders 200px overall",
+              "unitCheck": "Pixels are CSS length units, so the sums are consistent.",
+              "assumptions": ["Margin is not part of the width calculation.", "No min-width or max-width rule overrides the declared width."],
+              "limitations": ["The playground body limits elements to the width of the preview pane."]
+            },
+            {
+              "id": "wd-l3-code",
+              "type": "codePlayground",
+              "heading": "Style with a class and an id",
+              "prompt": "Run the card styles, then give the note a reusable class and style that class.",
+              "language": "web",
+              "starterHtml": "<div class='card'>\n  <h2>Box model</h2>\n  <p>Padding is inside the border; margin is outside.</p>\n</div>\n<p id='note'>One-off note for this page.</p>",
+              "starterCss": ".card {\n  width: 320px;\n  padding: 16px;\n  margin: 24px auto;\n  border: 2px solid #2b6cb0;\n  border-radius: 8px;\n  background: #f4f7fb;\n}\n\n#note {\n  border-left: 4px solid #805ad5;\n  padding-left: 8px;\n}",
+              "starterJavaScript": "",
+              "task": "Add class='highlight' to the note paragraph, then add a .highlight rule that sets background-color: #fff3cd.",
+              "hints": [
+                "The paragraph currently has an id. Add a class attribute alongside it.",
+                "The CSS rule for a class starts with a full stop, unlike the existing id rule."
+              ],
+              "editorRows": 16,
+              "showPreview": true,
+              "showConsole": false
+            },
+            {
+              "id": "wd-l3-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "An id can be reused on several elements to share a style.", "correction": "Use a class for shared styles. An id should name one element; the playground shows one note with a unique id." },
+                { "claim": "Padding and margin are two names for the same space.", "correction": "Padding is inside the border and changes the content area; margin is outside and separates boxes." },
+                { "claim": "A width of 300px always gives a 300px outer box.", "correction": "Only border-box includes padding and border in that figure. Under content-box the outer width is larger." }
+              ]
+            },
+            {
+              "id": "wd-l3-questions",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "wd-l3-q1",
+                  "question": "A box has width: 300px, padding: 20px on each side and box-sizing: content-box. What is its outer width before any margin?",
+                  "options": ["300px", "340px", "260px", "320px"],
+                  "correctIndex": 1,
+                  "explanation": "Under content-box, both padding sides are added to the declared width: 300 + 20 + 20 = 340px.",
+                  "hints": [
+                    "Check whether the declared width includes padding.",
+                    "There are two padding sides, so add 40px rather than 20px."
+                  ],
+                  "misconceptions": {
+                    "0": "That is the declared width, which excludes padding under content-box.",
+                    "2": "That would subtract padding instead of adding it.",
+                    "3": "That counts only one padding side."
+                  },
+                  "assesses": ["wd-l3-obj1", "wd-l3-obj2", "wd-l3-obj3"],
+                  "secondTier": "Explain why switching this box to border-box would change the content area but not the outer width.",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "id": "wd-l3-open",
+              "type": "openResponse",
+              "heading": "Explain the box",
+              "prompt": "Compare class and id selectors, then explain where padding and margin sit in the box model and how box-sizing changes a declared width.",
+              "assesses": ["wd-l3-obj1", "wd-l3-obj2", "wd-l3-obj3"],
+              "criteria": [
+                "States that a class can match many elements while an id should match one.",
+                "Places padding inside the border and margin outside the border.",
+                "Calculates or describes the difference between content-box and border-box widths.",
+                "Refers to an observed change from the playground, such as text moving inward when padding grows."
+              ],
+              "minWords": 70
+            },
+            {
+              "id": "wd-l3-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Classes repeat; ids are unique.",
+                "Padding is inside the border, margin is outside.",
+                "border-box keeps a declared width stable when padding changes."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 4 to arrange several boxes with Flexbox.",
+                "Change one padding value in a page you know and predict what will move."
+              ]
+            },
+            {
+              "id": "wd-l3-evidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["wd-l3-obj1", "wd-l3-obj2", "wd-l3-obj3"], "evidenceType": "simulated", "note": "Edited CSS and HTML to add a reusable class and observed box spacing in the web playground." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["wd-l3-obj2", "wd-l3-obj3"], "evidenceType": "knowledge", "note": "Predicted outer width under both box-sizing values in the assessment." }
+              ]
+            },
+            {
+              "id": "wd-l3-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-MDN-LEARN", "title": "Learn web development", "author": "MDN Web Docs (Mozilla)", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Structured CSS learning sequence and edit-and-run practice pattern." },
+                { "id": "EXT-W3SCHOOLS-TRYIT", "title": "HTML Introduction / Tryit editor", "author": "W3Schools", "url": "https://www.w3schools.com/html/html_intro.asp", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Interaction pattern only: short explanation, editable example and visible result. No text was copied." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["CSS selectors bind declarations to elements", "The box model distinguishes padding, border and margin", "box-sizing determines whether width includes padding and border"],
+            "educationalModels": ["A single card with a fixed declared width", "A preview pane that constrains maximum width"],
+            "illustrativeData": ["The 200px worked example uses teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "wd-m4",
+      "title": "Module 4 - Flexbox and responsive layout",
+      "description": "Arranging items along axes and changing the layout when the preview becomes narrow.",
+      "lessons": [
+        {
+          "id": "wd-l4",
+          "title": "Flexbox and responsive layout",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "Flex axes, wrapping and media queries",
+          "prerequisites": ["wd-l3 CSS selectors and the box model"],
+          "outcomes": [
+            "Describe the main and cross axes of a flex row",
+            "Arrange items using flex, gap and wrapping",
+            "Write a media query that changes layout at a chosen width"
+          ],
+          "objectives": [
+            { "id": "wd-l4-obj1", "statement": "Explain the main axis and cross axis of a default flex row.", "kind": "know" },
+            { "id": "wd-l4-obj2", "statement": "Use flex properties to arrange and size items in a container.", "kind": "do" },
+            { "id": "wd-l4-obj3", "statement": "Write or change a media query breakpoint for a narrow layout.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "wd-l4-explanation",
+              "type": "explanation",
+              "heading": "One container, two axes",
+              "paragraphs": [
+                "Setting display: flex on a container makes its children flex items. In the default row direction, the main axis runs left to right and the cross axis runs top to bottom. justify-content distributes space on the main axis; align-items positions items on the cross axis.",
+                "The flex property tells an item how to share leftover space. Three items with flex: 1 divide the available width evenly. The gap property puts consistent space between items without extra margin rules, and flex-wrap lets items move onto another line when there is not enough room.",
+                "A media query applies a block of CSS only when its condition is true. A max-width query is useful for changing a wide row into a stacked column on a narrow screen. The playground prints the active layout name so you can see which branch is running even before you resize the window."
+              ],
+              "keyPoints": [
+                "In a default flex row, justify-content works on the horizontal main axis.",
+                "flex: 1 shares space; gap adds space between items; flex-wrap allows new lines.",
+                "A media query changes rules only when its width condition matches."
+              ]
+            },
+            {
+              "id": "wd-l4-terminology",
+              "type": "terminology",
+              "heading": "Layout terms",
+              "terms": [
+                { "term": "Flex container", "symbol": "display: flex", "unit": "-", "meaning": "The parent that lays out its children as flex items." },
+                { "term": "Main axis", "symbol": "-", "unit": "-", "meaning": "The direction in which flex items are laid out; row by default." },
+                { "term": "Cross axis", "symbol": "-", "unit": "-", "meaning": "The axis perpendicular to the main axis." },
+                { "term": "Gap", "symbol": "gap", "unit": "px", "meaning": "Fixed space between flex items." },
+                { "term": "Media query", "symbol": "@media", "unit": "-", "meaning": "A conditional block of CSS applied when its condition matches." }
+              ]
+            },
+            {
+              "id": "wd-l4-worked",
+              "type": "workedExample",
+              "heading": "Share a row equally",
+              "given": [
+                { "label": "Container width", "value": "600px" },
+                { "label": "Number of tiles", "value": "3" },
+                { "label": "Gap between tiles", "value": "12px" }
+              ],
+              "unknown": "Width of one tile when each has flex: 1",
+              "method": [
+                "There are two gaps between three tiles, so gaps take 24px.",
+                "The remaining space is 600 - 24 = 576px.",
+                "Divide 576px by 3 tiles to get 192px each."
+              ],
+              "result": "Each tile receives 192px of the remaining row before padding",
+              "unitCheck": "Pixel widths subtract and divide consistently.",
+              "assumptions": ["The flex direction is row and no item has a min-width rule.", "flex-basis is effectively zero for equal sharing."],
+              "limitations": ["A narrow preview triggers the media query and stacks the tiles instead."]
+            },
+            {
+              "id": "wd-l4-code",
+              "type": "codePlayground",
+              "heading": "Move the breakpoint",
+              "prompt": "Run the flex layout, then change the breakpoint that switches to a stacked layout.",
+              "language": "web",
+              "starterHtml": "<p class='status'>Current layout: </p>\n<div class='row'>\n  <div class='tile'>One</div>\n  <div class='tile'>Two</div>\n  <div class='tile'>Three</div>\n</div>",
+              "starterCss": ".row { display: flex; gap: 12px; }\n.tile {\n  flex: 1;\n  padding: 16px;\n  background: #e6f0ff;\n  border: 1px solid #2b6cb0;\n  border-radius: 6px;\n}\n.status::after { content: 'wide layout'; color: #2b6cb0; }\n\n@media (max-width: 700px) {\n  .row { flex-direction: column; }\n  .status::after { content: 'narrow layout'; color: #805ad5; }\n}",
+              "starterJavaScript": "",
+              "task": "Change the media query breakpoint from 700px to 900px, then run and read the layout label.",
+              "hints": [
+                "Look for @media (max-width: 700px) at the bottom of the CSS editor.",
+                "A larger max-width makes the stacked rules apply across more preview widths."
+              ],
+              "editorRows": 16,
+              "showPreview": true,
+              "showConsole": false
+            },
+            {
+              "id": "wd-l4-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "align-items moves items along a default flex row.", "correction": "justify-content works along the main axis of a row; align-items works on the cross axis." },
+                { "claim": "flex: 1 makes three items overlap so they share one space.", "correction": "It makes them share the available space. With a gap, each item gets one share and the gaps are reserved first." },
+                { "claim": "A media query rewrites the HTML for small screens.", "correction": "It only selects which CSS declarations apply at that viewport width. The markup stays the same." }
+              ]
+            },
+            {
+              "id": "wd-l4-questions",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "wd-l4-q1",
+                  "question": "In a default flex row, which property distributes spare space along the main axis?",
+                  "options": ["align-items", "justify-content", "flex-wrap", "border-radius"],
+                  "correctIndex": 1,
+                  "explanation": "The row's main axis is horizontal, so justify-content controls how spare horizontal space is distributed.",
+                  "hints": [
+                    "The main axis and the cross axis have different alignment properties.",
+                    "One of these names says what it does to justification along the row."
+                  ],
+                  "misconceptions": {
+                    "0": "align-items works on the cross axis, not the main axis of a row.",
+                    "2": "flex-wrap controls line breaking, not distribution along one line.",
+                    "3": "border-radius only rounds corners."
+                  },
+                  "assesses": ["wd-l4-obj1", "wd-l4-obj2", "wd-l4-obj3"],
+                  "secondTier": "Describe how the roles of justify-content and align-items change when flex-direction is set to column.",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "id": "wd-l4-open",
+              "type": "openResponse",
+              "heading": "Explain the layout",
+              "prompt": "Describe the main and cross axes of a default flex row, then explain how flex: 1 and a media query keep three cards usable on a narrow screen.",
+              "assesses": ["wd-l4-obj1", "wd-l4-obj2", "wd-l4-obj3"],
+              "criteria": [
+                "Identifies the main axis as horizontal and the cross axis as vertical for a row.",
+                "Explains that flex: 1 shares leftover space and gap reserves space between items.",
+                "Describes a max-width media query that changes flex-direction to column.",
+                "Refers to the visible layout label as evidence that the media query matched."
+              ],
+              "minWords": 70
+            },
+            {
+              "id": "wd-l4-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "A flex row has a horizontal main axis and a vertical cross axis.",
+                "flex: 1 and gap share and separate items without manual widths.",
+                "A media query swaps wide and narrow rules without changing the HTML."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 5 to change page content with JavaScript.",
+                "Resize a browser window and watch when a site's navigation layout changes."
+              ]
+            },
+            {
+              "id": "wd-l4-evidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["wd-l4-obj1", "wd-l4-obj2", "wd-l4-obj3"], "evidenceType": "simulated", "note": "Changed a media query breakpoint and observed the resulting flex layout in the web playground." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["wd-l4-obj2", "wd-l4-obj3"], "evidenceType": "knowledge", "note": "Explained axis alignment and breakpoint behaviour in the open response." }
+              ]
+            },
+            {
+              "id": "wd-l4-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-MDN-LEARN", "title": "Learn web development", "author": "MDN Web Docs (Mozilla)", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Structured CSS layout learning sequence and edit-and-run practice pattern." },
+                { "id": "EXT-W3SCHOOLS-TRYIT", "title": "HTML Introduction / Tryit editor", "author": "W3Schools", "url": "https://www.w3schools.com/html/html_intro.asp", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Interaction pattern only: short explanation, editable example and visible result. No text was copied." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Flex layout defines main and cross axes", "Flexible items share available space", "Media queries conditionally apply CSS rules"],
+            "educationalModels": ["Three equal tiles in a container", "A visible label that reports the active breakpoint branch"],
+            "illustrativeData": ["The 600px row and 12px gap are teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "wd-m5",
+      "title": "Module 5 - JavaScript and the DOM",
+      "description": "Selecting elements, replacing text safely and adding state classes.",
+      "lessons": [
+        {
+          "id": "wd-l5",
+          "title": "JavaScript and the DOM",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "querySelector, textContent and classList",
+          "prerequisites": ["wd-l4 Flexbox and responsive layout"],
+          "outcomes": [
+            "Select an element with querySelector",
+            "Replace its text with textContent",
+            "Add a state class with classList"
+          ],
+          "objectives": [
+            { "id": "wd-l5-obj1", "statement": "Explain how querySelector finds an element from a CSS-style selector.", "kind": "know" },
+            { "id": "wd-l5-obj2", "statement": "Replace the text of a selected element using textContent.", "kind": "do" },
+            { "id": "wd-l5-obj3", "statement": "Add a class to a selected element with classList and describe its visual effect.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "wd-l5-explanation",
+              "type": "explanation",
+              "heading": "Find an element, then change it",
+              "paragraphs": [
+                "The DOM is the browser's object representation of the page. document.querySelector takes a CSS-style selector and returns the first matching element. Using '#status' selects by id; using '.card' would select by class.",
+                "Once you have an element, textContent replaces all of its text with a string. The text is treated as text, not as markup, which makes it the right choice for values that might come from a person. Setting an attribute or inserting markup would ask the browser to parse new structure instead.",
+                "classList manages the element's classes without rewriting the whole class attribute. add puts a class on, remove takes one off, and contains lets you test a state. A class is useful because CSS holds the appearance while JavaScript only changes the state name."
+              ],
+              "keyPoints": [
+                "querySelector returns the first element that matches a selector.",
+                "textContent writes text without parsing it as HTML.",
+                "classList changes individual classes while CSS holds the styling."
+              ]
+            },
+            {
+              "id": "wd-l5-terminology",
+              "type": "terminology",
+              "heading": "DOM terms",
+              "terms": [
+                { "term": "DOM", "symbol": "document", "unit": "-", "meaning": "The object model the browser builds from the page." },
+                { "term": "Selector", "symbol": "#status", "unit": "-", "meaning": "A pattern that identifies elements, here one with id status." },
+                { "term": "Text content", "symbol": "textContent", "unit": "-", "meaning": "The text of an element, written without parsing markup." },
+                { "term": "Class list", "symbol": "classList", "unit": "-", "meaning": "The set of classes on an element, edited one class at a time." }
+              ]
+            },
+            {
+              "id": "wd-l5-worked",
+              "type": "workedExample",
+              "heading": "Update a status line",
+              "given": [
+                { "label": "Starting text", "value": "Waiting" },
+                { "label": "Target id", "value": "status" },
+                { "label": "State class", "value": "is-ready" }
+              ],
+              "unknown": "The statements that change the paragraph",
+              "method": [
+                "Select the paragraph with document.querySelector('#status').",
+                "Assign textContent = 'Ready'.",
+                "Call classList.add('is-ready') so CSS can style the new state."
+              ],
+              "result": "1 paragraph now reads Ready and carries 1 state class",
+              "unitCheck": "These are element and class counts, not physical units.",
+              "assumptions": ["The script runs after the element has been added to the document."],
+              "limitations": ["This teaching script creates its own elements because the JavaScript editor has no separate HTML file."]
+            },
+            {
+              "id": "wd-l5-code",
+              "type": "codePlayground",
+              "heading": "Change text and state",
+              "prompt": "Run the script, then add a highlight class to the status paragraph.",
+              "language": "javascript",
+              "starterJavaScript": "const style = document.createElement('style');\nstyle.textContent = '.panel { padding: 16px; border: 1px solid #2b6cb0; border-radius: 8px; } .ready { color: #2f8553; font-weight: 700; } .highlight { background: #fff3cd; }';\ndocument.head.appendChild(style);\n\nconst panel = document.createElement('section');\npanel.className = 'panel';\nconst heading = document.createElement('h1');\nheading.textContent = 'DOM practice';\nconst status = document.createElement('p');\nstatus.id = 'status';\nstatus.textContent = 'Waiting';\npanel.appendChild(heading);\npanel.appendChild(status);\ndocument.body.appendChild(panel);\n\nconst output = document.querySelector('#status');\noutput.textContent = 'Status: ready';\noutput.classList.add('ready');\nconsole.log(output.textContent);",
+              "task": "Add a second class named highlight to #status with classList.add, then run.",
+              "hints": [
+                "Find the line that calls output.classList.add('ready').",
+                "You can call classList.add again with the new class name; the console message stays unchanged."
+              ],
+              "expectedOutput": "Status: ready",
+              "editorRows": 18,
+              "showPreview": true,
+              "showConsole": true
+            },
+            {
+              "id": "wd-l5-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "querySelector changes the element it finds.", "correction": "It only finds and returns an element. The later statement decides what changes." },
+                { "claim": "textContent inserts HTML tags if the string contains them.", "correction": "It writes plain text. That is why it is preferred for strings that might come from a person." },
+                { "claim": "Adding a class must also include the old classes in a long string.", "correction": "classList.add keeps existing classes and adds one more without rewriting the class attribute." }
+              ]
+            },
+            {
+              "id": "wd-l5-questions",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "wd-l5-q1",
+                  "question": "Which statement safely replaces the text of the element with id status?",
+                  "options": [
+                    "document.querySelector('#status').textContent = 'Ready';",
+                    "document.querySelector('#status').innerHTML = '<b>Ready</b>';",
+                    "document.write('Ready');",
+                    "document.querySelector('#status').style.textContent = 'Ready';"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "textContent selects the element and writes a plain string without parsing it as markup.",
+                  "hints": [
+                    "The safe sink writes text rather than markup.",
+                    "Look for the property whose name mentions text content."
+                  ],
+                  "misconceptions": {
+                    "1": "innerHTML parses the string as markup, which is unsafe for untrusted text.",
+                    "2": "document.write does not target the selected element and can overwrite the page.",
+                    "3": "style.textContent would add CSS text to a style rule, not visible paragraph text."
+                  },
+                  "assesses": ["wd-l5-obj1", "wd-l5-obj2", "wd-l5-obj3"],
+                  "secondTier": "Why does writing a name into textContent not change the page structure, while writing the same name into innerHTML might?",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "id": "wd-l5-open",
+              "type": "openResponse",
+              "heading": "Explain the script",
+              "prompt": "Explain how querySelector, textContent and classList work together in the playground script, and state why textContent is preferred for text that might come from a person.",
+              "assesses": ["wd-l5-obj1", "wd-l5-obj2", "wd-l5-obj3"],
+              "criteria": [
+                "Describes querySelector as returning the first matching element from a selector.",
+                "Explains that textContent replaces visible text without parsing markup.",
+                "Explains that classList.add adds a state class while preserving existing classes.",
+                "Connects the class change to CSS styling and gives a reason to avoid markup parsing for user text."
+              ],
+              "minWords": 70
+            },
+            {
+              "id": "wd-l5-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "querySelector finds an element using a CSS-style selector.",
+                "textContent writes plain text rather than parsing markup.",
+                "classList changes state classes while CSS controls appearance."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 6 to respond to events and validate a form.",
+                "Change a class in a page you know and observe which style rule reacts."
+              ]
+            },
+            {
+              "id": "wd-l5-evidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["wd-l5-obj1", "wd-l5-obj2", "wd-l5-obj3"], "evidenceType": "simulated", "note": "Selected an element, wrote textContent and added a class in the JavaScript playground." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["wd-l5-obj2", "wd-l5-obj3"], "evidenceType": "knowledge", "note": "Justified the safe text sink and state-class pattern in the open response." }
+              ]
+            },
+            {
+              "id": "wd-l5-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-MDN-LEARN", "title": "Learn web development", "author": "MDN Web Docs (Mozilla)", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Structured JavaScript learning sequence and edit-and-run practice pattern." },
+                { "id": "EXT-MDN-JS-GUIDE", "title": "JavaScript Guide: control flow, loops, working with objects, using classes", "author": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide", "access": "open", "verified": "title-verified", "sourceType": "technical-reference", "supports": "Topic reference for JavaScript language features linked from the retrieved MDN Learn page." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["The DOM exposes page elements as objects", "textContent treats its value as text", "Classes can carry state independently of content"],
+            "educationalModels": ["A script-created panel with one status paragraph", "A console echo of the visible status text"],
+            "illustrativeData": ["The status message is a teaching illustration"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "wd-m6",
+      "title": "Module 6 - Events and form validation",
+      "description": "Listening for form submission, stopping navigation and reporting validation results.",
+      "lessons": [
+        {
+          "id": "wd-l6",
+          "title": "Events and form validation",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "addEventListener, preventDefault and clear feedback",
+          "prerequisites": ["wd-l5 JavaScript and the DOM"],
+          "outcomes": [
+            "Connect a handler to an event",
+            "Stop a form submission with preventDefault",
+            "Validate a field and report the result with textContent"
+          ],
+          "objectives": [
+            { "id": "wd-l6-obj1", "statement": "Explain how addEventListener connects a handler function to an event.", "kind": "know" },
+            { "id": "wd-l6-obj2", "statement": "Call preventDefault so a form submission does not reload the page.", "kind": "do" },
+            { "id": "wd-l6-obj3", "statement": "Validate an input value and report success or error with textContent and state classes.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "wd-l6-explanation",
+              "type": "explanation",
+              "heading": "Respond without leaving the page",
+              "paragraphs": [
+                "An event is something the browser notices, such as a click or a form submission. addEventListener takes the event name and a function. When the event happens, the browser calls that function with an event object that describes what occurred.",
+                "A form's default submit action would navigate or reload. Calling event.preventDefault() inside the handler stops that default action, so the script can keep the page and show a result. This does not stop the handler itself; the rest of the function still runs.",
+                "Validation is a decision followed by feedback. Read the field's value, test it, then write a message with textContent. Swap state classes so CSS can colour success and error messages. The playground uses a local check only; a real service would repeat validation on the server before trusting the value."
+              ],
+              "keyPoints": [
+                "addEventListener binds a handler function to a named event.",
+                "preventDefault stops the browser's normal submit navigation.",
+                "Validation feedback should be written with textContent and a state class."
+              ]
+            },
+            {
+              "id": "wd-l6-terminology",
+              "type": "terminology",
+              "heading": "Event terms",
+              "terms": [
+                { "term": "Event", "symbol": "-", "unit": "-", "meaning": "An action the browser reports, such as submit or click." },
+                { "term": "Event listener", "symbol": "addEventListener", "unit": "-", "meaning": "A function registered to run when a named event occurs." },
+                { "term": "Default action", "symbol": "-", "unit": "-", "meaning": "What the browser would normally do, such as navigating after submit." },
+                { "term": "Prevent default", "symbol": "preventDefault", "unit": "-", "meaning": "A call that cancels the default action while the handler continues." },
+                { "term": "Validation", "symbol": "-", "unit": "-", "meaning": "A test of a value followed by a clear pass or fail message." }
+              ]
+            },
+            {
+              "id": "wd-l6-worked",
+              "type": "workedExample",
+              "heading": "Validate a starter value",
+              "given": [
+                { "label": "Input value", "value": "a@b.com" },
+                { "label": "Test", "value": "value includes @" },
+                { "label": "Event", "value": "submit" }
+              ],
+              "unknown": "The message written to the result paragraph",
+              "method": [
+                "Register a submit listener on the form.",
+                "Call event.preventDefault() so the page stays in place.",
+                "The test is true, so write 'Looks valid: a@b.com' with textContent and add an ok class."
+              ],
+              "result": "1 message reads Looks valid: a@b.com with 1 ok class",
+              "unitCheck": "These are message and class counts, not physical units.",
+              "assumptions": ["The starter value is valid before the learner edits it."],
+              "limitations": ["This check only looks for a character; a production validator needs stronger rules and server-side checks."]
+            },
+            {
+              "id": "wd-l6-code",
+              "type": "codePlayground",
+              "heading": "Validate the field",
+              "prompt": "Run the form handler, then tighten the validation rule.",
+              "language": "javascript",
+              "starterJavaScript": "const style = document.createElement('style');\nstyle.textContent = 'form { padding: 12px; border: 1px solid #cbd5e0; } label { display: block; } input { display: block; margin: 6px 0; padding: 6px; } button { padding: 6px 10px; } .ok { color: #2f8553; } .error { color: #c53030; }';\ndocument.head.appendChild(style);\n\nconst form = document.createElement('form');\nconst label = document.createElement('label');\nlabel.textContent = 'Email address';\nlabel.htmlFor = 'email';\nconst input = document.createElement('input');\ninput.id = 'email';\ninput.type = 'text';\ninput.value = 'a@b.com';\nconst button = document.createElement('button');\nbutton.type = 'submit';\nbutton.textContent = 'Check';\nconst message = document.createElement('p');\nmessage.id = 'message';\nform.appendChild(label);\nform.appendChild(input);\nform.appendChild(button);\nform.appendChild(message);\ndocument.body.appendChild(form);\n\nform.addEventListener('submit', function (event) {\n  event.preventDefault();\n  const field = document.querySelector('#email');\n  const output = document.querySelector('#message');\n  if (field.value.includes('@')) {\n    output.textContent = 'Looks valid: ' + field.value;\n    output.classList.remove('error');\n    output.classList.add('ok');\n  } else {\n    output.textContent = 'Enter an address with @';\n    output.classList.remove('ok');\n    output.classList.add('error');\n  }\n  console.log(output.textContent);\n});",
+              "task": "Change the condition so the value must also contain a dot, using &&, then run. The starter value should still pass.",
+              "hints": [
+                "The current test is field.value.includes('@').",
+                "Combine two boolean tests with && so both must be true."
+              ],
+              "expectedOutput": "Looks valid: a@b.com",
+              "editorRows": 22,
+              "showPreview": true,
+              "showConsole": true
+            },
+            {
+              "id": "wd-l6-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "preventDefault stops the listener from running.", "correction": "It cancels the browser's default action. The remaining code in the handler still executes." },
+                { "claim": "Client-side validation means the server can trust the value.", "correction": "Client-side checks give fast feedback but can be bypassed. A service must validate again before using the value." },
+                { "claim": "An error message should be inserted as HTML so it can be styled.", "correction": "Write the message with textContent and style a state class instead; that avoids parsing untrusted text as markup." }
+              ]
+            },
+            {
+              "id": "wd-l6-questions",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "wd-l6-q1",
+                  "question": "Why does the submit handler call event.preventDefault() before writing a message?",
+                  "options": [
+                    "To create the input element",
+                    "To stop the browser's normal navigation so the page can show feedback",
+                    "To make the form field required",
+                    "To send the value to the console"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Without preventDefault, submitting the form would reload or navigate away before the script's feedback could be useful.",
+                  "hints": [
+                    "Think about what a form does when no script handles it.",
+                    "The call cancels a browser action, not the handler itself."
+                  ],
+                  "misconceptions": {
+                    "0": "The input is created earlier in the script, before the listener is registered.",
+                    "2": "Required is an attribute, not an effect of this call.",
+                    "3": "The console log is a separate statement after the validation decision."
+                  },
+                  "assesses": ["wd-l6-obj1", "wd-l6-obj2", "wd-l6-obj3"],
+                  "secondTier": "What would the user see if the handler wrote a message but forgot preventDefault?",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "id": "wd-l6-open",
+              "type": "openResponse",
+              "heading": "Explain the handler",
+              "prompt": "Explain how addEventListener, preventDefault and textContent combine to validate a form without leaving the page.",
+              "assesses": ["wd-l6-obj1", "wd-l6-obj2", "wd-l6-obj3"],
+              "criteria": [
+                "States that addEventListener registers a function to run on the submit event.",
+                "Explains that preventDefault cancels navigation while the handler keeps running.",
+                "Describes reading the value, testing it and writing a message with textContent.",
+                "Mentions state classes for styling and notes that client-side checks are not a substitute for server checks."
+              ],
+              "minWords": 70
+            },
+            {
+              "id": "wd-l6-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "addEventListener connects a handler to a named event.",
+                "preventDefault cancels the form's normal navigation.",
+                "Validate, then write feedback with textContent and state classes."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 7 to combine all of these ideas in a profile page.",
+                "Add one more rule to a form you know and describe the feedback it gives."
+              ]
+            },
+            {
+              "id": "wd-l6-evidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["wd-l6-obj1", "wd-l6-obj2", "wd-l6-obj3"], "evidenceType": "simulated", "note": "Edited a submit handler and observed both validation branches in the JavaScript playground." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["wd-l6-obj2", "wd-l6-obj3"], "evidenceType": "knowledge", "note": "Explained default-action cancellation and safe feedback in the open response." }
+              ]
+            },
+            {
+              "id": "wd-l6-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-MDN-LEARN", "title": "Learn web development", "author": "MDN Web Docs (Mozilla)", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Structured JavaScript learning sequence and edit-and-run practice pattern." },
+                { "id": "EXT-MDN-JS-GUIDE", "title": "JavaScript Guide: control flow, loops, working with objects, using classes", "author": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide", "access": "open", "verified": "title-verified", "sourceType": "technical-reference", "supports": "Topic reference for JavaScript language features linked from the retrieved MDN Learn page." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Events notify scripts of browser actions", "Default actions can be cancelled inside a handler", "Validation feedback should be explicit and safe to display"],
+            "educationalModels": ["A form with a local character check", "Console output that mirrors the visible message"],
+            "illustrativeData": ["The address a@b.com is a teaching value, not a real account"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "wd-m7",
+      "title": "Module 7 - Capstone profile page",
+      "description": "Putting semantic markup, responsive CSS and safe DOM updates together in one page.",
+      "lessons": [
+        {
+          "id": "wd-l7",
+          "title": "Capstone - accessible personal profile",
+          "type": "lesson",
+          "minutes": 35,
+          "subtitle": "HTML, CSS and JavaScript in one small page",
+          "prerequisites": ["wd-l6 Events and form validation"],
+          "outcomes": [
+            "Combine semantic HTML and CSS into a readable profile card",
+            "Update visible text and state classes from JavaScript selections",
+            "Justify accessibility choices in the finished page"
+          ],
+          "objectives": [
+            { "id": "wd-l7-obj1", "statement": "Assemble a profile page with semantic sections and readable CSS.", "kind": "do" },
+            { "id": "wd-l7-obj2", "statement": "Use querySelector and event handling to update text and state classes.", "kind": "do" },
+            { "id": "wd-l7-obj3", "statement": "Justify accessibility choices including heading order, labels and alt text.", "kind": "prove" }
+          ],
+          "blocks": [
+            {
+              "id": "wd-l7-explanation",
+              "type": "explanation",
+              "heading": "Three languages, one page",
+              "paragraphs": [
+                "HTML gives the profile its meaning: one h1 for the person, h2 for sections, a labelled form and an image with alt text. CSS gives the card its spacing, colour and a focus style that makes keyboard use visible. Keep those jobs separate so a change to appearance does not disturb the outline.",
+                "JavaScript adds one small behaviour. It selects the form, input and result paragraph, listens for submit, cancels the default navigation, then writes a short message with textContent. Classes carry the success or error state to CSS.",
+                "Accessibility is a set of choices you can check. Does one heading name the page? Does every input have a label? Does the image's alt text say what the picture contributes? A page that passes those checks is easier to use with a keyboard, a screen reader or a narrow screen."
+              ],
+              "keyPoints": [
+                "HTML supplies meaning, CSS supplies presentation and JavaScript supplies behaviour.",
+                "A submit handler can update a status paragraph without reloading the page.",
+                "Heading order, labels and alt text are checkable accessibility choices."
+              ]
+            },
+            {
+              "id": "wd-l7-terminology",
+              "type": "terminology",
+              "heading": "Capstone terms",
+              "terms": [
+                { "term": "Accessible name", "symbol": "-", "unit": "-", "meaning": "The name assistive technology announces for a control, here supplied by a label." },
+                { "term": "Heading order", "symbol": "h1 then h2", "unit": "-", "meaning": "The sequence that keeps the page outline meaningful." },
+                { "term": "Status region", "symbol": "role=status", "unit": "-", "meaning": "A paragraph intended for short updates after an action." },
+                { "term": "Focus style", "symbol": ":focus", "unit": "-", "meaning": "A visible CSS state that shows which control has keyboard focus." },
+                { "term": "State class", "symbol": "ok or error", "unit": "-", "meaning": "A class that lets CSS present a result without changing the text in JavaScript." }
+              ]
+            },
+            {
+              "id": "wd-l7-worked",
+              "type": "workedExample",
+              "heading": "Run the accessibility checks",
+              "given": [
+                { "label": "Headings", "value": "1 h1 and 1 h2" },
+                { "label": "Form", "value": "1 label matched to 1 input" },
+                { "label": "Image", "value": "1 alt description" }
+              ],
+              "unknown": "Whether the page passes the basic checks",
+              "method": [
+                "Confirm the h1 names the person and the h2 names the section topic.",
+                "Confirm the label's for value equals the input's id.",
+                "Confirm the alt text describes what the image communicates."
+              ],
+              "result": "1 profile page passes 3 basic accessibility checks",
+              "unitCheck": "These are element and check counts, not physical units.",
+              "assumptions": ["The checks are a teaching subset, not a full accessibility audit."],
+              "limitations": ["A real audit also tests contrast, keyboard paths and assistive technology behaviour."]
+            },
+            {
+              "id": "wd-l7-code",
+              "type": "codePlayground",
+              "heading": "Finish the profile page",
+              "prompt": "Run the complete page, then change the input value and watch the status update.",
+              "language": "web",
+              "starterHtml": "<header>\n  <h1>Ada Rivera</h1>\n  <p class='tagline'>Trainee web developer</p>\n</header>\n<main>\n  <section class='card' aria-labelledby='about-title'>\n    <h2 id='about-title'>About me</h2>\n    <p id='bio'>I am learning to build pages that everyone can use.</p>\n    <img src='data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2280%22%20height=%2280%22%3E%3Ccircle%20cx=%2240%22%20cy=%2240%22%20r=%2236%22%20fill=%22%232f8553%22/%3E%3Ctext%20x=%2240%22%20y=%2248%22%20text-anchor=%22middle%22%20fill=%22white%22%20font-size=%2220%22%3EAR%3C/text%3E%3C/svg%3E' alt='Green circle with the initials AR'>\n  </section>\n  <form id='topic-form'>\n    <label for='topic'>Favourite topic</label>\n    <input id='topic' name='topic' type='text' value='Semantic HTML'>\n    <button type='submit'>Share</button>\n  </form>\n  <p id='result' role='status'></p>\n</main>",
+              "starterCss": "header { border-bottom: 2px solid #2b6cb0; margin-bottom: 16px; }\n.tagline { color: #4a5568; }\n.card { padding: 16px; border: 1px solid #cbd5e0; border-radius: 8px; background: #f7fafc; }\n.card img { display: block; margin-top: 12px; }\nform { margin-top: 16px; }\nlabel { display: block; font-weight: 600; }\ninput, button { margin: 6px 0; padding: 6px; }\ninput:focus, button:focus { outline: 3px solid #805ad5; outline-offset: 2px; }\n.ok { color: #2f8553; font-weight: 600; }\n.error { color: #c53030; font-weight: 600; }\n.emphasis { font-style: italic; }",
+              "starterJavaScript": "const bio = document.querySelector('#bio');\nbio.classList.add('emphasis');\n\nconst form = document.querySelector('#topic-form');\nconst field = document.querySelector('#topic');\nconst result = document.querySelector('#result');\n\nform.addEventListener('submit', function (event) {\n  event.preventDefault();\n  const topic = field.value.trim();\n  if (topic.length === 0) {\n    result.textContent = 'Please enter a topic.';\n    result.classList.remove('ok');\n    result.classList.add('error');\n  } else {\n    result.textContent = 'Shared topic: ' + topic;\n    result.classList.remove('error');\n    result.classList.add('ok');\n  }\n  console.log(result.textContent);\n});",
+              "task": "Change the input value from Semantic HTML to another topic of your choice, then run and read the status paragraph.",
+              "hints": [
+                "The value is in the input element in the HTML editor.",
+                "Keep the value non-empty so the ok branch writes the status message."
+              ],
+              "expectedOutput": "Shared topic:",
+              "editorRows": 16,
+              "showPreview": true,
+              "showConsole": true
+            },
+            {
+              "id": "wd-l7-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Accessibility is fixed at the end by adding a colour scheme.", "correction": "It starts in the markup with heading order, labels and alt text. CSS and JavaScript should support those choices." },
+                { "claim": "A profile page with one form does not need JavaScript.", "correction": "It can work without it, but this capstone uses a handler to give immediate feedback without a page reload." },
+                { "claim": "Changing the input value changes the CSS file.", "correction": "The handler writes text and classes; CSS already contains the rules for those classes." }
+              ]
+            },
+            {
+              "id": "wd-l7-questions",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "wd-l7-q1",
+                  "question": "Which single edit improves both the page's accessibility and its usefulness?",
+                  "options": [
+                    "Remove the label because the button already says Share",
+                    "Keep one h1, use h2 for sections and match the label's for to the input's id",
+                    "Replace the image with a plain coloured div and no text",
+                    "Write the status message with innerHTML so it appears faster"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "A clear heading outline and a matching label keep the page understandable without relying on appearance, while the other options remove or weaken information.",
+                  "hints": [
+                    "Look for the option that adds or preserves meaning rather than styling.",
+                    "A control's purpose should not depend on a nearby button or on colour."
+                  ],
+                  "misconceptions": {
+                    "0": "A button label does not name the adjacent input field.",
+                    "2": "A decorative div cannot carry the image's meaning, and alt text is lost.",
+                    "3": "innerHTML parses markup and offers no speed benefit for a plain status message."
+                  },
+                  "assesses": ["wd-l7-obj1", "wd-l7-obj2", "wd-l7-obj3"],
+                  "secondTier": "Explain how a screen reader user would experience the page if the label were removed.",
+                  "cognitiveLevel": "engineering-judgement"
+                }
+              ]
+            },
+            {
+              "id": "wd-l7-open",
+              "type": "openResponse",
+              "heading": "Justify the capstone",
+              "prompt": "Explain how the capstone uses semantic HTML, CSS and JavaScript together, then justify two accessibility choices you can point to in the page.",
+              "assesses": ["wd-l7-obj1", "wd-l7-obj2", "wd-l7-obj3"],
+              "criteria": [
+                "Describes the roles of HTML, CSS and JavaScript in the profile page.",
+                "Cites the h1 and h2 outline, the label and input id pair, or the image alt text.",
+                "Explains how the submit handler updates the status paragraph with textContent and classes.",
+                "Justifies each chosen feature by the benefit to a reader using assistive technology or a narrow screen."
+              ],
+              "minWords": 90
+            },
+            {
+              "id": "wd-l7-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "HTML supplies meaning, CSS supplies presentation and JavaScript supplies behaviour.",
+                "A submit handler can update a status paragraph without reloading the page.",
+                "Heading order, labels and alt text are concrete accessibility checks."
+              ],
+              "nextSteps": [
+                "Revisit any lesson whose playground still feels uncertain and change one more value.",
+                "Build a second profile for a real topic and run the three accessibility checks from this lesson."
+              ]
+            },
+            {
+              "id": "wd-l7-evidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["wd-l7-obj1", "wd-l7-obj2"], "evidenceType": "simulated", "note": "Edited and ran a complete profile page using all three web playground editors." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["wd-l7-obj1", "wd-l7-obj3"], "evidenceType": "knowledge", "note": "Justified heading order, labels and alt text in the open response." }
+              ]
+            },
+            {
+              "id": "wd-l7-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-MDN-LEARN", "title": "Learn web development", "author": "MDN Web Docs (Mozilla)", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Structured HTML, CSS and JavaScript learning sequence and edit-and-run practice pattern." },
+                { "id": "EXT-MDN-JS-GUIDE", "title": "JavaScript Guide: control flow, loops, working with objects, using classes", "author": "MDN Web Docs", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide", "access": "open", "verified": "title-verified", "sourceType": "technical-reference", "supports": "Topic reference for JavaScript language features linked from the retrieved MDN Learn page." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Separation of structure, presentation and behaviour", "Form handlers can give feedback without navigation", "Accessibility depends on checkable markup choices"],
+            "educationalModels": ["A single profile card with one status region", "A teaching subset of accessibility checks"],
+            "illustrativeData": ["The profile and its generated image are teaching illustrations"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    }
+  ]
+}

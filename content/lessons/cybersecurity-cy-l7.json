@@ -1,0 +1,479 @@
+{
+  "id": "cybersecurity-cy-l7",
+  "courseId": "cybersecurity",
+  "moduleId": "cy-m7",
+  "title": "Capstone: Security Review of a Sample App",
+  "subtitle": "Review four synthetic checks and defend the first fix",
+  "estimatedMinutes": 45,
+  "prerequisites": [
+    "All previous lessons in this course"
+  ],
+  "objectives": [
+    {
+      "id": "cy-l7-obj1",
+      "statement": "Name the four control families covered in this course.",
+      "kind": "know"
+    },
+    {
+      "id": "cy-l7-obj2",
+      "statement": "Analyse a synthetic review checklist and record findings.",
+      "kind": "do"
+    },
+    {
+      "id": "cy-l7-obj3",
+      "statement": "Defend a prioritised fix using evidence from the review.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "cy-l7-b01",
+      "type": "explanation",
+      "heading": "A review is a short argument with evidence",
+      "paragraphs": [
+        "This capstone brings together four control families: safe data handling, safe page sinks, password storage and authorisation. For each item, ask what untrusted data is involved, who may act, where the data lands and what the evidence shows.",
+        "A finding is a claim backed by a specific observation. A priority is a decision about which finding to fix first, based on impact and on how cheaply the control can be applied. Record what you do not know as well as what you do know.",
+        "The checklist and code below use synthetic results only. No external target, credential or network call is involved."
+      ],
+      "keyPoints": [
+        "Four control families recur across the course.",
+        "A finding needs an observation, not a hunch.",
+        "A priority is a justified decision, not a long list."
+      ]
+    },
+    {
+      "id": "cy-l7-b02",
+      "type": "terminology",
+      "heading": "Working terms",
+      "terms": [
+        {
+          "term": "Finding",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A security observation supported by evidence."
+        },
+        {
+          "term": "Evidence",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The specific string, decision or setting that supports a finding."
+        },
+        {
+          "term": "Control",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A change that reduces a risk."
+        },
+        {
+          "term": "Priority",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The order in which findings should be addressed."
+        },
+        {
+          "term": "Remediation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The fix proposed for a finding."
+        }
+      ]
+    },
+    {
+      "id": "cy-l7-b03",
+      "type": "workedExample",
+      "heading": "Count the review results",
+      "given": [
+        {
+          "label": "Checks",
+          "value": "query, dom, password, role"
+        },
+        {
+          "label": "Passing results",
+          "value": "query is bound"
+        },
+        {
+          "label": "Review results",
+          "value": "dom, password, role"
+        }
+      ],
+      "unknown": "Which checks need a finding",
+      "method": [
+        "Compare each result with the safe-result list in the playground.",
+        "The bound query matches a safe result.",
+        "The other three results are recorded for review with their own evidence."
+      ],
+      "result": "3 findings from 4 checks; 1 check passes",
+      "unitCheck": "Counts are of checklist entries, not of app users or records.",
+      "assumptions": [
+        "The checklist is a synthetic teaching artefact."
+      ],
+      "limitations": [
+        "A real review would inspect code and behaviour, not a prepared list."
+      ]
+    },
+    {
+      "id": "cy-l7-b05",
+      "type": "codePlayground",
+      "heading": "Review checklist runner",
+      "prompt": "Run the starter to classify four synthetic checks, then change one result and observe how the findings change.",
+      "language": "python",
+      "starterPython": "checks = [{\"name\": \"query\", \"result\": \"bound\"}, {\"name\": \"dom\", \"result\": \"innerHTML\"}, {\"name\": \"password\", \"result\": \"classroom-mix\"}, {\"name\": \"role\", \"result\": \"owner-only\"}]\nsafe_results = [\"bound\", \"textContent\"]\n\ndef review(item):\n    if item[\"result\"] in safe_results:\n        return \"pass\"\n    return \"review\"\n\nfor item in checks:\n    print(item[\"name\"] + \": \" + review(item))\n",
+      "task": "Change the dom result to textContent and run the code again.",
+      "hints": [
+        "Edit only the dom entry in the checks list.",
+        "That line should then print pass instead of review."
+      ],
+      "expectedOutput": "dom: review",
+      "editorRows": 16,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "cy-l7-b04",
+      "type": "scenario",
+      "heading": "Review day for a teaching notes app",
+      "title": "Four checks, one decision",
+      "context": "All observations come from an invented app. The goal is a short review note, not an exploit demonstration.",
+      "data": [
+        {
+          "label": "Query check",
+          "value": "bound placeholder"
+        },
+        {
+          "label": "DOM check",
+          "value": "innerHTML"
+        },
+        {
+          "label": "Password check",
+          "value": "classroom mix"
+        },
+        {
+          "label": "Role check",
+          "value": "owner only"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "cy-l7-sc1",
+          "prompt": "Name the four control families from this course.",
+          "assesses": [
+            "cy-l7-obj1"
+          ],
+          "guidance": [
+            "Think about data, page sinks, credentials and permissions."
+          ]
+        },
+        {
+          "id": "cy-l7-sc2",
+          "prompt": "Record two findings from the four checks and the evidence for each.",
+          "assesses": [
+            "cy-l7-obj2"
+          ],
+          "guidance": [
+            "Use the exact result strings in the checklist."
+          ]
+        },
+        {
+          "id": "cy-l7-sc3",
+          "prompt": "Map one finding to a STRIDE or OWASP category.",
+          "assesses": [
+            "cy-l7-obj2"
+          ],
+          "guidance": [
+            "Name the harm or the risk category."
+          ]
+        },
+        {
+          "id": "cy-l7-sc4",
+          "prompt": "Choose the first fix and defend it with evidence.",
+          "assesses": [
+            "cy-l7-obj3"
+          ],
+          "guidance": [
+            "Say why it outranks the other findings."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cy-l7-b06",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "One passing check means the app is secure.",
+          "correction": "A review covers the checks you performed. Three other results still need findings here."
+        },
+        {
+          "claim": "A finding without evidence can be closed immediately.",
+          "correction": "State the observation that supports it. Without evidence, a reviewer cannot judge impact or verify a fix."
+        },
+        {
+          "claim": "Every finding needs the same fix at the same time.",
+          "correction": "Prioritise by impact and effort, and explain the order in the review note."
+        }
+      ]
+    },
+    {
+      "id": "cy-l7-b07",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cy-l7-q1",
+          "question": "Which mapping of a finding to a category is correct?",
+          "options": [
+            "innerHTML for a plain note is a safe DOM sink",
+            "innerHTML for a plain note maps to an XSS risk",
+            "A bound query maps to an injection finding",
+            "A classroom password mix is a vetted storage control"
+          ],
+          "correctIndex": 1,
+          "explanation": "Writing a plain note through innerHTML lets markup be parsed, which is the XSS concern covered earlier.",
+          "hints": [
+            "Recall the sink comparison lesson.",
+            "A bound query is the passing check in this review."
+          ],
+          "misconceptions": {
+            "0": "innerHTML parses markup and is not a plain-text sink.",
+            "2": "The bound query is recorded as pass, not as a finding.",
+            "3": "The classroom mix must be replaced in production."
+          },
+          "assesses": [
+            "cy-l7-obj1",
+            "cy-l7-obj2",
+            "cy-l7-obj3"
+          ],
+          "secondTier": "Which STRIDE category could the DOM finding touch if one user's note is altered for another?",
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "cy-l7-q2",
+          "question": "What makes a first fix defensible in a review note?",
+          "options": [
+            "It is the shortest change to describe",
+            "It has a stated observation, a risk and a reason it outranks others",
+            "It was found last in the checklist",
+            "It changes every finding at once"
+          ],
+          "correctIndex": 1,
+          "explanation": "A defensible priority ties the fix to evidence and explains the comparison with other findings.",
+          "hints": [
+            "Think about what a reviewer can check.",
+            "Order needs a reason, not a position in a list."
+          ],
+          "misconceptions": {
+            "0": "Brevity alone does not show impact or evidence.",
+            "2": "Checklist order is not a risk ranking.",
+            "3": "A single sweeping change can hide which control fixed which risk."
+          },
+          "assesses": [
+            "cy-l7-obj1",
+            "cy-l7-obj2",
+            "cy-l7-obj3"
+          ],
+          "secondTier": "Which evidence from the playground would you quote to support your chosen fix?",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "cy-l7-b08",
+      "type": "openResponse",
+      "heading": "Write the review note",
+      "prompt": "Identify two findings in the sample review, map one to STRIDE or OWASP, and justify the fix you would ship first.",
+      "assesses": [
+        "cy-l7-obj1",
+        "cy-l7-obj2",
+        "cy-l7-obj3"
+      ],
+      "criteria": [
+        "Names the four control families covered by the review.",
+        "Lists two findings with the exact synthetic evidence for each.",
+        "Maps one finding to a STRIDE category or an OWASP risk category and explains the link.",
+        "Justifies the first fix by comparing impact and effort with the other findings.",
+        "States what remains unknown instead of claiming a complete audit."
+      ],
+      "minWords": 100
+    },
+    {
+      "id": "cy-l7-b09",
+      "type": "rubric",
+      "heading": "Review note rubric",
+      "criteria": [
+        {
+          "id": "cy-l7-rub1",
+          "title": "Findings and evidence",
+          "description": "Each finding is tied to a specific synthetic observation from the checklist.",
+          "levels": [
+            {
+              "level": "Emerging",
+              "descriptor": "Lists a concern without quoting evidence."
+            },
+            {
+              "level": "Proficient",
+              "descriptor": "Lists two findings and quotes the exact result for each."
+            }
+          ]
+        },
+        {
+          "id": "cy-l7-rub2",
+          "title": "Category mapping",
+          "description": "One finding is linked to a STRIDE or OWASP category with a reason.",
+          "levels": [
+            {
+              "level": "Emerging",
+              "descriptor": "Names a category without explaining the link."
+            },
+            {
+              "level": "Proficient",
+              "descriptor": "Explains how the observed harm fits the chosen category."
+            }
+          ]
+        },
+        {
+          "id": "cy-l7-rub3",
+          "title": "Prioritisation",
+          "description": "The first fix is justified against the other findings.",
+          "levels": [
+            {
+              "level": "Emerging",
+              "descriptor": "Chooses a fix but gives no comparison."
+            },
+            {
+              "level": "Proficient",
+              "descriptor": "Compares impact and effort and states what is still unknown."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cy-l7-b10",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Findings need evidence, not adjectives.",
+        "STRIDE and OWASP categories help explain the harm.",
+        "A priority is a reasoned choice, not a list length."
+      ],
+      "nextSteps": [
+        "Revisit any lesson whose control you could not explain in the review note.",
+        "Apply the four-check review to a project you own, using synthetic data first."
+      ]
+    },
+    {
+      "id": "cy-l7-b11",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "cy-l7-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Named the four control families in the check questions."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "cy-l7-obj2",
+            "cy-l7-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Ran the synthetic checklist and justified a first fix against the review evidence."
+        }
+      ]
+    },
+    {
+      "id": "cy-l7-b12",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "title-verified",
+          "id": "REF-OWASP-SECURE-REVIEW",
+          "author": "OWASP Cheat Sheet Series",
+          "title": "Secure Code Review Cheat Sheet",
+          "publisher": "OWASP Foundation",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Further-reading guidance for evidence-led secure code review and remediation priorities."
+        },
+        {
+          "verified": "retrieved",
+          "id": "REF-OWASP-TOP10",
+          "author": "OWASP Foundation",
+          "title": "OWASP Top 10",
+          "publisher": "OWASP Foundation",
+          "url": "https://owasp.org/www-project-top-ten/",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Risk categories used when mapping review findings."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "title-verified",
+      "id": "REF-OWASP-SECURE-REVIEW",
+      "author": "OWASP Cheat Sheet Series",
+      "title": "Secure Code Review Cheat Sheet",
+      "publisher": "OWASP Foundation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Further-reading guidance for evidence-led secure code review and remediation priorities."
+    },
+    {
+      "verified": "retrieved",
+      "id": "REF-OWASP-TOP10",
+      "author": "OWASP Foundation",
+      "title": "OWASP Top 10",
+      "publisher": "OWASP Foundation",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Risk categories used when mapping review findings."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cy-l7",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Security strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Security findings require evidence",
+      "Remediation priority follows impact and effort"
+    ],
+    "educationalModels": [
+      "Four-item synthetic review checklist",
+      "Pass and review classification in the Python teaching subset"
+    ],
+    "illustrativeData": [
+      "All checklist results are invented teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

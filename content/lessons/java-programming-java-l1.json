@@ -1,0 +1,333 @@
+{
+  "id": "java-programming-java-l1",
+  "courseId": "java-programming",
+  "moduleId": "java-m1",
+  "title": "Program structure, variables and output",
+  "subtitle": "From a class and main method to a line on the console",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "No prior programming experience"
+  ],
+  "objectives": [
+    {
+      "id": "java-l1-obj1",
+      "statement": "Identify the class, main method and print calls in a small Java program.",
+      "kind": "know"
+    },
+    {
+      "id": "java-l1-obj2",
+      "statement": "Write a program that declares int and String variables and prints a formatted line.",
+      "kind": "do"
+    },
+    {
+      "id": "java-l1-obj3",
+      "statement": "Predict the output of print and println calls from the order of statements.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "java-l1-blk-explanation",
+      "type": "explanation",
+      "heading": "Where a Java program starts",
+      "paragraphs": [
+        "A Java program is organised into classes. The teaching runner looks for a static main method and starts there. Statements inside main run from top to bottom unless a condition or loop changes the order.",
+        "A declaration such as int score = 8 gives a name, a type and a starting value. String holds text and int holds whole numbers. System.out.println writes a line and moves to the next line; System.out.print writes without moving on."
+      ],
+      "keyPoints": [
+        "The runner starts at a static main method inside a class.",
+        "A declaration gives a variable a name, a type and a value.",
+        "println adds a newline; print does not."
+      ],
+      "note": "The playground is a teaching subset, not a full JDK."
+    },
+    {
+      "id": "java-l1-blk-terminology",
+      "type": "terminology",
+      "heading": "Words used in this lesson",
+      "terms": [
+        {
+          "term": "class",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A named block that holds methods and, later, fields."
+        },
+        {
+          "term": "main method",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The static method the teaching runner calls first."
+        },
+        {
+          "term": "variable",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A named place that stores a value of a declared type."
+        },
+        {
+          "term": "int",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A type for whole numbers."
+        },
+        {
+          "term": "String",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A type for text."
+        },
+        {
+          "term": "println",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Prints text followed by a newline."
+        }
+      ]
+    },
+    {
+      "id": "java-l1-blk-workedExample",
+      "type": "workedExample",
+      "heading": "Trace three output calls",
+      "given": [
+        {
+          "label": "Call 1",
+          "value": "System.out.print(\"A\")"
+        },
+        {
+          "label": "Call 2",
+          "value": "System.out.println(\"B\")"
+        },
+        {
+          "label": "Call 3",
+          "value": "System.out.println(3 + 4)"
+        }
+      ],
+      "unknown": "The exact console output",
+      "method": [
+        "Call 1 writes A and leaves the cursor on the same line.",
+        "Call 2 writes B then moves to a new line.",
+        "Call 3 evaluates 3 + 4 as 7 and writes 7 on that new line."
+      ],
+      "result": "AB on the first line and 7 on the second line",
+      "unitCheck": "Console output has no unit; the trace follows statement order.",
+      "assumptions": [
+        "The three calls run in the order shown."
+      ],
+      "limitations": [
+        "The runner prints numeric results without extra formatting."
+      ]
+    },
+    {
+      "id": "java-l1-blk-playground",
+      "type": "codePlayground",
+      "heading": "Try it: a two-line profile",
+      "prompt": "Run the program, then change the name and score to produce the target output.",
+      "language": "java",
+      "starterJava": "public class Profile {\n    public static void main(String[] args) {\n        String name = \"Ada\";\n        int score = 8;\n        System.out.println(\"Learner: \" + name);\n        System.out.println(\"Score: \" + score);\n    }\n}",
+      "task": "Change name to Lin and score to 12, then run the program again.",
+      "hints": [
+        "The text inside quotes is literal; the variable after the plus sign is inserted.",
+        "Change only the values after the equals signs."
+      ],
+      "expectedOutput": "Learner: Lin\nScore: 12",
+      "editorRows": 14,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "java-l1-blk-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "print and println produce the same output.",
+          "correction": "Both write text, but println moves to a new line afterwards and print does not."
+        },
+        {
+          "claim": "An int variable can hold text such as Ada.",
+          "correction": "An int holds whole numbers. Text belongs in a String variable."
+        },
+        {
+          "claim": "The main method is optional in this playground.",
+          "correction": "The runner needs a static main method to know where to start."
+        }
+      ]
+    },
+    {
+      "id": "java-l1-blk-questionSet",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "java-l1-q1",
+          "question": "System.out.print(\"A\"); is followed by System.out.println(\"B\"); What appears on the console?",
+          "options": [
+            "AB on one line",
+            "A and B on separate lines",
+            "Nothing, because print has no newline",
+            "A B with a space between them"
+          ],
+          "correctIndex": 0,
+          "explanation": "print writes A without a newline, so the next call writes B immediately after it. The newline comes from println after B.",
+          "hints": [
+            "Decide which call, if any, moves to a new line.",
+            "Look at the call that comes second."
+          ],
+          "misconceptions": {
+            "1": "Only println moves to a new line, and the first call is print.",
+            "2": "print still writes its text; it simply does not add a newline.",
+            "3": "No space is added unless the code includes one."
+          },
+          "assesses": [
+            "java-l1-obj1",
+            "java-l1-obj2",
+            "java-l1-obj3"
+          ],
+          "secondTier": "Explain why the position of the newline depends on the second call, not the first.",
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "java-l1-blk-openResponse",
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Explain how the class, main method and println calls work together in the profile program. State exactly what you would edit to print a different name and score, then predict the two output lines.",
+      "assesses": [
+        "java-l1-obj1",
+        "java-l1-obj2",
+        "java-l1-obj3"
+      ],
+      "criteria": [
+        "Identifies the class as the container and main as the starting method.",
+        "Describes how a String variable and an int variable hold the values used in the output.",
+        "Predicts both output lines exactly, with the correct newline between them."
+      ],
+      "minWords": 60
+    },
+    {
+      "id": "java-l1-blk-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Execution begins at a static main method inside a class.",
+        "A variable declaration names a type and a starting value.",
+        "println adds a newline; print does not."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 2: conditionals and loops.",
+        "Change both variables again and predict the output before running."
+      ]
+    },
+    {
+      "id": "java-l1-blk-competencyEvidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "java-l1-obj2",
+            "java-l1-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Edited a Java program and matched the expected console output."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "java-l1-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Identified class, main and print calls in a small program."
+        }
+      ]
+    },
+    {
+      "id": "java-l1-blk-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-ORACLE-JAVA-OOP",
+          "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+          "publisher": "Oracle Corporation",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+          "accessed": "2026-11-29",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Defines the class as a blueprint and introduces object state and behaviour."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-W3SCHOOLS-TRYIT",
+          "title": "HTML Introduction / Tryit editor",
+          "publisher": "W3Schools",
+          "url": "https://www.w3schools.com/html/html_intro.asp",
+          "accessed": "2026-11-29",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Demonstrates the short example, immediate edit-and-run exercise pattern used by this lesson."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-ORACLE-JAVA-OOP",
+      "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+      "publisher": "Oracle Corporation",
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "accessed": "2026-11-29",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Defines the class as a blueprint and introduces object state and behaviour."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-W3SCHOOLS-TRYIT",
+      "title": "HTML Introduction / Tryit editor",
+      "publisher": "W3Schools",
+      "url": "https://www.w3schools.com/html/html_intro.asp",
+      "accessed": "2026-11-29",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Demonstrates the short example, immediate edit-and-run exercise pattern used by this lesson."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "java-l1",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "A static main method is an entry point",
+      "Typed declarations bind names to values",
+      "print and println differ by a trailing newline"
+    ],
+    "educationalModels": [
+      "Top-to-bottom statement execution",
+      "Console output as a sequence of characters"
+    ],
+    "illustrativeData": [
+      "The learner name and score are teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

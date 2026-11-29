@@ -1,0 +1,323 @@
+{
+  "id": "java-programming-java-l4",
+  "courseId": "java-programming",
+  "moduleId": "java-m4",
+  "title": "Classes and objects",
+  "subtitle": "Fields, constructors and two independent instances",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "java-l3 Methods and arrays"
+  ],
+  "objectives": [
+    {
+      "id": "java-l4-obj1",
+      "statement": "Describe a class as a template and an object as an instance with its own fields.",
+      "kind": "know"
+    },
+    {
+      "id": "java-l4-obj2",
+      "statement": "Write a class with fields, a constructor and a method that reads those fields.",
+      "kind": "do"
+    },
+    {
+      "id": "java-l4-obj3",
+      "statement": "Create two objects and show that their field values can differ.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "java-l4-blk-explanation",
+      "type": "explanation",
+      "heading": "Templates and instances",
+      "paragraphs": [
+        "A class describes the fields and methods that its objects will have. An object is one instance of that class, with its own field values. Two objects made from the same class can therefore hold different data.",
+        "A constructor runs when new creates an object. It assigns the starting field values. A method can then read those fields with this.field or by using the field name directly inside the class; the teaching runner does not enforce the private keyword at runtime."
+      ],
+      "keyPoints": [
+        "A class is a template; an object is one instance.",
+        "A constructor sets initial field values when new is used.",
+        "Each object keeps its own copy of the field values."
+      ],
+      "note": "The teaching runner accepts field declarations but ignores initialisers, so constructors do the setup work."
+    },
+    {
+      "id": "java-l4-blk-terminology",
+      "type": "terminology",
+      "heading": "Words used in this lesson",
+      "terms": [
+        {
+          "term": "class",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A template that declares fields and methods."
+        },
+        {
+          "term": "object",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One instance of a class with its own field values."
+        },
+        {
+          "term": "field",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A named value stored inside an object."
+        },
+        {
+          "term": "constructor",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A method named after the class that runs when new creates an object."
+        },
+        {
+          "term": "instance",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A particular object made from a class."
+        }
+      ]
+    },
+    {
+      "id": "java-l4-blk-workedExample",
+      "type": "workedExample",
+      "heading": "Two objects, two field sets",
+      "given": [
+        {
+          "label": "First constructor call",
+          "value": "new Account(\"Ada\", 30)"
+        },
+        {
+          "label": "Second constructor call",
+          "value": "new Account(\"Lin\", 50)"
+        }
+      ],
+      "unknown": "What each object's summary method reports",
+      "method": [
+        "The first constructor stores owner as Ada and balance as 30.",
+        "The second constructor stores owner as Lin and balance as 50.",
+        "Each summary method reads the fields of its own object."
+      ],
+      "result": "Ada: 30 and Lin: 50",
+      "unitCheck": "The values are teaching balances with no physical unit.",
+      "assumptions": [
+        "The constructor assigns every field it uses."
+      ],
+      "limitations": [
+        "The class shown in the example does not validate negative balances."
+      ]
+    },
+    {
+      "id": "java-l4-blk-playground",
+      "type": "codePlayground",
+      "heading": "Try it: two books",
+      "prompt": "Run the program, then change the second book's page count to produce the target output.",
+      "language": "java",
+      "starterJava": "public class Book {\n    private String title;\n    private int pages;\n\n    public Book(String t, int p) {\n        this.title = t;\n        this.pages = p;\n    }\n\n    public String describe() {\n        return title + \" has \" + pages + \" pages\";\n    }\n\n    public static void main(String[] args) {\n        Book first = new Book(\"Map\", 120);\n        Book second = new Book(\"Code\", 200);\n        System.out.println(first.describe());\n        System.out.println(second.describe());\n    }\n}",
+      "task": "Change the second constructor call to new Book(\"Code\", 240), then run the program.",
+      "hints": [
+        "The constructor arguments set the title and page fields.",
+        "Leave the first book unchanged so you can compare the two objects."
+      ],
+      "expectedOutput": "Code has 240 pages",
+      "editorRows": 22,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "java-l4-blk-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Objects made from one class share the same field values.",
+          "correction": "Each object stores its own field values, so changing one object does not change the other."
+        },
+        {
+          "claim": "A constructor must declare a return type.",
+          "correction": "A constructor is named after the class and has no return type."
+        },
+        {
+          "claim": "Fields must be public to be read by a method in the same class.",
+          "correction": "A method in the same class can read its object's fields; the runner treats private as a declaration modifier only."
+        }
+      ]
+    },
+    {
+      "id": "java-l4-blk-questionSet",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "java-l4-q1",
+          "question": "What does new Book(\"Map\", 120) do in the playground?",
+          "options": [
+            "Declares a new class",
+            "Creates an object and runs the constructor with two arguments",
+            "Prints the title immediately",
+            "Returns an int value"
+          ],
+          "correctIndex": 1,
+          "explanation": "new creates an instance of Book and calls the constructor with those arguments so the fields can be set.",
+          "hints": [
+            "Look at the expression on the right-hand side of the declaration.",
+            "A constructor has the same name as the class."
+          ],
+          "misconceptions": {
+            "0": "The class is declared with the class keyword, not with new.",
+            "2": "Printing happens only when a System.out call runs.",
+            "3": "The constructor does not return a value; the new expression produces the object."
+          },
+          "assesses": [
+            "java-l4-obj1",
+            "java-l4-obj2",
+            "java-l4-obj3"
+          ],
+          "secondTier": "Explain why first.describe() and second.describe() can print different text.",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "java-l4-blk-openResponse",
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Explain how fields, a constructor and a method work together in the Book class. Predict what changes when you create two objects with different constructor arguments.",
+      "assesses": [
+        "java-l4-obj1",
+        "java-l4-obj2",
+        "java-l4-obj3"
+      ],
+      "criteria": [
+        "Identifies fields as per-object state.",
+        "Explains that the constructor assigns the fields when new is used.",
+        "Predicts that each describe call reads the fields of its own object."
+      ],
+      "minWords": 60
+    },
+    {
+      "id": "java-l4-blk-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A class templates fields and methods; objects hold their own field values.",
+        "A constructor sets starting values when new creates an object.",
+        "Two objects of one class can print different results."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 5: inheritance and interfaces.",
+        "Add a third Book object and predict its describe line."
+      ]
+    },
+    {
+      "id": "java-l4-blk-competencyEvidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "java-l4-obj2",
+            "java-l4-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Changed constructor arguments and observed object-specific output."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "java-l4-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained the class-as-template and object-as-instance distinction."
+        }
+      ]
+    },
+    {
+      "id": "java-l4-blk-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-ORACLE-JAVA-OOP",
+          "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+          "publisher": "Oracle Corporation",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+          "accessed": "2026-11-29",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Defines object, class, state, behaviour, encapsulation and class-as-blueprint terminology."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-W3SCHOOLS-TRYIT",
+          "title": "HTML Introduction / Tryit editor",
+          "publisher": "W3Schools",
+          "url": "https://www.w3schools.com/html/html_intro.asp",
+          "accessed": "2026-11-29",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Models a short example followed immediately by an editable exercise."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-ORACLE-JAVA-OOP",
+      "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+      "publisher": "Oracle Corporation",
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "accessed": "2026-11-29",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Defines object, class, state, behaviour, encapsulation and class-as-blueprint terminology."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-W3SCHOOLS-TRYIT",
+      "title": "HTML Introduction / Tryit editor",
+      "publisher": "W3Schools",
+      "url": "https://www.w3schools.com/html/html_intro.asp",
+      "accessed": "2026-11-29",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Models a short example followed immediately by an editable exercise."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "java-l4",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "A class is a blueprint for objects",
+      "Objects hold independent state",
+      "Constructors initialise state at creation"
+    ],
+    "educationalModels": [
+      "Two instances with different field values",
+      "Method calls that read object state"
+    ],
+    "illustrativeData": [
+      "Book titles and page counts are teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

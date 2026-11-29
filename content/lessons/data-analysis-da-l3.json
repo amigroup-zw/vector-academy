@@ -1,0 +1,319 @@
+{
+  "id": "data-analysis-da-l3",
+  "courseId": "data-analysis",
+  "moduleId": "da-m3",
+  "title": "Descriptive statistics",
+  "subtitle": "Mean, median, minimum and maximum",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "da-l2 Cleaning messy data."
+  ],
+  "objectives": [
+    {
+      "id": "da-l3-obj1",
+      "statement": "Explain what mean, median, minimum and maximum describe about a numeric column.",
+      "kind": "know"
+    },
+    {
+      "id": "da-l3-obj2",
+      "statement": "Compute a mean by summing values with iteration and division without importing a statistics module.",
+      "kind": "do"
+    },
+    {
+      "id": "da-l3-obj3",
+      "statement": "Compute a median after sorting and handle an even number of values.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "da-l3-b1",
+      "type": "explanation",
+      "heading": "A few numbers to describe a column",
+      "paragraphs": [
+        "Descriptive statistics reduce a column to a few values. The mean is the total divided by the count; the median is the middle value after sorting; minimum and maximum are the extremes.",
+        "Many analysts use a statistics library for these values. The teaching subset has no imports and no statistics module, so you will compute them with loops, sorted() and arithmetic.",
+        "The mean reacts to every value, including an outlier. The median reacts mainly to position, so it often describes a skewed column better."
+      ],
+      "keyPoints": [
+        "Mean uses every value; median uses position after sorting.",
+        "Minimum and maximum are the extremes of the column.",
+        "No import is needed for these four measures."
+      ],
+      "note": "The playground uses a teaching subset with no imports and no statistics module."
+    },
+    {
+      "id": "da-l3-b2",
+      "type": "terminology",
+      "heading": "Statistical terms",
+      "terms": [
+        {
+          "term": "Mean",
+          "symbol": "-",
+          "unit": "same as data",
+          "meaning": "The sum of values divided by the number of values."
+        },
+        {
+          "term": "Median",
+          "symbol": "-",
+          "unit": "same as data",
+          "meaning": "The middle sorted value, or the mean of the two middle values."
+        },
+        {
+          "term": "Minimum",
+          "symbol": "-",
+          "unit": "same as data",
+          "meaning": "The smallest value in the column."
+        },
+        {
+          "term": "Maximum",
+          "symbol": "-",
+          "unit": "same as data",
+          "meaning": "The largest value in the column."
+        },
+        {
+          "term": "Outlier",
+          "symbol": "-",
+          "unit": "same as data",
+          "meaning": "A value far from most others that can move the mean strongly."
+        }
+      ]
+    },
+    {
+      "id": "da-l3-b3",
+      "type": "workedExample",
+      "heading": "Summarise four unit counts",
+      "given": [
+        {
+          "label": "Values",
+          "value": "12, 5, 8, 7"
+        },
+        {
+          "label": "Sorted values",
+          "value": "5, 7, 8, 12"
+        }
+      ],
+      "unknown": "Mean, median, minimum and maximum.",
+      "method": [
+        "Mean: (12 + 5 + 8 + 7) / 4 = 32 / 4 = 8.0.",
+        "There are four values, so the median is the mean of the two middle values: (7 + 8) / 2 = 7.5.",
+        "Minimum is 5 and maximum is 12."
+      ],
+      "result": "mean 8.0, median 7.5, minimum 5 and maximum 12",
+      "unitCheck": "Every statistic is in the same unit as the original unit counts.",
+      "assumptions": [
+        "All four values are numeric and complete."
+      ],
+      "limitations": [
+        "With a different distribution, the mean and median can differ much more."
+      ]
+    },
+    {
+      "id": "da-l3-b4",
+      "type": "codePlayground",
+      "heading": "Compute the four measures",
+      "prompt": "Run the code to see a mean built from a loop and a median built from a sorted list. The playground deliberately avoids imports.",
+      "language": "python",
+      "starterPython": "values = [12, 5, 8, 7, 20]\n\ntotal = 0\nfor value in values:\n    total = total + value\nmean = total / len(values)\n\nordered = sorted(values)\nmiddle = len(ordered) // 2\nif len(ordered) % 2 == 1:\n    median = ordered[middle]\nelse:\n    median = (ordered[middle - 1] + ordered[middle]) / 2\n\nprint('Count:', len(values))\nprint('Mean:', round(mean, 2))\nprint('Median:', round(median, 2))\nprint('Min:', min(values))\nprint('Max:', max(values))",
+      "task": "Remove the final 20 so the list has four values, rerun, and explain which two values form the median.",
+      "hints": [
+        "The else branch runs when the list length is even.",
+        "For four sorted values, the middle positions are 1 and 2."
+      ],
+      "expectedOutput": "Mean: 10.4",
+      "editorRows": 16,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "da-l3-b5",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "The mean is always the most typical value.",
+          "correction": "A single extreme value can pull the mean away from most of the data."
+        },
+        {
+          "claim": "The median can be found without sorting.",
+          "correction": "The median is defined by position in an ordered list, so sorting is the natural step."
+        },
+        {
+          "claim": "Minimum and maximum describe the average.",
+          "correction": "They describe the extremes; they say nothing about the values in between."
+        }
+      ]
+    },
+    {
+      "id": "da-l3-b6",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "da-l3-q1",
+          "question": "For sorted values [5, 7, 8, 12], what does the playground print as the median?",
+          "options": [
+            "7",
+            "7.5",
+            "8",
+            "8.0"
+          ],
+          "correctIndex": 1,
+          "explanation": "There are four values, so the median is the mean of the two middle values: (7 + 8) / 2 = 7.5.",
+          "hints": [
+            "An even-length list has two middle positions.",
+            "Positions 1 and 2 hold 7 and 8."
+          ],
+          "misconceptions": {
+            "0": "7 is one middle value but the even-length rule requires their mean.",
+            "2": "8 is the other middle value, not the mean of the pair.",
+            "3": "8.0 is the mean of the unsorted values, not the median."
+          },
+          "assesses": [
+            "da-l3-obj1",
+            "da-l3-obj2",
+            "da-l3-obj3"
+          ],
+          "secondTier": "Why does adding a very large value change the mean more than the median?",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "da-l3-b7",
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "Explain when you would report the median instead of the mean, using a value you computed in this lesson as evidence.",
+      "assesses": [
+        "da-l3-obj1",
+        "da-l3-obj2",
+        "da-l3-obj3"
+      ],
+      "criteria": [
+        "Explains that the mean uses every value and is sensitive to outliers.",
+        "Explains that the median uses sorted position and is more robust to extreme values.",
+        "Refers to a computed value such as the original mean of 10.4 or the median of 8."
+      ],
+      "minWords": 60
+    },
+    {
+      "id": "da-l3-b8",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Mean is total divided by count.",
+        "Median comes from sorted position and averages two middles when the count is even.",
+        "Minimum and maximum give the range endpoints, not the typical value."
+      ],
+      "nextSteps": [
+        "Continue to da-l4: group and summarise.",
+        "Try both mean and median on a column with one extreme value."
+      ]
+    },
+    {
+      "id": "da-l3-b9",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "da-l3-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Distinguished mean, median and extremes."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "da-l3-obj2",
+            "da-l3-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Computed all four measures from in-memory values without imports."
+        }
+      ]
+    },
+    {
+      "id": "da-l3-b10",
+      "type": "references",
+      "heading": "Sources and further reading",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-PYTHON-TUTORIAL",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "publisher": "Python Software Foundation",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Built-in functions and control flow used for the hand-written statistics."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-PANDAS-GETTING-STARTED",
+          "title": "pandas Getting started",
+          "publisher": "pandas / NumFOCUS",
+          "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Further reading only: library summary statistics beyond this teaching subset."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-PYTHON-TUTORIAL",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "publisher": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Built-in functions and control flow used for the hand-written statistics."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-PANDAS-GETTING-STARTED",
+      "title": "pandas Getting started",
+      "publisher": "pandas / NumFOCUS",
+      "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Further reading only: library summary statistics beyond this teaching subset."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "da-l3",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Data Literacy strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Mean as sum divided by count",
+      "Median as an order statistic"
+    ],
+    "educationalModels": [
+      "Complete numeric column with no missing values",
+      "Manual computation without external libraries"
+    ],
+    "illustrativeData": [
+      "The five unit counts are teaching data."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

@@ -1,0 +1,409 @@
+{
+  "id": "software-engineering-se-l5",
+  "courseId": "software-engineering",
+  "moduleId": "se-m5",
+  "title": "Code review and secure coding",
+  "subtitle": "A short review habit that catches common web mistakes",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "se-l4 Debugging with evidence",
+    "Basic JavaScript DOM methods"
+  ],
+  "objectives": [
+    {
+      "id": "se-l5-obj1",
+      "statement": "List the checks in a short secure review habit.",
+      "kind": "know"
+    },
+    {
+      "id": "se-l5-obj2",
+      "statement": "Explain the difference between a markup sink and a text sink.",
+      "kind": "do"
+    },
+    {
+      "id": "se-l5-obj3",
+      "statement": "Use an iframe comparison to justify a safe DOM change.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "se-l5-explanation",
+      "type": "explanation",
+      "heading": "Review for trust boundaries",
+      "paragraphs": [
+        "A code review is not a hunt for style preferences. Start with the boundary between trusted code and untrusted data: where does input enter, where does it leave, and what happens in between? OWASP secure review habits ask you to look for injection risks, broken access checks, unsafe defaults and places where data is treated as code.",
+        "For browser code, the classic mistake is placing untrusted text into a markup sink such as innerHTML. The browser parses the text as HTML, so an attacker-supplied tag can become an element or an event handler. Writing the same text with textContent keeps it as text. The distinction is about the sink, not about whether the string looks dangerous.",
+        "The playground below uses two small iframes with local synthetic input. Nothing is sent anywhere. One pane writes raw markup, the other escapes the text before writing it. Compare the rendered result and then use the review checklist to decide what you would change in a real handler."
+      ],
+      "keyPoints": [
+        "Review where untrusted data crosses into code or markup.",
+        "innerHTML parses input; textContent stores it as text.",
+        "Use a short checklist so reviews are repeatable, not personal."
+      ]
+    },
+    {
+      "id": "se-l5-terminology",
+      "type": "terminology",
+      "heading": "Terms used in this lesson",
+      "terms": [
+        {
+          "term": "Untrusted input",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Data that came from outside the program and may be malicious."
+        },
+        {
+          "term": "Sink",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A place where data is consumed, such as an HTML parser or a query builder."
+        },
+        {
+          "term": "DOM XSS",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Script injection that happens when untrusted data reaches a browser markup sink."
+        },
+        {
+          "term": "Output encoding",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Converting special characters before inserting data into a given context."
+        },
+        {
+          "term": "Defence in depth",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Using more than one control so a single mistake is less damaging."
+        }
+      ]
+    },
+    {
+      "id": "se-l5-workedExample",
+      "type": "workedExample",
+      "heading": "Review one display-name handler",
+      "given": [
+        {
+          "label": "Input",
+          "value": "Display name supplied by a user"
+        },
+        {
+          "label": "Current code",
+          "value": "element.innerHTML = name"
+        }
+      ],
+      "unknown": "Whether the handler treats input as data or code",
+      "method": [
+        "Trace the input to its sink: the value goes straight into innerHTML.",
+        "Ask what the browser does with angle brackets in that sink: it parses them as markup.",
+        "Replace the sink with textContent, which does not parse markup.",
+        "Keep the same value and compare the two rendered panes."
+      ],
+      "result": "1 unsafe sink replaced by 1 text-only sink",
+      "unitCheck": "The visible text is unchanged for ordinary names, but markup characters no longer become elements.",
+      "assumptions": [
+        "The value is displayed as plain text, not as intentional HTML.",
+        "The comparison uses local synthetic data only."
+      ],
+      "limitations": [
+        "A real application also needs context-specific encoding, input validation and a content security policy as defence in depth."
+      ]
+    },
+    {
+      "id": "se-l5-code",
+      "type": "codePlayground",
+      "heading": "Safe and unsafe DOM sinks",
+      "prompt": "Two iframes receive the same local input. The left pane writes raw markup; the right pane escapes the text first. Run the code, compare the panes, then change the input value to a plain name.",
+      "language": "web",
+      "starterHtml": "<h2>Same input, two sinks</h2>\n<label>Display name <input id='name' value='Ada &lt;img src=x onerror=window.hit=1&gt;'></label>\n<button id='render'>Render both</button>\n<p class='note'>Both panes are local iframes using synthetic data. No network request or account is involved.</p>\n<div class='pair'><div><h3>Unsafe: innerHTML style</h3><iframe id='unsafe' title='Unsafe markup sink'></iframe></div><div><h3>Safe: text only</h3><iframe id='safe' title='Safe text sink'></iframe></div></div>\n<pre id='summary'>Press Render both.</pre>",
+      "starterCss": ".pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}iframe{width:100%;height:110px;border:1px solid #bbb;background:#fff}.note{font-size:0.9em;color:#555}pre{white-space:pre-wrap;background:#f5f5f5;padding:8px}",
+      "starterJavaScript": "function writePane(frame, markup) {\n  var doc = frame.contentDocument;\n  doc.open();\n  doc.write('<!doctype html><body>' + markup + '</body>');\n  doc.close();\n}\nfunction escapeHtml(text) {\n  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\ndocument.getElementById('render').addEventListener('click', function () {\n  var value = document.getElementById('name').value;\n  var unsafeFrame = document.getElementById('unsafe');\n  var safeFrame = document.getElementById('safe');\n  writePane(unsafeFrame, '<p>Hello ' + value + '</p>');\n  writePane(safeFrame, '<p>Hello ' + escapeHtml(value) + '</p>');\n  var unsafeHtml = unsafeFrame.contentDocument.body.innerHTML;\n  var safeHtml = safeFrame.contentDocument.body.innerHTML;\n  var unsafeState = unsafeHtml.indexOf('<img') >= 0 ? 'input became an element' : 'no element found';\n  var safeState = safeHtml.indexOf('&lt;img') >= 0 ? 'input stayed as text' : 'no escaped text found';\n  var message = 'Unsafe pane: ' + unsafeState + ' | Safe pane: ' + safeState;\n  document.getElementById('summary').textContent = message;\n  console.log(message);\n});",
+      "task": "Change the input to a plain name such as Ada, run again, and explain why a safe sink still matters for ordinary-looking input.",
+      "hints": [
+        "Compare how the browser treats angle brackets in each pane.",
+        "A safe sink keeps data as data even when the input changes."
+      ],
+      "editorRows": 12,
+      "showPreview": true,
+      "showConsole": true
+    },
+    {
+      "id": "se-l5-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Escaping input at the moment it arrives makes every sink safe.",
+          "correction": "Encoding is context-specific. Text that is safe in HTML text may be unsafe in an attribute, URL or script context. Choose the safe sink for the context."
+        },
+        {
+          "claim": "A content security policy removes the need for safe DOM handling.",
+          "correction": "A policy is defence in depth. It can reduce harm but does not replace correct output handling."
+        },
+        {
+          "claim": "Only inputs that look like code are dangerous.",
+          "correction": "Attackers choose the input. The review should focus on the sink and whether it parses data as code."
+        }
+      ]
+    },
+    {
+      "id": "se-l5-questionSet",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "se-l5-q1",
+          "question": "A display name is placed into a page with innerHTML. What is the main secure-review concern?",
+          "options": [
+            "The string is longer than expected.",
+            "The browser parses the string as markup, so supplied tags can become active elements.",
+            "The name contain spaces.",
+            "The page uses a sandbox iframe."
+          ],
+          "correctIndex": 1,
+          "explanation": "The risk comes from the sink: innerHTML parses markup, so untrusted text can become an element or handler. textContent keeps it as text.",
+          "hints": [
+            "Think about what the browser does with angle brackets in this sink.",
+            "Compare the two panes from the playground."
+          ],
+          "misconceptions": {
+            "0": "Length alone is not the security issue.",
+            "2": "Spaces are harmless in a text display.",
+            "3": "A sandbox limits impact but does not make the sink correct."
+          },
+          "assesses": [
+            "se-l5-obj1",
+            "se-l5-obj2",
+            "se-l5-obj3"
+          ],
+          "secondTier": "State the exact code change you would request and what evidence from the demo supports it.",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "se-l5-openResponse",
+      "type": "openResponse",
+      "heading": "Write a review finding",
+      "prompt": "Write a short review finding for the innerHTML example. Name the trust boundary, propose a safe change and cite what the iframe comparison showed.",
+      "assesses": [
+        "se-l5-obj1",
+        "se-l5-obj2",
+        "se-l5-obj3"
+      ],
+      "criteria": [
+        "Names the untrusted input and the markup sink.",
+        "Explains that markup parsing, not string length, creates the risk.",
+        "Proposes textContent or equivalent context-specific handling.",
+        "Uses the observed comparison as evidence and mentions defence in depth."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "se-l5-rubric",
+      "type": "rubric",
+      "heading": "Review finding rubric",
+      "criteria": [
+        {
+          "id": "se-l5-rubric-c1",
+          "title": "Trust boundary identified",
+          "description": "The review names where untrusted data enters and which sink consumes it.",
+          "levels": [
+            {
+              "level": "Strong",
+              "descriptor": "Names the input source, the sink and the context in one short statement."
+            },
+            {
+              "level": "Developing",
+              "descriptor": "Names the sink but not the source or context."
+            },
+            {
+              "level": "Needs work",
+              "descriptor": "Discusses style but does not locate the boundary."
+            }
+          ]
+        },
+        {
+          "id": "se-l5-rubric-c2",
+          "title": "Safe change proposed",
+          "description": "The review proposes a sink or encoding change that fits the context.",
+          "levels": [
+            {
+              "level": "Strong",
+              "descriptor": "Replaces the markup sink with a text sink and explains why the context is safe."
+            },
+            {
+              "level": "Developing",
+              "descriptor": "Suggests escaping but does not name the sink change."
+            },
+            {
+              "level": "Needs work",
+              "descriptor": "Proposes blocking the user instead of fixing the handling."
+            }
+          ]
+        },
+        {
+          "id": "se-l5-rubric-c3",
+          "title": "Evidence recorded",
+          "description": "The review cites the observed pane result or a concrete test case.",
+          "levels": [
+            {
+              "level": "Strong",
+              "descriptor": "States what each pane rendered and ties it to the proposed change."
+            },
+            {
+              "level": "Developing",
+              "descriptor": "Mentions that a difference was seen without describing it."
+            },
+            {
+              "level": "Needs work",
+              "descriptor": "Gives no observation to support the finding."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "se-l5-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Review the path from untrusted input to the sink that consumes it.",
+        "innerHTML parses markup; textContent keeps text as text.",
+        "Record a concrete observation so the finding is evidence-based."
+      ],
+      "nextSteps": [
+        "Continue to the capstone and include one secure review item in your definition of done.",
+        "Apply the three-criteria rubric to a small change you have reviewed."
+      ]
+    },
+    {
+      "id": "se-l5-competencyEvidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-SE-WORKFLOW",
+          "objectiveIds": [
+            "se-l5-obj2",
+            "se-l5-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Compared safe and unsafe DOM sinks in two local iframes and justified a change."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "se-l5-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Applied a short secure review checklist to a concrete handler."
+        }
+      ]
+    },
+    {
+      "id": "se-l5-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "title": "OWASP Top 10",
+          "author": "OWASP Foundation",
+          "url": "https://owasp.org/www-project-top-ten/",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Awareness framing for common web application risks used in the review checklist."
+        },
+        {
+          "verified": "retrieved",
+          "title": "Cross Site Scripting Prevention Cheat Sheet",
+          "author": "OWASP Cheat Sheet Series",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Principle that untrusted data in a page can be treated as code and that safe sinks such as textContent are preferred."
+        },
+        {
+          "verified": "title-verified",
+          "title": "Secure Code Review Cheat Sheet",
+          "author": "OWASP Cheat Sheet Series",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Review habit of tracing trust boundaries and recording concrete findings."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "title": "OWASP Top 10",
+      "author": "OWASP Foundation",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Awareness framing for common web application risks used in the review checklist."
+    },
+    {
+      "verified": "retrieved",
+      "title": "Cross Site Scripting Prevention Cheat Sheet",
+      "author": "OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Principle that untrusted data in a page can be treated as code and that safe sinks such as textContent are preferred."
+    },
+    {
+      "verified": "title-verified",
+      "title": "Secure Code Review Cheat Sheet",
+      "author": "OWASP Cheat Sheet Series",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Review habit of tracing trust boundaries and recording concrete findings."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "se-l5",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Software Engineering strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Untrusted data must not be parsed as code",
+      "Safe sinks depend on output context",
+      "Defence in depth supplements correct handling"
+    ],
+    "educationalModels": [
+      "Two isolated iframe panes with synthetic input",
+      "Three-criteria review rubric"
+    ],
+    "illustrativeData": [
+      "The display-name payload is a local teaching string, not an exploit against a live system"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [],
+    "criticalVoices": []
+  }
+}
