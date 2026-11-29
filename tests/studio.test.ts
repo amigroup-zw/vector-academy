@@ -26,6 +26,7 @@ import {
   SummaryBlockSchema,
   CompetencyEvidenceBlockSchema,
   ProvenanceReportBlockSchema,
+  CodePlaygroundBlockSchema,
   type LessonContentDocument,
 } from "../schemas/content";
 import { lessonDocuments, invalidLessonDocuments } from "../src/data/lessonContent";
@@ -92,6 +93,7 @@ const BLOCK_SCHEMAS = {
   summary: SummaryBlockSchema,
   competencyEvidence: CompetencyEvidenceBlockSchema,
   provenanceReport: ProvenanceReportBlockSchema,
+  codePlayground: CodePlaygroundBlockSchema,
 } as const;
 
 function specPaths(specs: FieldSpec[]): string[] {

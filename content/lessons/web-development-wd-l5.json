@@ -1,0 +1,320 @@
+{
+  "id": "web-development-wd-l5",
+  "courseId": "web-development",
+  "moduleId": "wd-m5",
+  "title": "JavaScript and the DOM",
+  "subtitle": "querySelector, textContent and classList",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "wd-l4 Flexbox and responsive layout"
+  ],
+  "objectives": [
+    {
+      "id": "wd-l5-obj1",
+      "statement": "Explain how querySelector finds an element from a CSS-style selector.",
+      "kind": "know"
+    },
+    {
+      "id": "wd-l5-obj2",
+      "statement": "Replace the text of a selected element using textContent.",
+      "kind": "do"
+    },
+    {
+      "id": "wd-l5-obj3",
+      "statement": "Add a class to a selected element with classList and describe its visual effect.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "wd-l5-explanation",
+      "type": "explanation",
+      "heading": "Find an element, then change it",
+      "paragraphs": [
+        "The DOM is the browser's object representation of the page. document.querySelector takes a CSS-style selector and returns the first matching element. Using '#status' selects by id; using '.card' would select by class.",
+        "Once you have an element, textContent replaces all of its text with a string. The text is treated as text, not as markup, which makes it the right choice for values that might come from a person. Setting an attribute or inserting markup would ask the browser to parse new structure instead.",
+        "classList manages the element's classes without rewriting the whole class attribute. add puts a class on, remove takes one off, and contains lets you test a state. A class is useful because CSS holds the appearance while JavaScript only changes the state name."
+      ],
+      "keyPoints": [
+        "querySelector returns the first element that matches a selector.",
+        "textContent writes text without parsing it as HTML.",
+        "classList changes individual classes while CSS holds the styling."
+      ]
+    },
+    {
+      "id": "wd-l5-terminology",
+      "type": "terminology",
+      "heading": "DOM terms",
+      "terms": [
+        {
+          "term": "DOM",
+          "symbol": "document",
+          "unit": "-",
+          "meaning": "The object model the browser builds from the page."
+        },
+        {
+          "term": "Selector",
+          "symbol": "#status",
+          "unit": "-",
+          "meaning": "A pattern that identifies elements, here one with id status."
+        },
+        {
+          "term": "Text content",
+          "symbol": "textContent",
+          "unit": "-",
+          "meaning": "The text of an element, written without parsing markup."
+        },
+        {
+          "term": "Class list",
+          "symbol": "classList",
+          "unit": "-",
+          "meaning": "The set of classes on an element, edited one class at a time."
+        }
+      ]
+    },
+    {
+      "id": "wd-l5-worked",
+      "type": "workedExample",
+      "heading": "Update a status line",
+      "given": [
+        {
+          "label": "Starting text",
+          "value": "Waiting"
+        },
+        {
+          "label": "Target id",
+          "value": "status"
+        },
+        {
+          "label": "State class",
+          "value": "is-ready"
+        }
+      ],
+      "unknown": "The statements that change the paragraph",
+      "method": [
+        "Select the paragraph with document.querySelector('#status').",
+        "Assign textContent = 'Ready'.",
+        "Call classList.add('is-ready') so CSS can style the new state."
+      ],
+      "result": "1 paragraph now reads Ready and carries 1 state class",
+      "unitCheck": "These are element and class counts, not physical units.",
+      "assumptions": [
+        "The script runs after the element has been added to the document."
+      ],
+      "limitations": [
+        "This teaching script creates its own elements because the JavaScript editor has no separate HTML file."
+      ]
+    },
+    {
+      "id": "wd-l5-code",
+      "type": "codePlayground",
+      "heading": "Change text and state",
+      "prompt": "Run the script, then add a highlight class to the status paragraph.",
+      "language": "javascript",
+      "starterJavaScript": "const style = document.createElement('style');\nstyle.textContent = '.panel { padding: 16px; border: 1px solid #2b6cb0; border-radius: 8px; } .ready { color: #2f8553; font-weight: 700; } .highlight { background: #fff3cd; }';\ndocument.head.appendChild(style);\n\nconst panel = document.createElement('section');\npanel.className = 'panel';\nconst heading = document.createElement('h1');\nheading.textContent = 'DOM practice';\nconst status = document.createElement('p');\nstatus.id = 'status';\nstatus.textContent = 'Waiting';\npanel.appendChild(heading);\npanel.appendChild(status);\ndocument.body.appendChild(panel);\n\nconst output = document.querySelector('#status');\noutput.textContent = 'Status: ready';\noutput.classList.add('ready');\nconsole.log(output.textContent);",
+      "task": "Add a second class named highlight to #status with classList.add, then run.",
+      "hints": [
+        "Find the line that calls output.classList.add('ready').",
+        "You can call classList.add again with the new class name; the console message stays unchanged."
+      ],
+      "expectedOutput": "Status: ready",
+      "editorRows": 18,
+      "showPreview": true,
+      "showConsole": true
+    },
+    {
+      "id": "wd-l5-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "querySelector changes the element it finds.",
+          "correction": "It only finds and returns an element. The later statement decides what changes."
+        },
+        {
+          "claim": "textContent inserts HTML tags if the string contains them.",
+          "correction": "It writes plain text. That is why it is preferred for strings that might come from a person."
+        },
+        {
+          "claim": "Adding a class must also include the old classes in a long string.",
+          "correction": "classList.add keeps existing classes and adds one more without rewriting the class attribute."
+        }
+      ]
+    },
+    {
+      "id": "wd-l5-questions",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "wd-l5-q1",
+          "question": "Which statement safely replaces the text of the element with id status?",
+          "options": [
+            "document.querySelector('#status').textContent = 'Ready';",
+            "document.querySelector('#status').innerHTML = '<b>Ready</b>';",
+            "document.write('Ready');",
+            "document.querySelector('#status').style.textContent = 'Ready';"
+          ],
+          "correctIndex": 0,
+          "explanation": "textContent selects the element and writes a plain string without parsing it as markup.",
+          "hints": [
+            "The safe sink writes text rather than markup.",
+            "Look for the property whose name mentions text content."
+          ],
+          "misconceptions": {
+            "1": "innerHTML parses the string as markup, which is unsafe for untrusted text.",
+            "2": "document.write does not target the selected element and can overwrite the page.",
+            "3": "style.textContent would add CSS text to a style rule, not visible paragraph text."
+          },
+          "assesses": [
+            "wd-l5-obj1",
+            "wd-l5-obj2",
+            "wd-l5-obj3"
+          ],
+          "secondTier": "Why does writing a name into textContent not change the page structure, while writing the same name into innerHTML might?",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "wd-l5-open",
+      "type": "openResponse",
+      "heading": "Explain the script",
+      "prompt": "Explain how querySelector, textContent and classList work together in the playground script, and state why textContent is preferred for text that might come from a person.",
+      "assesses": [
+        "wd-l5-obj1",
+        "wd-l5-obj2",
+        "wd-l5-obj3"
+      ],
+      "criteria": [
+        "Describes querySelector as returning the first matching element from a selector.",
+        "Explains that textContent replaces visible text without parsing markup.",
+        "Explains that classList.add adds a state class while preserving existing classes.",
+        "Connects the class change to CSS styling and gives a reason to avoid markup parsing for user text."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "wd-l5-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "querySelector finds an element using a CSS-style selector.",
+        "textContent writes plain text rather than parsing markup.",
+        "classList changes state classes while CSS controls appearance."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 6 to respond to events and validate a form.",
+        "Change a class in a page you know and observe which style rule reacts."
+      ]
+    },
+    {
+      "id": "wd-l5-evidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "wd-l5-obj1",
+            "wd-l5-obj2",
+            "wd-l5-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Selected an element, wrote textContent and added a class in the JavaScript playground."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "wd-l5-obj2",
+            "wd-l5-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Justified the safe text sink and state-class pattern in the open response."
+        }
+      ]
+    },
+    {
+      "id": "wd-l5-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-MDN-LEARN",
+          "title": "Learn web development",
+          "author": "MDN Web Docs (Mozilla)",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Structured JavaScript learning sequence and edit-and-run practice pattern."
+        },
+        {
+          "verified": "title-verified",
+          "id": "EXT-MDN-JS-GUIDE",
+          "title": "JavaScript Guide: control flow, loops, working with objects, using classes",
+          "author": "MDN Web Docs",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Topic reference for JavaScript language features linked from the retrieved MDN Learn page."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-MDN-LEARN",
+      "title": "Learn web development",
+      "author": "MDN Web Docs (Mozilla)",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Structured JavaScript learning sequence and edit-and-run practice pattern."
+    },
+    {
+      "verified": "title-verified",
+      "id": "EXT-MDN-JS-GUIDE",
+      "title": "JavaScript Guide: control flow, loops, working with objects, using classes",
+      "author": "MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Topic reference for JavaScript language features linked from the retrieved MDN Learn page."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "wd-l5",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Web Development strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "The DOM exposes page elements as objects",
+      "textContent treats its value as text",
+      "Classes can carry state independently of content"
+    ],
+    "educationalModels": [
+      "A script-created panel with one status paragraph",
+      "A console echo of the visible status text"
+    ],
+    "illustrativeData": [
+      "The status message is a teaching illustration"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

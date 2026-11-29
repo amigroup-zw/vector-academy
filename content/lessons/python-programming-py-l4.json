@@ -1,0 +1,294 @@
+{
+  "id": "python-programming-py-l4",
+  "courseId": "python-programming",
+  "moduleId": "py-m4",
+  "title": "Functions",
+  "subtitle": "Parameters, return values and local scope in a tip calculator",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "py-l3 Loops"
+  ],
+  "objectives": [
+    {
+      "id": "py-l4-obj1",
+      "statement": "Describe the roles of a parameter and a return value.",
+      "kind": "know"
+    },
+    {
+      "id": "py-l4-obj2",
+      "statement": "Define a function that calculates a tip from a bill and a rate.",
+      "kind": "do"
+    },
+    {
+      "id": "py-l4-obj3",
+      "statement": "Explain why a variable assigned inside a function is local.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Name a calculation once",
+      "paragraphs": [
+        "A function gives a reusable calculation a name. The names in its definition, such as bill and rate, are parameters: they receive values when the function is called. A return statement sends one value back to the caller.",
+        "A function can call another function, as total_with_tip calls tip_amount. That keeps each calculation small and lets you test the pieces separately.",
+        "Names assigned inside a function are local to that call. The caller receives the returned value, not the internal variables. This separation is called scope, and it prevents unrelated parts of a program from changing each other by accident."
+      ],
+      "keyPoints": [
+        "Parameters receive values from the caller.",
+        "return sends a value back; it does not print.",
+        "Variables created inside a function are local to it."
+      ],
+      "id": "python-programming-py-l4-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Small vocabulary",
+      "terms": [
+        {
+          "term": "Function",
+          "symbol": "def",
+          "unit": "-",
+          "meaning": "A named block of reusable statements."
+        },
+        {
+          "term": "Parameter",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A name in a function definition that receives an argument."
+        },
+        {
+          "term": "Argument",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A value supplied in a function call."
+        },
+        {
+          "term": "Return value",
+          "symbol": "return",
+          "unit": "-",
+          "meaning": "The value sent back to the caller."
+        },
+        {
+          "term": "Scope",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The region where a name is visible."
+        }
+      ],
+      "id": "python-programming-py-l4-b02"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Calculate a tip and total",
+      "given": [
+        {
+          "label": "Bill",
+          "value": "80"
+        },
+        {
+          "label": "Tip rate",
+          "value": "0.15"
+        }
+      ],
+      "unknown": "The tip and the total including tip",
+      "method": [
+        "Call tip_amount(80, 0.15) to multiply the bill by the rate.",
+        "The tip is 12.00.",
+        "Call total_with_tip(80, 0.15) to add the bill and the tip."
+      ],
+      "result": "Tip 12.00 and total 92.00 from 2 function calls",
+      "unitCheck": "The rate is a fraction, so multiplying a bill by it produces an amount in the same units as the bill.",
+      "assumptions": [
+        "The rate is supplied as a decimal fraction rather than a percentage."
+      ],
+      "limitations": [
+        "Formatting to two decimal places changes only the displayed text, not the stored number."
+      ],
+      "id": "python-programming-py-l4-b03"
+    },
+    {
+      "type": "codePlayground",
+      "heading": "Tip calculator",
+      "prompt": "Run the calculator, then change the rate and call the functions with different bills.",
+      "language": "python",
+      "starterPython": "def tip_amount(bill, rate):\n    return bill * rate\n\ndef total_with_tip(bill, rate):\n    tip = tip_amount(bill, rate)\n    return bill + tip\n\nbill = 80\nrate = 0.15\ntip = tip_amount(bill, rate)\ntotal = total_with_tip(bill, rate)\n\nprint(f'Bill: {bill}')\nprint(f'Tip: {tip:.2f}')\nprint(f'Total: {total:.2f}')",
+      "task": "Change rate to 0.20 and add a print line for the tip on a bill of 50. Keep the Bill line unchanged.",
+      "hints": [
+        "Call tip_amount(50, rate) to calculate the extra tip.",
+        "The .2f part of an f-string shows two decimal places."
+      ],
+      "expectedOutput": "Bill: 80",
+      "showPreview": false,
+      "showConsole": true,
+      "editorRows": 15,
+      "id": "python-programming-py-l4-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "return prints the result immediately.",
+          "correction": "return sends a value to the caller. Printing is a separate step that you write explicitly."
+        },
+        {
+          "claim": "A parameter is a copy of a value that the function can never read.",
+          "correction": "A parameter is a local name that refers to the supplied argument during the call."
+        },
+        {
+          "claim": "A variable created inside a function can be used after the call.",
+          "correction": "It is local. Use return to send out the value you need."
+        }
+      ],
+      "id": "python-programming-py-l4-b04"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "py-l4-q1",
+          "question": "After tip_amount(80, 0.15) returns 12.0, which statement about the variable tip inside that function is correct?",
+          "options": [
+            "It is available anywhere in the program after the call.",
+            "It exists only during that call unless it is returned.",
+            "It is printed automatically when the function ends.",
+            "It becomes a parameter of the next function call."
+          ],
+          "correctIndex": 1,
+          "explanation": "Names assigned inside a function are local. The caller gets the returned value and can store it under its own name.",
+          "hints": [
+            "Think about which names the caller can see after the call finishes.",
+            "Only the returned value crosses the boundary back to the caller."
+          ],
+          "misconceptions": {
+            "0": "Local names do not leak into the rest of the program.",
+            "2": "Nothing is printed unless the program contains a print() call.",
+            "3": "Parameters are set by the arguments in the call, not by earlier local names."
+          },
+          "assesses": [
+            "py-l4-obj1",
+            "py-l4-obj2",
+            "py-l4-obj3"
+          ],
+          "secondTier": "Explain why the program stores the returned value in a variable before printing f'Tip: {tip:.2f}'.",
+          "cognitiveLevel": "analysis"
+        }
+      ],
+      "id": "python-programming-py-l4-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Explain how you would add a function that returns a tip for a bill and a whole-number percentage, and describe what its parameters and return value would be.",
+      "assesses": [
+        "py-l4-obj1",
+        "py-l4-obj2",
+        "py-l4-obj3"
+      ],
+      "criteria": [
+        "Names two parameters, such as bill and percentage.",
+        "States that the percentage must be divided by 100 before multiplying.",
+        "Explains that the caller stores the returned amount and that locals inside the function stay private."
+      ],
+      "minWords": 50,
+      "id": "python-programming-py-l4-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Functions name a reusable calculation.",
+        "Parameters receive arguments; return sends back a value.",
+        "Variables assigned inside a function have local scope."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 5, where lists and dictionaries hold many values."
+      ],
+      "id": "python-programming-py-l4-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "py-l4-obj2",
+            "py-l4-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Defined and called functions in the tip calculator playground."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "py-l4-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Described parameters, return values and local scope."
+        }
+      ],
+      "id": "python-programming-py-l4-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Control flow section covering function definitions, parameters and return values."
+        }
+      ],
+      "id": "python-programming-py-l4-b10"
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Control flow section covering function definitions, parameters and return values."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "py-l4",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Reusable functions",
+      "Parameter passing",
+      "Return values and local scope"
+    ],
+    "educationalModels": [
+      "Tip as bill times rate",
+      "Two small functions calling one another"
+    ],
+    "illustrativeData": [
+      "The bill and rate are teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

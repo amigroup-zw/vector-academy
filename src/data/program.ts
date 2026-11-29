@@ -8,6 +8,13 @@ import course7Json from "../../content/courses/electronic-components.json";
 import course8Json from "../../content/courses/microcontrollers-embedded.json";
 import course9Json from "../../content/courses/telecommunications-fundamentals.json";
 import course10Json from "../../content/courses/semiconductor-diode-foundations.json";
+import pythonProgrammingJson from "../../content/courses/python-programming.json";
+import webDevelopmentJson from "../../content/courses/web-development.json";
+import javaProgrammingJson from "../../content/courses/java-programming.json";
+import objectOrientedProgrammingJson from "../../content/courses/object-oriented-programming.json";
+import dataAnalysisJson from "../../content/courses/data-analysis.json";
+import softwareEngineeringJson from "../../content/courses/software-engineering.json";
+import cybersecurityJson from "../../content/courses/cybersecurity.json";
 import subjectRegisterJson from "../../content/subjects/vector-subjects.json";
 import { CourseSchema } from "../../schemas/course";
 import type { Course } from "../../schemas/course";
@@ -23,6 +30,13 @@ export const courseJsons = [
   course8Json,
   course9Json,
   course10Json,
+  pythonProgrammingJson,
+  webDevelopmentJson,
+  javaProgrammingJson,
+  objectOrientedProgrammingJson,
+  dataAnalysisJson,
+  softwareEngineeringJson,
+  cybersecurityJson,
 ];
 
 export const courses: Course[] = courseJsons.map((c) => CourseSchema.parse(c) as unknown as Course);
@@ -197,6 +211,62 @@ export const pathways: PathwayStage[] = [
     moduleIds: ["sdf-m1", "sdf-m2"],
     courseId: "semiconductor-diode-foundations",
     level: 2,
+  },
+  {
+    id: "stage-13-python-programming",
+    title: "Stage 13 — Python Programming",
+    description: "Edit and run Python in the platform: values, decisions, loops, functions, collections and a small log analyser.",
+    moduleIds: ["py-m1", "py-m2", "py-m3", "py-m4", "py-m5", "py-m6", "py-m7"],
+    courseId: "python-programming",
+    level: 1,
+  },
+  {
+    id: "stage-14-web-development",
+    title: "Stage 14 — Web Development",
+    description: "Build pages with HTML, CSS and JavaScript, then test layout, events and an accessible profile page in a sandbox.",
+    moduleIds: ["wd-m1", "wd-m2", "wd-m3", "wd-m4", "wd-m5", "wd-m6", "wd-m7"],
+    courseId: "web-development",
+    level: 1,
+  },
+  {
+    id: "stage-15-java-programming",
+    title: "Stage 15 — Java Programming",
+    description: "Write small Java programs with the teaching subset: structure, control flow, arrays, methods, objects and a grade book.",
+    moduleIds: ["java-m1", "java-m2", "java-m3", "java-m4", "java-m5", "java-m6"],
+    courseId: "java-programming",
+    level: 1,
+  },
+  {
+    id: "stage-16-object-oriented-programming",
+    title: "Stage 16 — Object-Oriented Programming",
+    description: "Model state and behaviour with classes, invariants, composition, polymorphism and a design refactor exercise.",
+    moduleIds: ["oop-m1", "oop-m2", "oop-m3", "oop-m4", "oop-m5", "oop-m6"],
+    courseId: "object-oriented-programming",
+    level: 2,
+  },
+  {
+    id: "stage-17-data-analysis",
+    title: "Stage 17 — Data Analysis",
+    description: "Ask questions, clean records, summarise data and communicate findings with in-platform Python exercises.",
+    moduleIds: ["da-m1", "da-m2", "da-m3", "da-m4", "da-m5", "da-m6"],
+    courseId: "data-analysis",
+    level: 1,
+  },
+  {
+    id: "stage-18-software-engineering",
+    title: "Stage 18 — Software Engineering",
+    description: "Practise testable requirements, version-control workflows, tests, debugging, secure review and a small capstone.",
+    moduleIds: ["se-m1", "se-m2", "se-m3", "se-m4", "se-m5", "se-m6"],
+    courseId: "software-engineering",
+    level: 2,
+  },
+  {
+    id: "stage-19-cybersecurity",
+    title: "Stage 19 — Cybersecurity",
+    description: "Apply risk thinking to synthetic apps: threats, injection, XSS, authentication, access control and a security review.",
+    moduleIds: ["cy-m1", "cy-m2", "cy-m3", "cy-m4", "cy-m5", "cy-m6", "cy-m7"],
+    courseId: "cybersecurity",
+    level: 1,
   },
 ];
 

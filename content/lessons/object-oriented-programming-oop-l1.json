@@ -1,0 +1,347 @@
+{
+  "id": "object-oriented-programming-oop-l1",
+  "courseId": "object-oriented-programming",
+  "moduleId": "oop-m1",
+  "title": "Objects and Classes in Python",
+  "subtitle": "State, behaviour and the role of self",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "Python Programming: functions and dictionaries"
+  ],
+  "objectives": [
+    {
+      "id": "oop-l1-obj1",
+      "statement": "Identify the state and behaviour defined by a small Python class.",
+      "kind": "know"
+    },
+    {
+      "id": "oop-l1-obj2",
+      "statement": "Write a class with __init__ and methods and create two objects from it.",
+      "kind": "do"
+    },
+    {
+      "id": "oop-l1-obj3",
+      "statement": "Trace how method calls change the fields of one object without changing another.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "oop-l1-b1",
+      "type": "explanation",
+      "heading": "A class describes, an object remembers",
+      "paragraphs": [
+        "A class is a description of a kind of thing. It lists the fields that each object will carry and the methods that can use or change those fields. An object, or instance, is one concrete item built from that description. Two thermometers built from the same class have the same methods but their own readings.",
+        "The __init__ method runs when an object is created and sets its starting fields. Every method receives the object as its first parameter, called self, so a line such as self.reading refers to the reading of that particular object. The playground runs a small teaching subset of Python: classes, methods, f-strings and basic builtins are supported, while imports and decorators are not."
+      ],
+      "keyPoints": [
+        "A class defines fields and methods; an object stores its own field values.",
+        "__init__ sets the starting state when an object is created.",
+        "self is the explicit first parameter that receives the current object."
+      ]
+    },
+    {
+      "id": "oop-l1-b2",
+      "type": "terminology",
+      "heading": "Words used in this lesson",
+      "terms": [
+        {
+          "term": "Class",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A template that defines fields and methods for its objects."
+        },
+        {
+          "term": "Object",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One instance of a class, with its own field values."
+        },
+        {
+          "term": "Field",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A value stored on an object, such as self.reading."
+        },
+        {
+          "term": "Method",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A function defined in a class that acts on an object."
+        },
+        {
+          "term": "self",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The first parameter of a method, bound to the object being used."
+        }
+      ]
+    },
+    {
+      "id": "oop-l1-b3",
+      "type": "workedExample",
+      "heading": "Two objects, one class",
+      "given": [
+        {
+          "label": "Starting reading of a",
+          "value": "2"
+        },
+        {
+          "label": "Starting reading of b",
+          "value": "5"
+        },
+        {
+          "label": "Call",
+          "value": "a.warm(3)"
+        }
+      ],
+      "unknown": "The readings after the call",
+      "method": [
+        "The call targets object a, so self is a inside warm.",
+        "The method adds 3 to a.reading only.",
+        "Object b is untouched because no method was called on it."
+      ],
+      "result": "a.reading is 5 and b.reading is 5",
+      "unitCheck": "Both values are plain numeric readings, so no unit conversion is needed.",
+      "assumptions": [
+        "Both objects were created from the same class.",
+        "No other method calls happen between creation and the trace."
+      ],
+      "limitations": [
+        "A real thermometer would also model measurement error, which is outside this teaching example."
+      ]
+    },
+    {
+      "id": "oop-l1-b4",
+      "type": "codePlayground",
+      "heading": "Playground: two thermometers",
+      "prompt": "Run the starter code. It creates two Thermometer objects and warms only one of them. Then change the program so the yard object is warmed by 2 as well.",
+      "language": "python",
+      "starterPython": "class Thermometer:\n    def __init__(self, place, reading):\n        self.place = place\n        self.reading = reading\n\n    def warm(self, step):\n        self.reading = self.reading + step\n\n    def report(self):\n        return f'{self.place}: {self.reading}'\n\nkitchen = Thermometer('kitchen', 18)\nyard = Thermometer('yard', 11)\nkitchen.warm(3)\nprint(kitchen.report())\nprint(yard.report())",
+      "task": "Add a warm call for yard before the print lines, then run the program again.",
+      "hints": [
+        "Call yard.warm(2) before printing the reports.",
+        "Each object has its own self.reading field, so warming one does not change the other."
+      ],
+      "expectedOutput": "kitchen: 21",
+      "editorRows": 15,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "oop-l1-b5",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A class and an object are the same thing.",
+          "correction": "A class is the description; an object is one instance with its own field values."
+        },
+        {
+          "claim": "self is a keyword that Python adds without being written.",
+          "correction": "self is written explicitly as the first parameter of each method and receives the object at call time."
+        },
+        {
+          "claim": "Two objects made from one class share their fields.",
+          "correction": "Each object stores its own fields. Changing kitchen.reading leaves yard.reading unchanged."
+        }
+      ]
+    },
+    {
+      "id": "oop-l1-b6",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "oop-l1-q1",
+          "question": "In the Thermometer class, what does the parameter self refer to when kitchen.warm(3) runs?",
+          "options": [
+            "The Thermometer class itself",
+            "The kitchen object",
+            "The number 3",
+            "A new object created by the method"
+          ],
+          "correctIndex": 1,
+          "explanation": "The object before the dot is passed as the first argument, so self is the kitchen object during that call.",
+          "hints": [
+            "Look at the expression on the left of the dot in the call.",
+            "A bound method receives its object as the first argument."
+          ],
+          "misconceptions": {
+            "0": "The class is the template, not the object whose fields are changed.",
+            "2": "The number 3 is the second argument, which the method calls step.",
+            "3": "Calling a method does not create a new object here."
+          },
+          "assesses": [
+            "oop-l1-obj1",
+            "oop-l1-obj2",
+            "oop-l1-obj3"
+          ],
+          "secondTier": "Explain how you could prove from the printed output that two objects have separate readings.",
+          "cognitiveLevel": "application"
+        },
+        {
+          "id": "oop-l1-q2",
+          "question": "Which change makes the yard object warmer without changing the kitchen object?",
+          "options": [
+            "Change the class name Thermometer",
+            "Call Thermometer.warm(2) instead of yard.warm(2)",
+            "Call yard.warm(2) before printing",
+            "Set self.reading inside __init__ to 13"
+          ],
+          "correctIndex": 2,
+          "explanation": "A method call on yard passes yard as self, so only the yard field changes.",
+          "hints": [
+            "The object before the dot decides which fields are updated.",
+            "Changing the class definition affects future objects, not a call on an existing object."
+          ],
+          "misconceptions": {
+            "0": "Renaming a class does not call any method.",
+            "1": "Calling the method on the class does not target the yard object.",
+            "3": "That changes the starting value for every object created afterwards."
+          },
+          "assesses": [
+            "oop-l1-obj1",
+            "oop-l1-obj2",
+            "oop-l1-obj3"
+          ],
+          "secondTier": "Predict the two printed lines if yard.warm(2) is added, and justify the prediction.",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "oop-l1-b7",
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Explain how state and behaviour are separated in the Thermometer class, and use the two printed lines to show that the objects keep separate state.",
+      "assesses": [
+        "oop-l1-obj1",
+        "oop-l1-obj2",
+        "oop-l1-obj3"
+      ],
+      "criteria": [
+        "Identifies place and reading as fields that store state.",
+        "Identifies warm and report as methods that define behaviour.",
+        "Explains that the call kitchen.warm(3) passes kitchen as self.",
+        "Uses the printed readings to show that yard did not change when kitchen was warmed."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "oop-l1-b8",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A class defines fields and methods; objects hold their own values.",
+        "__init__ sets starting state when an object is created.",
+        "The object before the dot becomes self for that method call."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 2, where validation protects object state.",
+        "Create a third object in the playground and trace its readings."
+      ]
+    },
+    {
+      "id": "oop-l1-b9",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "oop-l1-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Identified fields as state and methods as behaviour in a class."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "oop-l1-obj2",
+            "oop-l1-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Created two objects in the playground and traced the effect of a method call."
+        }
+      ]
+    },
+    {
+      "id": "oop-l1-b10",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-PYTHON-TUTORIAL",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Sequence for functions, data structures and classes in Python."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-ORACLE-JAVA-OOP",
+          "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Definitions of object, class and state and behaviour terminology."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-PYTHON-TUTORIAL",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Sequence for functions, data structures and classes in Python."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-ORACLE-JAVA-OOP",
+      "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Definitions of object, class and state and behaviour terminology."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "oop-l1",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Software Design strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Classes describe templates and objects hold instance state",
+      "Methods receive the current object as their first parameter"
+    ],
+    "educationalModels": [
+      "Thermometer with two numeric readings",
+      "Teaching subset of Python without imports or decorators"
+    ],
+    "illustrativeData": [
+      "The readings 18 and 11 are teaching values, not measurements"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

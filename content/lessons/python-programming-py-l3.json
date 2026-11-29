@@ -1,0 +1,294 @@
+{
+  "id": "python-programming-py-l3",
+  "courseId": "python-programming",
+  "moduleId": "py-m3",
+  "title": "Loops",
+  "subtitle": "for, range, while and an accumulator",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "py-l2 Decisions"
+  ],
+  "objectives": [
+    {
+      "id": "py-l3-obj1",
+      "statement": "State which values range(1, 6) produces and why 6 is absent.",
+      "kind": "know"
+    },
+    {
+      "id": "py-l3-obj2",
+      "statement": "Print a multiplication table using a for statement and range.",
+      "kind": "do"
+    },
+    {
+      "id": "py-l3-obj3",
+      "statement": "Build an accumulator that adds a sequence of numbers.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Repeat with a plan",
+      "paragraphs": [
+        "A for statement repeats a block once for each item in a collection. range(1, 6) supplies 1, 2, 3, 4 and 5: the first value is included and the stopping value is not. That makes it useful when you know how many repetitions you need.",
+        "A while statement repeats while a condition stays true. Something in the block must change a value used by the condition, otherwise the program never stops. A countdown that subtracts 1 each time is the standard pattern.",
+        "An accumulator starts at a neutral value such as total = 0 and is updated each time through. The line total += n is shorthand for total = total + n."
+      ],
+      "keyPoints": [
+        "range(start, stop) stops before stop.",
+        "A while condition must change inside the block.",
+        "An accumulator carries a running result forward."
+      ],
+      "id": "python-programming-py-l3-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Small vocabulary",
+      "terms": [
+        {
+          "term": "Iteration",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One pass through a repeated block."
+        },
+        {
+          "term": "range",
+          "symbol": "range(a, b)",
+          "unit": "-",
+          "meaning": "Produces whole numbers from a up to but not including b."
+        },
+        {
+          "term": "Accumulator",
+          "symbol": "total",
+          "unit": "-",
+          "meaning": "A variable that holds a running result."
+        },
+        {
+          "term": "while",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Repeat while a condition is true."
+        },
+        {
+          "term": "Update",
+          "symbol": "+=",
+          "unit": "-",
+          "meaning": "Add to an existing value and store the result."
+        }
+      ],
+      "id": "python-programming-py-l3-b02"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Sum the numbers from 1 to 5",
+      "given": [
+        {
+          "label": "Start value",
+          "value": "0"
+        },
+        {
+          "label": "Numbers added",
+          "value": "1, 2, 3, 4, 5"
+        }
+      ],
+      "unknown": "The final value of total",
+      "method": [
+        "Set total to 0 before the repeated block starts.",
+        "For each value n from range(1, 6), replace total with total + n.",
+        "After 5 iterations, print the stored total."
+      ],
+      "result": "Sum 1 to 5: 15 after 5 iterations",
+      "unitCheck": "Adding five whole numbers produces a whole number total.",
+      "assumptions": [
+        "The stopping value 6 is not included in the sequence."
+      ],
+      "limitations": [
+        "The teaching interpreter stops a program that runs for too many steps, so a condition that never changes reports an error."
+      ],
+      "id": "python-programming-py-l3-b03"
+    },
+    {
+      "type": "codePlayground",
+      "heading": "Multiplication table and sum",
+      "prompt": "Run the program to see a table, an accumulated sum and a countdown.",
+      "language": "python",
+      "starterPython": "for n in range(1, 6):\n    print(f'4 x {n} = {4 * n}')\n\ntotal = 0\nfor n in range(1, 6):\n    total += n\nprint(f'Sum 1 to 5: {total}')\n\ncount = 3\nwhile count > 0:\n    print(f'Countdown: {count}')\n    count -= 1",
+      "task": "Change the table multiplier from 4 to 6, then make the sum cover 1 to 10 by editing one range value.",
+      "hints": [
+        "The multiplier appears both in the f-string text and in the multiplication expression.",
+        "To include 10 in the sum, use range(1, 11)."
+      ],
+      "expectedOutput": "Countdown: 3",
+      "showPreview": false,
+      "showConsole": true,
+      "editorRows": 14,
+      "id": "python-programming-py-l3-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "range(1, 6) includes both 1 and 6.",
+          "correction": "It includes 1 and stops before 6, so it produces five values."
+        },
+        {
+          "claim": "A while condition changes by itself after each pass.",
+          "correction": "You must change a value used by the condition inside the block, such as count -= 1."
+        },
+        {
+          "claim": "total += n means the same as total = n.",
+          "correction": "It adds n to the previous total; total = n would discard everything accumulated so far."
+        }
+      ],
+      "id": "python-programming-py-l3-b04"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "py-l3-q1",
+          "question": "What is printed by the sum block that uses total = 0 and range(1, 6)?",
+          "options": [
+            "Sum 1 to 5: 15",
+            "Sum 1 to 5: 21",
+            "Sum 1 to 5: 10",
+            "Sum 1 to 5: 0"
+          ],
+          "correctIndex": 0,
+          "explanation": "range(1, 6) supplies five values and their sum is 15.",
+          "hints": [
+            "Write out the values supplied by range before adding them.",
+            "The stopping value 6 is not part of the sum."
+          ],
+          "misconceptions": {
+            "1": "21 would be the sum if 6 were included.",
+            "2": "10 would be the sum of only the first four values.",
+            "3": "0 would mean the accumulator was never updated."
+          },
+          "assesses": [
+            "py-l3-obj1",
+            "py-l3-obj2",
+            "py-l3-obj3"
+          ],
+          "secondTier": "Explain why changing the range to range(1, 7) changes the printed total but not the number of countdown lines.",
+          "cognitiveLevel": "application"
+        }
+      ],
+      "id": "python-programming-py-l3-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Describe how you would change the program to print a table for 7 and a sum from 1 to 12, and explain what the accumulator does on each pass.",
+      "assesses": [
+        "py-l3-obj1",
+        "py-l3-obj2",
+        "py-l3-obj3"
+      ],
+      "criteria": [
+        "Uses range(1, 13) to include 12 in the sum.",
+        "Identifies both places where the multiplier 4 must become 7.",
+        "Explains that each pass adds the current value to the previous total."
+      ],
+      "minWords": 50,
+      "id": "python-programming-py-l3-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "for with range repeats a known number of times.",
+        "The stopping value in range is not included.",
+        "An accumulator updates a running result on each pass."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 4, where reusable code becomes a function."
+      ],
+      "id": "python-programming-py-l3-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "py-l3-obj2",
+            "py-l3-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Edited a multiplication table and an accumulator in the browser playground."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "py-l3-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Predicted the values produced by range and the resulting total."
+        }
+      ],
+      "id": "python-programming-py-l3-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Control flow section covering for statements, range and while statements."
+        }
+      ],
+      "id": "python-programming-py-l3-b10"
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Control flow section covering for statements, range and while statements."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "py-l3",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Definite iteration with range",
+      "Conditional repetition with while",
+      "Accumulator pattern"
+    ],
+    "educationalModels": [
+      "Multiplication table as repeated formatting",
+      "Countdown with a changing condition"
+    ],
+    "illustrativeData": [
+      "The table multiplier and countdown length are teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

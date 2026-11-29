@@ -1,0 +1,347 @@
+{
+  "id": "object-oriented-programming-oop-l2",
+  "courseId": "object-oriented-programming",
+  "moduleId": "oop-m2",
+  "title": "Encapsulation and Invariants",
+  "subtitle": "Keep an object in a valid state",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "oop-l1 Objects and classes in Python"
+  ],
+  "objectives": [
+    {
+      "id": "oop-l2-obj1",
+      "statement": "Explain what an invariant is and why validation protects an object.",
+      "kind": "know"
+    },
+    {
+      "id": "oop-l2-obj2",
+      "statement": "Implement validation in __init__ and in a setter method.",
+      "kind": "do"
+    },
+    {
+      "id": "oop-l2-obj3",
+      "statement": "Explain why underscore names in Python are a convention rather than a locked boundary.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "oop-l2-b1",
+      "type": "explanation",
+      "heading": "Rules that must stay true",
+      "paragraphs": [
+        "An invariant is a rule about state that should hold for the whole life of an object. A score between 0 and 100 is an invariant; a negative score breaks it. Encapsulation means putting the code that protects the rule next to the data it protects, so callers use methods rather than writing fields directly.",
+        "Python uses a leading underscore to signal that a field is internal. This is a convention, not a locked wall. The playground uses a teaching subset with no property decorators and no exceptions, so validation is written as ordinary methods that clamp or refuse a value. The same idea applies in full Python: decide which methods may change state, and check values at those points."
+      ],
+      "keyPoints": [
+        "An invariant is a state rule that must remain true.",
+        "Validate values in the methods that change state.",
+        "An underscore is a signal to other programmers, not an access barrier."
+      ]
+    },
+    {
+      "id": "oop-l2-b2",
+      "type": "terminology",
+      "heading": "Words used in this lesson",
+      "terms": [
+        {
+          "term": "Invariant",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A rule about state that must remain true while the object exists."
+        },
+        {
+          "term": "Encapsulation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Keeping data and the code that protects it together in one class."
+        },
+        {
+          "term": "Validation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Checking a value before storing it."
+        },
+        {
+          "term": "Setter",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A method whose job is to change one field safely."
+        },
+        {
+          "term": "Underscore convention",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A leading underscore that marks a field as internal by agreement."
+        }
+      ]
+    },
+    {
+      "id": "oop-l2-b3",
+      "type": "workedExample",
+      "heading": "Clamping a score",
+      "given": [
+        {
+          "label": "Allowed range",
+          "value": "0 to 100"
+        },
+        {
+          "label": "Requested score",
+          "value": "120"
+        },
+        {
+          "label": "Next request",
+          "value": "-5"
+        }
+      ],
+      "unknown": "The stored value after each request",
+      "method": [
+        "The setter compares the requested value with the lower bound 0.",
+        "A value above the upper bound 100 is replaced by 100.",
+        "A value below 0 is replaced by 0."
+      ],
+      "result": "The stored score is 100 after the first request and 0 after the second",
+      "unitCheck": "Scores are counts in the range 0 to 100, so no physical unit applies.",
+      "assumptions": [
+        "The setter is the only supported way to change the score.",
+        "The bounds are fixed for this class."
+      ],
+      "limitations": [
+        "Clamping hides a bad request; a different design could reject it instead."
+      ]
+    },
+    {
+      "id": "oop-l2-b4",
+      "type": "codePlayground",
+      "heading": "Playground: a validated score",
+      "prompt": "Run the starter code and read the printed lines. The Score class clamps every value through set_points. Then add a line that requests a score of 50 and print the report again.",
+      "language": "python",
+      "starterPython": "class Score:\n    def __init__(self, name, points):\n        self.name = name\n        self._points = 0\n        self.set_points(points)\n\n    def set_points(self, points):\n        if points < 0:\n            self._points = 0\n        elif points > 100:\n            self._points = 100\n        else:\n            self._points = points\n        return self._points\n\n    def report(self):\n        return self.name + ': ' + str(self._points)\n\nplayer = Score('Ada', 120)\nprint(player.report())\nprint(player.set_points(-5))\nprint(player.report())",
+      "task": "Add player.set_points(50) and a final print of player.report().",
+      "hints": [
+        "Put the new call after the existing prints.",
+        "set_points returns the stored value, so you can print it directly if you want to check it."
+      ],
+      "expectedOutput": "Ada: 0",
+      "editorRows": 16,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "oop-l2-b5",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "An underscore field cannot be changed from outside the class.",
+          "correction": "In Python it is a naming convention. Other code can still write it, so validation in methods is what actually protects the rule."
+        },
+        {
+          "claim": "Validating once in __init__ is enough.",
+          "correction": "Any later change can break the invariant, so every mutation path needs the same check."
+        },
+        {
+          "claim": "Returning a clamped value means the invalid request was accepted.",
+          "correction": "The object stores only the valid value. Clamping is one policy; refusing the change is another."
+        }
+      ]
+    },
+    {
+      "id": "oop-l2-b6",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "oop-l2-q1",
+          "question": "Why does __init__ call set_points instead of assigning points directly?",
+          "options": [
+            "To make the class longer",
+            "To apply the same validation rule at creation time",
+            "To avoid creating an object",
+            "Because fields cannot be assigned in Python"
+          ],
+          "correctIndex": 1,
+          "explanation": "Routing creation through the setter keeps one validation rule for both initial values and later changes.",
+          "hints": [
+            "Ask which code knows the allowed range.",
+            "An invariant must hold from the first moment the object exists."
+          ],
+          "misconceptions": {
+            "0": "Extra length is not a design goal.",
+            "2": "The object is created before __init__ runs.",
+            "3": "Fields are assigned in __init__ throughout this course."
+          },
+          "assesses": [
+            "oop-l2-obj1",
+            "oop-l2-obj2",
+            "oop-l2-obj3"
+          ],
+          "secondTier": "Describe a bug that could appear if __init__ assigned points directly.",
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "oop-l2-q2",
+          "question": "What does a leading underscore on _points communicate in Python?",
+          "options": [
+            "The field is private and the interpreter forbids outside access",
+            "The field is internal by convention and should be changed through methods",
+            "The field will be deleted after use",
+            "The field is a constant"
+          ],
+          "correctIndex": 1,
+          "explanation": "The underscore is a social signal to other programmers, not an enforced access rule.",
+          "hints": [
+            "Think about convention versus enforcement.",
+            "The playground has no private keyword."
+          ],
+          "misconceptions": {
+            "0": "Python does not enforce privacy through a leading underscore.",
+            "2": "Nothing in the name causes deletion.",
+            "3": "A constant would not be changed by set_points at all."
+          },
+          "assesses": [
+            "oop-l2-obj1",
+            "oop-l2-obj2",
+            "oop-l2-obj3"
+          ],
+          "secondTier": "Explain why validation still matters even when a field is marked internal.",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "oop-l2-b7",
+      "type": "openResponse",
+      "heading": "Explain the protection",
+      "prompt": "Identify the invariant in the Score class and explain how the setter protects it at creation time and at later updates.",
+      "assesses": [
+        "oop-l2-obj1",
+        "oop-l2-obj2",
+        "oop-l2-obj3"
+      ],
+      "criteria": [
+        "States the invariant: the stored score is between 0 and 100.",
+        "Explains that __init__ starts at 0 and then calls the setter.",
+        "Explains that every later change goes through set_points, which clamps invalid values.",
+        "Notes that the underscore is a convention, so the method is the real protective boundary."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "oop-l2-b8",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "An invariant is a rule that state must always satisfy.",
+        "Validate in every method that can change the state.",
+        "An underscore in Python signals intent; it does not enforce access."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 3, where objects collaborate through composition.",
+        "Add a lower and upper bound to another class in the playground."
+      ]
+    },
+    {
+      "id": "oop-l2-b9",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "oop-l2-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Defined an invariant and explained why validation is needed."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "oop-l2-obj2",
+            "oop-l2-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Clamped values through a setter in the playground and discussed the underscore convention."
+        }
+      ]
+    },
+    {
+      "id": "oop-l2-b10",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-PYTHON-TUTORIAL",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Class definitions and instance methods used for validation examples."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-ORACLE-JAVA-OOP",
+          "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Canonical definition of encapsulation as hiding and protecting implementation details."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-PYTHON-TUTORIAL",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Class definitions and instance methods used for validation examples."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-ORACLE-JAVA-OOP",
+      "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Canonical definition of encapsulation as hiding and protecting implementation details."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "oop-l2",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Software Design strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Encapsulation puts data and its protection together",
+      "Invariants must hold across all mutation paths"
+    ],
+    "educationalModels": [
+      "Score clamped to the range 0 to 100",
+      "Validation by clamping rather than exceptions"
+    ],
+    "illustrativeData": [
+      "The scores 120 and -5 are teaching inputs chosen to trigger both bounds"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

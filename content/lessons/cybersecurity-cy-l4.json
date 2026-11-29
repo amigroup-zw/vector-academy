@@ -1,0 +1,414 @@
+{
+  "id": "cybersecurity-cy-l4",
+  "courseId": "cybersecurity",
+  "moduleId": "cy-m4",
+  "title": "Authentication and Password Storage",
+  "subtitle": "Salted hashing as an idea, with a classroom-only mixing function",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "Python functions, strings and dictionaries"
+  ],
+  "objectives": [
+    {
+      "id": "cy-l4-obj1",
+      "statement": "Explain why a stored password must not be kept as plaintext.",
+      "kind": "know"
+    },
+    {
+      "id": "cy-l4-obj2",
+      "statement": "Demonstrate with a deterministic in-memory mix that a salt changes the stored value.",
+      "kind": "do"
+    },
+    {
+      "id": "cy-l4-obj3",
+      "statement": "Justify the use of a vetted password-hashing library in production.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "cy-l4-b01",
+      "type": "explanation",
+      "heading": "Store a verifier, not a secret",
+      "paragraphs": [
+        "Authentication answers who a user is. Once identity is checked, the app should keep a verifier rather than the original password, so a leaked table does not hand over reusable secrets. A salt is a non-secret value mixed with each password before storage; two users with the same password then have different stored values.",
+        "The playground uses a small deterministic mixing function written in the Python teaching subset. It has no imports and no hashlib. It exists to show that a salt changes the output, and it is fast and weak by design.",
+        "Production systems must use a vetted password-hashing library with a per-user salt and a deliberate work factor, not this classroom function. Never put a real credential in the playground."
+      ],
+      "keyPoints": [
+        "Plaintext storage turns one leak into immediate account takeover.",
+        "A salt is not a secret; it makes stored values differ.",
+        "The classroom mix is a concept demo, never a production control."
+      ]
+    },
+    {
+      "id": "cy-l4-b02",
+      "type": "terminology",
+      "heading": "Working terms",
+      "terms": [
+        {
+          "term": "Authentication",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Checking that a user is who they claim to be."
+        },
+        {
+          "term": "Plaintext",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The original readable value with no transformation."
+        },
+        {
+          "term": "Password hash",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A one-way verifier derived from a password."
+        },
+        {
+          "term": "Salt",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A non-secret value mixed in per user before storage."
+        },
+        {
+          "term": "Key derivation function",
+          "symbol": "KDF",
+          "unit": "-",
+          "meaning": "A vetted, deliberately slow function used for real password storage."
+        }
+      ]
+    },
+    {
+      "id": "cy-l4-b03",
+      "type": "workedExample",
+      "heading": "One password, two salts",
+      "given": [
+        {
+          "label": "Synthetic password",
+          "value": "blue-fox"
+        },
+        {
+          "label": "Salt one",
+          "value": "alpha"
+        },
+        {
+          "label": "Salt two",
+          "value": "bravo"
+        }
+      ],
+      "unknown": "Whether the stored values differ",
+      "method": [
+        "Map each character to a small number using a fixed alphabet.",
+        "Combine the password and the salt by repeated multiplication and addition.",
+        "Take the remainder to keep the result small and printable."
+      ],
+      "result": "2 salts produce 2 different stored values for 1 password",
+      "unitCheck": "The counts describe outputs from the classroom mix, not cryptographic strength.",
+      "assumptions": [
+        "The function is deterministic and runs only in memory."
+      ],
+      "limitations": [
+        "It is fast and not a cryptographic hash; production must use a vetted library."
+      ]
+    },
+    {
+      "id": "cy-l4-b05",
+      "type": "codePlayground",
+      "heading": "A classroom-only salted mix",
+      "prompt": "Run the starter to see how a salt changes the stored value. This uses the Python teaching subset with no imports or hashlib; it is a concept demo, not a secure implementation.",
+      "language": "python",
+      "starterPython": "alphabet = \"abcdefghijklmnopqrstuvwxyz0123456789-\"\n\ndef mix(text):\n    value = 0\n    for ch in text:\n        value = (value * 31 + alphabet.find(ch) + 1) % 1000003\n    return value\n\ndef store(password, salt):\n    return {\"salt\": salt, \"digest\": mix(password + salt)}\n\nprint(store(\"blue-fox\", \"alpha\"))\nprint(store(\"blue-fox\", \"bravo\"))\nprint(store(\"red-fox\", \"alpha\"))\n",
+      "task": "Change one salt to a different lowercase word and run the code again. Use only invented password text.",
+      "hints": [
+        "Only lowercase letters, digits and the hyphen are in the classroom alphabet.",
+        "Compare the digest field for the same password with two different salts."
+      ],
+      "expectedOutput": "digest",
+      "editorRows": 16,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "cy-l4-b04",
+      "type": "scenario",
+      "heading": "A toy signup form",
+      "title": "Two signups, one password text",
+      "context": "Two invented users pick the same synthetic password text. The playground stores only a dictionary with a salt and a number.",
+      "data": [
+        {
+          "label": "Synthetic password",
+          "value": "blue-fox"
+        },
+        {
+          "label": "Salts",
+          "value": "alpha and bravo"
+        },
+        {
+          "label": "Rule",
+          "value": "No real credentials and no file storage"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "cy-l4-sc1",
+          "prompt": "State what should be stored instead of the original password.",
+          "assesses": [
+            "cy-l4-obj1"
+          ],
+          "guidance": [
+            "Think about what a leaked table should reveal."
+          ]
+        },
+        {
+          "id": "cy-l4-sc2",
+          "prompt": "Run the mix with both salts and compare the stored values.",
+          "assesses": [
+            "cy-l4-obj2"
+          ],
+          "guidance": [
+            "Look at the digest field in each dictionary."
+          ]
+        },
+        {
+          "id": "cy-l4-sc3",
+          "prompt": "State what a production app must use instead of the classroom mix.",
+          "assesses": [
+            "cy-l4-obj3"
+          ],
+          "guidance": [
+            "Name the library type and the salt requirement."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cy-l4-b06",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A salt is a secret second password.",
+          "correction": "A salt is not secret. Its job is to make stored values differ, while the hash function does the one-way work."
+        },
+        {
+          "claim": "The classroom mix is safe enough for a real app.",
+          "correction": "It is fast, small and weak. Production must use a vetted password-hashing library with a work factor."
+        },
+        {
+          "claim": "Hashing is the same as encryption.",
+          "correction": "Encryption is reversible with a key; a password hash is a one-way verifier checked by recomputing it."
+        }
+      ]
+    },
+    {
+      "id": "cy-l4-b07",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cy-l4-q1",
+          "question": "Why is a salt mixed with each password before storage?",
+          "options": [
+            "To make the password longer",
+            "To make identical passwords produce different stored values",
+            "To keep the password secret from the app",
+            "To avoid using a hash function"
+          ],
+          "correctIndex": 1,
+          "explanation": "A per-user salt makes stored verifiers differ even when two users chose the same password. It is not a secret.",
+          "hints": [
+            "Think about two users with one password text.",
+            "The salt does not need to be hidden."
+          ],
+          "misconceptions": {
+            "0": "Length is not the purpose; difference between stored values is.",
+            "2": "The app still handles the password when checking it; the salt is not a secrecy layer.",
+            "3": "A salt is used together with a one-way function, not instead of one."
+          },
+          "assesses": [
+            "cy-l4-obj1",
+            "cy-l4-obj2",
+            "cy-l4-obj3"
+          ],
+          "secondTier": "What did the two digests in the playground show about the same password with different salts?",
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "cy-l4-q2",
+          "question": "Which statement about the classroom mixing function is correct?",
+          "options": [
+            "It is a vetted hash and can be used in production",
+            "It demonstrates the salt idea but must be replaced in production",
+            "It encrypts the password so it can be recovered",
+            "It imports hashlib to do the work"
+          ],
+          "correctIndex": 1,
+          "explanation": "The function exists only to show how a salt changes a stored value. Production needs a vetted password-hashing library and a work factor.",
+          "hints": [
+            "Look at how the function is written.",
+            "The lesson states the production rule explicitly."
+          ],
+          "misconceptions": {
+            "0": "It is deliberately small and fast, so it is not a vetted hash.",
+            "2": "It is one-way in the teaching sense and has no decryption step.",
+            "3": "The teaching subset has no imports, including hashlib."
+          },
+          "assesses": [
+            "cy-l4-obj1",
+            "cy-l4-obj2",
+            "cy-l4-obj3"
+          ],
+          "secondTier": "Name two properties a real password-hashing library should provide.",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "cy-l4-b08",
+      "type": "openResponse",
+      "heading": "Explain the storage rule",
+      "prompt": "Explain what a leaked password table should reveal, how a salt helps, and why the classroom mix must be replaced in production.",
+      "assesses": [
+        "cy-l4-obj1",
+        "cy-l4-obj2",
+        "cy-l4-obj3"
+      ],
+      "criteria": [
+        "States that plaintext storage is unacceptable and a verifier should be kept.",
+        "Explains that a non-secret salt makes stored values differ for identical passwords.",
+        "Refers to the deterministic playground result as evidence for the salt idea.",
+        "Requires a vetted password-hashing library with a per-user salt and work factor in production."
+      ],
+      "minWords": 85
+    },
+    {
+      "id": "cy-l4-b09",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Do not store a password as plaintext.",
+        "A salt makes identical passwords produce different verifiers.",
+        "Use a vetted password-hashing library in production, never the classroom mix."
+      ],
+      "nextSteps": [
+        "Continue to lesson 5: access control and IDOR.",
+        "Try two invented passwords with one salt in the playground and compare the outputs."
+      ]
+    },
+    {
+      "id": "cy-l4-b10",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "cy-l4-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained why plaintext storage is unacceptable."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "cy-l4-obj2",
+            "cy-l4-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Ran the salted classroom mix and stated the production library rule."
+        }
+      ]
+    },
+    {
+      "id": "cy-l4-b11",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "title-verified",
+          "id": "REF-OWASP-PASSWORDS",
+          "author": "OWASP Cheat Sheet Series",
+          "title": "Password Storage Cheat Sheet",
+          "publisher": "OWASP Foundation",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Further-reading guidance for salted password storage and vetted password-hashing functions."
+        },
+        {
+          "verified": "retrieved",
+          "id": "REF-OWASP-TOP10",
+          "author": "OWASP Foundation",
+          "title": "OWASP Top 10",
+          "publisher": "OWASP Foundation",
+          "url": "https://owasp.org/www-project-top-ten/",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Authentication failures as a standard web application risk category."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "title-verified",
+      "id": "REF-OWASP-PASSWORDS",
+      "author": "OWASP Cheat Sheet Series",
+      "title": "Password Storage Cheat Sheet",
+      "publisher": "OWASP Foundation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Further-reading guidance for salted password storage and vetted password-hashing functions."
+    },
+    {
+      "verified": "retrieved",
+      "id": "REF-OWASP-TOP10",
+      "author": "OWASP Foundation",
+      "title": "OWASP Top 10",
+      "publisher": "OWASP Foundation",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Authentication failures as a standard web application risk category."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cy-l4",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Security strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Store a verifier rather than a reusable secret",
+      "Per-user salts separate identical inputs in stored values"
+    ],
+    "educationalModels": [
+      "Deterministic in-memory character mixing in the Python teaching subset",
+      "No imports and no cryptographic library"
+    ],
+    "illustrativeData": [
+      "All passwords and salts are invented teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [
+      "Production password storage must use a vetted password-hashing library with a per-user salt and an appropriate work factor"
+    ]
+  }
+}

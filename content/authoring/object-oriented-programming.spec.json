@@ -1,0 +1,1400 @@
+{
+  "course": {
+    "id": "object-oriented-programming",
+    "title": "Object-Oriented Programming",
+    "description": "A practice-first introduction to object design in Python: state and behaviour, encapsulation, composition, protocols and polymorphism, refactoring, and a small library loan design exercise. Every example runs in a self-contained playground that uses a documented Python teaching subset.",
+    "difficulty": "intermediate",
+    "outcomes": [
+      "Model a concept as a class with state and behaviour",
+      "Protect object state with validation and invariants",
+      "Choose composition over inheritance when the relationship is has-a",
+      "Explain protocols and polymorphism without requiring a shared base class",
+      "Refactor a class so each part has one responsibility",
+      "Design and justify a small object model from requirements"
+    ],
+    "prerequisites": [
+      "Python Programming: variables, functions, lists and dictionaries",
+      "Basic experience reading and editing short Python programs"
+    ],
+    "estimatedHours": 3,
+    "reviewVersion": "1.0.0",
+    "technicalReferences": [
+      "Python Software Foundation: The Python Tutorial (Python 3.15 documentation) - https://docs.python.org/3/tutorial/index.html",
+      "Oracle Corporation: The Java Tutorials, Object-Oriented Programming Concepts - https://docs.oracle.com/javase/tutorial/java/concepts/index.html"
+    ],
+    "limitationNotice": "Teaching subset runs locally in the browser; no third-party tools or accounts are required. The playground supports classes, methods, inheritance and basic builtins, but not imports, decorators, exceptions, file I/O or third-party packages.",
+    "vector": {
+      "level": 2,
+      "strand": "Computer Science - Software Design",
+      "blueprintModules": [],
+      "deliveryTier": "Tier 0 - Conceptual simulator",
+      "licensingCategory": "A - reusable",
+      "jurisdictionNote": "Original Vector Academy authored content with cited open references; no jurisdiction-specific statutory advice.",
+      "competencyIds": ["CS-GENERAL", "CS-PRACTICE"],
+      "sourceDocuments": ["DOC-CS-OOP"]
+    }
+  },
+  "modules": [
+    {
+      "id": "oop-m1",
+      "title": "Module 1 - Objects and State",
+      "description": "Classes as blueprints, objects as holders of state, and methods as behaviour.",
+      "lessons": [
+        {
+          "id": "oop-l1",
+          "title": "Objects and Classes in Python",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "State, behaviour and the role of self",
+          "prerequisites": ["Python Programming: functions and dictionaries"],
+          "outcomes": [
+            "Identify state and behaviour in a small Python class",
+            "Create objects with __init__ and call their methods",
+            "Trace how each object keeps its own fields"
+          ],
+          "objectives": [
+            { "id": "oop-l1-obj1", "statement": "Identify the state and behaviour defined by a small Python class.", "kind": "know" },
+            { "id": "oop-l1-obj2", "statement": "Write a class with __init__ and methods and create two objects from it.", "kind": "do" },
+            { "id": "oop-l1-obj3", "statement": "Trace how method calls change the fields of one object without changing another.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "oop-l1-b1",
+              "type": "explanation",
+              "heading": "A class describes, an object remembers",
+              "paragraphs": [
+                "A class is a description of a kind of thing. It lists the fields that each object will carry and the methods that can use or change those fields. An object, or instance, is one concrete item built from that description. Two thermometers built from the same class have the same methods but their own readings.",
+                "The __init__ method runs when an object is created and sets its starting fields. Every method receives the object as its first parameter, called self, so a line such as self.reading refers to the reading of that particular object. The playground runs a small teaching subset of Python: classes, methods, f-strings and basic builtins are supported, while imports and decorators are not."
+              ],
+              "keyPoints": [
+                "A class defines fields and methods; an object stores its own field values.",
+                "__init__ sets the starting state when an object is created.",
+                "self is the explicit first parameter that receives the current object."
+              ]
+            },
+            {
+              "id": "oop-l1-b2",
+              "type": "terminology",
+              "heading": "Words used in this lesson",
+              "terms": [
+                { "term": "Class", "symbol": "-", "unit": "-", "meaning": "A template that defines fields and methods for its objects." },
+                { "term": "Object", "symbol": "-", "unit": "-", "meaning": "One instance of a class, with its own field values." },
+                { "term": "Field", "symbol": "-", "unit": "-", "meaning": "A value stored on an object, such as self.reading." },
+                { "term": "Method", "symbol": "-", "unit": "-", "meaning": "A function defined in a class that acts on an object." },
+                { "term": "self", "symbol": "-", "unit": "-", "meaning": "The first parameter of a method, bound to the object being used." }
+              ]
+            },
+            {
+              "id": "oop-l1-b3",
+              "type": "workedExample",
+              "heading": "Two objects, one class",
+              "given": [
+                { "label": "Starting reading of a", "value": "2" },
+                { "label": "Starting reading of b", "value": "5" },
+                { "label": "Call", "value": "a.warm(3)" }
+              ],
+              "unknown": "The readings after the call",
+              "method": [
+                "The call targets object a, so self is a inside warm.",
+                "The method adds 3 to a.reading only.",
+                "Object b is untouched because no method was called on it."
+              ],
+              "result": "a.reading is 5 and b.reading is 5",
+              "unitCheck": "Both values are plain numeric readings, so no unit conversion is needed.",
+              "assumptions": ["Both objects were created from the same class.", "No other method calls happen between creation and the trace."],
+              "limitations": ["A real thermometer would also model measurement error, which is outside this teaching example."]
+            },
+            {
+              "id": "oop-l1-b4",
+              "type": "codePlayground",
+              "heading": "Playground: two thermometers",
+              "prompt": "Run the starter code. It creates two Thermometer objects and warms only one of them. Then change the program so the yard object is warmed by 2 as well.",
+              "language": "python",
+              "starterPython": "class Thermometer:\n    def __init__(self, place, reading):\n        self.place = place\n        self.reading = reading\n\n    def warm(self, step):\n        self.reading = self.reading + step\n\n    def report(self):\n        return f'{self.place}: {self.reading}'\n\nkitchen = Thermometer('kitchen', 18)\nyard = Thermometer('yard', 11)\nkitchen.warm(3)\nprint(kitchen.report())\nprint(yard.report())",
+              "task": "Add a warm call for yard before the print lines, then run the program again.",
+              "hints": [
+                "Call yard.warm(2) before printing the reports.",
+                "Each object has its own self.reading field, so warming one does not change the other."
+              ],
+              "expectedOutput": "kitchen: 21",
+              "editorRows": 15,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "oop-l1-b5",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "A class and an object are the same thing.", "correction": "A class is the description; an object is one instance with its own field values." },
+                { "claim": "self is a keyword that Python adds without being written.", "correction": "self is written explicitly as the first parameter of each method and receives the object at call time." },
+                { "claim": "Two objects made from one class share their fields.", "correction": "Each object stores its own fields. Changing kitchen.reading leaves yard.reading unchanged." }
+              ]
+            },
+            {
+              "id": "oop-l1-b6",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "oop-l1-q1",
+                  "question": "In the Thermometer class, what does the parameter self refer to when kitchen.warm(3) runs?",
+                  "options": [
+                    "The Thermometer class itself",
+                    "The kitchen object",
+                    "The number 3",
+                    "A new object created by the method"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The object before the dot is passed as the first argument, so self is the kitchen object during that call.",
+                  "hints": [
+                    "Look at the expression on the left of the dot in the call.",
+                    "A bound method receives its object as the first argument."
+                  ],
+                  "misconceptions": {
+                    "0": "The class is the template, not the object whose fields are changed.",
+                    "2": "The number 3 is the second argument, which the method calls step.",
+                    "3": "Calling a method does not create a new object here."
+                  },
+                  "assesses": ["oop-l1-obj1", "oop-l1-obj2", "oop-l1-obj3"],
+                  "secondTier": "Explain how you could prove from the printed output that two objects have separate readings.",
+                  "cognitiveLevel": "application"
+                },
+                {
+                  "id": "oop-l1-q2",
+                  "question": "Which change makes the yard object warmer without changing the kitchen object?",
+                  "options": [
+                    "Change the class name Thermometer",
+                    "Call Thermometer.warm(2) instead of yard.warm(2)",
+                    "Call yard.warm(2) before printing",
+                    "Set self.reading inside __init__ to 13"
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "A method call on yard passes yard as self, so only the yard field changes.",
+                  "hints": [
+                    "The object before the dot decides which fields are updated.",
+                    "Changing the class definition affects future objects, not a call on an existing object."
+                  ],
+                  "misconceptions": {
+                    "0": "Renaming a class does not call any method.",
+                    "1": "Calling the method on the class does not target the yard object.",
+                    "3": "That changes the starting value for every object created afterwards."
+                  },
+                  "assesses": ["oop-l1-obj1", "oop-l1-obj2", "oop-l1-obj3"],
+                  "secondTier": "Predict the two printed lines if yard.warm(2) is added, and justify the prediction.",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "id": "oop-l1-b7",
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Explain how state and behaviour are separated in the Thermometer class, and use the two printed lines to show that the objects keep separate state.",
+              "assesses": ["oop-l1-obj1", "oop-l1-obj2", "oop-l1-obj3"],
+              "criteria": [
+                "Identifies place and reading as fields that store state.",
+                "Identifies warm and report as methods that define behaviour.",
+                "Explains that the call kitchen.warm(3) passes kitchen as self.",
+                "Uses the printed readings to show that yard did not change when kitchen was warmed."
+              ],
+              "minWords": 70
+            },
+            {
+              "id": "oop-l1-b8",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "A class defines fields and methods; objects hold their own values.",
+                "__init__ sets starting state when an object is created.",
+                "The object before the dot becomes self for that method call."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 2, where validation protects object state.",
+                "Create a third object in the playground and trace its readings."
+              ]
+            },
+            {
+              "id": "oop-l1-b9",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["oop-l1-obj1"], "evidenceType": "knowledge", "note": "Identified fields as state and methods as behaviour in a class." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["oop-l1-obj2", "oop-l1-obj3"], "evidenceType": "simulated", "note": "Created two objects in the playground and traced the effect of a method call." }
+              ]
+            },
+            {
+              "id": "oop-l1-b10",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "EXT-PYTHON-TUTORIAL",
+                  "title": "The Python Tutorial (Python 3.15 documentation)",
+                  "url": "https://docs.python.org/3/tutorial/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Sequence for functions, data structures and classes in Python."
+                },
+                {
+                  "id": "EXT-ORACLE-JAVA-OOP",
+                  "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+                  "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Definitions of object, class and state and behaviour terminology."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Classes describe templates and objects hold instance state", "Methods receive the current object as their first parameter"],
+            "educationalModels": ["Thermometer with two numeric readings", "Teaching subset of Python without imports or decorators"],
+            "illustrativeData": ["The readings 18 and 11 are teaching values, not measurements"],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "oop-m2",
+      "title": "Module 2 - Protecting State",
+      "description": "Validation, invariants and the difference between a convention and an enforced rule.",
+      "lessons": [
+        {
+          "id": "oop-l2",
+          "title": "Encapsulation and Invariants",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Keep an object in a valid state",
+          "prerequisites": ["oop-l1 Objects and classes in Python"],
+          "outcomes": [
+            "State an invariant for a simple object",
+            "Validate input inside a method before storing it",
+            "Explain why an underscore field name is a convention"
+          ],
+          "objectives": [
+            { "id": "oop-l2-obj1", "statement": "Explain what an invariant is and why validation protects an object.", "kind": "know" },
+            { "id": "oop-l2-obj2", "statement": "Implement validation in __init__ and in a setter method.", "kind": "do" },
+            { "id": "oop-l2-obj3", "statement": "Explain why underscore names in Python are a convention rather than a locked boundary.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "oop-l2-b1",
+              "type": "explanation",
+              "heading": "Rules that must stay true",
+              "paragraphs": [
+                "An invariant is a rule about state that should hold for the whole life of an object. A score between 0 and 100 is an invariant; a negative score breaks it. Encapsulation means putting the code that protects the rule next to the data it protects, so callers use methods rather than writing fields directly.",
+                "Python uses a leading underscore to signal that a field is internal. This is a convention, not a locked wall. The playground uses a teaching subset with no property decorators and no exceptions, so validation is written as ordinary methods that clamp or refuse a value. The same idea applies in full Python: decide which methods may change state, and check values at those points."
+              ],
+              "keyPoints": [
+                "An invariant is a state rule that must remain true.",
+                "Validate values in the methods that change state.",
+                "An underscore is a signal to other programmers, not an access barrier."
+              ]
+            },
+            {
+              "id": "oop-l2-b2",
+              "type": "terminology",
+              "heading": "Words used in this lesson",
+              "terms": [
+                { "term": "Invariant", "symbol": "-", "unit": "-", "meaning": "A rule about state that must remain true while the object exists." },
+                { "term": "Encapsulation", "symbol": "-", "unit": "-", "meaning": "Keeping data and the code that protects it together in one class." },
+                { "term": "Validation", "symbol": "-", "unit": "-", "meaning": "Checking a value before storing it." },
+                { "term": "Setter", "symbol": "-", "unit": "-", "meaning": "A method whose job is to change one field safely." },
+                { "term": "Underscore convention", "symbol": "-", "unit": "-", "meaning": "A leading underscore that marks a field as internal by agreement."
+                }
+              ]
+            },
+            {
+              "id": "oop-l2-b3",
+              "type": "workedExample",
+              "heading": "Clamping a score",
+              "given": [
+                { "label": "Allowed range", "value": "0 to 100" },
+                { "label": "Requested score", "value": "120" },
+                { "label": "Next request", "value": "-5" }
+              ],
+              "unknown": "The stored value after each request",
+              "method": [
+                "The setter compares the requested value with the lower bound 0.",
+                "A value above the upper bound 100 is replaced by 100.",
+                "A value below 0 is replaced by 0."
+              ],
+              "result": "The stored score is 100 after the first request and 0 after the second",
+              "unitCheck": "Scores are counts in the range 0 to 100, so no physical unit applies.",
+              "assumptions": ["The setter is the only supported way to change the score.", "The bounds are fixed for this class."],
+              "limitations": ["Clamping hides a bad request; a different design could reject it instead."]
+            },
+            {
+              "id": "oop-l2-b4",
+              "type": "codePlayground",
+              "heading": "Playground: a validated score",
+              "prompt": "Run the starter code and read the printed lines. The Score class clamps every value through set_points. Then add a line that requests a score of 50 and print the report again.",
+              "language": "python",
+              "starterPython": "class Score:\n    def __init__(self, name, points):\n        self.name = name\n        self._points = 0\n        self.set_points(points)\n\n    def set_points(self, points):\n        if points < 0:\n            self._points = 0\n        elif points > 100:\n            self._points = 100\n        else:\n            self._points = points\n        return self._points\n\n    def report(self):\n        return self.name + ': ' + str(self._points)\n\nplayer = Score('Ada', 120)\nprint(player.report())\nprint(player.set_points(-5))\nprint(player.report())",
+              "task": "Add player.set_points(50) and a final print of player.report().",
+              "hints": [
+                "Put the new call after the existing prints.",
+                "set_points returns the stored value, so you can print it directly if you want to check it."
+              ],
+              "expectedOutput": "Ada: 0",
+              "editorRows": 16,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "oop-l2-b5",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "An underscore field cannot be changed from outside the class.", "correction": "In Python it is a naming convention. Other code can still write it, so validation in methods is what actually protects the rule." },
+                { "claim": "Validating once in __init__ is enough.", "correction": "Any later change can break the invariant, so every mutation path needs the same check." },
+                { "claim": "Returning a clamped value means the invalid request was accepted.", "correction": "The object stores only the valid value. Clamping is one policy; refusing the change is another." }
+              ]
+            },
+            {
+              "id": "oop-l2-b6",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "oop-l2-q1",
+                  "question": "Why does __init__ call set_points instead of assigning points directly?",
+                  "options": [
+                    "To make the class longer",
+                    "To apply the same validation rule at creation time",
+                    "To avoid creating an object",
+                    "Because fields cannot be assigned in Python"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Routing creation through the setter keeps one validation rule for both initial values and later changes.",
+                  "hints": [
+                    "Ask which code knows the allowed range.",
+                    "An invariant must hold from the first moment the object exists."
+                  ],
+                  "misconceptions": {
+                    "0": "Extra length is not a design goal.",
+                    "2": "The object is created before __init__ runs.",
+                    "3": "Fields are assigned in __init__ throughout this course."
+                  },
+                  "assesses": ["oop-l2-obj1", "oop-l2-obj2", "oop-l2-obj3"],
+                  "secondTier": "Describe a bug that could appear if __init__ assigned points directly.",
+                  "cognitiveLevel": "analysis"
+                },
+                {
+                  "id": "oop-l2-q2",
+                  "question": "What does a leading underscore on _points communicate in Python?",
+                  "options": [
+                    "The field is private and the interpreter forbids outside access",
+                    "The field is internal by convention and should be changed through methods",
+                    "The field will be deleted after use",
+                    "The field is a constant"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The underscore is a social signal to other programmers, not an enforced access rule.",
+                  "hints": [
+                    "Think about convention versus enforcement.",
+                    "The playground has no private keyword."
+                  ],
+                  "misconceptions": {
+                    "0": "Python does not enforce privacy through a leading underscore.",
+                    "2": "Nothing in the name causes deletion.",
+                    "3": "A constant would not be changed by set_points at all."
+                  },
+                  "assesses": ["oop-l2-obj1", "oop-l2-obj2", "oop-l2-obj3"],
+                  "secondTier": "Explain why validation still matters even when a field is marked internal.",
+                  "cognitiveLevel": "engineering-judgement"
+                }
+              ]
+            },
+            {
+              "id": "oop-l2-b7",
+              "type": "openResponse",
+              "heading": "Explain the protection",
+              "prompt": "Identify the invariant in the Score class and explain how the setter protects it at creation time and at later updates.",
+              "assesses": ["oop-l2-obj1", "oop-l2-obj2", "oop-l2-obj3"],
+              "criteria": [
+                "States the invariant: the stored score is between 0 and 100.",
+                "Explains that __init__ starts at 0 and then calls the setter.",
+                "Explains that every later change goes through set_points, which clamps invalid values.",
+                "Notes that the underscore is a convention, so the method is the real protective boundary."
+              ],
+              "minWords": 70
+            },
+            {
+              "id": "oop-l2-b8",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "An invariant is a rule that state must always satisfy.",
+                "Validate in every method that can change the state.",
+                "An underscore in Python signals intent; it does not enforce access."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 3, where objects collaborate through composition.",
+                "Add a lower and upper bound to another class in the playground."
+              ]
+            },
+            {
+              "id": "oop-l2-b9",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["oop-l2-obj1"], "evidenceType": "knowledge", "note": "Defined an invariant and explained why validation is needed." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["oop-l2-obj2", "oop-l2-obj3"], "evidenceType": "simulated", "note": "Clamped values through a setter in the playground and discussed the underscore convention." }
+              ]
+            },
+            {
+              "id": "oop-l2-b10",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "EXT-PYTHON-TUTORIAL",
+                  "title": "The Python Tutorial (Python 3.15 documentation)",
+                  "url": "https://docs.python.org/3/tutorial/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Class definitions and instance methods used for validation examples."
+                },
+                {
+                  "id": "EXT-ORACLE-JAVA-OOP",
+                  "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+                  "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Canonical definition of encapsulation as hiding and protecting implementation details."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Encapsulation puts data and its protection together", "Invariants must hold across all mutation paths"],
+            "educationalModels": ["Score clamped to the range 0 to 100", "Validation by clamping rather than exceptions"],
+            "illustrativeData": ["The scores 120 and -5 are teaching inputs chosen to trigger both bounds"],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "oop-m3",
+      "title": "Module 3 - Relationships Between Objects",
+      "description": "Has-a and is-a relationships, delegation, protocols and polymorphic calls.",
+      "lessons": [
+        {
+          "id": "oop-l3",
+          "title": "Composition over Inheritance",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Choose has-a before reaching for is-a",
+          "prerequisites": ["oop-l2 Encapsulation and invariants"],
+          "outcomes": [
+            "Distinguish a has-a relationship from an is-a relationship",
+            "Build a class that holds another object",
+            "Delegate work to a contained object"
+          ],
+          "objectives": [
+            { "id": "oop-l3-obj1", "statement": "Distinguish a has-a relationship from an is-a relationship.", "kind": "know" },
+            { "id": "oop-l3-obj2", "statement": "Build a class that stores another object as a field.", "kind": "do" },
+            { "id": "oop-l3-obj3", "statement": "Delegate an operation to a contained object and interpret the result.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "oop-l3-b1",
+              "type": "explanation",
+              "heading": "Own another object or become a kind of it",
+              "paragraphs": [
+                "Inheritance says that one class is a special kind of another: a Lamp is a Device. Composition says that one class has another object as a part: a Flashlight has a Battery. The first relationship widens a type; the second assembles behaviour from parts. When the relationship is really has-a, composition keeps the classes simpler and avoids inheriting methods that do not apply.",
+                "In the playground, Flashlight stores a Battery object in its power field. Its use method asks the battery to drain and turns the returned number into a message, which is delegation. The teaching subset supports simple inheritance too: a subclass can be written as class Lamp(Device), and inherited methods are found on the base class. This lesson uses composition because a flashlight is not a kind of battery."
+              ],
+              "keyPoints": [
+                "Is-a suggests inheritance; has-a suggests composition.",
+                "A composed object is stored as a field in another object.",
+                "Delegation means asking a contained object to do its own job."
+              ]
+            },
+            {
+              "id": "oop-l3-b2",
+              "type": "terminology",
+              "heading": "Words used in this lesson",
+              "terms": [
+                { "term": "Composition", "symbol": "-", "unit": "-", "meaning": "Building a class from other objects stored as fields." },
+                { "term": "Inheritance", "symbol": "-", "unit": "-", "meaning": "Defining a class as a special kind of an existing class." },
+                { "term": "Has-a", "symbol": "-", "unit": "-", "meaning": "A relationship where one object contains or uses another." },
+                { "term": "Is-a", "symbol": "-", "unit": "-", "meaning": "A relationship where one class is a subtype of another." },
+                { "term": "Delegation", "symbol": "-", "unit": "-", "meaning": "Passing work to another object by calling its method." }
+              ]
+            },
+            {
+              "id": "oop-l3-b3",
+              "type": "workedExample",
+              "heading": "Choosing the relationship",
+              "given": [
+                { "label": "Pair 1", "value": "Flashlight and Battery" },
+                { "label": "Pair 2", "value": "Lamp and Device" },
+                { "label": "Battery charge", "value": "8 units" }
+              ],
+              "unknown": "Which pair should use composition",
+              "method": [
+                "A flashlight contains a battery but is not a battery, so the relationship is has-a.",
+                "A lamp can be treated as a device in this model, so the relationship is is-a.",
+                "Draining 3 units from 8 leaves 5 units for the flashlight to report."
+              ],
+              "result": "Flashlight and Battery should use composition, and the first report shows 5 units",
+              "unitCheck": "The charge values are counted in simple units, so subtraction is valid.",
+              "assumptions": ["A battery is a replaceable part of a flashlight.", "A lamp is a subtype of device in this model."],
+              "limitations": ["Real designs can use both relationships; the choice depends on the behaviour being modelled."]
+            },
+            {
+              "id": "oop-l3-b4",
+              "type": "codePlayground",
+              "heading": "Playground: a flashlight with a battery",
+              "prompt": "Run the starter code. Flashlight builds a Battery object and delegates draining to it. Then change the first use call so it drains 4 units instead of 3.",
+              "language": "python",
+              "starterPython": "class Battery:\n    def __init__(self, charge):\n        self.charge = charge\n\n    def drain(self, amount):\n        self.charge = self.charge - amount\n        return self.charge\n\nclass Flashlight:\n    def __init__(self, label, charge):\n        self.label = label\n        self.power = Battery(charge)\n\n    def use(self, minutes):\n        left = self.power.drain(minutes)\n        if left < 0:\n            return self.label + ': battery empty'\n        return self.label + ': ' + str(left) + ' units left'\n\nlamp = Flashlight('camp lamp', 8)\nprint(lamp.use(3))\nprint(lamp.use(6))",
+              "task": "Change lamp.use(3) to lamp.use(4), then run the program and read both lines.",
+              "hints": [
+                "Only the first call needs to change.",
+                "The battery keeps its charge between calls because it is stored on the flashlight."
+              ],
+              "expectedOutput": "camp lamp: 5 units left",
+              "editorRows": 17,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "oop-l3-b5",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Composition means copying the battery's methods into the flashlight.", "correction": "The flashlight stores a battery object and calls its methods; it does not copy the code." },
+                { "claim": "Inheritance is always better because it removes duplicate code.", "correction": "Inheritance is right for is-a relationships. Using it for has-a relationships brings in methods that do not belong." },
+                { "claim": "A flashlight and its battery share one charge field.", "correction": "The battery owns the charge field. The flashlight holds a reference to that battery in its power field." }
+              ]
+            },
+            {
+              "id": "oop-l3-b6",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "oop-l3-q1",
+                  "question": "In the playground, which statement best describes the relationship between Flashlight and Battery?",
+                  "options": [
+                    "Flashlight is a kind of Battery",
+                    "Flashlight has a Battery and delegates draining to it",
+                    "Battery inherits the use method from Flashlight",
+                    "The two classes are unrelated"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Flashlight stores a Battery in its power field and calls power.drain, which is composition and delegation.",
+                  "hints": [
+                    "Look for a class name used in an assignment inside __init__.",
+                    "Ask which object owns the charge field."
+                  ],
+                  "misconceptions": {
+                    "0": "A flashlight contains a battery; it is not a subtype of battery.",
+                    "2": "The battery defines drain itself and does not inherit from Flashlight.",
+                    "3": "They are connected through the power field."
+                  },
+                  "assesses": ["oop-l3-obj1", "oop-l3-obj2", "oop-l3-obj3"],
+                  "secondTier": "Explain what would be wrong with making Flashlight inherit from Battery.",
+                  "cognitiveLevel": "analysis"
+                },
+                {
+                  "id": "oop-l3-q2",
+                  "question": "After the starter program runs, what is the battery charge?",
+                  "options": ["5 units", "2 units", "8 units", "11 units"],
+                  "correctIndex": 1,
+                  "explanation": "The first call drains 3 from 8, leaving 5. The second call drains 6, leaving -1, which produces the empty message.",
+                  "hints": [
+                    "Apply both drain calls in order.",
+                    "Negative charge is allowed by this simple model so the second message can be produced."
+                  ],
+                  "misconceptions": {
+                    "0": "That is the charge after only the first call.",
+                    "2": "The charge changes because drain mutates the battery field.",
+                    "3": "The amounts are subtracted, not added."
+                  },
+                  "assesses": ["oop-l3-obj1", "oop-l3-obj2", "oop-l3-obj3"],
+                  "secondTier": "Explain why the second printed line is a message rather than a number.",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "id": "oop-l3-b7",
+              "type": "openResponse",
+              "heading": "Explain the design choice",
+              "prompt": "Compare inheritance and composition for the flashlight example and justify why composition fits this pair of classes.",
+              "assesses": ["oop-l3-obj1", "oop-l3-obj2", "oop-l3-obj3"],
+              "criteria": [
+                "States that inheritance expresses is-a and composition expresses has-a.",
+                "Identifies the power field as the place where the Battery object is stored.",
+                "Explains that use delegates draining to the battery object.",
+                "Gives a reason why inheriting from Battery would model the wrong relationship."
+              ],
+              "minWords": 70
+            },
+            {
+              "id": "oop-l3-b8",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Use inheritance for is-a and composition for has-a.",
+                "A composed object is stored as a field in its owner.",
+                "Delegation lets the owner ask the part to do its own work."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 4, where unrelated objects share a protocol.",
+                "Replace the Battery with a different part and keep the Flashlight method unchanged."
+              ]
+            },
+            {
+              "id": "oop-l3-b9",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["oop-l3-obj1"], "evidenceType": "knowledge", "note": "Distinguished has-a from is-a with concrete class pairs." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["oop-l3-obj2", "oop-l3-obj3"], "evidenceType": "simulated", "note": "Built a flashlight with a battery field and delegated a drain call in the playground." }
+              ]
+            },
+            {
+              "id": "oop-l3-b10",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "EXT-ORACLE-JAVA-OOP",
+                  "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+                  "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Definitions of inheritance and object relationships used for comparison."
+                },
+                {
+                  "id": "EXT-PYTHON-ERRORS-CLASSES",
+                  "title": "The Python Tutorial: Classes",
+                  "url": "https://docs.python.org/3/tutorial/classes.html",
+                  "access": "open",
+                  "verified": "title-verified",
+                  "sourceType": "technical-reference",
+                  "supports": "Class and instance terminology for the teaching subset."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Has-a relationships are modelled by composition", "Is-a relationships are modelled by inheritance"],
+            "educationalModels": ["Flashlight storing a Battery", "Simple inheritance without multiple base classes"],
+            "illustrativeData": ["The charge values 8, 3 and 6 are teaching values"],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "oop-m4",
+      "title": "Module 4 - Shared Behaviour Without Shared Ancestors",
+      "description": "Protocols, duck typing, Java interfaces and polymorphic calls.",
+      "lessons": [
+        {
+          "id": "oop-l4",
+          "title": "Interfaces, Protocols and Polymorphism",
+          "type": "lesson",
+          "minutes": 35,
+          "subtitle": "Call the same method on different objects",
+          "prerequisites": ["oop-l3 Composition over inheritance"],
+          "outcomes": [
+            "Describe a protocol as a set of expected methods",
+            "Use duck-typed classes through one common function",
+            "Compare Python protocols with Java interfaces"
+          ],
+          "objectives": [
+            { "id": "oop-l4-obj1", "statement": "Describe a protocol as required methods rather than a required base class.", "kind": "know" },
+            { "id": "oop-l4-obj2", "statement": "Write two unrelated classes with the same method and call them through one function.", "kind": "do" },
+            { "id": "oop-l4-obj3", "statement": "Compare structural typing in Python with explicit implements clauses in Java.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "oop-l4-b1",
+              "type": "explanation",
+              "heading": "The method name is the contract",
+              "paragraphs": [
+                "Polymorphism means that one call site can work with objects of different classes. In Python this is usually structural: if an object has the method the call needs, it can be used. That expectation is often called a protocol. It is a description of behaviour, not a class that every participant must inherit from.",
+                "Java interfaces make the contract explicit. A class says implements and the compiler checks that the required methods exist. Python does not need that declaration for a small call, but a missing method is only discovered when the code runs. The playground uses duck-typed classes and a teaching subset with no imports, typing module or abstract base classes, so the protocol is shown purely through matching method names."
+              ],
+              "keyPoints": [
+                "A protocol names the methods a caller expects.",
+                "Duck typing checks suitability by use, not by declared ancestry.",
+                "Java interfaces declare the contract explicitly with implements."
+              ]
+            },
+            {
+              "id": "oop-l4-b2",
+              "type": "terminology",
+              "heading": "Words used in this lesson",
+              "terms": [
+                { "term": "Protocol", "symbol": "-", "unit": "-", "meaning": "A set of method names and meanings that a caller expects." },
+                { "term": "Duck typing", "symbol": "-", "unit": "-", "meaning": "Using an object because it has the needed behaviour, not because of its class." },
+                { "term": "Interface", "symbol": "-", "unit": "-", "meaning": "In Java, an explicit contract that a class declares it implements." },
+                { "term": "Polymorphism", "symbol": "-", "unit": "-", "meaning": "One call working with objects of several compatible types." },
+                { "term": "Structural typing", "symbol": "-", "unit": "-", "meaning": "Compatibility decided by the members an object actually has." }
+              ]
+            },
+            {
+              "id": "oop-l4-b3",
+              "type": "workedExample",
+              "heading": "One call, two notifiers",
+              "given": [
+                { "label": "First object", "value": "ConsoleNotifier with prefix [log]" },
+                { "label": "Second object", "value": "MailNotifier with address team@example.test" },
+                { "label": "Message", "value": "build ok" }
+              ],
+              "unknown": "The text returned by announce for each object",
+              "method": [
+                "announce does not check class names; it calls send on whatever object it receives.",
+                "ConsoleNotifier.send adds its prefix to the message.",
+                "MailNotifier.send adds an address before the message."
+              ],
+              "result": "The two returned strings are [log] build ok and to team@example.test: build ok",
+              "unitCheck": "Both results are strings, so the operation is concatenation and no unit applies.",
+              "assumptions": ["Both classes define a send method with one text argument.", "The caller passes objects that have that method."],
+              "limitations": ["A missing send method would be found only when announce tries to call it."]
+            },
+            {
+              "id": "oop-l4-b4",
+              "type": "codePlayground",
+              "heading": "Playground: two unrelated notifiers",
+              "prompt": "Run the starter code. ConsoleNotifier and MailNotifier share no base class, but both define send, so announce can use either. Then add a third class with a send method and print one more announce call.",
+              "language": "python",
+              "starterPython": "class ConsoleNotifier:\n    def __init__(self, prefix):\n        self.prefix = prefix\n\n    def send(self, message):\n        return self.prefix + message\n\nclass MailNotifier:\n    def __init__(self, address):\n        self.address = address\n\n    def send(self, message):\n        return 'to ' + self.address + ': ' + message\n\ndef announce(channel, text):\n    return channel.send(text)\n\na = ConsoleNotifier('[log] ')\nb = MailNotifier('team@example.test')\nprint(announce(a, 'build ok'))\nprint(announce(b, 'build ok'))",
+              "task": "Define a BannerNotifier with __init__ and send, create one object, and print announce with it.",
+              "hints": [
+                "Your send method can return the message inside a pair of brackets.",
+                "You do not need to change announce at all; that is the point of the protocol."
+              ],
+              "expectedOutput": "to team@example.test: build ok",
+              "editorRows": 18,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "oop-l4-b5",
+              "type": "table",
+              "heading": "Python protocols compared with Java interfaces",
+              "caption": "Two ways to express the same idea: a required set of methods.",
+              "columns": ["Aspect", "Python protocol", "Java interface"],
+              "rows": [
+                ["How a class joins", "By defining the expected methods", "By writing implements in the class header"],
+                ["Who checks", "The call at run time", "The compiler before the program runs"],
+                ["Shared base class", "Not required", "Not required either; the interface is a type, not a parent implementation"],
+                ["Unrelated classes", "Can be used together if methods match", "Can implement the same interface"],
+                ["Cost of a mistake", "Fails when a missing method is called", "Reported as a compile error"]
+              ],
+              "source": "Original Vector Academy comparison based on the cited Python and Oracle references.",
+              "illustrative": false
+            },
+            {
+              "id": "oop-l4-b6",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Duck typing requires every class to inherit from one common class.", "correction": "It does not. Compatibility comes from having the method that the caller uses." },
+                { "claim": "A Python protocol is checked by the interpreter before the program runs.", "correction": "For the simple structural pattern shown here, a missing method is discovered when the call is made." },
+                { "claim": "A Java interface supplies the full implementation of its methods.", "correction": "Java classes must provide the required behaviour; the interface declares the contract." }
+              ]
+            },
+            {
+              "id": "oop-l4-b7",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "oop-l4-q1",
+                  "question": "Why can announce call send on both notifier objects?",
+                  "options": [
+                    "They inherit from the same parent class",
+                    "They both define a send method, which is the expected protocol",
+                    "The function checks their class names first",
+                    "Python converts both objects into strings"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The call only needs a send method with the right argument, so class ancestry is irrelevant.",
+                  "hints": [
+                    "Look at the single line inside announce.",
+                    "Think about behaviour rather than type names."
+                  ],
+                  "misconceptions": {
+                    "0": "They share no base class in the starter code.",
+                    "2": "There is no name check in announce.",
+                    "3": "No conversion happens; the objects are used directly."
+                  },
+                  "assesses": ["oop-l4-obj1", "oop-l4-obj2", "oop-l4-obj3"],
+                  "secondTier": "Explain what would happen if a third object had no send method.",
+                  "cognitiveLevel": "analysis"
+                },
+                {
+                  "id": "oop-l4-q2",
+                  "question": "Which statement correctly compares a Python protocol with a Java interface?",
+                  "options": [
+                    "Both require an explicit implements clause",
+                    "Python uses matching methods at run time; Java declares the contract with implements",
+                    "Java interfaces must be parent classes; Python protocols cannot be documented",
+                    "Neither can be used by unrelated classes"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Python compatibility here is structural at run time, while Java requires an explicit declaration checked by the compiler.",
+                  "hints": [
+                    "Compare when a mistake is discovered.",
+                    "An interface is a contract, not an implementation parent."
+                  ],
+                  "misconceptions": {
+                    "0": "Python has no implements clause in this pattern.",
+                    "2": "An interface is not a parent implementation class.",
+                    "3": "Unrelated classes can satisfy either kind of contract."
+                  },
+                  "assesses": ["oop-l4-obj1", "oop-l4-obj2", "oop-l4-obj3"],
+                  "secondTier": "Give one practical reason a team might prefer a Java interface in a large program.",
+                  "cognitiveLevel": "engineering-judgement"
+                }
+              ]
+            },
+            {
+              "id": "oop-l4-b8",
+              "type": "openResponse",
+              "heading": "Explain the contract",
+              "prompt": "Explain what protocol the announce function expects and compare how Python and Java would express that contract.",
+              "assesses": ["oop-l4-obj1", "oop-l4-obj2", "oop-l4-obj3"],
+              "criteria": [
+                "States that announce expects a send method taking one text argument.",
+                "Explains that either notifier satisfies the protocol without sharing a base class.",
+                "States that Java would use an interface and an implements clause checked by the compiler.",
+                "Notes that the Python version discovers a missing method at call time."
+              ],
+              "minWords": 75
+            },
+            {
+              "id": "oop-l4-b9",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "A protocol is a set of expected methods, not necessarily a parent class.",
+                "Duck typing lets unrelated objects share one call site.",
+                "Java interfaces declare the contract explicitly; Python checks by use."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 5, where responsibilities are separated.",
+                "Add a new notifier class without editing announce."
+              ]
+            },
+            {
+              "id": "oop-l4-b10",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["oop-l4-obj1"], "evidenceType": "knowledge", "note": "Defined a protocol as expected behaviour rather than ancestry." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["oop-l4-obj2", "oop-l4-obj3"], "evidenceType": "simulated", "note": "Used two duck-typed notifiers through one function and completed a comparison table." }
+              ]
+            },
+            {
+              "id": "oop-l4-b11",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "EXT-ORACLE-JAVA-OOP",
+                  "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+                  "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Canonical definitions of interface and polymorphism for the comparison table."
+                },
+                {
+                  "id": "EXT-PYTHON-TUTORIAL",
+                  "title": "The Python Tutorial (Python 3.15 documentation)",
+                  "url": "https://docs.python.org/3/tutorial/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Sequence for classes and methods used in the duck-typed playground."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Polymorphism allows one call site for several compatible types", "Java interfaces declare contracts explicitly"],
+            "educationalModels": ["Duck typing with a send method", "Comparison of structural and declared contracts"],
+            "illustrativeData": ["The notifier prefixes and address are teaching strings, not live endpoints"],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "oop-m5",
+      "title": "Module 5 - Improving a Design",
+      "description": "Single responsibility, separation of concerns and dependency injection.",
+      "lessons": [
+        {
+          "id": "oop-l5",
+          "title": "Refactor a Messy Class",
+          "type": "lesson",
+          "minutes": 35,
+          "subtitle": "Split responsibilities and pass in collaborators",
+          "prerequisites": ["oop-l4 Interfaces, protocols and polymorphism"],
+          "outcomes": [
+            "Spot more than one responsibility in a class",
+            "Split calculation and formatting into separate classes",
+            "Pass a collaborator into a constructor"
+          ],
+          "objectives": [
+            { "id": "oop-l5-obj1", "statement": "Identify two responsibilities that should not live in one class.", "kind": "know" },
+            { "id": "oop-l5-obj2", "statement": "Split calculation and formatting into separate classes.", "kind": "do" },
+            { "id": "oop-l5-obj3", "statement": "Inject a collaborator through a constructor instead of creating it inside a method.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "oop-l5-b1",
+              "type": "explanation",
+              "heading": "One reason to change",
+              "paragraphs": [
+                "A class with several responsibilities is hard to change because a fix in one area can disturb another. An order total class that both adds numbers and builds display text has two reasons to change: the arithmetic rule and the presentation rule. Splitting them gives each part a clear job and makes it possible to reuse the arithmetic with a different display.",
+                "Dependency injection means passing a collaborator into an object instead of constructing it inside a method. The Order class in the playground receives a Totaler and a LineFormatter in its constructor. The playground uses a teaching subset with no imports or property decorators, so the split is shown with plain classes and ordinary method calls."
+              ],
+              "keyPoints": [
+                "A responsibility is a reason for a class to change.",
+                "Separate calculation from presentation when their rules differ.",
+                "Injection passes collaborators in, so the owner does not build them."
+              ]
+            },
+            {
+              "id": "oop-l5-b2",
+              "type": "terminology",
+              "heading": "Words used in this lesson",
+              "terms": [
+                { "term": "Responsibility", "symbol": "-", "unit": "-", "meaning": "One job or one reason for a class to change." },
+                { "term": "Refactoring", "symbol": "-", "unit": "-", "meaning": "Changing structure without changing the outcome." },
+                { "term": "Single responsibility", "symbol": "-", "unit": "-", "meaning": "The idea that a class should have one main reason to change." },
+                { "term": "Dependency injection", "symbol": "-", "unit": "-", "meaning": "Passing a needed object into a class instead of creating it there." },
+                { "term": "Collaborator", "symbol": "-", "unit": "-", "meaning": "Another object that a class calls to get part of the work done." }
+              ]
+            },
+            {
+              "id": "oop-l5-b3",
+              "type": "workedExample",
+              "heading": "Before and after the split",
+              "given": [
+                { "label": "Order values", "value": "4 and 6" },
+                { "label": "Old design", "value": "One class adds and formats" },
+                { "label": "New design", "value": "Totaler plus LineFormatter" }
+              ],
+              "unknown": "The formatted summary and the number of collaborators",
+              "method": [
+                "Totaler.add stores the two values in a list.",
+                "Totaler.total returns their sum, which is 10.",
+                "LineFormatter.render places the label before the number."
+              ],
+              "result": "The summary is order total: 10 and Order receives 2 collaborators",
+              "unitCheck": "The output is a string built from an integer sum, so no unit conversion is involved.",
+              "assumptions": ["Both values are integers.", "The Order class does not create its own collaborators."],
+              "limitations": ["A larger system would also need to handle currency and rounding rules."]
+            },
+            {
+              "id": "oop-l5-b4",
+              "type": "codePlayground",
+              "heading": "Playground: an injected order summary",
+              "prompt": "Run the starter code. Totaler handles arithmetic, LineFormatter handles text, and Order only coordinates them. Then add a third value to the totaler and run it again.",
+              "language": "python",
+              "starterPython": "class Totaler:\n    def __init__(self):\n        self.values = []\n\n    def add(self, value):\n        self.values.append(value)\n\n    def total(self):\n        return sum(self.values)\n\nclass LineFormatter:\n    def __init__(self, label):\n        self.label = label\n\n    def render(self, amount):\n        return self.label + ': ' + str(amount)\n\nclass Order:\n    def __init__(self, totaler, formatter):\n        self.totaler = totaler\n        self.formatter = formatter\n\n    def summary(self):\n        return self.formatter.render(self.totaler.total())\n\ntotals = Totaler()\ntotals.add(4)\ntotals.add(6)\norder = Order(totals, LineFormatter('order total'))\nprint(order.summary())",
+              "task": "Add totals.add(5) before the summary is printed, then run the program again.",
+              "hints": [
+                "Place the new add call next to the other two add calls.",
+                "The Order object does not need to change because its collaborators do the work."
+              ],
+              "expectedOutput": "order total: 10",
+              "editorRows": 18,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "oop-l5-b5",
+              "type": "table",
+              "heading": "What changed in the refactor",
+              "caption": "Responsibilities before and after splitting the class.",
+              "columns": ["Concern", "Before refactor", "After refactor"],
+              "rows": [
+                ["Adding values", "Mixed into the order class", "Totaler.add"],
+                ["Calculating a total", "Mixed into the summary method", "Totaler.total"],
+                ["Building display text", "Mixed into the same method", "LineFormatter.render"],
+                ["Coordinating the two", "Implicit in one large method", "Order.summary"],
+                ["Changing the label", "Requires editing the order class", "Create a different LineFormatter"]
+              ],
+              "source": "Original Vector Academy teaching summary of the playground code.",
+              "illustrative": false
+            },
+            {
+              "id": "oop-l5-b6",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Refactoring means changing what the program prints.", "correction": "The output stays the same; the structure changes so the design is easier to maintain." },
+                { "claim": "Dependency injection means using a global variable.", "correction": "It means passing the collaborator in, normally through the constructor or a method parameter." },
+                { "claim": "More classes are always better.", "correction": "The split is useful here because arithmetic and presentation have different reasons to change." }
+              ]
+            },
+            {
+              "id": "oop-l5-b7",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "oop-l5-q1",
+                  "question": "Why does Order receive a LineFormatter instead of building one inside summary?",
+                  "options": [
+                    "To hide the total from the user",
+                    "So presentation can be changed without editing Order",
+                    "Because Python cannot create objects inside methods",
+                    "To make the total larger"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Injection keeps the formatting choice outside Order, so a different formatter can be supplied at construction time.",
+                  "hints": [
+                    "Look at the arguments passed to Order.",
+                    "Ask which class should change if the display style changes."
+                  ],
+                  "misconceptions": {
+                    "0": "The total is still passed to the formatter.",
+                    "2": "Python can create objects inside methods; this is a design choice.",
+                    "3": "Injection does not alter arithmetic."
+                  },
+                  "assesses": ["oop-l5-obj1", "oop-l5-obj2", "oop-l5-obj3"],
+                  "secondTier": "Describe how you would print the same total with a different label.",
+                  "cognitiveLevel": "engineering-judgement"
+                },
+                {
+                  "id": "oop-l5-q2",
+                  "question": "Which pair of responsibilities was separated in the refactor?",
+                  "options": [
+                    "Creating objects and deleting objects",
+                    "Adding numbers and formatting text",
+                    "Printing and reading input",
+                    "Storing strings and sorting strings"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Totaler owns the arithmetic and LineFormatter owns the display text.",
+                  "hints": [
+                    "One new class has an add method and a total method.",
+                    "The other new class has a render method."
+                  ],
+                  "misconceptions": {
+                    "0": "No object creation policy was the issue.",
+                    "2": "The playground does not read input.",
+                    "3": "Sorting is not part of this example."
+                  },
+                  "assesses": ["oop-l5-obj1", "oop-l5-obj2", "oop-l5-obj3"],
+                  "secondTier": "Explain why keeping both jobs in one class gives it two reasons to change.",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "id": "oop-l5-b8",
+              "type": "openResponse",
+              "heading": "Justify the refactor",
+              "prompt": "Explain the two responsibilities that were split in the order example and justify the use of constructor injection for the collaborators.",
+              "assesses": ["oop-l5-obj1", "oop-l5-obj2", "oop-l5-obj3"],
+              "criteria": [
+                "Identifies arithmetic and presentation as the two responsibilities.",
+                "Describes Totaler and LineFormatter as separate classes with distinct methods.",
+                "Explains that Order stores injected collaborators in its fields.",
+                "Gives a concrete change, such as a new label, that no longer requires editing Order."
+              ],
+              "minWords": 75
+            },
+            {
+              "id": "oop-l5-b9",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "A class should have one clear reason to change.",
+                "Splitting calculation from presentation makes both easier to reuse.",
+                "Injection passes collaborators in instead of building them inside methods."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 6, the library loan design exercise.",
+                "Try a different LineFormatter without changing Order."
+              ]
+            },
+            {
+              "id": "oop-l5-b10",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["oop-l5-obj1"], "evidenceType": "knowledge", "note": "Identified separate reasons to change in a class." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["oop-l5-obj2", "oop-l5-obj3"], "evidenceType": "simulated", "note": "Split a class into collaborators and injected them through a constructor in the playground." }
+              ]
+            },
+            {
+              "id": "oop-l5-b11",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "EXT-PYTHON-TUTORIAL",
+                  "title": "The Python Tutorial (Python 3.15 documentation)",
+                  "url": "https://docs.python.org/3/tutorial/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Class construction and method calls used in the refactored playground."
+                },
+                {
+                  "id": "EXT-ORACLE-JAVA-OOP",
+                  "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+                  "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Terminology for objects, state and behaviour used when describing responsibilities."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Single responsibility reduces coupling between reasons to change", "Injection makes collaborators explicit"],
+            "educationalModels": ["Order with Totaler and LineFormatter", "In-memory totals with no external storage"],
+            "illustrativeData": ["The values 4 and 6 are teaching inputs"],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "oop-m6",
+      "title": "Module 6 - Design Exercise",
+      "description": "A capstone that maps requirements to classes, state rules and observable behaviour.",
+      "lessons": [
+        {
+          "id": "oop-l6",
+          "title": "Design Exercise: A Library Loan Model",
+          "type": "lesson",
+          "minutes": 40,
+          "subtitle": "Capstone: model books, members and loans",
+          "prerequisites": ["oop-l5 Refactor a messy class"],
+          "outcomes": [
+            "Map requirements to classes and responsibilities",
+            "Implement state checks for borrowing and returning",
+            "Justify object boundaries and invariants"
+          ],
+          "objectives": [
+            { "id": "oop-l6-obj1", "statement": "Map simple loan requirements to classes and responsibilities.", "kind": "know" },
+            { "id": "oop-l6-obj2", "statement": "Implement Book and Member classes that enforce borrowing and returning rules.", "kind": "do" },
+            { "id": "oop-l6-obj3", "statement": "Justify the chosen object boundaries and the invariants they protect.", "kind": "prove" }
+          ],
+          "blocks": [
+            {
+              "id": "oop-l6-b1",
+              "type": "explanation",
+              "heading": "From requirements to objects",
+              "paragraphs": [
+                "Start from nouns and rules. A book has a title and a number of copies. A member has a name and a record of titles currently on loan. A borrow succeeds only when a copy is available, and a return succeeds only when that member actually holds a copy of the title. Those rules become methods, because methods are where invariants are checked.",
+                "The design keeps Book responsible for its own copies and Member responsible for its own loans. Neither class needs to know how the other stores data, only which methods to call. The playground uses a teaching subset of Python with dictionaries, lists, f-strings and basic builtins, but no imports or exceptions, so success and failure are returned as True or False."
+              ],
+              "keyPoints": [
+                "Nouns suggest classes; rules suggest methods.",
+                "Book owns copies; Member owns a record of titles on loan.",
+                "Return True or False so the caller can react to a failed request."
+              ]
+            },
+            {
+              "id": "oop-l6-b2",
+              "type": "terminology",
+              "heading": "Words used in this lesson",
+              "terms": [
+                { "term": "Requirement", "symbol": "-", "unit": "-", "meaning": "A statement about what the design must do." },
+                { "term": "Responsibility", "symbol": "-", "unit": "-", "meaning": "The part of a requirement that one class owns." },
+                { "term": "Availability", "symbol": "-", "unit": "-", "meaning": "The state of having at least one copy that can be lent." },
+                { "term": "Invariant", "symbol": "-", "unit": "-", "meaning": "A rule that must remain true after each successful operation." },
+                { "term": "Capstone", "symbol": "-", "unit": "-", "meaning": "An exercise that combines several earlier ideas." }
+              ]
+            },
+            {
+              "id": "oop-l6-b3",
+              "type": "workedExample",
+              "heading": "Checking the loan rules",
+              "given": [
+                { "label": "Copies of Signals", "value": "1" },
+                { "label": "Borrow requests", "value": "2" },
+                { "label": "Return requests", "value": "1" }
+              ],
+              "unknown": "The result of each request and the final availability",
+              "method": [
+                "The first borrow sees one copy, lends it and leaves 0 copies.",
+                "The second borrow sees 0 copies and returns False.",
+                "The return restores the copy, so availability is True again."
+              ],
+              "result": "The results are True, False and True at the end, with 1 copy available",
+              "unitCheck": "Copies are counted in whole numbers, so no unit conversion applies.",
+              "assumptions": ["A member cannot return a title they do not hold.", "Copies are identical for this model."],
+              "limitations": ["A real catalogue would also model due dates, reservations and fines."]
+            },
+            {
+              "id": "oop-l6-b4",
+              "type": "codePlayground",
+              "heading": "Playground: book, member, loan",
+              "prompt": "Run the starter code and trace the four printed lines. Then give the book 2 copies and borrow it twice before printing the member report.",
+              "language": "python",
+              "starterPython": "class Book:\n    def __init__(self, title, copies):\n        self.title = title\n        self.copies = copies\n\n    def available(self):\n        return self.copies > 0\n\n    def lend(self):\n        if self.copies > 0:\n            self.copies = self.copies - 1\n            return True\n        return False\n\n    def restore(self):\n        self.copies = self.copies + 1\n\nclass Member:\n    def __init__(self, name):\n        self.name = name\n        self.titles = {}\n\n    def borrow(self, book):\n        if book.lend():\n            if book.title in self.titles:\n                self.titles[book.title] = self.titles[book.title] + 1\n            else:\n                self.titles[book.title] = 1\n            return True\n        return False\n\n    def return_one(self, book):\n        if self.titles.get(book.title, 0) > 0:\n            self.titles[book.title] = self.titles[book.title] - 1\n            book.restore()\n            return True\n        return False\n\n    def report(self):\n        return self.name + ' has ' + str(sum(self.titles.values())) + ' loan(s)'\n\nbook = Book('Signals', 1)\nmember = Member('Rae')\nprint(member.borrow(book))\nprint(member.borrow(book))\nprint(member.report())\nprint(member.return_one(book))\nprint(book.available())",
+              "task": "Create the book with 2 copies and add a second member.borrow(book) call before the report.",
+              "hints": [
+                "Change the 1 in Book('Signals', 1) to 2.",
+                "Each successful borrow adds one entry to the member's titles dictionary."
+              ],
+              "expectedOutput": "Rae has 1 loan(s)",
+              "editorRows": 24,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "oop-l6-b5",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Member should subtract copies from Book directly.", "correction": "Book owns its copies and exposes lend and restore, so the rule stays with the data it protects." },
+                { "claim": "A failed borrow should still add a title to the member record.", "correction": "The record changes only after lend succeeds, otherwise the two objects disagree." },
+                { "claim": "Returning a book is safe even if the member never borrowed it.", "correction": "return_one checks the member's own title count before restoring a copy." }
+              ]
+            },
+            {
+              "id": "oop-l6-b6",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "oop-l6-q1",
+                  "question": "Why does Member.borrow call book.lend() before changing its own titles dictionary?",
+                  "options": [
+                    "To make the book class larger",
+                    "So the member records a loan only when a copy is actually available",
+                    "Because dictionaries cannot be changed directly",
+                    "To hide the member name"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The book owns the copies, so its lend method decides availability. The member updates its record only after success.",
+                  "hints": [
+                    "Ask which class owns the copy count.",
+                    "Both objects must agree after every operation."
+                  ],
+                  "misconceptions": {
+                    "0": "Class size is not a design goal.",
+                    "2": "The playground updates dictionaries throughout.",
+                    "3": "The name is independent of the loan rule."
+                  },
+                  "assesses": ["oop-l6-obj1", "oop-l6-obj2", "oop-l6-obj3"],
+                  "secondTier": "Explain what would go wrong if the dictionary were updated before lend was called.",
+                  "cognitiveLevel": "engineering-judgement"
+                },
+                {
+                  "id": "oop-l6-q2",
+                  "question": "With one copy and two borrow requests, what does the starter program print for the second request?",
+                  "options": ["True", "False", "1", "Rae has 0 loan(s)"],
+                  "correctIndex": 1,
+                  "explanation": "The first request takes the only copy, so lend returns False for the second request.",
+                  "hints": [
+                    "Trace the copy count after the first borrow.",
+                    "A successful lend returns True; a failed one returns False."
+                  ],
+                  "misconceptions": {
+                    "0": "That is the result of the first request.",
+                    "2": "The borrow method does not print a count.",
+                    "3": "The member has one loan, but that is printed on a later line."
+                  },
+                  "assesses": ["oop-l6-obj1", "oop-l6-obj2", "oop-l6-obj3"],
+                  "secondTier": "Predict all five printed lines and explain the order.",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "id": "oop-l6-b7",
+              "type": "openResponse",
+              "heading": "Justify the design",
+              "prompt": "Explain how the Book and Member classes divide responsibility and prove that the loan rules still hold after a successful borrow and a successful return.",
+              "assesses": ["oop-l6-obj1", "oop-l6-obj2", "oop-l6-obj3"],
+              "criteria": [
+                "States that Book owns titles and copies while Member owns the title loan record.",
+                "Explains that borrow updates the member record only when lend returns True.",
+                "Explains that return_one checks the member count before calling restore on the book.",
+                "Traces a one-copy example to show that copies and loan counts agree after each operation."
+              ],
+              "minWords": 85
+            },
+            {
+              "id": "oop-l6-b8",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Requirements map to classes through nouns and rules.",
+                "The class that owns data should also enforce its invariants.",
+                "Borrow and return succeed only when both objects can agree on the state."
+              ],
+              "nextSteps": [
+                "Add a second member and check that the book copy count stays consistent.",
+                "Extend the model with a due date field and a rule for late returns."
+              ]
+            },
+            {
+              "id": "oop-l6-b9",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["oop-l6-obj1"], "evidenceType": "knowledge", "note": "Mapped loan requirements to classes and responsibilities." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["oop-l6-obj2", "oop-l6-obj3"], "evidenceType": "simulated", "note": "Implemented borrowing and returning in the playground and justified the object boundaries." }
+              ]
+            },
+            {
+              "id": "oop-l6-b10",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "EXT-PYTHON-TUTORIAL",
+                  "title": "The Python Tutorial (Python 3.15 documentation)",
+                  "url": "https://docs.python.org/3/tutorial/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Classes, instance fields, dictionaries and data structures used in the capstone."
+                },
+                {
+                  "id": "EXT-ORACLE-JAVA-OOP",
+                  "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+                  "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Object state and behaviour terminology used when dividing responsibilities."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Object boundaries should match the data and rules they protect", "Invariants are checked at each state change"],
+            "educationalModels": ["Book with a whole-number copy count", "Member with a dictionary of title counts"],
+            "illustrativeData": ["The title Signals and the name Rae are invented teaching data"],
+            "manufacturerData": []
+          }
+        }
+      ]
+    }
+  ]
+}

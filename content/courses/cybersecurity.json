@@ -1,0 +1,204 @@
+{
+  "id": "cybersecurity",
+  "title": "Cybersecurity",
+  "description": "A practice-first introduction to defence for small applications: threat modelling, injection-safe string handling, safe DOM sinks, password storage, access control, configuration hygiene and a guided security review. All labs use synthetic local data in the browser.",
+  "difficulty": "beginner",
+  "outcomes": [
+    "Classify threats to a small app with STRIDE and explain risk as likelihood and impact",
+    "Explain why concatenated untrusted input is unsafe and name parameterised queries as the fix",
+    "Compare innerHTML with textContent and choose a safe DOM sink for plain text",
+    "Describe salted hashing conceptually and state why production needs a vetted password-hashing library",
+    "Implement role and ownership checks and explain why IDOR needs server-side authorisation",
+    "Audit synthetic configuration for secrets, debug flags, headers and dependency hygiene",
+    "Produce a short security review with findings, evidence and a justified priority"
+  ],
+  "prerequisites": [
+    "Basic Python: print, variables, functions, lists and dictionaries",
+    "Basic HTML and JavaScript: elements, variables, events and the DOM"
+  ],
+  "estimatedHours": 3,
+  "modules": [
+    {
+      "id": "cy-m1",
+      "title": "Module 1 - Risk and Threat Modelling",
+      "description": "Name what matters, classify plausible threats and choose a first mitigation.",
+      "lessons": [
+        {
+          "id": "cy-l1",
+          "title": "Risk and Threat Modelling with STRIDE",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Describe risk as a combination of likelihood and impact",
+            "Classify a threat using the six STRIDE categories",
+            "Prioritise one mitigation with a short justification"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 30,
+          "contentRef": "cybersecurity-cy-l1"
+        }
+      ]
+    },
+    {
+      "id": "cy-m2",
+      "title": "Module 2 - Injection and Input Validation",
+      "description": "See how concatenation changes a query's meaning and why parameter binding is the real fix.",
+      "lessons": [
+        {
+          "id": "cy-l2",
+          "title": "Injection and Safe Input Handling",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Explain why concatenated untrusted input changes a query's meaning",
+            "Describe parameterised queries as the real fix",
+            "Identify validation as a defence, not a replacement for binding"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 30,
+          "contentRef": "cybersecurity-cy-l2"
+        }
+      ]
+    },
+    {
+      "id": "cy-m3",
+      "title": "Module 3 - XSS and Safe DOM Sinks",
+      "description": "Watch a sandboxed preview parse markup in one sink and display it literally in another.",
+      "lessons": [
+        {
+          "id": "cy-l3",
+          "title": "XSS and Safe DOM Sinks",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Describe XSS as untrusted data becoming page code",
+            "Compare innerHTML and textContent in a sandboxed preview",
+            "Choose textContent for plain text and explain the trade-off"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 30,
+          "contentRef": "cybersecurity-cy-l3"
+        }
+      ]
+    },
+    {
+      "id": "cy-m4",
+      "title": "Module 4 - Authentication and Password Storage",
+      "description": "Store a verifier, use a salt to separate identical inputs, and know when a vetted library is required.",
+      "lessons": [
+        {
+          "id": "cy-l4",
+          "title": "Authentication and Password Storage",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Explain why plaintext password storage is unacceptable",
+            "Describe salted hashing conceptually using a deterministic classroom mix",
+            "State why production needs a vetted password-hashing library"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 30,
+          "contentRef": "cybersecurity-cy-l4"
+        }
+      ]
+    },
+    {
+      "id": "cy-m5",
+      "title": "Module 5 - Access Control and IDOR",
+      "description": "Check role and ownership on every request instead of relying on an obscure identifier.",
+      "lessons": [
+        {
+          "id": "cy-l5",
+          "title": "Access Control and IDOR",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Describe IDOR as an object reference checked without authorisation",
+            "Implement a role-and-owner check in the playground",
+            "Explain why hiding an identifier is not access control"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 30,
+          "contentRef": "cybersecurity-cy-l5"
+        }
+      ]
+    },
+    {
+      "id": "cy-m6",
+      "title": "Module 6 - Secrets, Headers and Dependency Hygiene",
+      "description": "Audit synthetic configuration and choose defaults that reduce avoidable exposure.",
+      "lessons": [
+        {
+          "id": "cy-l6",
+          "title": "Secrets, Headers and Dependency Hygiene",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Identify a hardcoded secret in a local config dictionary",
+            "Explain why debug mode and stale dependencies add risk",
+            "Describe safe defaults for configuration review"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 30,
+          "contentRef": "cybersecurity-cy-l6"
+        }
+      ]
+    },
+    {
+      "id": "cy-m7",
+      "title": "Module 7 - Capstone Security Review",
+      "description": "Bring the controls together in a short, evidence-led review with a justified priority.",
+      "lessons": [
+        {
+          "id": "cy-l7",
+          "title": "Capstone: Security Review of a Sample App",
+          "type": "lesson",
+          "content": "",
+          "outcomes": [
+            "Review a synthetic feature list for injection, XSS, authentication and access-control risks",
+            "Map findings to STRIDE and OWASP categories",
+            "Propose fixes with a short evidence-based justification"
+          ],
+          "knowledgeChecks": [],
+          "estimatedMinutes": 45,
+          "contentRef": "cybersecurity-cy-l7"
+        }
+      ]
+    }
+  ],
+  "reviewer": "unreviewed",
+  "reviewDate": "2026-11-12",
+  "reviewVersion": "1.0.0",
+  "technicalReferences": [
+    "OWASP Foundation: OWASP Top 10 - https://owasp.org/www-project-top-ten/",
+    "OWASP Cheat Sheet Series: Cross Site Scripting Prevention Cheat Sheet - https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+    "OWASP Cheat Sheet Series: Password Storage Cheat Sheet - https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+    "NIST: Cybersecurity Framework 2.0 - https://www.nist.gov/cyberframework",
+    "PortSwigger: Web Security Academy - https://portswigger.net/web-security"
+  ],
+  "limitationNotice": "Teaching subset runs locally in the browser; no third-party tools, accounts or network access are required. All labs use synthetic local data, never real credentials or external targets. The Python playground omits imports and cryptographic libraries; the classroom mixing function is a concept demo only.",
+  "vector": {
+    "level": 1,
+    "strand": "Computer Science - Security",
+    "blueprintModules": [],
+    "deliveryTier": "Tier 0 - Conceptual simulator",
+    "licensingCategory": "A - reusable",
+    "jurisdictionNote": "Original Vector Academy authored content with cited open references; no jurisdiction-specific statutory advice.",
+    "competencyIds": [
+      "CS-GENERAL",
+      "CS-PRACTICE"
+    ],
+    "sourceDocuments": [
+      {
+        "documentId": "DOC-CS-CYBER",
+        "filename": "research/external/cs-cyber-source-notes.md",
+        "subject": "Computer Science",
+        "sha256": "bc10a2e71713efab4dde17bf2f8606feb9e34b1734b35d77489a1e2453bed709",
+        "pages": [],
+        "usage": "reference",
+        "verified": "full-text-verified",
+        "access": "open"
+      }
+    ]
+  }
+}

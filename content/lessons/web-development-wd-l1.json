@@ -1,0 +1,323 @@
+{
+  "id": "web-development-wd-l1",
+  "courseId": "web-development",
+  "moduleId": "wd-m1",
+  "title": "HTML document structure",
+  "subtitle": "Headings, paragraphs and elements that describe purpose",
+  "estimatedMinutes": 20,
+  "prerequisites": [
+    "Basic browser use: opening a page and editing text"
+  ],
+  "objectives": [
+    {
+      "id": "wd-l1-obj1",
+      "statement": "Identify what doctype, html, head and body each contribute to a document.",
+      "kind": "know"
+    },
+    {
+      "id": "wd-l1-obj2",
+      "statement": "Write one main heading and supporting headings with paragraphs underneath.",
+      "kind": "do"
+    },
+    {
+      "id": "wd-l1-obj3",
+      "statement": "Choose header, main, section and footer for a simple teaching page.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "wd-l1-explanation",
+      "type": "explanation",
+      "heading": "A page is a small tree of elements",
+      "paragraphs": [
+        "An HTML document starts with a doctype, which tells the browser to use standards mode. The html element is the root, head carries metadata such as the title, and body holds what the reader sees. The browser turns those nested tags into a tree.",
+        "Headings describe an outline, not a font size. Use one h1 for the page topic, then h2 elements for its main parts. A paragraph sits under a heading and holds a single idea, so the outline still makes sense if the styling disappears.",
+        "Semantic elements name a job. A header introduces the page, main holds the primary content, section groups a topic, and footer closes the page. Assistive technology and later maintainers use those names; a generic div says only that something is a box."
+      ],
+      "keyPoints": [
+        "Doctype selects standards mode; head holds metadata; body holds visible content.",
+        "One h1 names the page, and h2 elements divide it into topics.",
+        "Semantic elements describe purpose rather than appearance."
+      ]
+    },
+    {
+      "id": "wd-l1-terminology",
+      "type": "terminology",
+      "heading": "Terms for page structure",
+      "terms": [
+        {
+          "term": "Doctype",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The first line that tells the browser which HTML mode to use."
+        },
+        {
+          "term": "Root element",
+          "symbol": "html",
+          "unit": "-",
+          "meaning": "The element that contains head and body."
+        },
+        {
+          "term": "Metadata",
+          "symbol": "head",
+          "unit": "-",
+          "meaning": "Information about the page, such as its title, that is not shown as body content."
+        },
+        {
+          "term": "Semantic element",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An element whose name states the role of its content."
+        },
+        {
+          "term": "Heading hierarchy",
+          "symbol": "h1 to h6",
+          "unit": "-",
+          "meaning": "The ordered levels that form the page outline."
+        }
+      ]
+    },
+    {
+      "id": "wd-l1-worked",
+      "type": "workedExample",
+      "heading": "From notes to a document skeleton",
+      "given": [
+        {
+          "label": "Page topic",
+          "value": "Study notes"
+        },
+        {
+          "label": "Content parts",
+          "value": "One topic and one closing note"
+        }
+      ],
+      "unknown": "The element structure of the page",
+      "method": [
+        "Start with a doctype and an html element that declares lang='en'.",
+        "Put a title inside head so the tab has a useful label.",
+        "Place a header with one h1 in body.",
+        "Add main with one section for the topic, then a footer for the closing note."
+      ],
+      "result": "1 page with 1 h1, 1 section in main and 1 footer",
+      "unitCheck": "These are element counts, not physical units.",
+      "assumptions": [
+        "This is a teaching page with a single topic."
+      ],
+      "limitations": [
+        "A production page may also need navigation and links, which are introduced later."
+      ]
+    },
+    {
+      "id": "wd-l1-code",
+      "type": "codePlayground",
+      "heading": "Build the outline",
+      "prompt": "Run the document skeleton, then add one more topic section inside main.",
+      "language": "web",
+      "starterHtml": "<!doctype html>\n<html lang='en'>\n<head>\n  <meta charset='utf-8'>\n  <title>My study page</title>\n</head>\n<body>\n  <header>\n    <h1>Study notes</h1>\n  </header>\n  <main>\n    <section>\n      <h2>Today's topic</h2>\n      <p>HTML gives each part of the page a role.</p>\n    </section>\n  </main>\n  <footer>\n    <p>Built in the Vector playground.</p>\n  </footer>\n</body>\n</html>",
+      "starterCss": "",
+      "starterJavaScript": "",
+      "task": "Add a second section inside main with an h2 heading and one paragraph.",
+      "hints": [
+        "Find the main element; the new section belongs between its opening and closing tags.",
+        "Use an h2 for the new topic and put a short p element underneath it."
+      ],
+      "editorRows": 14,
+      "showPreview": true,
+      "showConsole": false
+    },
+    {
+      "id": "wd-l1-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Choose h1 because the text should be largest.",
+          "correction": "Choose the heading level from the outline. CSS controls size separately."
+        },
+        {
+          "claim": "The head element holds the banner at the top of the page.",
+          "correction": "Head holds metadata. The visible banner belongs in body, usually inside header."
+        },
+        {
+          "claim": "A section and a div are interchangeable names for a box.",
+          "correction": "A section says the content is a themed group; a div carries no meaning about the content."
+        }
+      ]
+    },
+    {
+      "id": "wd-l1-questions",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "wd-l1-q1",
+          "question": "Which edit makes a simple page easier to navigate with a screen reader?",
+          "options": [
+            "Replace each h2 with a paragraph that has large text",
+            "Put the page title in head and use one h1 with h2 subtopics in main",
+            "Use several h1 elements so every topic is equally prominent",
+            "Move the main content into head so it appears first in the file"
+          ],
+          "correctIndex": 1,
+          "explanation": "A single h1 names the page and h2 elements form its outline. Metadata stays in head, while content stays in body.",
+          "hints": [
+            "Think about the outline a reader hears when headings are listed.",
+            "Only one element should name the whole page, and head is not for visible content."
+          ],
+          "misconceptions": {
+            "0": "Large text is a styling choice; it does not create a heading in the outline.",
+            "2": "Several h1 elements flatten the outline instead of grouping topics under a page title.",
+            "3": "Head is metadata. Screen readers expect the main content in body."
+          },
+          "assesses": [
+            "wd-l1-obj1",
+            "wd-l1-obj2",
+            "wd-l1-obj3"
+          ],
+          "secondTier": "Explain what a reader loses when every topic is promoted to h1.",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "wd-l1-open",
+      "type": "openResponse",
+      "heading": "Explain the structure",
+      "prompt": "Explain how doctype, head and body work together, then describe how you would structure a short article with one main heading and two subtopics.",
+      "assesses": [
+        "wd-l1-obj1",
+        "wd-l1-obj2",
+        "wd-l1-obj3"
+      ],
+      "criteria": [
+        "States that doctype selects standards mode and that html is the root.",
+        "Explains that head holds metadata such as the title while body holds visible content.",
+        "Uses one h1 for the article and an h2 for each subtopic, with paragraphs beneath.",
+        "Names at least one semantic element and says what job it gives the content."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "wd-l1-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Doctype, html, head and body set up every page.",
+        "One h1 plus h2 subtopics gives a usable outline.",
+        "Semantic elements state the role of content, not its size or colour."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 2 to add links, images and labelled inputs.",
+        "Open a page you use often and list its heading levels."
+      ]
+    },
+    {
+      "id": "wd-l1-evidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "wd-l1-obj1",
+            "wd-l1-obj2",
+            "wd-l1-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Edited a document skeleton and added a semantic section in the web playground."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "wd-l1-obj2",
+            "wd-l1-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Justified heading hierarchy and semantic element choice in the open response."
+        }
+      ]
+    },
+    {
+      "id": "wd-l1-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-MDN-LEARN",
+          "title": "Learn web development",
+          "author": "MDN Web Docs (Mozilla)",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Structured HTML learning sequence and edit-and-run practice pattern."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-W3SCHOOLS-TRYIT",
+          "title": "HTML Introduction / Tryit editor",
+          "author": "W3Schools",
+          "url": "https://www.w3schools.com/html/html_intro.asp",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Interaction pattern only: short explanation, editable example and visible result. No text was copied."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-MDN-LEARN",
+      "title": "Learn web development",
+      "author": "MDN Web Docs (Mozilla)",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Structured HTML learning sequence and edit-and-run practice pattern."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-W3SCHOOLS-TRYIT",
+      "title": "HTML Introduction / Tryit editor",
+      "author": "W3Schools",
+      "url": "https://www.w3schools.com/html/html_intro.asp",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Interaction pattern only: short explanation, editable example and visible result. No text was copied."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "wd-l1",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Web Development strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "HTML documents are parsed into a tree of elements",
+      "Metadata belongs in head and visible content in body",
+      "Semantic elements describe the role of content"
+    ],
+    "educationalModels": [
+      "A single-page teaching document with header, main and footer"
+    ],
+    "illustrativeData": [
+      "The study-page example is a teaching illustration"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

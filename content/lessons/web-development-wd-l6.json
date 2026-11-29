@@ -1,0 +1,326 @@
+{
+  "id": "web-development-wd-l6",
+  "courseId": "web-development",
+  "moduleId": "wd-m6",
+  "title": "Events and form validation",
+  "subtitle": "addEventListener, preventDefault and clear feedback",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "wd-l5 JavaScript and the DOM"
+  ],
+  "objectives": [
+    {
+      "id": "wd-l6-obj1",
+      "statement": "Explain how addEventListener connects a handler function to an event.",
+      "kind": "know"
+    },
+    {
+      "id": "wd-l6-obj2",
+      "statement": "Call preventDefault so a form submission does not reload the page.",
+      "kind": "do"
+    },
+    {
+      "id": "wd-l6-obj3",
+      "statement": "Validate an input value and report success or error with textContent and state classes.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "wd-l6-explanation",
+      "type": "explanation",
+      "heading": "Respond without leaving the page",
+      "paragraphs": [
+        "An event is something the browser notices, such as a click or a form submission. addEventListener takes the event name and a function. When the event happens, the browser calls that function with an event object that describes what occurred.",
+        "A form's default submit action would navigate or reload. Calling event.preventDefault() inside the handler stops that default action, so the script can keep the page and show a result. This does not stop the handler itself; the rest of the function still runs.",
+        "Validation is a decision followed by feedback. Read the field's value, test it, then write a message with textContent. Swap state classes so CSS can colour success and error messages. The playground uses a local check only; a real service would repeat validation on the server before trusting the value."
+      ],
+      "keyPoints": [
+        "addEventListener binds a handler function to a named event.",
+        "preventDefault stops the browser's normal submit navigation.",
+        "Validation feedback should be written with textContent and a state class."
+      ]
+    },
+    {
+      "id": "wd-l6-terminology",
+      "type": "terminology",
+      "heading": "Event terms",
+      "terms": [
+        {
+          "term": "Event",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An action the browser reports, such as submit or click."
+        },
+        {
+          "term": "Event listener",
+          "symbol": "addEventListener",
+          "unit": "-",
+          "meaning": "A function registered to run when a named event occurs."
+        },
+        {
+          "term": "Default action",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "What the browser would normally do, such as navigating after submit."
+        },
+        {
+          "term": "Prevent default",
+          "symbol": "preventDefault",
+          "unit": "-",
+          "meaning": "A call that cancels the default action while the handler continues."
+        },
+        {
+          "term": "Validation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A test of a value followed by a clear pass or fail message."
+        }
+      ]
+    },
+    {
+      "id": "wd-l6-worked",
+      "type": "workedExample",
+      "heading": "Validate a starter value",
+      "given": [
+        {
+          "label": "Input value",
+          "value": "a@b.com"
+        },
+        {
+          "label": "Test",
+          "value": "value includes @"
+        },
+        {
+          "label": "Event",
+          "value": "submit"
+        }
+      ],
+      "unknown": "The message written to the result paragraph",
+      "method": [
+        "Register a submit listener on the form.",
+        "Call event.preventDefault() so the page stays in place.",
+        "The test is true, so write 'Looks valid: a@b.com' with textContent and add an ok class."
+      ],
+      "result": "1 message reads Looks valid: a@b.com with 1 ok class",
+      "unitCheck": "These are message and class counts, not physical units.",
+      "assumptions": [
+        "The starter value is valid before the learner edits it."
+      ],
+      "limitations": [
+        "This check only looks for a character; a production validator needs stronger rules and server-side checks."
+      ]
+    },
+    {
+      "id": "wd-l6-code",
+      "type": "codePlayground",
+      "heading": "Validate the field",
+      "prompt": "Run the form handler, then tighten the validation rule.",
+      "language": "javascript",
+      "starterJavaScript": "const style = document.createElement('style');\nstyle.textContent = 'form { padding: 12px; border: 1px solid #cbd5e0; } label { display: block; } input { display: block; margin: 6px 0; padding: 6px; } button { padding: 6px 10px; } .ok { color: #2f8553; } .error { color: #c53030; }';\ndocument.head.appendChild(style);\n\nconst form = document.createElement('form');\nconst label = document.createElement('label');\nlabel.textContent = 'Email address';\nlabel.htmlFor = 'email';\nconst input = document.createElement('input');\ninput.id = 'email';\ninput.type = 'text';\ninput.value = 'a@b.com';\nconst button = document.createElement('button');\nbutton.type = 'submit';\nbutton.textContent = 'Check';\nconst message = document.createElement('p');\nmessage.id = 'message';\nform.appendChild(label);\nform.appendChild(input);\nform.appendChild(button);\nform.appendChild(message);\ndocument.body.appendChild(form);\n\nform.addEventListener('submit', function (event) {\n  event.preventDefault();\n  const field = document.querySelector('#email');\n  const output = document.querySelector('#message');\n  if (field.value.includes('@')) {\n    output.textContent = 'Looks valid: ' + field.value;\n    output.classList.remove('error');\n    output.classList.add('ok');\n  } else {\n    output.textContent = 'Enter an address with @';\n    output.classList.remove('ok');\n    output.classList.add('error');\n  }\n  console.log(output.textContent);\n});",
+      "task": "Change the condition so the value must also contain a dot, using &&, then run. The starter value should still pass.",
+      "hints": [
+        "The current test is field.value.includes('@').",
+        "Combine two boolean tests with && so both must be true."
+      ],
+      "expectedOutput": "Looks valid: a@b.com",
+      "editorRows": 22,
+      "showPreview": true,
+      "showConsole": true
+    },
+    {
+      "id": "wd-l6-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "preventDefault stops the listener from running.",
+          "correction": "It cancels the browser's default action. The remaining code in the handler still executes."
+        },
+        {
+          "claim": "Client-side validation means the server can trust the value.",
+          "correction": "Client-side checks give fast feedback but can be bypassed. A service must validate again before using the value."
+        },
+        {
+          "claim": "An error message should be inserted as HTML so it can be styled.",
+          "correction": "Write the message with textContent and style a state class instead; that avoids parsing untrusted text as markup."
+        }
+      ]
+    },
+    {
+      "id": "wd-l6-questions",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "wd-l6-q1",
+          "question": "Why does the submit handler call event.preventDefault() before writing a message?",
+          "options": [
+            "To create the input element",
+            "To stop the browser's normal navigation so the page can show feedback",
+            "To make the form field required",
+            "To send the value to the console"
+          ],
+          "correctIndex": 1,
+          "explanation": "Without preventDefault, submitting the form would reload or navigate away before the script's feedback could be useful.",
+          "hints": [
+            "Think about what a form does when no script handles it.",
+            "The call cancels a browser action, not the handler itself."
+          ],
+          "misconceptions": {
+            "0": "The input is created earlier in the script, before the listener is registered.",
+            "2": "Required is an attribute, not an effect of this call.",
+            "3": "The console log is a separate statement after the validation decision."
+          },
+          "assesses": [
+            "wd-l6-obj1",
+            "wd-l6-obj2",
+            "wd-l6-obj3"
+          ],
+          "secondTier": "What would the user see if the handler wrote a message but forgot preventDefault?",
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "wd-l6-open",
+      "type": "openResponse",
+      "heading": "Explain the handler",
+      "prompt": "Explain how addEventListener, preventDefault and textContent combine to validate a form without leaving the page.",
+      "assesses": [
+        "wd-l6-obj1",
+        "wd-l6-obj2",
+        "wd-l6-obj3"
+      ],
+      "criteria": [
+        "States that addEventListener registers a function to run on the submit event.",
+        "Explains that preventDefault cancels navigation while the handler keeps running.",
+        "Describes reading the value, testing it and writing a message with textContent.",
+        "Mentions state classes for styling and notes that client-side checks are not a substitute for server checks."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "wd-l6-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "addEventListener connects a handler to a named event.",
+        "preventDefault cancels the form's normal navigation.",
+        "Validate, then write feedback with textContent and state classes."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 7 to combine all of these ideas in a profile page.",
+        "Add one more rule to a form you know and describe the feedback it gives."
+      ]
+    },
+    {
+      "id": "wd-l6-evidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "wd-l6-obj1",
+            "wd-l6-obj2",
+            "wd-l6-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Edited a submit handler and observed both validation branches in the JavaScript playground."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "wd-l6-obj2",
+            "wd-l6-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained default-action cancellation and safe feedback in the open response."
+        }
+      ]
+    },
+    {
+      "id": "wd-l6-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-MDN-LEARN",
+          "title": "Learn web development",
+          "author": "MDN Web Docs (Mozilla)",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Structured JavaScript learning sequence and edit-and-run practice pattern."
+        },
+        {
+          "verified": "title-verified",
+          "id": "EXT-MDN-JS-GUIDE",
+          "title": "JavaScript Guide: control flow, loops, working with objects, using classes",
+          "author": "MDN Web Docs",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Topic reference for JavaScript language features linked from the retrieved MDN Learn page."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-MDN-LEARN",
+      "title": "Learn web development",
+      "author": "MDN Web Docs (Mozilla)",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Structured JavaScript learning sequence and edit-and-run practice pattern."
+    },
+    {
+      "verified": "title-verified",
+      "id": "EXT-MDN-JS-GUIDE",
+      "title": "JavaScript Guide: control flow, loops, working with objects, using classes",
+      "author": "MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Topic reference for JavaScript language features linked from the retrieved MDN Learn page."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "wd-l6",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Web Development strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Events notify scripts of browser actions",
+      "Default actions can be cancelled inside a handler",
+      "Validation feedback should be explicit and safe to display"
+    ],
+    "educationalModels": [
+      "A form with a local character check",
+      "Console output that mirrors the visible message"
+    ],
+    "illustrativeData": [
+      "The address a@b.com is a teaching value, not a real account"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

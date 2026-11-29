@@ -87,6 +87,7 @@ function stepLabel(type: string): string {
     workedExample: "Worked example",
     guidedCalculation: "Guided calculation",
     questionSet: "Knowledge check",
+    codePlayground: "Code playground",
     openResponse: "Applied problem",
     practical: "Practical activity",
     misconceptions: "Misconceptions",

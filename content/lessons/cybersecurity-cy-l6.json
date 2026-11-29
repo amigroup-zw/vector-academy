@@ -1,0 +1,413 @@
+{
+  "id": "cybersecurity-cy-l6",
+  "courseId": "cybersecurity",
+  "moduleId": "cy-m6",
+  "title": "Secrets, Headers and Dependency Hygiene",
+  "subtitle": "A local config audit with placeholder values and safe defaults",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "cy-l5 Authorisation basics",
+    "Python lists and dictionaries"
+  ],
+  "objectives": [
+    {
+      "id": "cy-l6-obj1",
+      "statement": "Define a secret and explain why it should not live in source code.",
+      "kind": "know"
+    },
+    {
+      "id": "cy-l6-obj2",
+      "statement": "Audit a synthetic config dictionary and list the findings.",
+      "kind": "do"
+    },
+    {
+      "id": "cy-l6-obj3",
+      "statement": "State two safe defaults for headers and dependency updates.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "cy-l6-b01",
+      "type": "explanation",
+      "heading": "Small defaults, large effect",
+      "paragraphs": [
+        "A secret is a value that grants access, such as an API key. It belongs outside source code, supplied at run time from a protected store. The playground contains a visible placeholder only; there is no real credential anywhere in this lesson.",
+        "Debug mode is useful while learning but should be off in a deployed build, because it can reveal more than a user should see. Security headers such as Content-Security-Policy and X-Content-Type-Options add defence in depth when a primary check fails.",
+        "Dependencies also deserve attention: keep them current, review what you add and remove what you no longer use. No package manager or network call is used here; the audit runs over a local dictionary."
+      ],
+      "keyPoints": [
+        "Secrets are supplied at run time, not committed with code.",
+        "Debug off and useful headers are sensible deployed defaults.",
+        "Dependencies need review and timely updates."
+      ]
+    },
+    {
+      "id": "cy-l6-b02",
+      "type": "terminology",
+      "heading": "Working terms",
+      "terms": [
+        {
+          "term": "Secret",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A value that grants access and must not be published in source."
+        },
+        {
+          "term": "Configuration",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Settings supplied to an app at run time."
+        },
+        {
+          "term": "Debug flag",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A setting that enables verbose developer behaviour."
+        },
+        {
+          "term": "Security header",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A response header that adds a browser-side defence."
+        },
+        {
+          "term": "Dependency",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "External code an app relies on."
+        }
+      ]
+    },
+    {
+      "id": "cy-l6-b03",
+      "type": "workedExample",
+      "heading": "Audit one dictionary",
+      "given": [
+        {
+          "label": "Config keys",
+          "value": "debug, api_key, headers"
+        },
+        {
+          "label": "Debug value",
+          "value": "on"
+        },
+        {
+          "label": "Header list",
+          "value": "X-Content-Type-Options only"
+        }
+      ],
+      "unknown": "The number of findings",
+      "method": [
+        "The key api_key matches the secret-name list.",
+        "The debug value is on, so it is a finding.",
+        "One recommended header is absent from the header list."
+      ],
+      "result": "3 findings from 3 config keys in this teaching case",
+      "unitCheck": "Findings are counted separately from keys; a key can trigger more than one check.",
+      "assumptions": [
+        "The api_key value is a placeholder with no access to anything."
+      ],
+      "limitations": [
+        "A real audit also checks the deployment context and current dependency advisories."
+      ]
+    },
+    {
+      "id": "cy-l6-b05",
+      "type": "codePlayground",
+      "heading": "Audit a synthetic config",
+      "prompt": "Run the starter to list findings from a local config dictionary. All values are placeholders and nothing is sent anywhere.",
+      "language": "python",
+      "starterPython": "config = {\"debug\": \"on\", \"api_key\": \"PLACEHOLDER-only\", \"headers\": [\"X-Content-Type-Options\"]}\nsecret_names = [\"api_key\", \"password\", \"token\"]\nrecommended = [\"Content-Security-Policy\", \"X-Content-Type-Options\"]\n\ndef audit(settings):\n    findings = []\n    for key in settings:\n        if key in secret_names:\n            findings.append(\"secret in config: \" + key)\n    if settings.get(\"debug\") == \"on\":\n        findings.append(\"debug is on\")\n    for header in recommended:\n        if settings[\"headers\"].count(header) == 0:\n            findings.append(\"missing header: \" + header)\n    return findings\n\nfor finding in audit(config):\n    print(finding)\n",
+      "task": "Change debug to off and add the missing header to the headers list, then run the code again.",
+      "hints": [
+        "The missing header is named in the printed finding.",
+        "After both changes the audit should print one finding."
+      ],
+      "expectedOutput": "secret in config: api_key",
+      "editorRows": 18,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "cy-l6-b04",
+      "type": "scenario",
+      "heading": "A config file in a teaching repo",
+      "title": "Three keys to review",
+      "context": "The config is a Python dictionary with invented values. No real service, account or network is involved.",
+      "data": [
+        {
+          "label": "Debug",
+          "value": "on"
+        },
+        {
+          "label": "API key",
+          "value": "PLACEHOLDER-only"
+        },
+        {
+          "label": "Headers",
+          "value": "X-Content-Type-Options"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "cy-l6-sc1",
+          "prompt": "Define a secret and identify the key that looks like one.",
+          "assesses": [
+            "cy-l6-obj1"
+          ],
+          "guidance": [
+            "Think about what the value would grant in a real app."
+          ]
+        },
+        {
+          "id": "cy-l6-sc2",
+          "prompt": "Run the audit and write down each finding.",
+          "assesses": [
+            "cy-l6-obj2"
+          ],
+          "guidance": [
+            "Check secret names, debug state and the header list."
+          ]
+        },
+        {
+          "id": "cy-l6-sc3",
+          "prompt": "State one header default and one dependency default for a deployed app.",
+          "assesses": [
+            "cy-l6-obj3"
+          ],
+          "guidance": [
+            "Think about browser defences and timely updates."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cy-l6-b06",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A security header replaces safe code.",
+          "correction": "Headers are defence in depth. They reduce harm when another control fails but do not fix the underlying flaw."
+        },
+        {
+          "claim": "Debug mode is harmless after launch.",
+          "correction": "Verbose developer behaviour can expose details meant for maintainers, so deployed builds should keep it off."
+        },
+        {
+          "claim": "Dependencies can be forgotten once an app ships.",
+          "correction": "Dependencies change over time. Review additions and apply timely updates to known-good versions."
+        }
+      ]
+    },
+    {
+      "id": "cy-l6-b07",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cy-l6-q1",
+          "question": "Where should a real API key be supplied to an app?",
+          "options": [
+            "In a constant at the top of the source file",
+            "At run time from a protected configuration source",
+            "In a comment beside the code that uses it",
+            "In the page text so users can check it"
+          ],
+          "correctIndex": 1,
+          "explanation": "A secret should be supplied at run time from a protected source, never committed with code or shown to users.",
+          "hints": [
+            "Think about who can read the source file.",
+            "The playground only contains a placeholder."
+          ],
+          "misconceptions": {
+            "0": "Source files are widely readable and often published.",
+            "2": "A comment is still part of the source file.",
+            "3": "Page text is visible to every visitor."
+          },
+          "assesses": [
+            "cy-l6-obj1",
+            "cy-l6-obj2",
+            "cy-l6-obj3"
+          ],
+          "secondTier": "What should the audit do if a placeholder is replaced by a real-looking value?",
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "cy-l6-q2",
+          "question": "Which pair is a sensible deployed default?",
+          "options": [
+            "Debug on; no extra headers",
+            "Debug off; useful security headers set",
+            "Debug on; comments containing keys",
+            "Debug off; dependencies never updated"
+          ],
+          "correctIndex": 1,
+          "explanation": "Debug off limits unnecessary detail, and security headers add browser-side defence in depth. Dependencies still need timely updates.",
+          "hints": [
+            "One setting limits detail; one adds a browser defence.",
+            "Avoid options that ignore dependency care."
+          ],
+          "misconceptions": {
+            "0": "Debug on and no headers both increase avoidable exposure.",
+            "2": "Comments are not a safe place for keys.",
+            "3": "Dependency updates remain necessary even with debug off."
+          },
+          "assesses": [
+            "cy-l6-obj1",
+            "cy-l6-obj2",
+            "cy-l6-obj3"
+          ],
+          "secondTier": "Name two checks you would add to this audit for a real project.",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "cy-l6-b08",
+      "type": "openResponse",
+      "heading": "Write an audit note",
+      "prompt": "Audit the synthetic config and recommend safe defaults for secrets, headers and dependencies.",
+      "assesses": [
+        "cy-l6-obj1",
+        "cy-l6-obj2",
+        "cy-l6-obj3"
+      ],
+      "criteria": [
+        "Defines a secret and explains why it should not be committed with code.",
+        "Lists two findings produced by the playground audit.",
+        "Recommends debug off and at least one useful security header.",
+        "States that dependencies should be reviewed and kept current."
+      ],
+      "minWords": 75
+    },
+    {
+      "id": "cy-l6-b09",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Secrets come from run-time configuration, not source code.",
+        "Debug off and security headers are sensible defaults.",
+        "Dependencies need review and timely updates."
+      ],
+      "nextSteps": [
+        "Continue to lesson 7: the capstone security review.",
+        "Apply the audit function to a new synthetic config dictionary."
+      ]
+    },
+    {
+      "id": "cy-l6-b10",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "cy-l6-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Defined secrets and explained why source code is the wrong home for them."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "cy-l6-obj2",
+            "cy-l6-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Ran a local config audit and recommended defaults for headers and dependencies."
+        }
+      ]
+    },
+    {
+      "id": "cy-l6-b11",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "REF-OWASP-TOP10",
+          "author": "OWASP Foundation",
+          "title": "OWASP Top 10",
+          "publisher": "OWASP Foundation",
+          "url": "https://owasp.org/www-project-top-ten/",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Security misconfiguration as a standard web application risk category."
+        },
+        {
+          "verified": "retrieved",
+          "id": "REF-NIST-CSF",
+          "author": "National Institute of Standards and Technology (NIST)",
+          "title": "Cybersecurity Framework (CSF 2.0)",
+          "publisher": "NIST",
+          "url": "https://www.nist.gov/cyberframework",
+          "accessed": "2026-11-29",
+          "sourceType": "standard",
+          "access": "open",
+          "supports": "Risk-based framing for configuration and improvement decisions."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "REF-OWASP-TOP10",
+      "author": "OWASP Foundation",
+      "title": "OWASP Top 10",
+      "publisher": "OWASP Foundation",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Security misconfiguration as a standard web application risk category."
+    },
+    {
+      "verified": "retrieved",
+      "id": "REF-NIST-CSF",
+      "author": "National Institute of Standards and Technology (NIST)",
+      "title": "Cybersecurity Framework (CSF 2.0)",
+      "publisher": "NIST",
+      "url": "https://www.nist.gov/cyberframework",
+      "accessed": "2026-11-29",
+      "sourceType": "standard",
+      "access": "open",
+      "supports": "Risk-based framing for configuration and improvement decisions."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cy-l6",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Security strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Secrets belong outside source code",
+      "Security headers and current dependencies reduce avoidable exposure"
+    ],
+    "educationalModels": [
+      "Local dictionary audit with placeholder values",
+      "No network calls or package manager access"
+    ],
+    "illustrativeData": [
+      "All config values and header lists are synthetic"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

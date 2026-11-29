@@ -10,13 +10,20 @@ import {
   operatingPointParams,
   maximumPowerPoint,
 } from "../../engine/pv";
-import type { ContentBlock, LessonContentDocument } from "../../schemas/content";
+import type { CodePlaygroundBlock, ContentBlock, LessonContentDocument } from "../../schemas/content";
 import { virtualLabs } from "../data/program";
 import { canSee } from "../data/visibility";
 import { renderCircuitBlock, activateCircuitBlock } from "./circuitBlock";
 import { renderSchematic, activateSchematic } from "./schematic";
 import { pvFigureSvg } from "./pvFigures";
 import { typesetDisplay, typesetInline, asciiToLatex, richText } from "./math";
+import {
+  buildWebSrcDoc,
+  filesForBlock,
+  PLAYGROUND_MESSAGE_SOURCE,
+  runInterpreter,
+} from "./codePlaygroundRunner";
+import type { ConsoleLine, PlaygroundFiles } from "./codePlaygroundRunner";
 
 /**
  * Resolves a laboratory identifier to the route that opens it.
@@ -38,6 +45,13 @@ type QuestionSetBlock = Extract<ContentBlock, { type: "questionSet" }>;
 type OpenResponseBlock = Extract<ContentBlock, { type: "openResponse" }>;
 type ScenarioBlock = Extract<ContentBlock, { type: "scenario" }>;
 type SchematicBlock = Extract<ContentBlock, { type: "schematic" }>;
+
+const PLAYGROUND_LANGUAGE_LABELS: Record<string, string> = {
+  web: "HTML · CSS · JavaScript",
+  javascript: "JavaScript",
+  python: "Python",
+  java: "Java",
+};
 
 export interface LessonBlockHandlers {
   /** Called when an assessment demonstrates one or more learning objectives. */
@@ -1303,6 +1317,82 @@ function renderCompetencyEvidence(block: Extract<ContentBlock, { type: "competen
   </section>`;
 }
 
+/**
+ * A W3Schools-style practice editor: short instruction, editable starter code,
+ * Run/Reset controls and an immediate preview or console. Learner code never
+ * enters this document; the browser languages run in a sandboxed iframe and
+ * the other languages use the teaching interpreters.
+ */
+function renderCodePlayground(block: CodePlaygroundBlock): string {
+  const language = block.language;
+  const rows = Math.min(30, Math.max(4, block.editorRows));
+  const editor = (key: string, label: string, value: string): string => `
+    <label class="code-playground__field">
+      <span>${escapeText(label)}</span>
+      <textarea class="textarea code-playground__editor" data-cp-editor="${escapeText(block.id)}-${key}"
+        rows="${rows}" spellcheck="false" autocapitalize="off" autocomplete="off">${escapeText(value)}</textarea>
+    </label>`;
+
+  const editors =
+    language === "web"
+      ? [
+          editor("html", "HTML", block.starterHtml),
+          editor("css", "CSS", block.starterCss),
+          editor("javascript", "JavaScript", block.starterJavaScript),
+        ].join("")
+      : language === "javascript"
+        ? editor("javascript", "JavaScript", block.starterJavaScript)
+        : language === "python"
+          ? editor("python", "Python", block.starterPython)
+          : editor("java", "Java", block.starterJava);
+
+  const wantsPreview = block.showPreview && (language === "web" || language === "javascript");
+  const preview = wantsPreview
+    ? `<div class="code-playground__preview-wrap">
+        <span class="code-playground__output-label">Result</span>
+        <iframe class="code-playground__preview" data-cp-preview="${escapeText(block.id)}"
+          title="Result of ${escapeText(block.heading ?? "code playground")}"
+          sandbox="allow-scripts"></iframe>
+      </div>`
+    : "";
+  const consolePanel = block.showConsole
+    ? `<div class="code-playground__console-wrap">
+        <span class="code-playground__output-label">Console</span>
+        <pre class="code-playground__console" data-cp-console="${escapeText(block.id)}" aria-live="polite"></pre>
+      </div>`
+    : "";
+
+  const hintButtons = block.hints.length
+    ? `<button type="button" class="btn btn-secondary btn-small" data-cp-hint="${escapeText(block.id)}">Hint</button>`
+    : "";
+  const checkButton = block.expectedOutput
+    ? `<button type="button" class="btn btn-secondary btn-small" data-cp-check="${escapeText(block.id)}">Check result</button>`
+    : "";
+
+  return `<section class="lesson-section" data-block="${escapeText(block.id)}">
+    <div class="lesson-section-head">
+      <span class="eyebrow">Code playground · ${escapeText(PLAYGROUND_LANGUAGE_LABELS[language] ?? language)}</span>
+      ${block.heading ? `<h3>${escapeText(block.heading)}</h3>` : ""}
+    </div>
+    <p>${escapeText(block.prompt)}</p>
+    ${block.task ? `<p class="lesson-note"><strong>Try this:</strong> ${escapeText(block.task)}</p>` : ""}
+    <div class="code-playground" data-code-playground="${escapeText(block.id)}" data-language="${escapeText(language)}">
+      <div class="code-playground__toolbar">
+        <button type="button" class="btn btn-small" data-cp-run="${escapeText(block.id)}">▶ Run</button>
+        <button type="button" class="btn btn-secondary btn-small" data-cp-reset="${escapeText(block.id)}">Reset</button>
+        ${hintButtons}${checkButton}
+      </div>
+      <div class="code-playground__grid">
+        <div class="code-playground__editors">${editors}</div>
+        <div class="code-playground__outputs">${preview}${consolePanel}</div>
+      </div>
+      ${block.hints.length ? `<div class="code-playground__hint" data-cp-hintbox="${escapeText(block.id)}" hidden></div>` : ""}
+      ${block.expectedOutput ? `<div class="code-playground__check" data-cp-checkbox="${escapeText(block.id)}" hidden></div>` : ""}
+      <p class="code-playground__foot small muted">Runs in your browser. No installation or external account needed.</p>
+    </div>
+  </section>`;
+}
+
 export function renderBlock(block: ContentBlock): string {
   switch (block.type) {
     case "explanation": return renderExplanation(block);
@@ -1327,6 +1417,7 @@ export function renderBlock(block: ContentBlock): string {
     case "summary": return renderSummary(block);
     case "competencyEvidence": return renderCompetencyEvidence(block);
     case "provenanceReport": return renderProvenanceReport(block);
+    case "codePlayground": return renderCodePlayground(block);
     default: return "";
   }
 }
@@ -1394,6 +1485,65 @@ export function recomputeReference(
   } catch {
     return undefined;
   }
+}
+
+/* --------------------------------------------------------------------------
+ * Code playground interaction
+ *
+ * A single parent-level message listener handles every iframe. Each run has a
+ * unique token so a late message from an earlier run cannot pollute the
+ * current console, and no listener is added when a lesson is re-rendered.
+ * ------------------------------------------------------------------------ */
+
+interface PlaygroundRun {
+  consoleEl: HTMLElement | null;
+  frame: Window | null;
+}
+
+const playgroundRuns = new Map<string, PlaygroundRun>();
+const playgroundActive = new WeakMap<HTMLElement, string>();
+let playgroundListenerInstalled = false;
+let playgroundSequence = 0;
+
+function playgroundToken(): string {
+  playgroundSequence += 1;
+  const suffix =
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2);
+  return `cp-${playgroundSequence}-${suffix}`;
+}
+
+function installPlaygroundListener(): void {
+  if (playgroundListenerInstalled || typeof window === "undefined") return;
+  window.addEventListener("message", (event: MessageEvent) => {
+    const data = event.data as {
+      source?: string;
+      token?: string;
+      stream?: string;
+      text?: string;
+    } | null;
+    if (!data || data.source !== PLAYGROUND_MESSAGE_SOURCE || !data.token) return;
+    const run = playgroundRuns.get(data.token);
+    if (!run || !run.consoleEl || !run.frame || event.source !== run.frame) return;
+    const stream = data.stream === "error" || data.stream === "warn" ? "error" : "log";
+    const prefix = stream === "error" ? "⚠ " : "";
+    const existing = run.consoleEl.textContent ? `${run.consoleEl.textContent}\n` : "";
+    run.consoleEl.textContent = `${existing}${prefix}${String(data.text ?? "")}`;
+  });
+  playgroundListenerInstalled = true;
+}
+
+function appendConsoleLines(consoleEl: HTMLElement | null, lines: ConsoleLine[]): void {
+  if (!consoleEl) return;
+  consoleEl.textContent = lines.length
+    ? lines.map((line) => `${line.stream === "error" ? "⚠ " : ""}${line.text}`).join("\n")
+    : "No output yet — edit the code and press Run.";
+}
+
+function playgroundChild(container: HTMLElement, attribute: string, id: string): HTMLElement | null {
+  const nodes = container.querySelectorAll<HTMLElement>(`[${attribute}]`);
+  return Array.from(nodes).find((node) => node.getAttribute(attribute) === id) ?? null;
 }
 
 /** Wire the interactive blocks inside a rendered lesson. */
@@ -1695,6 +1845,91 @@ export function activateLessonBlocks(root: HTMLElement, doc: LessonContentDocume
         }
       });
     });
+  });
+
+  // --- Code playgrounds -------------------------------------------------
+  root.querySelectorAll<HTMLElement>("[data-code-playground]").forEach((container) => {
+    const blockId = container.getAttribute("data-code-playground") ?? "";
+    const block = doc.blocks.find((b) => b.id === blockId);
+    if (!block || block.type !== "codePlayground") return;
+    installPlaygroundListener();
+    const previousToken = playgroundActive.get(container);
+    if (previousToken) playgroundRuns.delete(previousToken);
+
+    const language = block.language;
+    const usesIframe = language === "web" || language === "javascript";
+    const consoleEl = playgroundChild(container, "data-cp-console", blockId);
+    const editors = Array.from(container.querySelectorAll<HTMLTextAreaElement>("[data-cp-editor]"));
+    let activeToken: string | null = null;
+    let hintIndex = 0;
+
+    const editorValue = (key: string): string =>
+      editors.find((editor) => (editor.getAttribute("data-cp-editor") ?? "").endsWith(`-${key}`))?.value ?? "";
+    const setEditor = (key: string, value: string): void => {
+      const editor = editors.find((item) => (item.getAttribute("data-cp-editor") ?? "").endsWith(`-${key}`));
+      if (editor) editor.value = value;
+    };
+    const readFiles = (): PlaygroundFiles => ({
+      html: editorValue("html"),
+      css: editorValue("css"),
+      javascript: editorValue("javascript"),
+      python: editorValue("python"),
+      java: editorValue("java"),
+    });
+
+    const run = (): void => {
+      const files = readFiles();
+      if (!usesIframe) {
+        appendConsoleLines(consoleEl, runInterpreter(language, files));
+        return;
+      }
+      const iframe = playgroundChild(container, "data-cp-preview", blockId) as HTMLIFrameElement | null;
+      if (!iframe) return;
+      if (activeToken) playgroundRuns.delete(activeToken);
+      activeToken = playgroundToken();
+      playgroundActive.set(container, activeToken);
+      playgroundRuns.set(activeToken, { consoleEl, frame: iframe.contentWindow });
+      if (consoleEl) consoleEl.textContent = "";
+      iframe.srcdoc = buildWebSrcDoc(files, activeToken);
+    };
+
+    container.querySelectorAll<HTMLButtonElement>("[data-cp-run]").forEach((button) => {
+      button.addEventListener("click", run);
+    });
+    container.querySelectorAll<HTMLButtonElement>("[data-cp-reset]").forEach((button) => {
+      button.addEventListener("click", () => {
+        setEditor("html", block.starterHtml);
+        setEditor("css", block.starterCss);
+        setEditor("javascript", block.starterJavaScript);
+        setEditor("python", block.starterPython);
+        setEditor("java", block.starterJava);
+        run();
+      });
+    });
+    container.querySelectorAll<HTMLButtonElement>("[data-cp-hint]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const hintBox = playgroundChild(container, "data-cp-hintbox", blockId);
+        if (!hintBox || hintIndex >= block.hints.length) return;
+        hintBox.hidden = false;
+        hintBox.innerHTML = `<strong>Hint ${hintIndex + 1}:</strong> ${escapeText(block.hints[hintIndex])}`;
+        hintIndex += 1;
+      });
+    });
+    container.querySelectorAll<HTMLButtonElement>("[data-cp-check]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const box = playgroundChild(container, "data-cp-checkbox", blockId);
+        if (!box || !block.expectedOutput) return;
+        box.hidden = false;
+        const actual = consoleEl?.textContent ?? "";
+        const passed = actual.toLowerCase().includes(block.expectedOutput.toLowerCase());
+        box.className = `kc-result ${passed ? "kc-correct" : "kc-incorrect"}`;
+        box.innerHTML = passed
+          ? `<p><strong>Output matches.</strong> You produced “${escapeText(block.expectedOutput)}”. Try changing the code again to see what else you can make.</p>`
+          : `<p><strong>Not there yet.</strong> Look for “${escapeText(block.expectedOutput)}” in the output. Edit the code, press Run, then check again.</p>`;
+      });
+    });
+
+    if (usesIframe) run();
   });
 }
 
