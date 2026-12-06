@@ -224,7 +224,9 @@ export function solveCircuit(circuit: RuntimeCircuit, opts: SolveOptions): Solve
     return idx;
   }
 
-  const m = vsources.length;
+  const floatingVSources = vsources.filter((vs) => nodeIndex(vs.a) < 0 && nodeIndex(vs.b) < 0);
+  const solvableVSources = vsources.filter((vs) => nodeIndex(vs.a) >= 0 || nodeIndex(vs.b) >= 0);
+  const m = solvableVSources.length;
   const size = n + m;
   // build matrix
   const A: number[][] = Array.from({ length: size }, () => Array(size).fill(0));
@@ -251,7 +253,7 @@ export function solveCircuit(circuit: RuntimeCircuit, opts: SolveOptions): Solve
 
   // stamp voltage sources
   // For each source k (0..m-1), row n+k, col for nodes
-  vsources.forEach((vs, k) => {
+  solvableVSources.forEach((vs, k) => {
     const row = n + k;
     const ia = nodeIndex(vs.a);
     const ib = nodeIndex(vs.b);
@@ -296,7 +298,8 @@ export function solveCircuit(circuit: RuntimeCircuit, opts: SolveOptions): Solve
 
   // source currents: current through voltage source = sol[n+k] (depending on sign). We defined current variable as entering node a? In MNA, current variable is current through source from b to a? Standard: for voltage source between i,j with current variable I, equations: V_i - V_j = V_s, and KCL includes I at i (+) and -I at j. The solution I is current flowing from j to i through source? Sign convention varies. We'll expose raw.
   const sourceCurrents: Record<string, number> = {};
-  vsources.forEach((vs, k) => {
+  for (const vs of floatingVSources) sourceCurrents[vs.id] = 0;
+  solvableVSources.forEach((vs, k) => {
     sourceCurrents[vs.id] = sol[n + k];
   });
 
