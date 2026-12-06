@@ -92,7 +92,11 @@ function setFieldError(fieldId: string, message: string): void {
   const el = qs(fieldId);
   if (el) el.textContent = message;
   const input = qs(fieldId.replace("-error", "")) as HTMLInputElement | null;
-  if (input) input.classList.toggle("is-error", message.length > 0);
+  if (input) {
+    const invalid = message.length > 0;
+    input.classList.toggle("is-error", invalid);
+    input.setAttribute("aria-invalid", invalid ? "true" : "false");
+  }
 }
 
 async function handleSubmit(event: Event, renderedAt: number): Promise<void> {
@@ -102,6 +106,7 @@ async function handleSubmit(event: Event, renderedAt: number): Promise<void> {
   const consentInput = qs("#ea-consent") as HTMLInputElement;
   const companyInput = form.querySelector<HTMLInputElement>('input[name="company"]');
   const submitBtn = qs("#ea-submit") as HTMLButtonElement;
+  if (submitBtn.disabled) return;
 
   setFieldError("#ea-email-error", "");
   setFieldError("#ea-consent-error", "");
@@ -126,6 +131,8 @@ async function handleSubmit(event: Event, renderedAt: number): Promise<void> {
     if (validation.errors.email) setFieldError("#ea-email-error", validation.errors.email);
     if (validation.errors.consent) setFieldError("#ea-consent-error", validation.errors.consent);
     if (validation.errors.bot) showMessage(`<div class="ea-error">Submission rejected.</div>`);
+    const firstInvalid = qs('[aria-invalid="true"]') as HTMLInputElement | null;
+    firstInvalid?.focus();
     recordAttempt();
     return;
   }
