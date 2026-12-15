@@ -54,12 +54,21 @@ Rules:
 - Layout must hold at 360–430px widths with no clipped or overlapping
   cards: `min-width: 0` on grid/flex children, wrapping chip rows, fluid
   type.
+- **Chrome budget (phone)**: app header 56px + sticky progress 98px +
+  next-action bar 52px + bottom nav 61px = 267px, about 33.5% of a 797px
+  viewport, leaving ~65%+ for content. Anchor landings use
+  `--field-anchor-offset` (170px = 56 header + 4 gap + 98 sticky + 12
+  breathing room) so headings never hide under sticky chrome; the
+  next-action label is short with ellipsis as backstop and the full
+  wording in `aria-label`, so it can never overflow the bar.
 
 ## Components
 
 - **Buttons**: `.btn` solid primary; `.btn-secondary` white with strong
   border and dark text; `.btn-ghost` for tertiary; `.btn-block` for the
   one primary action on a phone screen. One primary action per screen.
+  Locked jobs use `.btn-locked` (muted, dashed, lock glyph): previewable,
+  never full-strength, so primary blue always means "do this now".
 - **Prototype banner**: `.prototype-banner`, amber, before any pack is
   offered. Designed, short, impossible to mistake for content.
 - **Chips**: `.chip` for time, kit, target evidence level and state.
@@ -83,7 +92,10 @@ Rules:
 - **Diagrams**: large inline SVG, labelled, high contrast. Red is always
   positive, black always negative, leads never share a path, and the
   drawing must show everything the alt text promises (fuse, polarity,
-  terminal names). Alt text and drawing are reviewed together.
+  terminal names). Alt text and drawing are reviewed together. viewBox
+  width 640 with no label below 26 units, so labels render at ≥13px on a
+  340px-wide phone; terminal dots at every connection; no wire crosses
+  any text; the figcaption is the only caption.
 - **Print**: the printed job card expands every guide and appendix section
   before printing and hides navigation chrome. What a learner takes to the
   rig must include the sizing/matching method the steps refer to.

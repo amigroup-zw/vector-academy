@@ -21,6 +21,14 @@ import type { JobPack, JobPackCheckpoint, JobPackDiagram } from "../../schemas/j
 
 const PROGRESS_KEY = "vector-job-progress-v2";
 
+/**
+ * Anchor landing offset at phone size: 56px app header + 4px gap + 98px
+ * compact sticky progress header + 12px breathing room. field.css exposes
+ * the same value as --field-anchor-offset; a test keeps the two in step so
+ * step titles never land hidden under the sticky chrome.
+ */
+export const JOB_ANCHOR_SCROLL_MARGIN_PX = 170;
+
 interface PackProgress {
   /** Pack version this progress belongs to; a version change resets it. */
   version: string;
@@ -156,6 +164,9 @@ function esc(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
+/** Small inline lock glyph for locked jobs (not an emoji, scales with text). */
+export const LOCK_ICON = `<svg class="lock-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
+
 function list(items: string[]): string {
   return `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
 }
@@ -165,6 +176,14 @@ export const SIGN_OFF_LABELS: Record<JobPack["signOff"]["level"], string> = {
   practised: "I practised it",
   supervised: "I did it supervised",
   "independent-verified": "I did it myself and it was verified",
+};
+
+/** Short target label for chips; the full honesty wording stays nearby. */
+export const SIGN_OFF_SHORT_LABELS: Record<JobPack["signOff"]["level"], string> = {
+  watched: "watched",
+  practised: "practised",
+  supervised: "supervised",
+  "independent-verified": "independent, verified",
 };
 
 export const KIT_LABELS: Record<JobPack["kitTier"], string> = {
@@ -180,6 +199,8 @@ export interface PathwayEntry {
   doneSteps: number;
   totalSteps: number;
   state: PathwayState;
+  /** First unfinished prerequisite, when this job is locked. */
+  lockedBy?: PathwayEntry;
 }
 
 /** Pathway state for Home and the jobs timeline, from stored progress. */
@@ -200,7 +221,12 @@ export function jobPathwaySummary(): {
       return pre !== undefined && pre.doneSteps >= pre.totalSteps;
     });
     if (entry.doneSteps >= entry.totalSteps) entry.state = "done";
-    else if (!prereqsDone) entry.state = "locked";
+    else if (!prereqsDone) {
+      entry.state = "locked";
+      entry.lockedBy = entry.pack.prerequisites
+        .map((id) => entries.find((e) => e.pack.id === id))
+        .find((pre) => pre !== undefined && pre.doneSteps < pre.totalSteps);
+    }
     else if (!currentAssigned) {
       entry.state = "current";
       currentAssigned = true;
@@ -213,7 +239,24 @@ export function jobPathwaySummary(): {
   };
 }
 
-export function prototypeWarning(): string {
+export function prototypeWarning(compact = false): string {
+  if (compact) {
+    return `
+    <article class="prototype-banner is-compact" role="note" data-prototype-warning>
+      <span class="banner-mark" aria-hidden="true">!</span>
+      <div>
+        <h2>Prototype — needs practitioner review</h2>
+        <p><strong>Unreviewed prototypes, not approved training.</strong>
+        Work supervised; stop rules are final.</p>
+        <details class="banner-detail">
+          <summary>What this means</summary>
+          <p>Follow the equipment manuals. Do not use these packs for
+          unsupervised work in a home until a practitioner has reviewed them
+          on real kit.</p>
+        </details>
+      </div>
+    </article>`;
+  }
   return `
     <article class="prototype-banner" role="note" data-prototype-warning>
       <span class="banner-mark" aria-hidden="true">!</span>
@@ -226,15 +269,6 @@ export function prototypeWarning(): string {
     </article>`;
 }
 
-function packProgressText(pack: JobPack, progress: JobProgress): string {
-  const done = normalizeSteps(pack, packProgress(progress, pack).steps).length;
-  return done === 0
-    ? "Not started"
-    : done >= pack.steps.length
-      ? "All checklist steps ticked"
-      : `${done} of ${pack.steps.length} checklist steps ticked`;
-}
-
 function chipsHtml(pack: JobPack, entry?: PathwayEntry): string {
   const stateChip =
     entry?.state === "done"
@@ -242,99 +276,151 @@ function chipsHtml(pack: JobPack, entry?: PathwayEntry): string {
       : entry?.state === "current"
         ? `<span class="chip chip-current">${entry.doneSteps > 0 ? `In progress · step ${entry.doneSteps + 1} of ${entry.totalSteps}` : "Start here"}</span>`
         : entry?.state === "locked"
-          ? `<span class="chip chip-locked">Locked — finish the earlier job first</span>`
+          ? `<span class="chip chip-locked">${LOCK_ICON} Locked${entry.lockedBy ? ` — Job ${entry.lockedBy.pack.sequence} first` : ""}</span>`
           : "";
   return `<div class="chip-row">
     ${stateChip}
     <span class="chip">About ${pack.estimatedMinutes} min</span>
     <span class="chip">${esc(KIT_LABELS[pack.kitTier])}</span>
-    <span class="chip">Target evidence level: ${esc(SIGN_OFF_LABELS[pack.signOff.level])} (target, not yet achieved)</span>
+    <span class="chip" title="Target evidence level: ${esc(SIGN_OFF_LABELS[pack.signOff.level])} (target, not yet achieved)">Target: ${esc(SIGN_OFF_SHORT_LABELS[pack.signOff.level])}<span class="sr-only"> evidence level (target, not yet achieved)</span></span>
   </div>`;
 }
 
 /**
  * Inline diagrams. Large, labelled, high contrast, static safe SVG.
  * Red is always positive, black always negative, and the two leads never
- * share a path. The controller diagram draws the battery fuse and +/-
- * polarity its alt text promises.
+ * share a path. Terminal dots mark every connection; no wire crosses text.
  */
 function diagramSvg(diagram: JobPackDiagram): string {
-  const common = `role="img" aria-label="${esc(diagram.altText)}" viewBox="0 0 560 260"`;
+  // viewBox width 640 rendered at ~340px => scale 0.53, so the smallest
+  // label (26 units) renders at ~13.8px. No wire crosses any text, every
+  // connection has a terminal dot, and the figcaption is the only caption.
   const ink = "#14202e";
   const red = "#c1271b";
+  const muted = "#5b6b7a";
+  const amber = "#b96a00";
+  const common = `role="img" aria-label="${esc(diagram.altText)}" font-family="system-ui, sans-serif" fill="${ink}"`;
   if (diagram.kind === "battery-probes") {
-    return `<svg ${common}>
-      <rect x="40" y="80" width="170" height="100" rx="10" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="66" y="66" font-size="26" font-weight="700" fill="${ink}">−</text>
-      <text x="176" y="66" font-size="26" font-weight="700" fill="${red}">+</text>
-      <text x="72" y="138" font-size="18" fill="${ink}">12 V battery</text>
-      <circle cx="72" cy="80" r="6" fill="${ink}"/>
-      <circle cx="182" cy="80" r="6" fill="${red}"/>
-      <path d="M72 74 V40 H400 V84" fill="none" stroke="${ink}" stroke-width="4"/>
-      <path d="M182 74 V58 H452 V84" fill="none" stroke="${red}" stroke-width="4"/>
-      <text x="196" y="34" font-size="15" font-weight="700" fill="${ink}">black lead → COM</text>
-      <text x="300" y="52" font-size="15" font-weight="700" fill="${red}">red lead → V</text>
-      <rect x="360" y="84" width="160" height="120" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <circle cx="400" cy="96" r="7" fill="${ink}"/>
-      <circle cx="452" cy="96" r="7" fill="${red}"/>
-      <text x="384" y="130" font-size="14" font-weight="700" fill="${ink}">COM</text>
-      <text x="444" y="130" font-size="14" font-weight="700" fill="${red}">V</text>
-      <text x="392" y="168" font-size="18" font-weight="700" fill="${ink}">DC volts</text>
-      <text x="40" y="232" font-size="15" fill="${ink}">Black probe on − · red probe on + · tips apart</text>
+    return `<svg ${common} viewBox="0 0 640 560">
+      <path d="M58 88 C140 18 330 28 366 140 C382 240 366 390 384 472 C394 508 424 506 450 462" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M254 88 C380 8 624 64 624 250 C624 390 602 472 548 462" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="36" y="170" width="240" height="190" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <rect x="76" y="138" width="40" height="32" fill="${ink}"/>
+      <rect x="196" y="138" width="40" height="32" fill="${red}"/>
+      <text x="96" y="163" text-anchor="middle" font-size="32" font-weight="700" fill="#fff">−</text>
+      <text x="216" y="163" text-anchor="middle" font-size="32" font-weight="700" fill="#fff">+</text>
+      <line x1="86" y1="220" x2="226" y2="220" stroke="${muted}" stroke-width="5" stroke-linecap="round"/>
+      <text x="156" y="282" text-anchor="middle" font-size="30" font-weight="700">12 V battery</text>
+      <line x1="96" y1="138" x2="84" y2="114" stroke="${muted}" stroke-width="6" stroke-linecap="round"/>
+      <line x1="84" y1="114" x2="58" y2="88" stroke="${ink}" stroke-width="18" stroke-linecap="round"/>
+      <line x1="216" y1="138" x2="228" y2="114" stroke="${muted}" stroke-width="6" stroke-linecap="round"/>
+      <line x1="228" y1="114" x2="254" y2="88" stroke="${red}" stroke-width="18" stroke-linecap="round"/>
+      <circle cx="96" cy="138" r="7" fill="#fff" stroke="${ink}" stroke-width="4"/>
+      <circle cx="216" cy="138" r="7" fill="#fff" stroke="${red}" stroke-width="4"/>
+      <text x="497" y="118" text-anchor="middle" font-size="28" font-weight="700">Multimeter</text>
+      <rect x="390" y="140" width="214" height="330" rx="18" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <rect x="420" y="170" width="154" height="62" rx="8" fill="#e7f4e9" stroke="${ink}" stroke-width="3"/>
+      <text x="497" y="212" text-anchor="middle" font-size="34" font-weight="700">DC V</text>
+      <circle cx="497" cy="342" r="52" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <path d="M497 290 V302 M460 305 L469 314 M534 305 L525 314 M445 342 H457 M549 342 H537" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>
+      <line x1="497" y1="342" x2="528" y2="311" stroke="${red}" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="497" cy="342" r="7" fill="${ink}"/>
+      <text x="450" y="432" text-anchor="middle" font-size="26" font-weight="700">COM</text>
+      <text x="545" y="432" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">VΩ</text>
+      <circle cx="450" cy="470" r="11" fill="${ink}"/><circle cx="450" cy="470" r="4" fill="#fff"/>
+      <circle cx="545" cy="470" r="11" fill="${red}"/><circle cx="545" cy="470" r="4" fill="#fff"/>
     </svg>`;
   }
   if (diagram.kind === "dc-lighting-parallel") {
-    return `<svg ${common}>
-      <rect x="24" y="92" width="104" height="72" rx="10" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="44" y="126" font-size="16" fill="${ink}">Battery</text>
-      <text x="104" y="112" font-size="18" font-weight="700" fill="${red}">+</text>
-      <text x="104" y="156" font-size="18" font-weight="700" fill="${ink}">−</text>
-      <line x1="128" y1="106" x2="164" y2="106" stroke="${red}" stroke-width="4"/>
-      <rect x="164" y="92" width="58" height="28" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="150" y="78" font-size="15" font-weight="700" fill="${ink}">Fuse near battery</text>
-      <line x1="222" y1="106" x2="272" y2="106" stroke="${red}" stroke-width="4"/>
-      <circle cx="272" cy="106" r="5" fill="${ink}"/>
-      <line x1="272" y1="106" x2="306" y2="82" stroke="${ink}" stroke-width="4"/>
-      <circle cx="312" cy="106" r="5" fill="${ink}"/>
-      <text x="258" y="66" font-size="15" font-weight="700" fill="${ink}">Switch</text>
-      <line x1="312" y1="106" x2="516" y2="106" stroke="${red}" stroke-width="4"/>
-      <line x1="128" y1="150" x2="516" y2="150" stroke="${ink}" stroke-width="4"/>
-      <line x1="392" y1="106" x2="392" y2="150" stroke="${ink}" stroke-width="3"/>
-      <line x1="486" y1="106" x2="486" y2="150" stroke="${ink}" stroke-width="3"/>
-      <circle cx="392" cy="128" r="13" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <circle cx="486" cy="128" r="13" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="360" y="184" font-size="15" fill="${ink}">Lamp 1</text>
-      <text x="438" y="184" font-size="15" fill="${ink}">Lamp 2 (parallel)</text>
-      <text x="24" y="228" font-size="15" font-weight="700" fill="${ink}">Fuse out? Test from the LOAD side of the fuse holder.</text>
+    return `<svg ${common} viewBox="0 0 640 540">
+      <path d="M216 390 H260 V350" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M260 270 V110 H350" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="422" y1="110" x2="570" y2="110" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <line x1="480" y1="110" x2="480" y2="248" stroke="${red}" stroke-width="7"/>
+      <line x1="570" y1="110" x2="570" y2="248" stroke="${red}" stroke-width="7"/>
+      <line x1="480" y1="332" x2="480" y2="470" stroke="${ink}" stroke-width="7"/>
+      <line x1="570" y1="332" x2="570" y2="470" stroke="${ink}" stroke-width="7"/>
+      <line x1="216" y1="470" x2="570" y2="470" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="36" y="340" width="180" height="170" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="118" y="425" text-anchor="middle" font-size="28" font-weight="700">Battery</text>
+      <text x="118" y="468" text-anchor="middle" font-size="28">12 V</text>
+      <text x="190" y="398" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+      <text x="190" y="478" text-anchor="middle" font-size="32" font-weight="700">−</text>
+      <rect x="238" y="270" width="44" height="80" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <path d="M260 342 C244 326 276 314 260 298 C248 286 254 278 260 278" fill="none" stroke="${red}" stroke-width="5" stroke-linecap="round"/>
+      <text x="294" y="318" font-size="28" font-weight="700">Fuse</text>
+      <line x1="350" y1="110" x2="408" y2="62" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <text x="386" y="42" text-anchor="middle" font-size="28" font-weight="700">Switch</text>
+      <circle cx="480" cy="290" r="42" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <circle cx="570" cy="290" r="42" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="480,248 464,268 496,286 464,304 480,332" fill="none" stroke="${amber}" stroke-width="5" stroke-linejoin="round"/>
+      <polyline points="570,248 554,268 586,286 554,304 570,332" fill="none" stroke="${amber}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="458" y="518" text-anchor="middle" font-size="26" font-weight="700">Lamp 1</text>
+      <text x="588" y="518" text-anchor="middle" font-size="26" font-weight="700">Lamp 2</text>
+      <circle cx="216" cy="390" r="8" fill="${red}"/><circle cx="216" cy="470" r="8" fill="${ink}"/>
+      <circle cx="260" cy="390" r="8" fill="${red}"/><circle cx="260" cy="350" r="8" fill="${red}"/>
+      <circle cx="260" cy="270" r="8" fill="${red}"/><circle cx="260" cy="110" r="8" fill="${red}"/>
+      <circle cx="350" cy="110" r="8" fill="${ink}"/><circle cx="422" cy="110" r="8" fill="${ink}"/>
+      <circle cx="480" cy="110" r="8" fill="${red}"/><circle cx="570" cy="110" r="8" fill="${red}"/>
+      <circle cx="480" cy="248" r="7" fill="${red}"/><circle cx="570" cy="248" r="7" fill="${red}"/>
+      <circle cx="480" cy="332" r="7" fill="${ink}"/><circle cx="570" cy="332" r="7" fill="${ink}"/>
+      <circle cx="480" cy="470" r="8" fill="${ink}"/><circle cx="570" cy="470" r="8" fill="${ink}"/>
     </svg>`;
   }
-  return `<svg ${common}>
-    <rect x="216" y="66" width="168" height="128" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
-    <text x="248" y="104" font-size="18" font-weight="700" fill="${ink}">Controller</text>
-    <text x="232" y="134" font-size="14" fill="${ink}">PV +/− · Batt +/− · Load +/−</text>
-    <text x="232" y="162" font-size="13" fill="${ink}">Manual order wins</text>
-    <rect x="28" y="24" width="124" height="62" rx="8" fill="#fff" stroke="${ink}" stroke-width="3"/>
-    <text x="62" y="52" font-size="16" fill="${ink}">Panel</text>
-    <text x="128" y="44" font-size="16" font-weight="700" fill="${red}">+</text>
-    <text x="128" y="76" font-size="16" font-weight="700" fill="${ink}">−</text>
-    <path d="M152 42 H196 V92 H216" fill="none" stroke="${red}" stroke-width="4"/>
-    <path d="M152 68 H182 V112 H216" fill="none" stroke="${ink}" stroke-width="4"/>
-    <text x="154" y="30" font-size="15" font-weight="700" fill="${ink}">2 · Panel</text>
-    <rect x="28" y="168" width="124" height="62" rx="8" fill="#fff" stroke="${ink}" stroke-width="3"/>
-    <text x="56" y="196" font-size="16" fill="${ink}">Battery</text>
-    <text x="128" y="188" font-size="16" font-weight="700" fill="${red}">+</text>
-    <text x="128" y="220" font-size="16" font-weight="700" fill="${ink}">−</text>
-    <line x1="152" y1="184" x2="176" y2="184" stroke="${red}" stroke-width="4"/>
-    <rect x="176" y="170" width="52" height="28" fill="#fff" stroke="${ink}" stroke-width="3"/>
-    <text x="182" y="189" font-size="13" font-weight="700" fill="${ink}">Fuse</text>
-    <path d="M228 184 H252 V150 H216" fill="none" stroke="${red}" stroke-width="4" transform="translate(0,-6)"/>
-    <path d="M152 214 H196 V170 H216" fill="none" stroke="${ink}" stroke-width="4"/>
-    <text x="154" y="248" font-size="15" font-weight="700" fill="${ink}">1 · Battery + fuse near battery</text>
-    <circle cx="492" cy="130" r="22" fill="#fff" stroke="${ink}" stroke-width="3"/>
-    <path d="M384 116 H470" stroke="${red}" stroke-width="4"/>
-    <path d="M384 146 H470" stroke="${ink}" stroke-width="4"/>
-    <text x="398" y="102" font-size="15" font-weight="700" fill="${ink}">3 · Load +/−</text>
-    <text x="462" y="184" font-size="15" fill="${ink}">Lamp</text>
+  return `<svg ${common} viewBox="0 0 640 770">
+    <path d="M214 100 H230 M320 100 H360 V200 H400" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M214 155 H270 V270 H400" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M214 345 H360 V360 H400" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M214 405 H270 V430 H400" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M400 520 H330 V640 H260 M190 640 H162 V598 H120" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M400 590 H365 V700 H120 V682" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="24" y="60" width="190" height="140" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+    <text x="119" y="118" text-anchor="middle" font-size="28" font-weight="700">Battery</text>
+    <text x="119" y="158" text-anchor="middle" font-size="28">12 V</text>
+    <text x="190" y="108" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+    <text x="190" y="163" text-anchor="middle" font-size="32" font-weight="700">−</text>
+    <rect x="230" y="82" width="90" height="36" fill="#fff" stroke="${ink}" stroke-width="3"/>
+    <polyline points="238,100 252,88 266,112 280,88 294,112 312,100" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+    <text x="275" y="48" text-anchor="middle" font-size="28" font-weight="700">Fuse</text>
+    <text x="119" y="282" text-anchor="middle" font-size="28" font-weight="700">Panel</text>
+    <rect x="24" y="300" width="190" height="150" rx="10" fill="#fff" stroke="${ink}" stroke-width="3"/>
+    <path d="M87 300 V450 M151 300 V450 M24 375 H214" stroke="${muted}" stroke-width="3"/>
+    <text x="225" y="337" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+    <text x="225" y="438" text-anchor="middle" font-size="32" font-weight="700">−</text>
+    <rect x="400" y="120" width="210" height="520" rx="18" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+    <text x="505" y="168" text-anchor="middle" font-size="30" font-weight="700">Controller</text>
+    <text x="420" y="209" font-size="26" font-weight="700">Batt +</text>
+    <text x="420" y="279" font-size="26" font-weight="700">Batt −</text>
+    <text x="420" y="369" font-size="26" font-weight="700">PV +</text>
+    <text x="420" y="439" font-size="26" font-weight="700">PV −</text>
+    <text x="420" y="529" font-size="26" font-weight="700">Load +</text>
+    <text x="420" y="599" font-size="26" font-weight="700">Load −</text>
+    <line x1="260" y1="640" x2="215" y2="595" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+    <text x="200" y="622" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+    <text x="235" y="688" text-anchor="middle" font-size="26" font-weight="700">Switch</text>
+    <circle cx="120" cy="640" r="42" fill="#fff" stroke="${ink}" stroke-width="3"/>
+    <polyline points="120,598 104,618 136,634 104,654 120,682" fill="none" stroke="${amber}" stroke-width="5" stroke-linejoin="round"/>
+    <text x="70" y="740" text-anchor="middle" font-size="28" font-weight="700">Lamp</text>
+    <text x="170" y="740" text-anchor="middle" font-size="32" font-weight="700">−</text>
+    <circle cx="300" cy="145" r="23" fill="${ink}"/><text x="300" y="155" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">1</text>
+    <circle cx="315" cy="375" r="23" fill="${ink}"/><text x="315" y="385" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">2</text>
+    <circle cx="285" cy="555" r="23" fill="${ink}"/><text x="285" y="565" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">3</text>
+    <circle cx="214" cy="100" r="8" fill="${red}"/><circle cx="214" cy="155" r="8" fill="${ink}"/>
+    <circle cx="230" cy="100" r="8" fill="${red}"/><circle cx="320" cy="100" r="8" fill="${red}"/>
+    <circle cx="360" cy="100" r="8" fill="${red}"/><circle cx="360" cy="200" r="8" fill="${red}"/>
+    <circle cx="270" cy="155" r="8" fill="${ink}"/><circle cx="270" cy="270" r="8" fill="${ink}"/>
+    <circle cx="214" cy="345" r="8" fill="${red}"/><circle cx="214" cy="405" r="8" fill="${ink}"/>
+    <circle cx="360" cy="345" r="8" fill="${red}"/><circle cx="360" cy="360" r="8" fill="${red}"/>
+    <circle cx="270" cy="405" r="8" fill="${ink}"/><circle cx="270" cy="430" r="8" fill="${ink}"/>
+    <circle cx="400" cy="200" r="9" fill="${red}"/><circle cx="400" cy="270" r="9" fill="${ink}"/>
+    <circle cx="400" cy="360" r="9" fill="${red}"/><circle cx="400" cy="430" r="9" fill="${ink}"/>
+    <circle cx="400" cy="520" r="9" fill="${red}"/><circle cx="400" cy="590" r="9" fill="${ink}"/>
+    <circle cx="330" cy="520" r="8" fill="${red}"/><circle cx="330" cy="640" r="8" fill="${red}"/>
+    <circle cx="260" cy="640" r="8" fill="${ink}"/><circle cx="190" cy="640" r="8" fill="${ink}"/>
+    <circle cx="162" cy="640" r="8" fill="${red}"/><circle cx="162" cy="598" r="8" fill="${red}"/>
+    <circle cx="120" cy="598" r="7" fill="${red}"/><circle cx="120" cy="682" r="7" fill="${ink}"/>
+    <circle cx="365" cy="590" r="8" fill="${ink}"/><circle cx="365" cy="700" r="8" fill="${ink}"/>
+    <circle cx="120" cy="700" r="8" fill="${ink}"/>
   </svg>`;
 }
 
@@ -358,11 +444,14 @@ export function renderJobs(container: HTMLElement): void {
       const pack = entry.pack;
       const node =
         entry.state === "done" ? "✓" : String(pack.sequence);
+      const lockedLabel = entry.lockedBy
+        ? `Locked — finish Job ${entry.lockedBy.pack.sequence} first`
+        : "Locked — finish the earlier job first";
       const buttonText =
         entry.state === "done"
           ? "Review this job"
           : entry.state === "locked"
-            ? "Look at this job"
+            ? lockedLabel
             : entry.doneSteps > 0
               ? `Continue job ${pack.sequence}`
               : `Start job ${pack.sequence}`;
@@ -370,30 +459,30 @@ export function renderJobs(container: HTMLElement): void {
       <li class="pathway-item is-${entry.state}">
         <span class="pathway-node" aria-hidden="true">${node}</span>
         <article class="card pathway-card">
-          <p class="eyebrow">Job ${pack.sequence} · ${esc(pack.stage)}</p>
+          <p class="eyebrow"><span class="eyebrow-part">Job ${pack.sequence}</span><span class="eyebrow-part">${esc(pack.stage)}</span></p>
           <h2>${esc(pack.title)}</h2>
-          <p>${esc(pack.subtitle)}</p>
-          <ul class="outcome-list">${pack.outcomeSummary.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>
+          <p class="clamp-2">${esc(pack.subtitle)}</p>
+          <ul class="outcome-list">${pack.outcomeSummary.slice(0, 2).map((o) => `<li>${esc(o)}</li>`).join("")}</ul>
           ${chipsHtml(pack, entry)}
           ${
             entry.state === "locked"
-              ? `<p class="small"><strong>Do the earlier job first.</strong> You can look at this job now, but its steps stay locked until the prerequisite checklist is finished or a named supervisor agrees an override.</p>`
+              ? `<p class="small locked-note">${LOCK_ICON} <strong>Do the earlier job first.</strong> You can preview this job, but its steps stay locked until the prerequisite checklist is finished or a named supervisor agrees an override.</p>`
               : ""
           }
-          <p><a class="btn${entry.state === "locked" ? " btn-secondary" : ""} btn-block" href="#/job?id=${encodeURIComponent(pack.id)}">${buttonText} →</a></p>
+          <p class="pathway-action"><a class="btn${entry.state === "locked" ? " btn-locked" : entry.state === "current" ? "" : " btn-secondary"} btn-block" href="#/job?id=${encodeURIComponent(pack.id)}"${entry.state === "locked" ? ` aria-label="Preview Job ${pack.sequence} (${esc(lockedLabel)}): ${esc(pack.title)}"` : ""}>${entry.state === "locked" ? `${LOCK_ICON}<span class="btn-label">${esc(buttonText)} · Preview</span>` : `${esc(buttonText)} →`}</a></p>
         </article>
       </li>`;
     })
     .join("");
 
   container.innerHTML = `
-    <section class="page">
+    <section class="page page-jobs">
       <div class="page-header">
-        <span class="eyebrow">Solar Installer and Fault-Finder · Prototype pathway</span>
+        <span class="eyebrow"><span class="eyebrow-part">Solar installer</span><span class="eyebrow-part">Prototype pathway</span></span>
         <h1>Learn by doing the job</h1>
-        <p class="page-sub">Three real jobs, in order. Each ends with something working, measurements recorded, and evidence you can show. Everything here works offline.</p>
+        <p class="page-sub">Three real jobs, in order — something working, measurements recorded, evidence you can show. Works offline.</p>
       </div>
-      ${prototypeWarning()}
+      ${prototypeWarning(true)}
       ${
         invalidJobPacks.length
           ? `<article class="card" role="alert"><h2>Some job packs could not be loaded</h2><p class="small">${invalidJobPacks.length} pack(s) failed validation and are hidden rather than shown broken. Staff: check the console for details.</p></article>`
@@ -473,11 +562,11 @@ function guidesHtml(pack: JobPack): string {
 }
 
 type PhaseId = "before" | "do" | "prove" | "handover";
-const PHASES: { id: PhaseId; label: string }[] = [
-  { id: "before", label: "Before you start" },
-  { id: "do", label: "Do the job" },
-  { id: "prove", label: "Prove it" },
-  { id: "handover", label: "Hand over" },
+const PHASES: { id: PhaseId; label: string; shortLabel: string }[] = [
+  { id: "before", label: "Before you start", shortLabel: "Before" },
+  { id: "do", label: "Do the job", shortLabel: "Do" },
+  { id: "prove", label: "Prove it", shortLabel: "Prove" },
+  { id: "handover", label: "Hand over", shortLabel: "Handover" },
 ];
 
 /** One job pack as a guided workflow. */
@@ -580,21 +669,21 @@ export function renderJobPack(
               ${isDone ? "checked" : ""} ${reachable ? "" : "disabled"}
               aria-label="Step ${index + 1} done: ${esc(step.title)}" />
           </span>
-          <div style="flex:1;min-width:0">
-            <label class="step-title" for="${esc(inputId)}">${index + 1}. ${esc(step.title)}${isDone ? " ✓" : isCurrent ? " — do this now" : ""}</label>
-            ${
-              isDone
-                ? `<details class="why"><summary>Step done — show detail</summary><div class="details-body">${body}</div></details>`
-                : !reachable
-                  ? `<details class="why"><summary>Preview this step</summary><div class="details-body">${body}</div></details>`
-                  : body
-            }
-            ${
-              !reachable && !isDone
-                ? `<span class="step-lock-note">${stepsLocked ? "Locked until the safety gate above is confirmed." : "Locked until the step before it is ticked — order matters in this job."}</span>`
-                : ""
-            }
-          </div>
+          <label class="step-title" for="${esc(inputId)}">${index + 1}. ${esc(step.title)}${isDone ? " ✓" : isCurrent ? " — do this now" : ""}</label>
+        </div>
+        <div class="step-body">
+          ${
+            isDone
+              ? `<details class="why"><summary>Step done — show detail</summary><div class="details-body">${body}</div></details>`
+              : !reachable
+                ? `<details class="why"><summary>Preview this step</summary><div class="details-body">${body}</div></details>`
+                : body
+          }
+          ${
+            !reachable && !isDone
+              ? `<span class="step-lock-note">${stepsLocked ? "Locked until the safety gate above is confirmed." : "Locked until the step before it is ticked — order matters in this job."}</span>`
+              : ""
+          }
         </div>
       </div>`;
     })
@@ -633,24 +722,72 @@ export function renderJobPack(
     })
     .join("");
 
+  // The sticky bar always names the actual next incomplete action, in a
+  // short label that can never overflow the bar; the full wording stays
+  // available to assistive tech (and as a tooltip) via aria-label/title.
+  const pendingReading = pack.checkpoints.find((checkpoint) => {
+    const stepIndex = checkpointStepIndex.get(checkpoint.id);
+    return (
+      stepIndex !== undefined &&
+      stepIndex < doneSteps.length &&
+      (mine.readings[checkpoint.id] ?? "").trim().length === 0
+    );
+  });
+  const nextBar = (short: string, full: string, inner: string) =>
+    inner.replace("__LABEL__", `<span class="nextbar-label">${esc(short)}</span>`)
+      .replaceAll("__FULL__", esc(full));
   const nextAction = prereqLocked
-    ? `<a class="btn" href="#/job?id=${encodeURIComponent(incompletePrereqs[0]!.id)}">Finish the earlier job first: ${esc(incompletePrereqs[0]!.title)} →</a>`
+    ? nextBar(
+        `Locked — finish Job ${incompletePrereqs[0]!.sequence} first`,
+        `Locked — finish the earlier job first: ${incompletePrereqs[0]!.title}`,
+        `<a class="btn" href="#/job?id=${encodeURIComponent(incompletePrereqs[0]!.id)}" aria-label="__FULL__" title="__FULL__">${LOCK_ICON}__LABEL__ →</a>`,
+      )
     : !mine.safetyConfirmed
-      ? `<button type="button" class="btn" data-scroll-to="safety-gate">Read the safety gate, then confirm it ↑</button>`
-      : !allStepsDone
-        ? `<button type="button" class="btn" data-scroll-to="step-${esc(pack.steps[currentStepIndex]!.id)}">Next: step ${currentStepIndex + 1} — ${esc(pack.steps[currentStepIndex]!.title)} ↓</button>`
-        : readingsDone < pack.checkpoints.length
-          ? `<button type="button" class="btn" data-scroll-to="phase-prove">Record your readings (${readingsDone} of ${pack.checkpoints.length} done) ↓</button>`
-          : !assessorPass
-            ? `<button type="button" class="btn" data-scroll-to="phase-handover">Capture evidence and hand over ↓</button>`
-            : next
-              ? `<a class="btn" href="#/job?id=${encodeURIComponent(next.id)}">Next job: ${esc(next.title)} →</a>`
-              : `<a class="btn" href="#/jobs">Back to the pathway →</a>`;
+      ? nextBar(
+          "Read & confirm the safety gate ↑",
+          "Read the safety gate, then confirm it",
+          `<button type="button" class="btn" data-scroll-to="safety-gate" aria-label="__FULL__" title="__FULL__">__LABEL__</button>`,
+        )
+      : pendingReading
+        ? nextBar(
+            "Next: record your reading ↓",
+            `Next: record your reading — ${pendingReading.title}`,
+            `<button type="button" class="btn" data-scroll-to="checkpoint-${esc(pendingReading.id)}" aria-label="__FULL__" title="__FULL__">__LABEL__</button>`,
+          )
+        : !allStepsDone
+          ? nextBar(
+              `Next: step ${currentStepIndex + 1} of ${pack.steps.length} ↓`,
+              `Next: step ${currentStepIndex + 1} of ${pack.steps.length} — ${pack.steps[currentStepIndex]!.title}`,
+              `<button type="button" class="btn" data-scroll-to="step-${esc(pack.steps[currentStepIndex]!.id)}" aria-label="__FULL__" title="__FULL__">__LABEL__</button>`,
+            )
+          : readingsDone < pack.checkpoints.length
+            ? nextBar(
+                `Record readings (${readingsDone}/${pack.checkpoints.length}) ↓`,
+                `Record your readings (${readingsDone} of ${pack.checkpoints.length} done)`,
+                `<button type="button" class="btn" data-scroll-to="phase-prove" aria-label="__FULL__" title="__FULL__">__LABEL__</button>`,
+              )
+            : !assessorPass
+              ? nextBar(
+                  "Capture evidence & hand over ↓",
+                  "Capture evidence and hand over",
+                  `<button type="button" class="btn" data-scroll-to="phase-handover" aria-label="__FULL__" title="__FULL__">__LABEL__</button>`,
+                )
+              : next
+                ? nextBar(
+                    `Next job: Job ${next.sequence} →`,
+                    `Next job: ${next.title}`,
+                    `<a class="btn" href="#/job?id=${encodeURIComponent(next.id)}" aria-label="__FULL__" title="__FULL__">__LABEL__</a>`,
+                  )
+                : nextBar(
+                    "Back to the pathway →",
+                    "Back to the pathway",
+                    `<a class="btn" href="#/jobs" aria-label="__FULL__" title="__FULL__">__LABEL__</a>`,
+                  );
 
   container.innerHTML = `
-    <section class="page">
+    <section class="page page-job">
       <div class="page-header">
-        <span class="eyebrow">Job ${pack.sequence} · ${esc(pack.stage)}</span>
+        <span class="eyebrow"><span class="eyebrow-part">Job ${pack.sequence}</span><span class="eyebrow-part">${esc(pack.stage)}</span></span>
         <h1>${esc(pack.title)}</h1>
         <p class="page-sub">${esc(pack.subtitle)}</p>
         ${chipsHtml(pack)}
@@ -665,7 +802,7 @@ export function renderJobPack(
       <div class="job-sticky" aria-label="Job progress">
         <div class="job-sticky-row">
           <span class="phase-label">${esc(PHASES.find((p) => p.id === currentPhase)!.label)}</span>
-          <span class="step-count" data-job-progress aria-live="polite">${esc(packProgressText(pack, progress))} · ${readingsDone} of ${pack.checkpoints.length} readings recorded</span>
+          <span class="step-count" data-job-progress aria-live="polite">${doneSteps.length}/${pack.steps.length} steps · ${readingsDone}/${pack.checkpoints.length} readings</span>
         </div>
         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${pack.steps.length}" aria-valuenow="${doneSteps.length}" aria-label="Checklist steps ticked">
           <div class="progress-fill" style="width:${Math.round((doneSteps.length / pack.steps.length) * 100)}%"></div>
@@ -673,7 +810,7 @@ export function renderJobPack(
         <nav class="phase-tabs" aria-label="Job phases">
           ${PHASES.map(
             (phase, i) =>
-              `<button type="button" class="phase-tab${phase.id === currentPhase ? " is-current" : phaseDone[phase.id] ? " is-done" : ""}" data-scroll-to="phase-${phase.id}">${i + 1} · ${phase.label}${phaseDone[phase.id] ? " ✓" : ""}</button>`,
+              `<button type="button" class="phase-tab${phase.id === currentPhase ? " is-current" : phaseDone[phase.id] ? " is-done" : ""}" data-scroll-to="phase-${phase.id}" aria-label="Go to phase ${i + 1}: ${phase.label}${phaseDone[phase.id] ? " (done)" : phase.id === currentPhase ? " (current)" : ""}"${phase.id === currentPhase ? ' aria-current="step"' : ""}><span class="phase-tab-bar" aria-hidden="true"></span><span class="phase-tab-label">${i + 1} ${phase.shortLabel}${phaseDone[phase.id] ? " ✓" : ""}</span></button>`,
           ).join("")}
         </nav>
       </div>
@@ -731,10 +868,10 @@ export function renderJobPack(
                   <input id="supervisor-name-${esc(pack.id)}" type="text" data-job-supervisor-name
                     value="${esc(mine.supervisorName)}" placeholder="Who agreed you may start?" autocomplete="off" />
                 </div>
-                <label class="gate-confirm">
+                <label class="gate-confirm${overrideValid ? " is-confirmed" : ""}">
                   <input type="checkbox" data-job-prereq-override ${mine.prerequisiteOverride ? "checked" : ""} />
-                  <span><strong>My supervisor agrees I may start this job now.</strong>
-                  ${overrideValid ? `Override recorded for ${esc(mine.supervisorName.trim())}.` : "Steps stay locked until the supervisor is named above and this is ticked."}</span>
+                  <span class="gate-copy"><strong>${overrideValid ? "Supervisor override recorded ✓" : "My supervisor agrees I may start this job now."}</strong>
+                  <span>${overrideValid ? `Override recorded for ${esc(mine.supervisorName.trim())}. The prerequisite job is still owed.` : "Steps stay locked until the supervisor is named above and this is ticked."}</span></span>
                 </label>
               </article>`
             : ""
@@ -746,10 +883,10 @@ export function renderJobPack(
           <h3>Stop rules</h3>
           <div class="stop-box">${list(pack.safety.stopRules)}</div>
           <p class="small"><strong>Wear / use:</strong> ${pack.safety.ppe.map(esc).join(" · ")}</p>
-          <label class="gate-confirm">
+          <label class="gate-confirm${mine.safetyConfirmed ? " is-confirmed" : ""}">
             <input type="checkbox" data-job-safety-confirm ${mine.safetyConfirmed ? "checked" : ""} />
-            <span><strong>I have checked every safety-gate item and I understand the stop rules.</strong>
-            Steps, readings and evidence stay locked until this is ticked.</span>
+            <span class="gate-copy"><strong>${mine.safetyConfirmed ? "Safety gate confirmed ✓" : "I have checked every safety-gate item and I understand the stop rules."}</strong>
+            <span>${mine.safetyConfirmed ? "Steps, readings and evidence are unlocked in order. Untick this only if something changes and you need to stop and re-check." : "Steps, readings and evidence stay locked until this is ticked."}</span></span>
           </label>
         </article>
       </section>

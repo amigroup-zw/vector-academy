@@ -24,7 +24,7 @@ import { renderPvLab } from "./views/labPv";
 import { renderPvDesignLab } from "./views/labPvDesign";
 import { renderElectronicsLab } from "./views/labElectronics";
 import { renderLabDocs } from "./views/labDocs";
-import { jobPathwaySummary, prototypeWarning, renderJobPack, renderJobs, KIT_LABELS, SIGN_OFF_LABELS } from "./views/jobs";
+import { jobPathwaySummary, prototypeWarning, renderJobPack, renderJobs, KIT_LABELS, LOCK_ICON, SIGN_OFF_SHORT_LABELS } from "./views/jobs";
 import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
 import { CourseSchema } from "../schemas/course";
 import type { Course } from "../schemas/course";
@@ -652,7 +652,6 @@ function renderHome(): void {
   // reference. Tone is a job sheet, not a greeting card.
   const { entries, next, completedJobs } = jobPathwaySummary();
   const lessons = allLessons();
-  const done = progress.completedLessons.length;
   const nextLesson = lessons.find((l) => !isLessonComplete(l.id)) ?? lessons[0];
   const nextCourse = nextLesson ? courseForLesson(nextLesson.id) : null;
   const activeCourse = nextCourse ?? primaryCourse;
@@ -667,28 +666,30 @@ function renderHome(): void {
   const hero = next
     ? `
       <article class="card home-hero">
-        <span class="eyebrow">Solar Installer and Fault-Finder · Prototype pathway</span>
-        <h1>${next.doneSteps > 0 ? "Continue" : "Start"}: Job ${next.pack.sequence} — ${next.pack.title}</h1>
-        <p>${next.pack.subtitle}</p>
-        <ul class="outcome-list">${next.pack.outcomeSummary.map((o) => `<li>${o}</li>`).join("")}</ul>
+        <span class="eyebrow"><span class="eyebrow-part">Solar installer</span><span class="eyebrow-part">Prototype pathway</span></span>
+        <h1><span class="sr-only">${next.doneSteps > 0 ? "Continue" : "Start"}: Job ${next.pack.sequence} — </span>${next.pack.title}</h1>
+        <p class="hero-sub">${next.pack.subtitle}</p>
+        <ul class="outcome-list">${next.pack.outcomeSummary.slice(0, 2).map((o) => `<li>${o}</li>`).join("")}</ul>
         <div class="chip-row">
-          <span class="chip">About ${next.pack.estimatedMinutes} min</span>
+          <span class="chip">${next.pack.estimatedMinutes} min</span>
           <span class="chip">${KIT_LABELS[next.pack.kitTier]}</span>
-          <span class="chip">Target: ${SIGN_OFF_LABELS[next.pack.signOff.level]}</span>
+          <span class="chip">Target: ${SIGN_OFF_SHORT_LABELS[next.pack.signOff.level]}</span>
           ${next.doneSteps > 0 ? `<span class="chip">Step ${next.doneSteps + 1} of ${next.totalSteps}</span>` : ""}
         </div>
-        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${entries.length}" aria-valuenow="${completedJobs}" aria-label="Jobs complete">
-          <div class="progress-fill" style="width:${pathwayPct}%"></div>
+        <div class="progress-row">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${entries.length}" aria-valuenow="${completedJobs}" aria-label="Jobs complete">
+            <div class="progress-fill" style="width:${pathwayPct}%"></div>
+          </div>
+          <span class="progress-label">${pathwayPct}% · ${completedJobs} of ${entries.length} complete</span>
         </div>
-        <p class="small">${completedJobs} of ${entries.length} job checklists complete. Works offline; progress is saved on this device.</p>
-        <p><a class="btn btn-block" href="#/job?id=${encodeURIComponent(next.pack.id)}">${next.doneSteps > 0 ? `Continue job ${next.pack.sequence}` : `Start job ${next.pack.sequence}`} →</a></p>
+        <p class="hero-action"><a class="btn btn-block" href="#/job?id=${encodeURIComponent(next.pack.id)}">${next.doneSteps > 0 ? `Continue job ${next.pack.sequence}` : `Start job ${next.pack.sequence}`} →</a></p>
       </article>`
     : `
       <article class="card home-hero">
-        <span class="eyebrow">Solar Installer and Fault-Finder · Prototype pathway</span>
+        <span class="eyebrow"><span class="eyebrow-part">Solar installer</span><span class="eyebrow-part">Prototype pathway</span></span>
         <h1>All ${entries.length} job checklists complete</h1>
-        <p>Review any job, capture missing evidence, or practise the variations in each pack. Sign-off still needs an assessor — ticks alone do not make this supervised.</p>
-        <p><a class="btn btn-block" href="#/jobs">Review the pathway →</a></p>
+        <p class="hero-sub">Review any job, capture missing evidence, or practise the variations in each pack. Sign-off still needs an assessor — ticks alone do not make this supervised.</p>
+        <p class="hero-action"><a class="btn btn-block" href="#/jobs">Review the pathway →</a></p>
       </article>`;
 
   const pathwayList = entries
@@ -697,20 +698,20 @@ function renderHome(): void {
       const stateLabel =
         entry.state === "done" ? "✓ Checklist complete"
         : entry.state === "current" ? (entry.doneSteps > 0 ? `In progress · step ${entry.doneSteps + 1} of ${entry.totalSteps}` : "Start here")
-        : entry.state === "locked" ? "Locked — finish the earlier job first"
+        : entry.state === "locked" ? `Locked${entry.lockedBy ? ` — Job ${entry.lockedBy.pack.sequence} first` : ""}`
         : "Available";
       return `
         <li class="pathway-item is-${entry.state}">
           <span class="pathway-node" aria-hidden="true">${entry.state === "done" ? "✓" : pack.sequence}</span>
           <article class="card pathway-card">
-            <p class="eyebrow">Job ${pack.sequence} · ${pack.stage}</p>
+            <p class="eyebrow"><span class="eyebrow-part">Job ${pack.sequence}</span><span class="eyebrow-part">${pack.stage}</span></p>
             <h2>${pack.title}</h2>
             <div class="chip-row">
               <span class="chip${entry.state === "done" ? " chip-done" : entry.state === "current" ? " chip-current" : entry.state === "locked" ? " chip-locked" : ""}">${stateLabel}</span>
               <span class="chip">About ${pack.estimatedMinutes} min</span>
               <span class="chip">${KIT_LABELS[pack.kitTier]}</span>
             </div>
-            <p><a class="btn${entry.state === "current" ? "" : " btn-secondary"} btn-block" href="#/job?id=${encodeURIComponent(pack.id)}">Open job ${pack.sequence} →</a></p>
+            <p class="pathway-action"><a class="btn${entry.state === "current" ? "" : entry.state === "locked" ? " btn-locked" : " btn-secondary"} btn-block" href="#/job?id=${encodeURIComponent(pack.id)}"${entry.state === "locked" ? ` aria-label="Preview Job ${pack.sequence} (locked — finish Job ${entry.lockedBy?.pack.sequence ?? ""} first): ${pack.title}"` : ""}>${entry.state === "locked" ? `${LOCK_ICON}<span class="btn-label">Locked — finish Job ${entry.lockedBy?.pack.sequence ?? ""} first · Preview</span>` : `Open job ${pack.sequence} →`}</a></p>
           </article>
         </li>`;
     })
@@ -719,7 +720,7 @@ function renderHome(): void {
   view.innerHTML = `
     <section class="page">
       ${hero}
-      ${prototypeWarning()}
+      ${prototypeWarning(true)}
       <section aria-labelledby="home-pathway-title">
         <h2 id="home-pathway-title">The pathway</h2>
         <ol class="pathway">${pathwayList}</ol>
@@ -727,16 +728,21 @@ function renderHome(): void {
       <section class="reference-section" aria-labelledby="home-reference-title">
         <h2 id="home-reference-title">Reference courses</h2>
         <p class="small muted">Background theory for the jobs. The pathway above is the way to employable skill; these courses support it.</p>
-        <article class="card">
+        <article class="card reference-card">
           <p class="eyebrow">${activeDone ? "Continue" : "Start"} · ${activePct}% complete</p>
           <h3>${activeCourse.title}</h3>
-          <p class="small">${truncateText(activeCourse.description, 220)}</p>
-          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${activePct}" aria-label="Course progress">
-            <div class="progress-fill" style="width:${activePct}%"></div>
+          <p class="small clamp-3">${activeCourse.description}</p>
+          <div class="progress-row">
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${activePct}" aria-label="Course progress">
+              <div class="progress-fill" style="width:${activePct}%"></div>
+            </div>
+            <span class="progress-label">${activePct}%</span>
           </div>
-          <p class="small muted">${activeDone} of ${activeLessons.length} lessons complete${nextLesson ? ` · Next: ${nextLesson.title}` : ""} · ${done} of ${lessons.length} activities overall</p>
-          <p><a class="btn btn-secondary btn-block" href="${nextLessonHref}">${activeDone ? "Return to course" : "Open reference course"} →</a></p>
-          <p><a class="btn btn-ghost btn-block" href="#/learning">All courses →</a></p>
+          <p class="small muted">${activeDone} of ${activeLessons.length} lessons complete${nextLesson ? ` · Next: ${nextLesson.title}` : ""}</p>
+          <div class="reference-actions">
+            <a class="btn btn-secondary btn-block" href="${nextLessonHref}">${activeDone ? "Return to course" : "Open course"} →</a>
+            <a class="btn btn-secondary btn-quiet" href="#/learning">All courses</a>
+          </div>
         </article>
       </section>
     </section>

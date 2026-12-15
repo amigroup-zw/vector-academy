@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { parseJobProgress, renderJobPack, renderJobs } from "../src/views/jobs";
+import { readFileSync } from "node:fs";
+import {
+  JOB_ANCHOR_SCROLL_MARGIN_PX,
+  parseJobProgress,
+  renderJobPack,
+  renderJobs,
+} from "../src/views/jobs";
 import { jobPacks } from "../src/data/jobPacks";
 
 describe("jobs view", () => {
@@ -14,6 +20,8 @@ describe("jobs view", () => {
     const html = container.innerHTML;
     expect(html).toContain("Prototype — needs practitioner review");
     expect(html.indexOf("data-prototype-warning")).toBeLessThan(html.indexOf("Start job 1"));
+    // Short chip, full honesty wording still present for assistive tech.
+    expect(html).toContain("Target: practised");
     expect(html).toContain("Target evidence level");
     expect(html).toContain("target, not yet achieved");
     expect(html).not.toContain("Evidence level: I practised it");
@@ -134,7 +142,7 @@ describe("gating, focus and honesty states", () => {
     const stored = parseJobProgress(window.localStorage.getItem("vector-job-progress-v2"));
     expect(stored.packs[jobPacks[0]!.id]?.steps).toEqual([]);
     expect(stored.packs[jobPacks[0]!.id]?.evidence).toEqual([]);
-    expect(container.innerHTML).toContain("0 of");
+    expect(container.innerHTML).toContain(`0/${jobPacks[0]!.steps.length} steps`);
   });
 
   it("prerequisite override needs a named supervisor", () => {
@@ -178,17 +186,131 @@ describe("gating, focus and honesty states", () => {
     expect(seed("")).toContain("Not signed off");
   });
 
-  it("diagrams draw what their alt text promises", () => {
-    const one = document.createElement("div");
-    renderJobPack(one, jobPacks[0]!.id);
-    expect(one.innerHTML).toContain("black lead → COM");
-    expect(one.innerHTML).toContain("red lead → V");
-    const three = document.createElement("div");
-    renderJobPack(three, jobPacks[2]!.id);
-    expect(three.innerHTML).toContain(">Fuse<");
-    expect(three.innerHTML).toContain("1 · Battery + fuse near battery");
-    expect(three.innerHTML).toContain("PV +/−");
-    // Guides are present and expandable for print.
-    expect(three.querySelectorAll("[data-job-guide]").length).toBe(2);
+  it("diagrams draw what their alt text promises, at legible size", () => {
+    const containers = jobPacks.map((pack) => {
+      const container = document.createElement("div");
+      renderJobPack(container, pack.id);
+      return container;
+    });
+    // Job 1: distinct terminals, meter display, COM and VΩ sockets.
+    expect(containers[0]!.innerHTML).toContain(">DC V<");
+    expect(containers[0]!.innerHTML).toContain(">COM<");
+    expect(containers[0]!.innerHTML).toContain(">VΩ<");
+    expect(containers[0]!.innerHTML).toContain("12 V battery");
+    // Job 2: fuse, switch in positive, parallel lamps.
+    expect(containers[1]!.innerHTML).toContain(">Fuse<");
+    expect(containers[1]!.innerHTML).toContain(">Switch<");
+    expect(containers[1]!.innerHTML).toContain(">Lamp 1<");
+    expect(containers[1]!.innerHTML).toContain(">Lamp 2<");
+    // Job 3: six labelled controller terminals, fuse, numbered order.
+    for (const label of ["Batt +", "Batt −", "PV +", "PV −", "Load +", "Load −"]) {
+      expect(containers[2]!.innerHTML).toContain(`>${label}<`);
+    }
+    expect(containers[2]!.innerHTML).toContain(">Fuse<");
+    expect(containers[2]!.querySelectorAll("[data-job-guide]").length).toBe(2);
+    // Label floor: viewBox 640 wide at ~340px => scale 0.53, so font-size
+    // 26 renders at ~13.8px; nothing smaller may ship.
+    for (const container of containers) {
+      const svg = container.querySelector("figure.diagram svg")!;
+      expect(svg.getAttribute("viewBox")).toMatch(/^0 0 640 /);
+      const sizes = [...svg.innerHTML.matchAll(/font-size="(\d+)"/g)].map((m) =>
+        Number(m[1]),
+      );
+      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(26);
+    }
+  });
+});
+
+describe("visual polish: next bar, anchors, locked, gate copy", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    document.body.innerHTML = "";
+  });
+
+  it("locked job next bar is short, with the full title accessible", () => {
+    const container = document.createElement("div");
+    renderJobPack(container, jobPacks[2]!.id);
+    const bar = container.querySelector(".job-nextbar .btn")!;
+    expect(bar.querySelector(".nextbar-label")?.textContent).toBe(
+      "Locked — finish Job 1 first",
+    );
+    expect(bar.getAttribute("aria-label")).toContain(jobPacks[0]!.title);
+    expect(bar.textContent).not.toContain(jobPacks[0]!.title);
+  });
+
+  it("next bar names the actual next incomplete action", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    renderJobPack(container, jobPacks[0]!.id);
+    expect(container.querySelector(".nextbar-label")?.textContent).toContain(
+      "safety gate",
+    );
+    const gate = container.querySelector<HTMLInputElement>("[data-job-safety-confirm]")!;
+    gate.checked = true;
+    gate.dispatchEvent(new Event("change"));
+    expect(container.querySelector(".nextbar-label")?.textContent).toContain(
+      `Next: step 1 of ${jobPacks[0]!.steps.length}`,
+    );
+    // Tick steps 1-2: step 2's checkpoint reading becomes the next action.
+    for (const index of [0, 1]) {
+      const step = container.querySelectorAll<HTMLInputElement>('[data-job-tick="steps"]')[index]!;
+      step.checked = true;
+      step.dispatchEvent(new Event("change"));
+    }
+    expect(container.querySelector(".nextbar-label")?.textContent).toContain(
+      "record your reading",
+    );
+  });
+
+  it("safety-gate copy is state-aware", () => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    renderJobPack(container, jobPacks[0]!.id);
+    expect(container.innerHTML).toContain("stay locked until this is ticked");
+    const gate = container.querySelector<HTMLInputElement>("[data-job-safety-confirm]")!;
+    gate.checked = true;
+    gate.dispatchEvent(new Event("change"));
+    expect(container.innerHTML).toContain("Safety gate confirmed");
+    expect(container.innerHTML).not.toContain("stay locked until this is ticked");
+    expect(container.querySelector(".gate-confirm.is-confirmed")).not.toBeNull();
+  });
+
+  it("locked pathway cards use the locked treatment, current stays primary", () => {
+    const container = document.createElement("div");
+    renderJobs(container);
+    const locked = container.querySelector(".pathway-item.is-locked")!;
+    expect(locked.querySelector(".btn-locked")).not.toBeNull();
+    expect(locked.querySelector(".btn-locked")?.textContent).toContain(
+      "Locked — finish Job 1 first",
+    );
+    expect(locked.querySelector(".chip-locked")?.textContent).toContain("Locked");
+    const current = container.querySelector(".pathway-item.is-current")!;
+    expect(current.querySelector(".btn-locked")).toBeNull();
+    expect(current.querySelector(".btn")?.textContent).toContain("Start job 1");
+    // Compact warning still precedes the first offer.
+    expect(container.querySelector(".prototype-banner.is-compact")).not.toBeNull();
+  });
+
+  it("anchor offset maths: header + gap + sticky + breathing room", () => {
+    // 56px app header + 4px gap + 98px compact sticky header + 12px room.
+    expect(JOB_ANCHOR_SCROLL_MARGIN_PX).toBe(56 + 4 + 98 + 12);
+    const css = readFileSync("src/styles/field.css", "utf8");
+    expect(css).toContain(`--field-anchor-offset: calc(${JOB_ANCHOR_SCROLL_MARGIN_PX}px`);
+    expect(css).toContain(".phase, .step, .checkpoint, #safety-gate { scroll-margin-top: var(--field-anchor-offset); }");
+    expect(css).toContain("scroll-padding-bottom");
+    // Next bar can never overflow its container.
+    expect(css).toContain(".nextbar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }");
+    // Compact sticky header: one row of four phase segments.
+    expect(css).toContain("grid-template-columns: repeat(4, minmax(0, 1fr))");
+  });
+
+  it("step checkbox is in the header row, body is full width below", () => {
+    const container = document.createElement("div");
+    renderJobPack(container, jobPacks[0]!.id);
+    const step = container.querySelector(".step")!;
+    expect(step.querySelector(".step-head input[type=checkbox]")).not.toBeNull();
+    expect(step.querySelector(".step-head .step-title")).not.toBeNull();
+    expect(step.querySelector(".step-body")).not.toBeNull();
+    expect(step.querySelector(".step-head .step-body")).toBeNull();
   });
 });
