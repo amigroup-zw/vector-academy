@@ -337,8 +337,14 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     expect(css).toContain(".page-job { padding-bottom: calc(var(--field-nextbar-h) + var(--field-bottomnav-h) + 40px); }");
     // Next bar can never overflow its container.
     expect(css).toContain(".nextbar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }");
-    // Compact sticky header: one row of five phase segments (Understand first).
+    // Compact sticky header: one row of five equal phase segments.
     expect(css).toContain("grid-template-columns: repeat(5, minmax(0, 1fr))");
+    // Tab labels never truncate: short labels, no ellipsis on the label.
+    expect(css).toContain(".phase-tab-label { display: block; text-align: center; white-space: nowrap; letter-spacing: -0.01em; }");
+    expect(css).not.toContain(".phase-tab-label { display: block; text-align: center; white-space: nowrap; overflow: hidden");
+    // Next bar is fixed (fully visible), never a sticky sliver.
+    expect(css).toContain("position: fixed; left: 50%; transform: translateX(-50%);");
+    expect(css).toContain("width: min(640px, calc(100vw - 32px));");
     // Desktop search is a single-line field, never the 48px icon
     // square (label + Ctrl K wrapped vertically and spilled below
     // the header); on phones the label/chip hide, icon only.
@@ -347,6 +353,26 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     expect(css).toContain(".topbar .topbar-search .grow {");
     expect(css).toContain("overflow: hidden; text-overflow: ellipsis; white-space: nowrap;");
     expect(css).toContain(".topbar-actions { flex: none;");
+  });
+
+  it("phase tab labels are short and consistent on every job", () => {
+    for (const pack of jobPacks) {
+      const container = document.createElement("div");
+      renderJobPack(container, pack.id);
+      const labels = [...container.querySelectorAll(".phase-tab-label")].map(
+        (el) => el.textContent?.trim(),
+      );
+      expect(labels).toEqual(["1 Learn", "2 Ready", "3 Do", "4 Prove", "5 Finish"]);
+      // Full phase names remain in aria-labels and headings.
+      const aria = [...container.querySelectorAll(".phase-tab")].map((el) =>
+        el.getAttribute("aria-label"),
+      );
+      expect(aria[0]).toContain("Understand first");
+      expect(aria[1]).toContain("Before you start");
+      expect(aria[4]).toContain("Hand over");
+      expect(container.innerHTML).toContain(">Understand first</h2>");
+      expect(container.innerHTML).toContain(">Hand over</h2>");
+    }
   });
 
   it("step checkbox is in the header row, body is full width below", () => {

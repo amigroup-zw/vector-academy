@@ -628,11 +628,11 @@ function guidesHtml(pack: JobPack): string {
 
 type PhaseId = "understand" | "before" | "do" | "prove" | "handover";
 const PHASES: { id: PhaseId; label: string; shortLabel: string }[] = [
-  { id: "understand", label: "Understand first", shortLabel: "Understand" },
-  { id: "before", label: "Before you start", shortLabel: "Before" },
+  { id: "understand", label: "Understand first", shortLabel: "Learn" },
+  { id: "before", label: "Before you start", shortLabel: "Ready" },
   { id: "do", label: "Do the job", shortLabel: "Do" },
   { id: "prove", label: "Prove it", shortLabel: "Prove" },
-  { id: "handover", label: "Hand over", shortLabel: "Handover" },
+  { id: "handover", label: "Hand over", shortLabel: "Finish" },
 ];
 
 /** One job pack as a guided workflow. */
@@ -892,7 +892,7 @@ export function renderJobPack(
         <nav class="phase-tabs" aria-label="Job phases">
           ${PHASES.map(
             (phase, i) =>
-              `<button type="button" class="phase-tab${phase.id === currentPhase ? " is-current" : phaseDone[phase.id] ? " is-done" : ""}" data-scroll-to="phase-${phase.id}" aria-label="Go to phase ${i + 1}: ${phase.label}${phaseDone[phase.id] ? " (done)" : phase.id === currentPhase ? " (current)" : ""}"${phase.id === currentPhase ? ' aria-current="step"' : ""}><span class="phase-tab-bar" aria-hidden="true"></span><span class="phase-tab-label">${i + 1} ${phase.shortLabel}${phaseDone[phase.id] ? " ✓" : ""}</span></button>`,
+              `<button type="button" class="phase-tab${phase.id === currentPhase ? " is-current" : phaseDone[phase.id] ? " is-done" : ""}" data-scroll-to="phase-${phase.id}" aria-label="Go to phase ${i + 1}: ${phase.label}${phaseDone[phase.id] ? " (done)" : phase.id === currentPhase ? " (current)" : ""}"${phase.id === currentPhase ? ' aria-current="step"' : ""}><span class="phase-tab-bar" aria-hidden="true"></span><span class="phase-tab-label">${phaseDone[phase.id] ? "✓" : i + 1} ${phase.shortLabel}</span></button>`,
           ).join("")}
         </nav>
       </div>

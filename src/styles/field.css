@@ -571,8 +571,12 @@ label { cursor: pointer; }
 .outcome-list li { margin: 4px 0; }
 
 /* ------------------------------------------------------------------ Job workflow */
-/* Compact sticky progress: one status row, a thin track, one row of four
-   phase segments. Fixed 98px at phone size (see chrome maths at :root). */
+/* Compact sticky progress: one status row, a thin track, one row of five
+   phase segments. Fixed 98px at phone size (see chrome maths at :root).
+   Tab labels are <=6 chars (Learn/Ready/Do/Prove/Finish) so all five fit
+   one row at 360px with no truncation; full phase names stay in the
+   headings and aria-labels. A done phase shows a tick in place of its
+   number, so label width never grows. */
 .job-sticky {
   position: sticky; top: var(--field-sticky-top); z-index: 40;
   background: var(--field-surface);
@@ -595,7 +599,7 @@ label { cursor: pointer; }
   cursor: pointer; font-family: var(--field-font);
 }
 .phase-tab-bar { display: block; height: 4px; border-radius: 999px; background: var(--field-track); }
-.phase-tab-label { display: block; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phase-tab-label { display: block; text-align: center; white-space: nowrap; letter-spacing: -0.01em; }
 .phase-tab.is-current { background: var(--field-primary-soft); border-color: var(--field-primary); color: var(--field-primary-dark); }
 .phase-tab.is-current .phase-tab-bar { background: var(--field-primary); }
 .phase-tab.is-done { background: var(--field-success-soft); border-color: var(--field-success); color: var(--field-success); }
@@ -727,9 +731,16 @@ figure.diagram svg {
 }
 figure.diagram figcaption { margin-top: 8px; font-size: var(--field-text-small); color: var(--field-ink-2); }
 
+/* Fixed, not sticky: as the last flex item of a long page, a sticky
+   bottom bar can render as a thin sliver at page top (its sticky offset
+   is constrained by the flex container) instead of the full button.
+   Fixed positioning guarantees the bar is always fully visible above
+   the bottom nav; .page-job bottom padding + scroll-margin-bottom
+   keep every control scrollable clear of it. */
 .job-nextbar {
-  position: sticky; bottom: calc(var(--field-bottomnav-h) + 6px + env(safe-area-inset-bottom)); z-index: 39;
-  margin: 16px auto 0; max-width: 640px;
+  position: fixed; left: 50%; transform: translateX(-50%);
+  width: min(640px, calc(100vw - 32px));
+  bottom: calc(var(--field-bottomnav-h) + 6px + env(safe-area-inset-bottom)); z-index: 39;
 }
 @media (min-width: 1024px) { .job-nextbar { bottom: 16px; } }
 /* The bar label can never overflow: short text, ellipsis as backstop,
