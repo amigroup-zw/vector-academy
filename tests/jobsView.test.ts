@@ -349,6 +349,16 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     expect(css).toContain("position: fixed; left: 16px; right: 16px; margin-inline: auto;");
     expect(css).not.toContain("left: 50%; transform: translateX(-50%)");
     expect(css).toContain(".page > .job-nextbar { animation: none; }");
+    // Stacking: the pill is the primary action and overlaps the sticky
+    // progress card at page top, so its z-index must sit above the
+    // card's — but below the legacy bottom nav (mobile.css: 60), sheet
+    // backdrop (90) and modal overlay (170).
+    const zToken = (name: string) =>
+      Number(css.match(new RegExp(`--field-z-${name}:\\s*(\\d+)`))?.[1]);
+    expect(css).toContain("z-index: var(--field-z-sticky);");
+    expect(css).toContain("z-index: var(--field-z-nextbar);");
+    expect(zToken("nextbar")).toBeGreaterThan(zToken("sticky"));
+    expect(zToken("nextbar")).toBeLessThan(60);
     expect(css).toContain("width: min(640px, calc(100vw - 32px));");
     expect(css).toContain("bottom: calc(var(--field-bottomnav-h) + 6px + env(safe-area-inset-bottom))");
     // Desktop search is a single-line field, never the 48px icon

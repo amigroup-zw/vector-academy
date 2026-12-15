@@ -65,6 +65,14 @@
   --field-sticky-top: calc(60px + env(safe-area-inset-top));
   --field-nextbar-h: 52px;
   --field-bottomnav-h: 61px;
+  /* Chrome stacking order. The next-action pill is the primary action:
+     it must render above the sticky progress card and all page content
+     (at page top the two overlap, and with the pill at 39 under the
+     card's 40 its label was hidden behind the card). It stays below
+     the legacy bottom nav (mobile.css z-index 60), sheet backdrop
+     (90), menus (120) and modal overlay (170). */
+  --field-z-sticky: 40;
+  --field-z-nextbar: 50;
 
   /* Remap legacy tokens so course/lab views inherit the system. */
   --bg: var(--field-bg);
@@ -578,7 +586,7 @@ label { cursor: pointer; }
    headings and aria-labels. A done phase shows a tick in place of its
    number, so label width never grows. */
 .job-sticky {
-  position: sticky; top: var(--field-sticky-top); z-index: 40;
+  position: sticky; top: var(--field-sticky-top); z-index: var(--field-z-sticky);
   background: var(--field-surface);
   border: 1px solid var(--field-line);
   border-radius: var(--field-radius);
@@ -746,7 +754,10 @@ figure.diagram figcaption { margin-top: 8px; font-size: var(--field-text-small);
      shifting it while it settles. */
   position: fixed; left: 16px; right: 16px; margin-inline: auto;
   width: min(640px, calc(100vw - 32px));
-  bottom: calc(var(--field-bottomnav-h) + 6px + env(safe-area-inset-bottom)); z-index: 39;
+  bottom: calc(var(--field-bottomnav-h) + 6px + env(safe-area-inset-bottom));
+  /* Above sticky progress card + page content, below bottom nav/modal
+     layers — see --field-z-* tokens at :root. */
+  z-index: var(--field-z-nextbar);
 }
 .page > .job-nextbar { animation: none; }
 @media (min-width: 1024px) { .job-nextbar { bottom: 16px; } }
