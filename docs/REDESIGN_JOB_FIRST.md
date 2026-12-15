@@ -426,3 +426,50 @@ Still not done, and still blocking a merge claim of approved training:
 practitioner review on real kit, full repo test/lint/build in a real
 checkout or CI, learner pilot, and the mentor/assessor model.
 
+
+### UI and material redesign round (pack version 0.3.0)
+
+Phone screenshots of the 0.2.0 preview showed unreadable near-white
+call-to-action buttons, a translucent bottom navigation with text
+bleed-through, clipped/overlapping jobs-list cards and merged diagram
+leads. At thousands of learners those are completion and safety failures,
+not cosmetic ones, so this round rebuilt the surface rather than patching
+it. See `docs/DESIGN_SYSTEM.md` for the system and its scale rationale.
+
+- Field design system (`src/styles/field.css`, loaded last): AA-contrast
+  tokens, system font stack, 52px primary touch targets, visible focus,
+  opaque bottom navigation with safe-area padding, amber/red reserved for
+  safety and stop states. Legacy course/lab views inherit tokens, buttons,
+  cards and navigation.
+- Home is pathway-first: next-job hero with one primary action, pathway
+  progress and timeline, designed prototype banner, courses demoted to a
+  reference section. Jobs owns a bottom tab; Courses moved to More.
+- Jobs list is a vertical pathway timeline with sequence nodes,
+  done/current/locked states, time/kit/evidence chips and short outcome
+  bullets (`outcomeSummary`, schema-required).
+- A job pack is a guided workflow — Before you start, Do the job, Prove
+  it, Hand over — with sticky progress header, phase tabs and a sticky
+  next-action bar. Current step emphasised, completed steps collapsed,
+  locked steps preview-only, explanation behind expandables. Initially
+  visible text falls from roughly 6,100-6,800 words to about 2,500 per
+  pack without deleting safety content.
+- Diagrams redrawn large and labelled: Pack 1 red/black leads on separate
+  paths to +/COM/V; Pack 3 draws the battery fuse and +/- polarity its
+  alt text promises. Print expands sizing/matching guides and appendix.
+- Material fixes from re-review: Pack 2 checkpoint c2 rewritten to the
+  sizing-guide rule (smallest conductor including lamp leads, holder and
+  connectors; DC and interrupt ratings; recorded figures) with regression
+  test; defined design targets (voltage drop, fuse headroom) labelled as
+  targets, not regulations; Pack 3 worked Voc temperature-correction
+  example with margin in volts and an explicit fuse-out/breaker-open
+  polarity check before tightening; evidence, assessor and reading inputs
+  gated like steps; supervisor override must name the supervisor; sign-off
+  shown as recorded only on a pass; focus restored after re-render; step
+  untick cascades; reviewer date shape and review evidence enforced for
+  approved packs; quarantine cascades to dependents; sizing/matching
+  guides required by schema where a pack teaches those choices
+  (`guideRequirements`).
+
+Still prototypes: `needs-practitioner-review`, warnings intact, not merged
+to `main`. Practitioner review on real kit, a learner pilot and the full
+repo test suite in a real checkout remain the gates.

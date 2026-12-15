@@ -217,6 +217,16 @@ export const JobPackSchema = z
     kitNotes: text,
     customerSituation: text,
     finishedResult: text,
+    /** Short outcome bullets for list/hero surfaces; finishedResult stays full. */
+    outcomeSummary: z.array(text).min(3).max(5),
+    /**
+     * Guides this pack must carry because of the choices it teaches: a pack
+     * that chooses cables/protection must teach sizing; a pack that matches
+     * panel/controller/battery must teach matching. Declared, not implied.
+     */
+    guideRequirements: z
+      .object({ sizing: z.boolean(), matching: z.boolean() })
+      .strict(),
     canDoAfter: textList(3),
     tools: z.array(JobPackToolSchema).min(4),
     materials: z.array(JobPackMaterialSchema).min(2),
@@ -311,7 +321,40 @@ export const JobPackSchema = z
           message:
             "a reviewed or approved pack must name its reviewer and review date",
         });
+      } else if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(pack.review.reviewedAt) ||
+        Number.isNaN(Date.parse(pack.review.reviewedAt))
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["review", "reviewedAt"],
+          message: "reviewedAt must be a real date in YYYY-MM-DD form",
+        });
       }
+    }
+    if (pack.review.status === "approved" && !pack.review.reviewEvidence) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["review", "reviewEvidence"],
+        message:
+          "an approved pack must point to its review evidence (what was checked, on what kit)",
+      });
+    }
+    if (pack.guideRequirements.sizing && !pack.sizingGuide) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["sizingGuide"],
+        message:
+          "this pack chooses cables or protection, so it must carry a sizing guide",
+      });
+    }
+    if (pack.guideRequirements.matching && !pack.matchingGuide) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["matchingGuide"],
+        message:
+          "this pack matches components, so it must carry a matching guide",
+      });
     }
 
     if (pack.prerequisites.includes(pack.id)) {

@@ -1,6 +1,6 @@
 {
   "id": "job-02-dc-lighting",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "sequence": 2,
   "stage": "Power a home with DC",
   "title": "Wire DC lights from a 12 V battery",
@@ -13,6 +13,16 @@
   ],
   "customerSituation": "A customer has a 12 V battery and wants simple DC lights in one or two places — for example a main room and a doorway — with a switch they can reach easily. There is no working lighting circuit yet, or the old wiring is untidy and nobody is sure where it goes. You are asked to make a small, neat, fused lighting circuit that can be understood and fault-found later. If this is your first time, do the whole job on a practice board. Only wire a real circuit in a home with a supervisor present who can check your work before the battery is connected.",
   "finishedResult": "Two or three labelled 12 V DC lamps wired in parallel from the battery, controlled by a switch in the positive lead, protected by a correctly chosen fuse close to the battery, with supported and protected cable, sound terminals, clear labels, and test readings written down. The customer can switch the lights on and off, knows where the fuse is, and knows what to do if a lamp stops working. Nothing in this job is connected to household AC wiring.",
+  "outcomeSummary": [
+    "Two or three 12 V lamps wired in parallel, switch in the positive lead",
+    "Fuse close to the battery, chosen for the smallest conductor it protects",
+    "Circuit tested unpowered before the battery is connected",
+    "Lamps work; battery and furthest-lamp voltages recorded; handover done"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": false
+  },
   "canDoAfter": [
     "Plan lamp positions, a switch position and a safe cable route, and draw a simple sketch before touching cable",
     "Read voltage and watt (or amp) labels on lamps and use them to estimate the total load current",
@@ -296,7 +306,7 @@
     {
       "action": "Switch the lights on, check every lamp, then switch off and on again to confirm normal control.",
       "checkpointId": "c4",
-      "detail": "All lamps should light at similar brightness, with no flicker, buzzing, smell or warmth at the switch, fuse holder or terminals. If there is more than one switch, test each switch controls only its own lamp or area. Leave the lights on for a few minutes and re-check the fuse holder, switch and accessible terminals by sight and smell, by sight and smell only — do not touch parts to test for heat; anything hot, discoloured or smelling means switch off, let it cool, then investigate. Do not leave a newly wired circuit running unattended until it has passed these checks.",
+      "detail": "All lamps should light at similar brightness, with no flicker, buzzing, smell or warmth at the switch, fuse holder or terminals. If there is more than one switch, test each switch controls only its own lamp or area. Leave the lights on for a few minutes and re-check the fuse holder, switch and accessible terminals by sight and smell only — do not touch parts to test for heat; anything hot, discoloured or smelling means switch off, let it cool, then investigate. Do not leave a newly wired circuit running unattended until it has passed these checks.",
       "id": "s16",
       "title": "Switch on and test each lamp"
     },
@@ -357,9 +367,9 @@
     {
       "branches": [
         {
-          "checkNext": "Do not fit the bigger fuse. Use a larger-rated cable, reduce the load, or refer the design to your supervisor",
-          "ifYouRead": "The only fuse available that is above the load current is also above the cable's safe rating",
-          "likelyCause": "The cable is too small for the load, or the load is too big for the design",
+          "checkNext": "Do not fit the bigger fuse. Use larger-rated cable and parts, reduce the load, or refer the design to your supervisor",
+          "ifYouRead": "The only fuse available that is above the load current is also above the safe rating of the smallest conductor, lamp lead, holder or connector",
+          "likelyCause": "A conductor or part in the run is too small for the load, or the load is too big for the design",
           "stop": true
         },
         {
@@ -381,8 +391,8 @@
           "stop": false
         }
       ],
-      "expected": "Cable rating comfortably above the load current; fuse rating above normal load current but at or below the cable's safe rating and in line with any manual; switch rated for DC at this voltage and at or above the load current. All ratings written on the sketch.",
-      "howToMeasure": "On paper, before cutting anything: compare the estimated load current from checkpoint c1 with the stated rating of the cable, the chosen fuse rating, and the switch's DC rating, and check any values given in the lamp, kit or battery manuals.",
+      "expected": "Fuse rating above normal load current with headroom (see sizing guide) but at or below the safe rating of the SMALLEST conductor downstream, including lamp leads, fuse holder and connectors — never sized to the thickest cable. Fuse and holder state a DC voltage rating at or above system voltage and an interrupt rating suitable for a battery fault, confirmed by your supervisor from maker data. Cable maker rating exceeds the fuse rating; calculated voltage drop meets the sizing-guide target; switch has a stated DC rating at or above system voltage and load current. All figures recorded on the sketch; any unknown rating means stop.",
+      "howToMeasure": "On paper, before cutting anything, work through the sizing guide in this pack and record every figure on the sketch: estimated load current from checkpoint c1; route length and round-trip voltage drop; the stated rating of every conductor in the run, including branch cable, lamp leads, fuse holder and connectors, and which one is smallest; the chosen fuse rating with its DC voltage rating and interrupt rating; and the switch's DC rating. Check any values given in the lamp, kit or battery manuals.",
       "id": "c2",
       "title": "Cable, fuse and switch ratings check"
     },
@@ -677,23 +687,25 @@
     "method": [
       "1. Load current: use label amps if given; otherwise amps = watts / volts for each lamp, then add the lamp currents (parallel). Treat this as an estimate: some LED drivers draw more current as voltage falls, so keep headroom and prefer label amps.",
       "2. Route length: measure the one-way route, then double it. Current travels there and back, so voltage drop uses the round-trip length.",
-      "3. Voltage drop: drop (V) = current (A) x cable resistance. Resistance = round-trip length (m) x resistance per metre from the cable maker, or the standard copper values in the worked example. Aim for a small drop; if the furthest lamp would be noticeably dimmer, use larger cable, shorten the route or reduce load — with your supervisor.",
+      "3. Voltage drop: drop (V) = current (A) x cable resistance. Resistance = round-trip length (m) x resistance per metre from the cable maker, or the standard copper values in the worked example. Design target for this prototype: total drop to the furthest lamp no more than 3% of nominal system voltage (about 0.36 V on a 12 V system), and less is better. This is a design target, not a regulation: a manual or supervisor requirement that is stricter wins. If the drop is over target, use larger cable, shorten the route or reduce load — with your supervisor.",
       "4. Cable choice: the cable maker's stated current rating for its insulation and installation conditions must exceed the fuse rating, not just the load. Conductor size alone is not a rating; unknown cable is not used.",
-      "5. Fuse choice: above normal load current (with headroom for the estimate), at or below the safe rating of the smallest conductor it protects — including branch cable, lamp leads, holder and connectors — and in line with any manual value. The fuse and holder must state a DC voltage rating at or above system voltage and an interrupt rating suitable for a battery fault, as confirmed by your supervisor from the maker data.",
+      "5. Fuse choice: where no manual value applies, choose a fuse at least 25% above the estimated normal load current (headroom for estimate error and driver behaviour), then the next available rating at or above that figure — but never above the safe rating of the smallest conductor it protects, including branch cable, lamp leads, holder and connectors. If the headroom figure and the smallest-conductor limit conflict, the parts are wrong: larger cable/parts or smaller load, never a bigger fuse. A manual fuse value wins over this rule only if it still protects the smallest conductor. The fuse and holder must state a DC voltage rating at or above system voltage and an interrupt rating suitable for a battery fault, as confirmed by your supervisor from the maker data.",
       "6. Switch choice: stated DC rating (not AC only) at or above system voltage and load current, from its label or manual.",
       "7. Record every figure on the sketch: load, route, drop calculation, cable, fuse, holder, switch and the smallest conductor rating. If any figure is unknown, stop."
     ],
     "workedExample": [
-      "EXAMPLE ONLY — your labels and route will differ. Three lamps labelled 5 W at 12 V: total 15 W, estimated current 15 / 12 = about 1.25 A. Keep headroom because the estimate can understate driver current at low voltage.",
+      "EXAMPLE ONLY — your labels and route will differ. Three lamps labelled 5 W at 12 V: total 15 W, estimated current 15 / 12 = about 1.25 A. Fuse headroom figure: 1.25 A x 1.25 = about 1.56 A, so the fuse must be at least that, subject to the smallest-conductor limit below.",
       "Route 6 m one way to the furthest lamp, so 12 m round trip. Standard copper resistance at about 20 C: 0.75 mm2 about 24.5 ohm/km, 1.5 mm2 about 12.1 ohm/km, 2.5 mm2 about 7.41 ohm/km. Warm cable has higher resistance, so these are optimistic.",
-      "With 1.5 mm2: resistance = 12 m x 0.0121 ohm/m = about 0.145 ohm. Drop = 1.25 A x 0.145 ohm = about 0.18 V. With 0.75 mm2 the same run drops about 0.37 V. The larger cable wastes less and keeps the furthest lamp brighter — but it may only be used if its maker rating, and every branch/lamp lead, suit the chosen fuse.",
+      "With 1.5 mm2: resistance = 12 m x 0.0121 ohm/m = about 0.145 ohm. Drop = 1.25 A x 0.145 ohm = about 0.18 V, inside the 3% target (0.36 V). With 0.75 mm2 the same run drops about 0.37 V, just over target. The larger cable wastes less and keeps the furthest lamp brighter — but it may only be used if its maker rating, and every branch/lamp lead, suit the chosen fuse.",
       "Fuse illustration: for a 1.25 A estimated load, a supervisor-approved kit might specify a 3 A fuse — only if the smallest conductor, holder and connectors are all rated at or above 3 A, the fuse/holder DC voltage and interrupt ratings suit the battery, and no manual states a lower value. If the smallest rating is below 3 A, the fuse must come down or the cable/parts go up; never the other way round."
     ],
     "selectionRules": [
       "The fuse protects the smallest conductor downstream, not the thickest cable in the run.",
       "Never oversize a fuse to stop it blowing; a blowing fuse is reporting a fault or a wrong choice.",
       "AC-only ratings do not prove a switch, fuse or breaker suits DC. Read the DC rating.",
-      "If load, route, drop or any rating cannot be stated from a label or manual, the design is not ready to build."
+      "If load, route, drop or any rating cannot be stated from a label or manual, the design is not ready to build.",
+      "Voltage-drop target: no more than 3% of nominal system voltage to the furthest lamp in this prototype; stricter manual/supervisor requirements win.",
+      "Fuse headroom: at least 25% above estimated normal current where no manual value applies, and never above the smallest downstream rating."
     ]
   }
 }

@@ -110,21 +110,44 @@ export function jobPackGraphIssues(packs: JobPack[]): Map<string, string[]> {
   return issues;
 }
 
-const graphIssues = jobPackGraphIssues(valid);
-if (graphIssues.size) {
-  for (let i = valid.length - 1; i >= 0; i -= 1) {
-    const pack = valid[i]!;
-    const packIssues = graphIssues.get(pack.id);
-    if (packIssues) {
-      invalid.push({
-        path: `content/job-packs/${pack.id}.json`,
-        id: pack.id,
-        title: pack.title,
-        issues: packIssues,
-      });
-      valid.splice(i, 1);
+/**
+ * Remove graph-invalid packs, cascading: quarantining a pack can orphan its
+ * dependents (their prerequisite is now unknown), and those dependents must
+ * be quarantined too rather than published with the prerequisite silently
+ * dropped and its lock removed. Re-runs until the graph is clean.
+ * Exported for tests with synthetic packs.
+ */
+export function quarantineGraphInvalid(packs: JobPack[]): {
+  kept: JobPack[];
+  quarantined: { pack: JobPack; issues: string[] }[];
+} {
+  const kept = [...packs];
+  const quarantined: { pack: JobPack; issues: string[] }[] = [];
+  for (;;) {
+    const issues = jobPackGraphIssues(kept);
+    if (!issues.size) break;
+    for (let i = kept.length - 1; i >= 0; i -= 1) {
+      const pack = kept[i]!;
+      const packIssues = issues.get(pack.id);
+      if (packIssues) {
+        quarantined.push({ pack, issues: packIssues });
+        kept.splice(i, 1);
+      }
     }
   }
+  return { kept, quarantined };
+}
+
+const graphResult = quarantineGraphInvalid(valid);
+valid.length = 0;
+valid.push(...graphResult.kept);
+for (const { pack, issues } of graphResult.quarantined) {
+  invalid.push({
+    path: `content/job-packs/${pack.id}.json`,
+    id: pack.id,
+    title: pack.title,
+    issues,
+  });
 }
 
 if (invalid.length) {

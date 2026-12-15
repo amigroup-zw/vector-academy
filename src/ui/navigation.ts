@@ -87,11 +87,13 @@ export const navGroups: NavGroup[] = [
 export const bottomTabs: NavItem[] = [
   { id: "tab-home", route: "#/home", label: "Home", icon: "home" },
   {
-    id: "tab-courses",
-    route: "#/learning",
-    label: "Courses",
-    icon: "book",
-    aliases: ["#/library", "#/paths", "#/course", "#/module", "#/lesson"],
+    // Pathway-first: Jobs earns the tab; courses are reference and live in
+    // the More sheet and the Home reference section.
+    id: "tab-jobs",
+    route: "#/jobs",
+    label: "Jobs",
+    icon: "check",
+    aliases: ["#/job"],
   },
   { id: "tab-labs", route: "#/labs", label: "Labs", icon: "flask", aliases: ["#/lab", "#/lab-pv", "#/lab-docs"] },
   {

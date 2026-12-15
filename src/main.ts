@@ -1,4 +1,4 @@
-﻿import "./styles/vector.css";
+import "./styles/vector.css";
 import "./styles/theme.css";
 import "./styles/premium.css";
 // Version 2 visual language: warm ivory, deep navy, strong blue and lime.
@@ -16,12 +16,15 @@ import "./styles/mobile.css";
 // The motion layer is imported last of all: it is the single authority on
 // how the interface moves.
 import "./styles/motion.css";
+// Field design system: loaded last, authoritative for tokens, buttons,
+// cards, navigation and the job workflow. See docs/DESIGN_SYSTEM.md.
+import "./styles/field.css";
 import { renderLampLab } from "./views/labLamp";
 import { renderPvLab } from "./views/labPv";
 import { renderPvDesignLab } from "./views/labPvDesign";
 import { renderElectronicsLab } from "./views/labElectronics";
 import { renderLabDocs } from "./views/labDocs";
-import { renderJobPack, renderJobs } from "./views/jobs";
+import { jobPathwaySummary, prototypeWarning, renderJobPack, renderJobs, KIT_LABELS, SIGN_OFF_LABELS } from "./views/jobs";
 import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
 import { CourseSchema } from "../schemas/course";
 import type { Course } from "../schemas/course";
@@ -645,108 +648,97 @@ function el(html: string): void { view.innerHTML = html; }
 function badgeHtml(value: string, tone: "neutral" | "success" | "warning" | "error" | "info" = "neutral"): string { return badge(value, tone); }
 
 function renderHome(): void {
+  // Pathway-first home: the next job is the primary surface, courses are
+  // reference. Tone is a job sheet, not a greeting card.
+  const { entries, next, completedJobs } = jobPathwaySummary();
   const lessons = allLessons();
   const done = progress.completedLessons.length;
-  const next = lessons.find((l) => !isLessonComplete(l.id)) ?? lessons[0];
-  const nextCourse = next ? courseForLesson(next.id) : null;
+  const nextLesson = lessons.find((l) => !isLessonComplete(l.id)) ?? lessons[0];
+  const nextCourse = nextLesson ? courseForLesson(nextLesson.id) : null;
   const activeCourse = nextCourse ?? primaryCourse;
   const activeLessons = activeCourse.modules.flatMap((m) => m.lessons);
   const activeDone = activeLessons.filter((l) => isLessonComplete(l.id)).length;
   const activePct = activeLessons.length ? Math.round((activeDone / activeLessons.length) * 100) : 0;
-  const module = activeCourse.modules.find((m) => next && m.lessons.some((l) => l.id === next.id)) ?? activeCourse.modules[0];
-  const nextHref = next?.type === "lab" && next.labId ? `#/lab?id=${next.labId}` : `#/lesson?id=${next?.id ?? ""}`;
-  const today = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-  const startedCourses = courses
-    .map((c) => {
-      const cls = c.modules.flatMap((m) => m.lessons);
-      const complete = cls.filter((l) => isLessonComplete(l.id)).length;
-      return { course: c, complete, total: cls.length, pct: cls.length ? Math.round((complete / cls.length) * 100) : 0 };
+  const nextLessonHref = nextLesson?.type === "lab" && nextLesson.labId
+    ? `#/lab?id=${nextLesson.labId}`
+    : `#/lesson?id=${nextLesson?.id ?? ""}`;
+  const pathwayPct = entries.length ? Math.round((completedJobs / entries.length) * 100) : 0;
+
+  const hero = next
+    ? `
+      <article class="card home-hero">
+        <span class="eyebrow">Solar Installer and Fault-Finder · Prototype pathway</span>
+        <h1>${next.doneSteps > 0 ? "Continue" : "Start"}: Job ${next.pack.sequence} — ${next.pack.title}</h1>
+        <p>${next.pack.subtitle}</p>
+        <ul class="outcome-list">${next.pack.outcomeSummary.map((o) => `<li>${o}</li>`).join("")}</ul>
+        <div class="chip-row">
+          <span class="chip">About ${next.pack.estimatedMinutes} min</span>
+          <span class="chip">${KIT_LABELS[next.pack.kitTier]}</span>
+          <span class="chip">Target: ${SIGN_OFF_LABELS[next.pack.signOff.level]}</span>
+          ${next.doneSteps > 0 ? `<span class="chip">Step ${next.doneSteps + 1} of ${next.totalSteps}</span>` : ""}
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${entries.length}" aria-valuenow="${completedJobs}" aria-label="Jobs complete">
+          <div class="progress-fill" style="width:${pathwayPct}%"></div>
+        </div>
+        <p class="small">${completedJobs} of ${entries.length} job checklists complete. Works offline; progress is saved on this device.</p>
+        <p><a class="btn btn-block" href="#/job?id=${encodeURIComponent(next.pack.id)}">${next.doneSteps > 0 ? `Continue job ${next.pack.sequence}` : `Start job ${next.pack.sequence}`} →</a></p>
+      </article>`
+    : `
+      <article class="card home-hero">
+        <span class="eyebrow">Solar Installer and Fault-Finder · Prototype pathway</span>
+        <h1>All ${entries.length} job checklists complete</h1>
+        <p>Review any job, capture missing evidence, or practise the variations in each pack. Sign-off still needs an assessor — ticks alone do not make this supervised.</p>
+        <p><a class="btn btn-block" href="#/jobs">Review the pathway →</a></p>
+      </article>`;
+
+  const pathwayList = entries
+    .map((entry) => {
+      const pack = entry.pack;
+      const stateLabel =
+        entry.state === "done" ? "✓ Checklist complete"
+        : entry.state === "current" ? (entry.doneSteps > 0 ? `In progress · step ${entry.doneSteps + 1} of ${entry.totalSteps}` : "Start here")
+        : entry.state === "locked" ? "Locked — finish the earlier job first"
+        : "Available";
+      return `
+        <li class="pathway-item is-${entry.state}">
+          <span class="pathway-node" aria-hidden="true">${entry.state === "done" ? "✓" : pack.sequence}</span>
+          <article class="card pathway-card">
+            <p class="eyebrow">Job ${pack.sequence} · ${pack.stage}</p>
+            <h2>${pack.title}</h2>
+            <div class="chip-row">
+              <span class="chip${entry.state === "done" ? " chip-done" : entry.state === "current" ? " chip-current" : entry.state === "locked" ? " chip-locked" : ""}">${stateLabel}</span>
+              <span class="chip">About ${pack.estimatedMinutes} min</span>
+              <span class="chip">${KIT_LABELS[pack.kitTier]}</span>
+            </div>
+            <p><a class="btn${entry.state === "current" ? "" : " btn-secondary"} btn-block" href="#/job?id=${encodeURIComponent(pack.id)}">Open job ${pack.sequence} →</a></p>
+          </article>
+        </li>`;
     })
-    .sort((a, b) => b.complete - a.complete);
-  const learningItems = startedCourses.slice(0, 3);
+    .join("");
 
   view.innerHTML = `
-    <section class="page v2-home">
-      <div class="v2-home-intro">
-        <div>
-          <div class="v2-day">${today} &nbsp;·&nbsp; Your next step starts here</div>
-          <h1>Good afternoon.</h1>
-          <p class="intro">A little more understanding today. A stronger engineer tomorrow.</p>
-        </div>
-      </div>
-
-      <article class="v2-panel" style="margin-bottom:18px">
-        <div class="v2-tag">Prototype · Needs practitioner review</div>
-        <h3>Solar Installer and Fault-Finder — job packs (prototype)</h3>
-        <p>Prototype job packs, not approved training: check a battery with a multimeter, wire DC lighting, then install a panel, controller and battery on a practice rig. Work supervised, follow the equipment manuals, and treat the stop rules as final.</p>
-        <a class="btn" href="#/jobs">Open the prototype jobs →</a>
-      </article>
-
-      <div class="v2-home-grid">
-        <article class="v2-resume">
-          <div class="v2-resume-top">
-            <div class="v2-resume-tag">Continue your learning</div>
-            <h2>${activeCourse.title}</h2>
-            <p>${truncateText(activeCourse.description, 220)}</p>
-            <div class="v2-resume-meta">
-              <span>~${activeLessons.reduce((n, l) => n + (l.estimatedMinutes ?? 0), 0)} min</span>
-              <span>${activeLessons.length} lessons</span>
-              <span>${activePct === 100 ? "Complete" : activeDone ? "In progress" : "Not started"}</span>
-            </div>
-            <div class="v2-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${activePct}" aria-label="Course progress"><i style="width:${activePct}%"></i></div>
+    <section class="page">
+      ${hero}
+      ${prototypeWarning()}
+      <section aria-labelledby="home-pathway-title">
+        <h2 id="home-pathway-title">The pathway</h2>
+        <ol class="pathway">${pathwayList}</ol>
+      </section>
+      <section class="reference-section" aria-labelledby="home-reference-title">
+        <h2 id="home-reference-title">Reference courses</h2>
+        <p class="small muted">Background theory for the jobs. The pathway above is the way to employable skill; these courses support it.</p>
+        <article class="card">
+          <p class="eyebrow">${activeDone ? "Continue" : "Start"} · ${activePct}% complete</p>
+          <h3>${activeCourse.title}</h3>
+          <p class="small">${truncateText(activeCourse.description, 220)}</p>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${activePct}" aria-label="Course progress">
+            <div class="progress-fill" style="width:${activePct}%"></div>
           </div>
-          <div class="v2-resume-bottom">
-            <a class="btn" href="${nextHref}">${activeDone ? "Return to course" : "Start learning"} →</a>
-            <small>${activePct}% completed · ${next ? next.title : "Course complete"}</small>
-          </div>
+          <p class="small muted">${activeDone} of ${activeLessons.length} lessons complete${nextLesson ? ` · Next: ${nextLesson.title}` : ""} · ${done} of ${lessons.length} activities overall</p>
+          <p><a class="btn btn-secondary btn-block" href="${nextLessonHref}">${activeDone ? "Return to course" : "Open reference course"} →</a></p>
+          <p><a class="btn btn-ghost btn-block" href="#/learning">All courses →</a></p>
         </article>
-
-        <article class="v2-panel v2-today">
-          <div>
-            <div class="v2-today-head"><span>Today's focus</span><b class="v2-pill">${next?.estimatedMinutes ?? 5} MIN</b></div>
-            <div class="number">01 <small>small win today</small></div>
-            <h3>${next ? next.title : "Review your progress."}</h3>
-            <p>${next?.outcomes?.[0] ?? "Continue the next lesson and keep the thread of understanding alive."}</p>
-          </div>
-          <a class="btn btn-secondary" href="${nextHref}">Continue learning →</a>
-        </article>
-      </div>
-
-      <div class="v2-home-below">
-        <section>
-          <div class="v2-heading-row" style="margin-top:0"><h3>Pick up your progress</h3><a href="#/learning">View all learning →</a></div>
-          <div class="v2-learning-list">
-            ${learningItems.map(({ course: c, complete, total, pct }) => {
-              const cls = c.modules.flatMap((m) => m.lessons);
-              const nextLesson = cls.find((l) => !isLessonComplete(l.id));
-              return `<a class="v2-panel v2-learning-item" href="${nextLesson ? `#/lesson?id=${nextLesson.id}` : `#/course?id=${c.id}`}">
-                <div class="v2-subject-icon">${c.id === primaryCourse.id ? "ϟ" : c.subjectCategory?.toLowerCase().includes("math") ? "∑" : "⌁"}</div>
-                <div class="v2-item-copy">
-                  <small>${c.subjectCategory ?? c.vector.strand} · ${complete ? "In progress" : "Course available"}</small>
-                  <b>${c.title}</b>
-                  <span>${complete}/${total} lessons complete${nextLesson ? ` · Next: ${nextLesson.title}` : ""}</span>
-                </div>
-                <span class="v2-item-end">${complete ? `${pct}%` : "Explore →"}</span>
-              </a>`;
-            }).join("")}
-          </div>
-        </section>
-        <aside class="v2-right-col">
-          <article class="v2-panel v2-challenge">
-            <div class="v2-tag">The weekly engineering problem</div>
-            <h3>Can you predict the voltage across each resistor?</h3>
-            <p>A two-resistor series circuit. Work from first principles, show your reasoning, then check your result.</p>
-            <div class="v2-challenge-foot"><small>4 questions · 8 minutes</small><a href="#/question" class="v2-item-end">Take it →</a></div>
-          </article>
-          <article class="v2-panel v2-league">
-            <div class="v2-league-head"><h3>Among your peers</h3><a href="#/leaderboard">Full table →</a></div>
-            <div class="empty" style="padding:14px;border-radius:12px">
-              <strong style="font-size:11px;display:block;margin-bottom:4px">No shared league yet</strong>
-              <span class="small muted">Vector has no backend ranking service. Your local progress: ${done} of ${lessons.length} activities complete.</span>
-            </div>
-          </article>
-        </aside>
-      </div>
+      </section>
     </section>
   `;
 }

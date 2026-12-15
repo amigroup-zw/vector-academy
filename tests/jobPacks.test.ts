@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { invalidJobPacks, jobPack, jobPackGraphIssues, jobPacks, nextJobPack } from "../src/data/jobPacks";
+import { invalidJobPacks, jobPack, jobPackGraphIssues, jobPacks, nextJobPack, quarantineGraphInvalid } from "../src/data/jobPacks";
 import { JobPackSchema } from "../schemas/jobPack";
 
 describe("job packs", () => {
@@ -167,5 +167,67 @@ describe("job packs", () => {
     const cyclic = structuredClone(jobPacks);
     cyclic[0]!.prerequisites = [cyclic[1]!.id];
     expect([...jobPackGraphIssues(cyclic).values()].flat().join(" ")).toMatch(/cycle|does not come earlier/);
+  });
+});
+
+describe("material regressions from re-review", () => {
+  it("pack 2 checkpoint c2 teaches the sizing-guide fuse rule", () => {
+    const c2 = jobPacks[1]!.checkpoints.find((c) => c.id === "c2")!;
+    const text = `${c2.howToMeasure} ${c2.expected}`.toLowerCase();
+    expect(text).toContain("smallest conductor");
+    expect(text).toContain("lamp leads");
+    expect(text).toContain("interrupt rating");
+    expect(text).toContain("dc voltage rating");
+    expect(text).toContain("sizing guide");
+    expect(c2.expected).not.toContain("comfortably above");
+    const guide = JSON.stringify(jobPacks[1]!.sizingGuide);
+    expect(guide).toContain("3%");
+    expect(guide).toContain("25%");
+    expect(JSON.stringify(jobPacks[1])).not.toContain("by sight and smell, by sight and smell");
+  });
+
+  it("pack 3 teaches a worked Voc temperature correction with margin in volts", () => {
+    const matching = JSON.stringify(jobPacks[2]!.matchingGuide);
+    expect(matching).toContain("25.8 V");
+    expect(matching).toContain("margin is 30 - 25.8 = 4.2 V");
+    expect(matching).toContain("lowest expected");
+    const s11 = jobPacks[2]!.steps.find((s) => s.id === "s11")!;
+    expect(s11.action).toContain("fuse OUT");
+    expect(s11.detail).toContain("battery-side terminal of the fuse holder");
+    expect(s11.detail).toContain("positive reading");
+  });
+
+  it("requires guides where choices are taught, and honest review metadata", () => {
+    for (const pack of jobPacks) {
+      expect(pack.outcomeSummary.length, pack.id).toBeGreaterThanOrEqual(3);
+      if (pack.guideRequirements.sizing) expect(pack.sizingGuide, pack.id).toBeDefined();
+      if (pack.guideRequirements.matching) expect(pack.matchingGuide, pack.id).toBeDefined();
+    }
+    const noGuide = structuredClone(jobPacks[1]!) as Record<string, unknown>;
+    delete noGuide.sizingGuide;
+    expect(JobPackSchema.safeParse(noGuide).success).toBe(false);
+
+    const badDate = structuredClone(jobPacks[0]!) as Record<string, unknown>;
+    badDate.review = { status: "practitioner-reviewed", note: "Checked on real kit.", reviewer: "A. Practitioner", reviewedAt: "last Tuesday" };
+    expect(JobPackSchema.safeParse(badDate).success).toBe(false);
+
+    const noEvidence = structuredClone(jobPacks[0]!) as Record<string, unknown>;
+    noEvidence.review = { status: "approved", note: "Checked on real kit.", reviewer: "A. Practitioner", reviewedAt: "2026-12-15" };
+    expect(JobPackSchema.safeParse(noEvidence).success).toBe(false);
+    (noEvidence.review as Record<string, unknown>).reviewEvidence = "Ran on the shared training kit; readings verified.";
+    expect(JobPackSchema.safeParse(noEvidence).success).toBe(true);
+  });
+
+  it("quarantine cascades to dependents of a quarantined pack", () => {
+    const packs = structuredClone(jobPacks);
+    // Duplicate pack 1's sequence with pack 2 so both are quarantined in
+    // the first pass; pack 3 depends on them and must be quarantined in
+    // the cascade, not published with prerequisites silently dropped.
+    packs[0]!.sequence = 2;
+    const { kept, quarantined } = quarantineGraphInvalid(packs);
+    expect(kept).toEqual([]);
+    expect(quarantined.map((q) => q.pack.id).sort()).toEqual(
+      jobPacks.map((p) => p.id).sort(),
+    );
   });
 });

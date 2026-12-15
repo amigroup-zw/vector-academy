@@ -1,6 +1,6 @@
 {
   "id": "job-03-panel-controller-battery-rig",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "sequence": 3,
   "stage": "Install a solar home system",
   "title": "Install a panel, charge controller and battery on a practice rig",
@@ -14,6 +14,16 @@
   ],
   "customerSituation": "A customer wants a small solar system to charge a battery during the day and run DC lights at night. Before you ever work on a roof or in someone's home, you will build the same basic system on a practice rig at ground level: one solar panel, one charge controller, one battery, and the DC lamp you wired in job 2 as a test load. There is no inverter, no AC wiring and no grid connection in this job.",
   "finishedResult": "The panel is fixed securely to the rig frame, the controller is set for the correct battery type, and the panel, controller and battery are connected with correct polarity, proper connectors and fuse or breaker protection near the battery. You have measured the panel voltage, the battery voltage before and after connecting, seen a charging indication on the controller, and run the DC lamp from the system. You can also shut the rig down safely and leave it in a safe state.",
+  "outcomeSummary": [
+    "Panel, controller and battery matched from their labels as a set",
+    "Connected in the manual's order, fuse/breaker fitted, polarity proved",
+    "Charging proved by indication and battery voltage; DC lamp run",
+    "Rig shut down safely, results recorded and explained"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": true
+  },
   "canDoAfter": [
     "Read a solar panel label and find Voc, Isc, Vmp, Imp and the maximum system voltage, and explain in plain words what each one means",
     "Read a charge controller label and manual and find the battery voltage, maximum PV voltage, maximum PV or charging current, and the battery type setting",
@@ -252,15 +262,15 @@
     },
     {
       "action": "Cut and strip cables to the planned lengths, fit proper connectors or lugs with the correct crimping tool, and prepare the fuse or breaker for the battery lead in the position the manual or supervisor directs, close to the battery.",
-      "detail": "Size each cable by the sizing guide in this pack and record the figures: battery cable by maximum charge/load current, panel cable by Isc/Imp and manual definitions, load cable by lamp amps and load-terminal rating; round-trip length and voltage drop for each; maker rating above the protection rating. Fit matching connectors with the correct crimp die/tool; panel connectors must be a compatible mating pair, never forced or mixed on assumption. Use ferrules or lugs where the controller manual requires them, tighten terminals to the manual instruction without trimming strands to fit, and tug-test every crimp. Fit the battery fuse/breaker close to the battery with stated DC voltage and interrupt ratings; follow any breaker polarity markings. Earthing and bonding: follow the controller/panel manuals and your supervisor's rig design exactly — panel frame, controller earth terminal and battery negative bonding are done only as designed, never improvised, and if the design is silent, ask before connecting.",
+      "detail": "Size each cable by the sizing guide in this pack and record the figures: battery cable by maximum charge/load current, panel cable by Isc/Imp and manual definitions, load cable by lamp amps and load-terminal rating; round-trip length and voltage drop for each; maker rating above the protection rating. Fit matching connectors with the correct crimp die/tool; panel connectors must be a compatible mating pair, never forced or mixed on assumption. Use ferrules or lugs where the controller manual requires them, tighten terminals to the manual instruction without trimming strands to fit, and tug-test every crimp. Fit the battery fuse/breaker close to the battery with stated DC voltage and interrupt ratings; follow any breaker polarity markings. Earthing and bonding: follow the controller/panel manuals and your supervisor's rig design exactly — panel frame, controller earth terminal and battery negative bonding are done only as designed, never improvised, and if the design is silent, ask before connecting. Leave the fuse OUT of its holder, or the breaker OPEN, while cables are being connected in the next steps. The fuse is fitted, or the breaker closed, only after the polarity checks in step s11 and only as the manual directs.",
       "id": "s10",
       "title": "Prepare cables, connectors and battery protection",
       "warning": "No bare twisted wire joints, especially outdoors. If you do not have the correct connectors or crimping tool, stop and ask instead of improvising a joint."
     },
     {
-      "action": "Follow the connection order in the controller manual. On many controllers the order is battery to controller first, then panel to controller, and disconnection is the reverse; but the manual for your controller wins over this general pattern. Before tightening anything, check polarity: battery positive to controller battery positive, battery negative to controller battery negative, with the fuse or breaker in the battery lead as directed.",
+      "action": "Follow the connection order in the controller manual. On many controllers the order is battery to controller first, then panel to controller, and disconnection is the reverse; but the manual for your controller wins over this general pattern. Keep the battery fuse OUT, or the breaker OPEN, while you connect. Before tightening anything, check polarity: battery positive to controller battery positive, battery negative to controller battery negative, with the fuse or breaker in the battery lead as directed.",
       "checkpointId": "c3",
-      "detail": "Check polarity twice: once from your cable markings and once by tracing each cable by hand from battery terminal to controller terminal. Tighten terminals firmly so cables cannot move, but do not force small controller screws until they strip or crack the housing. When the battery is connected correctly, many controllers light up or show battery voltage; compare any display reading with your meter reading from step s6 and note both. At the point the manual allows, make or verify the battery type/voltage setting planned in step 9 and record the actual setting shown, not the intended one.",
+      "detail": "Check polarity three ways before the circuit is made live: from your cable markings; by tracing each cable by hand from battery terminal to controller terminal; and with the meter — red probe on the battery-side terminal of the fuse holder (or battery side of the open breaker), black probe on battery negative, expecting a positive reading close to your step s6 battery voltage. A negative reading means polarity is reversed: stop and fix the wiring with the fuse still out. Trace the load-side holder cable to the controller battery-positive terminal before fitting the fuse or closing the breaker. Only then tighten terminals firmly so cables cannot move, without forcing small controller screws until they strip or crack the housing, and fit the fuse or close the breaker at the point the manual directs. When the battery is connected correctly, many controllers light up or show battery voltage; compare any display reading with your meter reading from step s6 and note both. At the point the manual allows, make or verify the battery type/voltage setting planned in step 9 and record the actual setting shown, not the intended one.",
       "id": "s11",
       "title": "Connect the battery to the controller first, if the manual says so",
       "warning": "Reversed battery polarity can destroy a controller instantly. If you realise polarity is wrong, disconnect safely in the manual order, do not reconnect until your supervisor has checked the controller, and record what happened honestly."
@@ -756,9 +766,9 @@
       },
       {
         "check": "Maximum PV voltage vs temperature-corrected Voc",
-        "pwm": "Corrected Voc must stay below maximum PV voltage with margin.",
-        "mppt": "Corrected Voc must stay below maximum PV input voltage with margin; exceeding it can destroy the controller.",
-        "record": "Label Voc, correction method/assumption, corrected Voc, controller limit, margin"
+        "pwm": "Temperature-corrected Voc must stay below the maximum PV voltage by a clear margin: at least 1 V or 5% of the limit, whichever is greater, in this prototype. Stricter manual limits win.",
+        "mppt": "Temperature-corrected Voc must stay below the maximum PV input voltage by the same margin (at least 1 V or 5% of the limit, whichever is greater); exceeding it can destroy the controller. Stricter manual limits win.",
+        "record": "Label Voc, temperature coefficient, lowest expected panel temperature, corrected Voc, controller limit, margin in volts"
       },
       {
         "check": "Panel voltage suitability",
@@ -783,6 +793,12 @@
         "pwm": "Lamp current and input-voltage range must suit load-terminal rating before connecting.",
         "mppt": "Same; load rating is separate from charge rating.",
         "record": "Load-terminal rating, lamp amps and voltage range"
+      },
+      {
+        "check": "Worked example — temperature-corrected Voc (example only, your labels will differ)",
+        "pwm": "Panel label Voc 24.0 V at 25 C, Voc temperature coefficient -0.30% per C, coldest expected panel temperature 0 C. Cooling by 25 C raises Voc by 25 x 0.30% = 7.5%, so corrected Voc = 24.0 x 1.075 = 25.8 V. Against a 30 V controller limit the margin is 30 - 25.8 = 4.2 V: acceptable. Against a 26 V limit the margin is only 0.2 V: stop — different panel or controller, supervisor decides.",
+        "mppt": "Same arithmetic, checked against the MPPT maximum PV input voltage. Cold, bright mornings give the highest Voc; never use the 25 C label value alone, and never measure Voc on a warm afternoon and assume that is the worst case.",
+        "record": "Your own figures in the same form: label Voc, coefficient, lowest expected temperature, corrected Voc, limit, margin in volts"
       }
     ]
   },
@@ -792,9 +808,9 @@
       "Battery cable current: use the larger of controller maximum charge current and any load current taken from the battery, from the manuals — not panel watts divided by battery volts alone.",
       "Panel cable current: use panel Isc/Imp and the controller manual's PV current definitions.",
       "Load cable current: lamp label amps, checked against the controller load-terminal rating before connection.",
-      "Voltage drop: round-trip length (there and back) x resistance per metre x current, as in job 2. Short battery cables still matter because currents are highest there.",
+      "Voltage drop: round-trip length (there and back) x resistance per metre x current, as in job 2. Design target for this prototype: battery-to-controller drop no more than about 1% of nominal battery voltage (about 0.12 V on a 12 V system) at maximum charge current; over about 2% needs a supervisor decision and usually larger cable. This is a design target, not a regulation; stricter manual requirements win. Short battery cables still matter because currents are highest there.",
       "Cable choice: maker current rating for insulation/installation conditions must exceed the fuse/breaker rating; conductor size alone is not a rating.",
-      "Protection: battery fuse/breaker above normal current, at or below the smallest conductor/holder/connector rating it protects, with stated DC voltage rating at or above system voltage and an interrupt rating your supervisor confirms suits a battery fault. Breaker polarity markings, if any, are followed.",
+      "Protection: battery fuse/breaker above normal current — where no manual value applies, at least 25% above the maximum normal current — and at or below the smallest conductor/holder/connector rating it protects, with stated DC voltage rating at or above system voltage and an interrupt rating your supervisor confirms suits a battery fault. If headroom and the smallest-conductor limit conflict, the parts are wrong. Breaker polarity markings, if any, are followed.",
       "Record every value: currents, lengths, drop, cable, protection, holder, connectors, load rating. Unknown rating means stop."
     ],
     "workedExample": [
@@ -807,7 +823,8 @@
       "Charge current, PV input current and load current are three different limits; name which one each cable carries.",
       "The fuse/breaker protects the smallest conductor downstream.",
       "Terminal size limits cable size: never trim strands to force cable into a terminal.",
-      "Unknown cable, holder or connector rating means stop, not guess."
+      "Unknown cable, holder or connector rating means stop, not guess.",
+      "Battery-cable voltage-drop target: about 1% of nominal battery voltage or less at maximum charge current in this prototype."
     ]
   }
 }
