@@ -1,6 +1,6 @@
 {
   "id": "job-02-dc-lighting",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "sequence": 2,
   "stage": "Power a home with DC",
   "title": "Wire DC lights from a 12 V battery",
@@ -205,7 +205,7 @@
     },
     {
       "action": "Read the voltage and watt or amp label on each lamp, and note the markings for positive and negative.",
-      "detail": "Write down, for each lamp: the stated voltage, whether it is DC, the power in watts or current in amps, and how its terminals are marked. Confirm every lamp suits a nominal 12 V DC system. Remember that a '12 V' battery is not exactly 12.0 V all the time — its voltage depends on its type and state of charge, as you saw in job 1 — so the lamp or kit manual must allow for normal battery voltage, not just the number 12. If a lamp has no readable label, set it aside; it does not go in.",
+      "detail": "Write down, for each lamp: the stated voltage, whether it is DC, the power in watts or current in amps, and how its terminals are marked. Confirm every lamp suits a nominal 12 V DC system. Remember that a '12 V' battery is not exactly 12.0 V all the time — its voltage depends on its type and state of charge, as you saw in job 1 — so the lamp or kit manual must allow for normal battery voltage, not just the number 12. If a lamp has no readable label, set it aside; it does not go in. The lamp's stated input-voltage range must suit the highest voltage the battery system will reach while charging, taken from the battery/controller manual or your supervisor — a lamp marked only '12 V' with no range, or a range that ends below charging voltage, does not go in. Record the stated range for each lamp.",
       "id": "s3",
       "title": "Read every label before choosing anything",
       "warning": "Do not assume a lamp is 12 V because it looks like the others, and do not assume red and black wires prove polarity. Labels and meter readings decide."
@@ -213,14 +213,14 @@
     {
       "action": "Add up the lamp loads and work out the approximate current the cable, fuse and switch must carry.",
       "checkpointId": "c1",
-      "detail": "If a label gives current in amps, use that figure. If it gives power in watts, use current = watts divided by volts. EXAMPLE ONLY, to show the method: if three lamp labels each said 5 W at 12 V, the total would be 15 W, and 15 divided by 12 is about 1.25 A. Your lamps will probably be different — always calculate from the labels in front of you. Because lamps wired in parallel each draw their own current, the currents add up: the cable near the battery and the switch carry the total, while the cable to one lamp carries only that lamp's current. Write the estimate on the sketch. Treat it as an estimate, not an exact promise: real current varies a little with battery voltage and lamp design, which is one reason to choose cable and switch ratings with comfortable headroom rather than right at the limit.",
+      "detail": "If a label gives current in amps, use that figure. If it gives power in watts, use current = watts divided by volts. EXAMPLE ONLY, to show the method: if three lamp labels each said 5 W at 12 V, the total would be 15 W, and 15 divided by 12 is about 1.25 A. Your lamps will probably be different — always calculate from the labels in front of you. Because lamps wired in parallel each draw their own current, the currents add up: the cable near the battery and the switch carry the total, while the cable to one lamp carries only that lamp's current. Write the estimate on the sketch. Treat it as an estimate, not an exact promise: real current varies a little with battery voltage and lamp design, which is one reason to choose cable and switch ratings with comfortable headroom rather than right at the limit. Then do the energy sum with your supervisor: load watts x hours of use per evening = watt-hours per day. Compare that with the battery label (volts x amp-hours = watt-hours) and the usable fraction the battery maker allows. A correctly fused circuit can still flatten and damage a battery if the lights run too long with no low-voltage disconnect or controller load output. Agree the hours of use and what protects the battery from deep discharge before you build; if nothing does, that limit goes in the handover in plain words.",
       "id": "s4",
       "title": "Estimate the total load current from the labels"
     },
     {
-      "action": "Select cable, fuse and switch using the load estimate, the route length, and the labels or manuals — in that order.",
+      "action": "Select cable, fuse and switch using the sizing guide: load current, round-trip route length, voltage drop, then ratings — in that order.",
       "checkpointId": "c2",
-      "detail": "Cable: its stated current rating must be comfortably above the total load current, and on a longer run choose a larger cable to limit voltage drop, following the kit or cable maker's guidance. If the cable has no stated rating, do not invent one from its thickness or appearance. Fuse: it protects the cable. Choose a fuse rated above the normal load current so it does not blow in ordinary use, but at or below the cable's safe current rating so it blows before the cable overheats, and follow any fuse value stated in the lamp, kit or battery manual. If those requirements conflict, stop and ask your supervisor — do not resolve the conflict by fitting a bigger fuse. Switch: its label must show it suits DC at this voltage and at or above the total load current. Write every chosen rating on the sketch next to the load estimate, so the decision can be checked later.",
+      "detail": "Use only the supervisor-approved prototype kit with known ratings for this job. Work through the sizing guide in this pack and write the figures on the sketch: estimated load current with headroom, one-way route and round-trip length, voltage-drop calculation, cable maker rating, fuse rating, holder and connector ratings, lamp-lead rating, and switch DC rating. The fuse sits above normal load current and at or below the safe rating of the smallest conductor it protects, including branch cable and lamp leads, and follows any manual value. Fuse, holder and switch must state DC voltage ratings at or above system voltage; the fuse or breaker must have an interrupt rating your supervisor confirms suits a battery fault. If those requirements conflict, stop and ask — do not resolve the conflict by fitting a bigger fuse.",
       "id": "s5",
       "title": "Choose cable, fuse and switch from their ratings",
       "warning": "Never oversize a fuse to stop it blowing. A fuse that keeps blowing is reporting a fault or a wrong choice. A bigger fuse silences the report and lets the cable become the fuse."
@@ -279,16 +279,16 @@
       "title": "Inspect the whole circuit against the sketch"
     },
     {
-      "action": "With the battery still disconnected and the fuse still out, use continuity and resistance ranges to check for shorts, correct polarity paths and switch action.",
+      "action": "With the battery disconnected, lamps disconnected and the fuse removed, test for shorts from the load side of the fuse holder, then prove each path segment by segment.",
       "checkpointId": "c3",
-      "detail": "Never use continuity or resistance ranges on a powered circuit. First, the short check: with the lamps disconnected at their terminals (or as your supervisor directs for the lamp type), the switch ON, and the fuse out, measure resistance between the positive and negative leads at the battery end. You expect an open circuit — the meter showing overload or no continuity — because nothing should connect positive to negative. A low resistance or a continuity beep means a short: find it before going any further. Second, continuity checks: confirm the positive path runs battery end, through the fuse holder position and the switch, to each lamp's positive terminal, and that the negative path runs back from each lamp. Confirm the switch opens and closes the positive path. Reconnect the lamps with correct polarity when the checks pass. Note that LED lamps themselves can give odd continuity or resistance readings, which is why the short check is done with them disconnected and why your supervisor's method for the actual lamp type governs.",
+      "detail": "Never use continuity or resistance ranges on a powered circuit, and never across a battery. Understand the trap first: with the fuse removed, the positive path is open at the fuse holder, so measuring between the battery-end leads proves nothing about the wiring beyond the holder — a downstream short would still read open circuit. Short check, done correctly: battery disconnected, fuse out, lamps disconnected at their terminals (or as your supervisor directs for the lamp type), switch ON. Put one probe on the LOAD side terminal of the fuse holder (the side away from the battery) and the other on the negative lead at the battery end. You expect open circuit — overload or no continuity beep — because nothing should connect positive to negative. Low resistance or a beep means a short: split the circuit into sections and retest each section until you find it. Then repeat with the switch OFF to confirm the switch breaks the path, and test each branch separately if there is more than one switch or lamp run. Continuity checks, segment by segment: battery-end positive lead to fuse-holder battery-side terminal; load-side terminal through the switch to each lamp positive terminal with the switch ON, and open with it OFF; each lamp negative terminal back to the battery-end negative lead. If your supervisor uses a temporary test link across the fuse holder for an unpowered test, it is fitted only while the battery is disconnected, tagged, and removed and counted out before the battery is connected — a test link must never be present with the battery connected. Reconnect the lamps with correct polarity only when every check passes. LED lamps can give odd continuity readings, which is why the short check is done with them disconnected.",
       "id": "s14",
       "title": "Test the unpowered circuit before the battery is connected",
-      "warning": "If the short check fails, the battery does not get connected. Full stop. Finding a short with a meter is cheap; finding it with a battery is a blown fuse at best and burnt cable at worst."
+      "warning": "If the short check fails, the battery does not get connected. Full stop. And never 'prove' the circuit by measuring at the battery-end leads with the fuse out — that test cannot see a short beyond the fuse holder."
     },
     {
       "action": "With the switch OFF and the fuse still out, connect the circuit leads to the correct battery terminals, verify polarity with the meter, then insert the fuse.",
-      "detail": "Prove which battery terminal is positive from its markings and your meter, as in job 1 — not from cable colour. Connect the positive lead (the one with the fuse holder) to the positive terminal and the negative lead to the negative terminal, using the lugs or clamps from the materials list, tightened so they cannot twist or pull off, and positioned so they cannot touch each other or loose metal. With the fuse still out, measure DC voltage at the fuse holder or switch input to confirm the polarity arriving at the circuit is the polarity you expect. Then, switch still OFF, insert the fuse of the rating chosen in step 5 and close the holder. A small spark or a fuse blowing at this moment, with the switch off, means a fault: remove the fuse, disconnect, and investigate with your supervisor.",
+      "detail": "Prove which battery terminal is positive from its markings and your meter, as in job 1 — not from cable colour. Connect the positive lead (the one with the fuse holder) to the positive terminal and the negative lead to the negative terminal, using the lugs or clamps from the materials list, tightened so they cannot twist or pull off, and positioned so they cannot touch each other or loose metal. With the fuse still out, measure DC voltage between the battery-side terminal of the fuse holder and the negative lead: that point is live from the battery, so it proves the polarity arriving at the holder. The switch input beyond the empty holder will read nothing until the fuse is fitted — a zero reading there proves nothing. Confirm red-probe-positive gives a positive reading before inserting the fuse. Then, switch still OFF, insert the fuse of the rating chosen in step 5 and close the holder. A small spark or a fuse blowing at this moment, with the switch off, means a fault: remove the fuse, disconnect, and investigate with your supervisor.",
       "id": "s15",
       "title": "Connect the battery last, then fit the fuse",
       "warning": "Keep tools and metal objects away from the battery terminals while connecting. A short across a battery can melt metal and burn hands and eyes, even at 12 V."
@@ -296,7 +296,7 @@
     {
       "action": "Switch the lights on, check every lamp, then switch off and on again to confirm normal control.",
       "checkpointId": "c4",
-      "detail": "All lamps should light at similar brightness, with no flicker, buzzing, smell or warmth at the switch, fuse holder or terminals. If there is more than one switch, test each switch controls only its own lamp or area. Leave the lights on for a few minutes and re-check the fuse holder, switch and accessible terminals by sight and smell, and by careful touch of insulated parts only — anything hot means switch off and investigate. Do not leave a newly wired circuit running unattended until it has passed these checks.",
+      "detail": "All lamps should light at similar brightness, with no flicker, buzzing, smell or warmth at the switch, fuse holder or terminals. If there is more than one switch, test each switch controls only its own lamp or area. Leave the lights on for a few minutes and re-check the fuse holder, switch and accessible terminals by sight and smell, by sight and smell only — do not touch parts to test for heat; anything hot, discoloured or smelling means switch off, let it cool, then investigate. Do not leave a newly wired circuit running unattended until it has passed these checks.",
       "id": "s16",
       "title": "Switch on and test each lamp"
     },
@@ -315,7 +315,7 @@
     },
     {
       "action": "Show the customer how to use the lights, where the fuse is, and what to do if something stops working.",
-      "detail": "Demonstrate the switch, point out the fuse holder and the spare fuse of the same rating, and explain in plain words: if the lights go out, check the switch first, then look — do not keep replacing fuses; if a fuse blows again, or anything is hot, smells, sparks or looks damaged, switch off, keep away from the battery terminals, and call for help. Explain that extra lamps must not be added without checking the cable and fuse can carry them, and that the DC lights must never be connected to household AC wiring. Leave the sketch and readings with the customer or in the job record, and make sure they know who to contact.",
+      "detail": "Demonstrate the switch, point out the fuse holder and the spare fuse of the same rating, and explain in plain words: if the lights go out, check the switch first, then look — do not keep replacing fuses; if a fuse blows again, or anything is hot, smells, sparks or looks damaged, switch off, keep away from the battery terminals, and call for help. Explain that extra lamps must not be added without checking the cable and fuse can carry them, and that the DC lights must never be connected to household AC wiring. Leave the sketch and readings with the customer or in the job record, and make sure they know who to contact. Explain the agreed hours of use and battery limit from step 4: running the lights until the battery is flat damages it, and if a controller load output or low-voltage disconnect is fitted, explain that it may switch the lights off to protect the battery and must not be bypassed.",
       "id": "s19",
       "title": "Hand over to the customer",
       "warning": "Do not hand over a circuit you have doubts about. If a check failed and you could not find why, leave the fuse out, tell the customer plainly, and get your supervisor involved."
@@ -413,8 +413,8 @@
           "stop": true
         }
       ],
-      "expected": "Short check shows open circuit (overload / no continuity beep). Each continuity path beeps or shows very low resistance only where the sketch says it should. Switch OFF breaks the positive path; switch ON restores it.",
-      "howToMeasure": "Battery disconnected, fuse out. Short check: lamps disconnected as directed, switch ON, measure resistance between positive and negative leads at the battery end. Continuity checks: prove the positive path through fuse holder position and switch to each lamp positive terminal, the negative path back from each lamp, and that the switch opens and closes the positive path.",
+      "expected": "Short check from the load side of the fuse holder shows open circuit (overload / no beep). Each segment shows continuity only where the sketch says it should, and the switch opens and closes the positive path. Measuring at the battery-end leads with the fuse out is not accepted as a short check.",
+      "howToMeasure": "Battery disconnected, fuse out, lamps disconnected, switch ON: measure resistance between the load-side terminal of the fuse holder and the negative lead. Then segment-by-segment continuity: battery-end positive to holder battery-side terminal; holder load-side through switch to each lamp positive (ON = continuity, OFF = open); each lamp negative back to battery-end negative.",
       "id": "c3",
       "title": "Unpowered short, polarity and continuity tests"
     },
@@ -452,7 +452,7 @@
         }
       ],
       "expected": "All lamps light at similar brightness, steady with no flicker, no smell, no buzzing, nothing hot, and the switch turns them fully off and on again.",
-      "howToMeasure": "Battery connected as in step 15, fuse fitted, then switch on. Watch every lamp, listen, smell, and after a few minutes check the fuse holder, switch and accessible terminals for heat by sight, smell and careful touch of insulated parts.",
+      "howToMeasure": "Battery connected as in step 15, fuse fitted, then switch on. Watch every lamp, listen, smell, and after a few minutes check the fuse holder, switch and accessible terminals by sight and smell; do not touch anything to test whether it is hot.",
       "id": "c4",
       "title": "First switch-on"
     },
@@ -605,7 +605,7 @@
       "Labels are fitted, the handover was given in plain language, and the learner can state the stop rules: hot parts, repeated fuse blowing, unknown ratings, and the DC-only boundary"
     ],
     "level": "practised",
-    "statement": "I have practised wiring a small 12 V DC lighting circuit in parallel from a battery — on a practice board, and in a real home only under supervision — including planning, load estimation from labels, cable and fuse selection, unpowered testing, voltage-drop measurement, labelling and customer handover. This records practice, not a qualification, and does not by itself authorise unsupervised installation work or any work on household AC wiring."
+    "statement": "Target level: practised. The learner has practised wiring a small 12 V DC lighting circuit in parallel from a battery — on a practice board, and in a real home only under supervision — including planning, load and energy estimation from labels, cable/fuse/switch selection by the sizing method, correct unpowered testing from the load side of the fuse holder, voltage-drop measurement, labelling and customer handover. This records practice, not a qualification, and does not by itself authorise unsupervised installation work or any work on household AC wiring."
   },
   "review": {
     "note": "Draft for review by an experienced solar/DC practitioner before use with learners. Points needing particular checking: the unpowered short-check method for the LED lamp types learners will actually meet, guidance on acceptable voltage drop for typical cable lengths and kits, fuse and cable selection where labels are incomplete, and whether the practice-board-to-supervised-real-job progression matches local supervision practice. No local regulations, prices or brand availability are stated, and none should be added without a verified source.",
@@ -616,5 +616,84 @@
     "No step needs internet access. If a rating cannot be found on a label or in a manual on site, that is a stop-and-ask point, not a search-online point.",
     "Write readings and decisions on paper as you go — load estimate, ratings chosen, unpowered test results, and both voltage readings — so the record survives a flat phone battery.",
     "Photograph evidence when you can and upload it later; the paper record is the one that matters on the day."
-  ]
+  ],
+  "scope": {
+    "inScope": [
+      "Plan, wire, test and hand over small 12 V DC lighting in parallel from one battery, practice board first",
+      "Choose cable, fuse and switch by a stated method from labels and a supervisor-approved kit",
+      "Unpowered short/continuity testing before the battery is connected"
+    ],
+    "outOfScope": [
+      "Household AC wiring, sockets, AC fittings or generator connection",
+      "Adding lamps or loads beyond the checked design",
+      "Unsupervised installation in a home before sign-off and practitioner review"
+    ],
+    "limits": [
+      "A correctly fused circuit can still flatten and damage a battery without discharge protection or sensible hours of use",
+      "This pack does not size a solar system or battery bank",
+      "Lamp, cable and protection ratings must come from labels/manuals, never appearance"
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Prototype kit (supervisor-approved, known ratings recorded on the job card before work): labelled 12 V DC lamps with a stated input-voltage range, twin DC cable of known conductor size and manufacturer current rating, fuse holder and fuses with stated DC voltage and interrupt ratings, a DC-rated switch, proper terminals/lugs and crimp tool, practice board, multimeter from job 1. If any rating is unknown, that part is not used.",
+  "glossary": [
+    {
+      "term": "Parallel",
+      "plainMeaning": "Each lamp connects across positive and negative, so each gets full system voltage and currents add up.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "Voltage drop",
+      "plainMeaning": "Voltage lost in cable and connections while current flows.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "Fuse",
+      "plainMeaning": "A deliberate weak link that melts to protect the cable from overheating.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "Interrupt rating",
+      "plainMeaning": "The fault current a fuse or breaker can safely break at its stated DC voltage.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "Open circuit",
+      "plainMeaning": "No complete path; the meter shows overload/no continuity.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "dc-lighting-parallel",
+      "title": "Fuse near the battery, lamps in parallel",
+      "caption": "Battery positive, then fuse holder close to the battery, then switch, then each lamp across positive and negative. The fuse is removed for the unpowered test, so test from the load side of the fuse holder.",
+      "altText": "Wiring diagram: battery positive through a fuse and switch to two lamps in parallel, negative returning directly to the battery."
+    }
+  ],
+  "sizingGuide": {
+    "title": "Sizing cable, fuse and switch — method and worked example",
+    "method": [
+      "1. Load current: use label amps if given; otherwise amps = watts / volts for each lamp, then add the lamp currents (parallel). Treat this as an estimate: some LED drivers draw more current as voltage falls, so keep headroom and prefer label amps.",
+      "2. Route length: measure the one-way route, then double it. Current travels there and back, so voltage drop uses the round-trip length.",
+      "3. Voltage drop: drop (V) = current (A) x cable resistance. Resistance = round-trip length (m) x resistance per metre from the cable maker, or the standard copper values in the worked example. Aim for a small drop; if the furthest lamp would be noticeably dimmer, use larger cable, shorten the route or reduce load — with your supervisor.",
+      "4. Cable choice: the cable maker's stated current rating for its insulation and installation conditions must exceed the fuse rating, not just the load. Conductor size alone is not a rating; unknown cable is not used.",
+      "5. Fuse choice: above normal load current (with headroom for the estimate), at or below the safe rating of the smallest conductor it protects — including branch cable, lamp leads, holder and connectors — and in line with any manual value. The fuse and holder must state a DC voltage rating at or above system voltage and an interrupt rating suitable for a battery fault, as confirmed by your supervisor from the maker data.",
+      "6. Switch choice: stated DC rating (not AC only) at or above system voltage and load current, from its label or manual.",
+      "7. Record every figure on the sketch: load, route, drop calculation, cable, fuse, holder, switch and the smallest conductor rating. If any figure is unknown, stop."
+    ],
+    "workedExample": [
+      "EXAMPLE ONLY — your labels and route will differ. Three lamps labelled 5 W at 12 V: total 15 W, estimated current 15 / 12 = about 1.25 A. Keep headroom because the estimate can understate driver current at low voltage.",
+      "Route 6 m one way to the furthest lamp, so 12 m round trip. Standard copper resistance at about 20 C: 0.75 mm2 about 24.5 ohm/km, 1.5 mm2 about 12.1 ohm/km, 2.5 mm2 about 7.41 ohm/km. Warm cable has higher resistance, so these are optimistic.",
+      "With 1.5 mm2: resistance = 12 m x 0.0121 ohm/m = about 0.145 ohm. Drop = 1.25 A x 0.145 ohm = about 0.18 V. With 0.75 mm2 the same run drops about 0.37 V. The larger cable wastes less and keeps the furthest lamp brighter — but it may only be used if its maker rating, and every branch/lamp lead, suit the chosen fuse.",
+      "Fuse illustration: for a 1.25 A estimated load, a supervisor-approved kit might specify a 3 A fuse — only if the smallest conductor, holder and connectors are all rated at or above 3 A, the fuse/holder DC voltage and interrupt ratings suit the battery, and no manual states a lower value. If the smallest rating is below 3 A, the fuse must come down or the cable/parts go up; never the other way round."
+    ],
+    "selectionRules": [
+      "The fuse protects the smallest conductor downstream, not the thickest cable in the run.",
+      "Never oversize a fuse to stop it blowing; a blowing fuse is reporting a fault or a wrong choice.",
+      "AC-only ratings do not prove a switch, fuse or breaker suits DC. Read the DC rating.",
+      "If load, route, drop or any rating cannot be stated from a label or manual, the design is not ready to build."
+    ]
+  }
 }

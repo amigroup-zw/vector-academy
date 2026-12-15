@@ -676,10 +676,10 @@ function renderHome(): void {
       </div>
 
       <article class="v2-panel" style="margin-bottom:18px">
-        <div class="v2-tag">New · Learn by doing the job</div>
-        <h3>Solar Installer and Fault-Finder</h3>
-        <p>Start with real jobs: check a battery with a multimeter, wire DC lighting, then install a panel, controller and battery on a practice rig. Works offline, step by step, with evidence you can show.</p>
-        <a class="btn" href="#/jobs">Open the first jobs →</a>
+        <div class="v2-tag">Prototype · Needs practitioner review</div>
+        <h3>Solar Installer and Fault-Finder — job packs (prototype)</h3>
+        <p>Prototype job packs, not approved training: check a battery with a multimeter, wire DC lighting, then install a panel, controller and battery on a practice rig. Work supervised, follow the equipment manuals, and treat the stop rules as final.</p>
+        <a class="btn" href="#/jobs">Open the prototype jobs →</a>
       </article>
 
       <div class="v2-home-grid">

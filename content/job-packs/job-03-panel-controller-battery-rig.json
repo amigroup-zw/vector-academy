@@ -1,6 +1,6 @@
 {
   "id": "job-03-panel-controller-battery-rig",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "sequence": 3,
   "stage": "Install a solar home system",
   "title": "Install a panel, charge controller and battery on a practice rig",
@@ -215,9 +215,9 @@
       "warning": "A damaged, leaking or swollen battery is not a practice battery. Do not connect it; tell your supervisor."
     },
     {
-      "action": "Compare the three sets of label values side by side and confirm with your supervisor: battery voltage matches the controller, panel Voc is safely below the controller maximum PV voltage, panel current values are within the controller current limit, and the controller supports the battery type.",
+      "action": "Work through the matching guide row by row — controller type first — and record every value before your supervisor agrees the set.",
       "checkpointId": "c1",
-      "detail": "Use Voc, not Vmp, when checking against the controller maximum PV voltage, because Voc is the highest voltage the panel will present to the controller when it is connected but not yet charging. Remember that panel voltage rises when the panel is cold, so a panel that looks only just below the limit on a warm day may exceed it on a cold bright morning; if the margin looks small, stop and ask your supervisor rather than deciding alone. This pack uses one panel only; connecting panels in series or parallel changes voltage and current and is outside this job.",
+      "detail": "Identify from the label/manual whether the controller is PWM or MPPT; the matching rules differ and guessing is not allowed. Check, and write down: battery voltage/type supported; temperature-corrected panel Voc against maximum PV voltage with a clear margin (panel voltage rises when cold — use the panel/manual correction method, and if no method is available, stop for your supervisor rather than inventing a margin); for PWM, Vmp suitability for the battery voltage as the manual requires; for MPPT, Vmp inside the stated input range; panel Isc/Imp against the exact current limits the manual names (PV input current and charge current are not automatically the same number); controller charge current against the battery maker's maximum charge current, including lithium/BMS requirements in both manuals; and load-terminal rating against the lamp. This pack uses one panel only; series or parallel panels change voltage and current and are outside this job.",
       "id": "s5",
       "title": "Match panel, controller and battery as a set",
       "warning": "If anything does not match, or you are unsure, stop here. Connecting mismatched parts to see what happens can destroy the controller and damage the battery."
@@ -244,15 +244,15 @@
       "warning": "A panel has no off switch. Daylight means live leads. Work as if the leads are live at all times."
     },
     {
-      "action": "Fix the controller firmly to the rig in the position and orientation the manual requires, with air able to flow around it and cables able to reach without strain. Set the battery type exactly as the manual directs for the battery on its label, before connecting the panel.",
+      "action": "Fix the controller as the manual requires. Read how battery type/voltage is set on this exact controller and when in the connection order that setting can be made; do not assume it can be set before the battery is connected.",
       "checkpointId": "c3",
-      "detail": "Some controllers are set with buttons or a display, some with switches, and some detect battery voltage automatically when the battery is connected first; follow the manual for your controller and note the setting in your record. The wrong battery type setting can overcharge or undercharge the battery and shorten its life or damage it. If the manual setting names do not clearly match your battery label, stop and ask.",
+      "detail": "Some controllers are set with buttons, a display or switches before connection; some only wake up and allow settings after the battery is connected; some auto-detect battery voltage at first battery connection, which makes connection order critical. Follow the manual for your controller, note the planned setting and the exact point in the sequence where you will make or verify it, and verify it again after battery connection in step 11. The wrong battery type setting can overcharge or undercharge the battery. If the manual setting names do not clearly match your battery label, stop and ask.",
       "id": "s9",
-      "title": "Fit the controller and set the battery type"
+      "title": "Fit the controller and prepare its settings"
     },
     {
       "action": "Cut and strip cables to the planned lengths, fit proper connectors or lugs with the correct crimping tool, and prepare the fuse or breaker for the battery lead in the position the manual or supervisor directs, close to the battery.",
-      "detail": "Choose cable size with your supervisor for the current and length of each run; thicker cable is needed for higher current and longer runs, and the battery cables usually carry the highest current in this small system. Every crimp should be firm: tug each finished connector by hand and remake any that move. Keep bare copper fully inside terminals and connectors, with no stray strands sticking out where they could touch the opposite polarity.",
+      "detail": "Size each cable by the sizing guide in this pack and record the figures: battery cable by maximum charge/load current, panel cable by Isc/Imp and manual definitions, load cable by lamp amps and load-terminal rating; round-trip length and voltage drop for each; maker rating above the protection rating. Fit matching connectors with the correct crimp die/tool; panel connectors must be a compatible mating pair, never forced or mixed on assumption. Use ferrules or lugs where the controller manual requires them, tighten terminals to the manual instruction without trimming strands to fit, and tug-test every crimp. Fit the battery fuse/breaker close to the battery with stated DC voltage and interrupt ratings; follow any breaker polarity markings. Earthing and bonding: follow the controller/panel manuals and your supervisor's rig design exactly — panel frame, controller earth terminal and battery negative bonding are done only as designed, never improvised, and if the design is silent, ask before connecting.",
       "id": "s10",
       "title": "Prepare cables, connectors and battery protection",
       "warning": "No bare twisted wire joints, especially outdoors. If you do not have the correct connectors or crimping tool, stop and ask instead of improvising a joint."
@@ -260,7 +260,7 @@
     {
       "action": "Follow the connection order in the controller manual. On many controllers the order is battery to controller first, then panel to controller, and disconnection is the reverse; but the manual for your controller wins over this general pattern. Before tightening anything, check polarity: battery positive to controller battery positive, battery negative to controller battery negative, with the fuse or breaker in the battery lead as directed.",
       "checkpointId": "c3",
-      "detail": "Check polarity twice: once from your cable markings and once by tracing each cable by hand from battery terminal to controller terminal. Tighten terminals firmly so cables cannot move, but do not force small controller screws until they strip or crack the housing. When the battery is connected correctly, many controllers light up or show battery voltage; compare any display reading with your meter reading from step s6 and note both.",
+      "detail": "Check polarity twice: once from your cable markings and once by tracing each cable by hand from battery terminal to controller terminal. Tighten terminals firmly so cables cannot move, but do not force small controller screws until they strip or crack the housing. When the battery is connected correctly, many controllers light up or show battery voltage; compare any display reading with your meter reading from step s6 and note both. At the point the manual allows, make or verify the battery type/voltage setting planned in step 9 and record the actual setting shown, not the intended one.",
       "id": "s11",
       "title": "Connect the battery to the controller first, if the manual says so",
       "warning": "Reversed battery polarity can destroy a controller instantly. If you realise polarity is wrong, disconnect safely in the manual order, do not reconnect until your supervisor has checked the controller, and record what happened honestly."
@@ -290,15 +290,15 @@
     {
       "action": "Remove the cover so the panel faces the sun. Watch the controller lights or display and confirm it shows the charging indication the manual describes. Measure the battery voltage again and write it down with the time and a note of the light conditions.",
       "checkpointId": "c5",
-      "detail": "Battery voltage while charging is normally higher than the resting before reading, and it should tend to rise over time in good light if the battery is not already full. A battery that is already full may show little rise because the controller correctly reduces charging; that is why you record the before reading, the light conditions and the controller indication together, not voltage alone. Stay with the rig for the first minutes and check by sight, smell and careful touch of cable insulation, not bare metal, that nothing is getting hot.",
+      "detail": "Battery voltage while charging is normally higher than the resting before reading, and it should tend to rise over time in good light if the battery is not already full. A battery that is already full may show little rise because the controller correctly reduces charging; that is why you record the before reading, the light conditions and the controller indication together, not voltage alone. Stay with the rig for the first minutes and check by sight and smell that nothing is getting hot; do not touch cables or connections to test for heat — if heat is suspected, cover the panel, shut down in the manual order if safe without touching the hot part, let it cool, then inspect.",
       "id": "s15",
       "title": "Uncover the panel and check for charging",
       "warning": "A hot connection, hot cable, burning smell or controller error is a stop condition, not something to watch and wait on. Cover the panel, shut down in the manual order if safe, and call your supervisor."
     },
     {
-      "action": "Connect the known-good DC lamp circuit to the controller load terminals if the controller has them and the manual allows this load, or to the battery through protection as your supervisor directs. Check polarity before connecting, then switch the lamp on and off.",
+      "action": "Check the lamp against the load-terminal rating, then connect it to the controller load terminals and switch it on and off.",
       "checkpointId": "c6",
-      "detail": "The lamp should light steadily without flickering, dimming badly, or making any connection warm. Note whether the controller display or lights change when the load is on. Switch the lamp off after the test unless your supervisor wants a longer run to observe battery voltage under load.",
+      "detail": "Before connecting, record lamp amps and stated input-voltage range against the controller load-terminal rating and system charging voltage; if either does not suit, do not connect the lamp. Connect to the load terminals so controller low-voltage protection stays in circuit. Do not connect the lamp directly to the battery in this job unless your supervisor redesigns the protection and discharge limit with you and records why — direct connection bypasses controller protection. Check polarity, switch on and off, and note controller indication under load. Switch off after the test unless your supervisor wants a longer observed run.",
       "id": "s16",
       "title": "Test the load output with the DC lamp from job 2"
     },
@@ -343,10 +343,22 @@
           "ifYouRead": "All values match with a clear margin and your supervisor agrees",
           "likelyCause": "The set is suitable for this single-panel practice rig",
           "stop": false
+        },
+        {
+          "ifYouRead": "Controller type (PWM or MPPT) cannot be confirmed from label or manual",
+          "likelyCause": "Missing manual, unlabelled controller, or marketing wording that does not state the type",
+          "checkNext": "Stop. Do not match or connect until your supervisor identifies the exact model and manual; PWM and MPPT matching rules differ",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Values pass for MPPT input range but the controller is PWM and panel Vmp does not suit the battery voltage",
+          "likelyCause": "Panel and battery voltages are mismatched for a PWM controller, however good the Voc margin looks",
+          "checkNext": "Stop and ask your supervisor for a suitable panel/controller/battery set; record why this set was rejected",
+          "stop": true
         }
       ],
-      "expected": "Battery voltage matches the controller, panel Voc is safely below the controller maximum PV voltage with a margin your supervisor accepts, panel current values are within the controller limit, and the controller supports the battery type. All labels are readable.",
-      "howToMeasure": "Read the panel label (Voc, Isc, Vmp, Imp, maximum system voltage), the controller label and manual (battery voltage, maximum PV voltage, maximum PV or charging current, supported battery types), and the battery label (voltage, capacity, type). Write all values down and compare them side by side with your supervisor.",
+      "expected": "Every matching-guide row recorded with values and a clear margin where a limit applies; PWM/MPPT-specific checks pass; charge current suits the battery; load rating suits the lamp. Any unknown, unreadable or conflicting value is a stop, not a judgement call.",
+      "howToMeasure": "Complete the matching guide table from labels/manuals: controller type, battery volts/type/capacity and max charge current, panel Voc/Isc/Vmp/Imp, corrected Voc and margin, PWM Vmp suitability or MPPT input range, each named controller current limit, load-terminal rating and lamp amps/range. Supervisor checks the recorded values, not a verbal summary.",
       "id": "c1",
       "title": "Labels read and parts matched as a set"
     },
@@ -480,7 +492,7 @@
         }
       ],
       "expected": "The controller shows charging as the manual describes, battery voltage while charging is generally higher than the resting before reading and tends to rise over time in good light unless the battery is already full, and nothing gets hot.",
-      "howToMeasure": "Uncover the panel in daylight, observe the controller charging light or display against the manual description, measure battery voltage again, and compare it with the before reading. Note time, cloud, shade and panel temperature. Check cables and connections for heat by sight, smell and careful touch on insulation.",
+      "howToMeasure": "Uncover the panel in daylight, observe the controller charging light or display against the manual description, measure battery voltage again, and compare it with the before reading. Note time, cloud, shade and panel temperature. Check cables and connections by sight and smell; do not touch anything to test for heat.",
       "id": "c5",
       "title": "Charging indication and battery voltage after connecting"
     },
@@ -512,7 +524,7 @@
         }
       ],
       "expected": "The lamp lights steadily, switches cleanly, no connection gets hot, the controller behaves as the manual describes under load, and the rig is left either working deliberately or shut down safely with no loose live ends.",
-      "howToMeasure": "Connect the known-good DC lamp from job 2 to the controller load terminals if fitted and allowed by the manual, or as your supervisor directs, checking polarity first. Switch it on and off, observe brightness and controller indication, check connections for heat, then shut down and leave the rig in the agreed safe state.",
+      "howToMeasure": "Record lamp amps/range against load-terminal rating first. Connect the lamp to the load terminals with correct polarity, switch on and off, observe brightness and controller indication, check by sight and smell for heat (never touch to test), then shut down and leave the rig in the agreed safe state.",
       "id": "c6",
       "title": "DC lamp load test and safe final state"
     }
@@ -602,8 +614,8 @@
     }
   ],
   "practiceVariation": {
-    "successLooksLike": "Your record shows readings for clear sun, partial shade and full cover with times and conditions, and you can explain why partial shade cut charging so much, why Voc changed less dramatically than charging behaviour, and why you would check shade and light before condemning a panel or controller as faulty.",
-    "task": "With the rig working and your supervisor present, record panel Voc, controller charging indication and battery voltage in clear sun. Then shade part of the panel with the cover, record the same readings, remove the shade, and record them again. Repeat with the whole panel covered. Keep the lamp load off during the test so the panel effect is clear, and cover the panel before touching any connection.",
+    "successLooksLike": "Your record separates operating voltage from true Voc, shows clear-sun, partial-shade and covered readings with times and conditions, and you can explain why partial shade cut charging so much and why you would check shade and light before condemning a panel or controller.",
+    "task": "With the rig working and your supervisor present, record panel operating voltage (panel connected and working — this is not Voc), controller charging indication and battery voltage in clear sun. Then shade part of the panel, record the same readings, remove the shade, and record again. Repeat fully covered. Keep the lamp load off. If your supervisor wants a true Voc comparison, cover the panel, disconnect it in the manual order, uncover only to measure Voc and polarity as in step 12, cover again, and reconnect in the manual order. Cover the panel before touching any connection.",
     "title": "Shade and light investigation on the same rig"
   },
   "evidence": [
@@ -656,7 +668,7 @@
       "Learner shuts the rig down safely, leaves it in a deliberate safe state, and states clearly that roof work, inverter and AC work and grid connection are outside this sign-off"
     ],
     "level": "supervised",
-    "statement": "I can, under supervision, match a single panel, charge controller and battery from their labels, mount the panel on a ground-level practice rig, connect the system in the manual order with correct polarity and battery protection, commission it with measurements and a DC lamp test, follow simple fault branches, and shut it down safely. This does not qualify me to work on roofs, install inverters or AC wiring, or connect any system to house or grid wiring."
+    "statement": "Target level: supervised. The learner can, under supervision, match a single panel, charge controller (PWM or MPPT) and battery from labels and manuals, mount the panel on a ground-level practice rig, connect in the manual order with correct polarity and battery protection, commission with measurements and a load-terminal lamp test, follow simple fault branches, and shut down safely. Supervised is only recorded when an assessor name, date and result are entered. This does not qualify the learner for roofs, inverters, AC wiring, or house/grid connection."
   },
   "review": {
     "note": "Draft for review by an experienced solar PV practitioner familiar with small DC systems and training conditions in Zimbabwe before use with learners. Reviewer to confirm connection-order wording across common controller types, protection placement and rating guidance, cable sizing approach for the rig, battery type setting language, commissioning expectations, and that no local regulation, price or product availability claims have been implied.",
@@ -666,5 +678,136 @@
     "This pack is designed to be used fully offline: download or print it before the practical session, including the record sheet space for label values and measurements.",
     "Photograph the panel, controller and battery labels and the relevant manual pages while you have the equipment in front of you, so your evidence and settings record stay available without a connection.",
     "Keep a paper notebook record as backup; meter readings, times, light conditions and fault notes are evidence even with no phone signal or battery."
-  ]
+  ],
+  "scope": {
+    "inScope": [
+      "Match one panel, one controller and one battery from labels and manuals, including PWM versus MPPT checks",
+      "Connect and commission them on a ground-level practice rig in the manual order",
+      "Test charging and a DC lamp load, record readings, shut down safely"
+    ],
+    "outOfScope": [
+      "Roof work, working at height, inverter or AC wiring",
+      "Grid or house-wiring connection",
+      "Series/parallel panel strings, earthing design or lightning protection design"
+    ],
+    "limits": [
+      "Rig competence does not qualify the learner for a real roof installation",
+      "Earthing/bonding follows the manual and supervisor rig design; never improvise it",
+      "Controller manual order and settings win over every general pattern in this pack"
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Prototype rig kit (supervisor-approved, ratings recorded before connection): one labelled panel, one controller with manual stating type (PWM or MPPT) and limits, one labelled battery, known-size DC cables with maker ratings, battery fuse/breaker and holder with stated DC voltage and interrupt ratings, matching connectors/lugs and crimp tool, opaque panel cover, multimeter, DC lamp test load with stated input range and current.",
+  "glossary": [
+    {
+      "term": "Voc",
+      "plainMeaning": "Open-circuit voltage: panel voltage with nothing connected; the highest voltage the controller input must withstand.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "Vmp / Imp",
+      "plainMeaning": "Voltage and current at the panel maximum-power point under test conditions.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "Isc",
+      "plainMeaning": "Short-circuit current on the panel label; a label value for matching, never a test to perform by shorting leads.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "PWM controller",
+      "plainMeaning": "Controller that effectively connects panel to battery in pulses; panel voltage must suit battery voltage.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "MPPT controller",
+      "plainMeaning": "Controller that converts panel voltage to battery voltage; panel voltage must stay inside its stated input range.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "Operating voltage",
+      "plainMeaning": "Panel voltage while connected and working; it is not Voc.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "controller-terminals",
+      "title": "Controller terminals and connection order",
+      "caption": "Battery to controller first if the manual says so, panel second, load last; disconnect in reverse. The manual for the actual controller wins.",
+      "altText": "Diagram of a charge controller with PV, battery and load terminal pairs, battery fuse near the battery, and numbered connection order."
+    }
+  ],
+  "matchingGuide": {
+    "title": "Matching panel, controller and battery — PWM versus MPPT",
+    "rows": [
+      {
+        "check": "Controller type identified from label/manual",
+        "pwm": "Record that it is PWM before any other matching.",
+        "mppt": "Record that it is MPPT before any other matching.",
+        "record": "Controller make/model, type, manual used"
+      },
+      {
+        "check": "Battery voltage and type supported",
+        "pwm": "Battery nominal voltage and chemistry must be listed for this controller; setting method per manual.",
+        "mppt": "Same, plus any lithium/BMS requirements in both manuals must be met; if either manual is silent or conflicts, stop.",
+        "record": "Battery volts, type, capacity; controller setting"
+      },
+      {
+        "check": "Maximum PV voltage vs temperature-corrected Voc",
+        "pwm": "Corrected Voc must stay below maximum PV voltage with margin.",
+        "mppt": "Corrected Voc must stay below maximum PV input voltage with margin; exceeding it can destroy the controller.",
+        "record": "Label Voc, correction method/assumption, corrected Voc, controller limit, margin"
+      },
+      {
+        "check": "Panel voltage suitability",
+        "pwm": "Vmp must suit the battery voltage as the manual requires; a high-voltage panel on a low-voltage battery wastes power and may exceed limits — supervisor confirms suitability.",
+        "mppt": "Vmp must sit inside the stated MPPT input range across expected temperatures, per manual.",
+        "record": "Vmp, battery voltage, manual range/requirement"
+      },
+      {
+        "check": "Current limits",
+        "pwm": "Panel Isc/Imp must be within the manual's PV input and charge-current definitions; do not assume one number covers both.",
+        "mppt": "Panel Isc must be within maximum PV input current and charge current within controller and battery limits; read which current each limit names.",
+        "record": "Isc, Imp, each controller current limit with its exact name"
+      },
+      {
+        "check": "Battery charge-current limit",
+        "pwm": "Controller charge current must not exceed the battery maker's limit; smaller battery or larger panel may need a different set.",
+        "mppt": "Same; if the controller allows a charge-current limit setting, set it per both manuals and record it.",
+        "record": "Battery max charge current, controller charge current/setting"
+      },
+      {
+        "check": "Load output",
+        "pwm": "Lamp current and input-voltage range must suit load-terminal rating before connecting.",
+        "mppt": "Same; load rating is separate from charge rating.",
+        "record": "Load-terminal rating, lamp amps and voltage range"
+      }
+    ]
+  },
+  "sizingGuide": {
+    "title": "Cable and protection sizing on the rig — method and worked example",
+    "method": [
+      "Battery cable current: use the larger of controller maximum charge current and any load current taken from the battery, from the manuals — not panel watts divided by battery volts alone.",
+      "Panel cable current: use panel Isc/Imp and the controller manual's PV current definitions.",
+      "Load cable current: lamp label amps, checked against the controller load-terminal rating before connection.",
+      "Voltage drop: round-trip length (there and back) x resistance per metre x current, as in job 2. Short battery cables still matter because currents are highest there.",
+      "Cable choice: maker current rating for insulation/installation conditions must exceed the fuse/breaker rating; conductor size alone is not a rating.",
+      "Protection: battery fuse/breaker above normal current, at or below the smallest conductor/holder/connector rating it protects, with stated DC voltage rating at or above system voltage and an interrupt rating your supervisor confirms suits a battery fault. Breaker polarity markings, if any, are followed.",
+      "Record every value: currents, lengths, drop, cable, protection, holder, connectors, load rating. Unknown rating means stop."
+    ],
+    "workedExample": [
+      "EXAMPLE ONLY. Suppose a controller manual states maximum charge current 20 A and the battery cable run is 1 m one way, so 2 m round trip.",
+      "Standard copper resistance at about 20 C: 4 mm2 about 4.61 ohm/km, 6 mm2 about 3.08 ohm/km, 10 mm2 about 1.83 ohm/km. Warm cable resistance is higher.",
+      "6 mm2: resistance = 2 m x 0.00308 ohm/m = about 0.0062 ohm; drop at 20 A = about 0.12 V. 4 mm2 drops about 0.18 V on the same run. Either may only be used if maker rating, controller terminal size, lugs and protection all suit 20 A service as the manuals require.",
+      "Protection illustration: a fuse above 20 A normal current is only acceptable if the smallest conductor, holder and connectors are rated at or above that fuse value and its DC voltage/interrupt ratings suit the battery. Otherwise the set is wrong, however neat the voltage-drop sum looks."
+    ],
+    "selectionRules": [
+      "Charge current, PV input current and load current are three different limits; name which one each cable carries.",
+      "The fuse/breaker protects the smallest conductor downstream.",
+      "Terminal size limits cable size: never trim strands to force cable into a terminal.",
+      "Unknown cable, holder or connector rating means stop, not guess."
+    ]
+  }
 }

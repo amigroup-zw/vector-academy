@@ -393,3 +393,36 @@ The slice proves shape, not competence: the packs are unreviewed, have not been 
 piloted with learners, and make no claim on learners until §8's process has run. Its job is to let the
 owner decide, on something concrete, whether job-first is the right direction — before the far larger
 work of review, piloting, and Stages 4–6 begins.
+### Fix round after review (pack version 0.2.0)
+
+Muse's review of the first slice returned "do not merge yet". The fix round
+on the same branch addresses the blockers without claiming review:
+
+- Prototype/supervision warning on Home, navigation ("Jobs (prototype)") and
+  before the pack cards on `#/jobs`.
+- Pack 2 unpowered short test corrected: with the fuse removed the positive
+  path is open at the holder, so the test measures from the load side of the
+  fuse holder to negative, segment by segment; polarity is proved at the
+  battery-side holder terminal before fuse insertion. Regression tests pin
+  the method.
+- Cable/fuse/switch sizing taught with method, worked examples (standard
+  copper resistance, assumptions stated) and smallest-conductor/DC-rating
+  rules in Packs 2 and 3; prototype work uses a supervisor-approved kit with
+  known ratings.
+- Pack 3 matching covers PWM versus MPPT, temperature-corrected Voc,
+  named current limits, battery charge-current limits and load rating, with
+  recorded values required.
+- App: safety-gate confirmation locks steps, prerequisite/step order are
+  enforced (supervisor override recorded), checkpoint readings persist,
+  assessor name/date/result gate any "supervised" claim, ticks are labelled
+  "my checklist", and sign-off levels are labelled targets.
+- Rendered pack is a short job card (scope, diagram, safety gate, steps)
+  with tools/theory/mistakes/glossary in a collapsed reference appendix and
+  a print affordance. Schema requires scope, kit tier, glossary and
+  diagrams; reviewed/approved status requires reviewer and date; loader
+  validates duplicate sequence, unknown prerequisites and cycles.
+
+Still not done, and still blocking a merge claim of approved training:
+practitioner review on real kit, full repo test/lint/build in a real
+checkout or CI, learner pilot, and the mentor/assessor model.
+

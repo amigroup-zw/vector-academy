@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { invalidJobPacks, jobPack, jobPacks, nextJobPack } from "../src/data/jobPacks";
+import { invalidJobPacks, jobPack, jobPackGraphIssues, jobPacks, nextJobPack } from "../src/data/jobPacks";
 import { JobPackSchema } from "../schemas/jobPack";
 
 describe("job packs", () => {
@@ -99,5 +99,73 @@ describe("job packs", () => {
       return rest;
     });
     expect(JobPackSchema.safeParse(orphanCheckpoint).success).toBe(false);
+  });
+
+  it("declares scope, kit tier, glossary and diagrams on every pack", () => {
+    for (const pack of jobPacks) {
+      expect(pack.scope.inScope.length, pack.id).toBeGreaterThanOrEqual(2);
+      expect(pack.scope.outOfScope.length, pack.id).toBeGreaterThanOrEqual(2);
+      expect(pack.kitTier, pack.id).toBeTruthy();
+      expect(pack.glossary.length, pack.id).toBeGreaterThanOrEqual(3);
+      expect(pack.diagrams.length, pack.id).toBeGreaterThanOrEqual(1);
+    }
+    // Sizing is taught where cable/protection choices are made; matching
+    // where panel/controller/battery are matched.
+    expect(jobPacks[1]?.sizingGuide?.workedExample.join(" ")).toContain("round trip");
+    expect(jobPacks[2]?.sizingGuide?.workedExample.join(" ")).toContain("20 A");
+    expect(jobPacks[2]?.matchingGuide?.title).toMatch(/PWM versus MPPT/);
+  });
+
+  it("regression: pack 2 short test measures load side of the fuse holder", () => {
+    const pack = jobPacks[1]!;
+    const s14 = pack.steps.find((step) => step.id === "s14")!;
+    const c3 = pack.checkpoints.find((checkpoint) => checkpoint.id === "c3")!;
+    // The old, invalid method measured at the battery-end leads with the
+    // fuse removed, which opens the positive path and hides a short.
+    expect(s14.detail).toContain("LOAD side terminal of the fuse holder");
+    expect(s14.detail).toContain("measuring between the battery-end leads proves nothing");
+    expect(c3.howToMeasure).toContain("load-side terminal of the fuse holder");
+    expect(c3.howToMeasure).not.toMatch(/measure resistance between positive and negative leads at the battery end/i);
+    const s15 = pack.steps.find((step) => step.id === "s15")!;
+    expect(s15.detail).toContain("battery-side terminal of the fuse holder");
+  });
+
+  it("regression: no touch-to-test-heat, no connected Voc, matching covers PWM/MPPT", () => {
+    const all = JSON.stringify(jobPacks).toLowerCase();
+    expect(all).not.toContain("careful touch");
+    expect(all).not.toContain("touch of insulated");
+    const pack3 = jobPacks[2]!;
+    expect(pack3.practiceVariation.task).toContain("operating voltage");
+    expect(pack3.practiceVariation.task).toContain("this is not Voc");
+    const matching = JSON.stringify(pack3.matchingGuide);
+    expect(matching).toContain("PWM");
+    expect(matching).toContain("MPPT");
+    expect(matching.toLowerCase()).toContain("temperature-corrected");
+  });
+
+  it("rejects reviewed status without reviewer/date and missing scope", () => {
+    const [first] = jobPacks;
+    const claimed = structuredClone(first!) as Record<string, unknown>;
+    claimed.review = { status: "approved", note: "Trust me, it is fine." };
+    expect(JobPackSchema.safeParse(claimed).success).toBe(false);
+    const noScope = structuredClone(first!) as Record<string, unknown>;
+    delete noScope.scope;
+    expect(JobPackSchema.safeParse(noScope).success).toBe(false);
+    const noKit = structuredClone(first!) as Record<string, unknown>;
+    delete noKit.kitTier;
+    expect(JobPackSchema.safeParse(noKit).success).toBe(false);
+  });
+
+  it("validates the cross-pack graph: sequence, prerequisites, cycles", () => {
+    expect(jobPackGraphIssues(jobPacks).size).toBe(0);
+    const dup = structuredClone(jobPacks);
+    dup[1]!.sequence = dup[0]!.sequence;
+    expect(jobPackGraphIssues(dup).size).toBeGreaterThan(0);
+    const unknown = structuredClone(jobPacks);
+    unknown[1]!.prerequisites = ["job-99-does-not-exist"];
+    expect([...jobPackGraphIssues(unknown).values()].flat().join(" ")).toContain("unknown prerequisite");
+    const cyclic = structuredClone(jobPacks);
+    cyclic[0]!.prerequisites = [cyclic[1]!.id];
+    expect([...jobPackGraphIssues(cyclic).values()].flat().join(" ")).toMatch(/cycle|does not come earlier/);
   });
 });

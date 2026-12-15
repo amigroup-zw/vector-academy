@@ -55,6 +55,78 @@ for (const [path, raw] of Object.entries(modules)) {
   valid.push(parsed.data);
 }
 
+/**
+ * Cross-pack integrity: duplicate sequence numbers, unknown prerequisites
+ * and prerequisite cycles are authoring errors. Packs that fail are
+ * quarantined like schema failures, never rendered to learners.
+ * Exported for tests with synthetic packs.
+ */
+export function jobPackGraphIssues(packs: JobPack[]): Map<string, string[]> {
+  const issues = new Map<string, string[]>();
+  const add = (id: string, issue: string) => {
+    const list = issues.get(id) ?? [];
+    list.push(issue);
+    issues.set(id, list);
+  };
+  const byId = new Map(packs.map((pack) => [pack.id, pack]));
+  const sequences = new Map<number, string>();
+  for (const pack of packs) {
+    const clash = sequences.get(pack.sequence);
+    if (clash) {
+      add(pack.id, `duplicate sequence ${pack.sequence} (also used by ${clash})`);
+      add(clash, `duplicate sequence ${pack.sequence} (also used by ${pack.id})`);
+    } else {
+      sequences.set(pack.sequence, pack.id);
+    }
+    for (const prerequisite of pack.prerequisites) {
+      const earlier = byId.get(prerequisite);
+      if (!earlier) {
+        add(pack.id, `unknown prerequisite "${prerequisite}"`);
+      } else if (earlier.sequence >= pack.sequence) {
+        add(
+          pack.id,
+          `prerequisite "${prerequisite}" does not come earlier in the sequence`,
+        );
+      }
+    }
+  }
+  // Cycle detection over prerequisite edges.
+  const visiting = new Set<string>();
+  const visited = new Set<string>();
+  const visit = (id: string, trail: string[]): void => {
+    if (visited.has(id)) return;
+    if (visiting.has(id)) {
+      add(id, `prerequisite cycle: ${[...trail, id].join(" -> ")}`);
+      return;
+    }
+    visiting.add(id);
+    for (const prerequisite of byId.get(id)?.prerequisites ?? []) {
+      if (byId.has(prerequisite)) visit(prerequisite, [...trail, id]);
+    }
+    visiting.delete(id);
+    visited.add(id);
+  };
+  for (const pack of packs) visit(pack.id, []);
+  return issues;
+}
+
+const graphIssues = jobPackGraphIssues(valid);
+if (graphIssues.size) {
+  for (let i = valid.length - 1; i >= 0; i -= 1) {
+    const pack = valid[i]!;
+    const packIssues = graphIssues.get(pack.id);
+    if (packIssues) {
+      invalid.push({
+        path: `content/job-packs/${pack.id}.json`,
+        id: pack.id,
+        title: pack.title,
+        issues: packIssues,
+      });
+      valid.splice(i, 1);
+    }
+  }
+}
+
 if (invalid.length) {
   console.error(
     `Vector job packs: ${invalid.length} pack(s) did not meet the job-pack schema and were quarantined:\n` +

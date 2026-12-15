@@ -123,6 +123,80 @@ export const JobPackReviewStatusSchema = z.enum([
   "approved",
 ]);
 
+/** Which kit the job assumes. A pack must declare this, not imply it. */
+export const JobPackKitTierSchema = z.enum([
+  "personal-tools",
+  "shared-training-kit",
+  "customer-job-kit",
+]);
+
+export const JobPackScopeSchema = z
+  .object({
+    /** What this job covers. */
+    inScope: textList(2),
+    /** Work this job explicitly does not cover or authorise. */
+    outOfScope: textList(2),
+    /** Limits a learner must be able to state after the job. */
+    limits: textList(1),
+  })
+  .strict();
+
+export const JobPackGlossaryEntrySchema = z
+  .object({
+    term: text,
+    plainMeaning: text,
+    /**
+     * Local-language support status. Translations are added only after
+     * validation with learners; never guessed by an author.
+     */
+    localLanguageNote: text,
+  })
+  .strict();
+
+export const JobPackDiagramSchema = z
+  .object({
+    id: text,
+    /** Rendered as a simple inline diagram by the jobs view. */
+    kind: z.enum([
+      "battery-probes",
+      "dc-lighting-parallel",
+      "controller-terminals",
+    ]),
+    title: text,
+    caption: text,
+    altText: text,
+  })
+  .strict();
+
+/** Worked cable/protection sizing teaching, where a pack needs it. */
+export const JobPackSizingGuideSchema = z
+  .object({
+    title: text,
+    method: textList(4),
+    workedExample: textList(3),
+    selectionRules: textList(4),
+  })
+  .strict();
+
+/** Component-matching decision table, where a pack needs it. */
+export const JobPackMatchingGuideSchema = z
+  .object({
+    title: text,
+    rows: z
+      .array(
+        z
+          .object({
+            check: text,
+            pwm: text,
+            mppt: text,
+            record: text,
+          })
+          .strict(),
+      )
+      .min(4),
+  })
+  .strict();
+
 export const JobPackSchema = z
   .object({
     id: z
@@ -138,6 +212,9 @@ export const JobPackSchema = z
     difficulty: z.enum(["beginner", "intermediate", "advanced"]),
     /** Ids of job packs that must come first. */
     prerequisites: z.array(text),
+    scope: JobPackScopeSchema,
+    kitTier: JobPackKitTierSchema,
+    kitNotes: text,
     customerSituation: text,
     finishedResult: text,
     canDoAfter: textList(3),
@@ -167,8 +244,16 @@ export const JobPackSchema = z
       .object({
         status: JobPackReviewStatusSchema,
         note: text,
+        /** Required once a pack claims to be reviewed or approved. */
+        reviewer: text.optional(),
+        reviewedAt: text.optional(),
+        reviewEvidence: text.optional(),
       })
       .strict(),
+    glossary: z.array(JobPackGlossaryEntrySchema).min(3),
+    diagrams: z.array(JobPackDiagramSchema).min(1),
+    sizingGuide: JobPackSizingGuideSchema.optional(),
+    matchingGuide: JobPackMatchingGuideSchema.optional(),
     offlineNotes: textList(2),
   })
   .strict()
@@ -216,6 +301,19 @@ export const JobPackSchema = z
       }
     });
 
+    checkUnique(pack.diagrams.map((d) => d.id), "diagrams", "diagram");
+
+    if (pack.review.status !== "needs-practitioner-review") {
+      if (!pack.review.reviewer || !pack.review.reviewedAt) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["review"],
+          message:
+            "a reviewed or approved pack must name its reviewer and review date",
+        });
+      }
+    }
+
     if (pack.prerequisites.includes(pack.id)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -229,3 +327,5 @@ export type JobPack = z.infer<typeof JobPackSchema>;
 export type JobPackStep = z.infer<typeof JobPackStepSchema>;
 export type JobPackCheckpoint = z.infer<typeof JobPackCheckpointSchema>;
 export type JobPackSignOffLevel = z.infer<typeof JobPackSignOffLevelSchema>;
+export type JobPackKitTier = z.infer<typeof JobPackKitTierSchema>;
+export type JobPackDiagram = z.infer<typeof JobPackDiagramSchema>;

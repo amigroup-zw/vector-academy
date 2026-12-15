@@ -1,6 +1,6 @@
 {
   "id": "job-01-multimeter-battery-checks",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "sequence": 1,
   "stage": "Safe hands",
   "title": "Use a multimeter and check a 12 V battery",
@@ -98,7 +98,8 @@
       "Check the battery from a short distance first: no swelling, cracks, leaks, hissing, unusual heat, strong smell, or bare wires touching each other. If any of those are present, do not start; keep people away and get experienced help.",
       "Take off rings, metal watches, bracelets and dangling necklaces, and keep loose clothing and hair away from the terminals. Metal jewellery across battery terminals can heat up very fast and burn you.",
       "Make sure the battery is stable, the terminals are reachable without leaning over the battery, and you have enough light to see the positive and negative markings. If you cannot see which terminal is which, stop until you can.",
-      "Agree with the customer or supervisor what you are and are not doing: measuring and recording only, with no disconnecting, charging changes or wiring changes in this job."
+      "Agree with the customer or supervisor what you are and are not doing: measuring and recording only, with no disconnecting, charging changes or wiring changes in this job.",
+      "If the battery is lead-acid and has been charging, confirm the area is ventilated and free of flames and sparks before approaching, and know where clean water is in case of an acid splash."
     ],
     "ppe": [
       "Eye protection, especially when inspecting or working near a lead-acid battery, because acid splashes and debris from corroded terminals can injure eyes",
@@ -111,7 +112,8 @@
       "STOP if anything sparks, gets hot, smells of burning, or the meter display behaves wildly. Take the probes away from the terminals one at a time, without letting them touch each other, then set the meter down and think before touching anything else.",
       "STOP if the battery is swollen, leaking, cracked, hissing, very hot, or you can smell rotten eggs or strong chemical fumes. Move away, keep flames and sparks away, ventilate if you can do so safely, and get experienced help. Do not try to charge or move a damaged battery on your own.",
       "STOP if a terminal connection is loose, a cable is hanging off, or bare conductors could touch each other or a metal battery box. Measuring is not worth creating a short. Report it and let someone experienced make it safe.",
-      "STOP rather than guess: if the label, the dial markings or the terminal markings cannot be read, record that fact and ask. An honest 'I could not confirm this' protects the customer and you."
+      "STOP rather than guess: if the label, the dial markings or the terminal markings cannot be read, record that fact and ask. An honest 'I could not confirm this' protects the customer and you.",
+      "STOP for acid on skin or in eyes, or a strong rotten-egg smell near a charging lead-acid battery: move away, ventilate only if safe, rinse skin or eyes with clean water and seek medical help for eye exposure or burns. Do not create sparks near a charging battery; charging can release flammable gas, so keep flames and sparks away and follow the battery and charger instructions for ventilation."
     ]
   },
   "steps": [
@@ -179,7 +181,7 @@
     {
       "action": "Decide, from what you were told and what you can see, whether the battery had rested, had just been charged, or had just been supplying a load.",
       "checkpointId": "c4",
-      "detail": "A resting voltage is only meaningful if the battery has been neither charging nor supplying a load for a while. After charging, a lead-acid battery carries a temporary surface charge that makes the voltage read higher than its true resting value; this fades over hours of rest, or faster if a small load is applied briefly by someone who knows the system. Straight after a heavy load, the voltage can read lower than the true resting value and then recover. So a battery measured minutes after the panel stopped charging, or minutes after the lights went out, has not given you a true resting reading. Write down which case applies, and if it was not rested, say so next to the number instead of presenting the number as final.",
+      "detail": "A resting voltage is only meaningful if the battery has been neither charging nor supplying a load for a while. After charging, a lead-acid battery carries a temporary surface charge that makes the voltage read higher than its true resting value; this fades over hours of rest, or faster if a small load is applied briefly by someone who knows the system. Straight after a heavy load, the voltage can read lower than the true resting value and then recover. So a battery measured minutes after the panel stopped charging, or minutes after the lights went out, has not given you a true resting reading. Write down which case applies, and if it was not rested, say so next to the number instead of presenting the number as final. If the battery is still connected to a panel, controller or loads, label the reading a connected-system reading, record what was connected and running, and do not present it as resting voltage. A charging system can hold the reading up; a running load can pull it down. Either way the conclusion is weaker: record, explain the limit, and arrange a rested re-check or further test rather than disconnecting anything on your own.",
       "id": "s9",
       "title": "Judge whether the battery was truly at rest",
       "warning": "Do not disconnect a customer's battery or switch their system off just to get a rested reading unless that has been agreed and you have been shown how to do it safely. A clearly labelled 'not rested' reading is far better than an unplanned disconnection."
@@ -335,6 +337,12 @@
           "stop": false
         },
         {
+          "ifYouRead": "A rested 12 V lead-acid battery reads roughly 12.3 V to 12.6 V",
+          "likelyCause": "Partly charged, or a type whose fully charged resting voltage sits in this range; temperature, exact chemistry (flooded, AGM, gel) and manufacturer all shift the figures, so this band alone cannot give a precise percentage",
+          "checkNext": "Record it as an in-between result, compare with the battery label or manual if available, and recommend proper charging followed by a rested re-check before judging. Do not quote an exact state-of-charge percentage from this band",
+          "stop": false
+        },
+        {
           "checkNext": "Label the reading as not rested, let the battery rest for several hours if the situation allows, and measure again. If high voltage persists at rest, report it for checking against the charger and battery instructions",
           "ifYouRead": "The voltage looks high, for example well above the expected resting range for the type, but the battery was charging until recently",
           "likelyCause": "Surface charge after charging is inflating the reading, or the charger settings do not suit the battery type",
@@ -350,6 +358,18 @@
           "checkNext": "Check and record the terminal condition, and recommend a further test under load by someone equipped and trained for it. Do not promise that a new battery alone will fix the problem",
           "ifYouRead": "The resting voltage looks reasonable but the lights still dim or cut out early",
           "likelyCause": "Lost capacity in a worn battery, a corroded or loose connection dropping voltage under load, an undersized or faulty charging setup, or a load larger than the system can support",
+          "stop": false
+        },
+        {
+          "ifYouRead": "A rested 12 V lead-acid battery reads below about 11.8 V",
+          "likelyCause": "Deeply discharged, possibly damaged, or a failed cell; leaving lead-acid flat causes further damage",
+          "checkNext": "Do not keep using it or repeatedly try to start loads from it. Report it for prompt assessment: proper charging only if the battery and charger instructions allow it and a supervisor agrees, otherwise further testing or replacement advice from someone equipped for it. Record the reading and how long it may have sat flat",
+          "stop": false
+        },
+        {
+          "ifYouRead": "The battery was still connected to a panel, controller or loads when you measured",
+          "likelyCause": "This is a connected-system reading, not a resting reading: charging holds voltage up, loads pull it down, and a controller may be regulating it",
+          "checkNext": "Label it connected-system, record what was connected and running and the time, and limit your conclusion to that context. Arrange a rested re-check or a load/capacity test through your supervisor instead of disconnecting the customer's system yourself",
           "stop": false
         }
       ],
@@ -544,7 +564,7 @@
       "Confirm the finish: meter switched off and stored safely, terminal covers replaced, nothing metal left across the battery, and any faulty lead or meter tagged out of use"
     ],
     "level": "practised",
-    "statement": "The learner has practised inspecting a multimeter and its leads, setting DC volts correctly, measuring the resting voltage of a nominal 12 V battery with correct polarity, inspecting the terminals, recording the result with its context, and giving a cautious conclusion that does not claim battery health from voltage alone. This sign-off records supervised practice of this job only; it does not qualify the learner to disconnect, charge, replace or rewire batteries unsupervised."
+    "statement": "Target level: practised. The learner has practised inspecting a multimeter and its leads, setting DC volts correctly, measuring the voltage of a nominal 12 V battery with correct polarity, inspecting the terminals, recording the result with its context (rested or connected), and giving a cautious conclusion that does not claim battery health from voltage alone. An assessor observing the practice records that it was done as written; this does not qualify the learner to disconnect, charge, replace or rewire batteries unsupervised."
   },
   "review": {
     "note": "Draft for review by an experienced solar installer or battery practitioner before use with learners. Voltage ranges given for rested 12 V lead-acid batteries are deliberately broad and conditional; the reviewer should confirm them against the battery types learners will actually meet, check the surface-charge and rest-period guidance, and confirm that the continuity practice, fuse guidance and stop rules suit the meters available locally. No local regulations, prices or product availability are stated, and none should be added without a verified source.",
@@ -555,5 +575,60 @@
     "Photograph the multimeter dial, sockets and manual pages in advance and store the images offline, so the correct DC volts setting and fuse details for your exact meter are available without a connection.",
     "Record readings on paper at the battery even if you also take photographs; paper does not run out of charge, and the written context — battery type, time, rested or not — matters as much as the number.",
     "If you cannot check a battery type or charger setting because guidance is only available online, record the uncertainty and defer that decision rather than guessing; the safe conclusion offline is often 'needs a further test'."
+  ],
+  "scope": {
+    "inScope": [
+      "Inspect a digital multimeter and its leads and set DC volts correctly",
+      "Measure and record the voltage of a nominal 12 V battery, rested or connected, with its context",
+      "Inspect terminals and give a cautious next-step conclusion"
+    ],
+    "outOfScope": [
+      "Disconnecting, charging, replacing or rewiring a battery",
+      "Opening equipment or working on household AC wiring",
+      "Declaring a battery healthy or finished from voltage alone"
+    ],
+    "limits": [
+      "Voltage hints at charge for some chemistries; it does not prove capacity or health",
+      "A connected-system reading is not a resting reading",
+      "Lithium voltage must not be judged with lead-acid figures"
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Prototype kit: a supervisor-checked digital multimeter with readable dial/sockets and sound leads, plus a labelled nominal 12 V practice battery. A learner's own meter may be used only after the same inspection. No customer battery is disconnected for this job.",
+  "glossary": [
+    {
+      "term": "Resting voltage",
+      "plainMeaning": "Battery voltage after hours with no charging and no load.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "Surface charge",
+      "plainMeaning": "Temporarily high voltage just after charging that fades with rest.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "State of charge",
+      "plainMeaning": "How full the battery is now.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "State of health",
+      "plainMeaning": "How much of its original capacity the battery can still deliver.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    },
+    {
+      "term": "Polarity",
+      "plainMeaning": "Which terminal is positive and which is negative.",
+      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "battery-probes",
+      "title": "Probes on a 12 V battery",
+      "caption": "Black probe in COM to the marked negative terminal; red probe in the volts socket to the marked positive terminal. Tips apart, insulated grips only.",
+      "altText": "Diagram of a battery with a black lead to the negative terminal and a red lead to the positive terminal, connected to a multimeter set to DC volts."
+    }
   ]
 }

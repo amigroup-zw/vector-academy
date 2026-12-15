@@ -8,9 +8,12 @@
 - **First slice:** three job packs in `content/job-packs/` (multimeter and battery checks;
   DC lighting; panel, controller and battery on a practice rig), validated by
   `schemas/jobPack.ts`, loaded by `src/data/jobPacks.ts`, rendered at `#/jobs` and
-  `#/job?id=...` with on-device tick persistence, and linked from Home and navigation.
-- **Status:** prototype. Packs are marked `needs-practitioner-review`; no pack is approved
-  training yet, and the published courses are unchanged.
+  `#/job?id=...` as a job card with safety-gate lock, checkpoint readings and
+  assessor fields persisted on device; Home/navigation carry the prototype warning.
+- **Status:** prototype, pack version 0.2.0 after a review fix round (corrected Pack 2
+  short test, taught sizing, PWM/MPPT matching, evidence-model UI). Packs remain
+  `needs-practitioner-review`; no pack is approved training yet, and the published
+  courses are unchanged.
 
 ## Environment
 - Windows, Node v24.18.0, npm 11.16.0, Python 3.14 with PyMuPDF.
