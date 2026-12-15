@@ -42,6 +42,7 @@ export const navGroups: NavGroup[] = [
     label: "Learn",
     items: [
       { id: "home", route: "#/home", label: "Home", icon: "home" },
+      { id: "jobs", route: "#/jobs", label: "Jobs", icon: "check", aliases: ["#/job"] },
       { id: "explore", route: "#/explore", label: "Explore", icon: "grid" },
       { id: "my-learning", route: "#/learning", label: "My Learning", icon: "book" },
       { id: "library", route: "#/library", label: "Course Library", icon: "grid" },

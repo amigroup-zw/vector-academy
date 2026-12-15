@@ -1,5 +1,17 @@
 # PROJECT_STATUS
 
+## Job-first redesign (prototype, branch `redesign/job-first-v1`)
+
+- **Direction:** one flagship *Solar Installer and Fault-Finder* pathway of job packs for
+  learners in Zimbabwe, assessed by observed jobs and evidence; existing courses frozen as
+  reference. Blueprint: `docs/REDESIGN_JOB_FIRST.md`.
+- **First slice:** three job packs in `content/job-packs/` (multimeter and battery checks;
+  DC lighting; panel, controller and battery on a practice rig), validated by
+  `schemas/jobPack.ts`, loaded by `src/data/jobPacks.ts`, rendered at `#/jobs` and
+  `#/job?id=...` with on-device tick persistence, and linked from Home and navigation.
+- **Status:** prototype. Packs are marked `needs-practitioner-review`; no pack is approved
+  training yet, and the published courses are unchanged.
+
 ## Environment
 - Windows, Node v24.18.0, npm 11.16.0, Python 3.14 with PyMuPDF.
 

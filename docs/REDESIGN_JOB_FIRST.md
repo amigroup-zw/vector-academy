@@ -1,0 +1,395 @@
+# VECTOR redesign blueprint: job-first
+
+**Status:** Blueprint for decision and build. Prototype only.
+**Repository:** `engmutare/vector-academy`
+**First slice:** branch `redesign/job-first-v1` — see §12.
+**Review status:** No lesson in the current
+project has had subject-matter review. Nothing in this blueprint, and nothing in the first three job
+packs, is yet a replacement for the published courses. Zimbabwean jurisdictional and safety requirements
+are unverified in the repository and must be verified before any claim is made about them. This document
+invents no regulations, prices, or brands.
+
+---
+
+## 1. Why change
+
+VECTOR today is an offline-first TypeScript/Vite PWA built documents-first: nine courses, 90 lesson
+documents, with provenance and competency metadata and a content gate. The simulation engine is DC-only.
+
+That structure has real strengths — offline delivery, traceable content, a gate that stops malformed
+material shipping — but it optimises for the wrong finish line:
+
+| What the current structure proves | What an employer or customer needs |
+|---|---|
+| Learner opened and completed documents | Learner can complete a real job safely |
+| Learner passed knowledge checks | Learner can measure, decide, and fix |
+| Topics covered in course order | Faults found in the order they occur |
+| Content exists for many subjects | Depth in one employable pathway |
+| Progress recorded in the app | Evidence another person can inspect |
+
+The owner's judgement is that the project and its course material are not good enough against the actual
+aim: practical, employable skill for learners in Zimbabwe. A learner should finish able to install a
+solar PV system within a defined scope and to diagnose and fix faults — not merely able to pass checks
+about those tasks.
+
+Three structural problems follow from documents-first design:
+
+1. **Sequence follows the textbook, not the job.** Theory arrives before the learner has a reason to need
+   it, and practical decisions are split across lessons.
+2. **Assessment cannot see competence.** A correct answer about a meter reading is not evidence that the
+   learner took the reading safely, interpreted it, and acted on it.
+3. **Breadth dilutes depth.** Nine courses spread authoring, review, and testing effort so thinly that no
+   single pathway reaches job readiness.
+
+The redesign therefore changes the unit of learning, the unit of assessment, and the home screen — not
+just the wording of lessons.
+
+## 2. The promise
+
+> **Finish able to do the job, and able to show it.**
+
+One flagship pathway: **Solar Installer and Fault-Finder**.
+
+A learner who completes the pathway, within its stated scope (§11), can:
+
+- plan and carry out a small off-grid solar PV installation for DC loads and, at the later supervised
+  stage, inverter-supplied loads;
+- test a battery, panel, controller, wiring, and load with a multimeter and explain what each measurement
+  rules in or out;
+- find common faults by measurement rather than by swapping parts at random;
+- work to explicit safety gates and stop rules, and refuse or escalate work outside scope;
+- hand over a finished job with a simple record of what was installed, measured, and left for the
+  customer to do;
+- present evidence — observed jobs, measurements, photographs where available, and sign-offs — that an
+  employer, mentor, or customer can check.
+
+The promise is deliberately narrow. It is not "learn electrical engineering" and it is not a
+certification claim (§11). Narrowness is what makes the promise testable: either the learner can do the
+observed jobs at the end of each stage, or the pathway has not yet worked.
+
+The other eight courses are frozen as a reference library (§9). They stop competing for the learner's
+attention and for authoring effort.
+
+## 3. Flagship pathway: stages and observed jobs
+
+Each stage ends with an **observed job**: a complete task, done on real kit, watched or verified by
+another person, against a checklist. A stage is not complete because its packs were read. It is complete
+when the observed job is signed off at the required evidence level (§6).
+
+| Stage | Working title | Learner can then… | End-of-stage observed job |
+|---|---|---|---|
+| 0 | Start safely | Use hand tools, identify conductors and components, apply stop rules | Make a practice board safe, identify every part, and state when to stop |
+| 1 | Measure and judge a battery | Use a multimeter correctly; judge battery state from measurements | Job Pack 1 observed: battery checks on an unfamiliar battery, with a written verdict |
+| 2 | Build and fault-find DC lighting | Wire, fuse, switch, and test a DC lighting circuit | Job Pack 2 observed: install DC lighting on a rig, then find a planted fault by measurement |
+| 3 | Panel, controller, and battery | Mount/connect panel, controller, and battery in the correct order and verify charging | Job Pack 3 observed: assemble the system on a practice rig and prove it charges and supplies a load |
+| 4 | Whole small system, DC loads | Size by load list, install, test, and hand over a complete small DC system | Supervised install for a real or realistic customer brief, with handover record |
+| 5 | Inverter stage (supervised) | Add an inverter stage under supervision; test output and protection within scope | Supervised inverter job, including fault-finding on a system that "does not work" |
+| 6 | Fault-finder capstone | Diagnose unfamiliar faults across battery, panel, controller, wiring, and load | Capstone (§6): timed, unfamiliar fault-finding plus a complete install or repair, independently verified |
+
+Rules that apply across stages:
+
+- **No stage-skipping on safety gates.** A learner may read ahead, but sign-off requires the earlier
+  observed jobs.
+- **Fault-finding is not a final topic.** Every stage from Stage 1 includes at least one fault branch: a
+  measurement that is not as expected, and what to do next.
+- **Customer language throughout.** Each pack states the customer's problem and the finished result
+  before any theory (§4).
+- **Scope is repeated, not assumed.** Every pack states what is out of scope for that job and what to do
+  instead: stop, make safe, escalate.
+
+Stage titles and boundaries are provisional until practitioner review (§8) confirms they match how work
+is actually found, priced, and supervised locally. Do not publish stage titles as qualifications.
+
+## 4. Job packs replace lessons
+
+The unit of learning is a **job pack**: everything needed to do one real job, in the order the job
+demands it. One pack, one finished result.
+
+### 4.1 Template
+
+Every job pack must contain the following sections, in this order. A pack missing a section fails the
+quality gate (§8.2).
+
+1. **Customer situation.** Who has what problem, in plain language. Example shape: "The lights worked
+   last month. Now they are dim by evening." No theory yet.
+2. **Finished result.** What "done" looks like, stated so the learner and an observer can agree it has
+   happened: lights working, charging proven by measurement, handover given.
+3. **Scope and limits.** What this pack covers, what it does not, and the point at which the learner must
+   stop and escalate.
+4. **Tools and materials, with local alternatives.** Each item named by function, not brand. Where a
+   common local alternative exists, list it and state any difference that matters. Where there is no safe
+   alternative, say so plainly. No invented prices.
+5. **Safety gate and stop rules.** Checks that must pass *before* starting, and conditions that mean stop
+   immediately, make safe, and escalate. The learner confirms the gate in the app or on the printed
+   checklist; it is never skippable in the flow.
+6. **Steps.** Numbered, one action per step, in job order. Each step says what to do and what the learner
+   should see if it went right.
+7. **Measurement checkpoints, with fault branches.** At defined points the learner measures and records a
+   value. Each checkpoint gives: where to measure, meter setting, expected range or pattern, and — for
+   each plausible wrong result — the next check to make. This is the fault-finding spine of the pack.
+8. **Common mistakes.** The errors practitioners actually see, what each one looks like, and how the
+   checkpoints catch it. Written from practice, not invented for completeness.
+9. **Just-in-time theory.** The minimum explanation needed for *this* job, placed after the learner has
+   met the problem it explains. Linked to reference-library material for depth, never required before
+   starting.
+10. **Practice variation.** A second version of the job with one thing changed — different load,
+    different fault, different layout — so the learner practises judgement, not memorised sequence.
+11. **Evidence to capture.** Exactly what to record: measurements, verdict, photographs if a camera is
+    available, customer/observer notes. The pack defines the evidence; the app stores it (§6, §7).
+12. **Sign-off.** Who can sign this job off, at which evidence level, and against which checklist.
+    Self-completion is recorded as "practised", never as "supervised" or "independent-verified".
+
+### 4.2 Writing rules for packs
+
+- Plain language first; technical term introduced when the job needs it, then used consistently.
+- Every measurement states meter setting and where the leads go.
+- Expected values are given as ranges or patterns with the reason, never as a single magic number, unless
+  the source is cited and reviewed.
+- No regulation, price, or brand is stated unless verified and sourced (§8.2). "Check local requirements"
+  is honest; an invented rule is not.
+- Each pack must be usable printed on paper, in sunlight, with dirty hands (§7). If it only works on a
+  screen indoors, it is not finished.
+
+## 5. Practice progression and kit tiers
+
+Competence is built by graded exposure to real kit, not by reading about bigger systems.
+
+### 5.1 Progression
+
+| Step | Setting | Supervision | What changes |
+|---|---|---|---|
+| A | Practice board / rig | Self-paced, checklist | Mistakes are cheap; faults can be planted safely |
+| B | Supervised DC work | Mentor or experienced practitioner present | Real batteries, real loads, real customer constraints |
+| C | Supervised inverter work | Mentor present, narrower scope | Higher-energy stage; stricter gates; no lone working |
+| D | Independent within scope | Verified after the fact | Learner plans, does, tests, hands over; evidence reviewed |
+
+Movement from one step to the next requires the observed job for that step (§3), not time served and not
+packs read. A learner who fails an observed job repeats practice variations (§4.1.10), not the whole
+stage.
+
+### 5.2 Kit tiers
+
+Packs must declare the minimum kit tier they need, so a learner, school, or mentor can see what is
+possible with what they have. Tiers describe function, not brands or prices.
+
+| Tier | Contents in principle | Unlocks |
+|---|---|---|
+| 0 — No kit | Phone or printed packs only | Theory, planning, measurement reasoning, simulations |
+| 1 — Hand tools + meter | Basic hand tools, multimeter, practice board materials | Stages 0–2 practice; battery checks |
+| 2 — Practice rig | Panel, controller, battery, DC loads, fusing, cable, connectors on a rig | Stage 3; planted-fault practice |
+| 3 — Supervised real system | Customer or training-centre system, mentor present | Stages 4–5 observed jobs |
+| 4 — Learner's own job kit | Tools and test equipment the learner carries to work | Stage 6 and independent work within scope |
+
+Open questions about real kit access are listed in §11.2; the tiers must be validated against what
+learners and training sites in Zimbabwe actually have, can borrow, or can share. A pack that silently
+assumes Tier 3 kit while claiming Tier 1 is a quality-gate failure.
+
+## 6. Evidence levels and capstone
+
+### 6.1 Evidence levels
+
+Every job record carries one evidence level. Levels describe *how the work was witnessed*, not how
+confident the learner feels.
+
+| Level | Meaning | Who attests | Counts towards |
+|---|---|---|---|
+| Watched | Learner saw the job done (in person, or audio/video/text walkthrough) | Learner records it | Readiness to practise only |
+| Practised | Learner did the job on a board/rig, self-checked against checkpoints | Learner, with measurements recorded | Readiness for supervised work |
+| Supervised | Learner did the job with a mentor/practitioner present who could intervene | Named supervisor signs the checklist | Stage completion (Stages 1–5) |
+| Independent-verified | Learner did the job alone within scope; evidence reviewed afterwards by a verifier | Named verifier reviews measurements, record, and result | Stage 6 and the pathway claim |
+
+Rules:
+
+- The app must never upgrade a level automatically. Reading, watching, or passing a check cannot create
+  "supervised" evidence.
+- Supervisor and verifier are named people, recorded with the job. Anonymous sign-off is not sign-off.
+- Evidence includes the measurements, not just a tick. A verdict without the readings behind it cannot be
+  verified later.
+- Photographs are supporting evidence, never required evidence: a learner without a camera must still be
+  able to complete the pathway on paper records and measurements.
+
+### 6.2 Capstone
+
+The capstone is the pathway's public test of its own promise (§2). It has two parts, both at
+independent-verified level:
+
+1. **Unfamiliar fault-finding.** A system the learner has not seen, with one or more faults. The learner
+   must make it safe, measure, state a diagnosis with evidence, repair within scope or escalate
+   correctly, and prove the result.
+2. **Complete job.** A full install or substantial repair from customer brief to handover, planned and
+   executed by the learner, with load list, measurements, and handover record.
+
+Passing the capstone supports one claim only: this learner has demonstrated these jobs, at this evidence
+level, within this scope, on these dates. It does not by itself create a certificate, licence, or
+regulatory status (§11). What VECTOR may call the result, and who may verify it, are open questions for
+the owner (§11.2).
+
+## 7. App and offline principles
+
+Offline is not a feature; for this audience it is the condition of use. The app is centred on jobs, not
+courses.
+
+### 7.1 Home screen
+
+Four entry points, in this order:
+
+1. **Continue my job** — resume the pack in progress, at the step left.
+2. **Fix something** — start from a symptom ("lights dim", "battery not charging") and reach the relevant
+   checkpoints and fault branches.
+3. **My evidence** — jobs done, evidence levels, measurements, sign-offs, and what is still missing for
+   the next stage.
+4. **Get job packs** — obtain, share, and manage packs offline (below).
+
+Courses and the reference library are reachable, but they are not the home screen and not the path.
+
+### 7.2 Offline and sharing principles
+
+- **Small packs.** Each job pack is a small, self-contained download. A learner takes one job, not a
+  whole course, when data or storage is scarce. Pack size is shown before download.
+- **Phone-to-phone and memory-card sharing.** Packs must be shareable without a network: exportable as
+  files that can move by Bluetooth, memory card, or cable, and importable by another VECTOR install.
+  Sharing a pack must not require an account on either side.
+- **No account.** Learning, evidence, and progress work without sign-up, login, or connectivity. Any
+  future account feature must be optional and must never gate a job pack or an evidence record.
+- **Local progress.** Progress and evidence live on the device first. Losing connectivity loses nothing;
+  changing phones is handled by export, not by a server.
+- **Printable checklists.** Every pack's safety gate, steps, checkpoints, and sign-off can be printed or
+  copied by hand and used on paper. Paper evidence can be recorded back into the app later.
+- **Sunlight-readable.** High contrast, large touch targets, no meaning carried by colour alone. Designed
+  for outdoor use on a low-end phone.
+- **Text and audio before video.** Text is the canonical form. Audio supports learners who prefer
+  listening or have limited reading time. Video is an enhancement, never the only way to get a step, a
+  value, or a safety rule — and never required for sign-off.
+- **Simulation in its place.** The current DC-only simulation engine is a practice aid for measurement
+  reasoning (Tier 0), clearly labelled as simulation. It never substitutes for a measurement on real kit.
+
+## 8. Content rebuild process and quality gate
+
+### 8.1 Rebuild process
+
+1. **Existing lessons as quarry.** The 90 lesson documents are source material, not a syllabus. Pack
+   authors mine them for explanations, values, and diagrams, then rewrite to the job-pack template (§4).
+   Provenance metadata is carried over so every claim keeps its source.
+2. **Practitioner review in Zimbabwe.** Each pack is reviewed by people who do this work locally: Are the
+   tools and alternatives realistic? Are the common mistakes the real ones? Is the scope the scope of
+   actual paid work? Reviewer names/roles are recorded per pack.
+3. **Test on real kit.** Each pack is followed, step by step, on the kit tier it declares, by someone
+   other than its author. Checkpoints and expected ranges must match what the meter actually shows.
+4. **Learner piloting.** Learners at the intended starting point use the pack with minimal help. Where
+   they stall, misread, or improvise unsafely, the pack — not the learner — is treated as wrong first.
+5. **Revise and version.** Packs carry a version and review status. A pack that has not passed steps 2–4
+   is labelled prototype in the app.
+
+Until a pack completes this process, it must not be presented as reviewed, and the published courses
+remain the published material.
+
+### 8.2 New quality gate
+
+The existing content gate (structure, metadata, provenance) is kept and extended. A job pack may not ship
+as "reviewed" unless:
+
+- [ ] All twelve template sections (§4.1) are present and in order.
+- [ ] Safety gate and stop rules are explicit and precede the steps.
+- [ ] Every checkpoint has meter setting, lead placement, expected range or pattern, and at least one
+  fault branch.
+- [ ] Tools/materials name functions and local alternatives; no unverified brand, price, or regulation
+  appears anywhere in the pack.
+- [ ] Declared kit tier matches what the steps actually require.
+- [ ] Evidence and sign-off sections state level, attester, and checklist.
+- [ ] Provenance is recorded for technical claims; unreviewed claims are labelled as such.
+- [ ] Practitioner review, real-kit test, and learner pilot are recorded with names/roles and dates — or
+  the pack ships labelled prototype.
+
+## 9. Kept, frozen, removed
+
+| Disposition | What | Why |
+|---|---|---|
+| **Kept** | Offline-first PWA; provenance/competency metadata; content gate; DC simulation as labelled practice aid; existing lesson content as quarry and reference | These are strengths the redesign builds on |
+| **Frozen** | The eight non-flagship courses, as a reference library: readable, searchable, linked from packs; no new lessons, no pathway promises | Stops breadth competing with depth; preserves prior work honestly |
+| **Removed from learner view** | Course-first home screen; lesson completion as the headline progress measure; knowledge-check pass as a completion claim | These measure the wrong finish line (§1) |
+
+"Removed from learner view" does not mean deleted. Material stays available as reference; it stops being
+presented as the route to employability. Nothing is deleted until the flagship pathway has pilot evidence
+(§10) that it serves learners better.
+
+## 10. Roadmap and pilot metrics
+
+| Phase | Work | Exit condition |
+|---|---|---|
+| 0 — Prototype slice | First three job packs; schema, loader, tests; `#/jobs` and `#/job?id=...`; home entry point (§12) | Owner can walk the three packs end to end and judge the shape |
+| 1 — Practitioner review | Zimbabwean practitioners review Packs 1–3; scope and kit tiers validated; jurisdictional/safety requirements verified or explicitly left open | Review recorded per pack; no invented requirements remain |
+| 2 — Real-kit and learner pilot | Packs tested on declared kit tiers; small learner pilot at intended starting point | Pilot metrics below reported honestly, including failures |
+| 3 — Complete Stages 0–3 | Fill gaps so the first half of the pathway is coherent and sign-off-able | Observed jobs for Stages 1–3 run with named supervisors |
+| 4 — Supervised stages | Stages 4–5 packs, mentor/assessor model in operation | Supervised installs completed and evidenced |
+| 5 — Capstone and claim | Capstone design, verifier model, decision on what completion may be called | First independent-verified capstones; claim wording approved by owner |
+
+**Pilot metrics** (Phase 2, then every phase): measure jobs, not clicks.
+
+- Completion: proportion of pilot learners reaching each observed job.
+- Safety: safety-gate failures, stop-rule triggers, and any unsafe act — reported as counts with context,
+  never hidden in an average.
+- Diagnosis: proportion of planted faults found by measurement, and median checks taken to find them.
+- Independence: help requests per pack, and where in the pack they occur.
+- Evidence quality: proportion of records a verifier can judge from the measurements alone.
+- Access: pack sizes, sharing method used, device and kit tier actually available to pilot learners.
+- Language: where wording, language support, or audio was needed (§11.2).
+
+A phase does not pass because its content exists. It passes when its exit condition is evidenced.
+
+## 11. Scope boundaries, assumptions, open questions
+
+### 11.1 Scope boundaries
+
+- **In scope for the first pathway:** small off-grid solar PV for DC loads; supervised inverter stage;
+  fault-finding across panel, controller, battery, wiring, and load; handover and evidence.
+- **Out of scope until Zimbabwean requirements are verified:** grid-tied systems and distribution-board
+  work. These stay out of the first pathway entirely — not as advanced packs, not as "awareness" material
+  that implies permission. The boundary is revisited only with verified jurisdictional and safety
+  requirements and practitioner review.
+- **No invented regulations, prices, or brands** — in packs, in the app, or in marketing. Where a
+  requirement is unverified, the material says so and tells the learner to check, stop, or escalate.
+- **No certification claim** is made by this blueprint. Completion wording depends on the mentor/assessor
+  model and on verified requirements.
+
+### 11.2 Assumptions and open questions for the owner
+
+Assumptions made above, each needing confirmation:
+
+1. Learners have, or can regularly access, an Android phone capable of running the PWA offline, and can
+   obtain packs at least occasionally.
+2. Practice rigs (Tier 2) can be provided by training sites, mentors, or shared learner groups;
+   individual ownership is not assumed.
+3. Practitioners in Zimbabwe are willing to review packs and supervise or verify observed jobs, in some
+   model yet to be designed.
+
+Open questions, in the order they block work:
+
+1. **Learner starting point.** What literacy, numeracy, language, and prior electrical experience should
+   Stage 0 assume? This sets pack wording and pilot recruitment.
+2. **Kit access.** What kit do target learners and sites actually have, borrow, or share? This validates
+   or revises the tiers in §5.2.
+3. **Language support.** Is English sufficient, or are Shona and/or Ndebele glossaries and audio needed
+   for safety-critical terms first? To be validated with learners, not assumed either way.
+4. **Mentor/assessor model.** Who supervises, who verifies, how are they recognised, and what stops
+   sign-off becoming a formality?
+5. **Certification claims.** What may VECTOR truthfully call pathway completion, given verified
+   requirements and the assessor model?
+6. **Customer access.** Where do supervised real jobs (Stages 4–6) come from, and who carries
+   responsibility for work done in customers' homes?
+7. **Reference library.** How long do the frozen courses stay published, and what evidence would justify
+   retiring them?
+
+## 12. First slice: what is being built now
+
+On branch `redesign/job-first-v1`, as a prototype for owner judgement:
+
+- Job Packs 1–3: (1) multimeter and battery checks; (2) DC lighting; (3) panel, controller, and battery
+  on a practice rig.
+- Job-pack schema, loader, and tests, enforcing the §4.1 template.
+- Routes `#/jobs` (jobs list) and `#/job?id=...` (job view).
+- A home entry point centred on jobs (§7.1), alongside — not yet replacing — the published courses.
+
+The slice proves shape, not competence: the packs are unreviewed, have not been tested on real kit or
+piloted with learners, and make no claim on learners until §8's process has run. Its job is to let the
+owner decide, on something concrete, whether job-first is the right direction — before the far larger
+work of review, piloting, and Stages 4–6 begins.

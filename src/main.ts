@@ -21,6 +21,7 @@ import { renderPvLab } from "./views/labPv";
 import { renderPvDesignLab } from "./views/labPvDesign";
 import { renderElectronicsLab } from "./views/labElectronics";
 import { renderLabDocs } from "./views/labDocs";
+import { renderJobPack, renderJobs } from "./views/jobs";
 import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
 import { CourseSchema } from "../schemas/course";
 import type { Course } from "../schemas/course";
@@ -213,6 +214,8 @@ function setTopbar(path: string, query: string): void {
     : path === "#/practice" ? "Practice Studio"
     : path === "#/leaderboard" ? "Leaderboard"
     : path === "#/question" ? "Practice Question"
+    : path === "#/jobs" ? "Jobs"
+    : path === "#/job" ? "Job Pack"
     : path === "#/home" ? "Learner Home"
     : path === "#/learning" ? "My Learning"
     : path === "#/library" ? "Course Library"
@@ -232,6 +235,8 @@ function setTopbar(path: string, query: string): void {
     : path === "#/practice" ? "Learner Workspace / Practice Studio"
     : path === "#/leaderboard" ? "Learner Workspace / Leaderboard"
     : path === "#/question" ? "Learner Workspace / Practice Question"
+    : path === "#/jobs" ? "Learner Workspace / Jobs"
+    : path === "#/job" ? "Jobs / Job Pack"
     : path === "#/home" ? "Learner Workspace / Home"
     : path === "#/learning" ? "Learner Workspace / My Learning"
     : path === "#/library" ? "Learner Workspace / Course Library"
@@ -601,6 +606,8 @@ function route(): void | Promise<void> {
   if (path === "#/leaderboard") return renderLeaderboard();
   if (path === "#/question") return renderQuestion();
   if (path === "#/home") return renderHome();
+  if (path === "#/jobs") return renderJobs(view);
+  if (path === "#/job") return renderJobPack(view, params.get("id") || "");
   if (path === "#/learning") return renderLearning();
   if (path === "#/library") return renderLibrary();
   if (path === "#/paths") return renderPaths();
@@ -667,6 +674,13 @@ function renderHome(): void {
           <p class="intro">A little more understanding today. A stronger engineer tomorrow.</p>
         </div>
       </div>
+
+      <article class="v2-panel" style="margin-bottom:18px">
+        <div class="v2-tag">New · Learn by doing the job</div>
+        <h3>Solar Installer and Fault-Finder</h3>
+        <p>Start with real jobs: check a battery with a multimeter, wire DC lighting, then install a panel, controller and battery on a practice rig. Works offline, step by step, with evidence you can show.</p>
+        <a class="btn" href="#/jobs">Open the first jobs →</a>
+      </article>
 
       <div class="v2-home-grid">
         <article class="v2-resume">

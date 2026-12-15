@@ -1,0 +1,670 @@
+{
+  "id": "job-03-panel-controller-battery-rig",
+  "version": "0.1.0",
+  "sequence": 3,
+  "stage": "Install a solar home system",
+  "title": "Install a panel, charge controller and battery on a practice rig",
+  "subtitle": "Match the parts from their labels, connect them in the right order, and prove the battery is charging",
+  "pathway": "Solar Installer and Fault-Finder",
+  "estimatedMinutes": 180,
+  "difficulty": "beginner",
+  "prerequisites": [
+    "job-01-multimeter-battery-checks",
+    "job-02-dc-lighting"
+  ],
+  "customerSituation": "A customer wants a small solar system to charge a battery during the day and run DC lights at night. Before you ever work on a roof or in someone's home, you will build the same basic system on a practice rig at ground level: one solar panel, one charge controller, one battery, and the DC lamp you wired in job 2 as a test load. There is no inverter, no AC wiring and no grid connection in this job.",
+  "finishedResult": "The panel is fixed securely to the rig frame, the controller is set for the correct battery type, and the panel, controller and battery are connected with correct polarity, proper connectors and fuse or breaker protection near the battery. You have measured the panel voltage, the battery voltage before and after connecting, seen a charging indication on the controller, and run the DC lamp from the system. You can also shut the rig down safely and leave it in a safe state.",
+  "canDoAfter": [
+    "Read a solar panel label and find Voc, Isc, Vmp, Imp and the maximum system voltage, and explain in plain words what each one means",
+    "Read a charge controller label and manual and find the battery voltage, maximum PV voltage, maximum PV or charging current, and the battery type setting",
+    "Check that a panel, controller and battery match as a set, and stop and ask when they do not match or when you are unsure",
+    "Mount a panel securely on a ground-level practice frame and explain why shade and a loose fixing matter",
+    "Connect battery, controller and panel in the order the controller manual requires, checking polarity before every connection",
+    "Fit fuse or breaker protection near the battery and route cables so they are protected and not a trip or damage risk",
+    "Commission the rig with measurements: panel open-circuit voltage, battery voltage before and after, charging indication, and a DC lamp load test",
+    "Follow simple fault branches for no charging light, battery voltage not rising, a controller error, reversed polarity and a hot connection",
+    "Shut the rig down safely, leave it safe, and state clearly what this job does not qualify you to do"
+  ],
+  "tools": [
+    {
+      "alternatives": [
+        "Another working multimeter you have already practised with in job 1; do not use a meter with damaged leads"
+      ],
+      "name": "Digital multimeter with DC voltage setting",
+      "purpose": "Measure panel open-circuit voltage, battery voltage, and check polarity before connections, as in job 1"
+    },
+    {
+      "alternatives": [
+        "The correct size of spanner or socket for the frame bolts, if the rig uses bolts instead of screws"
+      ],
+      "name": "Screwdrivers to fit the controller and frame fixings",
+      "purpose": "Tighten controller terminals and frame bolts or screws without damaging them"
+    },
+    {
+      "alternatives": [
+        "An adjustable spanner that fits well and does not slip; stop if it slips or rounds the nut"
+      ],
+      "name": "Spanner or socket set for battery terminals and frame fixings",
+      "purpose": "Tighten battery terminal clamps and panel mounting fixings firmly and evenly"
+    },
+    {
+      "alternatives": [
+        "A sharp knife used carefully by a supervisor is a poor substitute; proper strippers are strongly preferred"
+      ],
+      "name": "Wire strippers and cutters",
+      "purpose": "Cut cable to length and strip insulation cleanly without nicking the copper strands"
+    },
+    {
+      "alternatives": [
+        "Pre-made cables with factory-fitted connectors of the correct type, checked by your supervisor"
+      ],
+      "name": "Crimping tool matched to the connectors being used",
+      "purpose": "Make firm, lasting crimped connections on cable ends and connectors"
+    },
+    {
+      "alternatives": [
+        "Working with the panel fully shaded and facing away from direct sun, if your supervisor agrees the light is low enough"
+      ],
+      "name": "Opaque cover for the panel, such as a thick blanket or board",
+      "purpose": "Cover the panel while wiring so it produces little or no power and its leads are safer to handle"
+    },
+    {
+      "alternatives": [
+        "A printed record sheet for this job pack"
+      ],
+      "name": "Notebook and pen, or the offline job record on your phone",
+      "purpose": "Write down label values, measurements, settings and faults so you can compare readings and show your evidence"
+    },
+    {
+      "alternatives": [
+        "A phone torch, if it does not distract you from holding test leads safely"
+      ],
+      "name": "Torch",
+      "purpose": "Read labels and terminal markings clearly and inspect connections in shade or inside an enclosure"
+    }
+  ],
+  "materials": [
+    {
+      "alternatives": [
+        "A different rig panel with a readable label that your supervisor has checked against the same controller and battery"
+      ],
+      "name": "Solar panel for the practice rig",
+      "notes": "Treat the panel as live whenever light falls on it. There is no switch on a panel to turn it off.",
+      "specification": "One panel whose label you can read clearly. Its Voc, Isc, Vmp and Imp must be within the limits stated on the controller label or in the controller manual, and its maximum system voltage must not be exceeded by the way it is used on this rig. If you cannot read the label, do not use the panel for this job."
+    },
+    {
+      "alternatives": [
+        "A different rig controller with a readable label and manual that your supervisor has checked against the same panel and battery"
+      ],
+      "name": "Charge controller",
+      "notes": "The controller manual wins over any general advice in this pack, including connection order and settings.",
+      "specification": "A controller whose label or manual states the battery voltage it is made for, its maximum PV input voltage, its maximum PV or charging current, and how to set the battery type. Those limits must suit the panel and battery on the rig."
+    },
+    {
+      "alternatives": [
+        "A different rig battery of the type and voltage the controller manual allows, checked by your supervisor"
+      ],
+      "name": "Battery for the practice rig",
+      "notes": "A battery can deliver a very large current if shorted, even when its voltage looks low. Handle it as a serious energy source, not as a harmless box.",
+      "specification": "One battery whose label states its voltage, capacity and type, and whose voltage matches the controller setting. The case, terminals and cables must be undamaged, with no leaks, swelling or heavy corrosion."
+    },
+    {
+      "alternatives": [
+        "A supervisor-built timber or steel practice frame of similar stability, fixed so it cannot tip or slide"
+      ],
+      "name": "Practice rig frame or mounting structure",
+      "notes": "This is a practice rig only. It does not teach roof mounting, roof fixings or working at height.",
+      "specification": "A stable ground-level frame that holds the panel firmly at a tilt, with fixings that clamp the panel frame without bending it or pressing on the glass."
+    },
+    {
+      "alternatives": [
+        "Pre-made DC leads of the correct size and length, with factory-fitted connectors, checked by your supervisor"
+      ],
+      "name": "DC cables for panel to controller, controller to battery, and load",
+      "notes": "Do not use thin, damaged or unknown cable because it happens to be available. Undersized cable wastes power as heat and can become a fire risk.",
+      "specification": "Cable of a size and type your supervisor confirms is suitable for the current and length of each run, with insulation in good condition. Longer runs and higher currents need thicker cable; if you are unsure about size, stop and ask rather than guessing."
+    },
+    {
+      "alternatives": [
+        "The alternative form of protection, fuse instead of breaker or breaker instead of fuse, only if the manual or supervisor approves it for this rig"
+      ],
+      "name": "Fuse or DC breaker and holder for battery protection",
+      "notes": "Do not guess a fuse rating, do not fit a bigger fuse to stop it blowing, and never bridge a fuse with wire. If protection operates, find the fault first.",
+      "specification": "Protection of a rating and type chosen from the controller manual, battery guidance or your supervisor's instruction for this rig, fitted in the battery lead close to the battery as the manual or supervisor directs."
+    },
+    {
+      "alternatives": [
+        "Factory-fitted panel connectors and pre-crimped battery lugs supplied for the rig"
+      ],
+      "name": "Proper connectors and cable lugs",
+      "notes": "No bare twisted wire joints, especially outdoors. Twisted joints loosen, corrode, heat up and fail.",
+      "specification": "Connectors that match the panel leads, controller terminals and battery terminals, fitted with the correct crimping tool where crimping is required, so each joint is firm and cannot pull apart by hand."
+    },
+    {
+      "alternatives": [
+        "Another known-good DC lamp of the correct voltage supplied for the rig"
+      ],
+      "name": "DC lamp test load from job 2, with its switch and cable",
+      "notes": "Use a load you already trust, so that if it does not light you can focus on the new panel, controller and battery work.",
+      "specification": "The DC lamp circuit you built and tested in job 2, of a voltage that matches the battery and controller load output if the controller has one, or connected as your supervisor directs for this rig."
+    },
+    {
+      "alternatives": [
+        "Supervisor-approved clips or trunking already fitted to the rig"
+      ],
+      "name": "Cable ties, clips or conduit, and labels or coloured tape",
+      "notes": "Marking polarity at both ends prevents the most common and most damaging beginner mistake: reversed connections.",
+      "specification": "Fixings to support and protect cables along their route, and a clear way to mark positive and negative at both ends of each cable."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "You have completed job 1 (multimeter and battery checks) and job 2 (DC lighting), and a supervisor is present or has agreed to check your work at the points marked in this pack",
+      "This is a ground-level practice rig only: no roof work, no ladder work, no inverter, no AC wiring and no connection to the grid or to house wiring",
+      "You have read the panel label, the controller label and manual, and the battery label, and your supervisor agrees the three parts match as a set before anything is connected",
+      "The panel can be covered or fully shaded while you wire, and you understand its leads must be treated as live in daylight",
+      "The battery, cables, connectors and controller show no damage, leaks, swelling, melted insulation or heavy corrosion",
+      "Fuse or breaker protection for the battery lead is available and its rating and position have been confirmed from the manual or by your supervisor",
+      "You know how to shut the rig down safely before you start, including the disconnect order in the controller manual",
+      "The work area is dry, clear of trip hazards, and free of children, animals and bystanders who could touch live parts or knock the rig"
+    ],
+    "ppe": [
+      "Safety glasses when cutting, stripping, crimping or tightening fixings, and when working near the battery",
+      "Closed shoes with firm soles, and clothing and jewellery kept away from battery terminals and moving or sharp frame edges",
+      "Gloves suitable for handling the panel frame and battery as your supervisor directs; gloves do not make live electrical work safe and never replace covering the panel and checking polarity"
+    ],
+    "stopRules": [
+      "Stop if any label or manual is missing or unreadable and you cannot confirm that the panel, controller and battery match",
+      "Stop if the panel Voc could exceed the controller maximum PV voltage, if the panel current could exceed the controller limit, or if the battery voltage or type does not match the controller setting",
+      "Stop if you are unsure of polarity at any connection; measure and check again instead of connecting and hoping",
+      "Stop if you see sparks, smell burning, hear hissing from the battery, or find any connection, cable or controller getting hot; shut down safely if you can do so without touching the hot or damaged part, and call your supervisor",
+      "Stop if a fuse blows or a breaker trips more than once; do not fit a bigger fuse or keep resetting the breaker without finding the fault",
+      "Stop if the panel is cracked, the battery is damaged or leaking, or any cable insulation is cut, melted or bare where it should not be",
+      "Stop if wind, rain or poor light makes the panel hard to control, the rig unstable, or labels and meter readings hard to read",
+      "Stop and ask before doing anything outside this pack, including roof mounting, adding an inverter, connecting AC loads, or connecting to house or grid wiring"
+    ]
+  },
+  "steps": [
+    {
+      "action": "Place the practice frame on firm, level ground where the panel can face the sun without shade for the commissioning tests. Clear the area, lay out tools and materials, and agree with your supervisor that this is a ground-level rig with no inverter, no AC and no grid connection.",
+      "detail": "Check the frame cannot tip, slide or fold when the panel is fitted or when wind pushes on it. Keep cables and tools out of walkways. If the frame is unstable, fix that first; a falling panel can crack and can injure you.",
+      "id": "s1",
+      "title": "Set up the rig area and agree the limits of the job",
+      "warning": "Do not climb on the frame, a ladder or a roof for this job. If the only available position needs climbing, stop and ask your supervisor for a ground-level rig."
+    },
+    {
+      "action": "Find the label on the back of the panel. Write down Voc, Isc, Vmp, Imp, the rated power if shown, and the maximum system voltage. Photograph the label for your evidence if you can.",
+      "checkpointId": "c1",
+      "detail": "Voc is the open-circuit voltage: the voltage across the panel leads when nothing is connected, in good light. Isc is the short-circuit current: the highest current the panel can push into a short circuit in strong light; it is a label value for matching parts, not a test for you to perform. Vmp and Imp are the voltage and current at the point where the panel produces its rated power in standard test conditions. Maximum system voltage is a limit for how panels may be combined in a system; on this single-panel rig you simply record it and do not exceed it. Real readings outdoors will differ from label values because light and temperature differ from test conditions.",
+      "id": "s2",
+      "title": "Read the panel label and write down its values",
+      "warning": "Do not short the panel leads together as a test. Beginners in this pathway never use shorting panel leads to check a panel; you will measure voltage only, as in job 1."
+    },
+    {
+      "action": "From the controller label and manual, write down the battery voltage it is made for, the maximum PV input voltage, the maximum PV or charging current, the battery types it supports, how to set the battery type, the connection and disconnection order, and what its lights or display messages mean.",
+      "detail": "If the manual gives different limits for different battery voltages, use the row that matches your battery. Note exactly which terminals are PV positive and negative, battery positive and negative, and load positive and negative if load terminals are fitted. Terminal order differs between controllers, so never copy the layout from another controller you have seen.",
+      "id": "s3",
+      "title": "Read the controller label and manual",
+      "warning": "If there is no manual and the label does not give the limits and connection order, stop. Do not guess controller limits or terminal meanings."
+    },
+    {
+      "action": "Write down the battery voltage, capacity and type from its label. Inspect the case, terminals and vent area if it has one, and check for leaks, swelling, cracks and corrosion.",
+      "detail": "The battery type on the label is what you will set on the controller later, using the names the controller manual uses. If the label names a type the controller manual does not list, or you cannot tell what type it is, stop and ask. Keep metal tools, jewellery and loose cable ends away from the terminals so nothing can short across them.",
+      "id": "s4",
+      "title": "Read the battery label and inspect the battery",
+      "warning": "A damaged, leaking or swollen battery is not a practice battery. Do not connect it; tell your supervisor."
+    },
+    {
+      "action": "Compare the three sets of label values side by side and confirm with your supervisor: battery voltage matches the controller, panel Voc is safely below the controller maximum PV voltage, panel current values are within the controller current limit, and the controller supports the battery type.",
+      "checkpointId": "c1",
+      "detail": "Use Voc, not Vmp, when checking against the controller maximum PV voltage, because Voc is the highest voltage the panel will present to the controller when it is connected but not yet charging. Remember that panel voltage rises when the panel is cold, so a panel that looks only just below the limit on a warm day may exceed it on a cold bright morning; if the margin looks small, stop and ask your supervisor rather than deciding alone. This pack uses one panel only; connecting panels in series or parallel changes voltage and current and is outside this job.",
+      "id": "s5",
+      "title": "Match panel, controller and battery as a set",
+      "warning": "If anything does not match, or you are unsure, stop here. Connecting mismatched parts to see what happens can destroy the controller and damage the battery."
+    },
+    {
+      "action": "With nothing connected to the battery, set your multimeter to DC voltage as in job 1, measure across the battery terminals, and write down the reading and which terminal is positive.",
+      "checkpointId": "c2",
+      "detail": "This is your before reading. You will compare it with readings after connecting and after charging. A single voltage reading does not tell you the exact state of charge, especially if the battery was recently charged or used, so record it as a starting point rather than a verdict.",
+      "id": "s6",
+      "title": "Measure and record the battery voltage before connecting anything"
+    },
+    {
+      "action": "With the panel covered or shaded and a second person helping if the panel is large or awkward, lift it by its frame, place it on the rig, and fix it with the clamps or bolts provided so it cannot slide, lift or rattle.",
+      "detail": "Tighten fixings evenly and firmly without bending the panel frame or pressing on the glass. Do not drill the panel frame unless the panel manual and your supervisor both say to. Face the panel generally towards the sun for your location and tilt it so rain can run off and the surface does not sit flat in dust and water; your supervisor will confirm the rig position. Exact tilt and direction angles depend on place, season and use, so this pack does not give a false precise angle. What matters most at this stage is a secure fixing, a clear view of the sky, and no shade from trees, walls or the frame itself falling across the panel during charging hours, because even partial shade can cut output badly.",
+      "id": "s7",
+      "title": "Mount the panel securely on the rig frame",
+      "warning": "Never carry or mount a panel by its cables or junction box, and never stand or kneel on the panel. If wind catches the panel, set it down safely and wait."
+    },
+    {
+      "action": "Cover the panel fully with the opaque cover, or confirm with your supervisor that it is fully shaded, before handling its leads. Plan the routes for panel to controller, controller to battery, and load cables, and mark positive and negative at both ends of each cable.",
+      "detail": "Treat panel leads as live in daylight even when covered; a cover reduces output greatly but is not a guarantee of zero voltage, and light leaking at the edges still produces some power. Keep positive and negative ends separated and insulated until the moment you connect them, so they cannot touch each other or the frame.",
+      "id": "s8",
+      "title": "Cover the panel and plan every cable run",
+      "warning": "A panel has no off switch. Daylight means live leads. Work as if the leads are live at all times."
+    },
+    {
+      "action": "Fix the controller firmly to the rig in the position and orientation the manual requires, with air able to flow around it and cables able to reach without strain. Set the battery type exactly as the manual directs for the battery on its label, before connecting the panel.",
+      "checkpointId": "c3",
+      "detail": "Some controllers are set with buttons or a display, some with switches, and some detect battery voltage automatically when the battery is connected first; follow the manual for your controller and note the setting in your record. The wrong battery type setting can overcharge or undercharge the battery and shorten its life or damage it. If the manual setting names do not clearly match your battery label, stop and ask.",
+      "id": "s9",
+      "title": "Fit the controller and set the battery type"
+    },
+    {
+      "action": "Cut and strip cables to the planned lengths, fit proper connectors or lugs with the correct crimping tool, and prepare the fuse or breaker for the battery lead in the position the manual or supervisor directs, close to the battery.",
+      "detail": "Choose cable size with your supervisor for the current and length of each run; thicker cable is needed for higher current and longer runs, and the battery cables usually carry the highest current in this small system. Every crimp should be firm: tug each finished connector by hand and remake any that move. Keep bare copper fully inside terminals and connectors, with no stray strands sticking out where they could touch the opposite polarity.",
+      "id": "s10",
+      "title": "Prepare cables, connectors and battery protection",
+      "warning": "No bare twisted wire joints, especially outdoors. If you do not have the correct connectors or crimping tool, stop and ask instead of improvising a joint."
+    },
+    {
+      "action": "Follow the connection order in the controller manual. On many controllers the order is battery to controller first, then panel to controller, and disconnection is the reverse; but the manual for your controller wins over this general pattern. Before tightening anything, check polarity: battery positive to controller battery positive, battery negative to controller battery negative, with the fuse or breaker in the battery lead as directed.",
+      "checkpointId": "c3",
+      "detail": "Check polarity twice: once from your cable markings and once by tracing each cable by hand from battery terminal to controller terminal. Tighten terminals firmly so cables cannot move, but do not force small controller screws until they strip or crack the housing. When the battery is connected correctly, many controllers light up or show battery voltage; compare any display reading with your meter reading from step s6 and note both.",
+      "id": "s11",
+      "title": "Connect the battery to the controller first, if the manual says so",
+      "warning": "Reversed battery polarity can destroy a controller instantly. If you realise polarity is wrong, disconnect safely in the manual order, do not reconnect until your supervisor has checked the controller, and record what happened honestly."
+    },
+    {
+      "action": "With the panel still disconnected from the controller, uncover it or move it into daylight as your supervisor directs, set the meter to DC voltage, and measure across the panel leads, noting which lead is positive. Then cover the panel again before wiring.",
+      "checkpointId": "c4",
+      "detail": "Compare the reading with the Voc on the label. In bright sun it should be in the same general range as label Voc, often somewhat below it when the panel is hot and possibly above it when the panel is cold and light is strong; in weak light, cloud or shade it will be lower. The reading proves the panel is alive and confirms polarity; it is not an exact pass or fail number. If the reading is near zero in good light, or far above the controller maximum PV voltage, do not connect the panel.",
+      "id": "s12",
+      "title": "Measure panel open-circuit voltage before connecting the panel",
+      "warning": "Hold test leads by their insulated handles, keep the metal tips from touching each other, and never short the panel leads together as a test."
+    },
+    {
+      "action": "With the panel covered again, connect panel positive to controller PV positive and panel negative to controller PV negative, using the proper connectors. Check polarity from your markings and by tracing each cable before you make each connection.",
+      "detail": "Make sure connectors are fully pushed together or terminals fully tightened, as the type requires, and that cables are not pulling sideways on the controller terminals. Keep the cover on until every connection is made and checked; uncovering the panel is the moment the system starts to work.",
+      "id": "s13",
+      "title": "Connect the panel to the controller",
+      "warning": "If a connector will not mate smoothly, do not force it. Forcing usually means it is the wrong type or the wrong way round."
+    },
+    {
+      "action": "Fix cables along their planned routes with ties, clips or conduit so they are supported, cannot chafe on sharp frame edges, cannot be tripped over or pulled, and have a little slack rather than being stretched tight.",
+      "checkpointId": "c5",
+      "detail": "Keep cables off the ground where they would sit in water or be walked on, protect them where they pass edges, and leave gentle bends instead of sharp folds. Outdoor cable and connectors must be types suited to sun and rain as your supervisor confirms; indoor-only cable left outdoors will crack and fail. Recheck that positive and negative markings are still readable at both ends.",
+      "id": "s14",
+      "title": "Route, support and protect all cables"
+    },
+    {
+      "action": "Remove the cover so the panel faces the sun. Watch the controller lights or display and confirm it shows the charging indication the manual describes. Measure the battery voltage again and write it down with the time and a note of the light conditions.",
+      "checkpointId": "c5",
+      "detail": "Battery voltage while charging is normally higher than the resting before reading, and it should tend to rise over time in good light if the battery is not already full. A battery that is already full may show little rise because the controller correctly reduces charging; that is why you record the before reading, the light conditions and the controller indication together, not voltage alone. Stay with the rig for the first minutes and check by sight, smell and careful touch of cable insulation, not bare metal, that nothing is getting hot.",
+      "id": "s15",
+      "title": "Uncover the panel and check for charging",
+      "warning": "A hot connection, hot cable, burning smell or controller error is a stop condition, not something to watch and wait on. Cover the panel, shut down in the manual order if safe, and call your supervisor."
+    },
+    {
+      "action": "Connect the known-good DC lamp circuit to the controller load terminals if the controller has them and the manual allows this load, or to the battery through protection as your supervisor directs. Check polarity before connecting, then switch the lamp on and off.",
+      "checkpointId": "c6",
+      "detail": "The lamp should light steadily without flickering, dimming badly, or making any connection warm. Note whether the controller display or lights change when the load is on. Switch the lamp off after the test unless your supervisor wants a longer run to observe battery voltage under load.",
+      "id": "s16",
+      "title": "Test the load output with the DC lamp from job 2"
+    },
+    {
+      "action": "Complete your record: label values, battery type setting, connection order used, panel Voc reading, battery voltage before and after, charging indication seen, lamp test result, and any faults and what you did. Then talk your supervisor through the system, pointing to each part and cable.",
+      "checkpointId": "c6",
+      "detail": "Being able to explain where power flows, panel to controller to battery to load, and where the protection sits and why, is part of the skill. If you cannot explain a reading, say so; that tells your supervisor exactly what to teach next.",
+      "id": "s17",
+      "title": "Record results and explain the system to your supervisor"
+    },
+    {
+      "action": "Switch the load off, cover the panel, and disconnect in the reverse order the manual requires, commonly panel first and then battery. Insulate or secure any disconnected cable ends so positive and negative cannot touch, and leave the panel fixed, cables tidy and the battery terminals protected from accidental shorts.",
+      "detail": "Agree with your supervisor whether the rig stays connected for further observation or is fully disconnected. Either way, the finished state must be deliberate and recorded, not just abandoned: no loose live ends, no uncovered panel feeding disconnected leads lying on the ground, no tools left across battery terminals, and no cable where people will trip over it.",
+      "id": "s18",
+      "title": "Shut down safely and leave the rig safe",
+      "warning": "Never disconnect battery cables while the panel is uncovered and charging unless the manual explicitly allows it; cover the panel and follow the manual order."
+    }
+  ],
+  "checkpoints": [
+    {
+      "branches": [
+        {
+          "checkNext": "Stop. Do not connect. Ask your supervisor for a different panel or controller combination and record why this set was rejected",
+          "ifYouRead": "Panel Voc is above, or very close to, the controller maximum PV voltage",
+          "likelyCause": "The panel and controller are not a safe match, or cold bright conditions could push panel voltage over the limit",
+          "stop": true
+        },
+        {
+          "checkNext": "Stop. Do not connect or guess a setting. Ask your supervisor to confirm the battery type from its label and the manual",
+          "ifYouRead": "Battery voltage or battery type does not match anything the controller manual lists",
+          "likelyCause": "Wrong battery for this controller, or the label type names do not mean what you assumed",
+          "stop": true
+        },
+        {
+          "checkNext": "Stop and ask your supervisor for parts with readable labels or the correct manual for the exact model",
+          "ifYouRead": "A label is missing, faded or unreadable",
+          "likelyCause": "You cannot prove the parts match, however suitable they look",
+          "stop": true
+        },
+        {
+          "checkNext": "Record the values and continue to mounting and wiring",
+          "ifYouRead": "All values match with a clear margin and your supervisor agrees",
+          "likelyCause": "The set is suitable for this single-panel practice rig",
+          "stop": false
+        }
+      ],
+      "expected": "Battery voltage matches the controller, panel Voc is safely below the controller maximum PV voltage with a margin your supervisor accepts, panel current values are within the controller limit, and the controller supports the battery type. All labels are readable.",
+      "howToMeasure": "Read the panel label (Voc, Isc, Vmp, Imp, maximum system voltage), the controller label and manual (battery voltage, maximum PV voltage, maximum PV or charging current, supported battery types), and the battery label (voltage, capacity, type). Write all values down and compare them side by side with your supervisor.",
+      "id": "c1",
+      "title": "Labels read and parts matched as a set"
+    },
+    {
+      "branches": [
+        {
+          "checkNext": "Recheck meter setting and lead contact as in job 1. If the reading stays near zero, stop and tell your supervisor; do not connect a suspect battery to the controller",
+          "ifYouRead": "Zero or near zero volts",
+          "likelyCause": "Meter on the wrong setting, poor contact on the terminals, a flat or failed battery, or measuring the wrong points",
+          "stop": true
+        },
+        {
+          "checkNext": "Check the meter lead sockets first, then re-measure. If polarity still disagrees with the markings, stop and ask your supervisor before connecting anything",
+          "ifYouRead": "A negative reading with red on the marked positive terminal",
+          "likelyCause": "Meter leads are swapped in the meter sockets, terminal markings are wrong, or the battery has been connected in reverse in the past",
+          "stop": true
+        },
+        {
+          "checkNext": "Stop and ask your supervisor whether this battery should be charged, tested further or removed from the rig",
+          "ifYouRead": "A reading far below the labelled voltage range, or one that falls quickly while you watch",
+          "likelyCause": "A deeply discharged or damaged battery",
+          "stop": true
+        },
+        {
+          "checkNext": "Record the value, time and terminal polarity, and continue",
+          "ifYouRead": "A steady, sensible reading with correct polarity",
+          "likelyCause": "The battery is ready to be connected as the before reading for commissioning",
+          "stop": false
+        }
+      ],
+      "expected": "A steady reading in the general range expected for a battery of that labelled voltage, with polarity agreeing with the terminal markings. The exact value depends on state of charge and recent charging or use, so it is a starting record, not a health verdict on its own.",
+      "howToMeasure": "Multimeter on DC voltage, red lead to battery positive and black lead to battery negative, nothing else connected to the battery, as practised in job 1. Record the reading and confirm the meter sign agrees with the terminal markings.",
+      "id": "c2",
+      "title": "Battery voltage before connecting"
+    },
+    {
+      "branches": [
+        {
+          "checkNext": "Do not connect the panel. Recheck polarity by tracing cables, check the fuse or breaker, and measure battery voltage at the controller battery terminals. If polarity was reversed, stop and have your supervisor check the controller before any reconnection",
+          "ifYouRead": "No lights or display at all after connecting the battery",
+          "likelyCause": "Reversed polarity, a blown fuse or tripped breaker, a loose terminal, a flat battery, or a faulty controller",
+          "stop": true
+        },
+        {
+          "checkNext": "Stop, look up the exact message in the manual, correct the setting only as the manual directs, and ask your supervisor if the message is unclear",
+          "ifYouRead": "Controller shows an error, alarm or battery type that does not match your battery",
+          "likelyCause": "Wrong setting, wrong battery voltage, or a fault the manual describes",
+          "stop": true
+        },
+        {
+          "checkNext": "Stop. Do not refit a fuse or reset the breaker repeatedly. Cover the panel if it is connected, disconnect in the manual order if safe, and find the fault with your supervisor",
+          "ifYouRead": "Sparks, a blown fuse or a tripped breaker as you connect",
+          "likelyCause": "A short circuit, reversed polarity, or a fault in the wiring or controller",
+          "stop": true
+        },
+        {
+          "checkNext": "Record the setting and display reading, then continue to the panel voltage check",
+          "ifYouRead": "Controller wakes normally and agrees with your meter",
+          "likelyCause": "Battery connection, polarity and setting are correct",
+          "stop": false
+        }
+      ],
+      "expected": "Correct battery type setting recorded, polarity correct at both ends, protection fitted, terminals firm, and the controller wakes up showing battery voltage or the indication the manual describes, broadly agreeing with your meter reading.",
+      "howToMeasure": "Confirm the battery type setting matches the battery label using the manual method, trace battery positive and negative cables by hand to the correct controller battery terminals, confirm fuse or breaker protection is fitted near the battery, then observe controller lights or display after connection.",
+      "id": "c3",
+      "title": "Controller setting and battery connection"
+    },
+    {
+      "branches": [
+        {
+          "checkNext": "Confirm the cover is off and the panel faces the sun, recheck meter setting and contact, and inspect leads and connectors. If it stays near zero, stop and tell your supervisor; do not short the leads as a test",
+          "ifYouRead": "Near zero volts in good light",
+          "likelyCause": "Panel still covered or shaded, meter on the wrong setting, poor contact, damaged panel leads or junction box, or a failed panel",
+          "stop": true
+        },
+        {
+          "checkNext": "Remove shade, clean dirt off with a soft cloth if your supervisor agrees, and re-measure in better light. Judge the panel only when light conditions are fair, and ask your supervisor if it stays far below label Voc in bright sun",
+          "ifYouRead": "A reading well below label Voc",
+          "likelyCause": "Weak light, cloud, shade across part of the panel, a hot panel, dirt on the glass, or a panel fault",
+          "stop": false
+        },
+        {
+          "checkNext": "Stop. Do not connect the panel. Cover it, record the reading, and ask your supervisor to recheck the match and the lead markings",
+          "ifYouRead": "A reading above the controller maximum PV voltage, or a negative reading with red on the marked positive lead",
+          "likelyCause": "Wrong panel for this controller, cold bright conditions raising Voc, or lead markings that do not match real polarity",
+          "stop": true
+        },
+        {
+          "checkNext": "Cover the panel, record the reading and conditions, and connect it to the controller",
+          "ifYouRead": "A sensible Voc with correct polarity, safely below the controller limit",
+          "likelyCause": "The panel is alive and suitable to connect",
+          "stop": false
+        }
+      ],
+      "expected": "A reading in the same general range as label Voc in bright sun, lower in cloud, shade or weak light, and possibly a little higher than label Voc when the panel is cold in strong light. Polarity agrees with the lead markings, and the reading is safely below the controller maximum PV voltage.",
+      "howToMeasure": "Panel disconnected from the controller and uncovered in daylight, multimeter on DC voltage across the panel leads, red lead on the lead marked positive. Record the reading, the light conditions and whether the panel felt hot or cool. Cover the panel again straight afterwards.",
+      "id": "c4",
+      "title": "Panel open-circuit voltage and polarity"
+    },
+    {
+      "branches": [
+        {
+          "checkNext": "Confirm the panel is uncovered and unshaded, check the manual meaning of the lights, recheck panel polarity and connector seating with the panel covered, and check protection. If polarity was reversed, stop and have your supervisor check the controller",
+          "ifYouRead": "No charging light or indication in good light",
+          "likelyCause": "Panel still covered or shaded, panel leads reversed or not fully connected, a blown fuse, controller setting or error, or a faulty controller or panel",
+          "stop": false
+        },
+        {
+          "checkNext": "Record readings over time with light conditions, switch loads off, check for shade, and inspect connections for looseness or heat with the panel covered. Ask your supervisor before concluding the battery or controller is faulty",
+          "ifYouRead": "Charging light is on but battery voltage does not rise over a fair period in good light",
+          "likelyCause": "Battery already full so the controller has reduced charging, weak light or shade, a poor or loose connection wasting power, a load drawing as much as the panel supplies, or a tired battery that will not accept charge properly",
+          "stop": false
+        },
+        {
+          "checkNext": "Stop, cover the panel, look up the exact code in the manual, and follow its instruction with your supervisor. Do not keep reconnecting to clear the error",
+          "ifYouRead": "Controller shows an error code or alarm",
+          "likelyCause": "A condition the manual defines, such as over-voltage, reversed connections, over-temperature or a battery fault",
+          "stop": true
+        },
+        {
+          "checkNext": "Stop immediately. Cover the panel, shut down in the manual order if you can do so without touching the hot part, keep people away, and call your supervisor. Do not use the rig again until the cause is found and fixed",
+          "ifYouRead": "Any connection, cable or the controller is hot, or there is a burning smell",
+          "likelyCause": "A loose, corroded or undersized connection or cable, a short circuit, or an overloaded or faulty controller",
+          "stop": true
+        },
+        {
+          "checkNext": "Record readings and conditions, then test the lamp load",
+          "ifYouRead": "Charging indication present, battery voltage behaving sensibly, nothing hot",
+          "likelyCause": "The panel, controller and battery are working together as intended",
+          "stop": false
+        }
+      ],
+      "expected": "The controller shows charging as the manual describes, battery voltage while charging is generally higher than the resting before reading and tends to rise over time in good light unless the battery is already full, and nothing gets hot.",
+      "howToMeasure": "Uncover the panel in daylight, observe the controller charging light or display against the manual description, measure battery voltage again, and compare it with the before reading. Note time, cloud, shade and panel temperature. Check cables and connections for heat by sight, smell and careful touch on insulation.",
+      "id": "c5",
+      "title": "Charging indication and battery voltage after connecting"
+    },
+    {
+      "branches": [
+        {
+          "checkNext": "Check the manual for load output behaviour, recheck polarity and protection, measure voltage at the load terminals, and retest the lamp circuit as in job 2 to separate lamp faults from rig faults",
+          "ifYouRead": "Lamp does not light",
+          "likelyCause": "Load terminals switched off by the controller, reversed polarity, a blown fuse, a flat battery, controller load protection operating, or a fault in the lamp circuit",
+          "stop": false
+        },
+        {
+          "checkNext": "Switch off, cover the panel if you will remake connections, inspect and remake poor joints properly, and ask your supervisor to confirm the load size against the manual",
+          "ifYouRead": "Lamp flickers, is very dim, or connections get warm",
+          "likelyCause": "Loose or poor connections, undersized or damaged cable, low battery voltage, or a load too large for the controller load output",
+          "stop": true
+        },
+        {
+          "checkNext": "Stop the load test, look up the message in the manual, record battery voltage, and discuss with your supervisor whether the battery needs charging or the load is too large",
+          "ifYouRead": "Controller cuts the load off or shows a low battery or overload message",
+          "likelyCause": "Battery voltage has fallen to the controller cut-off, or the load exceeds the controller load rating",
+          "stop": true
+        },
+        {
+          "checkNext": "Complete your evidence and supervisor talk-through for sign-off",
+          "ifYouRead": "Lamp works steadily and the rig is left safe and recorded",
+          "likelyCause": "The complete small system works and you can shut it down correctly",
+          "stop": false
+        }
+      ],
+      "expected": "The lamp lights steadily, switches cleanly, no connection gets hot, the controller behaves as the manual describes under load, and the rig is left either working deliberately or shut down safely with no loose live ends.",
+      "howToMeasure": "Connect the known-good DC lamp from job 2 to the controller load terminals if fitted and allowed by the manual, or as your supervisor directs, checking polarity first. Switch it on and off, observe brightness and controller indication, check connections for heat, then shut down and leave the rig in the agreed safe state.",
+      "id": "c6",
+      "title": "DC lamp load test and safe final state"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "doInstead": "Read panel, controller and battery labels first, write the values down, match them as a set, and stop if anything is unreadable or does not match.",
+      "mistake": "Connecting parts because they look the right size, without reading the labels",
+      "whyItMatters": "A panel with Voc above the controller maximum PV voltage, or a battery of the wrong voltage or type, can destroy the controller and damage the battery in seconds."
+    },
+    {
+      "doInstead": "Always compare label Voc with the controller maximum PV voltage, leave a margin your supervisor accepts, and ask when the margin looks small.",
+      "mistake": "Checking panel voltage against the controller limit using Vmp instead of Voc",
+      "whyItMatters": "The controller sees Voc when the panel is connected but not charging, and Voc rises in cold bright conditions, so using Vmp can hide an over-voltage risk."
+    },
+    {
+      "doInstead": "Cover the panel or work in full shade while wiring, keep lead ends separated, and still treat the leads as live.",
+      "mistake": "Wiring with the panel uncovered in full sun and treating its leads as dead",
+      "whyItMatters": "A panel is live whenever light falls on it. Live leads that touch can spark, damage connectors and give you a shock, and there is no switch to turn a panel off."
+    },
+    {
+      "doInstead": "Measure open-circuit voltage with a multimeter and compare it sensibly with label Voc for the light and temperature at the time.",
+      "mistake": "Shorting panel leads together to test whether the panel works",
+      "whyItMatters": "It proves little, can damage connectors and meter leads, and teaches a dangerous habit that is far worse with larger panels and batteries."
+    },
+    {
+      "doInstead": "Follow the connection order in your controller manual, commonly battery first then panel, and disconnect in reverse. The manual wins over general advice.",
+      "mistake": "Connecting the panel before the battery, or disconnecting the battery first, without checking the manual",
+      "whyItMatters": "Many controllers need the battery connected first to set their voltage and protect themselves; the wrong order can damage the controller or leave it with the wrong setting."
+    },
+    {
+      "doInstead": "Mark positive and negative at both ends, trace each cable by hand, and confirm polarity with the multimeter before connecting.",
+      "mistake": "Guessing polarity from cable colour alone",
+      "whyItMatters": "Cable colours are not always consistent, previous repairs may have swapped colours, and reversed polarity can destroy a controller instantly."
+    },
+    {
+      "doInstead": "Fit protection of the rating and position the manual or supervisor specifies, close to the battery, and find the fault if it operates.",
+      "mistake": "Leaving out the fuse or breaker near the battery, or fitting a bigger one when it blows",
+      "whyItMatters": "A battery can push a very large current into a short circuit and melt cables or start a fire. Oversized protection may not operate before damage is done."
+    },
+    {
+      "doInstead": "Use proper connectors and crimps, tug-test each joint, tighten terminals firmly, and route, support and protect every cable.",
+      "mistake": "Bare twisted wire joints, loose terminals and cables left where they chafe, trip people or sit in water",
+      "whyItMatters": "Poor joints loosen, corrode and heat up, wasting power and creating a fire risk, and damaged insulation leads to short circuits."
+    },
+    {
+      "doInstead": "Set the battery type from the label and manual before connecting the panel, and record before and after readings with time and light conditions.",
+      "mistake": "Forgetting the battery type setting, or judging charging from one voltage reading alone",
+      "whyItMatters": "The wrong setting can overcharge or undercharge the battery, and a single voltage reading without light conditions, time and the before reading can mislead you into fixing a fault that is not there."
+    },
+    {
+      "doInstead": "Fix the panel firmly and evenly on the frame, keep it clear of shade during charging hours, and tilt it so rain runs off, as your supervisor confirms for the rig.",
+      "mistake": "Mounting the panel loosely, in shade, or flat where water and dust collect",
+      "whyItMatters": "A loose panel can fall and crack or injure someone, shade can cut output badly even when only part of the panel is covered, and dirt and standing water reduce output and damage the panel over time."
+    }
+  ],
+  "theory": [
+    {
+      "plainEnglish": "Voc is the voltage across the panel leads with nothing connected. Isc is the most current the panel can push into a short circuit in strong light. Vmp and Imp are the voltage and current where the panel makes its rated power in standard test conditions. Maximum system voltage is a limit on how panels may be combined. Outdoors, your readings move with light and temperature, so label values are reference points, not promises for every moment.",
+      "title": "What the panel label numbers mean",
+      "whyItMattersNow": "You use Voc to check the panel will not over-voltage the controller, current values to check the controller and cables are big enough, and Vmp and Imp to understand roughly how the panel will behave while charging."
+    },
+    {
+      "plainEnglish": "The controller sits between panel and battery. It lets charge flow into the battery when the panel can supply it, reduces or stops charging when the battery is full, and on many models protects the battery from being drained too far by loads. It only does this safely if the panel voltage and current are within its limits and it is set for the right battery voltage and type.",
+      "title": "What the charge controller does",
+      "whyItMattersNow": "Matching limits and setting the battery type are not paperwork. They are what stand between a working system and a damaged controller or a ruined battery."
+    },
+    {
+      "plainEnglish": "Many controllers take their reference voltage from the battery, so the battery is connected first and disconnected last. Polarity matters because electronic parts such as controllers are built for current flowing one way; reversed connections can destroy them before any fuse has time to protect them.",
+      "title": "Why connection order and polarity matter so much",
+      "whyItMattersNow": "Following the manual order and checking polarity before every connection prevents the most common way beginners destroy a controller on their first install."
+    },
+    {
+      "plainEnglish": "A battery stores a lot of energy and can deliver a very large current into a short circuit, far more than the panel can. A fuse or breaker near the battery opens the circuit quickly if a cable is damaged or shorted, before the cable itself overheats.",
+      "title": "Why the battery needs protection close to it",
+      "whyItMattersNow": "Protection is fitted near the battery because that is where the dangerous fault current comes from, and its rating is chosen, not guessed."
+    },
+    {
+      "plainEnglish": "Panel current rises and falls strongly with light, panel voltage changes more gently with light and falls as the panel gets hot, and shade across part of a panel can cut output far more than the shaded area suggests. Battery voltage rises while charging and falls under load, so the same battery gives different readings depending on what it is doing at that moment.",
+      "title": "Light, shade, heat and what your meter is really telling you",
+      "whyItMattersNow": "This is why commissioning readings are recorded with time, cloud, shade and before and after values, and why a low reading in weak light is not proof of a faulty panel."
+    },
+    {
+      "plainEnglish": "Every cable resists current a little, turning some power into heat. Thin cable, long cable and high current make this worse. A loose or corroded joint resists current in one small spot, so that spot gets hot even when the rest of the cable is fine.",
+      "title": "Cable size, length and hot connections",
+      "whyItMattersNow": "Correct cable size, short sensible routes and firm clean connections keep power reaching the battery and stop joints becoming a fire risk. Heat at a connection always means stop and fix the cause."
+    }
+  ],
+  "practiceVariation": {
+    "successLooksLike": "Your record shows readings for clear sun, partial shade and full cover with times and conditions, and you can explain why partial shade cut charging so much, why Voc changed less dramatically than charging behaviour, and why you would check shade and light before condemning a panel or controller as faulty.",
+    "task": "With the rig working and your supervisor present, record panel Voc, controller charging indication and battery voltage in clear sun. Then shade part of the panel with the cover, record the same readings, remove the shade, and record them again. Repeat with the whole panel covered. Keep the lamp load off during the test so the panel effect is clear, and cover the panel before touching any connection.",
+    "title": "Shade and light investigation on the same rig"
+  },
+  "evidence": [
+    {
+      "capture": "Photo or written copy of the panel label showing Voc, Isc, Vmp, Imp and maximum system voltage",
+      "id": "e1",
+      "why": "Proves you read the real label values you used to match the set, rather than copying numbers from memory"
+    },
+    {
+      "capture": "Written record of controller limits and battery label values, with your matching decision and supervisor agreement",
+      "id": "e2",
+      "why": "Shows the panel, controller and battery were checked as a set before connecting, including battery voltage, maximum PV voltage and current, and battery type"
+    },
+    {
+      "capture": "Photo of the mounted panel on the rig frame showing fixings, tilt, cable routes and absence of shade at the time of testing",
+      "id": "e3",
+      "why": "Shows the panel is secure and sensibly positioned, and cables are supported and protected"
+    },
+    {
+      "capture": "Measurement record: battery voltage before, panel Voc with light conditions, battery voltage after connecting, charging indication seen, and times for each reading",
+      "id": "e4",
+      "why": "Proves commissioning was done by measurement and lets an assessor judge whether your conclusions fit the conditions"
+    },
+    {
+      "capture": "Photo of controller connections, battery terminals and fuse or breaker near the battery, with positive and negative markings visible",
+      "id": "e5",
+      "why": "Shows correct polarity, proper connectors, firm terminals and protection in place"
+    },
+    {
+      "capture": "Note of the battery type setting used, the connection order followed from the manual, the lamp load test result, and the final safe state you left the rig in",
+      "id": "e6",
+      "why": "Shows you followed the manual rather than habit, proved the load works, and can shut down and leave a system safe"
+    },
+    {
+      "capture": "Your own short explanation, written or recorded, of what this job does not qualify you to do",
+      "id": "e7",
+      "why": "Confirms you understand the limits: no roof work, no inverter or AC wiring, and no grid or house wiring connection from this pack alone"
+    }
+  ],
+  "signOff": {
+    "assessorChecks": [
+      "Learner reads panel Voc, Isc, Vmp, Imp and maximum system voltage from the label and explains each in plain words",
+      "Learner states controller battery voltage, maximum PV voltage, maximum PV or charging current and battery type setting from the label or manual, and matches all three parts as a set or stops correctly",
+      "Learner covers or shades the panel for wiring, treats leads as live in daylight, and does not short panel leads as a test",
+      "Learner mounts the panel securely, discusses tilt, direction and shade without false precision, and routes and protects cables with proper connectors and no bare twisted joints",
+      "Learner follows the manual connection order, commonly battery first then panel and reverse to disconnect, checking polarity before every connection",
+      "Learner fits fuse or breaker protection near the battery at the confirmed rating and position, and sets the controller battery type correctly",
+      "Learner records battery voltage before and after, panel Voc with light conditions, charging indication and lamp load test, and interprets them sensibly",
+      "Learner responds correctly to fault branches, especially stopping for reversed polarity, controller errors and any hot connection",
+      "Learner shuts the rig down safely, leaves it in a deliberate safe state, and states clearly that roof work, inverter and AC work and grid connection are outside this sign-off"
+    ],
+    "level": "supervised",
+    "statement": "I can, under supervision, match a single panel, charge controller and battery from their labels, mount the panel on a ground-level practice rig, connect the system in the manual order with correct polarity and battery protection, commission it with measurements and a DC lamp test, follow simple fault branches, and shut it down safely. This does not qualify me to work on roofs, install inverters or AC wiring, or connect any system to house or grid wiring."
+  },
+  "review": {
+    "note": "Draft for review by an experienced solar PV practitioner familiar with small DC systems and training conditions in Zimbabwe before use with learners. Reviewer to confirm connection-order wording across common controller types, protection placement and rating guidance, cable sizing approach for the rig, battery type setting language, commissioning expectations, and that no local regulation, price or product availability claims have been implied.",
+    "status": "needs-practitioner-review"
+  },
+  "offlineNotes": [
+    "This pack is designed to be used fully offline: download or print it before the practical session, including the record sheet space for label values and measurements.",
+    "Photograph the panel, controller and battery labels and the relevant manual pages while you have the equipment in front of you, so your evidence and settings record stay available without a connection.",
+    "Keep a paper notebook record as backup; meter readings, times, light conditions and fault notes are evidence even with no phone signal or battery."
+  ]
+}
