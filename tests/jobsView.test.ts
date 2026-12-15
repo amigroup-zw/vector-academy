@@ -342,9 +342,15 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     // Tab labels never truncate: short labels, no ellipsis on the label.
     expect(css).toContain(".phase-tab-label { display: block; text-align: center; white-space: nowrap; letter-spacing: -0.01em; }");
     expect(css).not.toContain(".phase-tab-label { display: block; text-align: center; white-space: nowrap; overflow: hidden");
-    // Next bar is fixed (fully visible), never a sticky sliver.
-    expect(css).toContain("position: fixed; left: 50%; transform: translateX(-50%);");
+    // Next bar is fixed (fully visible), never a sticky sliver, and
+    // centred by auto margins — never transform, which the legacy
+    // .page > * view-enter animation (fill both, transform: none)
+    // overrides, pushing the pill off the right edge.
+    expect(css).toContain("position: fixed; left: 16px; right: 16px; margin-inline: auto;");
+    expect(css).not.toContain("left: 50%; transform: translateX(-50%)");
+    expect(css).toContain(".page > .job-nextbar { animation: none; }");
     expect(css).toContain("width: min(640px, calc(100vw - 32px));");
+    expect(css).toContain("bottom: calc(var(--field-bottomnav-h) + 6px + env(safe-area-inset-bottom))");
     // Desktop search is a single-line field, never the 48px icon
     // square (label + Ctrl K wrapped vertically and spilled below
     // the header); on phones the label/chip hide, icon only.

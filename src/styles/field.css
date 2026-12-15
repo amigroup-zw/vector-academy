@@ -738,16 +738,26 @@ figure.diagram figcaption { margin-top: 8px; font-size: var(--field-text-small);
    the bottom nav; .page-job bottom padding + scroll-margin-bottom
    keep every control scrollable clear of it. */
 .job-nextbar {
-  position: fixed; left: 50%; transform: translateX(-50%);
+  /* Centred with auto margins, never transform: the legacy
+     .page > * view-enter animation (fill both, ending at
+     transform: none) overrides translateX(-50%) and pushed the
+     pill off the right edge. Left/right + auto margins centre it
+     regardless, and animation: none stops the entrance transform
+     shifting it while it settles. */
+  position: fixed; left: 16px; right: 16px; margin-inline: auto;
   width: min(640px, calc(100vw - 32px));
   bottom: calc(var(--field-bottomnav-h) + 6px + env(safe-area-inset-bottom)); z-index: 39;
 }
+.page > .job-nextbar { animation: none; }
 @media (min-width: 1024px) { .job-nextbar { bottom: 16px; } }
 /* The bar label can never overflow: short text, ellipsis as backstop,
    full wording in aria-label/title. */
 .job-nextbar .btn {
   width: 100%; max-width: 100%; min-height: var(--field-nextbar-h) !important;
-  padding: 10px 16px !important; overflow: hidden;
+  /* 15px + 12px padding: the longest labels ('Understand first —
+     theory check', 'Locked — finish Job 1 first') fit one line
+     inside the 328px pill at a 360px viewport, no truncation. */
+  padding: 10px 12px !important; font-size: 15px !important; overflow: hidden;
   box-shadow: 0 8px 24px rgba(11, 79, 214, 0.35) !important;
 }
 .nextbar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
