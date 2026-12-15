@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   JOB_ANCHOR_SCROLL_MARGIN_PX,
+  nextBarShouldShow,
   parseJobProgress,
   renderJobPack,
   renderJobs,
@@ -369,6 +370,74 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     expect(css).toContain(".topbar .topbar-search .grow {");
     expect(css).toContain("overflow: hidden; text-overflow: ellipsis; white-space: nowrap;");
     expect(css).toContain(".topbar-actions { flex: none;");
+  });
+
+  it("next bar reveal threshold: hidden at page top, shown past the phase card", () => {
+    // Sentinel (just after the progress/phase card) still below the
+    // anchor offset = card low in first viewport = pill would cover
+    // the phase tabs, so it stays hidden.
+    expect(nextBarShouldShow(JOB_ANCHOR_SCROLL_MARGIN_PX + 1)).toBe(false);
+    expect(nextBarShouldShow(600)).toBe(false);
+    // Sentinel reaches/passes the offset = scrolled past the card.
+    expect(nextBarShouldShow(JOB_ANCHOR_SCROLL_MARGIN_PX)).toBe(true);
+    expect(nextBarShouldShow(0)).toBe(true);
+    expect(nextBarShouldShow(-200)).toBe(true);
+  });
+
+  it("next bar hides/shows with scroll, inert while hidden, focus rescued", () => {
+    // Force the scroll-listener fallback so the test drives updates.
+    vi.stubGlobal("IntersectionObserver", undefined);
+    try {
+      const container = document.createElement("div");
+      document.body.append(container);
+      renderJobPack(container, jobPacks[0]!.id);
+      const sentinel = container.querySelector<HTMLElement>(".job-nextbar-sentinel")!;
+      const bar = container.querySelector<HTMLElement>(".job-nextbar")!;
+      // Sentinel sits immediately after the progress/phase card.
+      expect(sentinel.previousElementSibling?.classList.contains("job-sticky")).toBe(true);
+      let sentinelTop = 600; // page top: card low, tabs would be covered
+      sentinel.getBoundingClientRect = () =>
+        ({ top: sentinelTop }) as DOMRect;
+      window.dispatchEvent(new Event("scroll"));
+      expect(bar.classList.contains("is-visible")).toBe(false);
+      expect(bar.hasAttribute("inert")).toBe(true);
+      expect(bar.getAttribute("aria-hidden")).toBe("true");
+
+      sentinelTop = 100; // scrolled past the card
+      window.dispatchEvent(new Event("scroll"));
+      expect(bar.classList.contains("is-visible")).toBe(true);
+      expect(bar.hasAttribute("inert")).toBe(false);
+      expect(bar.getAttribute("aria-hidden")).toBe("false");
+
+      // Focus the pill, scroll back to top: focus must move to the
+      // current phase tab, never stay on (or be dropped by) the
+      // now-hidden pill.
+      bar.querySelector<HTMLElement>(".btn")!.focus();
+      expect(bar.contains(document.activeElement)).toBe(true);
+      sentinelTop = 600;
+      window.dispatchEvent(new Event("scroll"));
+      expect(bar.classList.contains("is-visible")).toBe(false);
+      expect(document.activeElement?.classList.contains("phase-tab")).toBe(true);
+      expect(document.activeElement?.classList.contains("is-current")).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("next bar CSS: hidden by default, visible class, reduced motion", () => {
+    const css = readFileSync("src/styles/field.css", "utf8");
+    // Hidden state removes it from view, pointer and (with inert in
+    // the view) keyboard reach; fixed position = no layout shift.
+    expect(css).toContain("visibility: hidden;");
+    expect(css).toContain("pointer-events: none;");
+    expect(css).toContain(".job-nextbar.is-visible {");
+    expect(css).toContain("visibility: visible;");
+    expect(css).toContain("pointer-events: auto;");
+    expect(css).toContain(".job-nextbar-sentinel { height: 1px; margin-bottom: -1px; }");
+    // Reduced motion: instant show/hide, no slide or visibility lag.
+    expect(css).toContain(
+      ".job-nextbar, .job-nextbar.is-visible { transition: none; transform: none; }",
+    );
   });
 
   it("phase tab labels are short and consistent on every job", () => {

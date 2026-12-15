@@ -35,6 +35,87 @@ const PROGRESS_KEY = "vector-job-progress-v2";
  */
 export const JOB_ANCHOR_SCROLL_MARGIN_PX = 170;
 
+/**
+ * Next-action pill reveal rule. At the no-scroll page top the fixed pill
+ * sits over the sticky progress/phase card (which is low in the first
+ * viewport), covering the phase tabs. So the pill stays hidden until the
+ * learner has scrolled past that card: a sentinel placed immediately
+ * after the card reports its viewport top, and the pill shows once the
+ * sentinel reaches the anchor offset (the card has scrolled up under the
+ * sticky chrome and can no longer be overlapped). Scrolling back to the
+ * top hides it again. Pure so the threshold is unit-testable.
+ */
+export function nextBarShouldShow(
+  sentinelTopPx: number,
+  thresholdPx: number = JOB_ANCHOR_SCROLL_MARGIN_PX,
+): boolean {
+  return sentinelTopPx <= thresholdPx;
+}
+
+/** Reveal wiring per container, so re-renders never stack observers. */
+const nextBarCleanups = new WeakMap<HTMLElement, () => void>();
+
+function clearNextBarReveal(container: HTMLElement): void {
+  nextBarCleanups.get(container)?.();
+  nextBarCleanups.delete(container);
+}
+
+/**
+ * Wire the pill's show/hide to the sentinel. The pill is fixed, so
+ * showing/hiding it never shifts layout. While hidden it is
+ * visibility:hidden + inert (field.css + below), so keyboard focus can
+ * never land on it; if it hides while focused, focus moves to the
+ * current phase tab instead of being dropped. Falls back to a passive
+ * scroll listener where IntersectionObserver is unavailable.
+ */
+function wireNextBarReveal(container: HTMLElement): void {
+  clearNextBarReveal(container);
+  const sentinel = container.querySelector<HTMLElement>(".job-nextbar-sentinel");
+  const bar = container.querySelector<HTMLElement>(".job-nextbar");
+  if (!sentinel || !bar) return;
+
+  const update = () => {
+    if (!sentinel.isConnected) {
+      clearNextBarReveal(container);
+      return;
+    }
+    const show = nextBarShouldShow(sentinel.getBoundingClientRect().top);
+    if (!show && bar.contains(document.activeElement)) {
+      container
+        .querySelector<HTMLElement>(".phase-tab.is-current")
+        ?.focus({ preventScroll: true });
+    }
+    bar.classList.toggle("is-visible", show);
+    bar.toggleAttribute("inert", !show);
+    bar.setAttribute("aria-hidden", String(!show));
+  };
+
+  let cleanup: () => void;
+  if (typeof IntersectionObserver !== "undefined") {
+    const observer = new IntersectionObserver(update, {
+      // Shrink the root from the top by the anchor offset: the callback
+      // fires exactly when the sentinel crosses the reveal threshold,
+      // in either scroll direction, and on resize/orientation change.
+      rootMargin: `-${JOB_ANCHOR_SCROLL_MARGIN_PX}px 0px 0px 0px`,
+      threshold: 0,
+    });
+    observer.observe(sentinel);
+    cleanup = () => observer.disconnect();
+  } else {
+    const onScroll = () => update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    cleanup = () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }
+  nextBarCleanups.set(container, cleanup);
+  // Set the correct state synchronously (page restored mid-scroll shows
+  // the pill at once; page top keeps it hidden) before first paint.
+  update();
+}
+
 interface PackProgress {
   /** Pack version this progress belongs to; a version change resets it. */
   version: string;
@@ -452,6 +533,7 @@ function diagramsHtml(pack: JobPack): string {
 
 /** The pathway timeline: warning first, then jobs in sequence. */
 export function renderJobs(container: HTMLElement): void {
+  clearNextBarReveal(container);
   const { entries } = jobPathwaySummary();
   const items = entries
     .map((entry) => {
@@ -641,6 +723,7 @@ export function renderJobPack(
   id: string,
   focusSelector?: string,
 ): void {
+  clearNextBarReveal(container);
   const pack = jobPack(id);
   if (!pack) {
     container.innerHTML = `
@@ -896,6 +979,7 @@ export function renderJobPack(
           ).join("")}
         </nav>
       </div>
+      <div class="job-nextbar-sentinel" aria-hidden="true"></div>
 
       <section class="phase" id="phase-understand" aria-labelledby="phase-understand-title">
         <div class="phase-head"><span class="phase-num" aria-hidden="true">1</span><h2 id="phase-understand-title">Understand first</h2></div>
@@ -1147,6 +1231,8 @@ export function renderJobPack(
 
       <div class="job-nextbar">${nextAction}</div>
     </section>`;
+
+  wireNextBarReveal(container);
 
   if (focusSelector) {
     container.querySelector<HTMLElement>(focusSelector)?.focus({ preventScroll: true });

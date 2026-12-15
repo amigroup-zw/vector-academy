@@ -742,23 +742,47 @@ figure.diagram figcaption { margin-top: 8px; font-size: var(--field-text-small);
 /* Fixed, not sticky: as the last flex item of a long page, a sticky
    bottom bar can render as a thin sliver at page top (its sticky offset
    is constrained by the flex container) instead of the full button.
-   Fixed positioning guarantees the bar is always fully visible above
-   the bottom nav; .page-job bottom padding + scroll-margin-bottom
-   keep every control scrollable clear of it. */
+   Fixed positioning keeps the pill fully formed above the bottom nav
+   once revealed (see reveal rule below); .page-job bottom padding +
+   scroll-margin-bottom keep every control scrollable clear of it. */
 .job-nextbar {
-  /* Centred with auto margins, never transform: the legacy
+  /* Centred with auto margins, never a centring transform: the legacy
      .page > * view-enter animation (fill both, ending at
      transform: none) overrides translateX(-50%) and pushed the
      pill off the right edge. Left/right + auto margins centre it
      regardless, and animation: none stops the entrance transform
-     shifting it while it settles. */
+     shifting it while it settles. The only transform here is the
+     small translateY reveal slide, which cannot affect centring. */
   position: fixed; left: 16px; right: 16px; margin-inline: auto;
   width: min(640px, calc(100vw - 32px));
   bottom: calc(var(--field-bottomnav-h) + 6px + env(safe-area-inset-bottom));
   /* Above sticky progress card + page content, below bottom nav/modal
      layers — see --field-z-* tokens at :root. */
   z-index: var(--field-z-nextbar);
+  /* Hidden until the learner scrolls past the progress/phase card:
+     at the no-scroll page top the card sits low in the first viewport
+     and this fixed pill would cover the phase tabs. The view toggles
+     .is-visible from a sentinel after the card (nextBarShouldShow in
+     jobs.ts). Fixed positioning means show/hide never shifts layout;
+     visibility:hidden (plus inert in the view) keeps keyboard focus
+     off the hidden pill. The delayed visibility transition lets the
+     fade-out finish before it leaves the tab order visually. */
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 180ms;
 }
+.job-nextbar.is-visible {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition: opacity 180ms ease, transform 180ms ease, visibility 0s;
+}
+/* Zero-net-height marker immediately after the progress card; the view
+   observes it to decide when the pill may appear. */
+.job-nextbar-sentinel { height: 1px; margin-bottom: -1px; }
 .page > .job-nextbar { animation: none; }
 @media (min-width: 1024px) { .job-nextbar { bottom: 16px; } }
 /* The bar label can never overflow: short text, ellipsis as backstop,
@@ -783,6 +807,8 @@ figure.diagram figcaption { margin-top: 8px; font-size: var(--field-text-small);
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* Pill appears/disappears instantly: no fade, slide or visibility lag. */
+  .job-nextbar, .job-nextbar.is-visible { transition: none; transform: none; }
 }
 
 /* ------------------------------------------------------------------ Print
