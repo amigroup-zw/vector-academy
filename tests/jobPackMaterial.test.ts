@@ -43,6 +43,42 @@ const REQUIRED_TERMS: Record<string, string[]> = {
     "conductor",
     "load current",
   ],
+  "job-04-size-it-before-you-sell-it": [
+    "load audit",
+    "watt-hour",
+    "depth of discharge",
+    "autonomy",
+    "peak sun hours",
+    "diversity",
+    "efficiency",
+    "surge",
+    "amp-hour",
+    "usable capacity",
+  ],
+  "job-05-bigger-dc-system-rig": [
+    "series",
+    "parallel",
+    "string",
+    "mismatch",
+    "mc4",
+    "busbar",
+    "voltage drop",
+    "voc",
+    "isc",
+    "fuse coordination",
+  ],
+  "job-06-inverter-practice-rig": [
+    "inverter",
+    "surge",
+    "pure sine",
+    "modified sine",
+    "efficiency",
+    "low-voltage cut-off",
+    "backfeed",
+    "earthing",
+    "neutral",
+    "overload",
+  ],
   "job-03-panel-controller-battery-rig": [
     "voc",
     "vmp",
@@ -75,6 +111,9 @@ describe("job pack material quality (v0.4.0)", () => {
     expect(learnerText(jobPacks[1]!)).toContain("L1");
     expect(learnerText(jobPacks[2]!)).toContain("P-01");
     expect(learnerText(jobPacks[2]!)).toContain("C-01");
+    expect(learnerText(jobPacks[4]!)).toContain("P-02");
+    expect(learnerText(jobPacks[4]!)).toContain("B-02");
+    expect(learnerText(jobPacks[5]!)).toContain("I-01");
   });
 
   it("every step: one short action, expected result, if-not branch, hazard stop rule", () => {
@@ -128,6 +167,10 @@ describe("job pack material quality (v0.4.0)", () => {
       "wrong battery type",
       "loose terminal",
       "shaded",
+      "surge",
+      "mismatched",
+      "backfeed",
+      "modified sine",
     ]) {
       expect(all, trap).toContain(trap);
     }
@@ -150,6 +193,12 @@ describe("job pack material quality (v0.4.0)", () => {
     const job3 = JSON.stringify(jobPacks[2]!.decisionGuide);
     expect(job3).toContain("25.8 V");
     expect(job3).toContain("4.2 V");
+    const job4 = JSON.stringify(jobPacks[3]!.decisionGuide);
+    for (const n of ["600 Wh", "800 Wh", "720 Wh", "280 W", "23.3 A"]) expect(job4).toContain(n);
+    const job5 = JSON.stringify(jobPacks[4]!.decisionGuide);
+    for (const n of ["51.6 V", "23.4 V", "120 Ah", "1440 Wh", "0.07 V"]) expect(job5).toContain(n);
+    const job6 = JSON.stringify(jobPacks[5]!.decisionGuide);
+    for (const n of ["470 W", "49 A", "78 A", "0.11 V", "612 Wh"]) expect(job6).toContain(n);
   });
 
   it("customer scripts, record sheet, kit check and time plan", () => {
@@ -218,6 +267,12 @@ describe("job pack material quality (v0.4.0)", () => {
     for (const t of ["parallel", "ohm", "voltage drop", "negative lead"]) expect(j2).toContain(t);
     const j3 = JSON.stringify(jobPacks[2]!.theoryPhase).toLowerCase();
     for (const t of ["voc", "pwm", "mppt", "wh", "earthing"]) expect(j3).toContain(t);
+    const j4 = JSON.stringify(jobPacks[3]!.theoryPhase).toLowerCase();
+    for (const t of ["wh", "autonomy", "peak sun", "depth of discharge"]) expect(j4).toContain(t);
+    const j5 = JSON.stringify(jobPacks[4]!.theoryPhase).toLowerCase();
+    for (const t of ["series", "parallel", "mismatch", "mc4"]) expect(j5).toContain(t);
+    const j6 = JSON.stringify(jobPacks[5]!.theoryPhase).toLowerCase();
+    for (const t of ["surge", "pure sine", "backfeed", "cut-off"]) expect(j6).toContain(t);
   });
 
   it("plain language: no filler, consistent units, sentence discipline", () => {

@@ -462,6 +462,98 @@ function diagramSvg(diagram: JobPackDiagram): string {
       <circle cx="480" cy="470" r="8" fill="${ink}"/><circle cx="570" cy="470" r="8" fill="${ink}"/>
     </svg>`;
   }
+
+  if (diagram.kind === "load-energy-balance") {
+    return `<svg ${common} viewBox="0 0 640 600">
+      <rect x="24" y="40" width="270" height="150" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="159" y="92" text-anchor="middle" font-size="28" font-weight="700">Mrs Ncube loads</text>
+      <text x="159" y="138" text-anchor="middle" font-size="30" font-weight="700">600 Wh / day</text>
+      <rect x="346" y="40" width="270" height="150" rx="16" fill="#fff7e8" stroke="${amber}" stroke-width="3"/>
+      <text x="481" y="92" text-anchor="middle" font-size="28" font-weight="700">With losses</text>
+      <text x="481" y="138" text-anchor="middle" font-size="30" font-weight="700">800 Wh / day</text>
+      <path d="M294 115 H346" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="294" cy="115" r="8" fill="${ink}"/><circle cx="346" cy="115" r="8" fill="${ink}"/>
+      <rect x="24" y="300" width="270" height="150" rx="16" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="159" y="352" text-anchor="middle" font-size="28" font-weight="700">Panels P-01 + P-02</text>
+      <text x="159" y="398" text-anchor="middle" font-size="30" font-weight="700">280 W</text>
+      <rect x="346" y="300" width="270" height="150" rx="16" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="481" y="352" text-anchor="middle" font-size="28" font-weight="700">Batteries B-01 + B-02</text>
+      <text x="481" y="398" text-anchor="middle" font-size="30" font-weight="700">120 Ah at 12 V</text>
+      <path d="M481 190 V240 H159 V300 M481 240 V300" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="481" cy="190" r="8" fill="${red}"/><circle cx="159" cy="300" r="8" fill="${red}"/><circle cx="481" cy="300" r="8" fill="${red}"/>
+      <text x="320" y="525" text-anchor="middle" font-size="26" font-weight="700">Practice figures only. State every assumption.</text>
+    </svg>`;
+  }
+  if (diagram.kind === "series-parallel-rig") {
+    return `<svg ${common} viewBox="0 0 640 760">
+      <rect x="24" y="50" width="170" height="120" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <path d="M80 50 V170 M137 50 V170 M24 110 H194" stroke="${muted}" stroke-width="3"/>
+      <text x="109" y="36" text-anchor="middle" font-size="28" font-weight="700">P-01</text>
+      <rect x="250" y="50" width="170" height="120" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <path d="M306 50 V170 M363 50 V170 M250 110 H420" stroke="${muted}" stroke-width="3"/>
+      <text x="335" y="36" text-anchor="middle" font-size="28" font-weight="700">P-02</text>
+      <path d="M194 85 H250 M420 85 H500 V250" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M194 140 H225 V215 H335 V170 M335 215 H500 V320" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="222" y="72" text-anchor="middle" font-size="26" font-weight="700">series</text>
+      <text x="500" y="225" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">PV +</text>
+      <text x="500" y="345" text-anchor="middle" font-size="26" font-weight="700">PV −</text>
+      <rect x="430" y="250" width="186" height="220" rx="18" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="523" y="310" text-anchor="middle" font-size="28" font-weight="700">C-02 MPPT</text>
+      <text x="523" y="360" text-anchor="middle" font-size="26">30 A practice</text>
+      <text x="523" y="410" text-anchor="middle" font-size="26">Batt + / −</text>
+      <rect x="24" y="540" width="190" height="130" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="119" y="595" text-anchor="middle" font-size="28" font-weight="700">B-01 60 Ah</text>
+      <text x="180" y="578" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+      <text x="180" y="648" text-anchor="middle" font-size="32" font-weight="700">−</text>
+      <rect x="250" y="540" width="190" height="130" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="345" y="595" text-anchor="middle" font-size="28" font-weight="700">B-02 60 Ah</text>
+      <text x="406" y="578" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+      <text x="406" y="648" text-anchor="middle" font-size="32" font-weight="700">−</text>
+      <path d="M214 575 H250 M345 540 V500 H500 V470 M214 645 H440 V500" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M119 670 V715 H523 V470" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="232" y="562" text-anchor="middle" font-size="26" font-weight="700">F2</text>
+      <text x="345" y="490" text-anchor="middle" font-size="26" font-weight="700">F3</text>
+      <text x="232" y="705" text-anchor="middle" font-size="26" font-weight="700">parallel: 12 V, 120 Ah</text>
+      <circle cx="194" cy="85" r="8" fill="${red}"/><circle cx="250" cy="85" r="8" fill="${red}"/>
+      <circle cx="420" cy="85" r="8" fill="${red}"/><circle cx="500" cy="250" r="9" fill="${red}"/>
+      <circle cx="500" cy="320" r="9" fill="${ink}"/><circle cx="214" cy="575" r="8" fill="${red}"/>
+      <circle cx="250" cy="575" r="8" fill="${red}"/><circle cx="440" cy="575" r="8" fill="${red}"/>
+      <circle cx="214" cy="645" r="8" fill="${ink}"/><circle cx="440" cy="645" r="8" fill="${ink}"/>
+    </svg>`;
+  }
+  if (diagram.kind === "inverter-rig") {
+    return `<svg ${common} viewBox="0 0 640 720">
+      <rect x="24" y="90" width="210" height="160" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="129" y="150" text-anchor="middle" font-size="28" font-weight="700">B-01 + B-02</text>
+      <text x="129" y="195" text-anchor="middle" font-size="28">120 Ah, 12 V</text>
+      <text x="200" y="125" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+      <text x="200" y="235" text-anchor="middle" font-size="32" font-weight="700">−</text>
+      <path d="M234 120 H290 M380 120 H430 V170" fill="none" stroke="${red}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="290" y="100" width="90" height="40" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="298,120 314,106 330,134 346,106 362,134 374,120" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="335" y="78" text-anchor="middle" font-size="28" font-weight="700">F4 fuse</text>
+      <path d="M234 220 H360 V290 H430" fill="none" stroke="${ink}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="430" y="90" width="186" height="240" rx="18" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="523" y="150" text-anchor="middle" font-size="30" font-weight="700">I-01 inverter</text>
+      <text x="523" y="200" text-anchor="middle" font-size="26">800 W cont.</text>
+      <text x="523" y="242" text-anchor="middle" font-size="26">1600 W surge</text>
+      <text x="523" y="292" text-anchor="middle" font-size="26" font-weight="700">AC out only</text>
+      <path d="M523 330 V390 H120 V450 M523 390 H320 V450 M523 390 V450" fill="none" stroke="${amber}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="24" y="450" width="192" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="120" y="500" text-anchor="middle" font-size="28" font-weight="700">TV 40 W</text>
+      <rect x="240" y="450" width="160" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="320" y="500" text-anchor="middle" font-size="28" font-weight="700">Fan 30 W</text>
+      <rect x="430" y="450" width="186" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="523" y="495" text-anchor="middle" font-size="28" font-weight="700">FR-01 fridge</text>
+      <text x="523" y="532" text-anchor="middle" font-size="26">80 W, surge 400 W</text>
+      <text x="320" y="640" text-anchor="middle" font-size="30" font-weight="700" fill="${red}">NO GRID. NO HOUSE WIRING.</text>
+      <text x="320" y="682" text-anchor="middle" font-size="26" font-weight="700">Isolated practice loads only.</text>
+      <circle cx="234" cy="120" r="9" fill="${red}"/><circle cx="290" cy="120" r="9" fill="${red}"/>
+      <circle cx="380" cy="120" r="9" fill="${red}"/><circle cx="430" cy="170" r="9" fill="${red}"/>
+      <circle cx="234" cy="220" r="9" fill="${ink}"/><circle cx="430" cy="290" r="9" fill="${ink}"/>
+      <circle cx="120" cy="450" r="8" fill="${amber}"/><circle cx="320" cy="450" r="8" fill="${amber}"/><circle cx="523" cy="450" r="8" fill="${amber}"/>
+    </svg>`;
+  }
   return `<svg ${common} viewBox="0 0 640 770">
     <path d="M214 100 H230 M320 100 H360 V200 H400" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M214 155 H270 V270 H400" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -576,7 +668,7 @@ export function renderJobs(container: HTMLElement): void {
       <div class="page-header">
         <span class="eyebrow"><span class="eyebrow-part">Solar installer</span><span class="eyebrow-part">Prototype pathway</span></span>
         <h1>Learn by doing the job</h1>
-        <p class="page-sub">Three real jobs, in order — something working, measurements recorded, evidence you can show. Works offline.</p>
+        <p class="page-sub">Six real jobs, in order — something working, measurements recorded, evidence you can show. Works offline.</p>
       </div>
       ${prototypeWarning(true)}
       ${

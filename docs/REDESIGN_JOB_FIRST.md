@@ -119,8 +119,9 @@ when the observed job is signed off at the required evidence level (§6).
 | 1 | Measure and judge a battery | Use a multimeter correctly; judge battery state from measurements | Job Pack 1 observed: battery checks on an unfamiliar battery, with a written verdict |
 | 2 | Build and fault-find DC lighting | Wire, fuse, switch, and test a DC lighting circuit | Job Pack 2 observed: install DC lighting on a rig, then find a planted fault by measurement |
 | 3 | Panel, controller, and battery | Mount/connect panel, controller, and battery in the correct order and verify charging | Job Pack 3 observed: assemble the system on a practice rig and prove it charges and supplies a load |
-| 4 | Whole small system, DC loads | Size by load list, install, test, and hand over a complete small DC system | Supervised install for a real or realistic customer brief, with handover record |
-| 5 | Inverter stage (supervised) | Add an inverter stage under supervision; test output and protection within scope | Supervised inverter job, including fault-finding on a system that "does not work" |
+| 4 | Size it before you sell it | Load audit and system sizing on paper; honest scope, no invented prices or solar data | Job Pack 4 observed: audit Mrs Ncube's loads and defend the sizing sums and go/no-go call |
+| 5 | Bigger DC system on the practice rig | Two panels in series, two batteries in parallel; matching, string limits, per-string fusing | Job Pack 5 observed: build and prove the bigger rig, then find a planted fault by measurement |
+| 6 | Inverter stage (supervised, practice rig) | Add an inverter for isolated practice AC loads; surge, waveform, DC cable/fuse sizing, hard scope limits | Job Pack 6 observed: supervised inverter job including fault-finding; no grid, board or house wiring |
 | 6 | Fault-finder capstone | Diagnose unfamiliar faults across battery, panel, controller, wiring, and load | Capstone (§6): timed, unfamiliar fault-finding plus a complete install or repair, independently verified |
 
 Rules that apply across stages:
@@ -521,3 +522,22 @@ fault-finding scenarios; decision guides with worked examples and a your-turn ca
 scripts including honest limits and refusal; record sheets; shared-kit check-out/check-in; observable
 checkpoint pass criteria with remediation loops; and content quality gates enforced as tests.
 Packs remain `needs-practitioner-review` prototypes.
+
+### Jobs 4-6 to the v0.4.0 standard (2026-12-15)
+
+Jobs 4-6 extend the pathway to six packs, same story and labelled kit growing
+with the system (P-02, B-02, C-02, I-01, FR-01): Job 4 sizes on paper from a
+load audit (600 Wh/day practice load, 800 Wh with losses, 280 W of panel,
+120 Ah bank, 720 Wh usable — practice figures labelled as assumptions, no
+invented Zimbabwe solar data, prices or brands); Job 5 builds two panels in
+series (51.6 V corrected string Voc against a 75 V practice limit) and two
+matched batteries in parallel (12 V, 120 Ah) on the ground/practice frame;
+Job 6 adds an 800 W practice inverter for isolated AC loads only (470 W worst
+start, 78 A DC at full load, 0.11 V cable drop), with no grid, distribution
+board, house AC wiring or backfeed ever. Theory before touch and only the
+theory that makes you do the job well apply unchanged; material quality gates
+now cover all six packs. Packs remain `needs-practitioner-review` prototypes;
+practitioner review, learner pilot and full repo tests remain the merge gates.
+Bundle note: packs are still eager-loaded JSON for offline use; six packs
+roughly double pack payload, so lazy pack loading should be assessed before
+the pathway grows further.

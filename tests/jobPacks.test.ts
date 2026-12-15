@@ -3,17 +3,20 @@ import { invalidJobPacks, jobPack, jobPackGraphIssues, jobPacks, nextJobPack, qu
 import { JobPackSchema } from "../schemas/jobPack";
 
 describe("job packs", () => {
-  it("publishes the first three job packs with none quarantined", () => {
+  it("publishes the first six job packs with none quarantined", () => {
     expect(invalidJobPacks).toEqual([]);
     expect(jobPacks.map((pack) => pack.id)).toEqual([
       "job-01-multimeter-battery-checks",
       "job-02-dc-lighting",
       "job-03-panel-controller-battery-rig",
+      "job-04-size-it-before-you-sell-it",
+      "job-05-bigger-dc-system-rig",
+      "job-06-inverter-practice-rig",
     ]);
   });
 
   it("keeps the packs in pathway sequence with earlier packs as prerequisites", () => {
-    expect(jobPacks.map((pack) => pack.sequence)).toEqual([1, 2, 3]);
+    expect(jobPacks.map((pack) => pack.sequence)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(jobPacks[0]?.prerequisites).toEqual([]);
     expect(jobPacks[1]?.prerequisites).toContain(jobPacks[0]?.id);
     expect(jobPacks[2]?.prerequisites).toContain(jobPacks[0]?.id);
@@ -25,8 +28,12 @@ describe("job packs", () => {
         expect(earlier!.sequence).toBeLessThan(pack.sequence);
       }
     }
+    expect(jobPacks[3]?.prerequisites).toContain(jobPacks[2]?.id);
+    expect(jobPacks[4]?.prerequisites).toContain(jobPacks[3]?.id);
+    expect(jobPacks[5]?.prerequisites).toContain(jobPacks[4]?.id);
     expect(nextJobPack(jobPacks[0]!.id)?.id).toBe(jobPacks[1]?.id);
-    expect(nextJobPack(jobPacks[2]!.id)).toBeNull();
+    expect(nextJobPack(jobPacks[2]!.id)?.id).toBe(jobPacks[3]?.id);
+    expect(nextJobPack(jobPacks[5]!.id)).toBeNull();
   });
 
   it("gives every pack a safety gate, stop rules and protective equipment", () => {
