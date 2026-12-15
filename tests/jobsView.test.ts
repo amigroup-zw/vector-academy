@@ -482,3 +482,179 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     expect(step.querySelector(".step-head .step-body")).toBeNull();
   });
 });
+
+describe("Jobs 4-6 diagrams: labels fit, terminals separate, fuses drawn", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    document.body.innerHTML = "";
+  });
+
+  // Conservative text-width estimate: 0.62em per character at the
+  // declared font size. Real system-ui bold averages well under this,
+  // so a label that fits by this estimate fits on device with margin.
+  const CHAR_EM = 0.62;
+
+  interface TextBox { label: string; x0: number; y0: number; x1: number; y1: number }
+  interface Rect { x: number; y: number; w: number; h: number }
+  type Seg = [[number, number], [number, number]];
+
+  function diagramOf(packIndex: number): SVGSVGElement {
+    const container = document.createElement("div");
+    renderJobPack(container, jobPacks[packIndex]!.id);
+    return container.querySelector<SVGSVGElement>("figure.diagram svg")!;
+  }
+  function textBoxes(svg: SVGSVGElement): TextBox[] {
+    return [...svg.querySelectorAll("text")].map((el) => {
+      const x = Number(el.getAttribute("x"));
+      const y = Number(el.getAttribute("y"));
+      const size = Number(el.getAttribute("font-size"));
+      const label = el.textContent ?? "";
+      const width = CHAR_EM * size * label.length;
+      const anchor = el.getAttribute("text-anchor");
+      const x0 = anchor === "middle" ? x - width / 2 : anchor === "end" ? x - width : x;
+      return { label, x0, y0: y - size, x1: x0 + width, y1: y };
+    });
+  }
+  function rects(svg: SVGSVGElement): Rect[] {
+    return [...svg.querySelectorAll("rect")].map((el) => ({
+      x: Number(el.getAttribute("x")),
+      y: Number(el.getAttribute("y")),
+      w: Number(el.getAttribute("width")),
+      h: Number(el.getAttribute("height")),
+    }));
+  }
+  function segments(svg: SVGSVGElement): Seg[] {
+    const segs: Seg[] = [];
+    const chain = (pts: [number, number][]) => {
+      for (let i = 1; i < pts.length; i += 1) segs.push([pts[i - 1]!, pts[i]!]);
+    };
+    for (const el of svg.querySelectorAll("path")) {
+      let cur: [number, number] | null = null;
+      let pts: [number, number][] = [];
+      for (const tok of (el.getAttribute("d") ?? "").matchAll(/([MHVL])\s*([\d. ]*)/g)) {
+        const nums = tok[2]!.trim().split(/\s+/).filter(Boolean).map(Number);
+        if (tok[1] === "M") {
+          chain(pts);
+          cur = [nums[0]!, nums[1]!];
+          pts = [cur];
+        } else if (cur && tok[1] === "H") {
+          cur = [nums[0]!, cur[1]];
+          pts.push(cur);
+        } else if (cur && tok[1] === "V") {
+          cur = [cur[0], nums[0]!];
+          pts.push(cur);
+        } else if (cur && tok[1] === "L") {
+          cur = [nums[0]!, nums[1]!];
+          pts.push(cur);
+        }
+      }
+      chain(pts);
+    }
+    for (const el of svg.querySelectorAll("polyline")) {
+      chain(
+        (el.getAttribute("points") ?? "")
+          .trim()
+          .split(/\s+/)
+          .map((p) => p.split(",").map(Number) as [number, number]),
+      );
+    }
+    for (const el of svg.querySelectorAll("line")) {
+      segs.push([
+        [Number(el.getAttribute("x1")), Number(el.getAttribute("y1"))],
+        [Number(el.getAttribute("x2")), Number(el.getAttribute("y2"))],
+      ]);
+    }
+    return segs;
+  }
+  function crosses(seg: Seg, box: TextBox): boolean {
+    for (let k = 0; k <= 100; k += 1) {
+      const x = seg[0][0] + ((seg[1][0] - seg[0][0]) * k) / 100;
+      const y = seg[0][1] + ((seg[1][1] - seg[0][1]) * k) / 100;
+      if (x > box.x0 && x < box.x1 && y > box.y0 && y < box.y1) return true;
+    }
+    return false;
+  }
+
+  it("every Jobs 4-6 label fits its box and the viewBox, no wire crosses text", () => {
+    for (const packIndex of [3, 4, 5]) {
+      const svg = diagramOf(packIndex);
+      const [, , vbW, vbH] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+      const boxes = textBoxes(svg);
+      const shapes = rects(svg);
+      const segs = segments(svg);
+      for (const box of boxes) {
+        // Inside the viewBox with margin.
+        expect(box.x0, `${jobPacks[packIndex]!.id} "${box.label}" left`).toBeGreaterThanOrEqual(2);
+        expect(box.x1, `${jobPacks[packIndex]!.id} "${box.label}" right`).toBeLessThanOrEqual(vbW! - 2);
+        expect(box.y0, `${jobPacks[packIndex]!.id} "${box.label}" top`).toBeGreaterThanOrEqual(2);
+        expect(box.y1, `${jobPacks[packIndex]!.id} "${box.label}" bottom`).toBeLessThanOrEqual(vbH! - 2);
+        // If the label sits in a box, the whole estimated label must
+        // sit inside the smallest such box, never touching its border.
+        const cx = (box.x0 + box.x1) / 2;
+        const cy = (box.y0 + box.y1) / 2;
+        const containing = shapes
+          .filter((r) => cx > r.x && cx < r.x + r.w && cy > r.y && cy < r.y + r.h)
+          .sort((a, b) => a.w * a.h - b.w * b.h)[0];
+        if (containing) {
+          expect(box.x0, `"${box.label}" in box left`).toBeGreaterThanOrEqual(containing.x + 2);
+          expect(box.x1, `"${box.label}" in box right`).toBeLessThanOrEqual(containing.x + containing.w - 2);
+          expect(box.y0, `"${box.label}" in box top`).toBeGreaterThanOrEqual(containing.y + 2);
+          expect(box.y1, `"${box.label}" in box bottom`).toBeLessThanOrEqual(containing.y + containing.h - 2);
+        }
+        // No wire, grid line or fuse zigzag strikes through a label.
+        for (const seg of segs) {
+          expect(crosses(seg, box), `wire ${seg} crosses "${box.label}"`).toBe(false);
+        }
+      }
+      // Labels never overlap each other either.
+      for (let i = 0; i < boxes.length; i += 1) {
+        for (let j = i + 1; j < boxes.length; j += 1) {
+          const a = boxes[i]!;
+          const b = boxes[j]!;
+          const overlap = a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+          expect(overlap, `"${a.label}" overlaps "${b.label}"`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("Job 5 draws separate PV/Batt terminals and F1/F2/F3 fuse symbols", () => {
+    const svg = diagramOf(4);
+    const labels = [...svg.querySelectorAll("text")].map((el) => el.textContent);
+    for (const label of ["PV +", "PV −", "Batt +", "Batt −", "series link", "F1", "F2", "F3"]) {
+      expect(labels.filter((l) => l === label), label).toHaveLength(1);
+    }
+    // Each fuse named in the caption is a drawn symbol, not text on a wire.
+    for (const fuse of ["F1", "F2", "F3"]) {
+      expect(svg.querySelectorAll(`[data-diagram-fuse="${fuse}"]`), fuse).toHaveLength(1);
+    }
+    // PV + and PV - are separate terminals: their labels sit at
+    // different heights, and no combined "Batt + / -" label remains.
+    const boxOf = (label: string) => textBoxes(svg).find((b) => b.label === label)!;
+    expect(boxOf("PV +").y1).not.toBe(boxOf("PV −").y1);
+    expect(boxOf("Batt +").y1).not.toBe(boxOf("Batt −").y1);
+    expect(labels).not.toContain("Batt + / −");
+    expect(labels).toContain("parallel: 12 V, 120 Ah");
+  });
+
+  it("Job 6 labels DC input terminals apart from the AC output", () => {
+    const svg = diagramOf(5);
+    const labels = [...svg.querySelectorAll("text")].map((el) => el.textContent);
+    for (const label of ["DC +", "DC −", "AC out only", "I-01", "inverter", "FR-01 fridge"]) {
+      expect(labels.filter((l) => l === label), label).toHaveLength(1);
+    }
+    expect(svg.querySelectorAll('[data-diagram-fuse="F4"]')).toHaveLength(1);
+    // DC - sits above the AC section, never beside "AC out only".
+    const boxOf = (label: string) => textBoxes(svg).find((b) => b.label === label)!;
+    expect(boxOf("DC −").y1).toBeLessThan(boxOf("AC out only").y0);
+    expect(boxOf("DC +").y1).toBeLessThan(boxOf("DC −").y0);
+  });
+
+  it("Job 4 battery label no longer overflows its box", () => {
+    const svg = diagramOf(3);
+    const labels = [...svg.querySelectorAll("text")].map((el) => el.textContent);
+    expect(labels).not.toContain("Batteries B-01 + B-02");
+    expect(labels).toContain("Batteries");
+    expect(labels).toContain("B-01 + B-02");
+  });
+});

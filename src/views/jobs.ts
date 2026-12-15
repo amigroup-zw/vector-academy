@@ -464,94 +464,135 @@ function diagramSvg(diagram: JobPackDiagram): string {
   }
 
   if (diagram.kind === "load-energy-balance") {
+    // Titles split over two lines so no label can touch a box border:
+    // "Batteries B-01 + B-02" on one line overflowed its box both sides.
     return `<svg ${common} viewBox="0 0 640 600">
-      <rect x="24" y="40" width="270" height="150" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="159" y="92" text-anchor="middle" font-size="28" font-weight="700">Mrs Ncube loads</text>
-      <text x="159" y="138" text-anchor="middle" font-size="30" font-weight="700">600 Wh / day</text>
-      <rect x="346" y="40" width="270" height="150" rx="16" fill="#fff7e8" stroke="${amber}" stroke-width="3"/>
-      <text x="481" y="92" text-anchor="middle" font-size="28" font-weight="700">With losses</text>
-      <text x="481" y="138" text-anchor="middle" font-size="30" font-weight="700">800 Wh / day</text>
-      <path d="M294 115 H346" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
-      <circle cx="294" cy="115" r="8" fill="${ink}"/><circle cx="346" cy="115" r="8" fill="${ink}"/>
-      <rect x="24" y="300" width="270" height="150" rx="16" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
-      <text x="159" y="352" text-anchor="middle" font-size="28" font-weight="700">Panels P-01 + P-02</text>
-      <text x="159" y="398" text-anchor="middle" font-size="30" font-weight="700">280 W</text>
-      <rect x="346" y="300" width="270" height="150" rx="16" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
-      <text x="481" y="352" text-anchor="middle" font-size="28" font-weight="700">Batteries B-01 + B-02</text>
-      <text x="481" y="398" text-anchor="middle" font-size="30" font-weight="700">120 Ah at 12 V</text>
-      <path d="M481 190 V240 H159 V300 M481 240 V300" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="481" cy="190" r="8" fill="${red}"/><circle cx="159" cy="300" r="8" fill="${red}"/><circle cx="481" cy="300" r="8" fill="${red}"/>
-      <text x="320" y="525" text-anchor="middle" font-size="26" font-weight="700">Practice figures only. State every assumption.</text>
+      <rect x="14" y="36" width="292" height="160" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="160" y="88" text-anchor="middle" font-size="28" font-weight="700">Mrs Ncube loads</text>
+      <text x="160" y="140" text-anchor="middle" font-size="30" font-weight="700">600 Wh / day</text>
+      <rect x="334" y="36" width="292" height="160" rx="16" fill="#fff7e8" stroke="${amber}" stroke-width="3"/>
+      <text x="480" y="88" text-anchor="middle" font-size="28" font-weight="700">With losses</text>
+      <text x="480" y="140" text-anchor="middle" font-size="30" font-weight="700">800 Wh / day</text>
+      <path d="M306 116 H334" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="306" cy="116" r="8" fill="${ink}"/><circle cx="334" cy="116" r="8" fill="${ink}"/>
+      <rect x="14" y="296" width="292" height="180" rx="16" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="160" y="344" text-anchor="middle" font-size="28" font-weight="700">Panels</text>
+      <text x="160" y="388" text-anchor="middle" font-size="26">P-01 + P-02</text>
+      <text x="160" y="434" text-anchor="middle" font-size="30" font-weight="700">280 W</text>
+      <rect x="334" y="296" width="292" height="180" rx="16" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="480" y="344" text-anchor="middle" font-size="28" font-weight="700">Batteries</text>
+      <text x="480" y="388" text-anchor="middle" font-size="26">B-01 + B-02</text>
+      <text x="480" y="434" text-anchor="middle" font-size="30" font-weight="700">120 Ah at 12 V</text>
+      <path d="M480 196 V246 H160 V296 M480 246 V296" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="480" cy="196" r="8" fill="${red}"/><circle cx="160" cy="246" r="8" fill="${red}"/><circle cx="160" cy="296" r="8" fill="${red}"/><circle cx="480" cy="296" r="8" fill="${red}"/>
+      <text x="320" y="545" text-anchor="middle" font-size="26" font-weight="700">Practice figures only.</text>
+      <text x="320" y="583" text-anchor="middle" font-size="26" font-weight="700">State every assumption.</text>
     </svg>`;
   }
   if (diagram.kind === "series-parallel-rig") {
-    return `<svg ${common} viewBox="0 0 640 760">
-      <rect x="24" y="50" width="170" height="120" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <path d="M80 50 V170 M137 50 V170 M24 110 H194" stroke="${muted}" stroke-width="3"/>
-      <text x="109" y="36" text-anchor="middle" font-size="28" font-weight="700">P-01</text>
-      <rect x="250" y="50" width="170" height="120" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <path d="M306 50 V170 M363 50 V170 M250 110 H420" stroke="${muted}" stroke-width="3"/>
-      <text x="335" y="36" text-anchor="middle" font-size="28" font-weight="700">P-02</text>
-      <path d="M194 85 H250 M420 85 H500 V250" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M194 140 H225 V215 H335 V170 M335 215 H500 V320" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="222" y="72" text-anchor="middle" font-size="26" font-weight="700">series</text>
-      <text x="500" y="225" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">PV +</text>
-      <text x="500" y="345" text-anchor="middle" font-size="26" font-weight="700">PV −</text>
-      <rect x="430" y="250" width="186" height="220" rx="18" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
-      <text x="523" y="310" text-anchor="middle" font-size="28" font-weight="700">C-02 MPPT</text>
-      <text x="523" y="360" text-anchor="middle" font-size="26">30 A practice</text>
-      <text x="523" y="410" text-anchor="middle" font-size="26">Batt + / −</text>
-      <rect x="24" y="540" width="190" height="130" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="119" y="595" text-anchor="middle" font-size="28" font-weight="700">B-01 60 Ah</text>
-      <text x="180" y="578" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
-      <text x="180" y="648" text-anchor="middle" font-size="32" font-weight="700">−</text>
-      <rect x="250" y="540" width="190" height="130" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="345" y="595" text-anchor="middle" font-size="28" font-weight="700">B-02 60 Ah</text>
-      <text x="406" y="578" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
-      <text x="406" y="648" text-anchor="middle" font-size="32" font-weight="700">−</text>
-      <path d="M214 575 H250 M345 540 V500 H500 V470 M214 645 H440 V500" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M119 670 V715 H523 V470" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="232" y="562" text-anchor="middle" font-size="26" font-weight="700">F2</text>
-      <text x="345" y="490" text-anchor="middle" font-size="26" font-weight="700">F3</text>
-      <text x="232" y="705" text-anchor="middle" font-size="26" font-weight="700">parallel: 12 V, 120 Ah</text>
-      <circle cx="194" cy="85" r="8" fill="${red}"/><circle cx="250" cy="85" r="8" fill="${red}"/>
-      <circle cx="420" cy="85" r="8" fill="${red}"/><circle cx="500" cy="250" r="9" fill="${red}"/>
-      <circle cx="500" cy="320" r="9" fill="${ink}"/><circle cx="214" cy="575" r="8" fill="${red}"/>
-      <circle cx="250" cy="575" r="8" fill="${red}"/><circle cx="440" cy="575" r="8" fill="${red}"/>
-      <circle cx="214" cy="645" r="8" fill="${ink}"/><circle cx="440" cy="645" r="8" fill="${ink}"/>
+    // Series string on top, C-02 right, parallel bank on busbars below.
+    // PV + enters C-02 at its top terminal (red lead routed over the
+    // panels), PV - at its left terminal: the two leads never share a
+    // path or a terminal dot. F2/F3 guard each battery positive lead to
+    // the positive busbar; F1 guards the main lead from that busbar to
+    // C-02 Batt +. Every fuse is a drawn symbol, not text on a wire.
+    return `<svg ${common} viewBox="0 0 640 970">
+      <path d="M64 80 V30 H540 V270" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M164 200 V240 H276 V200" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M376 200 V350 H460" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="24" y="80" width="180" height="120" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <path d="M84 80 V200 M144 80 V200 M24 140 H204" stroke="${muted}" stroke-width="3"/>
+      <text x="114" y="66" text-anchor="middle" font-size="28" font-weight="700">P-01</text>
+      <text x="64" y="118" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+      <text x="164" y="188" text-anchor="middle" font-size="32" font-weight="700">−</text>
+      <rect x="236" y="80" width="180" height="120" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <path d="M296 80 V200 M356 80 V200 M236 140 H416" stroke="${muted}" stroke-width="3"/>
+      <text x="326" y="66" text-anchor="middle" font-size="28" font-weight="700">P-02</text>
+      <text x="276" y="188" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+      <text x="376" y="188" text-anchor="middle" font-size="32" font-weight="700">−</text>
+      <text x="220" y="278" text-anchor="middle" font-size="26" font-weight="700">series link</text>
+      <rect x="460" y="270" width="164" height="270" rx="18" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="542" y="318" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">PV +</text>
+      <text x="542" y="358" text-anchor="middle" font-size="26" font-weight="700">PV −</text>
+      <text x="542" y="410" text-anchor="middle" font-size="28" font-weight="700">C-02</text>
+      <text x="542" y="448" text-anchor="middle" font-size="26">MPPT 30 A</text>
+      <text x="542" y="490" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">Batt +</text>
+      <text x="565" y="522" text-anchor="middle" font-size="26" font-weight="700">Batt −</text>
+      <path d="M90 720 V610 M340 720 V610" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M60 610 H430" stroke="${red}" stroke-width="10" stroke-linecap="round"/>
+      <path d="M430 610 V480 H460" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M565 540 V900 M90 850 V900 M340 850 V900" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M60 900 H565" stroke="${ink}" stroke-width="10" stroke-linecap="round"/>
+      <rect data-diagram-fuse="F2" x="72" y="635" width="36" height="70" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="90,640 80,655 100,670 80,685 90,700" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="132" y="678" text-anchor="middle" font-size="26" font-weight="700">F2</text>
+      <rect data-diagram-fuse="F3" x="322" y="635" width="36" height="70" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="340,640 330,655 350,670 330,685 340,700" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="382" y="678" text-anchor="middle" font-size="26" font-weight="700">F3</text>
+      <rect data-diagram-fuse="F1" x="412" y="505" width="36" height="70" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="430,510 420,525 440,540 420,555 430,570" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="386" y="548" text-anchor="middle" font-size="26" font-weight="700">F1</text>
+      <text x="215" y="592" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">positive busbar</text>
+      <rect x="24" y="720" width="190" height="130" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="119" y="788" text-anchor="middle" font-size="28" font-weight="700">B-01 60 Ah</text>
+      <text x="118" y="754" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+      <text x="118" y="838" text-anchor="middle" font-size="32" font-weight="700">−</text>
+      <rect x="246" y="720" width="190" height="130" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="341" y="788" text-anchor="middle" font-size="28" font-weight="700">B-02 60 Ah</text>
+      <text x="368" y="754" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+      <text x="368" y="838" text-anchor="middle" font-size="32" font-weight="700">−</text>
+      <text x="215" y="884" text-anchor="middle" font-size="26" font-weight="700">negative busbar</text>
+      <text x="320" y="947" text-anchor="middle" font-size="26" font-weight="700">parallel: 12 V, 120 Ah</text>
+      <circle cx="64" cy="80" r="8" fill="${red}"/><circle cx="540" cy="270" r="9" fill="${red}"/>
+      <circle cx="164" cy="200" r="8" fill="${ink}"/><circle cx="276" cy="200" r="8" fill="${red}"/>
+      <circle cx="376" cy="200" r="8" fill="${ink}"/><circle cx="460" cy="350" r="9" fill="${ink}"/>
+      <circle cx="460" cy="480" r="9" fill="${red}"/><circle cx="565" cy="540" r="9" fill="${ink}"/>
+      <circle cx="90" cy="610" r="8" fill="${red}"/><circle cx="340" cy="610" r="8" fill="${red}"/><circle cx="430" cy="610" r="8" fill="${red}"/>
+      <circle cx="90" cy="720" r="8" fill="${red}"/><circle cx="340" cy="720" r="8" fill="${red}"/>
+      <circle cx="90" cy="850" r="8" fill="${ink}"/><circle cx="340" cy="850" r="8" fill="${ink}"/>
+      <circle cx="90" cy="900" r="8" fill="${ink}"/><circle cx="340" cy="900" r="8" fill="${ink}"/><circle cx="565" cy="900" r="8" fill="${ink}"/>
     </svg>`;
   }
   if (diagram.kind === "inverter-rig") {
+    // DC input on I-01's left edge (DC + / DC - at their own terminals),
+    // AC output at the bottom sockets below a divider, so the two sides
+    // can never be confused. Titles split so nothing overflows its box.
     return `<svg ${common} viewBox="0 0 640 720">
-      <rect x="24" y="90" width="210" height="160" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="129" y="150" text-anchor="middle" font-size="28" font-weight="700">B-01 + B-02</text>
-      <text x="129" y="195" text-anchor="middle" font-size="28">120 Ah, 12 V</text>
-      <text x="200" y="125" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
-      <text x="200" y="235" text-anchor="middle" font-size="32" font-weight="700">−</text>
-      <path d="M234 120 H290 M380 120 H430 V170" fill="none" stroke="${red}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="290" y="100" width="90" height="40" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <polyline points="298,120 314,106 330,134 346,106 362,134 374,120" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
-      <text x="335" y="78" text-anchor="middle" font-size="28" font-weight="700">F4 fuse</text>
-      <path d="M234 220 H360 V290 H430" fill="none" stroke="${ink}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="430" y="90" width="186" height="240" rx="18" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
-      <text x="523" y="150" text-anchor="middle" font-size="30" font-weight="700">I-01 inverter</text>
-      <text x="523" y="200" text-anchor="middle" font-size="26">800 W cont.</text>
-      <text x="523" y="242" text-anchor="middle" font-size="26">1600 W surge</text>
-      <text x="523" y="292" text-anchor="middle" font-size="26" font-weight="700">AC out only</text>
-      <path d="M523 330 V390 H120 V450 M523 390 H320 V450 M523 390 V450" fill="none" stroke="${amber}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="24" y="450" width="192" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="120" y="500" text-anchor="middle" font-size="28" font-weight="700">TV 40 W</text>
-      <rect x="240" y="450" width="160" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="320" y="500" text-anchor="middle" font-size="28" font-weight="700">Fan 30 W</text>
-      <rect x="430" y="450" width="186" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="523" y="495" text-anchor="middle" font-size="28" font-weight="700">FR-01 fridge</text>
-      <text x="523" y="532" text-anchor="middle" font-size="26">80 W, surge 400 W</text>
-      <text x="320" y="640" text-anchor="middle" font-size="30" font-weight="700" fill="${red}">NO GRID. NO HOUSE WIRING.</text>
-      <text x="320" y="682" text-anchor="middle" font-size="26" font-weight="700">Isolated practice loads only.</text>
-      <circle cx="234" cy="120" r="9" fill="${red}"/><circle cx="290" cy="120" r="9" fill="${red}"/>
-      <circle cx="380" cy="120" r="9" fill="${red}"/><circle cx="430" cy="170" r="9" fill="${red}"/>
-      <circle cx="234" cy="220" r="9" fill="${ink}"/><circle cx="430" cy="290" r="9" fill="${ink}"/>
-      <circle cx="120" cy="450" r="8" fill="${amber}"/><circle cx="320" cy="450" r="8" fill="${amber}"/><circle cx="523" cy="450" r="8" fill="${amber}"/>
+      <rect x="14" y="90" width="200" height="160" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="114" y="160" text-anchor="middle" font-size="28" font-weight="700">B-01 + B-02</text>
+      <text x="114" y="205" text-anchor="middle" font-size="26">120 Ah, 12 V</text>
+      <text x="186" y="130" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+      <text x="186" y="242" text-anchor="middle" font-size="32" font-weight="700">−</text>
+      <path d="M214 130 H250 M340 130 H380" fill="none" stroke="${red}" stroke-width="8" stroke-linecap="round"/>
+      <rect data-diagram-fuse="F4" x="250" y="112" width="90" height="36" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="258,130 274,116 290,144 306,116 322,144 334,130" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="295" y="92" text-anchor="middle" font-size="26" font-weight="700">F4 fuse</text>
+      <path d="M214 230 H330 V275 H380" fill="none" stroke="${ink}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="380" y="90" width="244" height="285" rx="18" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="428" y="138" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">DC +</text>
+      <text x="428" y="283" text-anchor="middle" font-size="26" font-weight="700">DC −</text>
+      <text x="545" y="155" text-anchor="middle" font-size="30" font-weight="700">I-01</text>
+      <text x="545" y="193" text-anchor="middle" font-size="26" font-weight="700">inverter</text>
+      <text x="525" y="222" text-anchor="middle" font-size="26">800 W cont.</text>
+      <text x="525" y="254" text-anchor="middle" font-size="26">1600 W surge</text>
+      <path d="M380 305 H624" stroke="${muted}" stroke-width="3" stroke-dasharray="10 8"/>
+      <text x="502" y="345" text-anchor="middle" font-size="26" font-weight="700" fill="${amber}">AC out only</text>
+      <path d="M455 375 V425 H104 V460 M284 425 V460 M504 425 V460 M555 375 V425 H504" fill="none" stroke="${amber}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="24" y="460" width="160" height="135" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="104" y="535" text-anchor="middle" font-size="28" font-weight="700">TV 40 W</text>
+      <rect x="204" y="460" width="160" height="135" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="284" y="535" text-anchor="middle" font-size="28" font-weight="700">Fan 30 W</text>
+      <rect x="384" y="460" width="240" height="135" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="504" y="510" text-anchor="middle" font-size="28" font-weight="700">FR-01 fridge</text>
+      <text x="504" y="550" text-anchor="middle" font-size="26">80 W</text>
+      <text x="504" y="582" text-anchor="middle" font-size="26">surge 400 W</text>
+      <text x="320" y="650" text-anchor="middle" font-size="28" font-weight="700" fill="${red}">NO GRID. NO HOUSE WIRING.</text>
+      <text x="320" y="692" text-anchor="middle" font-size="26" font-weight="700">Isolated practice loads only.</text>
+      <circle cx="214" cy="130" r="9" fill="${red}"/><circle cx="250" cy="130" r="9" fill="${red}"/>
+      <circle cx="340" cy="130" r="9" fill="${red}"/><circle cx="380" cy="130" r="9" fill="${red}"/>
+      <circle cx="214" cy="230" r="9" fill="${ink}"/><circle cx="380" cy="275" r="9" fill="${ink}"/>
+      <circle cx="455" cy="375" r="9" fill="${amber}"/><circle cx="555" cy="375" r="9" fill="${amber}"/>
+      <circle cx="455" cy="425" r="8" fill="${amber}"/><circle cx="504" cy="425" r="8" fill="${amber}"/><circle cx="104" cy="460" r="8" fill="${amber}"/><circle cx="284" cy="460" r="8" fill="${amber}"/><circle cx="504" cy="460" r="8" fill="${amber}"/>
     </svg>`;
   }
   return `<svg ${common} viewBox="0 0 640 770">
