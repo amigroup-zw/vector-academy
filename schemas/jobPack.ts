@@ -21,6 +21,8 @@ export const JobPackToolSchema = z
     purpose: text,
     /** Locally obtainable substitutes, or an empty list if there are none. */
     alternatives: z.array(text),
+    /** Stop, or substitute safely, if this item is missing or damaged. */
+    ifMissing: text,
   })
   .strict();
 
@@ -31,6 +33,7 @@ export const JobPackMaterialSchema = z
     specification: text,
     alternatives: z.array(text),
     notes: text,
+    ifMissing: text,
   })
   .strict();
 
@@ -51,6 +54,14 @@ export const JobPackStepSchema = z
     /** The action, in plain language, one step at a time. */
     action: text,
     detail: text,
+    /** What the learner should see/hear/read when the step worked. */
+    expected: text,
+    /** Branch to follow when the expected result does not happen. */
+    ifNot: text,
+    /** True when this step can hurt someone or damage kit if done wrong. */
+    hazard: z.boolean(),
+    /** Specific stop rule; required on hazard steps (enforced below). */
+    stopRule: text.optional(),
     warning: text.optional(),
     /** Checkpoint the learner must measure at this step, if any. */
     checkpointId: text.optional(),
@@ -78,6 +89,13 @@ export const JobPackCheckpointSchema = z
      */
     expected: text,
     branches: z.array(JobPackFaultBranchSchema).min(3),
+    /** Observable pass criteria: what an assessor sees, hears or reads. */
+    passCriteria: textList(3),
+    commonFailures: textList(2),
+    /** Remediation loop: practise this, then retry that. */
+    remediation: text,
+    /** Exact record artefact for this checkpoint; no camera required. */
+    evidenceRecord: text,
   })
   .strict();
 
@@ -89,12 +107,49 @@ export const JobPackMistakeSchema = z
   })
   .strict();
 
-export const JobPackTheorySchema = z
+/**
+ * THEORY BEFORE TOUCH. VECTOR exists to break the watch-copy-install
+ * pattern: no installation skill is taught without the theory that makes
+ * it safe and diagnosable, and theory is always taught in the context of
+ * the job it protects, never as detached lectures. The Understand phase
+ * gates the steps in the UI.
+ */
+export const JobPackTheoryPhaseSchema = z
   .object({
     title: text,
-    plainEnglish: text,
-    /** Why the learner needs this idea for the job in front of them. */
-    whyItMattersNow: text,
+    intro: text,
+    sections: z
+      .array(
+        z
+          .object({
+            id: text,
+            title: text,
+            concept: text,
+            /** Concrete example using this job's actual numbers and kit. */
+            example: text,
+            misconception: text,
+            /**
+             * Editorial rule: only the theory that makes you do the job
+             * well. Every section must name where it pays off in this pack.
+             */
+            paysOffAt: text,
+            checkQuestions: z
+              .array(
+                z
+                  .object({
+                    question: text,
+                    answer: text,
+                    explanation: text,
+                  })
+                  .strict(),
+              )
+              .min(2),
+          })
+          .strict(),
+      )
+      .min(6),
+    /** "You are ready to touch kit when you can explain..." */
+    readyGate: textList(4),
   })
   .strict();
 
@@ -103,6 +158,45 @@ export const JobPackEvidenceSchema = z
     id: text,
     capture: text,
     why: text,
+    /** The exact artefact: photo, record sheet entry, or reading set. */
+    artefact: text,
+    /** Paper alternative for learners without a camera phone. */
+    withoutCamera: text,
+  })
+  .strict();
+
+/** Structured fault-finding practice: the employable skill, taught safely. */
+export const JobPackFaultScenarioSchema = z
+  .object({
+    id: text,
+    title: text,
+    symptom: text,
+    safetyFirst: text,
+    /** Safe test order, cheapest/safest first. Never an unsafe test. */
+    testOrder: textList(4),
+    likelyCauses: z
+      .array(z.object({ cause: text, evidence: text }).strict())
+      .min(3),
+    fix: text,
+    proveFixed: text,
+    escalateIf: text,
+  })
+  .strict();
+
+/** Decision table for the point where the learner actually decides. */
+export const JobPackDecisionGuideSchema = z
+  .object({
+    title: text,
+    intro: text,
+    rows: z
+      .array(
+        z
+          .object({ condition: text, decision: text, evidence: text })
+          .strict(),
+      )
+      .min(5),
+    workedExample: textList(4),
+    yourTurn: z.object({ question: text, answer: text }).strict(),
   })
   .strict();
 
@@ -217,6 +311,50 @@ export const JobPackSchema = z
     kitNotes: text,
     customerSituation: text,
     finishedResult: text,
+    /** One story across the pathway: same customer, battery, lamps, rig. */
+    story: z
+      .object({
+        continuity: text,
+        customerGoal: text,
+        handoverGoal: text,
+      })
+      .strict(),
+    /** Phase pacing; minutes must sum to estimatedMinutes. */
+    timePlan: z
+      .array(
+        z
+          .object({
+            phase: z.enum([
+              "Understand first",
+              "Before you start",
+              "Do the job",
+              "Prove it",
+              "Hand over",
+            ]),
+            minutes: z.number().int().positive(),
+            note: text,
+          })
+          .strict(),
+      )
+      .length(5),
+    customerScripts: z
+      .object({
+        start: textList(2),
+        faultFound: textList(2),
+        handover: textList(2),
+        escalate: textList(2),
+      })
+      .strict(),
+    recordSheet: z
+      .array(
+        z.object({ field: text, example: text, why: text }).strict(),
+      )
+      .min(6),
+    kitCheck: z
+      .object({ checkOut: textList(4), checkIn: textList(4) })
+      .strict(),
+    decisionGuide: JobPackDecisionGuideSchema,
+    faultScenarios: z.array(JobPackFaultScenarioSchema).min(3),
     /** Short outcome bullets for list/hero surfaces; finishedResult stays full. */
     outcomeSummary: z.array(text).min(3).max(5),
     /**
@@ -234,7 +372,7 @@ export const JobPackSchema = z
     steps: z.array(JobPackStepSchema).min(10),
     checkpoints: z.array(JobPackCheckpointSchema).min(4),
     commonMistakes: z.array(JobPackMistakeSchema).min(5),
-    theory: z.array(JobPackTheorySchema).min(3),
+    theoryPhase: JobPackTheoryPhaseSchema,
     practiceVariation: z
       .object({
         title: text,
@@ -258,9 +396,11 @@ export const JobPackSchema = z
         reviewer: text.optional(),
         reviewedAt: text.optional(),
         reviewEvidence: text.optional(),
+        /** Specific items a practitioner must confirm on real kit. */
+        confirmItems: textList(4),
       })
       .strict(),
-    glossary: z.array(JobPackGlossaryEntrySchema).min(3),
+    glossary: z.array(JobPackGlossaryEntrySchema).min(10),
     diagrams: z.array(JobPackDiagramSchema).min(1),
     sizingGuide: JobPackSizingGuideSchema.optional(),
     matchingGuide: JobPackMatchingGuideSchema.optional(),
@@ -356,6 +496,31 @@ export const JobPackSchema = z
           "this pack matches components, so it must carry a matching guide",
       });
     }
+
+    const planned = pack.timePlan.reduce((sum, p) => sum + p.minutes, 0);
+    if (planned !== pack.estimatedMinutes) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["timePlan"],
+        message: `timePlan sums to ${planned} minutes, not estimatedMinutes ${pack.estimatedMinutes}`,
+      });
+    }
+    pack.steps.forEach((step, index) => {
+      if (step.hazard && !step.stopRule) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["steps", index, "stopRule"],
+          message: `hazard step "${step.id}" must carry a specific stop rule`,
+        });
+      }
+    });
+    checkUnique(pack.faultScenarios.map((f) => f.id), "faultScenarios", "fault scenario");
+    checkUnique(pack.theoryPhase.sections.map((t) => t.id), "theoryPhase", "theory section");
+    checkUnique(
+      pack.glossary.map((g) => g.term.toLowerCase()),
+      "glossary",
+      "glossary term",
+    );
 
     if (pack.prerequisites.includes(pack.id)) {
       ctx.addIssue({

@@ -27,15 +27,23 @@ describe("jobs view", () => {
     expect(html).not.toContain("Evidence level: I practised it");
   });
 
-  it("locks steps until the safety gate is confirmed", () => {
+  it("locks steps until theory check AND safety gate are confirmed", () => {
     const container = document.createElement("div");
     renderJobPack(container, jobPacks[0]!.id);
     const firstStep = container.querySelector<HTMLInputElement>('[data-job-tick="steps"]');
     expect(firstStep?.disabled).toBe(true);
     expect(container.innerHTML).toContain("Steps locked");
+    expect(container.innerHTML).toContain("Theory before touch");
+    expect(container.innerHTML).toContain("Understand first");
+    // Safety gate alone no longer unlocks: theory comes first.
     const gate = container.querySelector<HTMLInputElement>("[data-job-safety-confirm]")!;
     gate.checked = true;
     gate.dispatchEvent(new Event("change"));
+    expect(container.querySelector<HTMLInputElement>('[data-job-tick="steps"]')?.disabled).toBe(true);
+    const theory = container.querySelector<HTMLInputElement>("[data-job-theory-confirm]")!;
+    theory.checked = true;
+    theory.dispatchEvent(new Event("change"));
+    expect(container.innerHTML).toContain("self-marked");
     const unlocked = container.querySelector<HTMLInputElement>('[data-job-tick="steps"]');
     expect(unlocked?.disabled).toBe(false);
     // Second step stays locked until the first is ticked (step order).
@@ -48,9 +56,11 @@ describe("jobs view", () => {
     renderJobPack(container, jobPacks[0]!.id);
     expect(container.innerHTML).toContain("Ticks are my checklist, not evidence");
     expect(container.innerHTML).toContain("Not signed off");
-    const gate = container.querySelector<HTMLInputElement>("[data-job-safety-confirm]")!;
-    gate.checked = true;
-    gate.dispatchEvent(new Event("change"));
+    for (const sel of ["[data-job-theory-confirm]", "[data-job-safety-confirm]"]) {
+      const box = container.querySelector<HTMLInputElement>(sel)!;
+      box.checked = true;
+      box.dispatchEvent(new Event("change"));
+    }
     const reading = container.querySelector<HTMLInputElement>("[data-job-reading]")!;
     reading.value = "12.64 V rested";
     reading.dispatchEvent(new Event("input"));
@@ -84,9 +94,11 @@ describe("gating, focus and honesty states", () => {
   });
 
   function confirmGate(container: HTMLElement) {
-    const gate = container.querySelector<HTMLInputElement>("[data-job-safety-confirm]")!;
-    gate.checked = true;
-    gate.dispatchEvent(new Event("change"));
+    for (const sel of ["[data-job-theory-confirm]", "[data-job-safety-confirm]"]) {
+      const box = container.querySelector<HTMLInputElement>(sel)!;
+      box.checked = true;
+      box.dispatchEvent(new Event("change"));
+    }
   }
   function tickStep(container: HTMLElement, index: number) {
     const step = container.querySelectorAll<HTMLInputElement>('[data-job-tick="steps"]')[index]!;
@@ -207,7 +219,7 @@ describe("gating, focus and honesty states", () => {
       expect(containers[2]!.innerHTML).toContain(`>${label}<`);
     }
     expect(containers[2]!.innerHTML).toContain(">Fuse<");
-    expect(containers[2]!.querySelectorAll("[data-job-guide]").length).toBe(2);
+    expect(containers[2]!.querySelectorAll("[data-job-guide]").length).toBeGreaterThanOrEqual(6);
     // Label floor: viewBox 640 wide at ~340px => scale 0.53, so font-size
     // 26 renders at ~13.8px; nothing smaller may ship.
     for (const container of containers) {
@@ -242,6 +254,12 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     const container = document.createElement("div");
     document.body.append(container);
     renderJobPack(container, jobPacks[0]!.id);
+    expect(container.querySelector(".nextbar-label")?.textContent).toContain(
+      "theory check",
+    );
+    const theory = container.querySelector<HTMLInputElement>("[data-job-theory-confirm]")!;
+    theory.checked = true;
+    theory.dispatchEvent(new Event("change"));
     expect(container.querySelector(".nextbar-label")?.textContent).toContain(
       "safety gate",
     );
@@ -319,8 +337,8 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     expect(css).toContain(".page-job { padding-bottom: calc(var(--field-nextbar-h) + var(--field-bottomnav-h) + 40px); }");
     // Next bar can never overflow its container.
     expect(css).toContain(".nextbar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }");
-    // Compact sticky header: one row of four phase segments.
-    expect(css).toContain("grid-template-columns: repeat(4, minmax(0, 1fr))");
+    // Compact sticky header: one row of five phase segments (Understand first).
+    expect(css).toContain("grid-template-columns: repeat(5, minmax(0, 1fr))");
   });
 
   it("step checkbox is in the header row, body is full width below", () => {

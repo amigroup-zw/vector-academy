@@ -34,8 +34,9 @@ about those tasks.
 
 Three structural problems follow from documents-first design:
 
-1. **Sequence follows the textbook, not the job.** Theory arrives before the learner has a reason to need
-   it, and practical decisions are split across lessons.
+1. **Sequence follows the textbook, not the job.** Theory arrives detached from any job the learner
+   is about to do, and practical decisions are split across lessons. The fix is not to drop theory —
+   see the core principle in §2.1 — it is to teach the theory of each job immediately before that job.
 2. **Assessment cannot see competence.** A correct answer about a meter reading is not evidence that the
    learner took the reading safely, interpreted it, and acted on it.
 3. **Breadth dilutes depth.** Nine courses spread authoring, review, and testing effort so thinly that no
@@ -69,6 +70,42 @@ observed jobs at the end of each stage, or the pathway has not yet worked.
 
 The other eight courses are frozen as a reference library (§9). They stop competing for the learner's
 attention and for authoring effort.
+
+### 2.1 Core principle: theory before touch
+
+> **You can't just install the solar before understanding the theory. It's risky.**
+
+Many people in Zimbabwe learn installation by watching someone, copying what they saw, and installing
+for customers the next day — without understanding why the fuse sits where it sits, what the meter is
+really telling them, or when a battery reading is lying. That watch-copy-install pattern produces
+unsafe work, systems that fail early, and installers who cannot fault-find because they never learned
+how the system works. **VECTOR exists to break that pattern.**
+
+The material model is therefore neither the old course-first physics programme nor job-first
+copy-the-steps. It is **theory before touch, for every job**:
+
+- Every job pack opens with an **Understand first** phase: the concepts that make this job safe and
+  diagnosable, taught in the context of the job, with its actual numbers and kit — concept, concrete
+  example, common misconception, scenario check questions, and a ready gate ("you are ready to touch
+  kit when you can explain…").
+- **Steps do not unlock** until the theory check is attempted and self-marked honestly (labelled as
+  self-marked, never dressed up as an assessor pass) or a named supervisor overrides it, and the
+  safety gate is confirmed. Theory first, safety gate second, hands on kit third.
+- No installation skill is taught without the theory that makes it safe and diagnosable. Theory is
+  never taught as detached lectures: every idea earns its place by protecting a decision or a
+  measurement in the job that follows.
+- **Only the theory that makes you do the job well.** The theory phase is lean and job-essential,
+  not an ordinary course in miniature: no general electrical-science survey, no derivations for
+  their own sake, no history, no semiconductor physics, no formula the job does not use. Editorial
+  test for every theory paragraph: if removing it would not make the learner less safe, less able
+  to decide, or less able to diagnose a fault in *this* job, cut it or move it to reference. Every
+  theory section names where it pays off — a step, checkpoint or fault scenario in the same pack —
+  and check questions test job decisions, not recall. Theory time stays proportionate and finishable
+  in one sitting before touching kit. The reference courses remain the place for deep theory; packs
+  point to them as optional depth instead of duplicating them.
+- Fault-finding is taught as applied theory: symptom, safe test order, ranked causes, fix, prove
+  fixed. A learner who understands the system can find faults they have never seen; a learner who
+  only copied steps cannot.
 
 ## 3. Flagship pathway: stages and observed jobs
 
@@ -473,3 +510,14 @@ it. See `docs/DESIGN_SYSTEM.md` for the system and its scale rationale.
 Still prototypes: `needs-practitioner-review`, warnings intact, not merged
 to `main`. Practitioner review on real kit, a learner pilot and the full
 repo test suite in a real checkout remain the gates.
+
+
+### Material overhaul v0.4.0 (2026-12-15)
+
+The first three packs were overhauled to the template standard every future pack must copy:
+one story across the pathway (Mrs Ncube; battery B-01, lamps L1/L2, switch S1, fuse F1, panel P-01,
+controller C-01, rig R-01); an Understand first theory phase gating the steps (§2.1); structured
+fault-finding scenarios; decision guides with worked examples and a your-turn calculation; customer
+scripts including honest limits and refusal; record sheets; shared-kit check-out/check-in; observable
+checkpoint pass criteria with remediation loops; and content quality gates enforced as tests.
+Packs remain `needs-practitioner-review` prototypes.

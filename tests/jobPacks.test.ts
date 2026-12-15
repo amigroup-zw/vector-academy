@@ -208,11 +208,11 @@ describe("material regressions from re-review", () => {
     expect(JobPackSchema.safeParse(noGuide).success).toBe(false);
 
     const badDate = structuredClone(jobPacks[0]!) as Record<string, unknown>;
-    badDate.review = { status: "practitioner-reviewed", note: "Checked on real kit.", reviewer: "A. Practitioner", reviewedAt: "last Tuesday" };
+    badDate.review = { status: "practitioner-reviewed", note: "Checked on real kit.", reviewer: "A. Practitioner", reviewedAt: "last Tuesday", confirmItems: ["a","b","c","d"] };
     expect(JobPackSchema.safeParse(badDate).success).toBe(false);
 
     const noEvidence = structuredClone(jobPacks[0]!) as Record<string, unknown>;
-    noEvidence.review = { status: "approved", note: "Checked on real kit.", reviewer: "A. Practitioner", reviewedAt: "2026-12-15" };
+    noEvidence.review = { status: "approved", note: "Checked on real kit.", reviewer: "A. Practitioner", reviewedAt: "2026-12-15", confirmItems: ["a","b","c","d"] };
     expect(JobPackSchema.safeParse(noEvidence).success).toBe(false);
     (noEvidence.review as Record<string, unknown>).reviewEvidence = "Ran on the shared training kit; readings verified.";
     expect(JobPackSchema.safeParse(noEvidence).success).toBe(true);

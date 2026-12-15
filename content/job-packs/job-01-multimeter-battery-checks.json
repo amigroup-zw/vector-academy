@@ -1,644 +1,1283 @@
 {
   "id": "job-01-multimeter-battery-checks",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "sequence": 1,
   "stage": "Safe hands",
   "title": "Use a multimeter and check a 12 V battery",
-  "subtitle": "Inspect your meter, measure voltage safely, and decide what a resting battery reading does — and does not — tell you",
+  "subtitle": "Check battery B-01 safely. Say what voltage proves. Say what it does not prove.",
   "pathway": "Solar Installer and Fault-Finder",
   "estimatedMinutes": 90,
   "difficulty": "beginner",
   "prerequisites": [],
-  "customerSituation": "A customer says their solar lights are dim or go out early in the evening and asks whether the battery is flat, faulty, or just needs charging. You have not been asked to open any equipment or change any wiring. Your first job is narrower and safer: check the battery at its terminals with a multimeter, record what you find properly, and explain honestly what that one reading can and cannot prove.",
-  "finishedResult": "You have inspected the multimeter and its leads, set it correctly for DC volts, measured a nominal 12 V battery without shorting anything, checked polarity, looked at the terminals, and written down the reading together with the battery type and whether it had just been charged or used. You can say whether the result looks broadly healthy, flat, in need of charging, or in need of a further test — without claiming you have proven the battery's full health from voltage alone. The meter is switched off, the leads are put away safely, and the battery is left secure and undisturbed.",
+  "story": {
+    "continuity": "Mrs Ncube reports dim lights. L1 and L2 fade early. Job 1 checks battery B-01. Job 2 wires L1 and L2. Job 3 charges B-01 on rig R-01.",
+    "customerGoal": "Mrs Ncube wants reliable evening light. She needs an honest battery verdict. She should not buy parts on a guess.",
+    "handoverGoal": "Hand over two readings and their context. State the verdict and its limits. Name the next test or charging step."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 25,
+      "note": "Study theoryPhase. Pass the ready gate. Touch no kit yet."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 10,
+      "note": "Meet Mrs Ncube. Check kit out. Inspect B-01 and the multimeter."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 30,
+      "note": "Set DC volts. Measure twice. Inspect terminals. Practise continuity safely."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 15,
+      "note": "Use the decision guide. Test your verdict against fault scenarios."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 10,
+      "note": "Complete the record. Explain limits. Check kit in."
+    }
+  ],
+  "customerSituation": "Mrs Ncube says her solar lights go dim early. L1 lights the main room. L2 lights the doorway. She asks if the battery is flat or faulty. Our training kit mirrors her system. You will practise on battery B-01. A multimeter is a hand meter for electrical tests. You will measure voltage at the terminals. A terminal is a metal battery post. You will not disconnect anything. You will not change any wiring. Your job is an honest first check.",
+  "finishedResult": "You have checked the multimeter and test leads. You set DC volts correctly. DC means direct current from a battery. You measured battery B-01 twice. You checked polarity, meaning positive and negative. You inspected both terminals. You recorded the label and rest state. You gave one honest next step. You did not claim full battery health. The meter is off and packed away. Battery B-01 is left secure.",
+  "customerScripts": {
+    "start": [
+      "Mrs Ncube, L1 and L2 go dim early.",
+      "Today I will check battery B-01 only.",
+      "I will not disconnect or change wiring.",
+      "I will explain what this test cannot prove."
+    ],
+    "faultFound": [
+      "Mrs Ncube, the reading is [value] V.",
+      "It suggests [verdict] for battery B-01.",
+      "I cannot prove battery health from this test.",
+      "The next step is [charge and re-check / further test]."
+    ],
+    "handover": [
+      "Here is the written record for B-01.",
+      "It shows both readings and the rest state.",
+      "I cannot prove full capacity from this test.",
+      "Please keep the record for the next visit."
+    ],
+    "escalate": [
+      "I must stop here, Mrs Ncube.",
+      "This fault is not safe for this job.",
+      "I will not guess or force a repair.",
+      "I will ask my supervisor to take over."
+    ]
+  },
   "outcomeSummary": [
-    "Meter and leads inspected; DC volts set correctly",
-    "Battery voltage measured safely, twice, polarity checked",
-    "Reading recorded with battery type and rest state",
-    "Honest decision: healthy-looking, flat, charge, or further test"
+    "Multimeter and test leads checked",
+    "DC volts set; sockets checked",
+    "Battery B-01 measured twice safely",
+    "Polarity and terminals checked"
   ],
   "guideRequirements": {
     "sizing": false,
     "matching": false
   },
   "canDoAfter": [
-    "Inspect a multimeter, its test leads, probes and fuse access before trusting any reading from it",
-    "Choose the DC volts setting and a suitable range, and explain why current, resistance and continuity settings must not be used across a live battery",
-    "Measure the resting voltage of a nominal 12 V battery with the correct polarity and without shorting the terminals",
-    "Interpret a resting voltage cautiously, taking account of battery type, surface charge, and whether the battery has just been charged or loaded",
-    "Spot common terminal problems such as corrosion, looseness and damaged insulation, and record readings so another person can understand them",
-    "Decide whether the next step is to leave the battery in service, charge it and re-check, or arrange a further test, and explain the limits of that decision"
+    "Inspect a multimeter and its test leads.",
+    "Set DC volts and check both sockets.",
+    "Measure battery B-01 without shorting terminals.",
+    "Check polarity from terminal markings.",
+    "Judge resting voltage with care.",
+    "Spot corrosion, looseness and damaged insulation.",
+    "Record readings another person can use.",
+    "Choose charge, re-check or further test."
   ],
+  "theoryPhase": {
+    "title": "Understand first — why B-01 readings can lie",
+    "intro": "Touch no kit yet. First explain these ideas aloud. Copying actions without understanding is risky. Understanding makes faults diagnosable. This is only the theory that makes you do this job well. The reference courses hold the deeper theory if you want it later.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "Voltage, current, resistance, power, energy",
+        "concept": "Voltage is electrical pressure, in volts. Current is charge flow, in amps. Resistance opposes flow, in ohms. Power is work rate, in watts. Energy is power over time, in watt-hours. Water pressure hints at voltage. Water flow hints at current. Narrow pipe hints at resistance. Analogy limits matter. Electricity is not water. Voltage exists without current. Short circuits heat metal extremely fast.",
+        "example": "B-01 at 12.6 V looks well charged. Example lamp L1 uses 15 W. Current = 15 / 12 = 1.25 A. Four hours uses 15 x 4 = 60 Wh. Voltage alone gives no run time.",
+        "misconception": "Wrong idea: 12 V means weak and safe. Correction: B-01 can deliver huge short-circuit current. Pressure is low. Stored energy is not.",
+        "checkQuestions": [
+          {
+            "question": "L1 is marked 15 W on 12 V. How much current, roughly?",
+            "answer": "About 1.25 A.",
+            "explanation": "Current = power / voltage = 15 / 12 = 1.25 A."
+          },
+          {
+            "question": "B-01 reads 12.6 V with nothing connected. Is current flowing to L1?",
+            "answer": "No. L1 circuit is open.",
+            "explanation": "Voltage can exist without current flow."
+          }
+        ],
+        "paysOffAt": "You need this at step s7 when you read volts, and at checkpoint c4 when you turn a reading into a verdict."
+      },
+      {
+        "id": "t2",
+        "title": "Open circuit, closed circuit, short circuit",
+        "concept": "A closed circuit is a complete loop. Current can flow. An open circuit has a gap. Current stops. A short circuit is an unwanted easy path. Resistance is near zero. Current becomes huge. Heat, sparks and damage follow.",
+        "example": "L1 off means its switch opens the loop. L1 on closes the loop. A spanner across B-01 makes a short circuit. That path bypasses every lamp.",
+        "misconception": "Wrong idea: open means switched on, like a tap. Correction: open circuit means broken loop. No current flows.",
+        "checkQuestions": [
+          {
+            "question": "L2 stays dark. Its cable is cut through. Open or short?",
+            "answer": "Open circuit.",
+            "explanation": "The gap breaks the loop. Current cannot flow."
+          },
+          {
+            "question": "A ring bridges both B-01 terminals. Why does it heat?",
+            "answer": "It makes a short circuit.",
+            "explanation": "Near-zero resistance lets huge current flow."
+          }
+        ],
+        "paysOffAt": "You need this at step s11 when you practise continuity, and in fault f4 when a reading makes no sense."
+      },
+      {
+        "id": "t3",
+        "title": "Polarity: positive and negative",
+        "concept": "Polarity names which terminal is positive. It also names which is negative. DC current flows one way round. Reversed polarity can damage equipment. Cable colour is only a clue. Moulded marks are stronger evidence.",
+        "example": "Red probe on B-01 positive. Black probe on B-01 negative. Display should show positive volts. A minus sign warns you. Check marks before trusting colours.",
+        "misconception": "Wrong idea: red cable always means positive. Correction: cables get replaced wrongly. Read terminal marks every time.",
+        "checkQuestions": [
+          {
+            "question": "Display shows -12.4 V. Red sits on marked positive. What next?",
+            "answer": "Stop. Recheck marks. Record possible reversal.",
+            "explanation": "Minus sign means polarity disagrees with probe placement."
+          },
+          {
+            "question": "Covers are red and black. Marks are hidden. Can you measure?",
+            "answer": "No. Reveal marks or escalate.",
+            "explanation": "Colour alone cannot prove polarity."
+          }
+        ],
+        "paysOffAt": "You need this at step s6 when you plan probe placement, and at step s8 when you check polarity."
+      },
+      {
+        "id": "t4",
+        "title": "Why volts is safe and amps shorts",
+        "concept": "Volts setting has high-resistance. Meter sips almost no current. It watches pressure across terminals. Amps setting has very low resistance. Across B-01 it becomes a short. Continuity sends its own test signal. Live voltage fights that signal. Readings lie. Meter damage follows.",
+        "example": "Red in volts socket: B-01 reads 12.6 V safely. Red in amps socket: meter nearly shorts B-01. Same probes. Same battery. Socket choice changes everything.",
+        "misconception": "Wrong idea: dial position alone keeps you safe. Correction: lead socket matters equally. Check both every time.",
+        "checkQuestions": [
+          {
+            "question": "Dial shows DC volts. Red lead sits in amps socket. Safe?",
+            "answer": "No. Move red lead first.",
+            "explanation": "Amps socket can short B-01 despite dial."
+          },
+          {
+            "question": "You want continuity across B-01 terminals. Allowed?",
+            "answer": "Never.",
+            "explanation": "Continuity is only for disconnected, unpowered parts."
+          }
+        ],
+        "paysOffAt": "You need this at step s4 and step s5 before any probe touches B-01; it is the safety core of this job."
+      },
+      {
+        "id": "t5",
+        "title": "Resting voltage and surface charge",
+        "concept": "Resting voltage needs hours of rest. No charging. No load. Surface charge follows charging. Plate surfaces hold temporary extra voltage. Reading reads high, then fades. Heavy load does opposite. Voltage dips, then recovers.",
+        "example": "Meter reads 13.4 V straight after charging. That is not resting voltage. Rest B-01 several hours. Then compare against 12.6 V band.",
+        "misconception": "Wrong idea: higher voltage always means healthier. Correction: recent charging inflates voltage. Timing changes meaning.",
+        "checkQuestions": [
+          {
+            "question": "Meter reads 13.4 V straight after charging, lights dim by 8pm — what do you conclude?",
+            "answer": "No resting verdict. Surface charge likely.",
+            "explanation": "Rest B-01, re-measure, then judge. Capacity may still be weak."
+          },
+          {
+            "question": "B-01 reads low minutes after L1 ran. Dead battery?",
+            "answer": "Not proven. Rest and re-measure.",
+            "explanation": "Load dip recovers with rest, because the measurement only means something in its conditions."
+          }
+        ],
+        "paysOffAt": "You need this at step s9 and checkpoint c4 when you judge whether B-01 was truly at rest."
+      },
+      {
+        "id": "t6",
+        "title": "Charge is not health or capacity",
+        "concept": "State of charge means how full now. State of health means remaining capacity. Capacity means stored charge available. Resting voltage hints at charge. It cannot prove capacity. Worn batteries shrink inside. Full-looking voltage, short run time.",
+        "example": "B-01 rests at 12.6 V. L1 still dims early. Charge looks good. Health stays unproven. Load or capacity testing must decide.",
+        "misconception": "Wrong idea: 12.6 V proves a good battery. Correction: it suggests good charge only. Run time proves capacity.",
+        "checkQuestions": [
+          {
+            "question": "B-01 rests at 12.6 V, L1 dies in one hour. Verdict?",
+            "answer": "Well charged suggestion; health suspect.",
+            "explanation": "Voltage cannot prove capacity. Arrange load testing."
+          },
+          {
+            "question": "B-01 rests at 12.1 V. Must Mrs Ncube replace it?",
+            "answer": "No. Charge, rest, re-check first.",
+            "explanation": "Low charge is not proof of death."
+          }
+        ],
+        "paysOffAt": "You need this at step s13 and checkpoint c4 when you give Mrs Ncube an honest verdict."
+      },
+      {
+        "id": "t7",
+        "title": "Six cells inside a 12 V battery",
+        "concept": "Lead-acid cells give about 2 V each. Six cells sit in series. Series voltages add together. Six times 2 V gives 12 V. One weak cell drags total down. It also limits whole battery. You cannot fix sealed cells here.",
+        "example": "Healthy rested B-01: about 12.6 V total. That is about 2.1 V per cell. One failed cell loses roughly 2 V. Total near 10.6 V would warn strongly.",
+        "misconception": "Wrong idea: 12 V battery is one single cell. Correction: six series cells share fate. Weakest cell limits all.",
+        "checkQuestions": [
+          {
+            "question": "Rested B-01 reads about 10.6 V. What pattern fits?",
+            "answer": "Possibly one failed cell. Escalate.",
+            "explanation": "Losing about 2 V matches one cell."
+          },
+          {
+            "question": "Five strong cells, one weak cell. Battery fine?",
+            "answer": "No. Weak cell limits whole battery.",
+            "explanation": "Series parts share same current path."
+          }
+        ],
+        "paysOffAt": "You need this in fault f2 when B-01 reads fair at rest but the lights still die early."
+      }
+    ],
+    "readyGate": [
+      "Explain voltage, current, resistance, power and energy.",
+      "Explain open, closed and short circuits.",
+      "Explain why amps socket across B-01 shorts.",
+      "Explain surface charge and resting voltage.",
+      "Explain charge versus health and capacity.",
+      "Explain six series cells inside B-01."
+    ]
+  },
   "tools": [
     {
-      "alternatives": [
-        "An analogue multimeter can measure DC voltage, but its dial, range selection and polarity behaviour are different and easier to misread; use one only if someone experienced has shown you how and you follow its manual",
-        "A basic DC voltmeter can do the voltage part of this job, but it cannot do the disconnected continuity checks, so it is not a full substitute"
-      ],
       "name": "Digital multimeter with DC volts, resistance and continuity settings",
-      "purpose": "To measure DC voltage at the battery terminals, and — only on disconnected, unpowered parts — to check continuity or resistance. The meter must be one whose manual or markings you can read; if you cannot identify its settings with confidence, do not use it for this job."
+      "purpose": "Measures DC voltage at B-01 terminals. Checks continuity only on disconnected parts.",
+      "alternatives": [
+        "An analogue meter needs expert teaching first.",
+        "A DC voltmeter cannot check continuity."
+      ],
+      "ifMissing": "Stop. Do not borrow an unreadable meter. Ask the supervisor."
     },
     {
+      "name": "Test leads with probes, one red and one black",
+      "purpose": "Connect the multimeter to each terminal. Black goes in COM. Red goes in the volts socket.",
       "alternatives": [
-        "Leads with crocodile clips can help keep contact steady, but clips can also slip and short across terminals, so use them only if they fit securely and you can keep them apart"
+        "Clip leads may slip and short terminals. Use them only with supervisor approval."
       ],
-      "name": "Test leads with probes, one red and one black, that belong with the meter",
-      "purpose": "To connect the meter to the battery terminals. Red normally goes to the meter socket marked for volts and to the positive terminal; black normally goes to the socket marked COM and to the negative terminal. Always confirm this from the markings on your own meter rather than assuming."
+      "ifMissing": "Stop. Never use bare wire as a test lead."
     },
     {
+      "name": "Notebook and pen",
+      "purpose": "Records readings, label details, time and rest state.",
       "alternatives": [
-        "A printed record sheet, if you have one, filled in by hand at the battery rather than from memory afterwards"
+        "A printed record sheet is a safe substitute.",
+        "An offline phone note also works."
       ],
-      "name": "Notebook and pen, or a phone note that works offline",
-      "purpose": "To record the reading, the battery label details, the time, and what the battery had been doing before you measured it. A reading without that context is hard to interpret later."
+      "ifMissing": "Use clean paper. Do not rely on memory."
     },
     {
-      "alternatives": [
-        "A head torch, which leaves both hands free for the probes"
-      ],
       "name": "Torch",
-      "purpose": "To see terminal markings, corrosion, cracks and damaged insulation clearly, especially where the battery is in a dark corner or box."
+      "purpose": "Lights terminal markings, corrosion and cracks.",
+      "alternatives": [
+        "A head torch leaves both hands free."
+      ],
+      "ifMissing": "Work in good daylight. Stop if markings stay unreadable."
     },
     {
+      "name": "Dry cloth and non-metal brush",
+      "purpose": "Wipes dust from the battery top. This job inspects; it does not dismantle.",
       "alternatives": [
-        "A clean dry rag for wiping dust only — never a wet cloth near terminals, and never anything metal that could bridge the terminals"
+        "A clean dry rag can wipe dust only."
       ],
-      "name": "Dry cloth and a small stiff brush that is not made of metal",
-      "purpose": "To wipe dust from the top of the battery and, only if you have been shown how and the system is safely isolated, to help clean light corrosion from terminals in a later job. In this job you mainly inspect and report; you do not need to dismantle connections."
+      "ifMissing": "Skip cleaning. Inspect and record only."
     },
     {
+      "name": "Insulated screwdriver or spanner, only if shown how",
+      "purpose": "Only for a cover that needs help. Do not loosen terminal bolts here.",
       "alternatives": [
-        "No tool at all is the safer default for this job; measuring voltage does not require loosening any connection"
+        "No tool is the safer default."
       ],
-      "name": "Insulated screwdriver or spanner, only if a terminal cover needs lifting and you have been shown how",
-      "purpose": "Some batteries have plastic terminal covers that lift off by hand. You should not need tools to loosen terminal bolts in this job. If a cover will not come off easily by hand, stop and ask rather than forcing it."
+      "ifMissing": "Leave the cover on. Ask the supervisor."
     }
   ],
   "materials": [
     {
+      "name": "Battery B-01, a nominal 12 V practice battery",
+      "specification": "Read its label exactly. Note type, rated voltage and capacity. Unknown type means uncertain verdict.",
+      "notes": "Never use a swollen, cracked or leaking battery. Never open a sealed battery.",
       "alternatives": [
-        "A customer's installed 12 V battery, measured in place without disconnecting it, provided the customer agrees and the terminals are safely reachable",
-        "A training battery on a bench that is not connected to a charger, panel or load, which is the best option for a first practice"
+        "A supervisor-approved 12 V battery may replace B-01."
       ],
-      "name": "A nominal 12 V battery to practise on, with its label readable",
-      "notes": "Do not use a battery that is swollen, cracked, leaking, hissing, unusually hot, or giving off a strong smell. That is a stop condition, not a practice opportunity. Do not open a sealed battery.",
-      "specification": "Read the label and note the chemistry if it is stated — for example lead-acid types such as flooded, AGM or gel, or a lithium type such as lithium iron phosphate. Note the rated voltage and capacity exactly as printed. If the label is missing or unreadable, treat every interpretation in this job as uncertain and say so in your record."
+      "ifMissing": "Stop. Ask the supervisor for a safe battery."
     },
     {
+      "name": "Multimeter manual or clear dial photograph",
+      "specification": "Shows DC volts, COM, volts socket and fuse details. Meters differ by model.",
+      "notes": "Stop if markings stay unclear. Never guess the dial.",
       "alternatives": [
-        "Guidance from the person who owns the meter, checked against the markings on the meter itself before you measure anything"
+        "Supervisor guidance may help. Check it against meter markings."
       ],
-      "name": "The multimeter's manual, or a clear photograph of its dial and sockets taken beforehand",
-      "notes": "If neither the manual nor the markings let you identify the DC volts setting with confidence, stop. Guessing a dial position is how meters and batteries get damaged.",
-      "specification": "You need to be able to identify the DC volts setting, the COM socket, the volts socket, the resistance and continuity settings, and how the fuse is checked or replaced on that exact meter. Meters differ; markings on one model do not transfer automatically to another."
+      "ifMissing": "Stop if DC volts cannot be identified. Do not measure."
     },
     {
+      "name": "Terminal covers and fault tags, if available",
+      "specification": "Covers protect B-01 posts. Tags mark faulty kit out of use.",
+      "notes": "Tape is not a test-lead repair. Tag damaged leads instead.",
       "alternatives": [
-        "A labelled bag or tag to mark a faulty lead or meter as out of use until it is repaired or replaced properly"
+        "A labelled bag can mark faulty kit."
       ],
-      "name": "Electrical tape or terminal covers, if already available",
-      "notes": "Tape over damaged test-lead insulation is not a proper repair for work you will rely on. Tag the lead, set it aside, and use a sound one.",
-      "specification": "Only for replacing a cover that was already fitted, or for making a damaged lead safe by taking it out of use — not for repairing a cut test lead and carrying on as if it were new."
+      "ifMissing": "Skip covers only if none were fitted. Still tag faults."
     }
   ],
-  "safety": {
-    "gate": [
-      "Before you touch the battery, confirm you can name the DC volts setting, the COM socket and the volts socket on this exact meter, and that the leads are plugged into those sockets — not into a current socket.",
-      "Inspect both leads along their full length. If insulation is cut, cracked, melted or loose at either end, or a probe tip is bent, loose or heavily corroded, do not use that lead.",
-      "Check the battery from a short distance first: no swelling, cracks, leaks, hissing, unusual heat, strong smell, or bare wires touching each other. If any of those are present, do not start; keep people away and get experienced help.",
-      "Take off rings, metal watches, bracelets and dangling necklaces, and keep loose clothing and hair away from the terminals. Metal jewellery across battery terminals can heat up very fast and burn you.",
-      "Make sure the battery is stable, the terminals are reachable without leaning over the battery, and you have enough light to see the positive and negative markings. If you cannot see which terminal is which, stop until you can.",
-      "Agree with the customer or supervisor what you are and are not doing: measuring and recording only, with no disconnecting, charging changes or wiring changes in this job.",
-      "If the battery is lead-acid and has been charging, confirm the area is ventilated and free of flames and sparks before approaching, and know where clean water is in case of an acid splash."
+  "kitCheck": {
+    "checkOut": [
+      "Sign the shared kit out by name.",
+      "Count the multimeter and both test leads.",
+      "Report damage before you start work.",
+      "Check battery B-01 label and covers.",
+      "Take notebook, pen and torch."
     ],
-    "ppe": [
-      "Eye protection, especially when inspecting or working near a lead-acid battery, because acid splashes and debris from corroded terminals can injure eyes",
-      "Closed shoes and dry hands; stand on a dry surface where you can, and never measure with wet hands or while standing in water",
-      "Gloves suitable for handling a dirty or corroded battery exterior if you need to steady or move anything, while remembering that ordinary gloves do not make a short circuit safe and must not be so bulky that you cannot control the probes"
-    ],
-    "stopRules": [
-      "STOP if the meter is set to current (amps), resistance or continuity and the probes are anywhere near a live battery. Those settings must never be placed across a battery. Put the probes down, reset the dial to DC volts, and check the lead sockets again before continuing.",
-      "STOP if you do not know which socket the red lead is in. A red lead left in a current socket can create a near short circuit across the battery even when the dial looks right on some meters. Check the sockets every time, not from memory.",
-      "STOP if anything sparks, gets hot, smells of burning, or the meter display behaves wildly. Take the probes away from the terminals one at a time, without letting them touch each other, then set the meter down and think before touching anything else.",
-      "STOP if the battery is swollen, leaking, cracked, hissing, very hot, or you can smell rotten eggs or strong chemical fumes. Move away, keep flames and sparks away, ventilate if you can do so safely, and get experienced help. Do not try to charge or move a damaged battery on your own.",
-      "STOP if a terminal connection is loose, a cable is hanging off, or bare conductors could touch each other or a metal battery box. Measuring is not worth creating a short. Report it and let someone experienced make it safe.",
-      "STOP rather than guess: if the label, the dial markings or the terminal markings cannot be read, record that fact and ask. An honest 'I could not confirm this' protects the customer and you.",
-      "STOP for acid on skin or in eyes, or a strong rotten-egg smell near a charging lead-acid battery: move away, ventilate only if safe, rinse skin or eyes with clean water and seek medical help for eye exposure or burns. Do not create sparks near a charging battery; charging can release flammable gas, so keep flames and sparks away and follow the battery and charger instructions for ventilation."
+    "checkIn": [
+      "Switch the multimeter off.",
+      "Coil test leads loosely; do not knot them.",
+      "Tag faulty items; tell the supervisor.",
+      "Replace B-01 terminal covers.",
+      "Sign every item back in."
     ]
   },
+  "safety": {
+    "gate": [
+      "Name DC volts, COM and the volts socket aloud.",
+      "Confirm no test lead sits in a current socket.",
+      "Inspect both test leads along their full length.",
+      "Check B-01 for swelling, leaks, heat or smell.",
+      "Remove rings, metal watches and dangling jewellery.",
+      "Confirm B-01 is stable and markings are visible.",
+      "Agree: measure and record only. No wiring changes.",
+      "Keep flames and sparks from charging batteries."
+    ],
+    "ppe": [
+      "Wear eye protection near battery B-01.",
+      "Use closed shoes and dry hands.",
+      "Use gloves only if probe control stays firm."
+    ],
+    "stopRules": [
+      "STOP if the dial shows amps, resistance or continuity near B-01.",
+      "STOP if the red test lead sits in a current socket.",
+      "STOP for sparks, heat or burning smells.",
+      "STOP if B-01 is swollen, leaking, hissing or hot.",
+      "STOP if bare conductors could touch each other.",
+      "STOP rather than guess unreadable markings.",
+      "STOP for acid contact. Rinse with clean water. Seek medical help for eyes."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Battery B-01 verdict bands",
+    "intro": "Use bands only for rested lead-acid batteries. Label guidance beats these broad bands. Voltage suggests charge; it never proves health.",
+    "rows": [
+      {
+        "condition": "Not rested, just charged, just used, or still connected",
+        "decision": "Give no resting verdict. Record context. Arrange a rested re-check.",
+        "evidence": "Time, rest state and connected items recorded."
+      },
+      {
+        "condition": "Lithium type, or label type unknown",
+        "decision": "Do not use lead-acid bands. Use label or manual guidance.",
+        "evidence": "Label copied exactly, or marked unreadable."
+      },
+      {
+        "condition": "Rested lead-acid: 12.6 V to 12.8 V",
+        "decision": "Suggests well charged. Do not claim healthy. Dim lights need further tests.",
+        "evidence": "Two close readings; clean, secure terminals."
+      },
+      {
+        "condition": "Rested lead-acid: 12.3 V to below 12.6 V",
+        "decision": "In-between result. Charge properly, rest, then re-check.",
+        "evidence": "No exact charge percentage claimed."
+      },
+      {
+        "condition": "Rested lead-acid: 12.0 V to below 12.3 V",
+        "decision": "Low or partly charged. Charge properly, rest, then re-check.",
+        "evidence": "Charging need and re-check date recorded."
+      },
+      {
+        "condition": "Rested lead-acid: 11.8 V to below 12.0 V",
+        "decision": "Very low. Stop normal use. Seek supervisor assessment promptly.",
+        "evidence": "Reading, rest state and flat time recorded."
+      },
+      {
+        "condition": "Rested lead-acid: below 11.8 V",
+        "decision": "Deeply discharged or faulty. Do not keep loading it. Escalate.",
+        "evidence": "Supervisor decides charging or further testing."
+      }
+    ],
+    "workedExample": [
+      "Example only: B-01 is labelled lead-acid.",
+      "B-01 rested for several hours, disconnected.",
+      "Reading 1 is 12.62 V. Reading 2 is 12.60 V.",
+      "Difference: 12.62 - 12.60 = 0.02 V.",
+      "0.02 V is within the 0.05 V repeat guide.",
+      "Average: (12.62 + 12.60) / 2 = 12.61 V.",
+      "12.61 V sits in the 12.6 V to 12.8 V band.",
+      "Verdict: suggests well charged, not proven healthy."
+    ],
+    "yourTurn": {
+      "question": "B-01 is rested lead-acid. Readings are 12.18 V and 12.16 V. Terminals look clean. What is your verdict?",
+      "answer": "Difference is 0.02 V. Average is 12.17 V. That sits from 12.0 V to below 12.3 V. Verdict: low or partly charged. Charge properly, rest, then re-check. Do not call B-01 dead or healthy."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "Surface charge hides the truth",
+      "symptom": "B-01 reads healthy after charging. L1 and L2 still dim early.",
+      "safetyFirst": "Do not disconnect anything yourself. Keep probes off until setup checks pass.",
+      "testOrder": [
+        "Ask when charging stopped. Record the time.",
+        "Check label type and connected items.",
+        "Inspect terminals without touching connections.",
+        "Measure twice only if setup is safe.",
+        "Label the result 'not rested'. Arrange rested re-check."
+      ],
+      "likelyCauses": [
+        {
+          "cause": "1. Surface charge after charging",
+          "evidence": "High reading soon after charging ended."
+        },
+        {
+          "cause": "2. Lost battery capacity",
+          "evidence": "Lights fade early despite fair voltage."
+        },
+        {
+          "cause": "3. Loose or corroded terminal",
+          "evidence": "Crust, crooked clamp or heat marks."
+        }
+      ],
+      "fix": "Rest B-01 for several hours. Re-measure. Then charge or test as bands direct.",
+      "proveFixed": "Rested readings repeat closely. Verdict matches symptom, or further test is booked.",
+      "escalateIf": "Rested voltage stays unusually high. Charger settings may not suit B-01."
+    },
+    {
+      "id": "f2",
+      "title": "Rests well, collapses under load",
+      "symptom": "B-01 rests near 12.6 V. Lights still cut out early.",
+      "safetyFirst": "Never short B-01 as a load test. Never improvise loads. Supervisor controls load testing.",
+      "testOrder": [
+        "Confirm B-01 truly rested. Record timing.",
+        "Repeat the resting measurement twice.",
+        "Inspect terminals and cable ends closely.",
+        "Record when L1 and L2 dim or cut out.",
+        "Ask supervisor for load or capacity testing."
+      ],
+      "likelyCauses": [
+        {
+          "cause": "1. Worn battery with lost capacity",
+          "evidence": "Fair resting voltage, early cut-out."
+        },
+        {
+          "cause": "2. Bad terminal connection",
+          "evidence": "Corrosion, looseness or heat damage."
+        },
+        {
+          "cause": "3. Charging fault or excess load",
+          "evidence": "Short run time after full charging."
+        }
+      ],
+      "fix": "Charge properly first. Then supervisor runs a proper load or capacity test.",
+      "proveFixed": "Supervised test result is recorded. L1 run time matches supervisor expectation.",
+      "escalateIf": "No supervised test is available. Do not promise a new battery fixes it."
+    },
+    {
+      "id": "f3",
+      "title": "Loose or corroded terminal drops voltage",
+      "symptom": "B-01 voltage looks fair. L1 dims, flickers or cuts out.",
+      "safetyFirst": "Do not wiggle live connections. Do not scrape terminals with metal tools.",
+      "testOrder": [
+        "Inspect both terminals with the torch.",
+        "Note crust colour, clamp angle and insulation.",
+        "Measure twice on clean terminal metal.",
+        "Compare readings; note any wandering display.",
+        "Record findings. Ask supervisor about refitting."
+      ],
+      "likelyCauses": [
+        {
+          "cause": "1. Corrosion adds resistance",
+          "evidence": "White, green or blue crust present."
+        },
+        {
+          "cause": "2. Loose clamp adds resistance",
+          "evidence": "Crooked clamp or pulled cable."
+        },
+        {
+          "cause": "3. Worn battery capacity",
+          "evidence": "Terminals look sound; lights still fail."
+        }
+      ],
+      "fix": "Supervisor makes system safe. Then clean, refit or replace damaged parts.",
+      "proveFixed": "Terminals are clean and secure. Repeat readings stay steady. Lights run normally.",
+      "escalateIf": "Bare conductors could touch. Cable hangs by few strands. Stop and escalate."
+    },
+    {
+      "id": "f4",
+      "title": "Wrong socket or setting reads nonsense",
+      "symptom": "Display shows near zero, overload or wild values. Leads may feel warm.",
+      "safetyFirst": "Lift probes off one at a time. Keep tips apart. Stop for heat or sparks.",
+      "testOrder": [
+        "Put probes down safely, tips apart.",
+        "Check black lead sits in COM.",
+        "Check red lead sits in volts socket.",
+        "Check dial shows DC volts, not AC.",
+        "Inspect leads. Re-measure only when setup passes."
+      ],
+      "likelyCauses": [
+        {
+          "cause": "1. Red lead in current socket",
+          "evidence": "Red plug sits by A or mA marking."
+        },
+        {
+          "cause": "2. AC volts selected",
+          "evidence": "Dial shows wavy-line volts symbol."
+        },
+        {
+          "cause": "3. Poor probe contact",
+          "evidence": "Reading wanders on crust or paint."
+        }
+      ],
+      "fix": "Correct socket and dial. Check fuse only per manual, disconnected. Tag faulty kit.",
+      "proveFixed": "Two steady DC readings repeat closely. Polarity sign matches terminal markings.",
+      "escalateIf": "Sparks, heat, burning smell or blown fuse occurred. Supervisor inspects meter first."
+    }
+  ],
   "steps": [
     {
-      "action": "Put your notebook, torch and meter where you can reach them without leaning over the battery, and confirm out loud what you are about to do.",
-      "detail": "Say it plainly, to the customer, a supervisor, or yourself if practising: 'I am only measuring the battery voltage at the terminals and writing it down. I am not disconnecting anything or changing any wiring.' This keeps expectations clear and stops a small check quietly turning into work you have not been trained for. Note the time and ask what the battery has been doing: has it just been charging from the panel, has a load such as lights or a television just been running, or has it been sitting unused? Write the answer down before you measure, because it changes how the reading should be read.",
       "id": "s1",
       "title": "Set up and agree the job",
-      "warning": "Do not move, lift or disconnect an installed battery just to get a better look unless you have been shown how and the system has been made safe. Batteries are heavy, and a dropped or tipped lead-acid battery can spill acid."
+      "action": "Place the multimeter, notebook and torch beside B-01.",
+      "detail": "Say the scope aloud. Measure and record only. Ask what B-01 did last. Note charging, load use and time.",
+      "expected": "Kit is reachable. Scope is agreed.",
+      "ifNot": "If scope is unclear, pause. Ask the supervisor.",
+      "hazard": false
     },
     {
-      "action": "Look at the battery, its label, its terminals and the cables connected to it, without touching the terminals yet.",
-      "checkpointId": "c1",
-      "detail": "Read the label and copy into your notebook exactly what it says: chemistry or type if stated, rated voltage, capacity if stated, and any date or model markings you can read. Then look for swelling, cracks, leaks, white, green or blue crusty corrosion around the terminals, loose or frayed cables, damaged insulation, and anything metal resting where it could bridge the terminals. Find the positive and negative markings — usually a plus and minus sign moulded or printed near the posts, sometimes with red and black covers. Do not rely on cable colour alone, because cables get replaced with whatever was available.",
       "id": "s2",
-      "title": "Inspect the battery before touching it",
-      "warning": "If the battery is swollen, leaking, cracked, hissing, unusually hot or strongly smelling, stop here. Do not measure it, charge it or move it. Keep people and flames away and get experienced help."
+      "title": "Inspect battery B-01 first",
+      "action": "Look over B-01, its label, terminals and cables.",
+      "detail": "Copy label details exactly. Find moulded plus and minus marks. Never trust cable colour alone. Look for crust, cracks and frayed insulation.",
+      "expected": "Label recorded. Polarity marks identified.",
+      "ifNot": "If marks stay hidden, improve light. Still unsure? Stop and ask.",
+      "hazard": true,
+      "stopRule": "STOP if B-01 is swollen, leaking, hissing, hot or strongly smelling. Do not measure it. Escalate.",
+      "warning": "STOP if B-01 is swollen, leaking, hissing, hot or strongly smelling. Do not measure it. Escalate.",
+      "checkpointId": "c1"
     },
     {
-      "action": "Check the meter case, screen, dial, sockets and both leads from end to end before switching anything on.",
-      "checkpointId": "c2",
-      "detail": "Look for a cracked case, a damaged screen, a dial that does not click positively into each position, and sockets that are loose or scorched. Run each lead gently through your fingers and eyes along its whole length, checking for cuts, cracks, melted or stiff sections, and loose joints where the lead meets the probe and the plug. Check the probe tips are firm and not bent double or coated in corrosion. Confirm the black lead is in the socket marked COM and the red lead is in the socket marked for volts — often marked V, VΩ or similar — and not in any socket marked A or mA for current. If the meter has a low-battery warning on its screen when switched on, note it: a meter with a flat internal battery can give readings you should not trust.",
       "id": "s3",
-      "title": "Inspect the multimeter and leads",
-      "warning": "A red lead left in a current socket is one of the most dangerous beginner mistakes. On many meters that socket is connected through a very low resistance, so placing the probes across a battery can act almost like a short circuit, blowing the meter fuse or worse. Check the sockets with your eyes every single time."
+      "title": "Inspect multimeter and test leads",
+      "action": "Check the case, dial, sockets and both test leads.",
+      "detail": "COM is the common black-lead socket. Red belongs in the volts socket. Current sockets are marked A or mA. Reject cut or loose test leads.",
+      "expected": "Leads sound. Black in COM. Red in volts.",
+      "ifNot": "If red sits in a current socket, move it. Recheck before measuring.",
+      "hazard": true,
+      "stopRule": "STOP if any test lead is damaged. Tag it out of use. Do not measure with it.",
+      "warning": "STOP if any test lead is damaged. Tag it out of use. Do not measure with it.",
+      "checkpointId": "c2"
     },
     {
-      "action": "Find out from the manual or the meter's markings whether this meter has a replaceable fuse, where it is, and what rating it needs — without opening anything you have not been shown how to open.",
-      "detail": "Many multimeters have one or more fuses inside that protect the current ranges. A blown fuse usually affects current measurement; on many meters the volts setting still works, but this varies by model, so do not assume. What matters for this job is knowing three things: whether the fuse can be checked, what exact rating and type the manual specifies, and that you must never replace a fuse with wire, foil or a higher-rated fuse. If the manual describes a fuse check using the resistance setting on a disconnected meter, follow the manual exactly and only with the probes away from any battery or circuit. If you cannot confirm the fuse state, write that down and treat current measurements — which you are not making in this job — as unavailable.",
       "id": "s4",
-      "title": "Check the meter fuse situation",
-      "warning": "Never open a meter that is connected to anything, and never bypass a fuse. If a fuse has blown, something caused it; replacing it without understanding why invites the same fault again."
+      "title": "Check the meter fuse position",
+      "action": "Read the manual section on meter fuses.",
+      "detail": "A fuse is a weak link that melts on excess current. Note its exact rating. Never fit wire, foil or a bigger fuse. Open nothing untaught.",
+      "expected": "Fuse type and rating noted, or marked unknown.",
+      "ifNot": "If fuse state is unknown, record it. Current tests stay unavailable.",
+      "hazard": true,
+      "stopRule": "STOP if the meter is connected to anything. Never open or bypass its fuse.",
+      "warning": "STOP if the meter is connected to anything. Never open or bypass its fuse."
     },
     {
-      "action": "Turn the dial to DC volts and, on a manual-ranging meter, choose a range above the voltage you expect.",
-      "checkpointId": "c2",
-      "detail": "DC volts is often marked V with a straight line above a dashed line, or V⎓, and may share a dial position with AC volts, marked V with a wavy line. Batteries supply DC, so AC volts is the wrong setting and can give a meaningless near-zero reading. On an auto-ranging meter, the meter chooses the range itself once DC volts is selected. On a manual-ranging meter, pick the first range above what you expect: for a nominal 12 V battery, a 20 V DC range is typical if your meter has one. A range that is too low may show an overload indication such as OL or 1; a range that is far too high gives a reading with fewer useful decimal places. Read the manual for how your meter shows overload and negative readings.",
       "id": "s5",
-      "title": "Choose the DC volts setting and range",
-      "warning": "Check the dial twice: once when you set it, and again just before the probes touch the terminals. Resistance, continuity and current settings must never be placed across a live battery."
+      "title": "Set DC volts",
+      "action": "Turn the dial to DC volts.",
+      "detail": "DC volts often shows a straight line symbol. AC volts shows a wavy line. Batteries need DC volts. Manual meters: choose 20 V range if fitted.",
+      "expected": "Dial shows DC volts. Range exceeds 12 V.",
+      "ifNot": "If symbols are unclear, stop. Check the manual.",
+      "hazard": true,
+      "stopRule": "STOP if dial shows amps, resistance or continuity. Reset before probes near B-01.",
+      "warning": "STOP if dial shows amps, resistance or continuity. Reset before probes near B-01.",
+      "checkpointId": "c2"
     },
     {
-      "action": "Decide which hand holds which probe, and confirm red goes to positive and black goes to negative.",
-      "detail": "Hold each probe by its insulated handle, with your fingers behind any finger guard, never by the metal tip. Plan to place one probe at a time, firmly on a clean part of the correct terminal post or its clamp, keeping the probe tips well apart from each other and from any metal box, bolt or tool. Red to the terminal marked positive, black to the terminal marked negative should give a positive reading. If the display shows a minus sign, the probes are the opposite way round to the meter's expectation — that is useful information about polarity, not a fault in itself, but you should still re-check the terminal markings rather than trusting cable colours.",
       "id": "s6",
-      "title": "Plan probe placement and polarity",
-      "warning": "Never let the two probe tips touch each other while either is on a terminal, and never rest a probe, spanner or screwdriver across the top of the battery where it could bridge the terminals. A 12 V battery can deliver a very large current into a short circuit, enough to melt metal, throw sparks and cause serious burns, even though 12 V itself is not a shock hazard in normal dry conditions."
+      "title": "Plan probes and polarity",
+      "action": "Hold each probe by its insulated grip.",
+      "detail": "Polarity means positive and negative identity. Red goes to marked positive. Black goes to marked negative. Keep tips apart. Keep fingers behind guards.",
+      "expected": "Hands planned. Tips apart. Polarity confirmed.",
+      "ifNot": "If terminal marks disagree with covers, stop. Record and ask.",
+      "hazard": true,
+      "stopRule": "STOP if probe tips could touch or bridge terminals. Reset your grip first.",
+      "warning": "STOP if probe tips could touch or bridge terminals. Reset your grip first."
     },
     {
-      "action": "Place the black probe firmly on the negative terminal, then the red probe firmly on the positive terminal, hold both steady, and read the display.",
-      "checkpointId": "c3",
-      "detail": "Press each tip onto a clean, bare part of the terminal or clamp, not onto plastic, paint or a thick crust of corrosion, because a poor contact gives a wandering or misleading reading. Hold still for a few seconds until the display settles. Note the reading exactly as shown, including the decimal places and any minus sign, and note whether anything was connected or running at the time. Then remove the red probe first, then the black probe, keeping the tips apart as you lift them away. If the reading jumps around, do not average it in your head: lift the probes off, check your contact points and lead sockets, and measure again.",
       "id": "s7",
-      "title": "Measure the resting voltage",
-      "warning": "Do not scrape or dig the probe tip into the terminal to get through corrosion, and do not hold a probe in place with a hand that is also steadying a loose cable. If you cannot get a clean, firm contact safely, record that and stop."
+      "title": "Measure B-01 voltage",
+      "action": "Place probes on the marked terminals and read.",
+      "detail": "Black on clean negative metal. Red on clean positive metal. Hold steady until display settles. Record value and sign. Remove red, then black.",
+      "expected": "Steady reading recorded with its sign.",
+      "ifNot": "If reading wanders, lift probes off. Check contact, sockets and dial.",
+      "hazard": true,
+      "stopRule": "STOP for sparks, heat or burning smell. Remove probes one at a time.",
+      "warning": "STOP for sparks, heat or burning smell. Remove probes one at a time.",
+      "checkpointId": "c3"
     },
     {
-      "action": "Measure a second time in the same way and compare the two readings.",
-      "checkpointId": "c3",
-      "detail": "Two close readings give you more confidence than one. If the second reading differs by more than a small amount — as a rough guide, more than about 0.05 V on a resting battery with nothing changing — look for a reason before believing either: poor probe contact, a load switching on or off, charging starting or stopping, a loose terminal, or a meter problem. Confirm the sign of the reading matches your probe placement: red on the marked positive and black on the marked negative should show a positive value. If it shows negative, stop and re-check the terminal markings and cable connections, and record what you found rather than silently swapping the probes and forgetting it.",
       "id": "s8",
-      "title": "Repeat the measurement and check polarity",
-      "warning": "A negative reading can mean the battery or cables have been connected the wrong way round at some point. Do not 'fix' wiring in this job; record it clearly and report it, because reversed polarity can damage connected equipment."
+      "title": "Repeat and check polarity",
+      "action": "Repeat the measurement exactly as before.",
+      "detail": "Close readings build trust. Difference above 0.05 V needs explanation. Positive sign should match red on positive. Negative sign needs reporting.",
+      "expected": "Two close readings. Sign matches markings.",
+      "ifNot": "If readings differ widely, check contact. Note switching loads or charging.",
+      "hazard": true,
+      "stopRule": "STOP if sign suggests reversed wiring. Record it. Do not rewire in Job 1.",
+      "warning": "STOP if sign suggests reversed wiring. Record it. Do not rewire in Job 1.",
+      "checkpointId": "c3"
     },
     {
-      "action": "Decide, from what you were told and what you can see, whether the battery had rested, had just been charged, or had just been supplying a load.",
-      "checkpointId": "c4",
-      "detail": "A resting voltage is only meaningful if the battery has been neither charging nor supplying a load for a while. After charging, a lead-acid battery carries a temporary surface charge that makes the voltage read higher than its true resting value; this fades over hours of rest, or faster if a small load is applied briefly by someone who knows the system. Straight after a heavy load, the voltage can read lower than the true resting value and then recover. So a battery measured minutes after the panel stopped charging, or minutes after the lights went out, has not given you a true resting reading. Write down which case applies, and if it was not rested, say so next to the number instead of presenting the number as final. If the battery is still connected to a panel, controller or loads, label the reading a connected-system reading, record what was connected and running, and do not present it as resting voltage. A charging system can hold the reading up; a running load can pull it down. Either way the conclusion is weaker: record, explain the limit, and arrange a rested re-check or further test rather than disconnecting anything on your own.",
       "id": "s9",
-      "title": "Judge whether the battery was truly at rest",
-      "warning": "Do not disconnect a customer's battery or switch their system off just to get a rested reading unless that has been agreed and you have been shown how to do it safely. A clearly labelled 'not rested' reading is far better than an unplanned disconnection."
+      "title": "Judge the rest state",
+      "action": "Decide if B-01 truly rested.",
+      "detail": "Resting voltage needs hours without charging or load. Surface charge is temporary high voltage after charging. Connected readings are not resting readings. Label them honestly.",
+      "expected": "Rest state labelled with timing evidence.",
+      "ifNot": "If B-01 was not rested, give no resting verdict.",
+      "hazard": false,
+      "checkpointId": "c4"
     },
     {
-      "action": "With the probes put down safely, look closely at each terminal, clamp and cable end, and note what you see.",
-      "checkpointId": "c5",
-      "detail": "Look for white, green or blue corrosion crust, clamps that sit crooked or look loose, cracked or melted insulation, frayed strands, cables pulling at an angle, and signs of heat such as discoloured plastic. Corrosion and loose connections add resistance: the battery itself may be fine while the lights still dim, because voltage is lost across the bad connection when current flows. In this job you are inspecting and recording, not dismantling. Do not wiggle a live connection to test it, do not tighten bolts you have not been shown how to tighten, and do not pour water or anything else over the terminals.",
       "id": "s10",
-      "title": "Inspect the terminals and connections closely",
-      "warning": "If a clamp is loose enough to move by hand, a cable is hanging by a few strands, or bare conductors could touch, stop and report it as needing attention before the system is relied on. Do not leave a known bad connection unreported because the voltage reading looked fine."
+      "title": "Inspect terminals closely",
+      "action": "Inspect each terminal, clamp and cable end.",
+      "detail": "Look for crust, crooked clamps and heat marks. Bad connections lose voltage under load. Do not wiggle live connections. Do not tighten untaught bolts.",
+      "expected": "Terminal condition recorded for both posts.",
+      "ifNot": "If damage looks severe, photograph or sketch it. Escalate.",
+      "hazard": true,
+      "stopRule": "STOP if bare conductors could touch. Report before system use.",
+      "warning": "STOP if bare conductors could touch. Report before system use.",
+      "checkpointId": "c5"
     },
     {
-      "action": "If your practice setup includes a loose, disconnected cable or component that is connected to nothing, practise continuity and resistance checks on that part only.",
-      "checkpointId": "c6",
-      "detail": "Continuity and resistance settings make the meter send a small test signal out of its own leads. That is why they are only for parts that are completely disconnected and unpowered: the part must not be connected to a battery, panel, charger or any other supply, and you must be certain of that, not guessing. On a disconnected length of cable, continuity between its two ends tells you the conductor is not broken; an open reading tells you it is broken or your probes are not making contact. Resistance readings on cables and connections are usually very small and hard to measure accurately with a basic meter and ordinary leads, so treat small numbers cautiously. If there is no safe disconnected part to practise on, skip the hands-on part and be able to explain the rule instead.",
       "id": "s11",
-      "title": "Learn the continuity and resistance rules on a disconnected part only",
-      "warning": "Never use resistance or continuity on a live circuit or across a battery. It can damage the meter, give a meaningless reading, and on some equipment cause harm. If you are not completely sure a part is disconnected and unpowered, do not test it this way."
+      "title": "Continuity only when disconnected",
+      "action": "Test continuity on the loose practice cable.",
+      "detail": "Continuity means a complete conducting path. Resistance means opposition to current flow. Both settings send meter test signals. Use them only on disconnected, unpowered parts.",
+      "expected": "Sound cable beeps or reads low. Broken cable reads open.",
+      "ifNot": "If no safe loose cable exists, explain rule instead.",
+      "hazard": true,
+      "stopRule": "STOP if disconnection is uncertain. Never test live parts this way.",
+      "warning": "STOP if disconnection is uncertain. Never test live parts this way.",
+      "checkpointId": "c6"
     },
     {
-      "action": "Write up the full record while you are still at the battery, not from memory later.",
-      "detail": "Record: the date and time; where the battery is and whose it is, if relevant; the label details copied exactly, including chemistry and rated voltage; whether the battery was rested, just charged or just loaded, and for how long if known; what was connected or running during the measurement; the meter setting and range used; both voltage readings with their sign; the state of the terminals and cables; and anything you could not confirm. A good record lets another person repeat your check and lets you compare fairly next time. A bare number such as '12.4' with no context is almost useless a week later.",
       "id": "s12",
-      "title": "Record everything properly",
-      "warning": "Do not round a reading to make it look better, and do not write down the reading you expected instead of the one you saw. If the display was unstable, write that."
+      "title": "Write the full record",
+      "action": "Complete the record sheet beside B-01.",
+      "detail": "Write time, label, rest state and connections. Add setting, sockets and both readings. Add terminal condition and unknowns. Never round readings to look better.",
+      "expected": "Another person could repeat your check.",
+      "ifNot": "If a field is unknown, write 'not confirmed'.",
+      "hazard": false
     },
     {
-      "action": "Use the checkpoints to choose one honest conclusion: looks broadly healthy for now, flat or low and needs charging then re-checking, or needs a further test.",
-      "checkpointId": "c4",
-      "detail": "Resting voltage mainly hints at state of charge — how full the battery is — for some battery types, and even then only when the battery has truly rested and you know its type. It does not by itself prove state of health: an old, worn battery can show a reasonable resting voltage and still collapse as soon as a load is applied, because its capacity has faded. So phrase your conclusion carefully. For example: 'Resting voltage suggests the battery is well charged, but that alone does not prove it can still deliver its rated capacity; if the lights still fail early, it needs a load test or a capacity check by someone equipped for it.' If the battery is low, the next step is normally proper charging following the charger and battery instructions, then a rested re-check — not repeated deep use while flat, which damages many battery types.",
       "id": "s13",
-      "title": "Decide the next step without overclaiming",
-      "warning": "Do not tell a customer a battery is 'finished' or 'perfect' from one voltage reading. Both claims can cost them money: one buys a battery they may not need, the other leaves them in the dark."
+      "title": "Decide without overclaiming",
+      "action": "Choose one verdict from the decision guide.",
+      "detail": "State of charge means how full B-01 is. State of health means remaining capacity. Voltage hints at charge only. Health needs load or capacity testing.",
+      "expected": "Verdict, limits and next step stated.",
+      "ifNot": "If evidence conflicts, choose further testing.",
+      "hazard": false,
+      "checkpointId": "c4"
     },
     {
-      "action": "Switch the meter off, remove or secure the leads as the manual advises, replace any terminal covers you lifted, and leave the battery area tidy and safe.",
-      "detail": "Turn the dial to off, or to the position the manual recommends for storage, so the meter is not left on a current or resistance setting for the next person. Coil the leads loosely without tight bends or knots, check the probe tips are not left where they can touch each other across anything live, and store the meter somewhere dry, out of direct sun and away from battery acid fumes. Replace terminal covers so the posts are protected. Leave the battery upright, stable, ventilated as it was, with nothing metal resting on top of it. If you tagged a faulty lead or meter as out of use, make sure the tag stays with it and tell the owner.",
       "id": "s14",
-      "title": "Put everything away safely",
-      "warning": "Never store a meter with its leads still plugged into a current socket ready for the next user to pick up and place across a battery. The safest stored state is off, with leads in the volts and COM sockets or removed, exactly as the manual describes."
+      "title": "Pack away safely",
+      "action": "Switch the multimeter off.",
+      "detail": "Coil test leads loosely. Replace B-01 terminal covers. Leave nothing metal across B-01. Check shared kit back in. Report every fault found.",
+      "expected": "Meter off. Kit complete. B-01 secure.",
+      "ifNot": "If kit is damaged, tag it. Tell supervisor before leaving.",
+      "hazard": false
     }
   ],
   "checkpoints": [
     {
-      "branches": [
-        {
-          "checkNext": "Do not measure, charge or move it. Keep people, flames and sparks away, ventilate only if you can do so safely, and get experienced help",
-          "ifYouRead": "The battery is swollen, cracked, leaking, hissing, very hot, or smells strongly",
-          "likelyCause": "Internal damage, severe overcharging, a fault, or end-of-life failure; the exact cause cannot be judged safely by looking",
-          "stop": true
-        },
-        {
-          "checkNext": "Improve the light and look again without touching the terminals. If still unsure, stop and ask someone experienced; never rely on cable colour alone",
-          "ifYouRead": "You cannot identify which terminal is positive and which is negative",
-          "likelyCause": "Markings are hidden by corrosion, covers or dirt, or the label and mouldings are worn",
-          "stop": true
-        },
-        {
-          "checkNext": "Record it with a description or photo if available. You may still measure voltage carefully if contact can be made safely, but report the connection as needing attention and do not dismantle it in this job",
-          "ifYouRead": "Heavy corrosion, a loose clamp, frayed cable or damaged insulation",
-          "likelyCause": "Age, acid fumes, a poor connection heating up, or mechanical damage",
-          "stop": false
-        },
-        {
-          "checkNext": "Record that the type and rating are unconfirmed. Measure voltage if otherwise safe, but treat any interpretation as provisional and recommend identifying the battery before charging decisions are made",
-          "ifYouRead": "The label is missing or unreadable",
-          "likelyCause": "The label has worn, faded or been removed",
-          "stop": false
-        }
-      ],
-      "expected": "The case is intact and not swollen, there are no leaks, hissing, unusual heat or strong smells, the positive and negative markings can be identified, cables are secure with sound insulation, and the label details are recorded. If the label cannot be read, that uncertainty is recorded rather than guessed away.",
-      "howToMeasure": "Inspect from a short distance with a torch before touching anything: case condition, leaks, swelling, terminal markings, cable condition, and anything metal that could bridge the terminals. Read and copy the label, including chemistry and rated voltage if stated.",
       "id": "c1",
-      "title": "Is this battery safe to approach and measure?"
-    },
-    {
+      "title": "Is battery B-01 safe to measure?",
+      "howToMeasure": "Inspect B-01 from a short distance. Use the torch. Read the label. Find plus and minus marks.",
+      "expected": "Case intact. No leak, swelling, heat or smell. Marks clear. Label recorded.",
       "branches": [
         {
-          "checkNext": "Keep the probes away from the battery, move the red lead to the volts socket, and re-check the dial before measuring. Treat this as a near-miss and note it",
-          "ifYouRead": "The red lead is in a socket marked A or mA",
-          "likelyCause": "A previous current measurement was made and the lead was never moved back",
+          "ifYouRead": "B-01 is swollen, leaking, hissing or hot",
+          "likelyCause": "Internal damage or severe overcharging",
+          "checkNext": "Do not measure or move it. Escalate.",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Positive and negative marks are unclear",
+          "likelyCause": "Dirt, corrosion or worn mouldings",
+          "checkNext": "Improve light. Still unsure? Stop and ask.",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Heavy corrosion or damaged insulation",
+          "likelyCause": "Age, acid fumes or mechanical damage",
+          "checkNext": "Record it. Report it. Do not dismantle here.",
           "stop": false
         },
         {
-          "checkNext": "Tag that lead out of use and do not measure with it. Use a sound lead set or stop the job until one is available",
-          "ifYouRead": "A lead is cut, cracked, melted, loose at the probe or plug, or a probe tip is damaged",
-          "likelyCause": "Wear, being trapped, heat, or being pulled by the cable",
-          "stop": true
-        },
-        {
-          "checkNext": "Stop and get the manual or guidance from someone who knows this meter. Do not guess a dial position near a battery",
-          "ifYouRead": "You cannot identify the DC volts setting or the correct sockets from the markings or manual",
-          "likelyCause": "Unfamiliar meter, worn markings, or no manual available",
-          "stop": true
-        },
-        {
-          "checkNext": "Replace the meter battery following the manual, with the meter disconnected from everything, or use a different meter. Do not trust readings until this is resolved",
-          "ifYouRead": "The meter shows a low internal battery warning, a fading display, or readings that drift with the probes held apart",
-          "likelyCause": "The meter's own battery is flat or the meter is faulty",
+          "ifYouRead": "Label is missing or unreadable",
+          "likelyCause": "Label worn or removed",
+          "checkNext": "Record type as unknown. Verdict stays provisional.",
           "stop": false
         }
       ],
-      "expected": "Leads are undamaged and in the correct sockets, the dial shows DC volts (not AC volts, not amps, not resistance or continuity), the range is above the expected voltage on a manual-ranging meter, and there is no low-battery warning you are ignoring.",
-      "howToMeasure": "Check the lead sockets with your eyes — black in COM, red in the volts socket and not in a current socket — inspect both leads along their full length, then confirm the dial is on DC volts with a suitable range, for example a 20 V range on a manual-ranging meter for a nominal 12 V battery.",
+      "passCriteria": [
+        "Label copied exactly, or marked unreadable",
+        "Plus and minus marks pointed out",
+        "Damage check spoken aloud"
+      ],
+      "commonFailures": [
+        "Trusting red and black cable colours",
+        "Touching terminals before inspecting"
+      ],
+      "remediation": "Practise label reading on B-01. Retry inspection without touching terminals.",
+      "evidenceRecord": "Record sheet: label line plus terminal sketch."
+    },
+    {
       "id": "c2",
-      "title": "Is the meter set up safely and correctly?"
-    },
-    {
+      "title": "Is the multimeter set safely?",
+      "howToMeasure": "Check sockets by eye. Black in COM. Red in volts. Dial on DC volts. Range above 12 V.",
+      "expected": "Leads sound. Sockets correct. DC volts set. No low-battery warning ignored.",
       "branches": [
         {
-          "checkNext": "Remove the probes safely, re-check the moulded plus and minus markings, and record the finding. Report possible reversed polarity; do not rewire anything in this job",
-          "ifYouRead": "The display shows a minus sign with red on the marked positive terminal",
-          "likelyCause": "Terminal markings have been misread, cables are connected in reverse, or the battery posts are not what the covers suggest",
+          "ifYouRead": "Red lead sits in A or mA socket",
+          "likelyCause": "Earlier current test; lead never moved",
+          "checkNext": "Move red to volts socket. Recheck dial.",
           "stop": false
         },
         {
-          "checkNext": "Lift the probes off, check contact points, sockets and lead condition, and note whether anything is switching. If it stays unstable, record that honestly instead of picking a favourite number",
-          "ifYouRead": "The reading jumps around or changes each time you measure",
-          "likelyCause": "Poor probe contact through corrosion or dirt, a loose terminal, a load or charger switching on and off, or a faulty lead",
-          "stop": false
-        },
-        {
-          "checkNext": "Remove the probes, re-check the dial, range and sockets, and measure again. If a correct setup still shows near zero, record it and treat the battery as needing further test rather than assuming it is safe or recoverable",
-          "ifYouRead": "The reading is near zero, or shows overload such as OL",
-          "likelyCause": "Near zero can mean AC volts was selected by mistake, probes are not making contact, a lead is broken, or the battery is deeply discharged or faulty. Overload usually means the selected range is too low on a manual-ranging meter",
-          "stop": false
-        },
-        {
-          "checkNext": "Take the probes away one at a time without letting them touch, set the meter down, let things cool, and do not measure again until the cause is understood. Check the meter fuse situation from the manual",
-          "ifYouRead": "Sparks, heat, a burning smell, or the leads or meter getting hot",
-          "likelyCause": "A short circuit, most likely probes touching, a probe bridging terminals, or the red lead in a current socket",
+          "ifYouRead": "Test lead is cut, loose or melted",
+          "likelyCause": "Wear, heat or pulling damage",
+          "checkNext": "Tag it out of use. Do not measure.",
           "stop": true
+        },
+        {
+          "ifYouRead": "DC volts symbol is unclear",
+          "likelyCause": "Unfamiliar meter or worn markings",
+          "checkNext": "Stop. Read manual or ask supervisor.",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Low-battery warning shows",
+          "likelyCause": "Meter internal battery is flat",
+          "checkNext": "Replace per manual, disconnected. Or swap meter.",
+          "stop": false
         }
       ],
-      "expected": "A steady, repeatable reading in a plausible range for a nominal 12 V battery, with a positive sign when red is on the marked positive terminal. As a broad guide only, a rested 12 V lead-acid battery often sits somewhere roughly between about 11.8 V when very flat and about 12.7 V or a little above when well charged, but the right interpretation depends on the exact type and condition, so use checkpoint c4 rather than treating these figures as a pass mark. Other chemistries differ more and must be judged against their own label and manual.",
-      "howToMeasure": "With DC volts selected, place the black probe firmly on a clean part of the negative terminal and the red probe firmly on a clean part of the positive terminal, hold steady until the display settles, record the value with its sign, remove the probes one at a time keeping the tips apart, then repeat the whole measurement.",
+      "passCriteria": [
+        "Black in COM, shown to assessor",
+        "Red in volts socket, shown",
+        "DC volts named before probes move"
+      ],
+      "commonFailures": [
+        "Checking dial but not sockets",
+        "Guessing symbols from another meter"
+      ],
+      "remediation": "Practise socket checks on the bench. Retry full setup aloud.",
+      "evidenceRecord": "Paper sketch of dial and both sockets."
+    },
+    {
       "id": "c3",
-      "title": "What voltage did you actually measure, and is it repeatable?"
-    },
-    {
+      "title": "Is the reading steady and repeatable?",
+      "howToMeasure": "Measure B-01 twice. Same clean terminal points. Record both values with sign.",
+      "expected": "Two close readings. Positive sign matches markings. Broad rested range is 11.8 V to 12.8 V.",
       "branches": [
         {
-          "checkNext": "Record it as suggesting a good state of charge, not as proof of health. If the customer still reports early cut-off, recommend a load or capacity test, because a worn battery can rest at a fair voltage and still fail under load",
-          "ifYouRead": "A 12 V lead-acid battery that has genuinely rested reads roughly 12.6 V to 12.8 V",
-          "likelyCause": "For many flooded, AGM and gel lead-acid types this is consistent with a well-charged battery, though exact values vary by type, temperature and manufacturer, so the battery manual or label guidance takes priority over this general range",
+          "ifYouRead": "Minus sign with red on marked positive",
+          "likelyCause": "Marks misread or wiring reversed",
+          "checkNext": "Record it. Report it. Do not rewire.",
           "stop": false
         },
         {
-          "checkNext": "Recommend proper charging following the battery and charger instructions, then a rested re-check. Avoid leaving a lead-acid battery sitting flat, and do not declare it dead until it has been charged and re-tested or properly load-tested",
-          "ifYouRead": "A rested 12 V lead-acid battery reads roughly 12.0 V to 12.3 V, or lower",
-          "likelyCause": "The battery is partly discharged at the top of that range and flat to deeply discharged toward the bottom; causes can include undercharging, heavy use, a charging fault, or a failing battery",
+          "ifYouRead": "Reading jumps or keeps changing",
+          "likelyCause": "Poor contact, loose clamp or switching load",
+          "checkNext": "Lift probes off. Check contact and context.",
           "stop": false
         },
         {
-          "ifYouRead": "A rested 12 V lead-acid battery reads roughly 12.3 V to 12.6 V",
-          "likelyCause": "Partly charged, or a type whose fully charged resting voltage sits in this range; temperature, exact chemistry (flooded, AGM, gel) and manufacturer all shift the figures, so this band alone cannot give a precise percentage",
-          "checkNext": "Record it as an in-between result, compare with the battery label or manual if available, and recommend proper charging followed by a rested re-check before judging. Do not quote an exact state-of-charge percentage from this band",
+          "ifYouRead": "Near zero, or overload such as OL",
+          "likelyCause": "Wrong setting, broken lead or flat battery",
+          "checkNext": "Recheck dial, range and sockets. Measure again.",
           "stop": false
         },
         {
-          "checkNext": "Label the reading as not rested, let the battery rest for several hours if the situation allows, and measure again. If high voltage persists at rest, report it for checking against the charger and battery instructions",
-          "ifYouRead": "The voltage looks high, for example well above the expected resting range for the type, but the battery was charging until recently",
-          "likelyCause": "Surface charge after charging is inflating the reading, or the charger settings do not suit the battery type",
-          "stop": false
-        },
-        {
-          "checkNext": "Do not apply lead-acid figures. Use the label, the battery manual and any built-in indicator or management system readout the manufacturer provides, and record that voltage alone cannot judge charge or health for this battery",
-          "ifYouRead": "The battery is a lithium type, or the chemistry is unknown",
-          "likelyCause": "Lithium batteries, including lithium iron phosphate, hold a fairly flat voltage over much of their charge range, so voltage is a poor guide to how full they are, and their normal voltages differ from lead-acid",
-          "stop": false
-        },
-        {
-          "checkNext": "Check and record the terminal condition, and recommend a further test under load by someone equipped and trained for it. Do not promise that a new battery alone will fix the problem",
-          "ifYouRead": "The resting voltage looks reasonable but the lights still dim or cut out early",
-          "likelyCause": "Lost capacity in a worn battery, a corroded or loose connection dropping voltage under load, an undersized or faulty charging setup, or a load larger than the system can support",
-          "stop": false
-        },
-        {
-          "ifYouRead": "A rested 12 V lead-acid battery reads below about 11.8 V",
-          "likelyCause": "Deeply discharged, possibly damaged, or a failed cell; leaving lead-acid flat causes further damage",
-          "checkNext": "Do not keep using it or repeatedly try to start loads from it. Report it for prompt assessment: proper charging only if the battery and charger instructions allow it and a supervisor agrees, otherwise further testing or replacement advice from someone equipped for it. Record the reading and how long it may have sat flat",
-          "stop": false
-        },
-        {
-          "ifYouRead": "The battery was still connected to a panel, controller or loads when you measured",
-          "likelyCause": "This is a connected-system reading, not a resting reading: charging holds voltage up, loads pull it down, and a controller may be regulating it",
-          "checkNext": "Label it connected-system, record what was connected and running and the time, and limit your conclusion to that context. Arrange a rested re-check or a load/capacity test through your supervisor instead of disconnecting the customer's system yourself",
-          "stop": false
+          "ifYouRead": "Sparks, heat or burning smell",
+          "likelyCause": "Short circuit or current-socket mistake",
+          "checkNext": "Remove probes one at a time. Escalate.",
+          "stop": true
         }
       ],
-      "expected": "A cautious conclusion in one of three forms: the resting voltage suggests the battery is reasonably charged for its type; it suggests the battery is low or flat and needs proper charging followed by a rested re-check; or the evidence is not good enough and a further test is needed. In every case the conclusion states that voltage alone has not proven the battery's capacity or overall health.",
-      "howToMeasure": "Combine three things before concluding anything: the measured voltage, the battery type from the label, and whether the battery had truly rested or had just been charged or loaded. A battery that has been neither charging nor supplying a load for several hours gives the most meaningful resting reading; a reading taken minutes after charging or use must be labelled as such.",
+      "passCriteria": [
+        "Both readings written with sign",
+        "Difference worked out in volts",
+        "Probe tips stayed apart throughout"
+      ],
+      "commonFailures": [
+        "Averaging a wandering display mentally",
+        "Pressing probes onto crust or paint"
+      ],
+      "remediation": "Practise firm contact on clean metal. Retry two readings.",
+      "evidenceRecord": "Record sheet: reading 1, reading 2, difference."
+    },
+    {
       "id": "c4",
-      "title": "What does this resting voltage suggest — and what does it not prove?"
-    },
-    {
+      "title": "What does voltage suggest, and not prove?",
+      "howToMeasure": "Combine voltage, label type and rest state. Use decision guide bands only when rested lead-acid.",
+      "expected": "One cautious verdict. Limits stated. Next step named. Health never claimed from voltage.",
       "branches": [
         {
-          "checkNext": "Record which terminal and how heavy it is. Explain that corrosion adds resistance and can dim lights even with a good battery. Cleaning and refitting is a later job done with the system made safe and eye protection worn; do not scrape at it live with a metal tool",
-          "ifYouRead": "White, green or blue crusty corrosion around a terminal",
-          "likelyCause": "Acid fumes, age, a venting or overcharged lead-acid battery, or a connection that has been poor for some time",
+          "ifYouRead": "Rested lead-acid reads 12.6 V to 12.8 V",
+          "likelyCause": "Consistent with well charged",
+          "checkNext": "Record charge suggestion. Dim lights need further tests.",
           "stop": false
         },
         {
-          "checkNext": "Report it as needing prompt attention and do not rely on the voltage reading alone. If bare conductors could touch each other or a metal box, treat it as a stop condition and get experienced help to make it safe",
-          "ifYouRead": "A clamp looks loose, sits crooked, or a cable is frayed or hanging by a few strands",
-          "likelyCause": "Vibration, poor fitting, corrosion, or the cable being pulled or damaged",
-          "stop": true
-        },
-        {
-          "checkNext": "Record it, do not disturb the connection, and report it for inspection before the system is heavily used. Heat damage rarely improves on its own",
-          "ifYouRead": "Melted or discoloured insulation or plastic near a terminal",
-          "likelyCause": "Heating from a loose or corroded connection carrying current, or a past short circuit",
+          "ifYouRead": "Rested lead-acid reads 12.3 V to below 12.6 V",
+          "likelyCause": "Partly charged, or type variation",
+          "checkNext": "Charge properly. Rest. Re-check. Quote no percentage.",
           "stop": false
         },
         {
-          "checkNext": "Record that the connections looked sound, while noting that appearance alone cannot rule out a connection that fails under load",
-          "ifYouRead": "Terminals are clean, secure and covered",
-          "likelyCause": "The connections are probably not the cause of any reported problem, at least by appearance",
+          "ifYouRead": "Rested lead-acid reads 12.0 V to below 12.3 V",
+          "likelyCause": "Low or partly charged",
+          "checkNext": "Charge properly. Rest. Re-check before judging.",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Rested lead-acid reads 11.8 V to below 12.0 V",
+          "likelyCause": "Very low; damage risk grows",
+          "checkNext": "Stop normal use. Seek supervisor assessment.",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Rested lead-acid reads below 11.8 V",
+          "likelyCause": "Deeply discharged, damaged or failed cell",
+          "checkNext": "Escalate. Supervisor decides charging or testing.",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Voltage is high soon after charging",
+          "likelyCause": "Surface charge inflates reading",
+          "checkNext": "Label not rested. Rest several hours. Re-measure.",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Battery is lithium or type unknown",
+          "likelyCause": "Lead-acid bands do not apply",
+          "checkNext": "Use label or manual guidance only.",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Reading was taken while connected",
+          "likelyCause": "Charging holds up; loads pull down",
+          "checkNext": "Label connected-system. Arrange rested re-check.",
           "stop": false
         }
       ],
-      "expected": "Terminals are clean or only lightly marked, clamps sit squarely and appear secure, insulation is intact, there are no signs of heat damage, and covers are present or their absence is recorded.",
-      "howToMeasure": "With the probes put down, inspect each terminal post, clamp and cable end with a torch: corrosion crust, tightness by appearance, cracked or melted insulation, frayed strands, heat discolouration, and whether covers are present. Do not wiggle live connections or dismantle anything in this job.",
+      "passCriteria": [
+        "Band named from decision guide",
+        "Rest state evidence stated",
+        "'Cannot prove health' said aloud"
+      ],
+      "commonFailures": [
+        "Calling B-01 dead from one reading",
+        "Applying lead-acid bands to lithium"
+      ],
+      "remediation": "Practise verdicts on worked examples. Retry with new readings.",
+      "evidenceRecord": "Written verdict: suggests, cannot prove, next step."
+    },
+    {
       "id": "c5",
-      "title": "Are the terminals and connections sound?"
-    },
-    {
+      "title": "Are B-01 terminals sound?",
+      "howToMeasure": "Probes down. Torch on each terminal. Check crust, clamp angle, insulation and heat marks.",
+      "expected": "Terminals clean or lightly marked. Clamps square. Insulation intact. Covers noted.",
       "branches": [
         {
-          "checkNext": "Do not test it with continuity or resistance. Treat it as live until someone experienced proves otherwise, and use DC volts only if a voltage check is appropriate and safe",
-          "ifYouRead": "You are not completely sure the part is disconnected and unpowered",
-          "likelyCause": "The wiring is unfamiliar, hidden, or may connect to a battery, panel or charger elsewhere",
+          "ifYouRead": "White, green or blue crust present",
+          "likelyCause": "Acid fumes, age or poor connection",
+          "checkNext": "Record terminal and severity. Supervisor plans cleaning.",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Clamp loose, crooked or cable frayed",
+          "likelyCause": "Vibration, poor fitting or damage",
+          "checkNext": "Report promptly. Bare conductors? Stop.",
           "stop": true
         },
         {
-          "checkNext": "Separate the leads fully, re-check the dial, and test the meter by touching the tips together and apart. If it still misbehaves, tag the meter out of use for these settings",
-          "ifYouRead": "The meter shows continuity with the probes held apart in the air",
-          "likelyCause": "Wrong setting, a meter fault, or leads touching somewhere along their length",
+          "ifYouRead": "Insulation melted or discoloured",
+          "likelyCause": "Heating from bad connection or short",
+          "checkNext": "Record it. Report before heavy use.",
           "stop": false
         },
         {
-          "checkNext": "Clean contact points by wiping, re-test firmly, and if it is still open, record the cable as faulty rather than returning it to service on hope",
-          "ifYouRead": "A disconnected cable shows an open reading end to end",
-          "likelyCause": "A broken conductor, a failed crimp or connector, or poor probe contact on dirty ends",
-          "stop": false
-        },
-        {
-          "checkNext": "Do not over-interpret small numbers. Record the reading as approximate and rely on continuity and inspection for this level of work",
-          "ifYouRead": "A small resistance reading that changes when you move the leads",
-          "likelyCause": "Lead and contact resistance dominating the measurement, which is normal with a basic meter on very low resistances",
+          "ifYouRead": "Terminals clean, secure and covered",
+          "likelyCause": "Connections look sound",
+          "checkNext": "Record sound appearance. Load faults remain possible.",
           "stop": false
         }
       ],
-      "expected": "You can explain that the meter sends its own small test signal in these settings, show continuity on a sound disconnected cable and an open reading on a broken one, and state without hesitation that these settings are never used on a live circuit or across a battery.",
-      "howToMeasure": "Only on a part you are certain is completely disconnected and unpowered — for practice, a loose cable connected to nothing. Select continuity or resistance, touch the probe tips together first to see how your meter shows a complete circuit and what small resistance the leads themselves add, then test the disconnected part.",
+      "passCriteria": [
+        "Both terminals described separately",
+        "Crust and clamp angle noted",
+        "No live connection wiggled"
+      ],
+      "commonFailures": [
+        "Blaming battery before checking terminals",
+        "Scraping live terminals with metal"
+      ],
+      "remediation": "Practise terminal sketches from photos. Retry inspection aloud.",
+      "evidenceRecord": "Paper sketch of both B-01 terminals."
+    },
+    {
       "id": "c6",
-      "title": "Can you use continuity and resistance safely?"
+      "title": "Continuity and resistance used safely?",
+      "howToMeasure": "Use loose disconnected cable only. Touch tips together first. Then test cable ends.",
+      "expected": "Learner explains meter test signal. Sound cable shows continuity. Broken cable reads open.",
+      "branches": [
+        {
+          "ifYouRead": "Disconnection is uncertain",
+          "likelyCause": "Hidden wiring may reach a supply",
+          "checkNext": "Do not test. Treat as live.",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Continuity shows with tips apart",
+          "likelyCause": "Wrong setting or meter fault",
+          "checkNext": "Separate leads. Recheck dial. Tag if faulty.",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Disconnected cable reads open",
+          "likelyCause": "Broken conductor or poor contact",
+          "checkNext": "Wipe ends. Retest firmly. Record fault.",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Small resistance value keeps shifting",
+          "likelyCause": "Lead and contact resistance dominate",
+          "checkNext": "Record as approximate. Do not over-claim.",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Disconnection proven before testing",
+        "Tips-together check done first",
+        "Live-testing ban explained aloud"
+      ],
+      "commonFailures": [
+        "Testing continuity across B-01",
+        "Trusting tiny resistance numbers exactly"
+      ],
+      "remediation": "Practise on loose cables only. Retry rule explanation.",
+      "evidenceRecord": "Notebook line: cable tested, result, disconnection proof."
+    }
+  ],
+  "recordSheet": [
+    {
+      "field": "Date and start time",
+      "example": "Example: 09:10, training day 1",
+      "why": "Links readings to charging and use."
+    },
+    {
+      "field": "Customer and battery label",
+      "example": "Mrs Ncube story; battery B-01",
+      "why": "Stops mix-ups between batteries."
+    },
+    {
+      "field": "Label type and rating",
+      "example": "Copy the B-01 label exactly",
+      "why": "Bands depend on battery type."
+    },
+    {
+      "field": "Rest state",
+      "example": "Rested / just charged / just used",
+      "why": "Resting bands need a rested battery."
+    },
+    {
+      "field": "Connected items",
+      "example": "Nothing connected; L1 and L2 off",
+      "why": "Charging or loads change voltage."
+    },
+    {
+      "field": "Multimeter setting and sockets",
+      "example": "DC volts; red in volts, black in COM",
+      "why": "Proves the setup was safe."
+    },
+    {
+      "field": "Reading 1 and reading 2",
+      "example": "Example: 12.62 V and 12.60 V",
+      "why": "Shows repeatability and polarity."
+    },
+    {
+      "field": "Terminals and verdict",
+      "example": "Clean and secure; verdict plus next step",
+      "why": "Connections can mimic battery faults."
     }
   ],
   "commonMistakes": [
     {
-      "doInstead": "Check the sockets with your eyes before every measurement: black in COM, red in the volts socket. Store the meter off and never stored ready for a current measurement.",
-      "mistake": "Leaving the red lead in the current socket after a previous job, then placing the probes across a battery",
-      "whyItMatters": "On many meters the current socket connects through a very low resistance, so the meter can act almost like a short circuit across the battery. That can blow the meter fuse, melt leads, throw sparks and burn hands."
+      "mistake": "Red lead left in current socket",
+      "whyItMatters": "Meter can act like a short circuit. Fuse, leads and hands suffer.",
+      "doInstead": "Check sockets by eye every time. Store meter switched off."
     },
     {
-      "doInstead": "Use DC volts on anything that might be live. Use resistance and continuity only on parts you are certain are completely disconnected and unpowered.",
-      "mistake": "Selecting resistance or continuity and testing a live circuit or a battery to 'see if it is connected'",
-      "whyItMatters": "In those settings the meter sends out its own test signal and expects an unpowered part. A live battery can damage the meter and the reading means nothing."
+      "mistake": "Resistance or continuity across B-01",
+      "whyItMatters": "Meter sends its own test signal. Live battery damages meter. Reading means nothing.",
+      "doInstead": "Use DC volts on live parts. Test disconnected parts only."
     },
     {
-      "doInstead": "Do not measure current at all in this job. If current measurement is needed later, it is done in series, on the correct range, following the meter manual, after proper training.",
-      "mistake": "Using the current setting across a battery, or trying to measure current by putting the probes on the two terminals",
-      "whyItMatters": "Current is measured by breaking a circuit and putting the meter in series with the load, never by bridging a supply. Across a battery, the current setting is effectively a short circuit."
+      "mistake": "Current setting across terminals",
+      "whyItMatters": "Current is measured in series, never across supply. Across B-01 it shorts.",
+      "doInstead": "Do not measure current in Job 1."
     },
     {
-      "doInstead": "Record that the battery was not rested, let it rest for several hours where possible, and measure again before concluding anything.",
-      "mistake": "Reading a battery minutes after charging and declaring it fully charged and healthy",
-      "whyItMatters": "Surface charge inflates the voltage of a lead-acid battery after charging, so a high reading can hide a battery that is only partly charged or has lost capacity."
+      "mistake": "Judging B-01 minutes after charging",
+      "whyItMatters": "Surface charge inflates voltage. Weak battery looks healthy.",
+      "doInstead": "Label not rested. Rest hours. Measure again."
     },
     {
-      "doInstead": "Give a cautious conclusion — reasonably charged, low and needs charging then re-checking, or needs a further test — and explain what would settle the question.",
-      "mistake": "Declaring a battery 'dead' or 'perfect' from one resting voltage",
-      "whyItMatters": "Resting voltage hints at state of charge for some types; it does not prove capacity or health. A worn battery can rest at a fair voltage and collapse under load, and a flat battery may recover well after proper charging."
+      "mistake": "Calling B-01 dead or perfect",
+      "whyItMatters": "Voltage hints at charge. It cannot prove capacity or health.",
+      "doInstead": "Give cautious verdict plus next test."
     },
     {
-      "doInstead": "Read the label first, use the battery manual or manufacturer guidance for that type, and record uncertainty when the type is unknown.",
-      "mistake": "Applying lead-acid voltage figures to every battery, including lithium types or batteries with no readable label",
-      "whyItMatters": "Different chemistries have different normal voltages, and lithium types hold a fairly flat voltage over much of their charge range. The wrong table gives a confident, wrong answer."
+      "mistake": "Lead-acid bands for every battery",
+      "whyItMatters": "Lithium voltages differ. Wrong table gives confident errors.",
+      "doInstead": "Read label first. Record unknown types honestly."
     },
     {
-      "doInstead": "Use a clean, bare part of the terminal or clamp, hold firmly and steadily, repeat the measurement, and record instability honestly if it persists.",
-      "mistake": "Pressing probes onto corrosion, paint or plastic and trusting the wandering number on the display",
-      "whyItMatters": "Poor contact adds resistance and makes the reading unstable or simply wrong, which can send you chasing a fault that is only at the probe tip."
+      "mistake": "Probes on crust, paint or plastic",
+      "whyItMatters": "Poor contact makes readings wander or lie.",
+      "doInstead": "Use clean terminal metal. Hold firmly. Repeat reading."
     },
     {
-      "doInstead": "Record the label details, time, rested or not rested, what was connected, the meter setting, both readings with their sign, and the terminal condition, while you are still at the battery.",
-      "mistake": "Writing down only a bare number, with no battery type, time, or note of whether it had just been charged or used",
-      "whyItMatters": "Without context the number cannot be interpreted later or compared fairly with the next check, so the work has to be done again."
+      "mistake": "Writing only a bare number",
+      "whyItMatters": "No context means no fair comparison later.",
+      "doInstead": "Record label, time, rest state and both readings."
     },
     {
-      "doInstead": "Remove metal jewellery, keep tools and probe tips apart and off the top of the battery, replace terminal covers afterwards, and treat every battery as a powerful energy source even at 12 V.",
-      "mistake": "Resting tools, probes or jewellery where they can bridge the terminals, or wearing rings and metal watches while measuring",
-      "whyItMatters": "A 12 V battery can deliver a very large current into a short circuit. Metal across the terminals can heat up in moments, melt, spark and cause serious burns, and can damage the battery and cables."
-    }
-  ],
-  "theory": [
-    {
-      "plainEnglish": "Voltage, measured in volts, is the electrical pressure that pushes charge around a circuit. Current, measured in amps, is how much charge is flowing. Resistance, measured in ohms, is how much something opposes that flow. A multimeter measures voltage by connecting across two points, current by being placed in the path of the flow, and resistance by sending its own small test signal through a disconnected part. Those three different ways of connecting are why the dial setting and the lead sockets matter so much.",
-      "title": "Voltage, current and resistance in plain terms",
-      "whyItMattersNow": "If you understand that voltage is measured across and current is measured in series, you will see why putting a current setting across a battery is a short circuit, and why resistance and continuity belong only on unpowered, disconnected parts."
-    },
-    {
-      "plainEnglish": "Twelve volts will not normally give you a dangerous shock through dry skin, which makes batteries feel harmless. The real danger is current: a battery is built to deliver a large current, and if a spanner, ring, probe or loose cable gives that current a path with almost no resistance, the metal can heat up extremely fast, melt, and throw sparks and hot material. Lead-acid batteries add further hazards: acid that burns skin and eyes, and gases given off during charging that must not build up near flames or sparks.",
-      "title": "Why a 12 V battery is still dangerous",
-      "whyItMattersNow": "Respecting the short-circuit risk changes how you move your hands, where you put tools, and what you wear — before anything goes wrong, which is the only time those habits help."
-    },
-    {
-      "plainEnglish": "State of charge means how full the battery is right now, like the fuel level in a tank. State of health means how much capacity the battery still has compared with when it was new, like whether the tank itself has shrunk. A resting voltage, read properly on a rested battery of a known type, can hint at state of charge for lead-acid batteries. It cannot show that an old battery still holds its rated capacity, because a shrunken tank can still be filled to the brim.",
-      "title": "State of charge is not state of health",
-      "whyItMattersNow": "This is why your conclusion must stay cautious: 'well charged' and 'healthy' are different claims, and only a proper load or capacity test can support the second one."
-    },
-    {
-      "plainEnglish": "Straight after charging, the chemistry at the surface of a lead-acid battery's plates makes the terminal voltage read higher than the battery's true resting voltage. This surface charge fades as the battery rests for hours. The opposite happens after a heavy load: the voltage reads low, then recovers somewhat as the battery rests. In both cases, a reading taken too soon describes what the battery has just been doing as much as how full it is.",
-      "title": "Surface charge and recovery",
-      "whyItMattersNow": "Asking 'what has this battery just been doing?' and writing the answer next to the reading is what turns a number into evidence you can act on."
-    },
-    {
-      "plainEnglish": "Every connection adds a little resistance, and a corroded or loose connection adds a lot. When current flows to the lights, some voltage is lost across that bad connection, so the lights see less than the battery is providing and dim or cut out early. With no load running, a voltmeter draws almost no current, so it can show a healthy-looking voltage even across a connection that fails the moment real current flows.",
-      "title": "Why connections matter as much as the battery",
-      "whyItMattersNow": "A good resting voltage alongside dim lights should make you look at the terminals and cables, not just blame or clear the battery."
+      "mistake": "Metal resting across terminals",
+      "whyItMatters": "Short current heats metal fast. Burns and damage follow.",
+      "doInstead": "Remove jewellery. Keep tools and tips apart."
     }
   ],
   "practiceVariation": {
-    "successLooksLike": "Both records are complete enough for another person to repeat the check, the meter was checked and set to DC volts with the red lead in the volts socket every time, polarity was confirmed from the terminal markings, the rested or not-rested state was identified and labelled, no conclusion overclaims health from voltage alone, and both batteries and the meter were left safe, covered and tidy.",
-    "task": "Repeat the full job on a second nominal 12 V battery in a different state — for example one that has rested unused and one that has recently been charged or used — without being told in advance which is which. For each battery, complete the inspection, meter checks, two voltage readings, terminal inspection and full written record, then write a short conclusion for the owner that states what the reading suggests, what it does not prove, and what the next step should be.",
-    "title": "Two batteries, two honest conclusions"
+    "title": "Battery B-01 in two states",
+    "task": "Supervisor presents B-01 twice, states hidden. One state is rested. Other is recently charged or used. Repeat full checks each time. Write verdict, limits and next step.",
+    "successLooksLike": "Both records stand alone. Sockets checked every time. Rest state labelled correctly. No health overclaim. Kit checked back in."
   },
   "evidence": [
     {
-      "capture": "A photograph or clear written note of the battery label, showing the type or chemistry, rated voltage and capacity exactly as printed, or a note that the label could not be read",
       "id": "e1",
-      "why": "It proves the interpretation was based on the actual battery in front of you, not on an assumed type, and lets an assessor check your figures against the right guidance"
+      "capture": "Photograph B-01 label, or copy it exactly",
+      "artefact": "Label transcription with type and rating",
+      "withoutCamera": "Paper copy of every label line",
+      "why": "Shows verdict used actual battery type."
     },
     {
-      "capture": "A photograph of the multimeter dial and lead sockets set up for the measurement, showing DC volts selected and the red lead in the volts socket and black lead in COM",
       "id": "e2",
-      "why": "It shows the safety-critical setup was correct before the probes touched the battery, which is the habit this job most needs to build"
+      "capture": "Photograph dial and lead sockets before measuring",
+      "artefact": "Dial-and-sockets photograph",
+      "withoutCamera": "Paper sketch of dial and sockets",
+      "why": "Shows safe setup before probe contact."
     },
     {
-      "capture": "The written record of both voltage readings with their sign, the time, whether the battery was rested, just charged or just loaded, and what was connected during the measurement",
       "id": "e3",
-      "why": "It shows the reading was repeatable and recorded with the context needed to interpret it, rather than as a bare number"
+      "capture": "Written record: both readings, sign, time, rest state",
+      "artefact": "Completed record sheet for B-01",
+      "withoutCamera": "Record sheet itself is paper evidence",
+      "why": "Shows repeatability plus interpretation context."
     },
     {
-      "capture": "A photograph or written description of each terminal and cable end, noting corrosion, looseness, insulation damage, heat marks and whether covers were present",
       "id": "e4",
-      "why": "It shows you inspected the connections as well as measuring voltage, since connection faults can mimic a flat battery"
+      "capture": "Photograph both terminals and cable ends",
+      "artefact": "Terminal photographs, positive and negative",
+      "withoutCamera": "Paper sketch of both terminals",
+      "why": "Shows connection faults were checked."
     },
     {
-      "capture": "Your written conclusion for the owner: what the reading suggests, what it does not prove, and the recommended next step",
       "id": "e5",
-      "why": "It demonstrates honest judgement — the difference between reporting evidence and overclaiming — which protects the customer from unnecessary cost and false reassurance"
+      "capture": "Written verdict for Mrs Ncube",
+      "artefact": "Verdict note: suggests, cannot prove, next step",
+      "withoutCamera": "Handwritten verdict note",
+      "why": "Shows honest judgement without overclaiming."
     },
     {
-      "capture": "A note of anything you could not confirm or any stop condition you met, and what you did about it",
       "id": "e6",
-      "why": "Recording uncertainty and near-misses is evidence of safe working, not failure, and it helps the next person who attends the system"
+      "capture": "Note unknowns, stop conditions and near-misses",
+      "artefact": "Unknowns and stop-condition note",
+      "withoutCamera": "Handwritten unknowns note",
+      "why": "Shows safe working and helps next visitor."
     }
   ],
   "signOff": {
-    "assessorChecks": [
-      "Watch the learner inspect the leads, confirm black in COM and red in the volts socket, and select DC volts with a suitable range before any probe touches the battery",
-      "Ask the learner to explain, without prompting, why current, resistance and continuity settings must never be placed across a live battery, and what they would do if they found the red lead in a current socket",
-      "Observe probe handling: insulated grips, one probe at a time, tips kept apart, firm contact on clean terminal metal, and correct polarity confirmed from the markings rather than cable colour",
-      "Check the written record for label details, time, rested or not-rested state, both readings with sign, terminal condition, and anything unconfirmed",
-      "Question the conclusion: the learner must distinguish state of charge from state of health, account for surface charge and battery type, and recommend a sensible next step without declaring the battery dead or perfect from voltage alone",
-      "Confirm the finish: meter switched off and stored safely, terminal covers replaced, nothing metal left across the battery, and any faulty lead or meter tagged out of use"
-    ],
     "level": "practised",
-    "statement": "Target level: practised. The learner has practised inspecting a multimeter and its leads, setting DC volts correctly, measuring the voltage of a nominal 12 V battery with correct polarity, inspecting the terminals, recording the result with its context (rested or connected), and giving a cautious conclusion that does not claim battery health from voltage alone. An assessor observing the practice records that it was done as written; this does not qualify the learner to disconnect, charge, replace or rewire batteries unsupervised."
+    "statement": "Target level: practised. Learner explained theory before touching kit. Learner measured B-01 safely twice. Learner recorded context and honest limits. This does not qualify unsupervised battery work.",
+    "assessorChecks": [
+      "Hear ready-gate explanations before kit handling.",
+      "Watch socket and dial checks before contact.",
+      "Ask why amps and continuity short or damage.",
+      "Observe grips, tip spacing and firm contact.",
+      "Check record: label, rest state, both readings.",
+      "Question verdict: charge, health, surface charge.",
+      "Confirm meter off, covers on, kit returned."
+    ]
   },
   "review": {
-    "note": "Draft for review by an experienced solar installer or battery practitioner before use with learners. Voltage ranges given for rested 12 V lead-acid batteries are deliberately broad and conditional; the reviewer should confirm them against the battery types learners will actually meet, check the surface-charge and rest-period guidance, and confirm that the continuity practice, fuse guidance and stop rules suit the meters available locally. No local regulations, prices or product availability are stated, and none should be added without a verified source.",
-    "status": "needs-practitioner-review"
+    "status": "needs-practitioner-review",
+    "note": "Practitioner review required before learner use. Bands are broad and conditional. Glossary needs Shona/Ndebele translation review. No prices, brands or regulations stated.",
+    "confirmItems": [
+      "Confirm rested lead-acid bands, including 11.8 V boundary.",
+      "Confirm several-hours rest and surface-charge guidance.",
+      "Confirm 0.05 V repeat-reading guide for local meters.",
+      "Confirm 20 V manual range advice for local meters.",
+      "Confirm fuse guidance against meters learners will meet.",
+      "Confirm continuity practice cable and supervision boundary.",
+      "Confirm supervised load-test boundary in fault f2.",
+      "Confirm six-cell teaching values, including 10.6 V example.",
+      "Review glossary for Shona/Ndebele translation."
+    ]
   },
   "offlineNotes": [
-    "This job pack is designed to be used fully offline: print it or save it on the phone before travelling, and keep the written record in a notebook so a flat phone battery does not lose the evidence.",
-    "Photograph the multimeter dial, sockets and manual pages in advance and store the images offline, so the correct DC volts setting and fuse details for your exact meter are available without a connection.",
-    "Record readings on paper at the battery even if you also take photographs; paper does not run out of charge, and the written context — battery type, time, rested or not — matters as much as the number.",
-    "If you cannot check a battery type or charger setting because guidance is only available online, record the uncertainty and defer that decision rather than guessing; the safe conclusion offline is often 'needs a further test'."
+    "Print pack and record sheets before travelling.",
+    "Save meter manual photographs offline beforehand.",
+    "Paper records survive flat phone batteries.",
+    "Unknown battery type means deferred verdict."
   ],
   "scope": {
     "inScope": [
-      "Inspect a digital multimeter and its leads and set DC volts correctly",
-      "Measure and record the voltage of a nominal 12 V battery, rested or connected, with its context",
-      "Inspect terminals and give a cautious next-step conclusion"
+      "Explain theory before touching kit",
+      "Inspect multimeter and test leads",
+      "Measure and record B-01 voltage",
+      "Inspect terminals; give cautious verdict"
     ],
     "outOfScope": [
-      "Disconnecting, charging, replacing or rewiring a battery",
-      "Opening equipment or working on household AC wiring",
-      "Declaring a battery healthy or finished from voltage alone"
+      "Disconnecting, charging or replacing batteries",
+      "Opening equipment or household AC wiring",
+      "Declaring health from voltage alone"
     ],
     "limits": [
-      "Voltage hints at charge for some chemistries; it does not prove capacity or health",
-      "A connected-system reading is not a resting reading",
-      "Lithium voltage must not be judged with lead-acid figures"
+      "Voltage hints at charge, not capacity",
+      "Connected readings are not resting readings",
+      "Lithium needs its own guidance"
     ]
   },
   "kitTier": "shared-training-kit",
-  "kitNotes": "Prototype kit: a supervisor-checked digital multimeter with readable dial/sockets and sound leads, plus a labelled nominal 12 V practice battery. A learner's own meter may be used only after the same inspection. No customer battery is disconnected for this job.",
+  "kitNotes": "Shared training kit: supervisor-checked multimeter, sound test leads, battery B-01. L1 and L2 wait for Job 2. No customer battery gets disconnected.",
   "glossary": [
     {
+      "term": "Multimeter",
+      "plainMeaning": "Hand meter measuring voltage, current and resistance.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "Test lead",
+      "plainMeaning": "Insulated wire linking meter to probe.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "Probe",
+      "plainMeaning": "Pointed metal tip on a test lead.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "COM",
+      "plainMeaning": "Common socket, normally for black test lead.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "DC volts",
+      "plainMeaning": "Direct-current voltage setting for batteries.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "Terminal",
+      "plainMeaning": "Metal battery post for cable connection.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "Polarity",
+      "plainMeaning": "Which terminal is positive or negative.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
       "term": "Resting voltage",
-      "plainMeaning": "Battery voltage after hours with no charging and no load.",
-      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+      "plainMeaning": "Voltage after hours without charging or load.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
     },
     {
       "term": "Surface charge",
-      "plainMeaning": "Temporarily high voltage just after charging that fades with rest.",
-      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+      "plainMeaning": "Temporary high voltage after charging.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
     },
     {
       "term": "State of charge",
       "plainMeaning": "How full the battery is now.",
-      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
     },
     {
       "term": "State of health",
-      "plainMeaning": "How much of its original capacity the battery can still deliver.",
-      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+      "plainMeaning": "How much original capacity remains.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
     },
     {
-      "term": "Polarity",
-      "plainMeaning": "Which terminal is positive and which is negative.",
-      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+      "term": "Capacity",
+      "plainMeaning": "Charge battery can deliver, often amp-hours.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "Continuity",
+      "plainMeaning": "Complete conducting path between two points.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "Resistance",
+      "plainMeaning": "Opposition to current flow, in ohms.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "Open circuit",
+      "plainMeaning": "Broken loop; no current flows.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "Short circuit",
+      "plainMeaning": "Unwanted near-zero-resistance path; huge current.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "Fuse",
+      "plainMeaning": "Weak link melting on excess current.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "Load",
+      "plainMeaning": "Device drawing current, such as L1.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "Series",
+      "plainMeaning": "Parts joined end to end; voltages add.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
     }
   ],
   "diagrams": [
     {
       "id": "d1",
       "kind": "battery-probes",
-      "title": "Probes on a 12 V battery",
-      "caption": "Black probe in COM to the marked negative terminal; red probe in the volts socket to the marked positive terminal. Tips apart, insulated grips only.",
-      "altText": "Diagram of a battery with a black lead to the negative terminal and a red lead to the positive terminal, connected to a multimeter set to DC volts."
+      "title": "Probes on battery B-01",
+      "caption": "Black in COM to negative. Red in volts socket to positive. Tips apart.",
+      "altText": "Battery B-01 with black lead to negative terminal, red lead to positive terminal, multimeter set to DC volts."
     }
   ]
 }

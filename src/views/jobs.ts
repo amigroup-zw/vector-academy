@@ -1,6 +1,12 @@
 // Jobs views for the job-first redesign: pathway timeline (#/jobs) and one
-// job pack (#/job?id=...) as a guided workflow — Before you start, Do the
-// job, Prove it, Hand over — rather than a document to read.
+// job pack (#/job?id=...) as a guided workflow — Understand first, Before
+// you start, Do the job, Prove it, Hand over — rather than a document.
+//
+// THEORY BEFORE TOUCH: VECTOR exists to break the watch-copy-install
+// pattern. No installation skill is taught without the theory that makes
+// it safe and diagnosable, taught in the context of the job it protects.
+// Steps stay locked until the theory check is self-marked complete (or a
+// named supervisor overrides) AND the safety gate is confirmed.
 //
 // Honesty rules enforced here (see docs/REDESIGN_JOB_FIRST.md and
 // docs/DESIGN_SYSTEM.md):
@@ -33,6 +39,10 @@ interface PackProgress {
   /** Pack version this progress belongs to; a version change resets it. */
   version: string;
   safetyConfirmed: boolean;
+  /** Theory check self-marked complete; labelled as self-marked in the UI. */
+  theoryConfirmed: boolean;
+  /** Named-supervisor override for the theory gate. */
+  theoryOverride: boolean;
   prerequisiteOverride: boolean;
   /** Name of the supervisor who agreed the override; required to unlock. */
   supervisorName: string;
@@ -50,6 +60,8 @@ function emptyPackProgress(version: string): PackProgress {
   return {
     version,
     safetyConfirmed: false,
+    theoryConfirmed: false,
+    theoryOverride: false,
     prerequisiteOverride: false,
     supervisorName: "",
     steps: [],
@@ -97,6 +109,8 @@ export function parseJobProgress(raw: string | null): JobProgress {
       packs[packId] = {
         version: typeof e.version === "string" ? e.version : "",
         safetyConfirmed: e.safetyConfirmed === true,
+        theoryConfirmed: e.theoryConfirmed === true,
+        theoryOverride: e.theoryOverride === true,
         prerequisiteOverride: e.prerequisiteOverride === true,
         supervisorName: typeof e.supervisorName === "string" ? e.supervisorName : "",
         steps: stringArray(e.steps),
@@ -522,6 +536,15 @@ function checkpointHtml(
         <summary>If your reading is different</summary>
         <div class="details-body"><ul class="branch-list">${branches}</ul></div>
       </details>
+      <details class="why">
+        <summary>Assessor pass mark for this checkpoint</summary>
+        <div class="details-body">
+          <p><strong>Pass looks like:</strong></p>${list(checkpoint.passCriteria)}
+          <p><strong>Common failures:</strong></p>${list(checkpoint.commonFailures)}
+          <p><strong>If not yet:</strong> ${esc(checkpoint.remediation)}</p>
+          <p><strong>Record exactly:</strong> ${esc(checkpoint.evidenceRecord)}</p>
+        </div>
+      </details>
       <div class="reading-field">
         <label for="${esc(inputId)}">Your reading / recorded values (saved on this device)</label>
         <input id="${esc(inputId)}" type="text" data-job-reading="${esc(checkpoint.id)}"
@@ -532,8 +555,50 @@ function checkpointHtml(
     </div>`;
 }
 
+function decisionGuideHtml(pack: JobPack): string {
+  const guide = pack.decisionGuide;
+  return `<details class="guide" data-job-guide>
+      <summary>${esc(guide.title)}</summary>
+      <div class="details-body">
+        <p>${esc(guide.intro)}</p>
+        ${guide.rows
+          .map(
+            (row) => `<p><strong>${esc(row.condition)}</strong><br />
+              Decide: ${esc(row.decision)}<br />
+              <span class="muted">Evidence to record:</span> ${esc(row.evidence)}</p>`,
+          )
+          .join("")}
+        <h3>Worked example</h3>${list(guide.workedExample)}
+        <h3>Your turn</h3>
+        <p>${esc(guide.yourTurn.question)}</p>
+        <details class="why"><summary>Show the answer</summary>
+          <div class="details-body"><p>${esc(guide.yourTurn.answer)}</p></div>
+        </details>
+      </div>
+    </details>`;
+}
+
+function faultScenariosHtml(pack: JobPack): string {
+  return pack.faultScenarios
+    .map(
+      (fault) => `<details class="guide" data-job-guide>
+        <summary>Fault practice: ${esc(fault.title)}</summary>
+        <div class="details-body">
+          <p><strong>Symptom:</strong> ${esc(fault.symptom)}</p>
+          <p><strong>Safety first:</strong> ${esc(fault.safetyFirst)}</p>
+          <h3>Safe test order</h3>${list(fault.testOrder)}
+          <h3>Likely causes, most likely first</h3>
+          <ul>${fault.likelyCauses.map((c) => `<li><strong>${esc(c.cause)}</strong> — evidence: ${esc(c.evidence)}</li>`).join("")}</ul>
+          <p><strong>Fix:</strong> ${esc(fault.fix)}</p>
+          <p><strong>Prove it is fixed:</strong> ${esc(fault.proveFixed)}</p>
+          <p><strong>Escalate if:</strong> ${esc(fault.escalateIf)}</p>
+        </div>
+      </details>`,
+    )
+    .join("");
+}
+
 function guidesHtml(pack: JobPack): string {
-  if (!pack.sizingGuide && !pack.matchingGuide) return "";
   const sizing = pack.sizingGuide
     ? `<details class="guide" data-job-guide>
         <summary>${esc(pack.sizingGuide.title)}</summary>
@@ -558,11 +623,12 @@ function guidesHtml(pack: JobPack): string {
         </div>
       </details>`
     : "";
-  return sizing + matching;
+  return decisionGuideHtml(pack) + sizing + matching;
 }
 
-type PhaseId = "before" | "do" | "prove" | "handover";
+type PhaseId = "understand" | "before" | "do" | "prove" | "handover";
 const PHASES: { id: PhaseId; label: string; shortLabel: string }[] = [
+  { id: "understand", label: "Understand first", shortLabel: "Understand" },
   { id: "before", label: "Before you start", shortLabel: "Before" },
   { id: "do", label: "Do the job", shortLabel: "Do" },
   { id: "prove", label: "Prove it", shortLabel: "Prove" },
@@ -605,7 +671,10 @@ export function renderJobPack(
   });
   const overrideValid = mine.prerequisiteOverride && mine.supervisorName.trim().length > 0;
   const prereqLocked = incompletePrereqs.length > 0 && !overrideValid;
-  const stepsLocked = !mine.safetyConfirmed || prereqLocked;
+  const theoryOverrideValid =
+    mine.theoryOverride && mine.supervisorName.trim().length > 0;
+  const theoryDone = mine.theoryConfirmed || theoryOverrideValid;
+  const stepsLocked = !theoryDone || !mine.safetyConfirmed || prereqLocked;
   const allStepsDone = doneSteps.length >= pack.steps.length;
   const currentStepIndex = allStepsDone ? -1 : doneSteps.length;
   const readingsDone = pack.checkpoints.filter(
@@ -618,14 +687,17 @@ export function renderJobPack(
   const assessorNotYet =
     mine.assessor.result === "not yet" && mine.assessor.name.trim().length > 0;
 
-  const currentPhase: PhaseId = stepsLocked
-    ? "before"
+  const currentPhase: PhaseId = !theoryDone
+    ? "understand"
+    : stepsLocked
+      ? "before"
     : !allStepsDone
       ? "do"
       : readingsDone < pack.checkpoints.length
         ? "prove"
         : "handover";
   const phaseDone: Record<PhaseId, boolean> = {
+    understand: theoryDone,
     before: !stepsLocked,
     do: allStepsDone,
     prove: readingsDone >= pack.checkpoints.length,
@@ -649,6 +721,7 @@ export function renderJobPack(
       const inputId = `steps-${pack.id}-${step.id}`;
       const body = `
         <span class="step-action">${esc(step.action)}</span>
+        <span class="step-expected"><strong>You should see:</strong> ${esc(step.expected)}</span>
         ${
           checkpoint
             ? `<span class="step-expected"><strong>Measure at this step:</strong> ${esc(checkpoint.title)}.
@@ -656,10 +729,11 @@ export function renderJobPack(
                <button type="button" class="btn btn-ghost btn-sm" data-scroll-to="checkpoint-${esc(checkpoint.id)}">Record the reading ↓</button></span>`
             : ""
         }
-        ${step.warning ? `<span class="stop-box" style="display:block"><strong>Careful:</strong> ${esc(step.warning)}</span>` : ""}
+        ${step.stopRule ? `<span class="stop-box" style="display:block"><strong>Stop rule:</strong> ${esc(step.stopRule)}</span>` : step.warning ? `<span class="stop-box" style="display:block"><strong>Careful:</strong> ${esc(step.warning)}</span>` : ""}
         <details class="why">
-          <summary>Why / detail</summary>
-          <div class="details-body"><p>${esc(step.detail)}</p></div>
+          <summary>Why / detail — and if it does not work</summary>
+          <div class="details-body"><p>${esc(step.detail)}</p>
+          <p><strong>If not:</strong> ${esc(step.ifNot)}</p></div>
         </details>`;
       return `
       <div class="step${isDone ? " is-done" : isCurrent ? " is-current" : " is-locked"}" id="step-${esc(step.id)}">
@@ -681,7 +755,7 @@ export function renderJobPack(
           }
           ${
             !reachable && !isDone
-              ? `<span class="step-lock-note">${stepsLocked ? "Locked until the safety gate above is confirmed." : "Locked until the step before it is ticked — order matters in this job."}</span>`
+              ? `<span class="step-lock-note">${stepsLocked ? (!theoryDone ? "Locked until the Understand first theory check is done." : "Locked until the safety gate above is confirmed.") : "Locked until the step before it is ticked — order matters in this job."}</span>`
               : ""
           }
         </div>
@@ -694,7 +768,7 @@ export function renderJobPack(
       const stepIndex = checkpointStepIndex.get(checkpoint.id) ?? 0;
       const reached = !stepsLocked && doneSteps.length >= stepIndex;
       const lockNote = stepsLocked
-        ? "Locked until the safety gate is confirmed."
+        ? (!theoryDone ? "Locked until the theory check and safety gate are done." : "Locked until the safety gate is confirmed.")
         : `Locked until you reach step ${stepIndex + 1} (${pack.steps[stepIndex]?.title ?? ""}).`;
       return checkpointHtml(
         pack,
@@ -716,7 +790,9 @@ export function renderJobPack(
           ${tickedEvidence.has(item.id) ? "checked" : ""} ${evidenceLocked ? "disabled" : ""} />
         <div style="flex:1;min-width:0">
           <label class="check-label" for="${esc(inputId)}">${esc(item.capture)}</label>
-          <span class="check-why">${esc(item.why)}</span>
+          <span class="check-why">${esc(item.why)}<br />
+          <strong>Artefact:</strong> ${esc(item.artefact)}<br />
+          <span class="muted">No camera:</span> ${esc(item.withoutCamera)}</span>
         </div>
       </div>`;
     })
@@ -742,8 +818,14 @@ export function renderJobPack(
         `Locked — finish the earlier job first: ${incompletePrereqs[0]!.title}`,
         `<a class="btn" href="#/job?id=${encodeURIComponent(incompletePrereqs[0]!.id)}" aria-label="__FULL__" title="__FULL__">${LOCK_ICON}__LABEL__ →</a>`,
       )
-    : !mine.safetyConfirmed
+    : !theoryDone
       ? nextBar(
+          "Understand first — theory check ↑",
+          "Understand first: work through the theory, then mark the theory check",
+          `<button type="button" class="btn" data-scroll-to="phase-understand" aria-label="__FULL__" title="__FULL__">__LABEL__</button>`,
+        )
+      : !mine.safetyConfirmed
+        ? nextBar(
           "Read & confirm the safety gate ↑",
           "Read the safety gate, then confirm it",
           `<button type="button" class="btn" data-scroll-to="safety-gate" aria-label="__FULL__" title="__FULL__">__LABEL__</button>`,
@@ -815,13 +897,76 @@ export function renderJobPack(
         </nav>
       </div>
 
+      <section class="phase" id="phase-understand" aria-labelledby="phase-understand-title">
+        <div class="phase-head"><span class="phase-num" aria-hidden="true">1</span><h2 id="phase-understand-title">Understand first</h2></div>
+        <p class="phase-intro"><strong>Theory before touch.</strong> Watching someone and copying them is how people get hurt and systems fail. Work through these ideas first — they are the theory that makes this job safe and fault-findable. Steps stay locked until the theory check below is done.</p>
+        <article class="card">
+          <h3>${esc(pack.theoryPhase.title)}</h3>
+          <p class="small">${esc(pack.theoryPhase.intro)}</p>
+          ${pack.theoryPhase.sections
+            .map(
+              (section) => `<details class="why" data-job-guide>
+                <summary>${esc(section.title)}</summary>
+                <div class="details-body">
+                  <p>${esc(section.concept)}</p>
+                  <p><strong>In this job:</strong> ${esc(section.example)}</p>
+                  <p><strong>Common misconception:</strong> ${esc(section.misconception)}</p>
+                  <p class="muted"><strong>Where this pays off:</strong> ${esc(section.paysOffAt)}</p>
+                  <h3>Check your understanding</h3>
+                  ${section.checkQuestions
+                    .map(
+                      (q) => `<p><strong>${esc(q.question)}</strong></p>
+                        <details class="why"><summary>Answer and explanation</summary>
+                        <div class="details-body"><p><strong>${esc(q.answer)}</strong></p><p>${esc(q.explanation)}</p></div></details>`,
+                    )
+                    .join("")}
+                </div>
+              </details>`,
+            )
+            .join("")}
+          <h3>You are ready to touch kit when you can:</h3>
+          ${list(pack.theoryPhase.readyGate)}
+          <label class="gate-confirm${mine.theoryConfirmed ? " is-confirmed" : ""}">
+            <input type="checkbox" data-job-theory-confirm ${mine.theoryConfirmed ? "checked" : ""} />
+            <span class="gate-copy"><strong>${mine.theoryConfirmed ? "Theory check self-marked complete ✓" : "I worked through the theory and answered the check questions."}</strong>
+            <span>${mine.theoryConfirmed ? "Self-marked: this records your honest attempt, not an assessor pass. Your supervisor may ask you to explain any idea out loud." : "Self-marked honestly: tick only after attempting every check question. This is not an assessor pass."}</span></span>
+          </label>
+          <details class="why">
+            <summary>Supervisor override for the theory gate</summary>
+            <div class="details-body">
+              <p class="small">Only if a supervisor has checked your understanding another way. The supervisor must be named — an unnamed tick unlocks nothing.</p>
+              <div class="field-block">
+                <label for="theory-supervisor-name-${esc(pack.id)}">Supervisor name</label>
+                <input id="theory-supervisor-name-${esc(pack.id)}" type="text" data-job-supervisor-name
+                  value="${esc(mine.supervisorName)}" placeholder="Who checked your understanding?" autocomplete="off" />
+              </div>
+              <label class="gate-confirm${theoryOverrideValid ? " is-confirmed" : ""}">
+                <input type="checkbox" data-job-theory-override ${mine.theoryOverride ? "checked" : ""} />
+                <span class="gate-copy"><strong>${theoryOverrideValid ? "Theory override recorded ✓" : "My supervisor checked my understanding and agrees I may proceed."}</strong>
+                <span>${theoryOverrideValid ? `Override recorded for ${esc(mine.supervisorName.trim())}. The theory is still owed.` : "Steps stay locked until the supervisor is named above and this is ticked."}</span></span>
+              </label>
+            </div>
+          </details>
+        </article>
+      </section>
+
       <section class="phase" id="phase-before" aria-labelledby="phase-before-title">
-        <div class="phase-head"><span class="phase-num" aria-hidden="true">1</span><h2 id="phase-before-title">Before you start</h2></div>
+        <div class="phase-head"><span class="phase-num" aria-hidden="true">2</span><h2 id="phase-before-title">Before you start</h2></div>
         <p class="phase-intro">Know the finished job, check the kit, pass the safety gate. Nothing is touched before this phase.</p>
 
         <article class="card">
           <h3>The job</h3>
           <p class="small">${esc(pack.customerSituation)}</p>
+          <p class="small muted">${esc(pack.story.continuity)}</p>
+          <details class="why">
+            <summary>Time plan and what to say first</summary>
+            <div class="details-body">
+              <h3>Time plan — about ${pack.estimatedMinutes} minutes</h3>
+              <ul>${pack.timePlan.map((t) => `<li><strong>${esc(t.phase)} — ${t.minutes} min:</strong> ${esc(t.note)}</li>`).join("")}</ul>
+              <h3>Say to the customer at the start</h3>${list(pack.customerScripts.start)}
+              <p><strong>Customer goal:</strong> ${esc(pack.story.customerGoal)}</p>
+            </div>
+          </details>
           <ul class="outcome-list">${pack.outcomeSummary.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>
           <details class="why">
             <summary>Finished result, scope and limits</summary>
@@ -849,9 +994,18 @@ export function renderJobPack(
             <summary>Kit list — ${pack.tools.length} tools, ${pack.materials.length} materials</summary>
             <div class="details-body">
           <ul class="kit-list">
-            ${pack.tools.map((tool) => `<li><strong>${esc(tool.name)}</strong> — ${esc(tool.purpose)}${tool.alternatives.length ? `<br /><span class="muted">If you do not have one:</span> ${tool.alternatives.map(esc).join("; ")}` : ""}</li>`).join("")}
-            ${pack.materials.map((material) => `<li><strong>${esc(material.name)}</strong> — ${esc(material.specification)}<br /><span class="muted">${esc(material.notes)}</span>${material.alternatives.length ? `<br /><span class="muted">Alternatives:</span> ${material.alternatives.map(esc).join("; ")}` : ""}</li>`).join("")}
+            ${pack.tools.map((tool) => `<li><strong>${esc(tool.name)}</strong> — ${esc(tool.purpose)}${tool.alternatives.length ? `<br /><span class="muted">Alternatives:</span> ${tool.alternatives.map(esc).join("; ")}` : ""}<br /><span class="muted">Missing or damaged:</span> ${esc(tool.ifMissing)}</li>`).join("")}
+            ${pack.materials.map((material) => `<li><strong>${esc(material.name)}</strong> — ${esc(material.specification)}<br /><span class="muted">${esc(material.notes)}</span>${material.alternatives.length ? `<br /><span class="muted">Alternatives:</span> ${material.alternatives.map(esc).join("; ")}` : ""}<br /><span class="muted">Missing or damaged:</span> ${esc(material.ifMissing)}</li>`).join("")}
           </ul>
+            </div>
+          </details>
+          <details class="why">
+            <summary>Shared-kit check-out, check-in and record sheet</summary>
+            <div class="details-body">
+              <h3>Check the kit out</h3>${list(pack.kitCheck.checkOut)}
+              <h3>Check the kit back in</h3>${list(pack.kitCheck.checkIn)}
+              <h3>Record sheet — fill in every field</h3>
+              <ul>${pack.recordSheet.map((r) => `<li><strong>${esc(r.field)}:</strong> e.g. ${esc(r.example)} <span class="muted">(${esc(r.why)})</span></li>`).join("")}</ul>
             </div>
           </details>
           ${guidesHtml(pack)}
@@ -892,24 +1046,27 @@ export function renderJobPack(
       </section>
 
       <section class="phase" id="phase-do" aria-labelledby="phase-do-title">
-        <div class="phase-head"><span class="phase-num" aria-hidden="true">2</span><h2 id="phase-do-title">Do the job</h2></div>
+        <div class="phase-head"><span class="phase-num" aria-hidden="true">3</span><h2 id="phase-do-title">Do the job</h2></div>
         <p class="phase-intro">One step at a time, in order. Ticks are my checklist, not evidence — the readings in “Prove it” are the evidence.</p>
         ${
           stepsLocked
-            ? `<p class="stop-box"><strong>Steps locked:</strong> ${prereqLocked ? "finish the prerequisite job, or record a named supervisor override above" : "confirm the safety gate above"}.</p>`
+            ? `<p class="stop-box"><strong>Steps locked:</strong> ${prereqLocked ? "finish the prerequisite job, or record a named supervisor override above" : !theoryDone ? "complete the Understand first theory check above — theory before touch" : "confirm the safety gate above"}.</p>`
             : ""
         }
         ${stepsHtml}
       </section>
 
       <section class="phase" id="phase-prove" aria-labelledby="phase-prove-title">
-        <div class="phase-head"><span class="phase-num" aria-hidden="true">3</span><h2 id="phase-prove-title">Prove it</h2></div>
+        <div class="phase-head"><span class="phase-num" aria-hidden="true">4</span><h2 id="phase-prove-title">Prove it</h2></div>
         <p class="phase-intro">Record what you actually measured. A reading unlocks when you reach its step.</p>
         ${checkpointsHtml}
+        <h3>Fault-finding practice</h3>
+        <p class="small">Work each fault in the safe test order. Measure first, guess last.</p>
+        ${faultScenariosHtml(pack)}
       </section>
 
       <section class="phase" id="phase-handover" aria-labelledby="phase-handover-title">
-        <div class="phase-head"><span class="phase-num" aria-hidden="true">4</span><h2 id="phase-handover-title">Hand over</h2></div>
+        <div class="phase-head"><span class="phase-num" aria-hidden="true">5</span><h2 id="phase-handover-title">Hand over</h2></div>
         <p class="phase-intro">Evidence and sign-off. Target evidence level: <strong>${esc(SIGN_OFF_LABELS[pack.signOff.level])}</strong> (target, not yet achieved).</p>
         <article class="card">
           <p class="small">${esc(pack.signOff.statement)}</p>
@@ -920,6 +1077,15 @@ export function renderJobPack(
                 ? `Assessed by <strong>${esc(mine.assessor.name.trim())}</strong>${mine.assessor.date ? `, ${esc(mine.assessor.date)}` : ""}: <strong>not yet</strong>. This is not a sign-off — agree what to practise and be assessed again.`
                 : "Not signed off: no assessor pass recorded yet. Ticking boxes does not make this supervised."
           }</p>
+          <details class="why">
+            <summary>What to say: fault found, handover, escalation</summary>
+            <div class="details-body">
+              <h3>When you find a fault</h3>${list(pack.customerScripts.faultFound)}
+              <h3>At handover</h3>${list(pack.customerScripts.handover)}
+              <p><strong>Handover goal:</strong> ${esc(pack.story.handoverGoal)}</p>
+              <h3>When you must escalate or refuse</h3>${list(pack.customerScripts.escalate)}
+            </div>
+          </details>
           <h3>Evidence to capture</h3>
           ${
             evidenceLocked
@@ -954,12 +1120,10 @@ export function renderJobPack(
 
       <div data-job-appendix>
         <details class="appendix">
-          <summary>Reference appendix — mistakes, ideas, glossary</summary>
+          <summary>Reference appendix — mistakes and glossary</summary>
           <div class="details-body">
             <h3>Mistakes that cause failures</h3>
             <ul>${pack.commonMistakes.map((m) => `<li><strong>${esc(m.mistake)}</strong> ${esc(m.whyItMatters)}<br /><span class="muted">Do instead:</span> ${esc(m.doInstead)}</li>`).join("")}</ul>
-            <h3>The ideas behind this job</h3>
-            ${pack.theory.map((item) => `<h3>${esc(item.title)}</h3><p>${esc(item.plainEnglish)}</p><p class="muted">Why it matters now: ${esc(item.whyItMattersNow)}</p>`).join("")}
             <h3>Glossary</h3>
             <ul>${pack.glossary.map((g) => `<li><strong>${esc(g.term)}:</strong> ${esc(g.plainMeaning)} <span class="muted">${esc(g.localLanguageNote)}</span></li>`).join("")}</ul>
             <h3>After this job you can</h3>
@@ -975,6 +1139,8 @@ export function renderJobPack(
             ${list(pack.offlineNotes)}
             <h3>Review status</h3>
             <p>${esc(pack.review.note)}</p>
+            <p><strong>A practitioner must confirm on real kit:</strong></p>
+            ${list(pack.review.confirmItems)}
           </div>
         </details>
       </div>
@@ -1002,15 +1168,26 @@ export function renderJobPack(
     update((entry) => { entry.safetyConfirmed = input.checked; });
     rerender("[data-job-safety-confirm]");
   });
+  container.querySelector<HTMLInputElement>("[data-job-theory-confirm]")?.addEventListener("change", (event) => {
+    const input = event.target as HTMLInputElement;
+    update((entry) => { entry.theoryConfirmed = input.checked; });
+    rerender("[data-job-theory-confirm]");
+  });
+  container.querySelector<HTMLInputElement>("[data-job-theory-override]")?.addEventListener("change", (event) => {
+    const input = event.target as HTMLInputElement;
+    update((entry) => { entry.theoryOverride = input.checked; });
+    rerender("[data-job-theory-override]");
+  });
   container.querySelector<HTMLInputElement>("[data-job-prereq-override]")?.addEventListener("change", (event) => {
     const input = event.target as HTMLInputElement;
     update((entry) => { entry.prerequisiteOverride = input.checked; });
     rerender("[data-job-prereq-override]");
   });
-  container.querySelector<HTMLInputElement>("[data-job-supervisor-name]")?.addEventListener("change", (event) => {
-    const input = event.target as HTMLInputElement;
-    update((entry) => { entry.supervisorName = input.value; });
-    rerender("[data-job-supervisor-name]");
+  container.querySelectorAll<HTMLInputElement>("[data-job-supervisor-name]").forEach((nameInput) => {
+    nameInput.addEventListener("change", () => {
+      update((entry) => { entry.supervisorName = nameInput.value; });
+      rerender("[data-job-supervisor-name]");
+    });
   });
   container.querySelectorAll<HTMLInputElement>("[data-job-tick]").forEach((input) => {
     input.addEventListener("change", () => {

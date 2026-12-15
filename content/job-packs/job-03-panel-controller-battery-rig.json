@@ -1,10 +1,10 @@
 {
   "id": "job-03-panel-controller-battery-rig",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "sequence": 3,
   "stage": "Install a solar home system",
-  "title": "Install a panel, charge controller and battery on a practice rig",
-  "subtitle": "Match the parts from their labels, connect them in the right order, and prove the battery is charging",
+  "title": "Install P-01, C-01 and B-01 on practice rig R-01",
+  "subtitle": "Understand first. Then match P-01, C-01 and B-01 from labels, connect R-01 safely, and prove charging.",
   "pathway": "Solar Installer and Fault-Finder",
   "estimatedMinutes": 180,
   "difficulty": "beginner",
@@ -12,819 +12,1524 @@
     "job-01-multimeter-battery-checks",
     "job-02-dc-lighting"
   ],
-  "customerSituation": "A customer wants a small solar system to charge a battery during the day and run DC lights at night. Before you ever work on a roof or in someone's home, you will build the same basic system on a practice rig at ground level: one solar panel, one charge controller, one battery, and the DC lamp you wired in job 2 as a test load. There is no inverter, no AC wiring and no grid connection in this job.",
-  "finishedResult": "The panel is fixed securely to the rig frame, the controller is set for the correct battery type, and the panel, controller and battery are connected with correct polarity, proper connectors and fuse or breaker protection near the battery. You have measured the panel voltage, the battery voltage before and after connecting, seen a charging indication on the controller, and run the DC lamp from the system. You can also shut the rig down safely and leave it in a safe state.",
+  "story": {
+    "continuity": "Mrs Ncube's lights dim early. Job 1 checked B-01. Job 2 wired L1, L2, S1 and F1. Job 3 builds rig R-01 with P-01 and C-01 to charge B-01.",
+    "customerGoal": "Mrs Ncube wants lights that last through the evening. She needs honest evidence, not a guess or a promise.",
+    "handoverGoal": "Show what R-01 proved, what it cannot prove, and what must happen next. Refuse roof, AC and grid work outside this job."
+  },
+  "customerSituation": "Mrs Ncube says her lights dim early in the evening. In job 1 you checked battery B-01. In job 2 you wired lamps L1 and L2. Now you must learn whether charging can keep up. You will build practice rig R-01 at ground level. Panel P-01 and controller C-01 will charge B-01. Lamp L1 will test the load. This is not work on Mrs Ncube's roof or house wiring.",
+  "finishedResult": "P-01 is fixed firmly on R-01. C-01 is set for B-01's battery type. Fuse F1 protects the battery cable near B-01. You have proved polarity, panel voltage and charging by measurement. L1 runs from the C-01 load terminals through switch S1. You can shut R-01 down safely and explain every reading. You can also say what the rig test cannot prove about her home.",
   "outcomeSummary": [
-    "Panel, controller and battery matched from their labels as a set",
-    "Connected in the manual's order, fuse/breaker fitted, polarity proved",
-    "Charging proved by indication and battery voltage; DC lamp run",
-    "Rig shut down safely, results recorded and explained"
+    "Theory explained before any kit is touched",
+    "P-01, C-01 and B-01 matched from labels, or work stopped",
+    "R-01 connected in the manual order, with F1 fitted",
+    "Charging proved by indication and voltage readings",
+    "L1 tested, results recorded, rig shut down safely"
+  ],
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 45,
+      "note": "Theory phase only. Explain each idea back. Touch no kit yet."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 25,
+      "note": "Read labels and manuals. Match the set. Check kit and safety gate."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 65,
+      "note": "Mount P-01. Prepare cables. Connect R-01 in the manual order."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 30,
+      "note": "Measure charging. Test L1. Work through any fault safely."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 15,
+      "note": "Record results. Explain limits. Shut down and check kit back in."
+    }
   ],
   "guideRequirements": {
     "sizing": true,
     "matching": true
   },
   "canDoAfter": [
-    "Read a solar panel label and find Voc, Isc, Vmp, Imp and the maximum system voltage, and explain in plain words what each one means",
-    "Read a charge controller label and manual and find the battery voltage, maximum PV voltage, maximum PV or charging current, and the battery type setting",
-    "Check that a panel, controller and battery match as a set, and stop and ask when they do not match or when you are unsure",
-    "Mount a panel securely on a ground-level practice frame and explain why shade and a loose fixing matter",
-    "Connect battery, controller and panel in the order the controller manual requires, checking polarity before every connection",
-    "Fit fuse or breaker protection near the battery and route cables so they are protected and not a trip or damage risk",
-    "Commission the rig with measurements: panel open-circuit voltage, battery voltage before and after, charging indication, and a DC lamp load test",
-    "Follow simple fault branches for no charging light, battery voltage not rising, a controller error, reversed polarity and a hot connection",
-    "Shut the rig down safely, leave it safe, and state clearly what this job does not qualify you to do"
+    "Explain panel, controller, battery and energy ideas before touching kit",
+    "Read P-01, C-01 and B-01 labels and match them, or stop",
+    "Mount P-01 securely on ground-level rig R-01",
+    "Connect in manual order, proving polarity before F1 is fitted",
+    "Commission by measurement and test L1 through S1",
+    "Diagnose common faults with safe test order",
+    "Shut down safely, record evidence and state scope limits"
   ],
+  "theoryPhase": {
+    "title": "Understand first: theory before touch",
+    "intro": "Do not touch P-01, C-01, B-01 or cables yet. Learn only theory that changes a decision in this job. Explain each idea back in your own words. Optional depth belongs in the reference courses, not here. Your supervisor must pass the ready gate before kit work.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "How a panel behaves: Voc, Vmp, Isc and Imp",
+        "concept": "Voc is open-circuit voltage. It is panel voltage with nothing connected. Vmp and Imp are voltage and current at maximum power. Isc is short-circuit current on the label. It is never a test you perform. A panel is live in light. It has no off switch.",
+        "example": "Example P-01 label: Voc 24.0 V, Vmp 18.0 V, Imp 2.8 A, Isc 3.0 A. Maximum power is about 18.0 x 2.8 = 50.4 W. C-01 must withstand Voc, not just Vmp.",
+        "misconception": "Wrong idea: Vmp is the highest voltage C-01 will see. In cold bright light, Voc is higher and decides safety.",
+        "checkQuestions": [
+          {
+            "question": "P-01 is covered, then uncovered with leads disconnected. What changes?",
+            "answer": "Voc appears across the leads in light.",
+            "explanation": "Light makes the panel a source. Covering cuts output greatly. It does not prove zero volts."
+          },
+          {
+            "question": "A learner wants to short P-01 leads to prove Isc. What do you say?",
+            "answer": "Stop. Never short panel leads as a test here.",
+            "explanation": "Isc is a label value for matching. Shorting risks damage and teaches a dangerous habit."
+          }
+        ],
+        "paysOffAt": "You need this at step s2 and checkpoint c1 when you match P-01 to C-01, and at s12 when you measure Voc."
+      },
+      {
+        "id": "t2",
+        "title": "Irradiance and temperature change the readings",
+        "concept": "Irradiance means light strength on the panel. Less light cuts panel current strongly. Shade can cut output far more than its area suggests. Heat lowers panel voltage. Cold raises Voc. So a warm afternoon reading is not the worst case.",
+        "example": "Example: half light gives roughly half current, about 1.4 A from 2.8 A. Cold example: Voc 24.0 V rises to 25.8 V at 0 °C. That sum is in the decision guide.",
+        "misconception": "Wrong idea: a low midday reading always means P-01 is faulty. Shade, dirt, cloud and heat must be ruled out first.",
+        "checkQuestions": [
+          {
+            "question": "L1 dims early after a cloudy day. Is B-01 proved faulty?",
+            "answer": "No. Low charge input can explain it.",
+            "explanation": "Less light means less current and less energy stored. Check conditions before blaming B-01."
+          },
+          {
+            "question": "P-01 reads below label Voc on a hot afternoon. Must it be faulty?",
+            "answer": "No. Heat lowers voltage.",
+            "explanation": "Compare readings with light and temperature noted. Judge P-01 only in fair conditions."
+          }
+        ],
+        "paysOffAt": "You need this at checkpoint c4 and fault f3 when a low reading may be shade, dirt or heat, not a faulty P-01."
+      },
+      {
+        "id": "t3",
+        "title": "Battery charging stages and chemistry limits",
+        "concept": "Charging is controlled, not just connected. In bulk, C-01 pushes available charge current. In absorption, voltage is held while current falls. In float, a lower holding level may follow. Exact stages depend on chemistry and manual. Overcharge can heat and damage B-01. Repeated undercharge also harms it.",
+        "example": "Example: C-01 is set from B-01's label type. If B-01 has a BMS, both manuals must agree. If either manual is silent or conflicts, stop. The manual and BMS win over this pack.",
+        "misconception": "Wrong idea: a higher charging voltage always charges better. Wrong settings can overcharge B-01 and shorten its life.",
+        "checkQuestions": [
+          {
+            "question": "C-01 offers a setting near B-01's type, but not equal. Use it?",
+            "answer": "No. Stop and ask the supervisor.",
+            "explanation": "Nearest is not correct. Chemistry limits come from B-01 and C-01 manuals."
+          },
+          {
+            "question": "B-01 voltage rises while charging. Is it full?",
+            "answer": "Not proved. Voltage alone does not prove full.",
+            "explanation": "Charging raises voltage. Stage, current, time and manual guidance give the fuller picture."
+          }
+        ],
+        "paysOffAt": "You need this at step s9 and checkpoint c3 when you set C-01 for B-01, and at fault f2 if the setting is wrong."
+      },
+      {
+        "id": "t4",
+        "title": "What C-01 does: PWM versus MPPT",
+        "concept": "C-01 controls charging and protects B-01. PWM effectively connects P-01 to B-01 in pulses. It pulls panel voltage near battery voltage. MPPT converts higher panel voltage down. It can turn spare voltage into more charge current. Both types still have hard voltage and current limits.",
+        "example": "Example: P-01 at 18.0 V and 2.8 A makes 50.4 W. PWM near 13.0 V gives about 13.0 x 2.8 = 36.4 W. MPPT could give about 50.4 / 13.0 = 3.9 A before losses. Real results are lower.",
+        "misconception": "Wrong idea: MPPT makes any panel safe. Corrected Voc above the limit can still destroy C-01.",
+        "checkQuestions": [
+          {
+            "question": "PWM set passes Voc margin, but Vmp suits a higher battery voltage. Go?",
+            "answer": "No-go until the supervisor changes the set.",
+            "explanation": "PWM needs Vmp suited to B-01 voltage. Voc margin alone is not enough."
+          },
+          {
+            "question": "MPPT display shows charging. Does that prove matching was safe?",
+            "answer": "No. Matching is proved from labels before connection.",
+            "explanation": "A working display cannot prove cold Voc stayed below the limit."
+          }
+        ],
+        "paysOffAt": "You need this at step s5 and checkpoint c1 when PWM and MPPT matching rules decide go or no-go."
+      },
+      {
+        "id": "t5",
+        "title": "Energy balance: watt-hours in versus out",
+        "concept": "Watts show rate. Watt-hours show energy over time. Energy in depends on panel watts and useful sun hours. Energy out depends on load watts and hours used. Losses occur in C-01, cables and B-01. Any loss figure here is an estimate, not a promise.",
+        "example": "Example day: P-01 about 50 W for 5 peak sun hours gives 250 Wh. At an estimated 70% delivered, that is 175 Wh. L1 and L2 at 10 W each for 6 hours use 120 Wh. Margin is 55 Wh.",
+        "misconception": "Wrong idea: panel watts alone tell Mrs Ncube how long lights last. Hours of sun, hours of use and losses decide that.",
+        "checkQuestions": [
+          {
+            "question": "Cloud cuts useful sun to 2 hours. What happens to the example?",
+            "answer": "Input falls to about 70 Wh delivered. Lights need 120 Wh.",
+            "explanation": "250 Wh becomes 100 Wh before losses. Estimated delivered energy is 70 Wh. Shortfall is 50 Wh, so lights dim early."
+          },
+          {
+            "question": "L1 and L2 run one extra hour. How much more energy is used?",
+            "answer": "20 Wh more.",
+            "explanation": "Together they use 20 W. One hour at 20 W is 20 Wh."
+          }
+        ],
+        "paysOffAt": "You need this at step s17 when you explain Mrs Ncube's dim lights without promising more than R-01 proved."
+      },
+      {
+        "id": "t6",
+        "title": "Connection order and fuse F1 near B-01",
+        "concept": "Many controllers wake up from the battery. Some detect battery voltage at first connection. So order matters, and the C-01 manual wins. F1 sits near B-01 for a reason. B-01 can drive a huge fault current into a short. F1 must open before cable overheats.",
+        "example": "Example: P-01 Isc is only 3.0 A. A B-01 short is far more dangerous. That is why F1 protects the battery cable, close to B-01. Its rating is chosen, never guessed.",
+        "misconception": "Wrong idea: a bigger fuse stops nuisance blowing. It may let cable melt before protection opens.",
+        "checkQuestions": [
+          {
+            "question": "Manual order differs from this pack. Which order do you follow?",
+            "answer": "The C-01 manual order.",
+            "explanation": "Terminal layout, settings and order vary by model. Manual order wins."
+          },
+          {
+            "question": "F1 blows twice. Fit a bigger F1?",
+            "answer": "No. Stop and find the fault.",
+            "explanation": "Repeated operation signals a fault or wrong rating. Bigger protection can create a fire risk."
+          }
+        ],
+        "paysOffAt": "You need this at steps s10, s11 and s18 when order and F1 keep C-01 and cables safe."
+      },
+      {
+        "id": "t7",
+        "title": "Earthing, bonding and scope limits",
+        "concept": "Earthing connects exposed metal to earth for fault safety. Bonding joins metal parts so they stay at one potential. Design depends on manuals, site and system type. This pack does not teach or authorise earthing design. Follow the supervisor's R-01 design exactly. Never improvise a bond.",
+        "example": "Example: if C-01 or P-01 manuals require an earth terminal link, the supervisor designs it. If documents are silent, ask before connecting. Silence is not permission to invent one.",
+        "misconception": "Wrong idea: rig success qualifies you for roofs and house wiring. It does not. Roof, AC and grid work stay outside this job.",
+        "checkQuestions": [
+          {
+            "question": "No earth instruction is found for R-01. Invent a bond?",
+            "answer": "No. Stop and ask the supervisor.",
+            "explanation": "Earthing is designed, not guessed. Wrong bonding can create new hazards."
+          },
+          {
+            "question": "Mrs Ncube asks you to move P-01 onto her roof. What do you say?",
+            "answer": "Refuse that scope and escalate.",
+            "explanation": "This job proves rig skills only. Roof work needs separate training, design and supervision."
+          }
+        ],
+        "paysOffAt": "You need this at step s1 and fault f1 when scope, earthing or bonding questions mean stop and escalate."
+      }
+    ],
+    "readyGate": [
+      "Explain Voc, Vmp, Imp and Isc using P-01 example numbers.",
+      "Explain why cold raises Voc and shade cuts current.",
+      "Explain bulk, absorption and float without inventing voltages.",
+      "Explain PWM versus MPPT using the 50.4 W example.",
+      "Explain the watt-hour day that makes lights dim early.",
+      "Explain manual order, F1 position, and earthing scope limits."
+    ]
+  },
+  "customerScripts": {
+    "start": [
+      "Mrs Ncube, today we test charging on rig R-01, not on your roof.",
+      "Jobs 1 and 2 checked B-01 and wired L1 and L2.",
+      "Now P-01 and C-01 must prove they can charge B-01.",
+      "I will not do roof, AC or grid work in this job."
+    ],
+    "faultFound": [
+      "I found a fault, so I have stopped and made R-01 safe.",
+      "This test cannot yet prove why your lights dim early.",
+      "I will show you the reading and the next safe test.",
+      "I cannot prove the whole system is healthy from this one test. I will show you what I measured and what it does not prove."
+    ],
+    "handover": [
+      "R-01 charged B-01 and ran L1 under today's conditions.",
+      "That does not prove your home system will last every evening.",
+      "Shade, battery health and daily use still change the result.",
+      "The record sheet shows what we measured and what remains unknown."
+    ],
+    "escalate": [
+      "This fault is outside what I can prove or fix safely here.",
+      "I will not guess, bypass protection, or work on the roof.",
+      "I also will not touch AC or grid wiring.",
+      "A supervisor must decide the next step with you."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "P-01 label: Voc, Vmp, Imp, Isc",
+      "example": "Voc 24.0 V; Vmp 18.0 V; Imp 2.8 A; Isc 3.0 A",
+      "why": "These values decide matching. Your real label may differ."
+    },
+    {
+      "field": "C-01 type and limits",
+      "example": "MPPT; maximum PV voltage 30 V; charge limit from manual",
+      "why": "PWM and MPPT use different matching checks."
+    },
+    {
+      "field": "Temperature-corrected Voc and margin",
+      "example": "25.8 V corrected; margin is 30 - 25.8 = 4.2 V",
+      "why": "Cold mornings raise Voc. The margin proves voltage headroom."
+    },
+    {
+      "field": "B-01 label and C-01 setting",
+      "example": "B-01 type copied from label; C-01 set to match",
+      "why": "Wrong type can overcharge or undercharge B-01."
+    },
+    {
+      "field": "B-01 voltage before and while charging",
+      "example": "Before: write meter value. Charging: value, time, light",
+      "why": "One reading alone proves little. Conditions give it meaning."
+    },
+    {
+      "field": "P-01 measured Voc and polarity",
+      "example": "Meter value, red lead on marked positive, light noted",
+      "why": "This proves P-01 is alive and leads are marked correctly."
+    },
+    {
+      "field": "F1 rating, position and cable sizes",
+      "example": "F1 near B-01; rating and cable size from manual",
+      "why": "Protection must suit the smallest cable it protects."
+    },
+    {
+      "field": "L1 load test and final state",
+      "example": "L1 on and off through S1; R-01 shut down safe",
+      "why": "This proves the load path and a deliberate safe finish."
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "P-01 label readable; cover present; frame fixings complete for R-01.",
+      "C-01 label and manual present; type and limits readable.",
+      "B-01 label readable; case and terminals undamaged.",
+      "F1, holder, cables, connectors and crimp tool match the plan.",
+      "L1, S1, multimeter, leads, notebook and torch checked working."
+    ],
+    "checkIn": [
+      "R-01 shut down in manual order; loose ends insulated and secured.",
+      "P-01 covered or left exactly as the supervisor agreed.",
+      "F1 state recorded: fitted, removed, or breaker left open.",
+      "Tools counted back; damaged leads or connectors reported.",
+      "Record sheet complete, including faults and unknown items."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Matching go or no-go: P-01, C-01 and B-01",
+    "intro": "Decide from labels and manuals, never from size or hope. One failed row means no-go. Unknown also means no-go.",
+    "rows": [
+      {
+        "condition": "C-01 type is not stated as PWM or MPPT",
+        "decision": "No-go. Stop until the exact manual is found.",
+        "evidence": "C-01 model, type and manual recorded."
+      },
+      {
+        "condition": "Temperature-corrected Voc leaves too little margin",
+        "decision": "No-go. Change P-01 or C-01. Supervisor decides.",
+        "evidence": "Label Voc, coefficient, lowest expected temperature, corrected Voc, limit, margin."
+      },
+      {
+        "condition": "C-01 is PWM and P-01 Vmp does not suit B-01 voltage",
+        "decision": "No-go, even if Voc margin passes.",
+        "evidence": "Vmp, B-01 voltage and manual requirement recorded."
+      },
+      {
+        "condition": "C-01 is MPPT and Vmp sits outside its input range",
+        "decision": "No-go. Do not connect to test it.",
+        "evidence": "Vmp range check against the manual range."
+      },
+      {
+        "condition": "P-01 Isc or Imp exceeds a named C-01 current limit",
+        "decision": "No-go. PV current and charge current are separate limits.",
+        "evidence": "Each limit copied with its exact manual name."
+      },
+      {
+        "condition": "C-01 charge current exceeds B-01 maker's limit",
+        "decision": "No-go, unless both manuals allow a lower set limit.",
+        "evidence": "B-01 maximum charge current and C-01 setting recorded."
+      },
+      {
+        "condition": "B-01 type is missing from C-01 manual settings",
+        "decision": "No-go. Do not choose the nearest setting.",
+        "evidence": "B-01 label type beside C-01 setting names."
+      },
+      {
+        "condition": "L1 current or voltage range exceeds load-terminal rating",
+        "decision": "No-go for L1 on load terminals.",
+        "evidence": "L1 amps and range beside load rating."
+      }
+    ],
+    "workedExample": [
+      "Example only. P-01 label Voc is 24.0 V at 25 °C.",
+      "Its Voc coefficient is -0.30%/°C. Lowest expected temperature is 0 °C.",
+      "Cooling is 25 - 0 = 25 °C. Rise is 25 x 0.30% = 7.5%.",
+      "Temperature-corrected Voc is 24.0 x 1.075 = 25.8 V.",
+      "Against a 30 V limit, margin is 30 - 25.8 = 4.2 V. Go on voltage.",
+      "Against a 26 V limit, margin is 26 - 25.8 = 0.2 V. Stop.",
+      "Charge check: C-01 at 20 A into a B-01 limited to 15 A is no-go.",
+      "That set needs a manual-approved limit at or below 15 A."
+    ],
+    "yourTurn": {
+      "question": "P-01 label Voc is 20.0 V. Coefficient is -0.35%/°C. Lowest expected temperature is 5 °C. C-01 limit is 25 V. Go or stop on voltage?",
+      "answer": "Cooling is 25 - 5 = 20 °C. Rise is 20 x 0.35% = 7.0%. Corrected Voc is 20.0 x 1.07 = 21.4 V. Margin is 25 - 21.4 = 3.6 V. Go on voltage only. Every other row must still pass."
+    }
+  },
   "tools": [
     {
       "alternatives": [
-        "Another working multimeter you have already practised with in job 1; do not use a meter with damaged leads"
+        "Another meter you practised with in job 1."
       ],
-      "name": "Digital multimeter with DC voltage setting",
-      "purpose": "Measure panel open-circuit voltage, battery voltage, and check polarity before connections, as in job 1"
+      "name": "Digital multimeter, DC volts",
+      "purpose": "Measure Voc, B-01 voltage and polarity.",
+      "ifMissing": "Stop. Borrow a checked meter. Never guess voltage or polarity."
     },
     {
       "alternatives": [
-        "The correct size of spanner or socket for the frame bolts, if the rig uses bolts instead of screws"
+        "Correct spanner or socket for frame bolts."
       ],
-      "name": "Screwdrivers to fit the controller and frame fixings",
-      "purpose": "Tighten controller terminals and frame bolts or screws without damaging them"
+      "name": "Screwdrivers for C-01 and R-01 fixings",
+      "purpose": "Tighten terminals and frame screws without damage.",
+      "ifMissing": "Stop. Wrong drivers strip screws and loosen joints."
     },
     {
       "alternatives": [
-        "An adjustable spanner that fits well and does not slip; stop if it slips or rounds the nut"
+        "Well-fitting adjustable spanner that does not slip."
       ],
-      "name": "Spanner or socket set for battery terminals and frame fixings",
-      "purpose": "Tighten battery terminal clamps and panel mounting fixings firmly and evenly"
+      "name": "Spanner or socket set",
+      "purpose": "Tighten B-01 clamps and P-01 fixings evenly.",
+      "ifMissing": "Stop if tools slip or round nuts. Get correct size."
     },
     {
       "alternatives": [
-        "A sharp knife used carefully by a supervisor is a poor substitute; proper strippers are strongly preferred"
+        "Pre-made leads checked by supervisor."
       ],
       "name": "Wire strippers and cutters",
-      "purpose": "Cut cable to length and strip insulation cleanly without nicking the copper strands"
+      "purpose": "Cut and strip cable without nicking strands.",
+      "ifMissing": "Stop. Do not strip with teeth, fire or guesswork."
     },
     {
       "alternatives": [
-        "Pre-made cables with factory-fitted connectors of the correct type, checked by your supervisor"
+        "Factory-fitted leads of correct type."
       ],
-      "name": "Crimping tool matched to the connectors being used",
-      "purpose": "Make firm, lasting crimped connections on cable ends and connectors"
+      "name": "Crimping tool matched to connectors",
+      "purpose": "Make firm, lasting crimped joints.",
+      "ifMissing": "Stop. Twisted joints are not an alternative."
     },
     {
       "alternatives": [
-        "Working with the panel fully shaded and facing away from direct sun, if your supervisor agrees the light is low enough"
+        "Full shade, only if supervisor agrees light is low."
       ],
-      "name": "Opaque cover for the panel, such as a thick blanket or board",
-      "purpose": "Cover the panel while wiring so it produces little or no power and its leads are safer to handle"
+      "name": "Opaque cover for P-01",
+      "purpose": "Cut panel output while wiring.",
+      "ifMissing": "Stop wiring. P-01 leads stay live in daylight."
     },
     {
       "alternatives": [
-        "A printed record sheet for this job pack"
+        "Printed record sheet for this pack."
       ],
-      "name": "Notebook and pen, or the offline job record on your phone",
-      "purpose": "Write down label values, measurements, settings and faults so you can compare readings and show your evidence"
+      "name": "Notebook, pen or offline record",
+      "purpose": "Record labels, readings, settings and faults.",
+      "ifMissing": "Stop and find paper. Memory is not evidence."
     },
     {
       "alternatives": [
-        "A phone torch, if it does not distract you from holding test leads safely"
+        "Phone torch, held without spoiling lead control."
       ],
       "name": "Torch",
-      "purpose": "Read labels and terminal markings clearly and inspect connections in shade or inside an enclosure"
+      "purpose": "Read labels and terminals in shade.",
+      "ifMissing": "Stop if labels cannot be read clearly."
     }
   ],
   "materials": [
     {
       "alternatives": [
-        "A different rig panel with a readable label that your supervisor has checked against the same controller and battery"
+        "Another labelled panel, matched as a set."
       ],
-      "name": "Solar panel for the practice rig",
-      "notes": "Treat the panel as live whenever light falls on it. There is no switch on a panel to turn it off.",
-      "specification": "One panel whose label you can read clearly. Its Voc, Isc, Vmp and Imp must be within the limits stated on the controller label or in the controller manual, and its maximum system voltage must not be exceeded by the way it is used on this rig. If you cannot read the label, do not use the panel for this job."
+      "name": "Panel P-01 for rig R-01",
+      "notes": "Live in light. No off switch.",
+      "specification": "Readable label: Voc, Isc, Vmp, Imp, maximum system voltage. Values must pass decision guide.",
+      "ifMissing": "Stop. Unlabelled P-01 cannot be matched safely."
     },
     {
       "alternatives": [
-        "A different rig controller with a readable label and manual that your supervisor has checked against the same panel and battery"
+        "Another controller with readable manual, rematched fully."
       ],
-      "name": "Charge controller",
-      "notes": "The controller manual wins over any general advice in this pack, including connection order and settings.",
-      "specification": "A controller whose label or manual states the battery voltage it is made for, its maximum PV input voltage, its maximum PV or charging current, and how to set the battery type. Those limits must suit the panel and battery on the rig."
+      "name": "Controller C-01 with manual",
+      "notes": "Manual wins over this pack.",
+      "specification": "Label and manual state type, battery voltage, PV limits, currents and setting method.",
+      "ifMissing": "Stop. Unknown C-01 limits mean no connection."
     },
     {
       "alternatives": [
-        "A different rig battery of the type and voltage the controller manual allows, checked by your supervisor"
+        "Another battery allowed by C-01 manual."
       ],
-      "name": "Battery for the practice rig",
-      "notes": "A battery can deliver a very large current if shorted, even when its voltage looks low. Handle it as a serious energy source, not as a harmless box.",
-      "specification": "One battery whose label states its voltage, capacity and type, and whose voltage matches the controller setting. The case, terminals and cables must be undamaged, with no leaks, swelling or heavy corrosion."
+      "name": "Battery B-01 for rig R-01",
+      "notes": "Short-circuit current can be huge.",
+      "specification": "Label states voltage, capacity and type. Case and terminals undamaged.",
+      "ifMissing": "Stop. Do not substitute an unknown battery."
     },
     {
       "alternatives": [
-        "A supervisor-built timber or steel practice frame of similar stability, fixed so it cannot tip or slide"
+        "Supervisor-built stable frame, fixed against tipping."
       ],
-      "name": "Practice rig frame or mounting structure",
-      "notes": "This is a practice rig only. It does not teach roof mounting, roof fixings or working at height.",
-      "specification": "A stable ground-level frame that holds the panel firmly at a tilt, with fixings that clamp the panel frame without bending it or pressing on the glass."
+      "name": "Rig frame R-01",
+      "notes": "Practice rig only. No roof skills taught.",
+      "specification": "Stable ground frame. Fixings clamp P-01 frame without bending it.",
+      "ifMissing": "Stop. A loose frame can drop P-01."
     },
     {
       "alternatives": [
-        "Pre-made DC leads of the correct size and length, with factory-fitted connectors, checked by your supervisor"
+        "Pre-made leads of correct size and connectors."
       ],
-      "name": "DC cables for panel to controller, controller to battery, and load",
-      "notes": "Do not use thin, damaged or unknown cable because it happens to be available. Undersized cable wastes power as heat and can become a fire risk.",
-      "specification": "Cable of a size and type your supervisor confirms is suitable for the current and length of each run, with insulation in good condition. Longer runs and higher currents need thicker cable; if you are unsure about size, stop and ask rather than guessing."
+      "name": "DC cables: panel, battery and load runs",
+      "notes": "Thin or unknown cable wastes power and heats.",
+      "specification": "Size and rating confirmed for current and length. Insulation sound.",
+      "ifMissing": "Stop. Undersized cable is a fire risk."
     },
     {
       "alternatives": [
-        "The alternative form of protection, fuse instead of breaker or breaker instead of fuse, only if the manual or supervisor approves it for this rig"
+        "Breaker only if manual or supervisor approves."
       ],
-      "name": "Fuse or DC breaker and holder for battery protection",
-      "notes": "Do not guess a fuse rating, do not fit a bigger fuse to stop it blowing, and never bridge a fuse with wire. If protection operates, find the fault first.",
-      "specification": "Protection of a rating and type chosen from the controller manual, battery guidance or your supervisor's instruction for this rig, fitted in the battery lead close to the battery as the manual or supervisor directs."
+      "name": "Fuse F1 and holder, near B-01",
+      "notes": "Never bridge F1 or fit bigger to stop blowing.",
+      "specification": "Rating and type from manual or supervisor. DC voltage and interrupt ratings stated.",
+      "ifMissing": "Stop. No protection means no connection."
     },
     {
       "alternatives": [
-        "Factory-fitted panel connectors and pre-crimped battery lugs supplied for the rig"
+        "Factory-fitted connectors and pre-crimped lugs."
       ],
-      "name": "Proper connectors and cable lugs",
-      "notes": "No bare twisted wire joints, especially outdoors. Twisted joints loosen, corrode, heat up and fail.",
-      "specification": "Connectors that match the panel leads, controller terminals and battery terminals, fitted with the correct crimping tool where crimping is required, so each joint is firm and cannot pull apart by hand."
+      "name": "Connectors and cable lugs",
+      "notes": "No bare twisted joints outdoors.",
+      "specification": "Matching types, correctly crimped, firm under tug test.",
+      "ifMissing": "Stop. Improvised joints loosen, corrode and heat."
     },
     {
       "alternatives": [
-        "Another known-good DC lamp of the correct voltage supplied for the rig"
+        "Another known-good DC lamp of correct rating."
       ],
-      "name": "DC lamp test load from job 2, with its switch and cable",
-      "notes": "Use a load you already trust, so that if it does not light you can focus on the new panel, controller and battery work.",
-      "specification": "The DC lamp circuit you built and tested in job 2, of a voltage that matches the battery and controller load output if the controller has one, or connected as your supervisor directs for this rig."
+      "name": "Lamp L1, switch S1 and cable from job 2",
+      "notes": "Trusted load separates lamp faults from rig faults.",
+      "specification": "Known-good load. Amps and voltage range suit C-01 load rating.",
+      "ifMissing": "Stop load test. Do not use an unknown load."
     },
     {
       "alternatives": [
-        "Supervisor-approved clips or trunking already fitted to the rig"
+        "Supervisor-approved clips already fitted to R-01."
       ],
-      "name": "Cable ties, clips or conduit, and labels or coloured tape",
-      "notes": "Marking polarity at both ends prevents the most common and most damaging beginner mistake: reversed connections.",
-      "specification": "Fixings to support and protect cables along their route, and a clear way to mark positive and negative at both ends of each cable."
+      "name": "Cable ties, clips, labels and tape",
+      "notes": "Polarity marks prevent costly reversal.",
+      "specification": "Support cables and mark polarity at both ends.",
+      "ifMissing": "Stop and mark polarity another clear way first."
     }
   ],
   "safety": {
     "gate": [
-      "You have completed job 1 (multimeter and battery checks) and job 2 (DC lighting), and a supervisor is present or has agreed to check your work at the points marked in this pack",
-      "This is a ground-level practice rig only: no roof work, no ladder work, no inverter, no AC wiring and no connection to the grid or to house wiring",
-      "You have read the panel label, the controller label and manual, and the battery label, and your supervisor agrees the three parts match as a set before anything is connected",
-      "The panel can be covered or fully shaded while you wire, and you understand its leads must be treated as live in daylight",
-      "The battery, cables, connectors and controller show no damage, leaks, swelling, melted insulation or heavy corrosion",
-      "Fuse or breaker protection for the battery lead is available and its rating and position have been confirmed from the manual or by your supervisor",
-      "You know how to shut the rig down safely before you start, including the disconnect order in the controller manual",
-      "The work area is dry, clear of trip hazards, and free of children, animals and bystanders who could touch live parts or knock the rig"
+      "Theory ready gate passed. Jobs 1 and 2 complete. Supervisor present.",
+      "Ground-level R-01 only. No roof, ladder, inverter, AC or grid work.",
+      "Labels and C-01 manual read. Supervisor agrees set matches.",
+      "P-01 can be covered fully. Leads treated as live in daylight.",
+      "B-01, cables, connectors and C-01 show no damage.",
+      "F1 rating and position confirmed from manual or supervisor.",
+      "Shutdown order known before starting. Work area dry and clear."
     ],
     "ppe": [
-      "Safety glasses when cutting, stripping, crimping or tightening fixings, and when working near the battery",
-      "Closed shoes with firm soles, and clothing and jewellery kept away from battery terminals and moving or sharp frame edges",
-      "Gloves suitable for handling the panel frame and battery as your supervisor directs; gloves do not make live electrical work safe and never replace covering the panel and checking polarity"
+      "Safety glasses for cutting, stripping, crimping and B-01 work.",
+      "Closed shoes. Jewellery and loose clothing away from terminals.",
+      "Gloves for frame and B-01 handling, as supervisor directs."
     ],
     "stopRules": [
-      "Stop if any label or manual is missing or unreadable and you cannot confirm that the panel, controller and battery match",
-      "Stop if the panel Voc could exceed the controller maximum PV voltage, if the panel current could exceed the controller limit, or if the battery voltage or type does not match the controller setting",
-      "Stop if you are unsure of polarity at any connection; measure and check again instead of connecting and hoping",
-      "Stop if you see sparks, smell burning, hear hissing from the battery, or find any connection, cable or controller getting hot; shut down safely if you can do so without touching the hot or damaged part, and call your supervisor",
-      "Stop if a fuse blows or a breaker trips more than once; do not fit a bigger fuse or keep resetting the breaker without finding the fault",
-      "Stop if the panel is cracked, the battery is damaged or leaking, or any cable insulation is cut, melted or bare where it should not be",
-      "Stop if wind, rain or poor light makes the panel hard to control, the rig unstable, or labels and meter readings hard to read",
-      "Stop and ask before doing anything outside this pack, including roof mounting, adding an inverter, connecting AC loads, or connecting to house or grid wiring"
+      "Stop if any label or manual is missing or unreadable.",
+      "Stop if corrected Voc, current, voltage or type matching fails.",
+      "Stop if polarity is unsure at any connection.",
+      "Stop for sparks, burning smell, hissing or hot parts.",
+      "Stop if F1 blows or breaker trips more than once.",
+      "Stop for cracked P-01, damaged B-01 or bare cable.",
+      "Stop if wind, rain or poor light makes work unsafe.",
+      "Stop before roof, inverter, AC, house or grid work."
     ]
   },
   "steps": [
     {
-      "action": "Place the practice frame on firm, level ground where the panel can face the sun without shade for the commissioning tests. Clear the area, lay out tools and materials, and agree with your supervisor that this is a ground-level rig with no inverter, no AC and no grid connection.",
-      "detail": "Check the frame cannot tip, slide or fold when the panel is fitted or when wind pushes on it. Keep cables and tools out of walkways. If the frame is unstable, fix that first; a falling panel can crack and can injure you.",
       "id": "s1",
       "title": "Set up the rig area and agree the limits of the job",
-      "warning": "Do not climb on the frame, a ladder or a roof for this job. If the only available position needs climbing, stop and ask your supervisor for a ground-level rig."
+      "action": "Set R-01 on firm, level, unshaded ground.",
+      "detail": "Clear walkways first. Check R-01 cannot tip, slide or fold. Agree limits aloud: ground rig only. No roof, inverter, AC or grid work.",
+      "expected": "R-01 stands stable, with clear working space.",
+      "ifNot": "Fix the frame or choose another spot. Do not mount P-01 yet.",
+      "hazard": false,
+      "warning": "Never climb the frame, a ladder or a roof for this job."
     },
     {
-      "action": "Find the label on the back of the panel. Write down Voc, Isc, Vmp, Imp, the rated power if shown, and the maximum system voltage. Photograph the label for your evidence if you can.",
-      "checkpointId": "c1",
-      "detail": "Voc is the open-circuit voltage: the voltage across the panel leads when nothing is connected, in good light. Isc is the short-circuit current: the highest current the panel can push into a short circuit in strong light; it is a label value for matching parts, not a test for you to perform. Vmp and Imp are the voltage and current at the point where the panel produces its rated power in standard test conditions. Maximum system voltage is a limit for how panels may be combined in a system; on this single-panel rig you simply record it and do not exceed it. Real readings outdoors will differ from label values because light and temperature differ from test conditions.",
       "id": "s2",
       "title": "Read the panel label and write down its values",
-      "warning": "Do not short the panel leads together as a test. Beginners in this pathway never use shorting panel leads to check a panel; you will measure voltage only, as in job 1."
+      "action": "Record P-01 label Voc, Vmp, Imp and Isc.",
+      "detail": "Voc means open-circuit voltage: voltage with nothing connected. Vmp and Imp give maximum power. Isc is a matching value only. Also record maximum system voltage. Photograph the label if you can.",
+      "expected": "Every P-01 label value is written down clearly.",
+      "ifNot": "Stop if the label is unreadable. Ask for another panel.",
+      "hazard": false,
+      "warning": "Never short P-01 leads together as a test.",
+      "checkpointId": "c1"
     },
     {
-      "action": "From the controller label and manual, write down the battery voltage it is made for, the maximum PV input voltage, the maximum PV or charging current, the battery types it supports, how to set the battery type, the connection and disconnection order, and what its lights or display messages mean.",
-      "detail": "If the manual gives different limits for different battery voltages, use the row that matches your battery. Note exactly which terminals are PV positive and negative, battery positive and negative, and load positive and negative if load terminals are fitted. Terminal order differs between controllers, so never copy the layout from another controller you have seen.",
       "id": "s3",
       "title": "Read the controller label and manual",
-      "warning": "If there is no manual and the label does not give the limits and connection order, stop. Do not guess controller limits or terminal meanings."
+      "action": "Record C-01 type, limits, settings and terminal names.",
+      "detail": "Copy battery voltage, maximum PV voltage and each current limit. Note battery types and setting method. Note connection order and light meanings. Terminal order varies by model. Never copy another controller.",
+      "expected": "C-01 type and every limit are recorded from its manual.",
+      "ifNot": "Stop if manual or limits are missing. Do not guess.",
+      "hazard": false
     },
     {
-      "action": "Write down the battery voltage, capacity and type from its label. Inspect the case, terminals and vent area if it has one, and check for leaks, swelling, cracks and corrosion.",
-      "detail": "The battery type on the label is what you will set on the controller later, using the names the controller manual uses. If the label names a type the controller manual does not list, or you cannot tell what type it is, stop and ask. Keep metal tools, jewellery and loose cable ends away from the terminals so nothing can short across them.",
       "id": "s4",
       "title": "Read the battery label and inspect the battery",
-      "warning": "A damaged, leaking or swollen battery is not a practice battery. Do not connect it; tell your supervisor."
+      "action": "Inspect B-01 and record its label voltage, capacity and type.",
+      "detail": "Check case, terminals and vent area. Look for leaks, swelling, cracks and corrosion. Keep metal tools away from terminals. B-01 type decides the C-01 setting later.",
+      "expected": "B-01 is undamaged, with label values recorded.",
+      "ifNot": "Do not connect a damaged B-01. Tell your supervisor.",
+      "hazard": true,
+      "stopRule": "Stop if B-01 leaks, swells, hisses or has damaged terminals."
     },
     {
-      "action": "Work through the matching guide row by row — controller type first — and record every value before your supervisor agrees the set.",
-      "checkpointId": "c1",
-      "detail": "Identify from the label/manual whether the controller is PWM or MPPT; the matching rules differ and guessing is not allowed. Check, and write down: battery voltage/type supported; temperature-corrected panel Voc against maximum PV voltage with a clear margin (panel voltage rises when cold — use the panel/manual correction method, and if no method is available, stop for your supervisor rather than inventing a margin); for PWM, Vmp suitability for the battery voltage as the manual requires; for MPPT, Vmp inside the stated input range; panel Isc/Imp against the exact current limits the manual names (PV input current and charge current are not automatically the same number); controller charge current against the battery maker's maximum charge current, including lithium/BMS requirements in both manuals; and load-terminal rating against the lamp. This pack uses one panel only; series or parallel panels change voltage and current and are outside this job.",
       "id": "s5",
       "title": "Match panel, controller and battery as a set",
-      "warning": "If anything does not match, or you are unsure, stop here. Connecting mismatched parts to see what happens can destroy the controller and damage the battery."
+      "action": "Match P-01, C-01 and B-01 using the decision guide.",
+      "detail": "Work row by row, controller type first. Record corrected Voc and margin. Check PWM or MPPT voltage rules. Check each current limit by its exact name. One panel only in this job.",
+      "expected": "Every row passes, and your supervisor agrees the set.",
+      "ifNot": "Stop. Change parts as a set. Never connect to test matching.",
+      "hazard": false,
+      "warning": "Mismatched parts can destroy C-01 and damage B-01.",
+      "checkpointId": "c1"
     },
     {
-      "action": "With nothing connected to the battery, set your multimeter to DC voltage as in job 1, measure across the battery terminals, and write down the reading and which terminal is positive.",
-      "checkpointId": "c2",
-      "detail": "This is your before reading. You will compare it with readings after connecting and after charging. A single voltage reading does not tell you the exact state of charge, especially if the battery was recently charged or used, so record it as a starting point rather than a verdict.",
       "id": "s6",
-      "title": "Measure and record the battery voltage before connecting anything"
+      "title": "Measure and record the battery voltage before connecting anything",
+      "action": "Measure B-01 voltage before connecting anything.",
+      "detail": "Use DC volts, as in job 1. Red lead to marked positive. Black lead to marked negative. Record value, time and polarity sign. One reading does not prove state of charge.",
+      "expected": "A steady reading agrees with terminal markings.",
+      "ifNot": "Recheck meter settings and contact. Stop if still near zero.",
+      "hazard": true,
+      "stopRule": "Stop if polarity disagrees with markings or B-01 voltage collapses.",
+      "checkpointId": "c2"
     },
     {
-      "action": "With the panel covered or shaded and a second person helping if the panel is large or awkward, lift it by its frame, place it on the rig, and fix it with the clamps or bolts provided so it cannot slide, lift or rattle.",
-      "detail": "Tighten fixings evenly and firmly without bending the panel frame or pressing on the glass. Do not drill the panel frame unless the panel manual and your supervisor both say to. Face the panel generally towards the sun for your location and tilt it so rain can run off and the surface does not sit flat in dust and water; your supervisor will confirm the rig position. Exact tilt and direction angles depend on place, season and use, so this pack does not give a false precise angle. What matters most at this stage is a secure fixing, a clear view of the sky, and no shade from trees, walls or the frame itself falling across the panel during charging hours, because even partial shade can cut output badly.",
       "id": "s7",
       "title": "Mount the panel securely on the rig frame",
-      "warning": "Never carry or mount a panel by its cables or junction box, and never stand or kneel on the panel. If wind catches the panel, set it down safely and wait."
+      "action": "Mount P-01 securely on the R-01 frame.",
+      "detail": "Lift by the frame, never by cables. Get help if P-01 is awkward. Tighten fixings evenly. Do not bend the frame or press glass. Face clear sky, with tilt for rain run-off. Supervisor confirms position.",
+      "expected": "P-01 cannot slide, lift or rattle on R-01.",
+      "ifNot": "Refit fixings before wiring. Do not accept a loose panel.",
+      "hazard": true,
+      "stopRule": "Stop if wind catches P-01. Set it down safely and wait.",
+      "warning": "Never stand or kneel on P-01."
     },
     {
-      "action": "Cover the panel fully with the opaque cover, or confirm with your supervisor that it is fully shaded, before handling its leads. Plan the routes for panel to controller, controller to battery, and load cables, and mark positive and negative at both ends of each cable.",
-      "detail": "Treat panel leads as live in daylight even when covered; a cover reduces output greatly but is not a guarantee of zero voltage, and light leaking at the edges still produces some power. Keep positive and negative ends separated and insulated until the moment you connect them, so they cannot touch each other or the frame.",
       "id": "s8",
       "title": "Cover the panel and plan every cable run",
-      "warning": "A panel has no off switch. Daylight means live leads. Work as if the leads are live at all times."
+      "action": "Cover P-01 fully before handling its leads.",
+      "detail": "Plan each cable route now. Mark positive and negative at both ends. Keep lead ends apart and insulated. A cover cuts output greatly. It does not prove zero volts.",
+      "expected": "P-01 is covered, routes planned, polarity marked.",
+      "ifNot": "Improve shade or cover first. Treat leads as live.",
+      "hazard": true,
+      "stopRule": "Stop if P-01 cannot be covered or fully shaded.",
+      "warning": "Daylight means live leads. P-01 has no off switch."
     },
     {
-      "action": "Fix the controller as the manual requires. Read how battery type/voltage is set on this exact controller and when in the connection order that setting can be made; do not assume it can be set before the battery is connected.",
-      "checkpointId": "c3",
-      "detail": "Some controllers are set with buttons, a display or switches before connection; some only wake up and allow settings after the battery is connected; some auto-detect battery voltage at first battery connection, which makes connection order critical. Follow the manual for your controller, note the planned setting and the exact point in the sequence where you will make or verify it, and verify it again after battery connection in step 11. The wrong battery type setting can overcharge or undercharge the battery. If the manual setting names do not clearly match your battery label, stop and ask.",
       "id": "s9",
-      "title": "Fit the controller and prepare its settings"
+      "title": "Fit the controller and prepare its settings",
+      "action": "Fit C-01 and plan its battery setting.",
+      "detail": "Mount C-01 as its manual requires. Learn when settings can be made. Some units wake only after B-01 connection. Some auto-detect voltage then. Record planned setting and sequence point.",
+      "expected": "C-01 is fitted, with setting plan recorded.",
+      "ifNot": "Stop if setting names do not match B-01 label.",
+      "hazard": false,
+      "checkpointId": "c3"
     },
     {
-      "action": "Cut and strip cables to the planned lengths, fit proper connectors or lugs with the correct crimping tool, and prepare the fuse or breaker for the battery lead in the position the manual or supervisor directs, close to the battery.",
-      "detail": "Size each cable by the sizing guide in this pack and record the figures: battery cable by maximum charge/load current, panel cable by Isc/Imp and manual definitions, load cable by lamp amps and load-terminal rating; round-trip length and voltage drop for each; maker rating above the protection rating. Fit matching connectors with the correct crimp die/tool; panel connectors must be a compatible mating pair, never forced or mixed on assumption. Use ferrules or lugs where the controller manual requires them, tighten terminals to the manual instruction without trimming strands to fit, and tug-test every crimp. Fit the battery fuse/breaker close to the battery with stated DC voltage and interrupt ratings; follow any breaker polarity markings. Earthing and bonding: follow the controller/panel manuals and your supervisor's rig design exactly — panel frame, controller earth terminal and battery negative bonding are done only as designed, never improvised, and if the design is silent, ask before connecting. Leave the fuse OUT of its holder, or the breaker OPEN, while cables are being connected in the next steps. The fuse is fitted, or the breaker closed, only after the polarity checks in step s11 and only as the manual directs.",
       "id": "s10",
       "title": "Prepare cables, connectors and battery protection",
-      "warning": "No bare twisted wire joints, especially outdoors. If you do not have the correct connectors or crimping tool, stop and ask instead of improvising a joint."
+      "action": "Prepare cables, connectors and fuse F1.",
+      "detail": "Size cables with the sizing guide. Record currents, lengths and voltage drop. Crimp matching connectors with correct tool. Tug-test every crimp. Fit F1 near B-01, fuse left OUT. Follow manual earthing design only. Never improvise bonding.",
+      "expected": "Cables and F1 are ready, marked and tug-tested.",
+      "ifNot": "Stop without correct connectors or crimp tool. No twisted joints.",
+      "hazard": true,
+      "stopRule": "Stop if any cable, holder or connector rating is unknown.",
+      "warning": "No bare twisted joints, especially outdoors."
     },
     {
-      "action": "Follow the connection order in the controller manual. On many controllers the order is battery to controller first, then panel to controller, and disconnection is the reverse; but the manual for your controller wins over this general pattern. Keep the battery fuse OUT, or the breaker OPEN, while you connect. Before tightening anything, check polarity: battery positive to controller battery positive, battery negative to controller battery negative, with the fuse or breaker in the battery lead as directed.",
-      "checkpointId": "c3",
-      "detail": "Check polarity three ways before the circuit is made live: from your cable markings; by tracing each cable by hand from battery terminal to controller terminal; and with the meter — red probe on the battery-side terminal of the fuse holder (or battery side of the open breaker), black probe on battery negative, expecting a positive reading close to your step s6 battery voltage. A negative reading means polarity is reversed: stop and fix the wiring with the fuse still out. Trace the load-side holder cable to the controller battery-positive terminal before fitting the fuse or closing the breaker. Only then tighten terminals firmly so cables cannot move, without forcing small controller screws until they strip or crack the housing, and fit the fuse or close the breaker at the point the manual directs. When the battery is connected correctly, many controllers light up or show battery voltage; compare any display reading with your meter reading from step s6 and note both. At the point the manual allows, make or verify the battery type/voltage setting planned in step 9 and record the actual setting shown, not the intended one.",
       "id": "s11",
       "title": "Connect the battery to the controller first, if the manual says so",
-      "warning": "Reversed battery polarity can destroy a controller instantly. If you realise polarity is wrong, disconnect safely in the manual order, do not reconnect until your supervisor has checked the controller, and record what happened honestly."
+      "action": "Connect B-01 to C-01 first, fuse OUT, if manual says so.",
+      "detail": "Manual order wins over this pattern. Trace positive and negative by hand. Meter check: red probe on battery-side terminal of the fuse holder, black on B-01 negative. Expect a positive reading near step s6 value. Then tighten, fit F1 as manual directs, and verify C-01 setting.",
+      "expected": "C-01 wakes normally and agrees with your meter.",
+      "ifNot": "Keep fuse OUT. Fix polarity or order. Supervisor checks C-01.",
+      "hazard": true,
+      "stopRule": "Stop on negative reading, sparks, error or reversed polarity.",
+      "warning": "Reversed B-01 polarity can destroy C-01 instantly.",
+      "checkpointId": "c3"
     },
     {
-      "action": "With the panel still disconnected from the controller, uncover it or move it into daylight as your supervisor directs, set the meter to DC voltage, and measure across the panel leads, noting which lead is positive. Then cover the panel again before wiring.",
-      "checkpointId": "c4",
-      "detail": "Compare the reading with the Voc on the label. In bright sun it should be in the same general range as label Voc, often somewhat below it when the panel is hot and possibly above it when the panel is cold and light is strong; in weak light, cloud or shade it will be lower. The reading proves the panel is alive and confirms polarity; it is not an exact pass or fail number. If the reading is near zero in good light, or far above the controller maximum PV voltage, do not connect the panel.",
       "id": "s12",
       "title": "Measure panel open-circuit voltage before connecting the panel",
-      "warning": "Hold test leads by their insulated handles, keep the metal tips from touching each other, and never short the panel leads together as a test."
+      "action": "Measure P-01 open-circuit voltage before connecting it.",
+      "detail": "Uncover P-01 only for this reading. Meter on DC volts across its leads. Note value, polarity, light and heat. Compare sensibly with label Voc. Cover P-01 again straight after.",
+      "expected": "Voc suits conditions and stays below C-01 limit.",
+      "ifNot": "Cover P-01. Use fault f3 checks. Do not connect yet.",
+      "hazard": true,
+      "stopRule": "Stop if Voc exceeds C-01 limit or polarity is reversed.",
+      "warning": "Never short P-01 leads. Hold leads by insulated handles.",
+      "checkpointId": "c4"
     },
     {
-      "action": "With the panel covered again, connect panel positive to controller PV positive and panel negative to controller PV negative, using the proper connectors. Check polarity from your markings and by tracing each cable before you make each connection.",
-      "detail": "Make sure connectors are fully pushed together or terminals fully tightened, as the type requires, and that cables are not pulling sideways on the controller terminals. Keep the cover on until every connection is made and checked; uncovering the panel is the moment the system starts to work.",
       "id": "s13",
       "title": "Connect the panel to the controller",
-      "warning": "If a connector will not mate smoothly, do not force it. Forcing usually means it is the wrong type or the wrong way round."
+      "action": "Connect covered P-01 to C-01 PV terminals.",
+      "detail": "Match positive to PV positive. Match negative to PV negative. Trace each cable before connecting. Seat connectors fully. Never force a connector. Keep cover on until checks pass.",
+      "expected": "P-01 leads are seated, polarity traced, cover still on.",
+      "ifNot": "Cover stays on. Recheck markings and connector type.",
+      "hazard": true,
+      "stopRule": "Stop if connectors will not mate smoothly or polarity is unsure."
     },
     {
-      "action": "Fix cables along their planned routes with ties, clips or conduit so they are supported, cannot chafe on sharp frame edges, cannot be tripped over or pulled, and have a little slack rather than being stretched tight.",
-      "checkpointId": "c5",
-      "detail": "Keep cables off the ground where they would sit in water or be walked on, protect them where they pass edges, and leave gentle bends instead of sharp folds. Outdoor cable and connectors must be types suited to sun and rain as your supervisor confirms; indoor-only cable left outdoors will crack and fail. Recheck that positive and negative markings are still readable at both ends.",
       "id": "s14",
-      "title": "Route, support and protect all cables"
+      "title": "Route, support and protect all cables",
+      "action": "Route and support every cable on R-01.",
+      "detail": "Use ties, clips or conduit. Avoid sharp edges, trip paths and standing water. Leave gentle slack, not tight stretches. Keep polarity marks readable at both ends. Outdoor parts must suit sun and rain.",
+      "expected": "Cables are supported, protected and clearly marked.",
+      "ifNot": "Reroute before uncovering P-01. Replace damaged cable.",
+      "hazard": false,
+      "checkpointId": "c5"
     },
     {
-      "action": "Remove the cover so the panel faces the sun. Watch the controller lights or display and confirm it shows the charging indication the manual describes. Measure the battery voltage again and write it down with the time and a note of the light conditions.",
-      "checkpointId": "c5",
-      "detail": "Battery voltage while charging is normally higher than the resting before reading, and it should tend to rise over time in good light if the battery is not already full. A battery that is already full may show little rise because the controller correctly reduces charging; that is why you record the before reading, the light conditions and the controller indication together, not voltage alone. Stay with the rig for the first minutes and check by sight and smell that nothing is getting hot; do not touch cables or connections to test for heat — if heat is suspected, cover the panel, shut down in the manual order if safe without touching the hot part, let it cool, then inspect.",
       "id": "s15",
       "title": "Uncover the panel and check for charging",
-      "warning": "A hot connection, hot cable, burning smell or controller error is a stop condition, not something to watch and wait on. Cover the panel, shut down in the manual order if safe, and call your supervisor."
+      "action": "Uncover P-01 and check C-01 charging indication.",
+      "detail": "Compare lights or display with manual meanings. Measure B-01 voltage again. Record time and light conditions. Stay nearby at first. Check heat by sight and smell only. Never touch to test heat.",
+      "expected": "Charging shows as manual describes. Nothing is hot.",
+      "ifNot": "Cover P-01. Use fault f5 test order.",
+      "hazard": true,
+      "stopRule": "Stop for heat, burning smell, sparks or controller error.",
+      "warning": "Heat is a stop condition, not a wait-and-see sign.",
+      "checkpointId": "c5"
     },
     {
-      "action": "Check the lamp against the load-terminal rating, then connect it to the controller load terminals and switch it on and off.",
-      "checkpointId": "c6",
-      "detail": "Before connecting, record lamp amps and stated input-voltage range against the controller load-terminal rating and system charging voltage; if either does not suit, do not connect the lamp. Connect to the load terminals so controller low-voltage protection stays in circuit. Do not connect the lamp directly to the battery in this job unless your supervisor redesigns the protection and discharge limit with you and records why — direct connection bypasses controller protection. Check polarity, switch on and off, and note controller indication under load. Switch off after the test unless your supervisor wants a longer observed run.",
       "id": "s16",
-      "title": "Test the load output with the DC lamp from job 2"
+      "title": "Test the load output with the DC lamp from job 2",
+      "action": "Test L1 from C-01 load terminals through S1.",
+      "detail": "First check L1 amps and voltage range against load rating. Connect with correct polarity. Switch S1 on and off. Note brightness and C-01 indication. Do not bypass load protection by wiring direct to B-01.",
+      "expected": "L1 lights steadily and switches cleanly.",
+      "ifNot": "Switch S1 off. Use fault f6 test order.",
+      "hazard": true,
+      "stopRule": "Stop for flicker with heat, overload message or cut-off.",
+      "checkpointId": "c6"
     },
     {
-      "action": "Complete your record: label values, battery type setting, connection order used, panel Voc reading, battery voltage before and after, charging indication seen, lamp test result, and any faults and what you did. Then talk your supervisor through the system, pointing to each part and cable.",
-      "checkpointId": "c6",
-      "detail": "Being able to explain where power flows, panel to controller to battery to load, and where the protection sits and why, is part of the skill. If you cannot explain a reading, say so; that tells your supervisor exactly what to teach next.",
       "id": "s17",
-      "title": "Record results and explain the system to your supervisor"
+      "title": "Record results and explain the system to your supervisor",
+      "action": "Complete the record sheet and explain R-01 aloud.",
+      "detail": "Point to P-01, C-01, B-01, F1 and L1 in turn. Explain power flow and each reading. State what R-01 cannot prove for Mrs Ncube. Admit anything you cannot explain.",
+      "expected": "Record is complete. Supervisor hears a clear explanation.",
+      "ifNot": "Fill gaps now, while readings and conditions are fresh.",
+      "hazard": false,
+      "checkpointId": "c6"
     },
     {
-      "action": "Switch the load off, cover the panel, and disconnect in the reverse order the manual requires, commonly panel first and then battery. Insulate or secure any disconnected cable ends so positive and negative cannot touch, and leave the panel fixed, cables tidy and the battery terminals protected from accidental shorts.",
-      "detail": "Agree with your supervisor whether the rig stays connected for further observation or is fully disconnected. Either way, the finished state must be deliberate and recorded, not just abandoned: no loose live ends, no uncovered panel feeding disconnected leads lying on the ground, no tools left across battery terminals, and no cable where people will trip over it.",
       "id": "s18",
       "title": "Shut down safely and leave the rig safe",
-      "warning": "Never disconnect battery cables while the panel is uncovered and charging unless the manual explicitly allows it; cover the panel and follow the manual order."
+      "action": "Shut R-01 down in manual order and leave it safe.",
+      "detail": "Switch L1 off first. Cover P-01. Disconnect as manual requires, often panel before battery. Insulate loose ends. Protect B-01 terminals from shorts. Record final state exactly.",
+      "expected": "R-01 is deliberate, tidy and safe, with state recorded.",
+      "ifNot": "Do not leave loose live ends. Ask supervisor to check.",
+      "hazard": true,
+      "stopRule": "Stop if manual disconnect order is unknown. Cover P-01 and ask.",
+      "warning": "Never disconnect B-01 while P-01 charges, unless manual allows it."
     }
   ],
   "checkpoints": [
     {
-      "branches": [
-        {
-          "checkNext": "Stop. Do not connect. Ask your supervisor for a different panel or controller combination and record why this set was rejected",
-          "ifYouRead": "Panel Voc is above, or very close to, the controller maximum PV voltage",
-          "likelyCause": "The panel and controller are not a safe match, or cold bright conditions could push panel voltage over the limit",
-          "stop": true
-        },
-        {
-          "checkNext": "Stop. Do not connect or guess a setting. Ask your supervisor to confirm the battery type from its label and the manual",
-          "ifYouRead": "Battery voltage or battery type does not match anything the controller manual lists",
-          "likelyCause": "Wrong battery for this controller, or the label type names do not mean what you assumed",
-          "stop": true
-        },
-        {
-          "checkNext": "Stop and ask your supervisor for parts with readable labels or the correct manual for the exact model",
-          "ifYouRead": "A label is missing, faded or unreadable",
-          "likelyCause": "You cannot prove the parts match, however suitable they look",
-          "stop": true
-        },
-        {
-          "checkNext": "Record the values and continue to mounting and wiring",
-          "ifYouRead": "All values match with a clear margin and your supervisor agrees",
-          "likelyCause": "The set is suitable for this single-panel practice rig",
-          "stop": false
-        },
-        {
-          "ifYouRead": "Controller type (PWM or MPPT) cannot be confirmed from label or manual",
-          "likelyCause": "Missing manual, unlabelled controller, or marketing wording that does not state the type",
-          "checkNext": "Stop. Do not match or connect until your supervisor identifies the exact model and manual; PWM and MPPT matching rules differ",
-          "stop": true
-        },
-        {
-          "ifYouRead": "Values pass for MPPT input range but the controller is PWM and panel Vmp does not suit the battery voltage",
-          "likelyCause": "Panel and battery voltages are mismatched for a PWM controller, however good the Voc margin looks",
-          "checkNext": "Stop and ask your supervisor for a suitable panel/controller/battery set; record why this set was rejected",
-          "stop": true
-        }
-      ],
-      "expected": "Every matching-guide row recorded with values and a clear margin where a limit applies; PWM/MPPT-specific checks pass; charge current suits the battery; load rating suits the lamp. Any unknown, unreadable or conflicting value is a stop, not a judgement call.",
-      "howToMeasure": "Complete the matching guide table from labels/manuals: controller type, battery volts/type/capacity and max charge current, panel Voc/Isc/Vmp/Imp, corrected Voc and margin, PWM Vmp suitability or MPPT input range, each named controller current limit, load-terminal rating and lamp amps/range. Supervisor checks the recorded values, not a verbal summary.",
       "id": "c1",
-      "title": "Labels read and parts matched as a set"
-    },
-    {
+      "title": "Labels read and parts matched as a set",
+      "expected": "Every decision row passes with recorded values. Unknown means stop.",
+      "howToMeasure": "Complete decision guide from labels and manuals. Supervisor checks values, not verbal summary.",
+      "passCriteria": [
+        "C-01 type proved as PWM or MPPT",
+        "Corrected Voc margin recorded and passing",
+        "Current, battery and load rows all pass"
+      ],
+      "commonFailures": [
+        "Using Vmp instead of corrected Voc",
+        "Treating unknown limits as acceptable"
+      ],
+      "remediation": "Practise this checkpoint again: redo decision guide with supervisor. Change parts as a set if needed.",
+      "evidenceRecord": "Matching rows with values, margin and supervisor agreement.",
       "branches": [
         {
-          "checkNext": "Recheck meter setting and lead contact as in job 1. If the reading stays near zero, stop and tell your supervisor; do not connect a suspect battery to the controller",
-          "ifYouRead": "Zero or near zero volts",
-          "likelyCause": "Meter on the wrong setting, poor contact on the terminals, a flat or failed battery, or measuring the wrong points",
+          "ifYouRead": "Corrected Voc too close to C-01 limit",
+          "likelyCause": "Cold bright light could exceed limit.",
+          "checkNext": "Stop. Change P-01 or C-01 set. Record rejection.",
           "stop": true
         },
         {
-          "checkNext": "Check the meter lead sockets first, then re-measure. If polarity still disagrees with the markings, stop and ask your supervisor before connecting anything",
-          "ifYouRead": "A negative reading with red on the marked positive terminal",
-          "likelyCause": "Meter leads are swapped in the meter sockets, terminal markings are wrong, or the battery has been connected in reverse in the past",
+          "ifYouRead": "B-01 voltage or type not listed by C-01",
+          "likelyCause": "Wrong B-01, or setting names misunderstood.",
+          "checkNext": "Stop. Supervisor confirms type from label and manual.",
           "stop": true
         },
         {
-          "checkNext": "Stop and ask your supervisor whether this battery should be charged, tested further or removed from the rig",
-          "ifYouRead": "A reading far below the labelled voltage range, or one that falls quickly while you watch",
-          "likelyCause": "A deeply discharged or damaged battery",
+          "ifYouRead": "Label missing, faded or unreadable",
+          "likelyCause": "Matching cannot be proved.",
+          "checkNext": "Stop. Get labelled parts or correct manual.",
           "stop": true
         },
         {
-          "checkNext": "Record the value, time and terminal polarity, and continue",
-          "ifYouRead": "A steady, sensible reading with correct polarity",
-          "likelyCause": "The battery is ready to be connected as the before reading for commissioning",
+          "ifYouRead": "All rows pass with clear margin",
+          "likelyCause": "Set suits this single-panel rig.",
+          "checkNext": "Record values. Continue to mounting.",
           "stop": false
+        },
+        {
+          "ifYouRead": "C-01 type cannot be proved PWM or MPPT",
+          "likelyCause": "Manual missing or wording unclear.",
+          "checkNext": "Stop. Supervisor identifies exact model and manual.",
+          "stop": true
+        },
+        {
+          "ifYouRead": "PWM fitted, Vmp unsuited to B-01",
+          "likelyCause": "Panel and battery voltages mismatch for PWM.",
+          "checkNext": "Stop. Change set. Record why rejected.",
+          "stop": true
         }
-      ],
-      "expected": "A steady reading in the general range expected for a battery of that labelled voltage, with polarity agreeing with the terminal markings. The exact value depends on state of charge and recent charging or use, so it is a starting record, not a health verdict on its own.",
-      "howToMeasure": "Multimeter on DC voltage, red lead to battery positive and black lead to battery negative, nothing else connected to the battery, as practised in job 1. Record the reading and confirm the meter sign agrees with the terminal markings.",
+      ]
+    },
+    {
       "id": "c2",
-      "title": "Battery voltage before connecting"
-    },
-    {
+      "title": "Battery voltage before connecting",
+      "expected": "Steady reading suits B-01 label. Polarity agrees with markings.",
+      "howToMeasure": "Meter on DC volts. Red to B-01 positive, black to negative. Nothing else connected.",
+      "passCriteria": [
+        "Steady B-01 reading recorded with time",
+        "Meter sign agrees with terminal markings",
+        "B-01 shows no damage or collapse"
+      ],
+      "commonFailures": [
+        "Wrong meter setting or poor contact",
+        "Calling one reading a health verdict"
+      ],
+      "remediation": "Practise this checkpoint again: repeat job 1 meter checks. Supervisor decides on suspect B-01.",
+      "evidenceRecord": "Before voltage, polarity check and B-01 condition note.",
       "branches": [
         {
-          "checkNext": "Do not connect the panel. Recheck polarity by tracing cables, check the fuse or breaker, and measure battery voltage at the controller battery terminals. If polarity was reversed, stop and have your supervisor check the controller before any reconnection",
-          "ifYouRead": "No lights or display at all after connecting the battery",
-          "likelyCause": "Reversed polarity, a blown fuse or tripped breaker, a loose terminal, a flat battery, or a faulty controller",
+          "ifYouRead": "Zero or near zero volts",
+          "likelyCause": "Wrong setting, poor contact, flat or failed B-01.",
+          "checkNext": "Recheck as job 1. Stop if still near zero.",
           "stop": true
         },
         {
-          "checkNext": "Stop, look up the exact message in the manual, correct the setting only as the manual directs, and ask your supervisor if the message is unclear",
-          "ifYouRead": "Controller shows an error, alarm or battery type that does not match your battery",
-          "likelyCause": "Wrong setting, wrong battery voltage, or a fault the manual describes",
+          "ifYouRead": "Negative reading, red on marked positive",
+          "likelyCause": "Meter leads swapped, or markings wrong.",
+          "checkNext": "Check lead sockets. Remeasure. Stop if still reversed.",
           "stop": true
         },
         {
-          "checkNext": "Stop. Do not refit a fuse or reset the breaker repeatedly. Cover the panel if it is connected, disconnect in the manual order if safe, and find the fault with your supervisor",
-          "ifYouRead": "Sparks, a blown fuse or a tripped breaker as you connect",
-          "likelyCause": "A short circuit, reversed polarity, or a fault in the wiring or controller",
+          "ifYouRead": "Reading far below label, or falling fast",
+          "likelyCause": "B-01 deeply discharged or damaged.",
+          "checkNext": "Stop. Supervisor decides charge, test or removal.",
           "stop": true
         },
         {
-          "checkNext": "Record the setting and display reading, then continue to the panel voltage check",
-          "ifYouRead": "Controller wakes normally and agrees with your meter",
-          "likelyCause": "Battery connection, polarity and setting are correct",
+          "ifYouRead": "Steady sensible reading, correct polarity",
+          "likelyCause": "B-01 ready as before reading.",
+          "checkNext": "Record value and time. Continue.",
           "stop": false
         }
-      ],
-      "expected": "Correct battery type setting recorded, polarity correct at both ends, protection fitted, terminals firm, and the controller wakes up showing battery voltage or the indication the manual describes, broadly agreeing with your meter reading.",
-      "howToMeasure": "Confirm the battery type setting matches the battery label using the manual method, trace battery positive and negative cables by hand to the correct controller battery terminals, confirm fuse or breaker protection is fitted near the battery, then observe controller lights or display after connection.",
+      ]
+    },
+    {
       "id": "c3",
-      "title": "Controller setting and battery connection"
-    },
-    {
+      "title": "Controller setting and battery connection",
+      "expected": "Setting matches B-01. Polarity proved. C-01 wakes and agrees with meter.",
+      "howToMeasure": "Trace cables by hand. Meter-check before F1 fitted. Observe C-01 after connection.",
+      "passCriteria": [
+        "C-01 setting matches B-01 label type",
+        "Polarity traced and meter-checked before F1 fitted",
+        "C-01 wakes and agrees with meter"
+      ],
+      "commonFailures": [
+        "Setting intended value recorded, not actual value",
+        "Fitting F1 before polarity proof"
+      ],
+      "remediation": "Practise this checkpoint again: cover P-01, shut down in manual order, correct with supervisor.",
+      "evidenceRecord": "Actual setting, connection order and display reading.",
       "branches": [
         {
-          "checkNext": "Confirm the cover is off and the panel faces the sun, recheck meter setting and contact, and inspect leads and connectors. If it stays near zero, stop and tell your supervisor; do not short the leads as a test",
-          "ifYouRead": "Near zero volts in good light",
-          "likelyCause": "Panel still covered or shaded, meter on the wrong setting, poor contact, damaged panel leads or junction box, or a failed panel",
+          "ifYouRead": "No lights or display after B-01 connection",
+          "likelyCause": "Reversal, F1 open, loose terminal or faulty C-01.",
+          "checkNext": "Do not connect P-01. Recheck polarity, F1, terminals.",
           "stop": true
         },
         {
-          "checkNext": "Remove shade, clean dirt off with a soft cloth if your supervisor agrees, and re-measure in better light. Judge the panel only when light conditions are fair, and ask your supervisor if it stays far below label Voc in bright sun",
-          "ifYouRead": "A reading well below label Voc",
-          "likelyCause": "Weak light, cloud, shade across part of the panel, a hot panel, dirt on the glass, or a panel fault",
-          "stop": false
-        },
-        {
-          "checkNext": "Stop. Do not connect the panel. Cover it, record the reading, and ask your supervisor to recheck the match and the lead markings",
-          "ifYouRead": "A reading above the controller maximum PV voltage, or a negative reading with red on the marked positive lead",
-          "likelyCause": "Wrong panel for this controller, cold bright conditions raising Voc, or lead markings that do not match real polarity",
+          "ifYouRead": "Error shown, or wrong battery type displayed",
+          "likelyCause": "Wrong setting, voltage or manual-defined fault.",
+          "checkNext": "Stop. Read exact manual message with supervisor.",
           "stop": true
         },
         {
-          "checkNext": "Cover the panel, record the reading and conditions, and connect it to the controller",
-          "ifYouRead": "A sensible Voc with correct polarity, safely below the controller limit",
-          "likelyCause": "The panel is alive and suitable to connect",
+          "ifYouRead": "Sparks, F1 blows or breaker trips",
+          "likelyCause": "Short circuit, reversal or wiring fault.",
+          "checkNext": "Stop. Do not refit repeatedly. Find fault first.",
+          "stop": true
+        },
+        {
+          "ifYouRead": "C-01 wakes normally, agrees with meter",
+          "likelyCause": "Connection, polarity and setting correct.",
+          "checkNext": "Record setting and reading. Continue.",
           "stop": false
         }
-      ],
-      "expected": "A reading in the same general range as label Voc in bright sun, lower in cloud, shade or weak light, and possibly a little higher than label Voc when the panel is cold in strong light. Polarity agrees with the lead markings, and the reading is safely below the controller maximum PV voltage.",
-      "howToMeasure": "Panel disconnected from the controller and uncovered in daylight, multimeter on DC voltage across the panel leads, red lead on the lead marked positive. Record the reading, the light conditions and whether the panel felt hot or cool. Cover the panel again straight afterwards.",
+      ]
+    },
+    {
       "id": "c4",
-      "title": "Panel open-circuit voltage and polarity"
-    },
-    {
+      "title": "Panel open-circuit voltage and polarity",
+      "expected": "Voc suits light and temperature. Polarity correct. Below C-01 limit.",
+      "howToMeasure": "P-01 disconnected and uncovered. Meter across leads. Record light. Cover again after.",
+      "passCriteria": [
+        "Voc suits light and temperature noted",
+        "Polarity agrees with lead markings",
+        "Voc stays safely below C-01 limit"
+      ],
+      "commonFailures": [
+        "Judging P-01 in shade or weak light",
+        "Forgetting to cover P-01 after reading"
+      ],
+      "remediation": "Practise this checkpoint again: use fault f3 order. Remeasure only in fair conditions.",
+      "evidenceRecord": "Voc value, polarity, time, light and heat note.",
       "branches": [
         {
-          "checkNext": "Confirm the panel is uncovered and unshaded, check the manual meaning of the lights, recheck panel polarity and connector seating with the panel covered, and check protection. If polarity was reversed, stop and have your supervisor check the controller",
-          "ifYouRead": "No charging light or indication in good light",
-          "likelyCause": "Panel still covered or shaded, panel leads reversed or not fully connected, a blown fuse, controller setting or error, or a faulty controller or panel",
-          "stop": false
-        },
-        {
-          "checkNext": "Record readings over time with light conditions, switch loads off, check for shade, and inspect connections for looseness or heat with the panel covered. Ask your supervisor before concluding the battery or controller is faulty",
-          "ifYouRead": "Charging light is on but battery voltage does not rise over a fair period in good light",
-          "likelyCause": "Battery already full so the controller has reduced charging, weak light or shade, a poor or loose connection wasting power, a load drawing as much as the panel supplies, or a tired battery that will not accept charge properly",
-          "stop": false
-        },
-        {
-          "checkNext": "Stop, cover the panel, look up the exact code in the manual, and follow its instruction with your supervisor. Do not keep reconnecting to clear the error",
-          "ifYouRead": "Controller shows an error code or alarm",
-          "likelyCause": "A condition the manual defines, such as over-voltage, reversed connections, over-temperature or a battery fault",
+          "ifYouRead": "Near zero volts in good light",
+          "likelyCause": "Covered, shaded, poor contact or damaged P-01.",
+          "checkNext": "Check cover, meter, leads. Stop if still near zero.",
           "stop": true
         },
         {
-          "checkNext": "Stop immediately. Cover the panel, shut down in the manual order if you can do so without touching the hot part, keep people away, and call your supervisor. Do not use the rig again until the cause is found and fixed",
-          "ifYouRead": "Any connection, cable or the controller is hot, or there is a burning smell",
-          "likelyCause": "A loose, corroded or undersized connection or cable, a short circuit, or an overloaded or faulty controller",
+          "ifYouRead": "Well below label Voc",
+          "likelyCause": "Weak light, shade, dirt, heat or panel fault.",
+          "checkNext": "Clear shade. Remeasure in fair light. Use fault f3.",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Above C-01 limit, or negative polarity",
+          "likelyCause": "Wrong P-01, cold Voc rise, or swapped markings.",
+          "checkNext": "Stop. Cover P-01. Supervisor rechecks match.",
           "stop": true
         },
         {
-          "checkNext": "Record readings and conditions, then test the lamp load",
-          "ifYouRead": "Charging indication present, battery voltage behaving sensibly, nothing hot",
-          "likelyCause": "The panel, controller and battery are working together as intended",
+          "ifYouRead": "Sensible Voc, correct polarity, below limit",
+          "likelyCause": "P-01 alive and suitable to connect.",
+          "checkNext": "Cover, record, then connect P-01.",
           "stop": false
         }
-      ],
-      "expected": "The controller shows charging as the manual describes, battery voltage while charging is generally higher than the resting before reading and tends to rise over time in good light unless the battery is already full, and nothing gets hot.",
-      "howToMeasure": "Uncover the panel in daylight, observe the controller charging light or display against the manual description, measure battery voltage again, and compare it with the before reading. Note time, cloud, shade and panel temperature. Check cables and connections by sight and smell; do not touch anything to test for heat.",
+      ]
+    },
+    {
       "id": "c5",
-      "title": "Charging indication and battery voltage after connecting"
-    },
-    {
+      "title": "Charging indication and battery voltage after connecting",
+      "expected": "Charging indication matches manual. B-01 behaviour fits conditions. Nothing hot.",
+      "howToMeasure": "Uncover P-01. Read C-01 against manual. Remeasure B-01. Note time, cloud and shade.",
+      "passCriteria": [
+        "Charging indication matches manual meaning",
+        "B-01 voltage behaviour fits conditions",
+        "No heat, smell, sparks or error"
+      ],
+      "commonFailures": [
+        "Trusting one voltage rise as full proof",
+        "Touching joints to test for heat"
+      ],
+      "remediation": "Practise this checkpoint again: cover P-01. Use faults f4 or f5 as symptoms dictate.",
+      "evidenceRecord": "Indication, before and after voltages, time and light.",
       "branches": [
         {
-          "checkNext": "Check the manual for load output behaviour, recheck polarity and protection, measure voltage at the load terminals, and retest the lamp circuit as in job 2 to separate lamp faults from rig faults",
-          "ifYouRead": "Lamp does not light",
-          "likelyCause": "Load terminals switched off by the controller, reversed polarity, a blown fuse, a flat battery, controller load protection operating, or a fault in the lamp circuit",
+          "ifYouRead": "No charging indication in good light",
+          "likelyCause": "Shade, reversal, loose connector, F1 or error.",
+          "checkNext": "Use fault f5 order. Cover P-01 before touching.",
           "stop": false
         },
         {
-          "checkNext": "Switch off, cover the panel if you will remake connections, inspect and remake poor joints properly, and ask your supervisor to confirm the load size against the manual",
-          "ifYouRead": "Lamp flickers, is very dim, or connections get warm",
-          "likelyCause": "Loose or poor connections, undersized or damaged cable, low battery voltage, or a load too large for the controller load output",
+          "ifYouRead": "Charging shown, B-01 voltage not rising",
+          "likelyCause": "B-01 full, weak light, loose joint or load drain.",
+          "checkNext": "Record over time. Check shade and joints safely.",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Error code or alarm shown",
+          "likelyCause": "Manual-defined fault condition.",
+          "checkNext": "Stop. Cover P-01. Follow manual with supervisor.",
           "stop": true
         },
         {
-          "checkNext": "Stop the load test, look up the message in the manual, record battery voltage, and discuss with your supervisor whether the battery needs charging or the load is too large",
-          "ifYouRead": "Controller cuts the load off or shows a low battery or overload message",
-          "likelyCause": "Battery voltage has fallen to the controller cut-off, or the load exceeds the controller load rating",
+          "ifYouRead": "Hot part or burning smell",
+          "likelyCause": "Loose, corroded or undersized joint, or overload.",
+          "checkNext": "Stop. Cover P-01. Shut down without touching heat.",
           "stop": true
         },
         {
-          "checkNext": "Complete your evidence and supervisor talk-through for sign-off",
-          "ifYouRead": "Lamp works steadily and the rig is left safe and recorded",
-          "likelyCause": "The complete small system works and you can shut it down correctly",
+          "ifYouRead": "Charging shown, readings sensible, nothing hot",
+          "likelyCause": "P-01, C-01 and B-01 work together.",
+          "checkNext": "Record readings. Test L1 next.",
           "stop": false
         }
-      ],
-      "expected": "The lamp lights steadily, switches cleanly, no connection gets hot, the controller behaves as the manual describes under load, and the rig is left either working deliberately or shut down safely with no loose live ends.",
-      "howToMeasure": "Record lamp amps/range against load-terminal rating first. Connect the lamp to the load terminals with correct polarity, switch on and off, observe brightness and controller indication, check by sight and smell for heat (never touch to test), then shut down and leave the rig in the agreed safe state.",
+      ]
+    },
+    {
       "id": "c6",
-      "title": "DC lamp load test and safe final state"
+      "title": "DC lamp load test and safe final state",
+      "expected": "L1 lights steadily through S1. No heat. Final state safe and recorded.",
+      "howToMeasure": "Check L1 rating first. Connect to load terminals. Switch S1 on and off.",
+      "passCriteria": [
+        "L1 rating checked before connection",
+        "L1 switches cleanly through S1",
+        "R-01 left in recorded safe state"
+      ],
+      "commonFailures": [
+        "Bypassing load terminals direct to B-01",
+        "Leaving final state vague or undocumented"
+      ],
+      "remediation": "Practise this checkpoint again: switch S1 off. Use fault f6. Supervisor checks final state.",
+      "evidenceRecord": "L1 result, load rating check and final safe state.",
+      "branches": [
+        {
+          "ifYouRead": "L1 does not light",
+          "likelyCause": "Load off, cut-off, reversal, F1 or lamp fault.",
+          "checkNext": "Use fault f6 order. Separate lamp from rig faults.",
+          "stop": false
+        },
+        {
+          "ifYouRead": "L1 flickers, dim, or joints warm",
+          "likelyCause": "Loose joint, damaged cable, low B-01, overload.",
+          "checkNext": "Switch S1 off. Remake joints. Supervisor checks load.",
+          "stop": true
+        },
+        {
+          "ifYouRead": "C-01 cuts load or shows overload",
+          "likelyCause": "B-01 at cut-off, or L1 too large.",
+          "checkNext": "Stop load test. Read manual. Record B-01 voltage.",
+          "stop": true
+        },
+        {
+          "ifYouRead": "L1 steady, rig safe and recorded",
+          "likelyCause": "Full small system works and shuts down safely.",
+          "checkNext": "Complete evidence and supervisor talk-through.",
+          "stop": false
+        }
+      ]
+    }
+  ],
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "PWM or MPPT mismatch: P-01 wrong for C-01",
+      "symptom": "Matching sums fail, or C-01 shows over-voltage error. Charging may never start.",
+      "safetyFirst": "Cover P-01 before touching any connection. Manual order wins for shutdown.",
+      "testOrder": [
+        "Stop. Do not reconnect to test the fault.",
+        "Recheck C-01 type from label and manual: PWM or MPPT.",
+        "Redo temperature-corrected Voc and margin from recorded labels.",
+        "For PWM, recheck Vmp against B-01 voltage requirement.",
+        "For MPPT, recheck Vmp against stated input range."
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Corrected Voc too close to C-01 limit",
+          "evidence": "Margin below manual or pack minimum."
+        },
+        {
+          "cause": "PWM fitted with unsuitable panel voltage",
+          "evidence": "Vmp does not suit B-01 voltage."
+        },
+        {
+          "cause": "MPPT input range missed",
+          "evidence": "Vmp outside manual range."
+        }
+      ],
+      "fix": "Change P-01 or C-01 as a matched set. Supervisor approves new sums first.",
+      "proveFixed": "New matching record passes every decision-guide row before connection.",
+      "escalateIf": "Type or limits cannot be proved from label and manual."
+    },
+    {
+      "id": "f2",
+      "title": "C-01 set for the wrong battery type",
+      "symptom": "C-01 setting name differs from B-01 label. Charging looks odd or alarms.",
+      "safetyFirst": "Cover P-01 before touching connections. Follow manual shutdown order.",
+      "testOrder": [
+        "Record the actual C-01 setting shown, not the intended one.",
+        "Copy B-01 type and voltage from its label again.",
+        "Compare both with C-01 manual setting names.",
+        "Check when the manual allows setting changes.",
+        "Ask supervisor before changing any setting."
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Wrong menu choice made at setup",
+          "evidence": "Setting name differs from B-01 label."
+        },
+        {
+          "cause": "Auto-detect read wrong battery voltage",
+          "evidence": "Connection order or flat B-01 misled C-01."
+        },
+        {
+          "cause": "B-01 type not supported by C-01",
+          "evidence": "Manual list has no matching setting."
+        }
+      ],
+      "fix": "Reset only as the manual directs. Replace unsupported parts as a set.",
+      "proveFixed": "Setting matches B-01 label. Charging indication and voltage behave sensibly.",
+      "escalateIf": "Manuals conflict, BMS requirements unclear, or B-01 shows heat or swelling."
+    },
+    {
+      "id": "f3",
+      "title": "P-01 shaded or dirty, or truly faulty",
+      "symptom": "Charging is weak. P-01 voltage or output looks low for the time of day.",
+      "safetyFirst": "Cover P-01 before touching connections. Never short leads as a test.",
+      "testOrder": [
+        "Note time, cloud, shade and dirt before touching anything.",
+        "Remove shade or move R-01 only as supervisor directs.",
+        "Clean glass gently if supervisor agrees. Recheck charging.",
+        "Cover P-01. Inspect leads and connectors for damage.",
+        "Measure Voc in fair light, disconnected in manual order."
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Shade across part of P-01",
+          "evidence": "Output recovers when shade moves."
+        },
+        {
+          "cause": "Dirt film on glass",
+          "evidence": "Output improves after gentle cleaning."
+        },
+        {
+          "cause": "Damaged lead, connector or panel",
+          "evidence": "Voc stays near zero in good light."
+        }
+      ],
+      "fix": "Clear shade, clean safely, or replace damaged parts. Remake joints properly.",
+      "proveFixed": "Voc and charging suit light conditions. Readings recorded with conditions.",
+      "escalateIf": "Voc stays far below label in bright sun, or glass is cracked."
+    },
+    {
+      "id": "f4",
+      "title": "Loose terminal: voltage drop and hot connection",
+      "symptom": "Charging is weak. One terminal looks discoloured. Burning smell may appear.",
+      "safetyFirst": "Stop. Cover P-01. Do not touch a hot part to test heat. Manual order wins.",
+      "testOrder": [
+        "Keep people back. Note smell, colour change and exact place.",
+        "Shut down in manual order if safe without touching heat.",
+        "Let parts cool. Inspect terminal, lug, strands and insulation.",
+        "Measure voltage drop across the joint only if supervisor directs.",
+        "Check cable size and protection against recorded currents."
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Loose or corroded terminal",
+          "evidence": "Drop concentrated across one joint; heat marks there."
+        },
+        {
+          "cause": "Poor crimp or trimmed strands",
+          "evidence": "Joint moves, strands broken, lug damaged."
+        },
+        {
+          "cause": "Undersized cable or overload",
+          "evidence": "Whole cable warms; currents exceed ratings."
+        }
+      ],
+      "fix": "Remake joint with correct lug, crimp and tightening. Replace heat-damaged parts.",
+      "proveFixed": "No heat, smell or excess drop under charging. Supervisor inspects joint.",
+      "escalateIf": "Insulation melted, terminal damaged, or cause cannot be proved."
+    },
+    {
+      "id": "f5",
+      "title": "No charging indication on C-01",
+      "symptom": "P-01 is uncovered in daylight. C-01 shows no charging light or message.",
+      "safetyFirst": "Cover P-01 before touching connections. Manual order wins every time.",
+      "testOrder": [
+        "Read C-01 lights against manual meanings first.",
+        "Confirm P-01 uncovered, unshaded and facing daylight.",
+        "Cover P-01. Trace polarity by hand at both ends.",
+        "Check F1 or breaker state. Find cause before refitting.",
+        "Check connection order used and B-01 voltage at C-01."
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Wrong connection order",
+          "evidence": "C-01 never woke or detected B-01 correctly."
+        },
+        {
+          "cause": "Reversed P-01 or B-01 polarity",
+          "evidence": "Meter sign disagrees with markings."
+        },
+        {
+          "cause": "F1 blown, breaker open or connector unseated",
+          "evidence": "Voltage present one side, absent other side."
+        }
+      ],
+      "fix": "Correct order, polarity or protection only after cause is found.",
+      "proveFixed": "Charging indication matches manual. B-01 voltage behaves sensibly.",
+      "escalateIf": "Polarity was reversed, F1 blows again, or C-01 error stays unexplained."
+    },
+    {
+      "id": "f6",
+      "title": "L1 does not work from load terminals",
+      "symptom": "Charging looks normal. L1 stays off, flickers, or C-01 cuts load off.",
+      "safetyFirst": "Switch S1 off. Cover P-01 before remaking any connection.",
+      "testOrder": [
+        "Check C-01 manual load behaviour and any error message.",
+        "Record B-01 voltage and L1 rating against load rating.",
+        "Trace L1 polarity through S1 to load terminals.",
+        "Measure voltage at load terminals as supervisor directs.",
+        "Retest L1 circuit separately, as in job 2."
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Load output off or in low-voltage cut-off",
+          "evidence": "Manual message matches B-01 voltage."
+        },
+        {
+          "cause": "Reversed polarity or open S1 path",
+          "evidence": "Voltage present, L1 path incomplete."
+        },
+        {
+          "cause": "L1 too large for load terminals",
+          "evidence": "L1 amps exceed recorded load rating."
+        }
+      ],
+      "fix": "Correct polarity, setting or load size. Never bypass load protection here.",
+      "proveFixed": "L1 switches cleanly through S1. No heat, flicker or error remains.",
+      "escalateIf": "Load rating unknown, B-01 keeps collapsing, or protection operates again."
     }
   ],
   "commonMistakes": [
     {
-      "doInstead": "Read panel, controller and battery labels first, write the values down, match them as a set, and stop if anything is unreadable or does not match.",
-      "mistake": "Connecting parts because they look the right size, without reading the labels",
-      "whyItMatters": "A panel with Voc above the controller maximum PV voltage, or a battery of the wrong voltage or type, can destroy the controller and damage the battery in seconds."
+      "mistake": "Connecting parts by eye, without labels",
+      "doInstead": "Read labels. Match as a set. Stop on unknowns.",
+      "whyItMatters": "Over-voltage or wrong type can destroy C-01 fast."
     },
     {
-      "doInstead": "Always compare label Voc with the controller maximum PV voltage, leave a margin your supervisor accepts, and ask when the margin looks small.",
-      "mistake": "Checking panel voltage against the controller limit using Vmp instead of Voc",
-      "whyItMatters": "The controller sees Voc when the panel is connected but not charging, and Voc rises in cold bright conditions, so using Vmp can hide an over-voltage risk."
+      "mistake": "Checking Vmp against C-01 voltage limit",
+      "doInstead": "Check temperature-corrected Voc, with clear margin.",
+      "whyItMatters": "Cold Voc is highest. Vmp hides over-voltage risk."
     },
     {
-      "doInstead": "Cover the panel or work in full shade while wiring, keep lead ends separated, and still treat the leads as live.",
-      "mistake": "Wiring with the panel uncovered in full sun and treating its leads as dead",
-      "whyItMatters": "A panel is live whenever light falls on it. Live leads that touch can spark, damage connectors and give you a shock, and there is no switch to turn a panel off."
+      "mistake": "Wiring with P-01 uncovered in sun",
+      "doInstead": "Cover P-01. Keep ends apart. Treat leads as live.",
+      "whyItMatters": "Live leads spark and damage connectors."
     },
     {
-      "doInstead": "Measure open-circuit voltage with a multimeter and compare it sensibly with label Voc for the light and temperature at the time.",
-      "mistake": "Shorting panel leads together to test whether the panel works",
-      "whyItMatters": "It proves little, can damage connectors and meter leads, and teaches a dangerous habit that is far worse with larger panels and batteries."
+      "mistake": "Shorting P-01 leads to test it",
+      "doInstead": "Measure Voc. Judge against light and temperature.",
+      "whyItMatters": "Shorting proves little and teaches danger."
     },
     {
-      "doInstead": "Follow the connection order in your controller manual, commonly battery first then panel, and disconnect in reverse. The manual wins over general advice.",
-      "mistake": "Connecting the panel before the battery, or disconnecting the battery first, without checking the manual",
-      "whyItMatters": "Many controllers need the battery connected first to set their voltage and protect themselves; the wrong order can damage the controller or leave it with the wrong setting."
+      "mistake": "Copying connection order from another controller",
+      "doInstead": "Follow C-01 manual order. Manual wins.",
+      "whyItMatters": "Wrong order can damage C-01 or mis-set voltage."
     },
     {
-      "doInstead": "Mark positive and negative at both ends, trace each cable by hand, and confirm polarity with the multimeter before connecting.",
-      "mistake": "Guessing polarity from cable colour alone",
-      "whyItMatters": "Cable colours are not always consistent, previous repairs may have swapped colours, and reversed polarity can destroy a controller instantly."
+      "mistake": "Guessing polarity from cable colour",
+      "doInstead": "Mark, trace and meter-check every cable.",
+      "whyItMatters": "Colours get swapped. Reversal can kill C-01."
     },
     {
-      "doInstead": "Fit protection of the rating and position the manual or supervisor specifies, close to the battery, and find the fault if it operates.",
-      "mistake": "Leaving out the fuse or breaker near the battery, or fitting a bigger one when it blows",
-      "whyItMatters": "A battery can push a very large current into a short circuit and melt cables or start a fire. Oversized protection may not operate before damage is done."
+      "mistake": "Omitting F1, or fitting a bigger fuse",
+      "doInstead": "Fit confirmed F1 near B-01. Find faults first.",
+      "whyItMatters": "B-01 fault current can melt cable."
     },
     {
-      "doInstead": "Use proper connectors and crimps, tug-test each joint, tighten terminals firmly, and route, support and protect every cable.",
-      "mistake": "Bare twisted wire joints, loose terminals and cables left where they chafe, trip people or sit in water",
-      "whyItMatters": "Poor joints loosen, corrode and heat up, wasting power and creating a fire risk, and damaged insulation leads to short circuits."
+      "mistake": "Twisted joints, loose terminals, trailing cables",
+      "doInstead": "Crimp properly. Tug-test. Route and support cables.",
+      "whyItMatters": "Poor joints heat, corrode and waste power."
     },
     {
-      "doInstead": "Set the battery type from the label and manual before connecting the panel, and record before and after readings with time and light conditions.",
-      "mistake": "Forgetting the battery type setting, or judging charging from one voltage reading alone",
-      "whyItMatters": "The wrong setting can overcharge or undercharge the battery, and a single voltage reading without light conditions, time and the before reading can mislead you into fixing a fault that is not there."
+      "mistake": "Forgetting battery type setting",
+      "doInstead": "Set from B-01 label. Record actual C-01 setting.",
+      "whyItMatters": "Wrong setting overcharges or undercharges B-01."
     },
     {
-      "doInstead": "Fix the panel firmly and evenly on the frame, keep it clear of shade during charging hours, and tilt it so rain runs off, as your supervisor confirms for the rig.",
-      "mistake": "Mounting the panel loosely, in shade, or flat where water and dust collect",
-      "whyItMatters": "A loose panel can fall and crack or injure someone, shade can cut output badly even when only part of the panel is covered, and dirt and standing water reduce output and damage the panel over time."
-    }
-  ],
-  "theory": [
-    {
-      "plainEnglish": "Voc is the voltage across the panel leads with nothing connected. Isc is the most current the panel can push into a short circuit in strong light. Vmp and Imp are the voltage and current where the panel makes its rated power in standard test conditions. Maximum system voltage is a limit on how panels may be combined. Outdoors, your readings move with light and temperature, so label values are reference points, not promises for every moment.",
-      "title": "What the panel label numbers mean",
-      "whyItMattersNow": "You use Voc to check the panel will not over-voltage the controller, current values to check the controller and cables are big enough, and Vmp and Imp to understand roughly how the panel will behave while charging."
+      "mistake": "Mounting P-01 loose, shaded or flat",
+      "doInstead": "Fix firmly. Clear shade. Tilt for run-off.",
+      "whyItMatters": "Loose P-01 falls. Shade cuts charging badly."
     },
     {
-      "plainEnglish": "The controller sits between panel and battery. It lets charge flow into the battery when the panel can supply it, reduces or stops charging when the battery is full, and on many models protects the battery from being drained too far by loads. It only does this safely if the panel voltage and current are within its limits and it is set for the right battery voltage and type.",
-      "title": "What the charge controller does",
-      "whyItMattersNow": "Matching limits and setting the battery type are not paperwork. They are what stand between a working system and a damaged controller or a ruined battery."
-    },
-    {
-      "plainEnglish": "Many controllers take their reference voltage from the battery, so the battery is connected first and disconnected last. Polarity matters because electronic parts such as controllers are built for current flowing one way; reversed connections can destroy them before any fuse has time to protect them.",
-      "title": "Why connection order and polarity matter so much",
-      "whyItMattersNow": "Following the manual order and checking polarity before every connection prevents the most common way beginners destroy a controller on their first install."
-    },
-    {
-      "plainEnglish": "A battery stores a lot of energy and can deliver a very large current into a short circuit, far more than the panel can. A fuse or breaker near the battery opens the circuit quickly if a cable is damaged or shorted, before the cable itself overheats.",
-      "title": "Why the battery needs protection close to it",
-      "whyItMattersNow": "Protection is fitted near the battery because that is where the dangerous fault current comes from, and its rating is chosen, not guessed."
-    },
-    {
-      "plainEnglish": "Panel current rises and falls strongly with light, panel voltage changes more gently with light and falls as the panel gets hot, and shade across part of a panel can cut output far more than the shaded area suggests. Battery voltage rises while charging and falls under load, so the same battery gives different readings depending on what it is doing at that moment.",
-      "title": "Light, shade, heat and what your meter is really telling you",
-      "whyItMattersNow": "This is why commissioning readings are recorded with time, cloud, shade and before and after values, and why a low reading in weak light is not proof of a faulty panel."
-    },
-    {
-      "plainEnglish": "Every cable resists current a little, turning some power into heat. Thin cable, long cable and high current make this worse. A loose or corroded joint resists current in one small spot, so that spot gets hot even when the rest of the cable is fine.",
-      "title": "Cable size, length and hot connections",
-      "whyItMattersNow": "Correct cable size, short sensible routes and firm clean connections keep power reaching the battery and stop joints becoming a fire risk. Heat at a connection always means stop and fix the cause."
+      "mistake": "Copying an install without understanding it",
+      "doInstead": "Pass theory gate before touching kit.",
+      "whyItMatters": "Copied steps fail when labels or faults differ."
     }
   ],
   "practiceVariation": {
-    "successLooksLike": "Your record separates operating voltage from true Voc, shows clear-sun, partial-shade and covered readings with times and conditions, and you can explain why partial shade cut charging so much and why you would check shade and light before condemning a panel or controller.",
-    "task": "With the rig working and your supervisor present, record panel operating voltage (panel connected and working — this is not Voc), controller charging indication and battery voltage in clear sun. Then shade part of the panel, record the same readings, remove the shade, and record again. Repeat fully covered. Keep the lamp load off. If your supervisor wants a true Voc comparison, cover the panel, disconnect it in the manual order, uncover only to measure Voc and polarity as in step 12, cover again, and reconnect in the manual order. Cover the panel before touching any connection.",
-    "title": "Shade and light investigation on the same rig"
+    "title": "Shade and light investigation on R-01",
+    "task": "With R-01 working, record P-01 operating voltage, C-01 indication and B-01 voltage in clear sun. Operating voltage means connected and working; this is not Voc. Shade part of P-01. Record again. Remove shade. Record again. Repeat fully covered. Keep L1 off. Cover P-01 before touching connections.",
+    "successLooksLike": "Record separates operating voltage from true Voc. Times and conditions are noted. You explain shade losses clearly. You check light before condemning P-01 or C-01."
   },
   "evidence": [
     {
-      "capture": "Photo or written copy of the panel label showing Voc, Isc, Vmp, Imp and maximum system voltage",
       "id": "e1",
-      "why": "Proves you read the real label values you used to match the set, rather than copying numbers from memory"
+      "capture": "P-01 label values: Voc, Isc, Vmp, Imp, system voltage",
+      "why": "Proves matching used real label values.",
+      "artefact": "Label photo or copied label table",
+      "withoutCamera": "Hand-copy every value. Supervisor initials the copy."
     },
     {
-      "capture": "Written record of controller limits and battery label values, with your matching decision and supervisor agreement",
       "id": "e2",
-      "why": "Shows the panel, controller and battery were checked as a set before connecting, including battery voltage, maximum PV voltage and current, and battery type"
+      "capture": "C-01 limits, B-01 label, matching decision, supervisor agreement",
+      "why": "Proves set checked before connection.",
+      "artefact": "Matching record with margin sums",
+      "withoutCamera": "Paper sums, checked and signed by supervisor."
     },
     {
-      "capture": "Photo of the mounted panel on the rig frame showing fixings, tilt, cable routes and absence of shade at the time of testing",
       "id": "e3",
-      "why": "Shows the panel is secure and sensibly positioned, and cables are supported and protected"
+      "capture": "R-01 photo: P-01 fixings, tilt, routes, shade",
+      "why": "Shows secure mounting and protected cables.",
+      "artefact": "Rig photo showing fixings and routes",
+      "withoutCamera": "Sketch R-01, fixings, routes and shade note."
     },
     {
-      "capture": "Measurement record: battery voltage before, panel Voc with light conditions, battery voltage after connecting, charging indication seen, and times for each reading",
       "id": "e4",
-      "why": "Proves commissioning was done by measurement and lets an assessor judge whether your conclusions fit the conditions"
+      "capture": "Timed readings: B-01 before/after, P-01 Voc, charging sign",
+      "why": "Proves commissioning by measurement, with conditions.",
+      "artefact": "Timed measurement table",
+      "withoutCamera": "Paper table with times and light conditions."
     },
     {
-      "capture": "Photo of controller connections, battery terminals and fuse or breaker near the battery, with positive and negative markings visible",
       "id": "e5",
-      "why": "Shows correct polarity, proper connectors, firm terminals and protection in place"
+      "capture": "C-01, B-01 and F1 connections with polarity marks",
+      "why": "Shows polarity, connectors and protection.",
+      "artefact": "Connection photo with polarity marks",
+      "withoutCamera": "Labelled sketch of terminals, F1 and polarity."
     },
     {
-      "capture": "Note of the battery type setting used, the connection order followed from the manual, the lamp load test result, and the final safe state you left the rig in",
       "id": "e6",
-      "why": "Shows you followed the manual rather than habit, proved the load works, and can shut down and leave a system safe"
+      "capture": "C-01 setting, manual order, L1 result, final state",
+      "why": "Shows manual followed and rig left safe.",
+      "artefact": "Setting, order, L1 result and final state note",
+      "withoutCamera": "Written note, read back to supervisor."
     },
     {
-      "capture": "Your own short explanation, written or recorded, of what this job does not qualify you to do",
       "id": "e7",
-      "why": "Confirms you understand the limits: no roof work, no inverter or AC wiring, and no grid or house wiring connection from this pack alone"
+      "capture": "Your statement of work this job does not qualify",
+      "why": "Proves roof, AC and grid limits understood.",
+      "artefact": "Written scope-limits statement",
+      "withoutCamera": "Say it aloud. Supervisor records your words."
     }
   ],
   "signOff": {
-    "assessorChecks": [
-      "Learner reads panel Voc, Isc, Vmp, Imp and maximum system voltage from the label and explains each in plain words",
-      "Learner states controller battery voltage, maximum PV voltage, maximum PV or charging current and battery type setting from the label or manual, and matches all three parts as a set or stops correctly",
-      "Learner covers or shades the panel for wiring, treats leads as live in daylight, and does not short panel leads as a test",
-      "Learner mounts the panel securely, discusses tilt, direction and shade without false precision, and routes and protects cables with proper connectors and no bare twisted joints",
-      "Learner follows the manual connection order, commonly battery first then panel and reverse to disconnect, checking polarity before every connection",
-      "Learner fits fuse or breaker protection near the battery at the confirmed rating and position, and sets the controller battery type correctly",
-      "Learner records battery voltage before and after, panel Voc with light conditions, charging indication and lamp load test, and interprets them sensibly",
-      "Learner responds correctly to fault branches, especially stopping for reversed polarity, controller errors and any hot connection",
-      "Learner shuts the rig down safely, leaves it in a deliberate safe state, and states clearly that roof work, inverter and AC work and grid connection are outside this sign-off"
-    ],
     "level": "supervised",
-    "statement": "Target level: supervised. The learner can, under supervision, match a single panel, charge controller (PWM or MPPT) and battery from labels and manuals, mount the panel on a ground-level practice rig, connect in the manual order with correct polarity and battery protection, commission with measurements and a load-terminal lamp test, follow simple fault branches, and shut down safely. Supervised is only recorded when an assessor name, date and result are entered. This does not qualify the learner for roofs, inverters, AC wiring, or house/grid connection."
+    "statement": "Target level: supervised. Learner explains theory first, then matches, connects and commissions R-01 under supervision. Sign-off needs assessor name, date and result. Roof, inverter, AC and grid work are not included.",
+    "assessorChecks": [
+      "Explains theory gate ideas without prompting",
+      "Matches P-01, C-01 and B-01, or stops correctly",
+      "Covers P-01 and never shorts its leads",
+      "Mounts P-01 firmly and protects every cable",
+      "Follows manual order and proves polarity before F1",
+      "Sets C-01 type correctly and records actual setting",
+      "Records Voc, B-01 voltages, charging and L1 test",
+      "Uses safe fault order, stopping for heat or reversal",
+      "Shuts down safely and states scope limits clearly"
+    ]
   },
   "review": {
-    "note": "Draft for review by an experienced solar PV practitioner familiar with small DC systems and training conditions in Zimbabwe before use with learners. Reviewer to confirm connection-order wording across common controller types, protection placement and rating guidance, cable sizing approach for the rig, battery type setting language, commissioning expectations, and that no local regulation, price or product availability claims have been implied.",
-    "status": "needs-practitioner-review"
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. Confirm order wording, F1 guidance, cable sizing, settings language and commissioning expectations. No prices, brands or regulation claims are made. Ready for Shona/Ndebele translation review — not yet translated.",
+    "confirmItems": [
+      "PWM and MPPT matching margins suit training kit",
+      "Connection and shutdown order wording covers common C-01 types",
+      "F1 rating, position and interrupt guidance is safe",
+      "Cable sizing target and worked sums are correct",
+      "Battery setting and BMS wording cannot mislead learners",
+      "Theory gate is lean, accurate and assessable",
+      "Glossary ready for translation review, not yet translated"
+    ]
   },
   "offlineNotes": [
-    "This pack is designed to be used fully offline: download or print it before the practical session, including the record sheet space for label values and measurements.",
-    "Photograph the panel, controller and battery labels and the relevant manual pages while you have the equipment in front of you, so your evidence and settings record stay available without a connection.",
-    "Keep a paper notebook record as backup; meter readings, times, light conditions and fault notes are evidence even with no phone signal or battery."
+    "Download or print this pack before the session.",
+    "Photograph labels and manual pages while kit is present.",
+    "Paper records count as evidence without signal or phone power."
   ],
   "scope": {
     "inScope": [
-      "Match one panel, one controller and one battery from labels and manuals, including PWM versus MPPT checks",
-      "Connect and commission them on a ground-level practice rig in the manual order",
-      "Test charging and a DC lamp load, record readings, shut down safely"
+      "Match one P-01, C-01 and B-01 from labels",
+      "Connect and commission ground-level rig R-01",
+      "Test charging and L1, record, shut down safe"
     ],
     "outOfScope": [
-      "Roof work, working at height, inverter or AC wiring",
+      "Roof work, height work, inverter or AC wiring",
       "Grid or house-wiring connection",
-      "Series/parallel panel strings, earthing design or lightning protection design"
+      "Panel strings, earthing design, lightning design"
     ],
     "limits": [
-      "Rig competence does not qualify the learner for a real roof installation",
-      "Earthing/bonding follows the manual and supervisor rig design; never improvise it",
-      "Controller manual order and settings win over every general pattern in this pack"
+      "Rig skill does not qualify roof installation",
+      "Earthing follows manual and supervisor design only",
+      "C-01 manual order and settings win"
     ]
   },
   "kitTier": "shared-training-kit",
-  "kitNotes": "Prototype rig kit (supervisor-approved, ratings recorded before connection): one labelled panel, one controller with manual stating type (PWM or MPPT) and limits, one labelled battery, known-size DC cables with maker ratings, battery fuse/breaker and holder with stated DC voltage and interrupt ratings, matching connectors/lugs and crimp tool, opaque panel cover, multimeter, DC lamp test load with stated input range and current.",
+  "kitNotes": "Shared rig kit: labelled P-01, C-01 with manual, labelled B-01, rated cables, F1 with stated DC and interrupt ratings, matching connectors, cover, meter and L1 load.",
   "glossary": [
     {
       "term": "Voc",
-      "plainMeaning": "Open-circuit voltage: panel voltage with nothing connected; the highest voltage the controller input must withstand.",
-      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+      "plainMeaning": "Open-circuit voltage. P-01 voltage with nothing connected.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
     },
     {
-      "term": "Vmp / Imp",
-      "plainMeaning": "Voltage and current at the panel maximum-power point under test conditions.",
-      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+      "term": "Vmp",
+      "plainMeaning": "Panel voltage at maximum power, under test conditions.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "Imp",
+      "plainMeaning": "Panel current at maximum power, under test conditions.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
     },
     {
       "term": "Isc",
-      "plainMeaning": "Short-circuit current on the panel label; a label value for matching, never a test to perform by shorting leads.",
-      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+      "plainMeaning": "Short-circuit current on label. Matching value, never a test.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
     },
     {
-      "term": "PWM controller",
-      "plainMeaning": "Controller that effectively connects panel to battery in pulses; panel voltage must suit battery voltage.",
-      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+      "term": "PWM",
+      "plainMeaning": "Controller type pulling P-01 near B-01 voltage in pulses.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
     },
     {
-      "term": "MPPT controller",
-      "plainMeaning": "Controller that converts panel voltage to battery voltage; panel voltage must stay inside its stated input range.",
-      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+      "term": "MPPT",
+      "plainMeaning": "Controller type converting higher panel voltage to charge current.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
     },
     {
-      "term": "Operating voltage",
-      "plainMeaning": "Panel voltage while connected and working; it is not Voc.",
-      "localLanguageNote": "Shona/Ndebele wording to be added only after validation with learners in the pilot; do not guess a translation."
+      "term": "operating voltage",
+      "plainMeaning": "P-01 voltage while connected and working. Not Voc.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "charge controller",
+      "plainMeaning": "C-01. Controls charging and protects B-01 within limits.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "state of charge",
+      "plainMeaning": "How full B-01 is. One voltage reading rarely proves it.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "voltage drop",
+      "plainMeaning": "Voltage lost across cable or joint resistance under current.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "fuse",
+      "plainMeaning": "F1. Weak link that opens circuit on excess current.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "interrupt rating",
+      "plainMeaning": "Largest fault current F1 can safely break.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "load terminals",
+      "plainMeaning": "C-01 output pair for L1, with controller protection.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "open circuit",
+      "plainMeaning": "No complete path for current. Voc is measured this way.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+    },
+    {
+      "term": "polarity",
+      "plainMeaning": "Which side is positive and which is negative.",
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
     }
   ],
   "diagrams": [
     {
       "id": "d1",
       "kind": "controller-terminals",
-      "title": "Controller terminals and connection order",
-      "caption": "Battery to controller first if the manual says so, panel second, load last; disconnect in reverse. The manual for the actual controller wins.",
-      "altText": "Diagram of a charge controller with PV, battery and load terminal pairs, battery fuse near the battery, and numbered connection order."
+      "title": "C-01 terminals, F1 and connection order",
+      "caption": "Battery first only if manual says so. Panel next, load last. Reverse to disconnect. Manual wins.",
+      "altText": "C-01 with PV, battery and load terminal pairs. F1 sits near B-01. Numbers show manual connection order."
     }
   ],
   "matchingGuide": {
-    "title": "Matching panel, controller and battery — PWM versus MPPT",
+    "title": "Matching P-01, C-01 and B-01 — PWM versus MPPT",
     "rows": [
       {
-        "check": "Controller type identified from label/manual",
-        "pwm": "Record that it is PWM before any other matching.",
-        "mppt": "Record that it is MPPT before any other matching.",
-        "record": "Controller make/model, type, manual used"
+        "check": "Controller type",
+        "pwm": "Record PWM before other checks.",
+        "mppt": "Record MPPT before other checks.",
+        "record": "C-01 model, type, manual used"
       },
       {
-        "check": "Battery voltage and type supported",
-        "pwm": "Battery nominal voltage and chemistry must be listed for this controller; setting method per manual.",
-        "mppt": "Same, plus any lithium/BMS requirements in both manuals must be met; if either manual is silent or conflicts, stop.",
-        "record": "Battery volts, type, capacity; controller setting"
+        "check": "Battery voltage and type",
+        "pwm": "B-01 voltage and type must be listed.",
+        "mppt": "Same, plus BMS rules in both manuals.",
+        "record": "B-01 volts, type, capacity, setting"
       },
       {
         "check": "Maximum PV voltage vs temperature-corrected Voc",
-        "pwm": "Temperature-corrected Voc must stay below the maximum PV voltage by a clear margin: at least 1 V or 5% of the limit, whichever is greater, in this prototype. Stricter manual limits win.",
-        "mppt": "Temperature-corrected Voc must stay below the maximum PV input voltage by the same margin (at least 1 V or 5% of the limit, whichever is greater); exceeding it can destroy the controller. Stricter manual limits win.",
-        "record": "Label Voc, temperature coefficient, lowest expected panel temperature, corrected Voc, controller limit, margin in volts"
+        "pwm": "Temperature-corrected Voc needs clear margin. Prototype minimum: 1 V or 5% of limit, whichever greater.",
+        "mppt": "Same margin against maximum PV input voltage. Exceeding it can destroy C-01.",
+        "record": "Label Voc, coefficient, lowest expected temperature, corrected Voc, limit, margin"
       },
       {
         "check": "Panel voltage suitability",
-        "pwm": "Vmp must suit the battery voltage as the manual requires; a high-voltage panel on a low-voltage battery wastes power and may exceed limits — supervisor confirms suitability.",
-        "mppt": "Vmp must sit inside the stated MPPT input range across expected temperatures, per manual.",
-        "record": "Vmp, battery voltage, manual range/requirement"
+        "pwm": "Vmp must suit B-01 voltage as manual requires.",
+        "mppt": "Vmp must stay inside stated input range.",
+        "record": "Vmp, B-01 voltage, manual requirement"
       },
       {
         "check": "Current limits",
-        "pwm": "Panel Isc/Imp must be within the manual's PV input and charge-current definitions; do not assume one number covers both.",
-        "mppt": "Panel Isc must be within maximum PV input current and charge current within controller and battery limits; read which current each limit names.",
-        "record": "Isc, Imp, each controller current limit with its exact name"
+        "pwm": "Isc and Imp within each named C-01 limit.",
+        "mppt": "Isc within PV input limit. Charge current within limits.",
+        "record": "Isc, Imp, each limit with exact name"
       },
       {
         "check": "Battery charge-current limit",
-        "pwm": "Controller charge current must not exceed the battery maker's limit; smaller battery or larger panel may need a different set.",
-        "mppt": "Same; if the controller allows a charge-current limit setting, set it per both manuals and record it.",
-        "record": "Battery max charge current, controller charge current/setting"
+        "pwm": "C-01 charge current must not exceed B-01 limit.",
+        "mppt": "Same. Set lower limit only if manuals allow.",
+        "record": "B-01 maximum charge current, C-01 setting"
       },
       {
         "check": "Load output",
-        "pwm": "Lamp current and input-voltage range must suit load-terminal rating before connecting.",
-        "mppt": "Same; load rating is separate from charge rating.",
-        "record": "Load-terminal rating, lamp amps and voltage range"
+        "pwm": "L1 amps and range must suit load rating.",
+        "mppt": "Same. Load rating differs from charge rating.",
+        "record": "Load rating, L1 amps and range"
       },
       {
-        "check": "Worked example — temperature-corrected Voc (example only, your labels will differ)",
-        "pwm": "Panel label Voc 24.0 V at 25 C, Voc temperature coefficient -0.30% per C, coldest expected panel temperature 0 C. Cooling by 25 C raises Voc by 25 x 0.30% = 7.5%, so corrected Voc = 24.0 x 1.075 = 25.8 V. Against a 30 V controller limit the margin is 30 - 25.8 = 4.2 V: acceptable. Against a 26 V limit the margin is only 0.2 V: stop — different panel or controller, supervisor decides.",
-        "mppt": "Same arithmetic, checked against the MPPT maximum PV input voltage. Cold, bright mornings give the highest Voc; never use the 25 C label value alone, and never measure Voc on a warm afternoon and assume that is the worst case.",
-        "record": "Your own figures in the same form: label Voc, coefficient, lowest expected temperature, corrected Voc, limit, margin in volts"
+        "check": "Worked example: temperature-corrected Voc",
+        "pwm": "Label Voc 24.0 V at 25 °C. Coefficient -0.30%/°C. Lowest expected temperature 0 °C. Rise is 7.5%. Corrected Voc is 25.8 V. Against 30 V, margin is 30 - 25.8 = 4.2 V: go. Against 26 V, margin is 0.2 V: stop.",
+        "mppt": "Same temperature-corrected sum against MPPT maximum PV voltage. Cold bright mornings give highest Voc. Warm afternoon Voc is not worst case.",
+        "record": "Your figures: label Voc, coefficient, lowest expected temperature, corrected Voc, limit, margin"
       }
     ]
   },
   "sizingGuide": {
-    "title": "Cable and protection sizing on the rig — method and worked example",
+    "title": "Cable and F1 sizing on R-01: method and example",
     "method": [
-      "Battery cable current: use the larger of controller maximum charge current and any load current taken from the battery, from the manuals — not panel watts divided by battery volts alone.",
-      "Panel cable current: use panel Isc/Imp and the controller manual's PV current definitions.",
-      "Load cable current: lamp label amps, checked against the controller load-terminal rating before connection.",
-      "Voltage drop: round-trip length (there and back) x resistance per metre x current, as in job 2. Design target for this prototype: battery-to-controller drop no more than about 1% of nominal battery voltage (about 0.12 V on a 12 V system) at maximum charge current; over about 2% needs a supervisor decision and usually larger cable. This is a design target, not a regulation; stricter manual requirements win. Short battery cables still matter because currents are highest there.",
-      "Cable choice: maker current rating for insulation/installation conditions must exceed the fuse/breaker rating; conductor size alone is not a rating.",
-      "Protection: battery fuse/breaker above normal current — where no manual value applies, at least 25% above the maximum normal current — and at or below the smallest conductor/holder/connector rating it protects, with stated DC voltage rating at or above system voltage and an interrupt rating your supervisor confirms suits a battery fault. If headroom and the smallest-conductor limit conflict, the parts are wrong. Breaker polarity markings, if any, are followed.",
-      "Record every value: currents, lengths, drop, cable, protection, holder, connectors, load rating. Unknown rating means stop."
+      "Battery cable current: larger of C-01 charge current and battery load current.",
+      "Panel cable current: P-01 Isc and Imp, plus manual PV definitions.",
+      "Load cable current: L1 label amps, checked against load rating.",
+      "Voltage drop = round-trip length x resistance per metre x current.",
+      "Prototype target: battery drop about 1% of nominal voltage or less.",
+      "On 12 V, that target is about 0.12 V at full charge current.",
+      "Maker cable rating must exceed F1 rating for its conditions.",
+      "F1 sits above normal current, at or below smallest protected rating.",
+      "Where manual gives no F1 value, allow at least 25% headroom.",
+      "F1 needs stated DC voltage and interrupt ratings for B-01 faults.",
+      "Unknown rating means stop. Record every value used."
     ],
     "workedExample": [
-      "EXAMPLE ONLY. Suppose a controller manual states maximum charge current 20 A and the battery cable run is 1 m one way, so 2 m round trip.",
-      "Standard copper resistance at about 20 C: 4 mm2 about 4.61 ohm/km, 6 mm2 about 3.08 ohm/km, 10 mm2 about 1.83 ohm/km. Warm cable resistance is higher.",
-      "6 mm2: resistance = 2 m x 0.00308 ohm/m = about 0.0062 ohm; drop at 20 A = about 0.12 V. 4 mm2 drops about 0.18 V on the same run. Either may only be used if maker rating, controller terminal size, lugs and protection all suit 20 A service as the manuals require.",
-      "Protection illustration: a fuse above 20 A normal current is only acceptable if the smallest conductor, holder and connectors are rated at or above that fuse value and its DC voltage/interrupt ratings suit the battery. Otherwise the set is wrong, however neat the voltage-drop sum looks."
+      "Example only. C-01 maximum charge current is 20 A.",
+      "Battery cable run is 1 m one way. Round trip is 2 m.",
+      "Copper at about 20 °C: 4 mm² is 4.61 ohm/km. 6 mm² is 3.08 ohm/km.",
+      "So 6 mm² resistance is 0.00308 ohm/m. Warm cable resistance rises.",
+      "6 mm² total: 2 m x 0.00308 ohm/m = 0.00616 ohm, about 0.0062 ohm.",
+      "Drop at 20 A: 0.00616 x 20 = 0.1232 V, about 0.12 V.",
+      "4 mm² total: 2 x 0.00461 = 0.00922 ohm. Drop is 0.1844 V, about 0.18 V.",
+      "Use either size only if ratings, terminals, lugs and F1 suit 20 A.",
+      "F1 above 20 A needs every protected part rated at or above F1."
     ],
     "selectionRules": [
-      "Charge current, PV input current and load current are three different limits; name which one each cable carries.",
-      "The fuse/breaker protects the smallest conductor downstream.",
-      "Terminal size limits cable size: never trim strands to force cable into a terminal.",
-      "Unknown cable, holder or connector rating means stop, not guess.",
-      "Battery-cable voltage-drop target: about 1% of nominal battery voltage or less at maximum charge current in this prototype."
+      "Charge, PV input and load currents are separate limits.",
+      "F1 protects the smallest conductor downstream.",
+      "Never trim strands to fit a terminal.",
+      "Unknown cable, holder or connector rating means stop.",
+      "Battery drop target: about 1% of nominal voltage or less."
     ]
   }
 }
