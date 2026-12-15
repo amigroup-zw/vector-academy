@@ -682,7 +682,7 @@ function renderHome(): void {
           </div>
           <span class="progress-label">${pathwayPct}% · ${completedJobs} of ${entries.length} complete</span>
         </div>
-        <p class="hero-action"><a class="btn btn-block" href="#/job?id=${encodeURIComponent(next.pack.id)}">${next.doneSteps > 0 ? `Continue job ${next.pack.sequence}` : `Start job ${next.pack.sequence}`} →</a></p>
+        <p class="hero-action"><a class="btn btn-block" href="#/job?id=${encodeURIComponent(next.pack.id)}" aria-label="${next.doneSteps > 0 ? `Continue Job ${next.pack.sequence}` : `Start Job ${next.pack.sequence}`} — ${next.pack.title}">${next.doneSteps > 0 ? `Continue Job ${next.pack.sequence}` : `Start Job ${next.pack.sequence}`} →</a></p>
       </article>`
     : `
       <article class="card home-hero">
@@ -711,7 +711,8 @@ function renderHome(): void {
               <span class="chip">About ${pack.estimatedMinutes} min</span>
               <span class="chip">${KIT_LABELS[pack.kitTier]}</span>
             </div>
-            <p class="pathway-action"><a class="btn${entry.state === "current" ? "" : entry.state === "locked" ? " btn-locked" : " btn-secondary"} btn-block" href="#/job?id=${encodeURIComponent(pack.id)}"${entry.state === "locked" ? ` aria-label="Preview Job ${pack.sequence} (locked — finish Job ${entry.lockedBy?.pack.sequence ?? ""} first): ${pack.title}"` : ""}>${entry.state === "locked" ? `${LOCK_ICON}<span class="btn-label">Locked — finish Job ${entry.lockedBy?.pack.sequence ?? ""} first · Preview</span>` : `Open job ${pack.sequence} →`}</a></p>
+            ${entry.state === "locked" ? `<p class="small locked-note">${LOCK_ICON} <strong>Locked — finish Job ${entry.lockedBy?.pack.sequence ?? ""} first.</strong> Preview only until then.</p>` : ""}
+            <p class="pathway-action"><a class="btn${entry.state === "current" ? "" : entry.state === "locked" ? " btn-locked" : " btn-secondary"} btn-block" href="#/job?id=${encodeURIComponent(pack.id)}" aria-label="${entry.state === "locked" ? `Preview Job ${pack.sequence} (locked — finish Job ${entry.lockedBy?.pack.sequence ?? ""} first): ${pack.title}` : `Open Job ${pack.sequence} — ${pack.title}`}">${entry.state === "locked" ? `${LOCK_ICON}<span class="btn-label">Locked · Preview</span>` : `Open Job ${pack.sequence} →`}</a></p>
           </article>
         </li>`;
     })

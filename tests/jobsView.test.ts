@@ -19,7 +19,7 @@ describe("jobs view", () => {
     renderJobs(container);
     const html = container.innerHTML;
     expect(html).toContain("Prototype — needs practitioner review");
-    expect(html.indexOf("data-prototype-warning")).toBeLessThan(html.indexOf("Start job 1"));
+    expect(html.indexOf("data-prototype-warning")).toBeLessThan(html.indexOf("Start Job 1"));
     // Short chip, full honesty wording still present for assistive tech.
     expect(html).toContain("Target: practised");
     expect(html).toContain("Target evidence level");
@@ -280,13 +280,25 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     renderJobs(container);
     const locked = container.querySelector(".pathway-item.is-locked")!;
     expect(locked.querySelector(".btn-locked")).not.toBeNull();
-    expect(locked.querySelector(".btn-locked")?.textContent).toContain(
-      "Locked — finish Job 1 first",
+    // Short visible label fits one line at 360px (no ellipsis); the
+    // prerequisite wording sits in the note above and the aria-label.
+    expect(locked.querySelector(".btn-locked .btn-label")?.textContent).toBe(
+      "Locked · Preview",
+    );
+    expect(locked.querySelector(".locked-note")?.textContent).toContain(
+      "finish Job 1 first",
+    );
+    expect(locked.querySelector(".btn-locked")?.getAttribute("aria-label")).toContain(
+      "finish Job 1 first",
     );
     expect(locked.querySelector(".chip-locked")?.textContent).toContain("Locked");
     const current = container.querySelector(".pathway-item.is-current")!;
     expect(current.querySelector(".btn-locked")).toBeNull();
-    expect(current.querySelector(".btn")?.textContent).toContain("Start job 1");
+    expect(current.querySelector(".btn")?.textContent).toContain("Start Job 1");
+    expect(current.querySelector(".btn")?.textContent).not.toContain("…");
+    expect(current.querySelector(".btn")?.getAttribute("aria-label")).toContain(
+      jobPacks[0]!.title,
+    );
     // Compact warning still precedes the first offer.
     expect(container.querySelector(".prototype-banner.is-compact")).not.toBeNull();
   });
@@ -298,6 +310,13 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     expect(css).toContain(`--field-anchor-offset: calc(${JOB_ANCHOR_SCROLL_MARGIN_PX}px`);
     expect(css).toContain(".phase, .step, .checkpoint, #safety-gate { scroll-margin-top: var(--field-anchor-offset); }");
     expect(css).toContain("scroll-padding-bottom");
+    // Eyebrow glyphs cannot clip: field letter-spacing wins over the
+    // legacy 0.17em !important, with inline-start padding.
+    expect(css).toContain("letter-spacing: 0.08em !important");
+    expect(css).toContain("padding-left: 3px");
+    // Every element can scroll clear of next bar + bottom nav.
+    expect(css).toContain("scroll-margin-bottom: calc(var(--field-nextbar-h) + var(--field-bottomnav-h) + 28px");
+    expect(css).toContain(".page-job { padding-bottom: calc(var(--field-nextbar-h) + var(--field-bottomnav-h) + 40px); }");
     // Next bar can never overflow its container.
     expect(css).toContain(".nextbar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }");
     // Compact sticky header: one row of four phase segments.

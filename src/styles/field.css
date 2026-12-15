@@ -95,7 +95,7 @@ html {
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 html:has(.job-nextbar) {
-  scroll-padding-bottom: calc(var(--field-nextbar-h) + var(--field-bottomnav-h) + 22px + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(var(--field-nextbar-h) + var(--field-bottomnav-h) + 40px + env(safe-area-inset-bottom));
 }
 .clamp-2 {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
@@ -154,7 +154,12 @@ h3, .card-title { font-size: 17px !important; line-height: 1.35; font-weight: 70
 .eyebrow, .kicker {
   font-size: var(--field-text-meta) !important;
   font-weight: 700 !important;
-  letter-spacing: 0.08em;
+  /* !important: legacy v2.css forces 0.17em, which sliced the first
+     glyph of "SOLAR INSTALLER" at phone widths. 0.08em plus a small
+     inline-start pad keeps every glyph clear of the edge. */
+  letter-spacing: 0.08em !important;
+  padding-left: 3px;
+  overflow: visible;
   text-transform: uppercase;
   color: var(--field-primary-dark) !important;
 }
@@ -552,7 +557,14 @@ label { cursor: pointer; }
 .phase-tab.is-done .phase-tab-bar { background: var(--field-success); }
 /* Every anchor landing clears app header + sticky progress header. */
 .phase, .step, .checkpoint, #safety-gate { scroll-margin-top: var(--field-anchor-offset); }
-.page-job { padding-bottom: 40px; }
+/* Focus/anchor scrolling must also clear the sticky next-action bar and
+   bottom nav at the foot of the viewport, not just the header. */
+.phase, .step, .checkpoint, figure.diagram, #safety-gate {
+  scroll-margin-bottom: calc(var(--field-nextbar-h) + var(--field-bottomnav-h) + 28px + env(safe-area-inset-bottom));
+}
+/* End-of-page room so the last element can always scroll fully clear
+   of the sticky next-action bar (52) + bottom nav (61) + gap. */
+.page-job { padding-bottom: calc(var(--field-nextbar-h) + var(--field-bottomnav-h) + 40px); }
 .phase > .phase-head { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 4px; }
 .phase-num {
   flex: none; width: 30px; height: 30px; border-radius: 50%;

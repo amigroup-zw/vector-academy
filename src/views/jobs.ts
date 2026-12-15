@@ -302,8 +302,6 @@ function diagramSvg(diagram: JobPackDiagram): string {
   const common = `role="img" aria-label="${esc(diagram.altText)}" font-family="system-ui, sans-serif" fill="${ink}"`;
   if (diagram.kind === "battery-probes") {
     return `<svg ${common} viewBox="0 0 640 560">
-      <path d="M58 88 C140 18 330 28 366 140 C382 240 366 390 384 472 C394 508 424 506 450 462" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
-      <path d="M254 88 C380 8 624 64 624 250 C624 390 602 472 548 462" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
       <rect x="36" y="170" width="240" height="190" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
       <rect x="76" y="138" width="40" height="32" fill="${ink}"/>
       <rect x="196" y="138" width="40" height="32" fill="${red}"/>
@@ -327,6 +325,8 @@ function diagramSvg(diagram: JobPackDiagram): string {
       <circle cx="497" cy="342" r="7" fill="${ink}"/>
       <text x="450" y="432" text-anchor="middle" font-size="26" font-weight="700">COM</text>
       <text x="545" y="432" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">VΩ</text>
+      <path d="M58 88 C150 16 330 30 368 140 C386 240 372 390 392 452 C402 470 424 474 450 470" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M254 88 C360 20 560 24 612 120 C640 200 620 380 575 445 C565 460 556 466 545 470" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
       <circle cx="450" cy="470" r="11" fill="${ink}"/><circle cx="450" cy="470" r="4" fill="#fff"/>
       <circle cx="545" cy="470" r="11" fill="${red}"/><circle cx="545" cy="470" r="4" fill="#fff"/>
     </svg>`;
@@ -396,13 +396,13 @@ function diagramSvg(diagram: JobPackDiagram): string {
     <text x="420" y="529" font-size="26" font-weight="700">Load +</text>
     <text x="420" y="599" font-size="26" font-weight="700">Load −</text>
     <line x1="260" y1="640" x2="215" y2="595" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
-    <text x="200" y="622" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
     <text x="235" y="688" text-anchor="middle" font-size="26" font-weight="700">Switch</text>
     <circle cx="120" cy="640" r="42" fill="#fff" stroke="${ink}" stroke-width="3"/>
     <polyline points="120,598 104,618 136,634 104,654 120,682" fill="none" stroke="${amber}" stroke-width="5" stroke-linejoin="round"/>
-    <text x="70" y="740" text-anchor="middle" font-size="28" font-weight="700">Lamp</text>
-    <text x="170" y="740" text-anchor="middle" font-size="32" font-weight="700">−</text>
-    <circle cx="300" cy="145" r="23" fill="${ink}"/><text x="300" y="155" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">1</text>
+    <text x="94" y="592" text-anchor="middle" font-size="32" font-weight="700" fill="${red}">+</text>
+    <text x="94" y="710" text-anchor="middle" font-size="32" font-weight="700">−</text>
+    <text x="168" y="742" text-anchor="middle" font-size="28" font-weight="700">Lamp</text>
+    <circle cx="305" cy="168" r="23" fill="${ink}"/><text x="305" y="178" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">1</text>
     <circle cx="315" cy="375" r="23" fill="${ink}"/><text x="315" y="385" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">2</text>
     <circle cx="285" cy="555" r="23" fill="${ink}"/><text x="285" y="565" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">3</text>
     <circle cx="214" cy="100" r="8" fill="${red}"/><circle cx="214" cy="155" r="8" fill="${ink}"/>
@@ -451,10 +451,10 @@ export function renderJobs(container: HTMLElement): void {
         entry.state === "done"
           ? "Review this job"
           : entry.state === "locked"
-            ? lockedLabel
+            ? "Locked · Preview"
             : entry.doneSteps > 0
-              ? `Continue job ${pack.sequence}`
-              : `Start job ${pack.sequence}`;
+              ? `Continue Job ${pack.sequence}`
+              : `Start Job ${pack.sequence}`;
       return `
       <li class="pathway-item is-${entry.state}">
         <span class="pathway-node" aria-hidden="true">${node}</span>
@@ -466,10 +466,10 @@ export function renderJobs(container: HTMLElement): void {
           ${chipsHtml(pack, entry)}
           ${
             entry.state === "locked"
-              ? `<p class="small locked-note">${LOCK_ICON} <strong>Do the earlier job first.</strong> You can preview this job, but its steps stay locked until the prerequisite checklist is finished or a named supervisor agrees an override.</p>`
+              ? `<p class="small locked-note">${LOCK_ICON} <strong>${esc(lockedLabel)}.</strong> You can preview this job, but its steps stay locked until the prerequisite checklist is finished or a named supervisor agrees an override.</p>`
               : ""
           }
-          <p class="pathway-action"><a class="btn${entry.state === "locked" ? " btn-locked" : entry.state === "current" ? "" : " btn-secondary"} btn-block" href="#/job?id=${encodeURIComponent(pack.id)}"${entry.state === "locked" ? ` aria-label="Preview Job ${pack.sequence} (${esc(lockedLabel)}): ${esc(pack.title)}"` : ""}>${entry.state === "locked" ? `${LOCK_ICON}<span class="btn-label">${esc(buttonText)} · Preview</span>` : `${esc(buttonText)} →`}</a></p>
+          <p class="pathway-action"><a class="btn${entry.state === "locked" ? " btn-locked" : entry.state === "current" ? "" : " btn-secondary"} btn-block" href="#/job?id=${encodeURIComponent(pack.id)}" aria-label="${entry.state === "locked" ? `Preview Job ${pack.sequence} (${esc(lockedLabel)}): ${esc(pack.title)}` : `${esc(buttonText)} — ${esc(pack.title)}`}">${entry.state === "locked" ? `${LOCK_ICON}<span class="btn-label">${esc(buttonText)}</span>` : `${esc(buttonText)} →`}</a></p>
         </article>
       </li>`;
     })
