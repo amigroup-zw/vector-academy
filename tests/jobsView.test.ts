@@ -339,6 +339,14 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     expect(css).toContain(".nextbar-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }");
     // Compact sticky header: one row of five phase segments (Understand first).
     expect(css).toContain("grid-template-columns: repeat(5, minmax(0, 1fr))");
+    // Desktop search is a single-line field, never the 48px icon
+    // square (label + Ctrl K wrapped vertically and spilled below
+    // the header); on phones the label/chip hide, icon only.
+    expect(css).toContain(".topbar .topbar-search .grow, .topbar .topbar-search .mono { display: none; }");
+    expect(css).toContain("flex: 1 1 280px;");
+    expect(css).toContain(".topbar .topbar-search .grow {");
+    expect(css).toContain("overflow: hidden; text-overflow: ellipsis; white-space: nowrap;");
+    expect(css).toContain(".topbar-actions { flex: none;");
   });
 
   it("step checkbox is in the header row, body is full width below", () => {
