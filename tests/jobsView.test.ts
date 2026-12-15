@@ -323,9 +323,21 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
   });
 
   it("anchor offset maths: header + gap + sticky + breathing room", () => {
-    // 56px app header + 4px gap + 98px compact sticky header + 12px room.
-    expect(JOB_ANCHOR_SCROLL_MARGIN_PX).toBe(56 + 4 + 98 + 12);
+    // 56px app header + 4px gap + 90px compact sticky header + 12px room.
+    expect(JOB_ANCHOR_SCROLL_MARGIN_PX).toBe(56 + 4 + 90 + 12);
     const css = readFileSync("src/styles/field.css", "utf8");
+    expect(css).toContain("--field-sticky-h: 90px;");
+    // Job-pack header budget: compression tokens/rules that keep the
+    // full progress/phase card above the bottom nav in the first
+    // viewport on Job 3 (longest header) at 390x797 / 360x740.
+    expect(css).toContain("--field-job-gap: 10px;");
+    expect(css).toContain("--field-job-title-size: clamp(24px, 6.2vw, 30px);");
+    expect(css).toContain(".content:has(.page-job) { padding-top: 10px !important; }");
+    expect(css).toContain(".page-job { gap: var(--field-job-gap); }");
+    expect(css).toContain("font-size: var(--field-job-title-size) !important;");
+    expect(css).toContain(".page-job .prototype-banner { padding: var(--field-job-banner-pad); gap: 10px; }");
+    expect(css).toContain("min-height: 44px !important; padding: 8px 14px !important;");
+    expect(css).toContain("min-height: 42px; padding: 4px 1px 3px;");
     expect(css).toContain(`--field-anchor-offset: calc(${JOB_ANCHOR_SCROLL_MARGIN_PX}px`);
     expect(css).toContain(".phase, .step, .checkpoint, #safety-gate { scroll-margin-top: var(--field-anchor-offset); }");
     expect(css).toContain("scroll-padding-bottom");

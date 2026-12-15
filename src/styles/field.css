@@ -55,13 +55,22 @@
   --field-touch: 52px;
   --field-track: #d3dae4;        /* empty progress track: visible on white */
   /* Chrome heights (phone). Sticky maths, 390x797: topbar 56 + sticky
-     progress 98 + next bar 52 + bottom nav 61 = 267px (33.5%), leaving
+     progress 90 + next bar 52 + bottom nav 61 = 259px (32.5%), leaving
      ~65%+ of the viewport for content even with sticky gaps. Anchor
-     offset = 56 + 4 gap + 98 sticky + 12 breathing room = 170px
+     offset = 56 + 4 gap + 90 sticky + 12 breathing room = 162px
      (JOB_ANCHOR_SCROLL_MARGIN_PX). */
   --field-topbar-h: 56px;
-  --field-sticky-h: 98px;
-  --field-anchor-offset: calc(170px + env(safe-area-inset-top));
+  --field-sticky-h: 90px;
+  --field-anchor-offset: calc(162px + env(safe-area-inset-top));
+  /* Job-pack header budget: the whole header + prototype banner +
+     progress/phase card must fit above the bottom nav in the first
+     viewport on every job (Job 3 has the longest title/subtitle), at
+     390x797 and ideally 360x740. These tokens are the compression
+     that buys that room without shrinking body text or the warning. */
+  --field-job-gap: 10px;
+  --field-job-title-size: clamp(24px, 6.2vw, 30px);
+  --field-job-sub-size: 15px;
+  --field-job-banner-pad: 10px 12px;
   --field-sticky-top: calc(60px + env(safe-area-inset-top));
   --field-nextbar-h: 52px;
   --field-bottomnav-h: 61px;
@@ -578,9 +587,37 @@ label { cursor: pointer; }
 .outcome-list { margin: 10px 0; padding-left: 22px; font-size: var(--field-text-small); }
 .outcome-list li { margin: 4px 0; }
 
+
+/* Job-pack header compression: Job 3's longer title/subtitle pushed
+   the progress/phase card so its tab bottoms were cut flush by the
+   bottom nav at the no-scroll top (390x797). Tighten only the header
+   stack — title, intro, chips, actions, banner spacing, page gaps —
+   so the full phase card fits above the nav on all three jobs, and
+   at 360x740. Body text, touch targets (44px+ actions, 42px tabs)
+   and the amber prototype warning stay prominent. */
+.content:has(.page-job) { padding-top: 10px !important; }
+.page-job { gap: var(--field-job-gap); }
+.page-job .eyebrow { font-size: 12px !important; line-height: 1.3; }
+.page-job .page-header h1 {
+  font-size: var(--field-job-title-size) !important;
+  line-height: 1.08 !important;
+  margin: 2px 0 4px;
+}
+.page-job .page-sub { font-size: var(--field-job-sub-size) !important; line-height: 1.4 !important; }
+.page-job .chip-row { margin: 6px 0; gap: 5px; }
+.page-job .chip { min-height: 26px; padding: 2px 9px; font-size: 12.5px; }
+.page-job .job-actions { gap: 8px; }
+.page-job .job-actions .btn {
+  min-height: 44px !important; padding: 8px 14px !important; font-size: 15px !important;
+}
+.page-job .prototype-banner { padding: var(--field-job-banner-pad); gap: 10px; }
+.page-job .prototype-banner .banner-mark { width: 30px; height: 30px; font-size: 17px; }
+.page-job .prototype-banner h2 { font-size: 15.5px !important; margin: 0 0 2px; }
+.page-job .prototype-banner p { font-size: 13.5px; line-height: 1.4; }
+
 /* ------------------------------------------------------------------ Job workflow */
 /* Compact sticky progress: one status row, a thin track, one row of five
-   phase segments. Fixed 98px at phone size (see chrome maths at :root).
+   phase segments. Fixed 90px at phone size (see chrome maths at :root).
    Tab labels are <=6 chars (Learn/Ready/Do/Prove/Finish) so all five fit
    one row at 360px with no truncation; full phase names stay in the
    headings and aria-labels. A done phase shows a tick in place of its
@@ -591,16 +628,16 @@ label { cursor: pointer; }
   border: 1px solid var(--field-line);
   border-radius: var(--field-radius);
   box-shadow: var(--field-shadow);
-  padding: 7px 12px;
+  padding: 6px 10px;
   box-sizing: border-box;
 }
-.job-sticky-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: nowrap; min-height: 20px; }
+.job-sticky-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: nowrap; min-height: 18px; }
 .job-sticky .phase-label { font-weight: 800; font-size: var(--field-text-small); line-height: 1.3; white-space: nowrap; }
 .job-sticky .step-count { font-size: var(--field-text-meta); line-height: 1.3; color: var(--field-ink-2); font-weight: 700; white-space: nowrap; }
-.job-sticky .progress-track { height: 8px; margin-top: 5px; }
-.phase-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 5px; }
+.job-sticky .progress-track { height: 8px; margin-top: 4px; }
+.phase-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
 .phase-tab {
-  min-height: 44px; padding: 5px 1px 4px; border-radius: 10px;
+  min-height: 42px; padding: 4px 1px 3px; border-radius: 10px;
   border: 1px solid var(--field-line); background: var(--field-surface);
   color: var(--field-ink-2); font-size: 11px; font-weight: 750; line-height: 1.15;
   text-decoration: none; display: flex; flex-direction: column; align-items: stretch; gap: 4px;

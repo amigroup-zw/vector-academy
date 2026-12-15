@@ -28,12 +28,12 @@ import type { JobPack, JobPackCheckpoint, JobPackDiagram } from "../../schemas/j
 const PROGRESS_KEY = "vector-job-progress-v2";
 
 /**
- * Anchor landing offset at phone size: 56px app header + 4px gap + 98px
+ * Anchor landing offset at phone size: 56px app header + 4px gap + 90px
  * compact sticky progress header + 12px breathing room. field.css exposes
  * the same value as --field-anchor-offset; a test keeps the two in step so
  * step titles never land hidden under the sticky chrome.
  */
-export const JOB_ANCHOR_SCROLL_MARGIN_PX = 170;
+export const JOB_ANCHOR_SCROLL_MARGIN_PX = 162;
 
 /**
  * Next-action pill reveal rule. At the no-scroll page top the fixed pill
