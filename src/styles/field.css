@@ -181,10 +181,12 @@ h3, .card-title { font-size: 17px !important; line-height: 1.35; font-weight: 70
   color: var(--field-primary-dark) !important;
 }
 /* Eyebrow parts never orphan a word ("FAULT-FINDER" alone on a line):
-   each part wraps as a unit, separated by a middot. */
+   each part wraps as a unit. The middot trails the earlier part
+   (::after, not ::before) so a wrapped eyebrow never starts its second
+   line with a dangling separator dot. */
 .eyebrow { display: flex; flex-wrap: wrap; column-gap: 8px; row-gap: 2px; }
 .eyebrow-part { white-space: nowrap; }
-.eyebrow-part + .eyebrow-part::before { content: "· "; }
+.eyebrow-part:not(:last-child)::after { content: " ·"; }
 
 /* ------------------------------------------------------------------ Cards */
 .card, .v2-panel {

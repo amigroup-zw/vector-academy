@@ -793,7 +793,7 @@
       "ifMissing": "Stop. Do not substitute an unmatched battery.",
       "name": "Batteries B-01 and B-02, matched pair",
       "notes": "Short-circuit current can be huge.",
-      "specification": "Each 12 V, 60 Ah practice label. Same type, age and state. Cases and terminals undamaged."
+      "specification": "Each 12 V, 60 Ah sealed lead-acid practice label. Same chemistry, type, age and state. Sealed means no watering, never open. Cases and terminals undamaged. Practice chemistry is named here. B-01 and B-02 are sealed lead-acid, 12 V, 60 Ah each. Sealed means no watering and never open the case. Practice depth of discharge is 50%. Bank sum: 120 Ah x 12 V = 1440 Wh nominal. Usable: 1440 Wh x 0.5 = 720 Wh. Typical sealed lead-acid guidance is absorption about 14.2 V to 14.6 V and float about 13.5 V to 13.8 V at 25 °C. Those are guidance ranges only. The battery and controller manuals prevail, with temperature compensation if fitted. Flooded lead-acid differs: watering with distilled water only if the manual allows it, and equalising only if the manual allows it. Lithium differs again. A 12.8 V lithium iron phosphate bank often allows about 80% to 90% depth of discharge, maker permitting. It has a BMS, needs a lithium controller setting, needs no watering, and may refuse cold charging. Never mix lithium with lead-acid. Never use lead-acid voltage bands or the 720 Wh sum for lithium."
     },
     {
       "alternatives": [
@@ -820,7 +820,7 @@
       "ifMissing": "Stop. No protection means no connection.",
       "name": "Fuses F1, F2, F3 and holders",
       "notes": "Never bridge a fuse or fit bigger to stop blowing.",
-      "specification": "F2 and F3 each 50 A practice, near each battery. F1 from C-02 manual. DC and interrupt ratings stated."
+      "specification": "F1 40 A practice: 30 A x 1.25 = 37.5 A, next practice size 40 A, guarding 16 mm² main cable rated at or above 40 A. F2 and F3 each 50 A practice, near each battery, guarding 16 mm² leads rated at or above 50 A. Manual values prevail. DC rating at least 32 V DC practice. Interrupt ratings stated."
     },
     {
       "alternatives": [
@@ -1020,7 +1020,16 @@
       "Drop at 30 A: 2 x 0.00115 x 30 = 0.069 V, about 0.07 V.",
       "That passes the 0.12 V prototype drop target.",
       "Use 16 mm² only if rating, terminals, lugs and F1 suit 30 A.",
-      "F2 and F3 at 50 A practice need battery leads rated at or above 50 A."
+      "F2 and F3 at 50 A practice need battery leads rated at or above 50 A.",
+        "PROTECTION TABLE, practice rig values only. Manual values prevail over this table.",
+        "Rule: fuse amps at least normal amps x 1.25. Fuse amps at or below the smallest protected cable, holder and terminal rating.",
+        "Every fuse needs a stated DC voltage rating above its circuit voltage. Every fuse needs a stated interrupt rating above the fault current its maker data allows. Unknown interrupt rating means no-go.",
+        "F1 main, controller to bank: C-02 charge limit 30 A. Sum: 30 A x 1.25 = 37.5 A. Fit F1 40 A practice. It guards the 16 mm² main cable, rated at or above 40 A. DC rating at least 32 V DC practice. Interrupt rating stated and supervisor-confirmed for this bank.",
+        "F2 and F3, one in each battery positive lead: inverter full draw 78 A shared by two batteries. Sum per lead: 78 A / 2 = 39 A. Headroom: 39 A x 1.25 = 48.75 A. Fit F2 50 A and F3 50 A practice. Each guards a 16 mm² battery lead, rated at or above 50 A, equal length. DC rating at least 32 V DC practice. Interrupt rating stated and supervisor-confirmed. Sharing is never guaranteed equal, so unequal, hot or loose leads are a stop.",
+        "F4 inverter: 800 W / (12 V x 0.85) = 78 A. Headroom: 78 A x 1.25 = 97.5 A. Fit F4 100 A practice. It guards the short 25 mm² inverter cable, rated at or above 100 A. DC rating at least 32 V DC practice. Interrupt rating stated and supervisor-confirmed.",
+        "Lamp branch fuse FL: L1 and L2 example 15 W total. Sum: 15 W / 12 V = 1.25 A. Headroom: 1.25 A x 1.25 = 1.56 A. Fit FL 3 A practice in the lamp branch. It guards 1.5 mm² lamp cable, rated at or above 3 A. F1 40 A and F4 100 A are far too large to guard lamp cable. Never feed lamps through F1 or F4 alone.",
+        "PV string: this single-string design fits no PV fuse unless the C-02 manual requires one. If required: Isc 7.5 A x 1.25 = 9.375 A. Fit 10 A practice, DC rating at least 75 V DC, above corrected Voc 51.6 V. It guards 4 mm² string cable, rated at or above 10 A. Type and interrupt rating follow the manual.",
+        "F1 changed as the rig grew. Job 2 F1 was 3 A for lamps. Job 3 F1 was 25 A for C-01. From Job 5, F1 is 40 A for C-02. Relabel the rig at each stage. Never carry an old F1 value into a bigger rig."
     ]
   },
   "stage": "Install a solar home system",

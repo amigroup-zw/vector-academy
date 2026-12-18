@@ -595,6 +595,148 @@ function diagramSvg(diagram: JobPackDiagram): string {
       <circle cx="455" cy="425" r="8" fill="${amber}"/><circle cx="504" cy="425" r="8" fill="${amber}"/><circle cx="104" cy="460" r="8" fill="${amber}"/><circle cx="284" cy="460" r="8" fill="${amber}"/><circle cx="504" cy="460" r="8" fill="${amber}"/>
     </svg>`;
   }
+  if (diagram.kind === "fault-half-split") {
+    // The chain, top to bottom, with a test point in every gap. Half-split
+    // means testing the middle of the chain first, then the half that
+    // failed. F1 guards controller-to-bank, F4 guards bank-to-inverter;
+    // both are drawn symbols on the connector, labels clear of wires.
+    return `<svg ${common} viewBox="0 0 640 800">
+      <path d="M174 140 V180 M174 290 V330 M174 440 V480 M174 590 V630" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M324 160 H444 M324 310 H444 M324 460 H444 M324 610 H444" fill="none" stroke="${muted}" stroke-width="4" stroke-dasharray="10 8"/>
+      <rect x="24" y="30" width="300" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="174" y="78" text-anchor="middle" font-size="28" font-weight="700">P-01 + P-02</text>
+      <text x="174" y="116" text-anchor="middle" font-size="26">panels in series</text>
+      <rect x="24" y="180" width="300" height="110" rx="16" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="174" y="228" text-anchor="middle" font-size="28" font-weight="700">C-02 controller</text>
+      <text x="104" y="266" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">PV +</text>
+      <text x="244" y="266" text-anchor="middle" font-size="26" font-weight="700">PV −</text>
+      <rect x="24" y="330" width="300" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="174" y="378" text-anchor="middle" font-size="28" font-weight="700">Bank B-01 + B-02</text>
+      <text x="104" y="416" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">Batt +</text>
+      <text x="244" y="416" text-anchor="middle" font-size="26" font-weight="700">Batt −</text>
+      <rect x="24" y="480" width="300" height="110" rx="16" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="174" y="528" text-anchor="middle" font-size="28" font-weight="700">I-01 inverter</text>
+      <text x="104" y="566" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">DC +</text>
+      <text x="244" y="566" text-anchor="middle" font-size="26" font-weight="700">DC −</text>
+      <rect x="24" y="630" width="300" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="174" y="678" text-anchor="middle" font-size="28" font-weight="700">Isolated loads</text>
+      <text x="174" y="716" text-anchor="middle" font-size="26">TV · Fan · FR-01</text>
+      <rect data-diagram-fuse="F1" x="156" y="292" width="36" height="36" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="174,294 164,303 184,312 164,321 174,326" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="222" y="320" text-anchor="middle" font-size="26" font-weight="700">F1</text>
+      <rect data-diagram-fuse="F4" x="156" y="442" width="36" height="36" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="174,444 164,453 184,462 164,471 174,476" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="222" y="470" text-anchor="middle" font-size="26" font-weight="700">F4</text>
+      <circle cx="478" cy="160" r="30" fill="${ink}"/><text x="478" y="170" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">T1</text>
+      <circle cx="478" cy="310" r="30" fill="${ink}"/><text x="478" y="320" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">T2</text>
+      <circle cx="478" cy="460" r="30" fill="${ink}"/><text x="478" y="470" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">T3</text>
+      <circle cx="478" cy="610" r="30" fill="${ink}"/><text x="478" y="620" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">T4</text>
+      <text x="560" y="170" text-anchor="middle" font-size="26" font-weight="700">test</text>
+      <text x="560" y="320" text-anchor="middle" font-size="26" font-weight="700">test</text>
+      <text x="560" y="470" text-anchor="middle" font-size="26" font-weight="700">test</text>
+      <text x="560" y="620" text-anchor="middle" font-size="26" font-weight="700">test</text>
+      <text x="320" y="782" text-anchor="middle" font-size="26" font-weight="700">Half-split: test the middle first.</text>
+      <circle cx="174" cy="140" r="8" fill="${ink}"/><circle cx="174" cy="180" r="8" fill="${ink}"/>
+      <circle cx="174" cy="290" r="8" fill="${red}"/><circle cx="174" cy="330" r="8" fill="${red}"/>
+      <circle cx="174" cy="440" r="8" fill="${red}"/><circle cx="174" cy="480" r="8" fill="${red}"/>
+      <circle cx="174" cy="590" r="8" fill="${amber}"/><circle cx="174" cy="630" r="8" fill="${amber}"/>
+    </svg>`;
+  }
+  if (diagram.kind === "service-route") {
+    // One inspection route, same order every visit, so readings compare
+    // with the handover baselines. F1/F4 drawn on their connectors;
+    // green/amber/red legend closes the report.
+    return `<svg ${common} viewBox="0 0 640 840">
+      <path d="M270 122 V156 M270 248 V282 M270 374 V408 M270 500 V534 M270 626 V660" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="90" y="30" width="360" height="92" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="270" y="72" text-anchor="middle" font-size="28" font-weight="700">Panels P-01 + P-02</text>
+      <text x="270" y="106" text-anchor="middle" font-size="26">clean, shade, damage</text>
+      <rect x="90" y="156" width="360" height="92" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="270" y="198" text-anchor="middle" font-size="28" font-weight="700">Cables and joints</text>
+      <text x="270" y="232" text-anchor="middle" font-size="26">heat and corrosion</text>
+      <rect x="90" y="282" width="360" height="92" rx="16" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="270" y="324" text-anchor="middle" font-size="28" font-weight="700">C-02 controller</text>
+      <text x="270" y="358" text-anchor="middle" font-size="26">settings audit</text>
+      <rect x="90" y="408" width="360" height="92" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="270" y="450" text-anchor="middle" font-size="28" font-weight="700">Bank B-01 + B-02</text>
+      <text x="195" y="484" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">Batt +</text>
+      <text x="345" y="484" text-anchor="middle" font-size="26" font-weight="700">Batt −</text>
+      <rect x="90" y="534" width="360" height="92" rx="16" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="270" y="576" text-anchor="middle" font-size="28" font-weight="700">I-01 inverter</text>
+      <text x="195" y="610" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">DC +</text>
+      <text x="345" y="610" text-anchor="middle" font-size="26" font-weight="700">DC −</text>
+      <rect x="90" y="660" width="360" height="92" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="270" y="702" text-anchor="middle" font-size="28" font-weight="700">Loads</text>
+      <text x="270" y="736" text-anchor="middle" font-size="26">any new load added?</text>
+      <rect data-diagram-fuse="F1" x="252" y="376" width="36" height="30" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="270,378 261,385 279,392 261,399 270,404" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="318" y="400" text-anchor="middle" font-size="26" font-weight="700">F1</text>
+      <rect data-diagram-fuse="F4" x="252" y="502" width="36" height="30" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="270,504 261,511 279,518 261,525 270,530" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="318" y="526" text-anchor="middle" font-size="26" font-weight="700">F4</text>
+      <circle cx="52" cy="76" r="26" fill="${ink}"/><text x="52" y="86" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">1</text>
+      <circle cx="52" cy="202" r="26" fill="${ink}"/><text x="52" y="212" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">2</text>
+      <circle cx="52" cy="328" r="26" fill="${ink}"/><text x="52" y="338" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">3</text>
+      <circle cx="52" cy="454" r="26" fill="${ink}"/><text x="52" y="464" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">4</text>
+      <circle cx="52" cy="580" r="26" fill="${ink}"/><text x="52" y="590" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">5</text>
+      <circle cx="52" cy="706" r="26" fill="${ink}"/><text x="52" y="716" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">6</text>
+      <circle cx="120" cy="800" r="16" fill="#2e7d32"/><text x="185" y="810" text-anchor="middle" font-size="26" font-weight="700">Green ok</text>
+      <circle cx="300" cy="800" r="16" fill="${amber}"/><text x="375" y="810" text-anchor="middle" font-size="26" font-weight="700">Amber watch</text>
+      <circle cx="492" cy="800" r="16" fill="${red}"/><text x="552" y="810" text-anchor="middle" font-size="26" font-weight="700">Red act</text>
+      <circle cx="270" cy="122" r="8" fill="${ink}"/><circle cx="270" cy="156" r="8" fill="${ink}"/>
+      <circle cx="270" cy="248" r="8" fill="${ink}"/><circle cx="270" cy="282" r="8" fill="${ink}"/>
+      <circle cx="270" cy="374" r="8" fill="${red}"/><circle cx="270" cy="408" r="8" fill="${red}"/>
+      <circle cx="270" cy="500" r="8" fill="${red}"/><circle cx="270" cy="534" r="8" fill="${red}"/>
+      <circle cx="270" cy="626" r="8" fill="${amber}"/><circle cx="270" cy="660" r="8" fill="${amber}"/>
+    </svg>`;
+  }
+  if (diagram.kind === "capstone-system") {
+    // The whole rig on one chain: series panels, controller, parallel
+    // bank with F2/F3 in each battery lead and F1 on the main lead,
+    // inverter behind F4, isolated loads only. Observed, start to
+    // hand over; the scope limit is drawn, not implied.
+    return `<svg ${common} viewBox="0 0 640 880">
+      <text x="320" y="42" text-anchor="middle" font-size="28" font-weight="700">Capstone rig R-01, observed</text>
+      <path d="M250 180 V220 M250 330 V370 M250 480 V520 M250 630 V670" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="70" y="70" width="360" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="250" y="118" text-anchor="middle" font-size="28" font-weight="700">P-01 + P-02</text>
+      <text x="250" y="156" text-anchor="middle" font-size="26">panels in series</text>
+      <rect x="70" y="220" width="360" height="110" rx="16" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="250" y="268" text-anchor="middle" font-size="28" font-weight="700">C-02 controller</text>
+      <text x="165" y="306" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">PV +</text>
+      <text x="335" y="306" text-anchor="middle" font-size="26" font-weight="700">PV −</text>
+      <rect x="70" y="370" width="360" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="185" y="418" text-anchor="middle" font-size="28" font-weight="700">B-01 + B-02</text>
+      <text x="185" y="444" text-anchor="middle" font-size="26">parallel bank</text>
+      <text x="125" y="472" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">Batt +</text>
+      <text x="245" y="472" text-anchor="middle" font-size="26" font-weight="700">Batt −</text>
+      <rect data-diagram-fuse="F2" x="318" y="392" width="30" height="48" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="333,396 325,406 341,416 325,426 333,436" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="333" y="468" text-anchor="middle" font-size="26" font-weight="700">F2</text>
+      <rect data-diagram-fuse="F3" x="372" y="392" width="30" height="48" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="387,396 379,406 395,416 379,426 387,436" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="387" y="468" text-anchor="middle" font-size="26" font-weight="700">F3</text>
+      <rect x="70" y="520" width="360" height="110" rx="16" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="250" y="568" text-anchor="middle" font-size="28" font-weight="700">I-01 inverter</text>
+      <text x="165" y="606" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">DC +</text>
+      <text x="335" y="606" text-anchor="middle" font-size="26" font-weight="700">DC −</text>
+      <rect x="70" y="670" width="360" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="250" y="718" text-anchor="middle" font-size="28" font-weight="700">Isolated loads</text>
+      <text x="250" y="756" text-anchor="middle" font-size="26">TV · Fan · FR-01</text>
+      <rect data-diagram-fuse="F1" x="232" y="332" width="36" height="36" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="250,334 240,343 260,352 240,361 250,366" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="298" y="360" text-anchor="middle" font-size="26" font-weight="700">F1</text>
+      <rect data-diagram-fuse="F4" x="232" y="482" width="36" height="36" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <polyline points="250,484 240,493 260,502 240,511 250,516" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
+      <text x="298" y="510" text-anchor="middle" font-size="26" font-weight="700">F4</text>
+      <text x="320" y="828" text-anchor="middle" font-size="28" font-weight="700" fill="${red}">NO GRID. NO HOUSE WIRING.</text>
+      <text x="320" y="864" text-anchor="middle" font-size="26" font-weight="700">Practice rig only. Not a licence.</text>
+      <circle cx="250" cy="180" r="8" fill="${ink}"/><circle cx="250" cy="220" r="8" fill="${ink}"/>
+      <circle cx="250" cy="330" r="8" fill="${red}"/><circle cx="250" cy="370" r="8" fill="${red}"/>
+      <circle cx="250" cy="480" r="8" fill="${red}"/><circle cx="250" cy="520" r="8" fill="${red}"/>
+      <circle cx="250" cy="630" r="8" fill="${amber}"/><circle cx="250" cy="670" r="8" fill="${amber}"/>
+    </svg>`;
+  }
   return `<svg ${common} viewBox="0 0 640 770">
     <path d="M214 100 H230 M320 100 H360 V200 H400" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M214 155 H270 V270 H400" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -709,7 +851,7 @@ export function renderJobs(container: HTMLElement): void {
       <div class="page-header">
         <span class="eyebrow"><span class="eyebrow-part">Solar installer</span><span class="eyebrow-part">Prototype pathway</span></span>
         <h1>Learn by doing the job</h1>
-        <p class="page-sub">Six real jobs, in order — something working, measurements recorded, evidence you can show. Works offline.</p>
+        <p class="page-sub">Nine real jobs, in order — something working, measurements recorded, evidence you can show. Works offline.</p>
       </div>
       ${prototypeWarning(true)}
       ${

@@ -345,6 +345,10 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     // legacy 0.17em !important, with inline-start padding.
     expect(css).toContain("letter-spacing: 0.08em !important");
     expect(css).toContain("padding-left: 3px");
+    // Eyebrow separator trails the earlier part, so a wrapped card
+    // eyebrow never starts line two with a dangling middot.
+    expect(css).toContain('.eyebrow-part:not(:last-child)::after { content: " ·"; }');
+    expect(css).not.toContain(".eyebrow-part + .eyebrow-part::before");
     // Every element can scroll clear of next bar + bottom nav.
     expect(css).toContain("scroll-margin-bottom: calc(var(--field-nextbar-h) + var(--field-bottomnav-h) + 28px");
     expect(css).toContain(".page-job { padding-bottom: calc(var(--field-nextbar-h) + var(--field-bottomnav-h) + 40px); }");
@@ -483,7 +487,7 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
   });
 });
 
-describe("Jobs 4-6 diagrams: labels fit, terminals separate, fuses drawn", () => {
+describe("Jobs 4-9 diagrams: labels fit, terminals separate, fuses drawn", () => {
   beforeEach(() => {
     window.localStorage.clear();
     document.body.innerHTML = "";
@@ -575,8 +579,8 @@ describe("Jobs 4-6 diagrams: labels fit, terminals separate, fuses drawn", () =>
     return false;
   }
 
-  it("every Jobs 4-6 label fits its box and the viewBox, no wire crosses text", () => {
-    for (const packIndex of [3, 4, 5]) {
+  it("every Jobs 4-9 label fits its box and the viewBox, no wire crosses text", () => {
+    for (const packIndex of [3, 4, 5, 6, 7, 8]) {
       const svg = diagramOf(packIndex);
       const [, , vbW, vbH] = svg.getAttribute("viewBox")!.split(" ").map(Number);
       const boxes = textBoxes(svg);
@@ -656,5 +660,48 @@ describe("Jobs 4-6 diagrams: labels fit, terminals separate, fuses drawn", () =>
     expect(labels).not.toContain("Batteries B-01 + B-02");
     expect(labels).toContain("Batteries");
     expect(labels).toContain("B-01 + B-02");
+  });
+
+  it("Job 7 half-split chain labels test points and F1/F4 fuses", () => {
+    const svg = diagramOf(6);
+    const labels = [...svg.querySelectorAll("text")].map((el) => el.textContent);
+    for (const label of ["PV +", "PV −", "Batt +", "Batt −", "DC +", "DC −", "T1", "T2", "T3", "T4", "F1", "F4"]) {
+      expect(labels.filter((l) => l === label), label).toHaveLength(1);
+    }
+    for (const fuse of ["F1", "F4"]) {
+      expect(svg.querySelectorAll(`[data-diagram-fuse="${fuse}"]`), fuse).toHaveLength(1);
+    }
+    expect(labels).toContain("Half-split: test the middle first.");
+  });
+
+  it("Job 8 service route is numbered 1-6 with F1/F4 and traffic lights", () => {
+    const svg = diagramOf(7);
+    const labels = [...svg.querySelectorAll("text")].map((el) => el.textContent);
+    for (const label of ["1", "2", "3", "4", "5", "6", "Batt +", "Batt −", "DC +", "DC −", "F1", "F4", "Green ok", "Amber watch", "Red act"]) {
+      expect(labels.filter((l) => l === label), label).toHaveLength(1);
+    }
+    for (const fuse of ["F1", "F4"]) {
+      expect(svg.querySelectorAll(`[data-diagram-fuse="${fuse}"]`), fuse).toHaveLength(1);
+    }
+  });
+
+  it("Job 9 capstone draws F1-F4, terminals and the scope limit", () => {
+    const svg = diagramOf(8);
+    const labels = [...svg.querySelectorAll("text")].map((el) => el.textContent);
+    for (const label of ["PV +", "PV −", "Batt +", "Batt −", "DC +", "DC −", "F1", "F2", "F3", "F4"]) {
+      expect(labels.filter((l) => l === label), label).toHaveLength(1);
+    }
+    for (const fuse of ["F1", "F2", "F3", "F4"]) {
+      expect(svg.querySelectorAll(`[data-diagram-fuse="${fuse}"]`), fuse).toHaveLength(1);
+    }
+    expect(labels).toContain("NO GRID. NO HOUSE WIRING.");
+    expect(labels).toContain("Practice rig only. Not a licence.");
+  });
+
+  it("jobs list says nine real jobs", () => {
+    const container = document.createElement("div");
+    renderJobs(container);
+    expect(container.innerHTML).toContain("Nine real jobs, in order");
+    expect(container.querySelectorAll(".pathway-item")).toHaveLength(9);
   });
 });

@@ -122,7 +122,9 @@ when the observed job is signed off at the required evidence level (§6).
 | 4 | Size it before you sell it | Load audit and system sizing on paper; honest scope, no invented prices or solar data | Job Pack 4 observed: audit Mrs Ncube's loads and defend the sizing sums and go/no-go call |
 | 5 | Bigger DC system on the practice rig | Two panels in series, two batteries in parallel; matching, string limits, per-string fusing | Job Pack 5 observed: build and prove the bigger rig, then find a planted fault by measurement |
 | 6 | Inverter stage (supervised, practice rig) | Add an inverter for isolated practice AC loads; surge, waveform, DC cable/fuse sizing, hard scope limits | Job Pack 6 observed: supervised inverter job including fault-finding; no grid, board or house wiring |
-| 6 | Fault-finder capstone | Diagnose unfamiliar faults across battery, panel, controller, wiring, and load | Capstone (§6): timed, unfamiliar fault-finding plus a complete install or repair, independently verified |
+| 7 | Fault-find a dead system | Half-split diagnosis from evidence; symptom versus cause; prove the repair under load | Job Pack 7 observed: find supervisor-seeded faults on the rig by written measurement plan, no parts-swapping |
+| 8 | Service visit: keep it alive | Inspect against handover baselines; trend over single readings; honest repair/replace/do-nothing advice | Job Pack 8 observed: full service route with green/amber/red report and next-visit plan |
+| 9 | Capstone: the full job | Interview, size, build, prove, fault-find and hand over as one observed job; state scope limits and the honest completion claim | Job Pack 9 observed: complete practice-rig job with seeded fault and mid-job customer change; critical-fail items end the attempt |
 
 Rules that apply across stages:
 
@@ -541,3 +543,31 @@ practitioner review, learner pilot and full repo tests remain the merge gates.
 Bundle note: packs are still eager-loaded JSON for offline use; six packs
 roughly double pack payload, so lazy pack loading should be assessed before
 the pathway grows further.
+
+### Jobs 7-9 to the v0.4.0 standard (2026-12-15)
+
+Jobs 7-9 complete the nine-pack pathway, same story and labelled kit:
+Job 7 fault-finds a dead system on the practice rig (symptom versus cause,
+half-split test points T1-T4, volts under load, open/short/high-resistance
+signatures, supervisor-seeded faults, prove the repair; worked example: a
+2.6 V drop at 20 A is 0.13 ohm making 52 W of heat at a bad terminal);
+Job 8 is the service visit (inspection route panel to loads, readings
+trended against Jobs 5-6 handover baselines, settings and load-growth
+audit, green/amber/red report, honest no-sale; practice trend: charge
+current down 30%, a new load taking 600 Wh to 900 Wh against 720 Wh
+usable); Job 9 is the observed capstone (interview, load audit, sizing,
+parts list, build DC plus inverter, prove charging and loads, one seeded
+fault, one mid-job customer change, handover with teach-back; critical-fail
+items — safety gate skipped, protection bypassed, polarity unchecked,
+invented readings — end the attempt with a remediation and retry path).
+Completion claims supervised practice-rig competence only: not a licence,
+not roof, grid or house-wiring work. Theory before touch and only the
+theory that makes you do the job well apply unchanged; material quality
+gates and diagram geometry tests now cover all nine packs. Packs remain
+`needs-practitioner-review` prototypes; practitioner review on real kit, a
+learner pilot and full repo tests in a real checkout remain the merge
+gates. Bundle note: nine packs are still eager-loaded JSON for offline
+use; payload roughly triples the original three packs, so lazy pack
+loading (per-pack chunks cached by the service worker) should be assessed
+before any further pathway growth, weighed against offline reliability on
+low-end phones.

@@ -113,7 +113,7 @@
       {
         "id": "t3",
         "title": "Battery charging stages and chemistry limits",
-        "concept": "Charging is controlled, not just connected. In bulk, C-01 pushes available charge current. In absorption, voltage is held while current falls. In float, a lower holding level may follow. Exact stages depend on chemistry and manual. Overcharge can heat and damage B-01. Repeated undercharge also harms it.",
+        "concept": "Charging is controlled, not just connected. In bulk, C-01 pushes available charge current. In absorption, voltage is held while current falls. In float, a lower holding level may follow. Practice chemistry is named here. B-01 and B-02 are sealed lead-acid, 12 V, 60 Ah each. Sealed means no watering and never open the case. Practice depth of discharge is 50%. Bank sum: 120 Ah x 12 V = 1440 Wh nominal. Usable: 1440 Wh x 0.5 = 720 Wh. Typical sealed lead-acid guidance is absorption about 14.2 V to 14.6 V and float about 13.5 V to 13.8 V at 25 °C. Those are guidance ranges only. The battery and controller manuals prevail, with temperature compensation if fitted. Flooded lead-acid differs: watering with distilled water only if the manual allows it, and equalising only if the manual allows it. Lithium differs again. A 12.8 V lithium iron phosphate bank often allows about 80% to 90% depth of discharge, maker permitting. It has a BMS, needs a lithium controller setting, needs no watering, and may refuse cold charging. Never mix lithium with lead-acid. Never use lead-acid voltage bands or the 720 Wh sum for lithium. Exact stages depend on chemistry and manual. Overcharge can heat and damage B-01. Repeated undercharge also harms it.",
         "example": "Example: C-01 is set from B-01's label type. If B-01 has a BMS, both manuals must agree. If either manual is silent or conflicts, stop. The manual and BMS win over this pack.",
         "misconception": "Wrong idea: a higher charging voltage always charges better. Wrong settings can overcharge B-01 and shorten its life.",
         "checkQuestions": [
@@ -482,7 +482,7 @@
       ],
       "name": "Fuse F1 and holder, near B-01",
       "notes": "Never bridge F1 or fit bigger to stop blowing.",
-      "specification": "Rating and type from manual or supervisor. DC voltage and interrupt ratings stated.",
+      "specification": "Practice value F1 25 A at this stage: 20 A charge limit x 1.25 = 25 A. Manual value prevails. DC rating at least 32 V DC practice. Interrupt rating stated.",
       "ifMissing": "Stop. No protection means no connection."
     },
     {
@@ -1522,7 +1522,10 @@
       "Drop at 20 A: 0.00616 x 20 = 0.1232 V, about 0.12 V.",
       "4 mm² total: 2 x 0.00461 = 0.00922 ohm. Drop is 0.1844 V, about 0.18 V.",
       "Use either size only if ratings, terminals, lugs and F1 suit 20 A.",
-      "F1 above 20 A needs every protected part rated at or above F1."
+      "F1 sum: 20 A x 1.25 = 25 A. Fit F1 25 A practice for this Job 3 stage only.",
+        "F1 guards the 6 mm² battery cable, rated at or above 25 A. DC rating at least 32 V DC practice. Interrupt rating stated and supervisor-confirmed for B-01.",
+        "From Job 5, F1 becomes 40 A for the 30 A C-02. Relabel the rig. Never carry the 25 A value forward.",
+        "F1 above 20 A needs every protected part rated at or above F1."
     ],
     "selectionRules": [
       "Charge, PV input and load currents are separate limits.",

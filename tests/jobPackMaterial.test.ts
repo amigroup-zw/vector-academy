@@ -79,6 +79,21 @@ const REQUIRED_TERMS: Record<string, string[]> = {
     "neutral",
     "overload",
   ],
+  "job-07-fault-find-dead-system": [
+    "symptom", "half-split", "open circuit", "short circuit",
+    "high resistance", "intermittent", "root cause", "voltage drop",
+    "isolation", "prove it",
+  ],
+  "job-08-service-visit": [
+    "baseline", "trend", "degradation", "corrosion", "soiling",
+    "settings drift", "load growth", "preventive", "amber",
+    "service report",
+  ],
+  "job-09-capstone-full-job": [
+    "capstone", "energy balance", "risk assessment", "evidence portfolio",
+    "critical fail", "teach-back", "scope limit", "escalate", "sign-off",
+    "licence",
+  ],
   "job-03-panel-controller-battery-rig": [
     "voc",
     "vmp",
@@ -114,6 +129,9 @@ describe("job pack material quality (v0.4.0)", () => {
     expect(learnerText(jobPacks[4]!)).toContain("P-02");
     expect(learnerText(jobPacks[4]!)).toContain("B-02");
     expect(learnerText(jobPacks[5]!)).toContain("I-01");
+    expect(learnerText(jobPacks[6]!)).toContain("I-01");
+    expect(learnerText(jobPacks[7]!)).toContain("C-02");
+    expect(learnerText(jobPacks[8]!)).toContain("R-01");
   });
 
   it("every step: one short action, expected result, if-not branch, hazard stop rule", () => {
@@ -171,6 +189,12 @@ describe("job pack material quality (v0.4.0)", () => {
       "mismatched",
       "backfeed",
       "modified sine",
+      "half-split",
+      "root cause",
+      "baseline",
+      "settings drift",
+      "critical fail",
+      "teach-back",
     ]) {
       expect(all, trap).toContain(trap);
     }
@@ -199,6 +223,12 @@ describe("job pack material quality (v0.4.0)", () => {
     for (const n of ["51.6 V", "23.4 V", "120 Ah", "1440 Wh", "0.07 V"]) expect(job5).toContain(n);
     const job6 = JSON.stringify(jobPacks[5]!.decisionGuide);
     for (const n of ["470 W", "49 A", "78 A", "0.11 V", "612 Wh"]) expect(job6).toContain(n);
+    const job7 = JSON.stringify(jobPacks[6]!.decisionGuide);
+    for (const n of ["2.6 V", "0.13", "52 W"]) expect(job7).toContain(n);
+    const job8 = JSON.stringify(jobPacks[7]!.decisionGuide);
+    for (const n of ["30%", "300 Wh", "900 Wh", "180 Wh"]) expect(job8).toContain(n);
+    const job9 = JSON.stringify(jobPacks[8]!.decisionGuide);
+    for (const n of ["600 Wh", "800 Wh", "720 Wh", "51.6 V", "470 W", "300 Wh", "180 Wh"]) expect(job9).toContain(n);
   });
 
   it("customer scripts, record sheet, kit check and time plan", () => {
@@ -273,6 +303,52 @@ describe("job pack material quality (v0.4.0)", () => {
     for (const t of ["series", "parallel", "mismatch", "mc4"]) expect(j5).toContain(t);
     const j6 = JSON.stringify(jobPacks[5]!.theoryPhase).toLowerCase();
     for (const t of ["surge", "pure sine", "backfeed", "cut-off"]) expect(j6).toContain(t);
+    const j7 = JSON.stringify(jobPacks[6]!.theoryPhase).toLowerCase();
+    for (const t of ["symptom", "half-split", "high-resistance", "intermittent"]) expect(j7).toContain(t);
+    const j8 = JSON.stringify(jobPacks[7]!.theoryPhase).toLowerCase();
+    for (const t of ["baseline", "trend", "degradation", "load growth"]) expect(j8).toContain(t);
+    const j9 = JSON.stringify(jobPacks[8]!.theoryPhase).toLowerCase();
+    for (const t of ["energy balance", "risk", "evidence", "licence"]) expect(j9).toContain(t);
+  });
+
+  it("protection table and battery chemistry are pinned (S1 fixes)", () => {
+    const byId = Object.fromEntries(jobPacks.map((p) => [p.id, JSON.stringify(p)]));
+    // Fuse values with sums shown, per rig stage.
+    expect(byId["job-02-dc-lighting"]).toContain("F1 is 3 A for this lamp job only");
+    expect(byId["job-03-panel-controller-battery-rig"]).toContain("20 A x 1.25 = 25 A");
+    for (const id of ["job-05-bigger-dc-system-rig", "job-09-capstone-full-job"]) {
+      const t = byId[id]!;
+      expect(t, id).toContain("PROTECTION TABLE");
+      expect(t, id).toContain("30 A x 1.25 = 37.5 A");
+      expect(t, id).toContain("F1 40 A");
+      expect(t, id).toContain("48.75 A");
+      expect(t, id).toContain("F2 50 A and F3 50 A");
+      expect(t, id).toContain("78 A x 1.25 = 97.5 A");
+      expect(t, id).toContain("F4 100 A");
+      expect(t, id).toContain("FL 3 A");
+      expect(t, id).toContain("interrupt rating");
+      expect(t, id).toContain("Manual values prevail");
+    }
+    // Chemistry named, watering conditional, lithium contrasted.
+    for (const id of [
+      "job-03-panel-controller-battery-rig",
+      "job-05-bigger-dc-system-rig",
+      "job-08-service-visit",
+      "job-09-capstone-full-job",
+    ]) {
+      const t = byId[id]!.toLowerCase();
+      expect(t, id).toContain("sealed lead-acid");
+      expect(t, id).toContain("no watering");
+      expect(t, id).toContain("lithium");
+      expect(t, id).toContain("never mix");
+    }
+    expect(byId["job-08-service-visit"]).toContain("flooded lead-acid");
+    expect(byId["job-08-service-visit"]).toContain("distilled water");
+    // The two 0.75 sizing factors are labelled as different losses.
+    for (const id of ["job-04-size-it-before-you-sell-it", "job-09-capstone-full-job"]) {
+      expect(byId[id], id).toContain("system delivery factor");
+      expect(byId[id], id).toContain("panel derate");
+    }
   });
 
   it("plain language: no filler, consistent units, sentence discipline", () => {

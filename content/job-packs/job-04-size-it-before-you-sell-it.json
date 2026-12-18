@@ -1238,14 +1238,17 @@
     "method": [
       "Audit each load: watts multiplied by honest hours.",
       "Add loads to get watt-hours per day.",
-      "Divide by 0.75 practice factor for losses.",
+      "Divide by 0.75 system delivery factor. That factor covers battery round trip, inverter and wiring losses.",
+      "Panel derate 0.75 is a different factor. It covers heat, dust and mismatch against panel nameplate watts.",
+      "Using both is conservative on purpose. Say so on the record. Real factors come from kit data and site evidence.",
       "Battery: usable Wh must cover agreed autonomy.",
       "Convert usable Wh using depth of discharge and volts.",
       "Panel: divide daily Wh by peak sun hours and derate.",
       "Controller: divide panel watts by battery volts, round up."
     ],
     "workedExample": [
-      "600 Wh load ÷ 0.75 = 800 Wh per day needed.",
+      "600 Wh load ÷ 0.75 system delivery factor = 800 Wh per day needed.",
+      "Panel: 800 Wh ÷ (4.0 peak sun hours x 0.75 panel derate) = 267 W. The two 0.75 factors are different losses, not one loss counted twice.",
       "720 Wh usable ÷ 800 Wh = 0.9 day autonomy.",
       "800 ÷ (4.0 × 0.75) = 267 W. Specify 280 W class.",
       "280 W ÷ 12 V = 23.3 A. Specify 30 A class."
