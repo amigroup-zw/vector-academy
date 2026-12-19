@@ -2,8 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import {
   JOB_ANCHOR_SCROLL_MARGIN_PX,
+  assessorPassValid,
+  buildPilotRecord,
   nextBarShouldShow,
   parseJobProgress,
+  pilotRecordCsv,
   renderJobPack,
   renderJobs,
 } from "../src/views/jobs";
@@ -71,7 +74,7 @@ describe("jobs view", () => {
   });
 
   it("survives corrupted localStorage shapes", () => {
-    expect(parseJobProgress("not json")).toEqual({ packs: {} });
+    expect(parseJobProgress("not json")).toEqual({ packs: {}, learnerName: "", centreName: "" });
     expect(parseJobProgress('{"packs":{"x":{"steps":"nope","evidence":42,"readings":[1]}}}').packs.x?.steps).toEqual([]);
     window.localStorage.setItem("vector-job-progress-v2", '{"packs":{"job-01-multimeter-battery-checks":{"version":"0.3.0","steps":"broken"}}}');
     const container = document.createElement("div");
@@ -185,8 +188,10 @@ describe("gating, focus and honesty states", () => {
       window.localStorage.setItem("vector-job-progress-v2", JSON.stringify({
         packs: { [pack.id]: {
           version: pack.version, safetyConfirmed: true, prerequisiteOverride: false,
-          supervisorName: "", steps: pack.steps.map((s) => s.id), evidence: [],
-          readings: {}, assessor: { name: "A. Assessor", date: "2026-12-15", result },
+          supervisorName: "", steps: pack.steps.map((s) => s.id),
+          evidence: pack.evidence.map((e) => e.id),
+          readings: Object.fromEntries(pack.checkpoints.map((c) => [c.id, "recorded"])),
+          assessor: { name: "A. Assessor", date: "2026-12-15", result },
         } },
       }));
       const container = document.createElement("div");
@@ -703,5 +708,106 @@ describe("Jobs 4-9 diagrams: labels fit, terminals separate, fuses drawn", () =>
     renderJobs(container);
     expect(container.innerHTML).toContain("Nine real jobs, in order");
     expect(container.querySelectorAll(".pathway-item")).toHaveLength(9);
+  });
+});
+
+
+describe("pilot clean-up: identity, export, sign-off integrity", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    document.body.innerHTML = "";
+  });
+
+  function completeEntry(pack: (typeof jobPacks)[number]) {
+    return {
+      version: pack.version, safetyConfirmed: true, theoryConfirmed: true,
+      theoryOverride: false, prerequisiteOverride: false, supervisorName: "",
+      steps: pack.steps.map((s) => s.id),
+      evidence: pack.evidence.map((e) => e.id),
+      readings: Object.fromEntries(pack.checkpoints.map((c) => [c.id, "12.6 V"])),
+      assessor: { name: "A. Assessor", date: "2026-12-15", result: "pass" },
+    };
+  }
+
+  it("a pass without readings or evidence does not count as signed off", () => {
+    const pack = jobPacks[0]!;
+    const entry = { ...completeEntry(pack), readings: {}, evidence: [] };
+    expect(assessorPassValid(pack, entry as never)).toBe(false);
+    expect(assessorPassValid(pack, completeEntry(pack) as never)).toBe(true);
+    const future = completeEntry(pack);
+    future.assessor = { name: "A", date: "2999-01-01", result: "pass" };
+    expect(assessorPassValid(pack, future as never)).toBe(false);
+  });
+
+  it("next job stays locked until prerequisite is signed off, not just ticked", () => {
+    const pack = jobPacks[0]!;
+    const tickedOnly = { ...completeEntry(pack), assessor: { name: "", date: "", result: "" } };
+    window.localStorage.setItem("vector-job-progress-v2", JSON.stringify({
+      learnerName: "T. Moyo", centreName: "Pilot Centre",
+      packs: { [pack.id]: tickedOnly },
+    }));
+    const container = document.createElement("div");
+    renderJobs(container);
+    expect(container.innerHTML).toContain("Locked — finish Job 1 first");
+    expect(container.innerHTML).toContain("sign-off pending");
+    window.localStorage.setItem("vector-job-progress-v2", JSON.stringify({
+      learnerName: "T. Moyo", centreName: "Pilot Centre",
+      packs: { [pack.id]: completeEntry(pack) },
+    }));
+    renderJobs(container);
+    expect(container.innerHTML).toContain("Signed off");
+    expect(container.innerHTML).not.toContain("Locked — finish Job 1 first");
+  });
+
+  it("pilot record exports identity, counts and the honest claim", () => {
+    const pack = jobPacks[0]!;
+    window.localStorage.setItem("vector-job-progress-v2", JSON.stringify({
+      learnerName: "T. Moyo", centreName: "Pilot Centre",
+      packs: { [pack.id]: completeEntry(pack) },
+    }));
+    const record = buildPilotRecord();
+    expect(record.learnerName).toBe("T. Moyo");
+    expect(record.jobsSignedOff).toBe(1);
+    expect(record.jobsTotal).toBe(9);
+    expect(record.capstoneSignedOff).toBe(false);
+    expect(record.claim).toContain("Not a licence");
+    const csv = pilotRecordCsv(record);
+    expect(csv.split("\n")).toHaveLength(11); // header + 9 jobs + trailing
+    expect(csv).toContain("T. Moyo");
+    expect(csv).toContain("needs-practitioner-review");
+    const container = document.createElement("div");
+    renderJobs(container);
+    expect(container.querySelector("[data-pilot-record]")).not.toBeNull();
+    expect(container.querySelector<HTMLInputElement>("[data-pilot-learner]")?.value).toBe("T. Moyo");
+  });
+
+  it("pack version change keeps readings and assessor, resets gates", () => {
+    const pack = jobPacks[0]!;
+    const old = { ...completeEntry(pack), version: "0.0.1" };
+    window.localStorage.setItem("vector-job-progress-v2", JSON.stringify({
+      packs: { [pack.id]: old },
+    }));
+    const container = document.createElement("div");
+    renderJobPack(container, pack.id);
+    // Gates reset: steps locked again until theory + safety re-confirmed.
+    expect(container.querySelector<HTMLInputElement>('[data-job-tick="steps"]')?.disabled).toBe(true);
+    const record = buildPilotRecord();
+    expect(record.jobs[0]?.readingsDone).toBe(pack.checkpoints.length);
+    expect(record.jobs[0]?.assessorName).toBe("A. Assessor");
+  });
+
+  it("reset asks before wiping a record", () => {
+    const pack = jobPacks[0]!;
+    window.localStorage.setItem("vector-job-progress-v2", JSON.stringify({
+      packs: { [pack.id]: completeEntry(pack) },
+    }));
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const container = document.createElement("div");
+    document.body.append(container);
+    renderJobPack(container, pack.id);
+    container.querySelector<HTMLButtonElement>("[data-job-reset]")!.click();
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(buildPilotRecord().jobsSignedOff).toBe(1);
+    confirmSpy.mockRestore();
   });
 });

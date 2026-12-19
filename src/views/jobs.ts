@@ -135,6 +135,9 @@ interface PackProgress {
 
 interface JobProgress {
   packs: Record<string, PackProgress>;
+  /** Pilot identity: shared centre devices must say whose record this is. */
+  learnerName: string;
+  centreName: string;
 }
 
 function emptyPackProgress(version: string): PackProgress {
@@ -169,15 +172,15 @@ function stringRecord(value: unknown): Record<string, string> {
 
 /** Parse stored progress defensively: corrupted data must never throw. */
 export function parseJobProgress(raw: string | null): JobProgress {
-  if (!raw) return { packs: {} };
+  if (!raw) return { packs: {}, learnerName: "", centreName: "" };
   try {
     const parsed = JSON.parse(raw) as unknown;
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return { packs: {} };
+      return { packs: {}, learnerName: "", centreName: "" };
     }
     const packsRaw = (parsed as Record<string, unknown>).packs;
     if (!packsRaw || typeof packsRaw !== "object" || Array.isArray(packsRaw)) {
-      return { packs: {} };
+      return { packs: {}, learnerName: "", centreName: "" };
     }
     const packs: Record<string, PackProgress> = {};
     for (const [packId, entry] of Object.entries(packsRaw as Record<string, unknown>)) {
@@ -204,9 +207,14 @@ export function parseJobProgress(raw: string | null): JobProgress {
         },
       };
     }
-    return { packs };
+    const root = parsed as Record<string, unknown>;
+    return {
+      packs,
+      learnerName: typeof root.learnerName === "string" ? root.learnerName : "",
+      centreName: typeof root.centreName === "string" ? root.centreName : "",
+    };
   } catch {
-    return { packs: {} };
+    return { packs: {}, learnerName: "", centreName: "" };
   }
 }
 
@@ -214,25 +222,69 @@ function loadProgress(): JobProgress {
   try {
     return parseJobProgress(window.localStorage.getItem(PROGRESS_KEY));
   } catch {
-    return { packs: {} };
+    storageFailed = true;
+    return { packs: {}, learnerName: "", centreName: "" };
   }
 }
 
-function saveProgress(progress: JobProgress): void {
+/**
+ * Storage failure must be loud, never silent: on a full or private-mode
+ * phone the learner would otherwise lose every reading without knowing.
+ */
+let storageFailed = false;
+
+function saveProgress(progress: JobProgress): boolean {
   try {
     window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    storageFailed = false;
+    return true;
   } catch {
-    // Storage unavailable (private mode, full device): the pack still works.
+    storageFailed = true;
+    return false;
   }
+}
+
+function storageWarning(): string {
+  return storageFailed
+    ? `<article class="card" role="alert" data-storage-warning><h2>Progress is not saving on this device</h2><p class="small">Storage is full or blocked. Readings and sign-off entered now may be lost when the app closes. Free space, leave private browsing, and tell your supervisor before you start.</p></article>`
+    : "";
 }
 
 /** Progress for one pack; a pack-version change starts the checklist again. */
 function packProgress(progress: JobProgress, pack: JobPack): PackProgress {
   const stored = progress.packs[pack.id];
-  if (!stored || stored.version !== pack.version) {
-    return emptyPackProgress(pack.version);
+  if (!stored) return emptyPackProgress(pack.version);
+  if (stored.version !== pack.version) {
+    // Pack updated mid-pilot: keep the learner's readings, evidence and
+    // assessor record (pilot evidence must not vanish on an app update),
+    // but reset both gates so changed safety/theory content is re-confirmed.
+    return {
+      ...stored,
+      version: pack.version,
+      safetyConfirmed: false,
+      theoryConfirmed: false,
+      theoryOverride: false,
+      prerequisiteOverride: false,
+    };
   }
   return stored;
+}
+
+/**
+ * A sign-off pass only counts when the evidence behind it exists: every
+ * step ticked, every reading recorded, every evidence item captured, and
+ * a named assessor with a real, non-future date. A pass typed into an
+ * empty record is not a pass.
+ */
+export function assessorPassValid(pack: JobPack, entry: PackProgress): boolean {
+  if (entry.assessor.result !== "pass") return false;
+  if (!entry.assessor.name.trim() || !entry.assessor.date.trim()) return false;
+  const date = new Date(`${entry.assessor.date}T00:00:00`);
+  if (Number.isNaN(date.getTime()) || date.getTime() > Date.now()) return false;
+  if (normalizeSteps(pack, entry.steps).length < pack.steps.length) return false;
+  if (pack.checkpoints.some((c) => !(entry.readings[c.id] ?? "").trim())) return false;
+  const evidence = new Set(entry.evidence);
+  return pack.evidence.every((item) => evidence.has(item.id));
 }
 
 /**
@@ -293,6 +345,8 @@ export interface PathwayEntry {
   pack: JobPack;
   doneSteps: number;
   totalSteps: number;
+  readingsDone: number;
+  signedOff: boolean;
   state: PathwayState;
   /** First unfinished prerequisite, when this job is locked. */
   lockedBy?: PathwayEntry;
@@ -306,21 +360,29 @@ export function jobPathwaySummary(): {
 } {
   const progress = loadProgress();
   const entries: PathwayEntry[] = jobPacks.map((pack) => {
-    const doneSteps = normalizeSteps(pack, packProgress(progress, pack).steps).length;
-    return { pack, doneSteps, totalSteps: pack.steps.length, state: "available" as PathwayState };
+    const entry = packProgress(progress, pack);
+    const doneSteps = normalizeSteps(pack, entry.steps).length;
+    const readingsDone = pack.checkpoints.filter(
+      (c) => (entry.readings[c.id] ?? "").trim().length > 0,
+    ).length;
+    return {
+      pack, doneSteps, totalSteps: pack.steps.length, readingsDone,
+      signedOff: assessorPassValid(pack, entry),
+      state: "available" as PathwayState,
+    };
   });
   let currentAssigned = false;
   for (const entry of entries) {
     const prereqsDone = entry.pack.prerequisites.every((id) => {
       const pre = entries.find((e) => e.pack.id === id);
-      return pre !== undefined && pre.doneSteps >= pre.totalSteps;
+      return pre !== undefined && pre.signedOff;
     });
-    if (entry.doneSteps >= entry.totalSteps) entry.state = "done";
+    if (entry.signedOff) entry.state = "done";
     else if (!prereqsDone) {
       entry.state = "locked";
       entry.lockedBy = entry.pack.prerequisites
         .map((id) => entries.find((e) => e.pack.id === id))
-        .find((pre) => pre !== undefined && pre.doneSteps < pre.totalSteps);
+        .find((pre) => pre !== undefined && !pre.signedOff);
     }
     else if (!currentAssigned) {
       entry.state = "current";
@@ -367,9 +429,9 @@ export function prototypeWarning(compact = false): string {
 function chipsHtml(pack: JobPack, entry?: PathwayEntry): string {
   const stateChip =
     entry?.state === "done"
-      ? `<span class="chip chip-done">✓ Checklist complete</span>`
+      ? `<span class="chip chip-done">✓ Signed off</span>`
       : entry?.state === "current"
-        ? `<span class="chip chip-current">${entry.doneSteps > 0 ? `In progress · step ${entry.doneSteps + 1} of ${entry.totalSteps}` : "Start here"}</span>`
+        ? `<span class="chip chip-current">${entry.doneSteps >= entry.totalSteps ? "Checklist complete · sign-off pending" : entry.doneSteps > 0 ? `In progress · step ${entry.doneSteps + 1} of ${entry.totalSteps}` : "Start here"}</span>`
         : entry?.state === "locked"
           ? `<span class="chip chip-locked">${LOCK_ICON} Locked${entry.lockedBy ? ` — Job ${entry.lockedBy.pack.sequence} first` : ""}</span>`
           : "";
@@ -619,8 +681,9 @@ function diagramSvg(diagram: JobPackDiagram): string {
       <text x="104" y="566" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">DC +</text>
       <text x="244" y="566" text-anchor="middle" font-size="26" font-weight="700">DC −</text>
       <rect x="24" y="630" width="300" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="174" y="678" text-anchor="middle" font-size="28" font-weight="700">Isolated loads</text>
-      <text x="174" y="716" text-anchor="middle" font-size="26">TV · Fan · FR-01</text>
+      <text x="174" y="668" text-anchor="middle" font-size="28" font-weight="700">Isolated loads</text>
+      <text x="174" y="700" text-anchor="middle" font-size="26">TV · Fan · FR-01</text>
+      <text x="174" y="730" text-anchor="middle" font-size="26">+ L1 · L2 DC lamps</text>
       <rect data-diagram-fuse="F1" x="156" y="292" width="36" height="36" fill="#fff" stroke="${ink}" stroke-width="3"/>
       <polyline points="174,294 164,303 184,312 164,321 174,326" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
       <text x="222" y="320" text-anchor="middle" font-size="26" font-weight="700">F1</text>
@@ -721,8 +784,9 @@ function diagramSvg(diagram: JobPackDiagram): string {
       <text x="165" y="606" text-anchor="middle" font-size="26" font-weight="700" fill="${red}">DC +</text>
       <text x="335" y="606" text-anchor="middle" font-size="26" font-weight="700">DC −</text>
       <rect x="70" y="670" width="360" height="110" rx="16" fill="#fff" stroke="${ink}" stroke-width="3"/>
-      <text x="250" y="718" text-anchor="middle" font-size="28" font-weight="700">Isolated loads</text>
-      <text x="250" y="756" text-anchor="middle" font-size="26">TV · Fan · FR-01</text>
+      <text x="250" y="708" text-anchor="middle" font-size="28" font-weight="700">Isolated loads</text>
+      <text x="250" y="738" text-anchor="middle" font-size="26">TV · Fan · FR-01</text>
+      <text x="250" y="766" text-anchor="middle" font-size="26">+ L1 · L2 DC lamps</text>
       <rect data-diagram-fuse="F1" x="232" y="332" width="36" height="36" fill="#fff" stroke="${ink}" stroke-width="3"/>
       <polyline points="250,334 240,343 260,352 240,361 250,366" fill="none" stroke="${red}" stroke-width="5" stroke-linejoin="round"/>
       <text x="298" y="360" text-anchor="middle" font-size="26" font-weight="700">F1</text>
@@ -806,9 +870,158 @@ function diagramsHtml(pack: JobPack): string {
     .join("");
 }
 
+
+/**
+ * Pilot measurement record. One centre, shared devices, no backend:
+ * the centre exports this file per learner and keeps it as evidence.
+ * Completion means assessor-signed-off with readings and evidence
+ * behind it (assessorPassValid), never ticks alone. The record states
+ * the honest claim in the file itself so it cannot be quoted as a
+ * licence or approved-training certificate downstream.
+ */
+export interface PilotJobRecord {
+  sequence: number;
+  jobId: string;
+  title: string;
+  packVersion: string;
+  reviewStatus: string;
+  theoryGate: "self-marked" | "supervisor-override" | "not-done";
+  safetyGateConfirmed: boolean;
+  stepsDone: number;
+  stepsTotal: number;
+  readingsDone: number;
+  readingsTotal: number;
+  evidenceDone: number;
+  evidenceTotal: number;
+  assessorName: string;
+  assessorDate: string;
+  assessorResult: string;
+  signedOff: boolean;
+  supervisorOverrideName: string;
+}
+
+export function buildPilotRecord(progress: JobProgress = loadProgress()): {
+  exportedAt: string;
+  learnerName: string;
+  centreName: string;
+  claim: string;
+  jobsSignedOff: number;
+  jobsTotal: number;
+  capstoneSignedOff: boolean;
+  jobs: PilotJobRecord[];
+} {
+  const jobs = jobPacks.map((pack) => {
+    const entry = packProgress(progress, pack);
+    const evidence = new Set(entry.evidence);
+    return {
+      sequence: pack.sequence,
+      jobId: pack.id,
+      title: pack.title,
+      packVersion: pack.version,
+      reviewStatus: pack.review.status,
+      theoryGate: entry.theoryConfirmed
+        ? ("self-marked" as const)
+        : entry.theoryOverride && entry.supervisorName.trim()
+          ? ("supervisor-override" as const)
+          : ("not-done" as const),
+      safetyGateConfirmed: entry.safetyConfirmed,
+      stepsDone: normalizeSteps(pack, entry.steps).length,
+      stepsTotal: pack.steps.length,
+      readingsDone: pack.checkpoints.filter(
+        (c) => (entry.readings[c.id] ?? "").trim().length > 0,
+      ).length,
+      readingsTotal: pack.checkpoints.length,
+      evidenceDone: pack.evidence.filter((item) => evidence.has(item.id)).length,
+      evidenceTotal: pack.evidence.length,
+      assessorName: entry.assessor.name.trim(),
+      assessorDate: entry.assessor.date,
+      assessorResult: entry.assessor.result,
+      signedOff: assessorPassValid(pack, entry),
+      supervisorOverrideName:
+        entry.theoryOverride || entry.prerequisiteOverride
+          ? entry.supervisorName.trim()
+          : "",
+    };
+  });
+  return {
+    exportedAt: new Date().toISOString(),
+    learnerName: progress.learnerName.trim(),
+    centreName: progress.centreName.trim(),
+    claim:
+      "Supervised practice-rig competence only. Not a licence, not approved training: packs are needs-practitioner-review prototypes.",
+    jobsSignedOff: jobs.filter((j) => j.signedOff).length,
+    jobsTotal: jobs.length,
+    capstoneSignedOff: jobs[jobs.length - 1]?.signedOff ?? false,
+    jobs,
+  };
+}
+
+function csvCell(value: string | number | boolean): string {
+  const text = String(value);
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+export function pilotRecordCsv(
+  record: ReturnType<typeof buildPilotRecord>,
+): string {
+  const header = [
+    "learner", "centre", "exported_at", "job", "title", "pack_version",
+    "review_status", "theory_gate", "safety_gate", "steps_done",
+    "steps_total", "readings_done", "readings_total", "evidence_done",
+    "evidence_total", "assessor", "assessor_date", "assessor_result",
+    "signed_off", "supervisor_override", "claim",
+  ];
+  const rows = record.jobs.map((j) =>
+    [
+      record.learnerName, record.centreName, record.exportedAt, j.sequence,
+      j.title, j.packVersion, j.reviewStatus, j.theoryGate,
+      j.safetyGateConfirmed, j.stepsDone, j.stepsTotal, j.readingsDone,
+      j.readingsTotal, j.evidenceDone, j.evidenceTotal, j.assessorName,
+      j.assessorDate, j.assessorResult, j.signedOff,
+      j.supervisorOverrideName, record.claim,
+    ].map(csvCell).join(","),
+  );
+  return [header.join(","), ...rows].join("\n") + "\n";
+}
+
+function downloadTextFile(filename: string, text: string, type: string): void {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function pilotRecordCard(progress: JobProgress): string {
+  const record = buildPilotRecord(progress);
+  return `<article class="card" data-pilot-record>
+    <h2>Pilot record — whose progress is this?</h2>
+    <p class="small">Shared centre phone? Name the learner before starting, so records never mix. Export at the end of each job and keep the file at the centre. Works offline, no account.</p>
+    <div class="field-block">
+      <label for="pilot-learner-name">Learner name or code</label>
+      <input id="pilot-learner-name" type="text" data-pilot-learner value="${esc(progress.learnerName)}" placeholder="e.g. T. Moyo (L-07)" autocomplete="off" />
+    </div>
+    <div class="field-block">
+      <label for="pilot-centre-name">Centre</label>
+      <input id="pilot-centre-name" type="text" data-pilot-centre value="${esc(progress.centreName)}" placeholder="Training centre name" autocomplete="off" />
+    </div>
+    <p class="small"><strong>${record.jobsSignedOff} of ${record.jobsTotal} jobs signed off</strong> (assessor pass with readings and evidence recorded). Capstone: ${record.capstoneSignedOff ? "signed off" : "not signed off"}.</p>
+    <p class="pathway-action">
+      <button type="button" class="btn btn-secondary" data-pilot-export="csv">Export CSV</button>
+      <button type="button" class="btn btn-secondary" data-pilot-export="json">Export JSON</button>
+    </p>
+    <p class="small muted">The export states the honest claim itself: supervised practice-rig competence only, not a licence.</p>
+  </article>`;
+}
+
 /** The pathway timeline: warning first, then jobs in sequence. */
 export function renderJobs(container: HTMLElement): void {
   clearNextBarReveal(container);
+  const progress = loadProgress();
   const { entries } = jobPathwaySummary();
   const items = entries
     .map((entry) => {
@@ -853,7 +1066,9 @@ export function renderJobs(container: HTMLElement): void {
         <h1>Learn by doing the job</h1>
         <p class="page-sub">Nine real jobs, in order — something working, measurements recorded, evidence you can show. Works offline.</p>
       </div>
+      ${storageWarning()}
       ${prototypeWarning(true)}
+      ${pilotRecordCard(progress)}
       ${
         invalidJobPacks.length
           ? `<article class="card" role="alert"><h2>Some job packs could not be loaded</h2><p class="small">${invalidJobPacks.length} pack(s) failed validation and are hidden rather than shown broken. Staff: check the console for details.</p></article>`
@@ -865,6 +1080,30 @@ export function renderJobs(container: HTMLElement): void {
           : `<article class="card"><h2>No job packs yet</h2><p class="small">The first job packs are being prepared.</p></article>`
       }
     </section>`;
+
+  container.querySelectorAll<HTMLInputElement>("[data-pilot-learner], [data-pilot-centre]").forEach((input) => {
+    input.addEventListener("change", () => {
+      const current = loadProgress();
+      if (input.hasAttribute("data-pilot-learner")) current.learnerName = input.value;
+      else current.centreName = input.value;
+      saveProgress(current);
+      renderJobs(container);
+      container.querySelector<HTMLElement>(
+        input.hasAttribute("data-pilot-learner") ? "[data-pilot-learner]" : "[data-pilot-centre]",
+      )?.focus({ preventScroll: true });
+    });
+  });
+  container.querySelectorAll<HTMLButtonElement>("[data-pilot-export]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const record = buildPilotRecord();
+      const who = (record.learnerName || "learner").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "learner";
+      if (button.getAttribute("data-pilot-export") === "json") {
+        downloadTextFile(`vector-pilot-${who}.json`, JSON.stringify(record, null, 2), "application/json");
+      } else {
+        downloadTextFile(`vector-pilot-${who}.csv`, pilotRecordCsv(record), "text/csv");
+      }
+    });
+  });
 }
 
 function checkpointHtml(
@@ -906,7 +1145,7 @@ function checkpointHtml(
         <label for="${esc(inputId)}">Your reading / recorded values (saved on this device)</label>
         <input id="${esc(inputId)}" type="text" data-job-reading="${esc(checkpoint.id)}"
           value="${esc(reading)}" ${locked ? "disabled" : ""}
-          placeholder="e.g. 12.64 V, rested, flooded lead-acid" autocomplete="off" />
+          placeholder="e.g. 12.64 V, rested, sealed lead-acid" autocomplete="off" />
         ${locked ? `<p class="small muted">${esc(lockNote)}</p>` : ""}
       </div>
     </div>`;
@@ -1023,10 +1262,9 @@ export function renderJobPack(
   const prerequisites = pack.prerequisites
     .map((prereqId) => jobPack(prereqId))
     .filter((p): p is JobPack => p !== null);
-  const incompletePrereqs = prerequisites.filter((p) => {
-    const pp = packProgress(progress, p);
-    return normalizeSteps(p, pp.steps).length < p.steps.length;
-  });
+  const incompletePrereqs = prerequisites.filter(
+    (p) => !assessorPassValid(p, packProgress(progress, p)),
+  );
   const overrideValid = mine.prerequisiteOverride && mine.supervisorName.trim().length > 0;
   const prereqLocked = incompletePrereqs.length > 0 && !overrideValid;
   const theoryOverrideValid =
@@ -1038,10 +1276,9 @@ export function renderJobPack(
   const readingsDone = pack.checkpoints.filter(
     (c) => (mine.readings[c.id] ?? "").trim().length > 0,
   ).length;
-  const assessorPass =
-    mine.assessor.result === "pass" &&
-    mine.assessor.name.trim().length > 0 &&
-    mine.assessor.date.trim().length > 0;
+  const assessorPass = assessorPassValid(pack, mine);
+  const passClaimedButIncomplete =
+    mine.assessor.result === "pass" && !assessorPass;
   const assessorNotYet =
     mine.assessor.result === "not yet" && mine.assessor.name.trim().length > 0;
 
@@ -1237,6 +1474,7 @@ export function renderJobPack(
         </div>
       </div>
 
+      ${storageWarning()}
       ${pack.review.status !== "approved" ? prototypeWarning() : ""}
 
       <div class="job-sticky" aria-label="Job progress">
@@ -1432,7 +1670,9 @@ export function renderJobPack(
           <p class="signoff-state${assessorPass ? " is-pass" : ""}">${
             assessorPass
               ? `Signed off: <strong>${esc(mine.assessor.name.trim())}</strong>, ${esc(mine.assessor.date)}, result: <strong>pass</strong>.`
-              : assessorNotYet
+              : passClaimedButIncomplete
+                ? "Pass entered but <strong>not counted</strong>: sign-off needs every step ticked, every reading recorded, every evidence item captured, and a named assessor with a real date. Complete the record first."
+                : assessorNotYet
                 ? `Assessed by <strong>${esc(mine.assessor.name.trim())}</strong>${mine.assessor.date ? `, ${esc(mine.assessor.date)}` : ""}: <strong>not yet</strong>. This is not a sign-off — agree what to practise and be assessed again.`
                 : "Not signed off: no assessor pass recorded yet. Ticking boxes does not make this supervised."
           }</p>
@@ -1616,6 +1856,7 @@ export function renderJobPack(
     window.print();
   });
   container.querySelector<HTMLButtonElement>("[data-job-reset]")?.addEventListener("click", () => {
+    if (!window.confirm("Clear this job's checklist, readings and assessor entry? This cannot be undone. Export the pilot record first if the centre needs it.")) return;
     const current = loadProgress();
     delete current.packs[pack.id];
     saveProgress(current);
