@@ -33,6 +33,8 @@ import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNot
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
 import { icon, icons, type IconName } from "./ui/icons";
 import { isTabRoute, matchesRoute, navItemById, renderBottomNav, renderMoreSheet } from "./ui/navigation";
+import { isPilotRoute, PILOT_HOME_ROUTE } from "./data/pilotScope";
+import { jobPacks } from "./data/jobPacks";
 import { moveNavIndicator, observeNavIndicator, runExit } from "./ui/motion";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
 import { engineeringCompetencies, labs, virtualLabs, pathways, subjectRegister } from "./data/program";
@@ -325,12 +327,12 @@ function renderNotifications(): void {
   const node = document.getElementById("notificationList");
   if (!node) return;
   const items: string[] = [];
-  const next = allLessons().find((l) => !isLessonComplete(l.id));
-  if (next) items.push(`<button class="menu-item" type="button" data-route="#/lesson?id=${next.id}"><span data-nav-icon="activity"></span><span class="grow">${next.title}</span><span class="badge">Next</span></button>`);
-  if (progress.completedLabs.length) items.push(`<div class="menu-item" style="cursor:default"><span data-nav-icon="check"></span><span class="grow">Practical evidence recorded for ${progress.completedLabs.join(", ")}</span></div>`);
-  if (courseCompleted()) items.push(`<div class="menu-item" style="cursor:default"><span data-nav-icon="check"></span><span class="grow">Course content completed</span></div>`);
+  // Pilot scope: notifications point at the next job only — no legacy
+  // lessons, labs or courses.
+  const { next } = jobPathwaySummary();
+  if (next) items.push(`<button class="menu-item" type="button" data-route="#/job?id=${encodeURIComponent(next.pack.id)}"><span data-nav-icon="activity"></span><span class="grow">Job ${next.pack.sequence} — ${next.pack.title}</span><span class="badge">Next</span></button>`);
   items.push(`<div class="menu-item" style="cursor:default"><span data-nav-icon="offline"></span><span class="grow">Offline learning shell available</span></div>`);
-  node.innerHTML = items.length ? items.join("") : `<div class="menu-item" style="cursor:default"><span data-nav-icon="info"></span><span class="grow">No new notifications</span></div>`;
+  node.innerHTML = items.join("");
 }
 
 function isCommandPaletteOpen(): boolean {
@@ -410,9 +412,8 @@ function renderSearchResults(query: string): void {
   const input = document.getElementById("searchInput") as HTMLInputElement;
   const results = document.getElementById("searchResults")!;
   const q = input.value.trim().toLowerCase();
-  const all: Array<{ id: string; title: string; type: string; route: string; group: string }> = allLessons().map((l) => ({ id: l.id, title: l.title, type: l.type, route: `#/lesson?id=${l.id}`, group: "Lessons" }));
-  all.push({ id: labs[0]?.id ?? "lamp", title: labs[0]?.title ?? "Practical lab", type: "lab", route: "#/lab?id=lamp-12v-open-fuse", group: "Practice" });
-  for (const c of courses) all.push({ id: c.id, title: c.title, type: "course", route: `#/course?id=${c.id}`, group: "Course" });
+  // Pilot scope: search indexes only the Solar Installer job packs.
+  const all: Array<{ id: string; title: string; type: string; route: string; group: string }> = jobPacks.map((pack) => ({ id: pack.id, title: pack.title, type: `Job ${pack.sequence}`, route: `#/job?id=${encodeURIComponent(pack.id)}`, group: "Solar Installer" }));
   const filtered = q ? all.filter((x) => `${x.title} ${x.group} ${x.type}`.toLowerCase().includes(q)) : all;
   if (!filtered.length) {
     results.innerHTML = `<div class="empty"><strong>No results</strong><p>Try a broader term such as “fuse”, “safety” or “measurement”.</p></div>`;
@@ -588,10 +589,20 @@ function route(): void | Promise<void> {
   // of the view as well: on a phone the shell can be its own scroll box.
   resetScrollPosition(view);
   const hash = location.hash || "#/home";
+  const [path, query] = hash.split("?");
+  // Pilot scope guard: legacy courses/labs/projects/assessments/staff
+  // routes are not fixed for the pilot. Typing one redirects to the
+  // jobs pathway instead of rendering unfixed content.
+  if (!isPilotRoute(path)) {
+    if (location.hash !== PILOT_HOME_ROUTE) location.hash = PILOT_HOME_ROUTE;
+    return renderJobs(view);
+  }
   progress.lastRoute = hash; saveProgress(progress);
   const sheetProgress = document.getElementById("sheetProgress");
-  if (sheetProgress) sheetProgress.textContent = `${progress.completedLessons.length} / ${allLessons().length}`;
-  const [path, query] = hash.split("?");
+  if (sheetProgress) {
+    const summary = jobPathwaySummary();
+    sheetProgress.textContent = `${summary.completedJobs} / ${summary.entries.length}`;
+  }
   const params = new URLSearchParams(query || "");
   setActiveNav(path);
   setTopbar(path, query);
@@ -648,19 +659,9 @@ function el(html: string): void { view.innerHTML = html; }
 function badgeHtml(value: string, tone: "neutral" | "success" | "warning" | "error" | "info" = "neutral"): string { return badge(value, tone); }
 
 function renderHome(): void {
-  // Pathway-first home: the next job is the primary surface, courses are
-  // reference. Tone is a job sheet, not a greeting card.
+  // Pilot home: only the Solar Installer pathway. Legacy reference
+  // courses are hidden until fixed (src/data/pilotScope.ts).
   const { entries, next, completedJobs } = jobPathwaySummary();
-  const lessons = allLessons();
-  const nextLesson = lessons.find((l) => !isLessonComplete(l.id)) ?? lessons[0];
-  const nextCourse = nextLesson ? courseForLesson(nextLesson.id) : null;
-  const activeCourse = nextCourse ?? primaryCourse;
-  const activeLessons = activeCourse.modules.flatMap((m) => m.lessons);
-  const activeDone = activeLessons.filter((l) => isLessonComplete(l.id)).length;
-  const activePct = activeLessons.length ? Math.round((activeDone / activeLessons.length) * 100) : 0;
-  const nextLessonHref = nextLesson?.type === "lab" && nextLesson.labId
-    ? `#/lab?id=${nextLesson.labId}`
-    : `#/lesson?id=${nextLesson?.id ?? ""}`;
   const pathwayPct = entries.length ? Math.round((completedJobs / entries.length) * 100) : 0;
 
   const hero = next
@@ -725,26 +726,6 @@ function renderHome(): void {
       <section aria-labelledby="home-pathway-title">
         <h2 id="home-pathway-title">The pathway</h2>
         <ol class="pathway">${pathwayList}</ol>
-      </section>
-      <section class="reference-section" aria-labelledby="home-reference-title">
-        <h2 id="home-reference-title">Reference courses</h2>
-        <p class="small muted">Background theory for the jobs. The pathway above is the way to employable skill; these courses support it.</p>
-        <article class="card reference-card">
-          <p class="eyebrow">${activeDone ? "Continue" : "Start"} · ${activePct}% complete</p>
-          <h3>${activeCourse.title}</h3>
-          <p class="small clamp-3">${activeCourse.description}</p>
-          <div class="progress-row">
-            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${activePct}" aria-label="Course progress">
-              <div class="progress-fill" style="width:${activePct}%"></div>
-            </div>
-            <span class="progress-label">${activePct}%</span>
-          </div>
-          <p class="small muted">${activeDone} of ${activeLessons.length} lessons complete${nextLesson ? ` · Next: ${nextLesson.title}` : ""}</p>
-          <div class="reference-actions">
-            <a class="btn btn-secondary btn-block" href="${nextLessonHref}">${activeDone ? "Return to course" : "Open course"} →</a>
-            <a class="btn btn-secondary btn-quiet" href="#/learning">All courses</a>
-          </div>
-        </article>
       </section>
     </section>
   `;
@@ -961,7 +942,6 @@ function renderLearning(): void {
 }
 
 async function renderLibrary(): Promise<void> {
-  const pkg = await getCoursePackage().catch(() => null);
   const installed = !!pkg;
   view.innerHTML = `
     <section class="page">
@@ -2480,8 +2460,8 @@ async function renderOffline(): Promise<void> {
       <div class="page-header"><div><span class="eyebrow">Offline platform</span><h1 class="page-title">Offline and synchronisation centre</h1><p class="page-sub">Local content availability, pending activity and device status.</p></div></div>
       <div class="grid grid-3">
         <article class="card"><h2 class="card-title">Connectivity</h2><p>${online ? "Online" : "Offline"}</p><p class="small muted">The PWA shell and bundled content are available without a network request.</p></article>
-        <article class="card"><h2 class="card-title">Local course package</h2><p>${pkg ? "Installed" : "Bundled"}</p><p class="small muted">SHA-256 integrity can be checked from the course library.</p></article>
-        <article class="card"><h2 class="card-title">Local activity</h2><p>${progress.completedLessons.length} lessons · ${progress.completedLabs.length} labs</p><a class="btn btn-secondary" href="#/competencies">Review evidence</a></article>
+        <article class="card"><h2 class="card-title">Solar Installer pathway</h2><p>Jobs 1–9 bundled</p><p class="small muted">Job packs are stored on this device and open without a connection.</p></article>
+        <article class="card"><h2 class="card-title">Pilot record</h2><p>Evidence and sign-off export live on the Jobs screen.</p><a class="btn btn-secondary" href="#/jobs">Open jobs</a></article>
       </div>
       <article class="card">
         <h2 class="card-title">Learner data portability</h2>
