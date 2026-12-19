@@ -942,6 +942,7 @@ function renderLearning(): void {
 }
 
 async function renderLibrary(): Promise<void> {
+  const pkg = await getCoursePackage().catch(() => null);
   const installed = !!pkg;
   view.innerHTML = `
     <section class="page">
