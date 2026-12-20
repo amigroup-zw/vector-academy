@@ -1,0 +1,1293 @@
+{
+  "course": {
+    "id": "python-programming",
+    "title": "Python Programming",
+    "description": "A practice-first introduction to Python: values and output, decisions, iteration, functions, collections, safe handling of in-memory records, and a small log analyser built in the browser.",
+    "difficulty": "beginner",
+    "outcomes": [
+      "Write short Python programs that store values and print formatted output",
+      "Use decisions and iteration to classify and summarise data",
+      "Define functions with parameters and return values",
+      "Use lists and dictionaries to count and group information",
+      "Check in-memory records before using their fields",
+      "Combine the core constructs into a small log analyser"
+    ],
+    "prerequisites": [
+      "No prior programming experience is required",
+      "Ability to edit text and run a program in a browser"
+    ],
+    "estimatedHours": 2,
+    "reviewVersion": "1.0.0",
+    "technicalReferences": [
+      "Python Software Foundation: The Python Tutorial - https://docs.python.org/3/tutorial/index.html",
+      "Python Software Foundation: The Python Tutorial, Errors and Exceptions - https://docs.python.org/3/tutorial/errors.html",
+      "Python Software Foundation: The Python Tutorial, Classes - https://docs.python.org/3/tutorial/classes.html"
+    ],
+    "limitationNotice": "Teaching subset runs locally in the browser; no third-party tools or accounts are required. The playground supports print, f-strings, lists, dictionaries, loops, functions and simple classes. Imports, file I/O, json, csv, statistics and hashlib are not available.",
+    "vector": {
+      "level": 1,
+      "strand": "Computer Science - Programming",
+      "blueprintModules": [],
+      "deliveryTier": "Tier 0 - Conceptual simulator",
+      "licensingCategory": "A - reusable",
+      "jurisdictionNote": "Original Vector Academy authored content with cited open references; no jurisdiction-specific statutory advice.",
+      "competencyIds": ["CS-GENERAL", "CS-PRACTICE"],
+      "sourceDocuments": ["DOC-CS-PYTHON"]
+    }
+  },
+  "modules": [
+    {
+      "id": "py-m1",
+      "title": "Module 1 - Print, variables and types",
+      "description": "Store values under names and print them as a formatted profile card.",
+      "lessons": [
+        {
+          "id": "py-l1",
+          "title": "Print, variables and types",
+          "type": "lesson",
+          "minutes": 20,
+          "subtitle": "Store values, format them, and read the console",
+          "prerequisites": ["No prior programming experience is required"],
+          "outcomes": [
+            "Print text and values with print and f-strings",
+            "Create variables and recognise strings, integers and floats",
+            "Change a profile card by editing variable values"
+          ],
+          "objectives": [
+            { "id": "py-l1-obj1", "statement": "Name what print() does with text and numbers.", "kind": "know" },
+            { "id": "py-l1-obj2", "statement": "Create variables for a name, age and score, then format them in an f-string.", "kind": "do" },
+            { "id": "py-l1-obj3", "statement": "Change a stored value and predict which printed line changes.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "Values, names and printed text",
+              "paragraphs": [
+                "A program stores values under names called variables. Writing name = 'Ada' gives the text Ada a name; age = 36 stores a whole number; score = 9.5 stores a decimal. The kind of value, called its type, decides which operations make sense.",
+                "print() writes values to the console. An f-string starts with f and lets you place expressions between braces, as in print(f'{name} scored {score}'). Text outside the braces is copied exactly into the output.",
+                "Edit a value and run again to see how a program reacts. Only the lines that use the changed name will look different, which is a quick way to check that you understand your own code."
+              ],
+              "keyPoints": [
+                "A variable is a name for a stored value.",
+                "An f-string inserts values into text with braces.",
+                "print() sends the finished text to the console, not to a preview."
+              ]
+            },
+            {
+              "type": "terminology",
+              "heading": "Small vocabulary",
+              "terms": [
+                { "term": "Variable", "symbol": "-", "unit": "-", "meaning": "A name that refers to a stored value." },
+                { "term": "String", "symbol": "str", "unit": "-", "meaning": "Text written with quotes." },
+                { "term": "Integer", "symbol": "int", "unit": "-", "meaning": "A whole number such as 36." },
+                { "term": "Float", "symbol": "float", "unit": "-", "meaning": "A number with a decimal part such as 9.5." },
+                { "term": "f-string", "symbol": "f'...'", "unit": "-", "meaning": "Text that evaluates expressions written inside braces." }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Build one line of a profile card",
+              "given": [
+                { "label": "Name", "value": "Ada" },
+                { "label": "Age", "value": "36" },
+                { "label": "Score", "value": "9.5" }
+              ],
+              "unknown": "The line produced by the f-string",
+              "method": [
+                "Store the three values under the names name, age and score.",
+                "Write f'{name}: {age} years, score {score}'.",
+                "Pass that f-string to print() so the finished text appears in the console."
+              ],
+              "result": "Ada: 36 years, score 9.5",
+              "unitCheck": "The text is copied; the two numerical values keep their written form.",
+              "assumptions": ["The f-string uses the same three variable names that were assigned."],
+              "limitations": ["Full Python controls decimal formatting with extra syntax; here the stored value is shown directly."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "A variable keeps its old value after you assign a new one.", "correction": "Assignment replaces the value associated with the name. The old value is gone unless you stored it under another name." },
+                { "claim": "An f-string changes a number into different text before printing.", "correction": "The value keeps its type. The f-string converts its display form so it can be placed into the output line." },
+                { "claim": "print() returns text that you must store in a variable.", "correction": "print() writes to the console. You do not need to assign its result." }
+              ]
+            },
+            {
+              "type": "codePlayground",
+              "heading": "Profile card",
+              "prompt": "Run the starter program, then edit the values to make the card your own.",
+              "language": "python",
+              "starterPython": "name = 'Ada'\nrole = 'trainee'\nage = 36\nscore = 9.5\n\nprint(f'Profile: {name}')\nprint(f'Role: {role}, age: {age}')\nprint(f'Score: {score}')",
+              "task": "Change role to 'developer' and add one more line that prints f'{name} is learning Python'.",
+              "hints": [
+                "Each print() call writes one line to the console.",
+                "Inside an f-string, put a variable name between { and }."
+              ],
+              "expectedOutput": "Profile: Ada",
+              "showPreview": false,
+              "showConsole": true,
+              "editorRows": 12
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "py-l1-q1",
+                  "question": "What does print(f'{name} scored {score}') write when name is 'Ada' and score is 9.5?",
+                  "options": [
+                    "Ada scored 9.5",
+                    "The literal text {name} scored {score}",
+                    "A number, because score is a float",
+                    "Nothing, because print() stores rather than writes"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "The f-string evaluates each expression in braces and copies the surrounding text, so the console shows Ada scored 9.5.",
+                  "hints": [
+                    "Look at the text outside the braces; it is copied exactly.",
+                    "The braces are instructions, not characters that appear in the output."
+                  ],
+                  "misconceptions": {
+                    "1": "Braces are evaluated in an f-string; they are not printed literally.",
+                    "2": "The whole line is text after formatting, even though one inserted value started as a float.",
+                    "3": "print() sends text to the console; it does not act like a storage box."
+                  },
+                  "assesses": ["py-l1-obj1", "py-l1-obj2", "py-l1-obj3"],
+                  "secondTier": "Explain why changing only the score variable cannot change the word Ada in the output.",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Explain how you would change the profile card to show a new name and a new score, and predict exactly which printed lines would change.",
+              "assesses": ["py-l1-obj1", "py-l1-obj2", "py-l1-obj3"],
+              "criteria": [
+                "States that assigning a new value to a name replaces the old value.",
+                "Identifies which f-string expressions use each changed variable.",
+                "Correctly predicts the printed lines and keeps the unchanged lines separate."
+              ],
+              "minWords": 50
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Variables give names to stored values.",
+                "Strings, integers and floats behave differently.",
+                "An f-string inserts values into printed text."
+              ],
+              "nextSteps": ["Continue to Lesson 2, where comparisons choose which lines run."]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["py-l1-obj2", "py-l1-obj3"], "evidenceType": "simulated", "note": "Edited and ran a profile card in the browser playground." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["py-l1-obj1"], "evidenceType": "knowledge", "note": "Explained the role of print() and the types of stored values." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "title": "The Python Tutorial (Python 3.15 documentation)",
+                  "url": "https://docs.python.org/3/tutorial/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Sequence for learning basic Python syntax, values and control flow."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Variables bind names to values", "Values have types that determine valid operations", "Formatted strings insert evaluated expressions"],
+            "educationalModels": ["A profile card as three named values", "Console output as the visible result of print()"],
+            "illustrativeData": ["The name, age and score in the example are teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py-m2",
+      "title": "Module 2 - Decisions",
+      "description": "Classify a score using if, elif and else, with the first matching branch winning.",
+      "lessons": [
+        {
+          "id": "py-l2",
+          "title": "Decisions",
+          "type": "lesson",
+          "minutes": 20,
+          "subtitle": "if, elif and else in a grade classifier",
+          "prerequisites": ["py-l1 Print, variables and types"],
+          "outcomes": [
+            "Write comparisons that produce true or false results",
+            "Choose the correct branch with if, elif and else",
+            "Predict the printed grade for a given score"
+          ],
+          "objectives": [
+            { "id": "py-l2-obj1", "statement": "Write a comparison such as score >= 60 and state when it is true.", "kind": "know" },
+            { "id": "py-l2-obj2", "statement": "Classify a score with if, elif and else branches.", "kind": "do" },
+            { "id": "py-l2-obj3", "statement": "Predict which branch runs for a specified score.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "Choose one path",
+              "paragraphs": [
+                "A comparison asks a question that has a true or false answer: score >= 60 is true when the stored score is 60 or more. An if statement runs its indented block only when that answer is true.",
+                "elif adds another question, tried only when earlier questions were false. else catches every remaining case. Because questions are tried from top to bottom, the order matters: put the most specific condition first.",
+                "Use the classifier as a small decision table. Change the score, run the program, and check which single branch assigned the grade."
+              ],
+              "keyPoints": [
+                "A comparison produces True or False.",
+                "Only the first true branch runs.",
+                "else runs when no earlier condition was true."
+              ]
+            },
+            {
+              "type": "terminology",
+              "heading": "Small vocabulary",
+              "terms": [
+                { "term": "Condition", "symbol": "-", "unit": "-", "meaning": "An expression that is either True or False." },
+                { "term": "Comparison", "symbol": ">=", "unit": "-", "meaning": "An operator such as >= that tests an order or equality." },
+                { "term": "elif", "symbol": "-", "unit": "-", "meaning": "An extra question tried after earlier conditions fail." },
+                { "term": "else", "symbol": "-", "unit": "-", "meaning": "The block used when no condition matched." },
+                { "term": "Indentation", "symbol": "-", "unit": "-", "meaning": "The spaces that show which statements belong to a block." }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Classify a score of 72",
+              "given": [
+                { "label": "Score", "value": "72" },
+                { "label": "Distinction threshold", "value": "90" },
+                { "label": "Pass threshold", "value": "60" }
+              ],
+              "unknown": "The grade assigned to the score",
+              "method": [
+                "Test score >= 90: 72 >= 90 is False.",
+                "Test score >= 60: 72 >= 60 is True, so the Pass branch runs.",
+                "The remaining branches are skipped and the grade is printed once."
+              ],
+              "result": "Score 72: Pass, from 1 matching branch",
+              "unitCheck": "The score is a number and the thresholds are numbers, so the comparisons are meaningful.",
+              "assumptions": ["Branches are written from the highest threshold to the lowest."],
+              "limitations": ["Boundary rules such as whether 60 is a Pass are teaching choices, not an external standard."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Every true branch runs in turn.", "correction": "Python stops at the first true condition and skips the rest of the chain." },
+                { "claim": "else runs when the first condition is false, even if a later elif is true.", "correction": "else runs only when every condition in the chain was false." },
+                { "claim": "Writing score = 60 in a condition tests for equality.", "correction": "A single equals sign assigns. Testing equality uses ==." }
+              ]
+            },
+            {
+              "type": "codePlayground",
+              "heading": "Grade classifier",
+              "prompt": "Run the classifier, then try boundary scores such as 40, 60 and 90.",
+              "language": "python",
+              "starterPython": "score = 72\n\nif score >= 90:\n    grade = 'Distinction'\nelif score >= 60:\n    grade = 'Pass'\nelif score >= 40:\n    grade = 'Borderline'\nelse:\n    grade = 'Fail'\n\nprint(f'Score {score}: {grade}')",
+              "task": "Add a second score variable and a second if/elif/else chain that prints another grade. Keep the first print line unchanged.",
+              "hints": [
+                "Indent the statements that belong to each branch with four spaces.",
+                "The chain is tried from top to bottom, so place larger thresholds first."
+              ],
+              "showPreview": false,
+              "showConsole": true,
+              "editorRows": 14
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "py-l2-q1",
+                  "question": "With the thresholds 90, 60 and 40, what is printed for a score of 59?",
+                  "options": [
+                    "Score 59: Borderline",
+                    "Score 59: Pass",
+                    "Score 59: Fail",
+                    "Both Borderline and Fail, because both tests are false"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "The 90 and 60 tests are false, the 40 test is true, so the Borderline branch runs and the chain stops.",
+                  "hints": [
+                    "Test the conditions in the order they appear.",
+                    "Find the first threshold that the score reaches."
+                  ],
+                  "misconceptions": {
+                    "1": "59 does not reach 60, so this cannot be a Pass.",
+                    "2": "59 reaches 40, so else is skipped.",
+                    "3": "Only one branch runs; a false earlier test does not force else."
+                  },
+                  "assesses": ["py-l2-obj1", "py-l2-obj2", "py-l2-obj3"],
+                  "secondTier": "Explain why moving the 40 test above the 60 test would give the wrong grade for 72.",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Explain what would happen if the Pass threshold moved from 60 to 65, and list the scores between 40 and 70 whose grades would change.",
+              "assesses": ["py-l2-obj1", "py-l2-obj2", "py-l2-obj3"],
+              "criteria": [
+                "States that scores from 60 to 64 move from Pass to Borderline.",
+                "Explains that the first true branch still determines the single grade.",
+                "Notes that scores below 60 and scores at or above 65 keep their original grades."
+              ],
+              "minWords": 50
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Comparisons answer true or false questions.",
+                "The first true branch wins and the rest are skipped.",
+                "else covers every case not matched earlier."
+              ],
+              "nextSteps": ["Continue to Lesson 3, where statements run many times."]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["py-l2-obj2", "py-l2-obj3"], "evidenceType": "simulated", "note": "Ran a grade classifier at boundary scores and added a second chain." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["py-l2-obj1"], "evidenceType": "knowledge", "note": "Explained how a comparison controls branch selection." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "title": "The Python Tutorial (Python 3.15 documentation)",
+                  "url": "https://docs.python.org/3/tutorial/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Control flow section covering if, elif and else."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Boolean comparisons", "Ordered conditional branching", "Indentation defines block membership"],
+            "educationalModels": ["A grade classifier with three thresholds", "One grade assigned per run"],
+            "illustrativeData": ["The thresholds 90, 60 and 40 are teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py-m3",
+      "title": "Module 3 - Loops",
+      "description": "Repeat statements a known number of times or while a condition stays true.",
+      "lessons": [
+        {
+          "id": "py-l3",
+          "title": "Loops",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "for, range, while and an accumulator",
+          "prerequisites": ["py-l2 Decisions"],
+          "outcomes": [
+            "Use range to repeat a block a known number of times",
+            "Use a while condition with a changing value",
+            "Build a total with an accumulator variable"
+          ],
+          "objectives": [
+            { "id": "py-l3-obj1", "statement": "State which values range(1, 6) produces and why 6 is absent.", "kind": "know" },
+            { "id": "py-l3-obj2", "statement": "Print a multiplication table using a for statement and range.", "kind": "do" },
+            { "id": "py-l3-obj3", "statement": "Build an accumulator that adds a sequence of numbers.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "Repeat with a plan",
+              "paragraphs": [
+                "A for statement repeats a block once for each item in a collection. range(1, 6) supplies 1, 2, 3, 4 and 5: the first value is included and the stopping value is not. That makes it useful when you know how many repetitions you need.",
+                "A while statement repeats while a condition stays true. Something in the block must change a value used by the condition, otherwise the program never stops. A countdown that subtracts 1 each time is the standard pattern.",
+                "An accumulator starts at a neutral value such as total = 0 and is updated each time through. The line total += n is shorthand for total = total + n."
+              ],
+              "keyPoints": [
+                "range(start, stop) stops before stop.",
+                "A while condition must change inside the block.",
+                "An accumulator carries a running result forward."
+              ]
+            },
+            {
+              "type": "terminology",
+              "heading": "Small vocabulary",
+              "terms": [
+                { "term": "Iteration", "symbol": "-", "unit": "-", "meaning": "One pass through a repeated block." },
+                { "term": "range", "symbol": "range(a, b)", "unit": "-", "meaning": "Produces whole numbers from a up to but not including b." },
+                { "term": "Accumulator", "symbol": "total", "unit": "-", "meaning": "A variable that holds a running result." },
+                { "term": "while", "symbol": "-", "unit": "-", "meaning": "Repeat while a condition is true." },
+                { "term": "Update", "symbol": "+=", "unit": "-", "meaning": "Add to an existing value and store the result." }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Sum the numbers from 1 to 5",
+              "given": [
+                { "label": "Start value", "value": "0" },
+                { "label": "Numbers added", "value": "1, 2, 3, 4, 5" }
+              ],
+              "unknown": "The final value of total",
+              "method": [
+                "Set total to 0 before the repeated block starts.",
+                "For each value n from range(1, 6), replace total with total + n.",
+                "After 5 iterations, print the stored total."
+              ],
+              "result": "Sum 1 to 5: 15 after 5 iterations",
+              "unitCheck": "Adding five whole numbers produces a whole number total.",
+              "assumptions": ["The stopping value 6 is not included in the sequence."],
+              "limitations": ["The teaching interpreter stops a program that runs for too many steps, so a condition that never changes reports an error."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "range(1, 6) includes both 1 and 6.", "correction": "It includes 1 and stops before 6, so it produces five values." },
+                { "claim": "A while condition changes by itself after each pass.", "correction": "You must change a value used by the condition inside the block, such as count -= 1." },
+                { "claim": "total += n means the same as total = n.", "correction": "It adds n to the previous total; total = n would discard everything accumulated so far." }
+              ]
+            },
+            {
+              "type": "codePlayground",
+              "heading": "Multiplication table and sum",
+              "prompt": "Run the program to see a table, an accumulated sum and a countdown.",
+              "language": "python",
+              "starterPython": "for n in range(1, 6):\n    print(f'4 x {n} = {4 * n}')\n\ntotal = 0\nfor n in range(1, 6):\n    total += n\nprint(f'Sum 1 to 5: {total}')\n\ncount = 3\nwhile count > 0:\n    print(f'Countdown: {count}')\n    count -= 1",
+              "task": "Change the table multiplier from 4 to 6, then make the sum cover 1 to 10 by editing one range value.",
+              "hints": [
+                "The multiplier appears both in the f-string text and in the multiplication expression.",
+                "To include 10 in the sum, use range(1, 11)."
+              ],
+              "expectedOutput": "Countdown: 3",
+              "showPreview": false,
+              "showConsole": true,
+              "editorRows": 14
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "py-l3-q1",
+                  "question": "What is printed by the sum block that uses total = 0 and range(1, 6)?",
+                  "options": [
+                    "Sum 1 to 5: 15",
+                    "Sum 1 to 5: 21",
+                    "Sum 1 to 5: 10",
+                    "Sum 1 to 5: 0"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "range(1, 6) supplies five values and their sum is 15.",
+                  "hints": [
+                    "Write out the values supplied by range before adding them.",
+                    "The stopping value 6 is not part of the sum."
+                  ],
+                  "misconceptions": {
+                    "1": "21 would be the sum if 6 were included.",
+                    "2": "10 would be the sum of only the first four values.",
+                    "3": "0 would mean the accumulator was never updated."
+                  },
+                  "assesses": ["py-l3-obj1", "py-l3-obj2", "py-l3-obj3"],
+                  "secondTier": "Explain why changing the range to range(1, 7) changes the printed total but not the number of countdown lines.",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Describe how you would change the program to print a table for 7 and a sum from 1 to 12, and explain what the accumulator does on each pass.",
+              "assesses": ["py-l3-obj1", "py-l3-obj2", "py-l3-obj3"],
+              "criteria": [
+                "Uses range(1, 13) to include 12 in the sum.",
+                "Identifies both places where the multiplier 4 must become 7.",
+                "Explains that each pass adds the current value to the previous total."
+              ],
+              "minWords": 50
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "for with range repeats a known number of times.",
+                "The stopping value in range is not included.",
+                "An accumulator updates a running result on each pass."
+              ],
+              "nextSteps": ["Continue to Lesson 4, where reusable code becomes a function."]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["py-l3-obj2", "py-l3-obj3"], "evidenceType": "simulated", "note": "Edited a multiplication table and an accumulator in the browser playground." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["py-l3-obj1"], "evidenceType": "knowledge", "note": "Predicted the values produced by range and the resulting total." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "title": "The Python Tutorial (Python 3.15 documentation)",
+                  "url": "https://docs.python.org/3/tutorial/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Control flow section covering for statements, range and while statements."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Definite iteration with range", "Conditional repetition with while", "Accumulator pattern"],
+            "educationalModels": ["Multiplication table as repeated formatting", "Countdown with a changing condition"],
+            "illustrativeData": ["The table multiplier and countdown length are teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py-m4",
+      "title": "Module 4 - Functions",
+      "description": "Name reusable calculations, pass parameters and return results.",
+      "lessons": [
+        {
+          "id": "py-l4",
+          "title": "Functions",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "Parameters, return values and local scope in a tip calculator",
+          "prerequisites": ["py-l3 Loops"],
+          "outcomes": [
+            "Define a function with named parameters",
+            "Return a calculated value to the caller",
+            "Explain why local variables are not visible outside a function"
+          ],
+          "objectives": [
+            { "id": "py-l4-obj1", "statement": "Describe the roles of a parameter and a return value.", "kind": "know" },
+            { "id": "py-l4-obj2", "statement": "Define a function that calculates a tip from a bill and a rate.", "kind": "do" },
+            { "id": "py-l4-obj3", "statement": "Explain why a variable assigned inside a function is local.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "Name a calculation once",
+              "paragraphs": [
+                "A function gives a reusable calculation a name. The names in its definition, such as bill and rate, are parameters: they receive values when the function is called. A return statement sends one value back to the caller.",
+                "A function can call another function, as total_with_tip calls tip_amount. That keeps each calculation small and lets you test the pieces separately.",
+                "Names assigned inside a function are local to that call. The caller receives the returned value, not the internal variables. This separation is called scope, and it prevents unrelated parts of a program from changing each other by accident."
+              ],
+              "keyPoints": [
+                "Parameters receive values from the caller.",
+                "return sends a value back; it does not print.",
+                "Variables created inside a function are local to it."
+              ]
+            },
+            {
+              "type": "terminology",
+              "heading": "Small vocabulary",
+              "terms": [
+                { "term": "Function", "symbol": "def", "unit": "-", "meaning": "A named block of reusable statements." },
+                { "term": "Parameter", "symbol": "-", "unit": "-", "meaning": "A name in a function definition that receives an argument." },
+                { "term": "Argument", "symbol": "-", "unit": "-", "meaning": "A value supplied in a function call." },
+                { "term": "Return value", "symbol": "return", "unit": "-", "meaning": "The value sent back to the caller." },
+                { "term": "Scope", "symbol": "-", "unit": "-", "meaning": "The region where a name is visible." }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Calculate a tip and total",
+              "given": [
+                { "label": "Bill", "value": "80" },
+                { "label": "Tip rate", "value": "0.15" }
+              ],
+              "unknown": "The tip and the total including tip",
+              "method": [
+                "Call tip_amount(80, 0.15) to multiply the bill by the rate.",
+                "The tip is 12.00.",
+                "Call total_with_tip(80, 0.15) to add the bill and the tip."
+              ],
+              "result": "Tip 12.00 and total 92.00 from 2 function calls",
+              "unitCheck": "The rate is a fraction, so multiplying a bill by it produces an amount in the same units as the bill.",
+              "assumptions": ["The rate is supplied as a decimal fraction rather than a percentage."],
+              "limitations": ["Formatting to two decimal places changes only the displayed text, not the stored number."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "return prints the result immediately.", "correction": "return sends a value to the caller. Printing is a separate step that you write explicitly." },
+                { "claim": "A parameter is a copy of a value that the function can never read.", "correction": "A parameter is a local name that refers to the supplied argument during the call." },
+                { "claim": "A variable created inside a function can be used after the call.", "correction": "It is local. Use return to send out the value you need." }
+              ]
+            },
+            {
+              "type": "codePlayground",
+              "heading": "Tip calculator",
+              "prompt": "Run the calculator, then change the rate and call the functions with different bills.",
+              "language": "python",
+              "starterPython": "def tip_amount(bill, rate):\n    return bill * rate\n\ndef total_with_tip(bill, rate):\n    tip = tip_amount(bill, rate)\n    return bill + tip\n\nbill = 80\nrate = 0.15\ntip = tip_amount(bill, rate)\ntotal = total_with_tip(bill, rate)\n\nprint(f'Bill: {bill}')\nprint(f'Tip: {tip:.2f}')\nprint(f'Total: {total:.2f}')",
+              "task": "Change rate to 0.20 and add a print line for the tip on a bill of 50. Keep the Bill line unchanged.",
+              "hints": [
+                "Call tip_amount(50, rate) to calculate the extra tip.",
+                "The .2f part of an f-string shows two decimal places."
+              ],
+              "expectedOutput": "Bill: 80",
+              "showPreview": false,
+              "showConsole": true,
+              "editorRows": 15
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "py-l4-q1",
+                  "question": "After tip_amount(80, 0.15) returns 12.0, which statement about the variable tip inside that function is correct?",
+                  "options": [
+                    "It is available anywhere in the program after the call.",
+                    "It exists only during that call unless it is returned.",
+                    "It is printed automatically when the function ends.",
+                    "It becomes a parameter of the next function call."
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Names assigned inside a function are local. The caller gets the returned value and can store it under its own name.",
+                  "hints": [
+                    "Think about which names the caller can see after the call finishes.",
+                    "Only the returned value crosses the boundary back to the caller."
+                  ],
+                  "misconceptions": {
+                    "0": "Local names do not leak into the rest of the program.",
+                    "2": "Nothing is printed unless the program contains a print() call.",
+                    "3": "Parameters are set by the arguments in the call, not by earlier local names."
+                  },
+                  "assesses": ["py-l4-obj1", "py-l4-obj2", "py-l4-obj3"],
+                  "secondTier": "Explain why the program stores the returned value in a variable before printing f'Tip: {tip:.2f}'.",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Explain how you would add a function that returns a tip for a bill and a whole-number percentage, and describe what its parameters and return value would be.",
+              "assesses": ["py-l4-obj1", "py-l4-obj2", "py-l4-obj3"],
+              "criteria": [
+                "Names two parameters, such as bill and percentage.",
+                "States that the percentage must be divided by 100 before multiplying.",
+                "Explains that the caller stores the returned amount and that locals inside the function stay private."
+              ],
+              "minWords": 50
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Functions name a reusable calculation.",
+                "Parameters receive arguments; return sends back a value.",
+                "Variables assigned inside a function have local scope."
+              ],
+              "nextSteps": ["Continue to Lesson 5, where lists and dictionaries hold many values."]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["py-l4-obj2", "py-l4-obj3"], "evidenceType": "simulated", "note": "Defined and called functions in the tip calculator playground." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["py-l4-obj1"], "evidenceType": "knowledge", "note": "Described parameters, return values and local scope." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "title": "The Python Tutorial (Python 3.15 documentation)",
+                  "url": "https://docs.python.org/3/tutorial/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Control flow section covering function definitions, parameters and return values."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Reusable functions", "Parameter passing", "Return values and local scope"],
+            "educationalModels": ["Tip as bill times rate", "Two small functions calling one another"],
+            "illustrativeData": ["The bill and rate are teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py-m5",
+      "title": "Module 5 - Lists and dictionaries",
+      "description": "Index a list and use a dictionary to count repeated words.",
+      "lessons": [
+        {
+          "id": "py-l5",
+          "title": "Lists and dictionaries",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "Indexing, iteration and a word-frequency count",
+          "prerequisites": ["py-l4 Functions"],
+          "outcomes": [
+            "Read list items by index and iterate over them",
+            "Use a dictionary to store a count for each word",
+            "Update counts safely when a key is new"
+          ],
+          "objectives": [
+            { "id": "py-l5-obj1", "statement": "State the index of the first item in a list and explain why it is 0.", "kind": "know" },
+            { "id": "py-l5-obj2", "statement": "Iterate over a list of words and count them in a dictionary.", "kind": "do" },
+            { "id": "py-l5-obj3", "statement": "Predict the printed counts after adding new words to the list.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "Two ways to hold many values",
+              "paragraphs": [
+                "A list keeps values in order. The first item has index 0, the second index 1, and so on. Iterating with for word in words visits each item without needing to know its position.",
+                "A dictionary stores key-to-value pairs. For a word count, the key is the word and the value is how often it has appeared. Before adding 1, check whether the key already exists; if it does not, start its count at 1.",
+                "Full Python also has a compact expression called a comprehension for building collections. This playground keeps the steps visible with a plain for statement, so you can see exactly when a count is created and when it is increased."
+              ],
+              "keyPoints": [
+                "List indexes start at 0.",
+                "A dictionary maps a key to a value.",
+                "Check for a key before increasing its count."
+              ]
+            },
+            {
+              "type": "terminology",
+              "heading": "Small vocabulary",
+              "terms": [
+                { "term": "List", "symbol": "[]", "unit": "-", "meaning": "An ordered collection of values." },
+                { "term": "Index", "symbol": "0", "unit": "-", "meaning": "The position of an item; the first position is 0." },
+                { "term": "Dictionary", "symbol": "{}", "unit": "-", "meaning": "A collection of key-to-value pairs." },
+                { "term": "Key", "symbol": "-", "unit": "-", "meaning": "The name used to look up a dictionary value." },
+                { "term": "Membership", "symbol": "in", "unit": "-", "meaning": "A test for whether a key or item is present." }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Count three rivers",
+              "given": [
+                { "label": "Words", "value": "river, stone, river" },
+                { "label": "Starting count for river", "value": "0" }
+              ],
+              "unknown": "The stored count for the key river",
+              "method": [
+                "Visit river: it is not a key yet, so set counts['river'] to 1.",
+                "Visit stone: set counts['stone'] to 1.",
+                "Visit river again: the key exists, so increase its count from 1 to 2."
+              ],
+              "result": "river: 2 from 3 words visited",
+              "unitCheck": "Counts are whole numbers and their total matches the number of words visited.",
+              "assumptions": ["Words are compared exactly as written, including letter case."],
+              "limitations": ["The visible loop is used instead of a comprehension because the playground has a deliberately small instruction set."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "The first item of a list is at index 1.", "correction": "The first item is at index 0, so a list of three items uses indexes 0, 1 and 2." },
+                { "claim": "A dictionary can store two different counts under the same key.", "correction": "Assigning the same key again replaces the old value, which is why you add 1 to the existing count." },
+                { "claim": "The expression word in counts checks the stored counts.", "correction": "It checks the keys. Here the keys are the words themselves." }
+              ]
+            },
+            {
+              "type": "codePlayground",
+              "heading": "Word frequency",
+              "prompt": "Run the program to count a short list of words, then add your own words.",
+              "language": "python",
+              "starterPython": "words = ['river', 'stone', 'river', 'cloud', 'stone', 'river']\ncounts = {}\n\nfor word in words:\n    if word in counts:\n        counts[word] += 1\n    else:\n        counts[word] = 1\n\nprint(f'Words: {len(words)}')\nfor word in counts:\n    print(f'{word}: {counts[word]}')",
+              "task": "Add the words 'fog' and 'fog' to the list, then add a line that prints the count for 'fog' only.",
+              "hints": [
+                "Add new strings inside the list, separated by commas.",
+                "Look up counts['fog'] after the counting loop has finished."
+              ],
+              "expectedOutput": "river: 3",
+              "showPreview": false,
+              "showConsole": true,
+              "editorRows": 14
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "py-l5-q1",
+                  "question": "After the starter program runs, what does the dictionary store for the key 'river'?",
+                  "options": [
+                    "3",
+                    "2",
+                    "1",
+                    "The text river"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "The list contains river three times, so the count is increased twice after it is first created.",
+                  "hints": [
+                    "Count how many times the string river appears in the list.",
+                    "The first appearance starts the count at 1."
+                  ],
+                  "misconceptions": {
+                    "1": "2 would be the count if river appeared only twice.",
+                    "2": "1 would be the count after the first appearance only.",
+                    "3": "The word is the key; the value stored for it is a number."
+                  },
+                  "assesses": ["py-l5-obj1", "py-l5-obj2", "py-l5-obj3"],
+                  "secondTier": "Explain why adding 'River' with a capital letter does not increase the count for 'river'.",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Describe how you would add a count for a new word and explain what happens on the first and second appearances of that word.",
+              "assesses": ["py-l5-obj1", "py-l5-obj2", "py-l5-obj3"],
+              "criteria": [
+                "States that a new key is created with a count of 1.",
+                "States that later appearances increase the stored value by 1.",
+                "Explains that the loop visits list items in order from index 0."
+              ],
+              "minWords": 50
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Lists hold ordered values indexed from 0.",
+                "Dictionaries map keys to values.",
+                "A membership test lets you create or update a count safely."
+              ],
+              "nextSteps": ["Continue to Lesson 6, where records are checked before their fields are used."]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["py-l5-obj2", "py-l5-obj3"], "evidenceType": "simulated", "note": "Built and extended a word-frequency count in the browser playground." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["py-l5-obj1"], "evidenceType": "knowledge", "note": "Explained list indexing and dictionary keys." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "title": "The Python Tutorial (Python 3.15 documentation)",
+                  "url": "https://docs.python.org/3/tutorial/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Data structures section covering lists and dictionaries."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Ordered lists and zero-based indexing", "Key-to-value dictionaries", "Counting with membership tests"],
+            "educationalModels": ["A word list as a sequence of strings", "A frequency table as a dictionary"],
+            "illustrativeData": ["The six words in the list are teaching data"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py-m6",
+      "title": "Module 6 - Files, JSON and exceptions",
+      "description": "Understand records and validation using in-memory data only.",
+      "lessons": [
+        {
+          "id": "py-l6",
+          "title": "Files, JSON and exceptions",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "Validate in-memory records in the teaching subset",
+          "prerequisites": ["py-l5 Lists and dictionaries"],
+          "outcomes": [
+            "Describe a record as a dictionary with named fields",
+            "Check fields before using them and supply defaults",
+            "State which Python features the playground teaching subset omits"
+          ],
+          "objectives": [
+            { "id": "py-l6-obj1", "statement": "Describe why fields are checked before they are used.", "kind": "know" },
+            { "id": "py-l6-obj2", "statement": "Validate a record using get with a default when a key is missing.", "kind": "do" },
+            { "id": "py-l6-obj3", "statement": "Explain that the playground uses a teaching subset instead of files or json.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "The idea, without the file",
+              "paragraphs": [
+                "Real programs often read files containing JSON text. The useful shape is familiar: one record is a dictionary, and many records are a list of dictionaries. Each record has fields such as a name and a level, and those fields may be missing or unexpected.",
+                "Full Python handles unreadable input with exceptions and try/except. This playground uses a documented teaching subset: there are no imports, no file I/O and no json module. We model the same validation idea with records already in memory, so you can focus on checking shape and choosing sensible defaults.",
+                "A missing key need not stop the exercise. The get method accepts a default value, so record.get('level', 0) returns 0 when level is absent. Decide what counts as valid, keep good records, and report the rejects rather than assuming every field exists."
+              ],
+              "keyPoints": [
+                "A record is a dictionary; a collection of records is a list.",
+                "get(key, default) avoids relying on a missing key.",
+                "The playground uses a teaching subset: no imports, file I/O or json."
+              ],
+              "note": "Teaching subset only: the code below creates records in memory. It does not open a file, import json or use try/except."
+            },
+            {
+              "type": "terminology",
+              "heading": "Small vocabulary",
+              "terms": [
+                { "term": "Record", "symbol": "-", "unit": "-", "meaning": "A dictionary describing one item with named fields." },
+                { "term": "Field", "symbol": "-", "unit": "-", "meaning": "A named value inside a record." },
+                { "term": "Default", "symbol": "get(key, value)", "unit": "-", "meaning": "The value used when a key is missing." },
+                { "term": "Validation", "symbol": "-", "unit": "-", "meaning": "Checking data before relying on it." },
+                { "term": "Exception", "symbol": "try/except", "unit": "-", "meaning": "A full Python mechanism for handling an operation that cannot finish; outside this playground subset." }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Keep the usable records",
+              "given": [
+                { "label": "Records supplied", "value": "4" },
+                { "label": "Rule", "value": "level must be greater than 0" }
+              ],
+              "unknown": "How many records are usable",
+              "method": [
+                "For each record, read name with get('name', 'unknown').",
+                "Read level with get('level', 0) and compare it with 0.",
+                "Append passing records to clean and record the others in problems."
+              ],
+              "result": "3 usable records from 4 supplied records",
+              "unitCheck": "The two result counts add to the number of records supplied.",
+              "assumptions": ["A missing level has the default value 0 and is therefore rejected."],
+              "limitations": ["Malformed text and real exceptions are outside this teaching subset."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "This playground can open a real file with open().", "correction": "It cannot. The teaching subset has no file I/O and no imports. All records are created in memory." },
+                { "claim": "A missing dictionary key always stops this program.", "correction": "Indexing a missing key reports an error, but get(key, default) supplies a safe fallback." },
+                { "claim": "JSON data and dictionaries have nothing in common.", "correction": "JSON objects and Python dictionaries both pair names with values, which is why an in-memory dictionary is a useful teaching model." }
+              ]
+            },
+            {
+              "type": "codePlayground",
+              "heading": "Validate records in memory",
+              "prompt": "Run the validation exercise and read the two summary lines in the console.",
+              "language": "python",
+              "starterPython": "records = [{'name': 'Ada', 'level': 2}, {'name': 'Ben'}, {'level': 4}, {'name': 'Cleo', 'level': 1}]\n\nclean = []\nproblems = []\n\nfor record in records:\n    name = record.get('name', 'unknown')\n    level = record.get('level', 0)\n    if level > 0:\n        clean.append({'name': name, 'level': level})\n    else:\n        problems.append(name)\n\nprint(f'Usable records: {len(clean)}')\nprint(f'Rejected records: {len(problems)}')\nfor row in clean:\n    name = row['name']\n    level = row['level']\n    print(f'{name} level {level}')",
+              "task": "Add a record with no name but a valid level, then run again and compare the two summary lines.",
+              "hints": [
+                "Use get('name', 'unknown') so a missing name has a fallback.",
+                "A record such as {'level': 5} is usable but has no supplied name."
+              ],
+              "expectedOutput": "Rejected records: 1",
+              "showPreview": false,
+              "showConsole": true,
+              "editorRows": 18
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "py-l6-q1",
+                  "question": "Why does this lesson use in-memory records instead of opening a file?",
+                  "options": [
+                    "Because the playground uses a teaching subset with no imports or file I/O",
+                    "Because dictionaries cannot hold text values",
+                    "Because records never need validation",
+                    "Because print() cannot display a number"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "The runner supports a small teaching subset. The in-memory records let you practise the validation idea without features the playground does not provide.",
+                  "hints": [
+                    "Look at the limitation notice at the top of the course.",
+                    "Think about which features are absent: imports, files and json."
+                  ],
+                  "misconceptions": {
+                    "1": "Dictionary values can be strings, numbers, lists or other dictionaries.",
+                    "2": "Validation is exactly why this check is useful, even in memory.",
+                    "3": "print() displays numbers as part of an f-string."
+                  },
+                  "assesses": ["py-l6-obj1", "py-l6-obj2", "py-l6-obj3"],
+                  "secondTier": "Explain what get('level', 0) contributes when a record has no level field.",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Explain how you would add a rule that rejects records with a name shorter than 2 characters, and state what the playground can and cannot do for real file input.",
+              "assesses": ["py-l6-obj1", "py-l6-obj2", "py-l6-obj3"],
+              "criteria": [
+                "Uses len(name) with a comparison in the existing validation branch.",
+                "States that a default from get() keeps the program working when a field is absent.",
+                "States clearly that the teaching subset has no imports, file I/O or json module, and that full Python would handle malformed input with exceptions."
+              ],
+              "minWords": 60
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "A list of dictionaries is a useful model for records.",
+                "get with a default keeps missing fields safe.",
+                "The playground is a teaching subset with no imports, file I/O or json."
+              ],
+              "nextSteps": ["Continue to Lesson 7, where all these ideas combine in a log analyser."]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["py-l6-obj2", "py-l6-obj3"], "evidenceType": "simulated", "note": "Validated in-memory records and identified the teaching-subset boundary." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["py-l6-obj1"], "evidenceType": "knowledge", "note": "Explained why fields are checked before use." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "title": "The Python Tutorial: Errors and Exceptions",
+                  "url": "https://docs.python.org/3/tutorial/errors.html",
+                  "access": "open",
+                  "verified": "title-verified",
+                  "sourceType": "technical-reference",
+                  "supports": "Explains exceptions and try/except in full Python, which the teaching subset represents with explicit checks."
+                },
+                {
+                  "title": "The Python Tutorial (Python 3.15 documentation)",
+                  "url": "https://docs.python.org/3/tutorial/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Data structures section covering dictionaries and their methods."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Records as key-to-value mappings", "Validation before field use", "Defaults for missing data"],
+            "educationalModels": ["In-memory list of dictionaries in place of parsed file content", "Explicit checks in place of exception handling"],
+            "illustrativeData": ["The four records are synthetic teaching data"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "py-m7",
+      "title": "Module 7 - Mini project",
+      "description": "Build a log analyser from in-memory log strings using every core construct.",
+      "lessons": [
+        {
+          "id": "py-l7",
+          "title": "Mini project",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Analyse a list of log strings in the browser playground",
+          "prerequisites": ["py-l6 Files, JSON and exceptions"],
+          "outcomes": [
+            "Extract a level from each log string with a helper function",
+            "Count levels with a dictionary and formatted output",
+            "Extend the analyser with new log lines and interpret the result"
+          ],
+          "objectives": [
+            { "id": "py-l7-obj1", "statement": "Use a helper function to extract the first word of a log line.", "kind": "do" },
+            { "id": "py-l7-obj2", "statement": "Count log levels in a dictionary and print each count.", "kind": "do" },
+            { "id": "py-l7-obj3", "statement": "Explain how a second pass can count error lines separately.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "type": "explanation",
+              "heading": "Small pieces, one useful result",
+              "paragraphs": [
+                "The capstone starts with a list of log strings. Each line begins with a level such as INFO, WARN or ERROR, followed by a date and a message. A helper function splits a line on spaces and returns the first part.",
+                "A dictionary counts how often each level appears. The helper add_count checks whether a key exists, creates it with a value of 1 or adds 1 to the existing count, and returns the dictionary so the caller can keep using it.",
+                "A second pass through the same list uses a decision to count only ERROR lines. Two passes over a short list are easy to read, and reading the printed totals tells you whether the analyser behaved as expected."
+              ],
+              "keyPoints": [
+                "A helper function can isolate a small transformation.",
+                "A dictionary turns many lines into a few totals.",
+                "A second pass answers a different question about the same data."
+              ]
+            },
+            {
+              "type": "terminology",
+              "heading": "Small vocabulary",
+              "terms": [
+                { "term": "Log line", "symbol": "-", "unit": "-", "meaning": "One text entry beginning with a severity level." },
+                { "term": "Helper function", "symbol": "-", "unit": "-", "meaning": "A small named function that performs one step." },
+                { "term": "Split", "symbol": "split(' ')", "unit": "-", "meaning": "Turn text into a list of parts at spaces." },
+                { "term": "Tally", "symbol": "-", "unit": "-", "meaning": "A stored count for each category." },
+                { "term": "Pass", "symbol": "-", "unit": "-", "meaning": "One complete visit through every item in a collection." }
+              ]
+            },
+            {
+              "type": "workedExample",
+              "heading": "Tally five log lines",
+              "given": [
+                { "label": "Log lines", "value": "5" },
+                { "label": "Levels present", "value": "INFO, WARN, ERROR" }
+              ],
+              "unknown": "The tally for each level and the error count",
+              "method": [
+                "Extract the first word from each line with level_of().",
+                "Visit the five levels and store counts of 2, 1 and 2.",
+                "Visit the same five lines again and count only the two ERROR entries."
+              ],
+              "result": "INFO 2, WARN 1, ERROR 2 and Errors 2 from 5 lines",
+              "unitCheck": "The three level counts add to the number of lines read.",
+              "assumptions": ["Every log line begins with one of the three expected levels."],
+              "limitations": ["Real log formats vary; this teaching example assumes a simple space-separated prefix."]
+            },
+            {
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "split(' ') removes the level from a log line.", "correction": "It produces a list of parts. Index 0 is the level, so level_of() returns that part." },
+                { "claim": "Returning the dictionary from add_count is unnecessary because dictionaries can be shared.", "correction": "Returning it makes the hand-off explicit and keeps the function useful when you later change how counts are stored." },
+                { "claim": "The error count must always equal the number of distinct levels.", "correction": "It counts lines whose level is ERROR, not the number of different categories." }
+              ]
+            },
+            {
+              "type": "codePlayground",
+              "heading": "Log analyser capstone",
+              "prompt": "Run the analyser, then add two new log lines and read all four output lines again.",
+              "language": "python",
+              "starterPython": "logs = ['INFO 2026-11-29 Boot complete', 'WARN 2026-11-29 Cache is stale', 'ERROR 2026-11-29 Disk full', 'INFO 2026-11-29 Retry ok', 'ERROR 2026-11-29 Disk full']\n\ndef level_of(line):\n    parts = line.split(' ')\n    return parts[0]\n\ndef add_count(counts, key):\n    if key in counts:\n        counts[key] += 1\n    else:\n        counts[key] = 1\n    return counts\n\ncounts = {}\nfor line in logs:\n    level = level_of(line)\n    counts = add_count(counts, level)\n\nerrors = 0\nfor line in logs:\n    if level_of(line) == 'ERROR':\n        errors += 1\n\nprint(f'Lines read: {len(logs)}')\nfor level in counts:\n    print(f'{level}: {counts[level]}')\nprint(f'Errors: {errors}')",
+              "task": "Add one ERROR line and one INFO line to the list, run again, and explain which printed totals changed.",
+              "hints": [
+                "Copy the shape of an existing line and change the message after the date.",
+                "Look for the counts INFO, ERROR and Lines read in the console output."
+              ],
+              "expectedOutput": "WARN: 1",
+              "showPreview": false,
+              "showConsole": true,
+              "editorRows": 20
+            },
+            {
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "py-l7-q1",
+                  "question": "After adding one ERROR line and one INFO line, which totals must change?",
+                  "options": [
+                    "Lines read and INFO and ERROR counts",
+                    "Only the WARN count",
+                    "Only the Errors line",
+                    "No totals change because the dictionary was already full"
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "Both added lines increase the total, one increases the INFO tally and one increases both the ERROR tally and the separate Errors count.",
+                  "hints": [
+                    "Count how many lines the list now contains.",
+                    "Match each added level to the dictionary key it updates."
+                  ],
+                  "misconceptions": {
+                    "1": "Neither added line has the level WARN, so that tally stays at 1.",
+                    "2": "The level tally and the separate Errors line both respond to an ERROR entry.",
+                    "3": "A dictionary gains or updates keys whenever new items are counted."
+                  },
+                  "assesses": ["py-l7-obj1", "py-l7-obj2", "py-l7-obj3"],
+                  "secondTier": "Explain why the WARN line stays the same even though the total number of lines increases.",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Explain how you would extend the analyser to report the message text of every ERROR line, and identify which existing helper or loop you would reuse.",
+              "assesses": ["py-l7-obj1", "py-l7-obj2", "py-l7-obj3"],
+              "criteria": [
+                "Reuses level_of() or the idea of splitting a line on spaces.",
+                "Adds a decision that prints a line only when its level is ERROR.",
+                "Explains that the message can be taken from a later part of the split list, such as index 2."
+              ],
+              "minWords": 60
+            },
+            {
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Helper functions keep each transformation small.",
+                "A dictionary converts repeated levels into useful totals.",
+                "A second pass can answer a different question from the same list."
+              ],
+              "nextSteps": [
+                "Try the analyser with your own log lines and predict every output line before running.",
+                "Move on to intermediate Python courses that introduce richer data handling."
+              ]
+            },
+            {
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["py-l7-obj1", "py-l7-obj2", "py-l7-obj3"], "evidenceType": "simulated", "note": "Extended and ran a capstone log analyser built from in-memory strings." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["py-l7-obj2"], "evidenceType": "knowledge", "note": "Interpreted the tally and error total produced by two passes over the data." }
+              ]
+            },
+            {
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "title": "The Python Tutorial (Python 3.15 documentation)",
+                  "url": "https://docs.python.org/3/tutorial/index.html",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "sourceType": "technical-reference",
+                  "supports": "Sequence combining control flow, data structures and functions in one program."
+                },
+                {
+                  "title": "The Python Tutorial: Classes",
+                  "url": "https://docs.python.org/3/tutorial/classes.html",
+                  "access": "open",
+                  "verified": "title-verified",
+                  "sourceType": "technical-reference",
+                  "supports": "Further reading on organising larger programs after this introductory capstone."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Function decomposition", "Counting with dictionaries", "Multiple passes over the same collection"],
+            "educationalModels": ["Space-separated log lines with a leading level", "Two independent tallies from one list"],
+            "illustrativeData": ["The five log lines are synthetic teaching data"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    }
+  ]
+}

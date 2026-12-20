@@ -1,0 +1,1763 @@
+{
+  "course": {
+    "id": "cybersecurity",
+    "title": "Cybersecurity",
+    "description": "A practice-first introduction to defence for small applications: threat modelling, injection-safe string handling, safe DOM sinks, password storage, access control, configuration hygiene and a guided security review. All labs use synthetic local data in the browser.",
+    "difficulty": "beginner",
+    "outcomes": [
+      "Classify threats to a small app with STRIDE and explain risk as likelihood and impact",
+      "Explain why concatenated untrusted input is unsafe and name parameterised queries as the fix",
+      "Compare innerHTML with textContent and choose a safe DOM sink for plain text",
+      "Describe salted hashing conceptually and state why production needs a vetted password-hashing library",
+      "Implement role and ownership checks and explain why IDOR needs server-side authorisation",
+      "Audit synthetic configuration for secrets, debug flags, headers and dependency hygiene",
+      "Produce a short security review with findings, evidence and a justified priority"
+    ],
+    "prerequisites": [
+      "Basic Python: print, variables, functions, lists and dictionaries",
+      "Basic HTML and JavaScript: elements, variables, events and the DOM"
+    ],
+    "estimatedHours": 3,
+    "reviewVersion": "1.0.0",
+    "technicalReferences": [
+      "OWASP Foundation: OWASP Top 10 - https://owasp.org/www-project-top-ten/",
+      "OWASP Cheat Sheet Series: Cross Site Scripting Prevention Cheat Sheet - https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "OWASP Cheat Sheet Series: Password Storage Cheat Sheet - https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      "NIST: Cybersecurity Framework 2.0 - https://www.nist.gov/cyberframework",
+      "PortSwigger: Web Security Academy - https://portswigger.net/web-security"
+    ],
+    "limitationNotice": "Teaching subset runs locally in the browser; no third-party tools, accounts or network access are required. All labs use synthetic local data, never real credentials or external targets. The Python playground omits imports and cryptographic libraries; the classroom mixing function is a concept demo only.",
+    "vector": {
+      "level": 1,
+      "strand": "Computer Science - Security",
+      "blueprintModules": [],
+      "deliveryTier": "Tier 0 - Conceptual simulator",
+      "licensingCategory": "A - reusable",
+      "jurisdictionNote": "Original Vector Academy authored content with cited open references; no jurisdiction-specific statutory advice.",
+      "competencyIds": ["CS-GENERAL", "CS-PRACTICE"],
+      "sourceDocuments": ["DOC-CS-CYBER"]
+    }
+  },
+  "modules": [
+    {
+      "id": "cy-m1",
+      "title": "Module 1 - Risk and Threat Modelling",
+      "description": "Name what matters, classify plausible threats and choose a first mitigation.",
+      "lessons": [
+        {
+          "id": "cy-l1",
+          "title": "Risk and Threat Modelling with STRIDE",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Classify a synthetic threat before writing any defensive code",
+          "prerequisites": ["Basic Python print and dictionaries"],
+          "outcomes": [
+            "Describe risk as a combination of likelihood and impact",
+            "Classify a threat using the six STRIDE categories",
+            "Prioritise one mitigation with a short justification"
+          ],
+          "objectives": [
+            { "id": "cy-l1-obj1", "statement": "Define asset, threat and risk in plain language for a small app.", "kind": "know" },
+            { "id": "cy-l1-obj2", "statement": "Classify a synthetic threat description into a STRIDE category.", "kind": "do" },
+            { "id": "cy-l1-obj3", "statement": "Prioritise a mitigation for one classified threat and justify the choice.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "cy-l1-b01",
+              "type": "explanation",
+              "heading": "Start with what could go wrong",
+              "paragraphs": [
+                "An asset is something worth protecting, such as a note in a teaching app. A threat is a way that asset could be harmed. Risk combines how likely that harm is with how much it would matter, so a rare event with a large impact still deserves attention.",
+                "STRIDE is a short memory aid with six categories: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service and Elevation of privilege. You classify the threat first, then pick a control that changes the likelihood or the impact.",
+                "This lesson uses invented notes and invented users. Nothing here contacts a server or uses real personal data."
+              ],
+              "keyPoints": [
+                "Risk is a way to compare threats, not a label for fear.",
+                "STRIDE has six categories and classifies the harm, not the tool.",
+                "A mitigation is chosen after the threat is named."
+              ]
+            },
+            {
+              "id": "cy-l1-b02",
+              "type": "terminology",
+              "heading": "Working terms",
+              "terms": [
+                { "term": "Asset", "symbol": "-", "unit": "-", "meaning": "Something of value that an app holds or exposes." },
+                { "term": "Threat", "symbol": "-", "unit": "-", "meaning": "A plausible way that an asset could be harmed." },
+                { "term": "Risk", "symbol": "-", "unit": "-", "meaning": "A comparison of likelihood and impact for a threat." },
+                { "term": "STRIDE", "symbol": "-", "unit": "-", "meaning": "Six categories used to classify threats." },
+                { "term": "Mitigation", "symbol": "-", "unit": "-", "meaning": "A control that lowers likelihood or impact." }
+              ]
+            },
+            {
+              "id": "cy-l1-b03",
+              "type": "workedExample",
+              "heading": "Classify one note",
+              "given": [
+                { "label": "Synthetic asset", "value": "A private note in a teaching app" },
+                { "label": "Threat note", "value": "A viewer can read another user's note" }
+              ],
+              "unknown": "The STRIDE category and a first mitigation",
+              "method": [
+                "The harm is reading data without permission, not changing it.",
+                "That maps to Information disclosure in STRIDE.",
+                "A first mitigation is an ownership check on every read request."
+              ],
+              "result": "Category: Information disclosure; tentative priority 4 out of 5",
+              "unitCheck": "A category name and a 1 to 5 teaching priority are the expected outputs here.",
+              "assumptions": ["Likelihood and impact are teaching estimates, not measured rates."],
+              "limitations": ["Real decisions need observed data and organisational context."]
+            },
+            {
+              "id": "cy-l1-b04",
+              "type": "scenario",
+              "heading": "Two notes, one shared view",
+              "title": "A teaching notes app",
+              "context": "The app shows notes to signed-in learners. All names and notes are invented for this exercise.",
+              "data": [
+                { "label": "Asset", "value": "Two short notes" },
+                { "label": "Threat note", "value": "A viewer reads a note owned by another learner" },
+                { "label": "Available control", "value": "An owner check before the note is displayed" }
+              ],
+              "tasks": [
+                { "id": "cy-l1-sc1", "prompt": "Name the asset and define risk in your own words.", "assesses": ["cy-l1-obj1"], "guidance": ["Mention both likelihood and impact."] },
+                { "id": "cy-l1-sc2", "prompt": "Classify the threat note with STRIDE.", "assesses": ["cy-l1-obj2"], "guidance": ["Ask whether data is being read, changed or denied."] },
+                { "id": "cy-l1-sc3", "prompt": "Choose one mitigation and say why it outranks a cosmetic change.", "assesses": ["cy-l1-obj3"], "guidance": ["Name which part of the risk the control changes."] }
+              ]
+            },
+            {
+              "id": "cy-l1-b05",
+              "type": "codePlayground",
+              "heading": "Classify threat notes",
+              "prompt": "Run the starter to see keyword-based classification, then add a note of your own. This is a local teaching model, not a scanner.",
+              "language": "python",
+              "starterPython": "categories = {\"spoofed\": \"Spoofing\", \"tampered\": \"Tampering\", \"readlog\": \"Repudiation\", \"exposed\": \"Information disclosure\", \"crashed\": \"Denial of service\", \"admin\": \"Elevation of privilege\"}\n\ndef classify(notes):\n    found = []\n    for key in categories:\n        if key in notes:\n            found.append(categories[key])\n    return found\n\nnotes = [\"A spoofed sender changes a receipt\", \"An exposed note appears in a shared view\"]\nfor item in notes:\n    print(item, \"->\", classify(item))\n",
+              "task": "Add a third note containing the word crashed and run the code again.",
+              "hints": [
+                "Add a new string to the notes list.",
+                "The key crashed maps to Denial of service in the dictionary."
+              ],
+              "expectedOutput": "-> [Spoofing]",
+              "editorRows": 16,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "cy-l1-b06",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "STRIDE calculates a risk score.", "correction": "STRIDE classifies the kind of harm. Likelihood and impact are a separate judgement." },
+                { "claim": "A threat and a vulnerability are the same thing.", "correction": "A threat is a possible harm; a vulnerability is a weakness that could let it happen." },
+                { "claim": "A rare threat can be ignored without analysis.", "correction": "Rare events with high impact still need a recorded decision and usually a cheap control." }
+              ]
+            },
+            {
+              "id": "cy-l1-b07",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "cy-l1-q1",
+                  "question": "A viewer reads another user's private note. Which STRIDE category fits best?",
+                  "options": ["Spoofing", "Tampering", "Information disclosure", "Denial of service"],
+                  "correctIndex": 2,
+                  "explanation": "The harm is unauthorised reading of data, which is Information disclosure.",
+                  "hints": ["Ask what happened to the information.", "Reading is different from changing or deleting it."],
+                  "misconceptions": {
+                    "0": "Spoofing is about pretending to be someone else, not about reading data.",
+                    "1": "Tampering means changing data or code, not merely seeing it.",
+                    "3": "Denial of service stops legitimate use; here the note is still readable."
+                  },
+                  "assesses": ["cy-l1-obj1", "cy-l1-obj2", "cy-l1-obj3"],
+                  "secondTier": "What control would change the likelihood of this threat?",
+                  "cognitiveLevel": "analysis"
+                },
+                {
+                  "id": "cy-l1-q2",
+                  "question": "A rare event would expose every stored note. What is the best first response?",
+                  "options": [
+                    "Ignore it because it is rare",
+                    "Record high impact and look for a control",
+                    "Rename the threat as a harmless bug",
+                    "Wait for a real incident before acting"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Risk combines likelihood with impact. A high-impact threat deserves a recorded decision and a proportionate control even when likelihood is low.",
+                  "hints": ["Think about both halves of risk.", "A small likelihood does not erase a large impact."],
+                  "misconceptions": {
+                    "0": "Rare does not mean harmless when impact is large.",
+                    "2": "Renaming does not change the exposure.",
+                    "3": "Waiting makes the same exposure persist."
+                  },
+                  "assesses": ["cy-l1-obj1", "cy-l1-obj2", "cy-l1-obj3"],
+                  "secondTier": "Which mitigation would reduce impact rather than likelihood?",
+                  "cognitiveLevel": "engineering-judgement"
+                }
+              ]
+            },
+            {
+              "id": "cy-l1-b08",
+              "type": "openResponse",
+              "heading": "Explain your decision",
+              "prompt": "Classify one threat in the synthetic notes app, estimate its likelihood and impact, and recommend a mitigation with a reason.",
+              "assesses": ["cy-l1-obj1", "cy-l1-obj2", "cy-l1-obj3"],
+              "criteria": [
+                "Names an asset and defines risk using likelihood and impact.",
+                "Assigns a STRIDE category and explains why it fits the harm.",
+                "Recommends a control and states which part of the risk it changes.",
+                "Uses only the synthetic data from the scenario."
+              ],
+              "minWords": 70
+            },
+            {
+              "id": "cy-l1-b09",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Name the asset before naming the control.",
+                "STRIDE classifies six kinds of harm.",
+                "Risk weighs likelihood against impact."
+              ],
+              "nextSteps": [
+                "Continue to lesson 2: injection and safe input handling.",
+                "Add a new threat note to the playground classifier and classify it."
+              ]
+            },
+            {
+              "id": "cy-l1-b10",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["cy-l1-obj1", "cy-l1-obj2"], "evidenceType": "simulated", "note": "Classified synthetic threat notes with the keyword model in the playground." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["cy-l1-obj3"], "evidenceType": "knowledge", "note": "Justified a mitigation in the open response." }
+              ]
+            },
+            {
+              "id": "cy-l1-b11",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "REF-NIST-CSF",
+                  "author": "National Institute of Standards and Technology (NIST)",
+                  "title": "Cybersecurity Framework (CSF 2.0)",
+                  "publisher": "NIST",
+                  "url": "https://www.nist.gov/cyberframework",
+                  "accessed": "2026-11-29",
+                  "sourceType": "standard",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "supports": "Risk-based framing of security outcomes for an organisation."
+                },
+                {
+                  "id": "REF-OWASP-TOP10",
+                  "author": "OWASP Foundation",
+                  "title": "OWASP Top 10",
+                  "publisher": "OWASP Foundation",
+                  "url": "https://owasp.org/www-project-top-ten/",
+                  "accessed": "2026-11-29",
+                  "sourceType": "technical-reference",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "supports": "Standard awareness document for critical web application security risks."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Risk combines likelihood and impact", "STRIDE as a threat classification aid"],
+            "educationalModels": ["Keyword-based threat classification", "1 to 5 teaching priority scale"],
+            "illustrativeData": ["All notes, users and priorities are invented for teaching"],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cy-m2",
+      "title": "Module 2 - Injection and Input Validation",
+      "description": "See how concatenation changes a query's meaning and why parameter binding is the real fix.",
+      "lessons": [
+        {
+          "id": "cy-l2",
+          "title": "Injection and Safe Input Handling",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Why a quote in user input can change the meaning of a query",
+          "prerequisites": ["cy-l1 Threat classification basics"],
+          "outcomes": [
+            "Explain why concatenated untrusted input changes a query's meaning",
+            "Describe parameterised queries as the real fix",
+            "Identify validation as a defence, not a replacement for binding"
+          ],
+          "objectives": [
+            { "id": "cy-l2-obj1", "statement": "Explain the difference between a query template and user-supplied data.", "kind": "know" },
+            { "id": "cy-l2-obj2", "statement": "Compare concatenated and parameter-shaped strings in the playground.", "kind": "do" },
+            { "id": "cy-l2-obj3", "statement": "State why parameterised queries are the correct control for injection.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "cy-l2-b01",
+              "type": "explanation",
+              "heading": "Data and instructions must stay separate",
+              "paragraphs": [
+                "A query template has a fixed shape and a slot for a value. Concatenation pastes a value into that shape as raw text, so a quote inside the value can change where the text ends and the query continues. The learner exercise only builds strings; it never runs a database command.",
+                "A parameterised query sends the template and the values separately. The database library keeps the value as data even when it contains punctuation. That is the primary control for injection, while validation is a useful extra check on length, type and format.",
+                "Validation alone cannot know every way a value might be interpreted by another component. Treat it as a filter for obviously bad input, not as a substitute for binding values."
+              ],
+              "keyPoints": [
+                "Concatenation merges data with instructions.",
+                "A placeholder keeps the value separate from the template.",
+                "Validation supports binding; it does not replace it."
+              ]
+            },
+            {
+              "id": "cy-l2-b02",
+              "type": "terminology",
+              "heading": "Working terms",
+              "terms": [
+                { "term": "Injection", "symbol": "-", "unit": "-", "meaning": "Untrusted input is interpreted as part of a command or query." },
+                { "term": "Concatenation", "symbol": "+", "unit": "-", "meaning": "Joining strings end to end with no separation of roles." },
+                { "term": "Parameterised query", "symbol": "-", "unit": "-", "meaning": "A template with placeholders plus separate values." },
+                { "term": "Placeholder", "symbol": "?", "unit": "-", "meaning": "A marker in a template where a bound value will go." },
+                { "term": "Validation", "symbol": "-", "unit": "-", "meaning": "A check that input has an expected type, length or format." }
+              ]
+            },
+            {
+              "id": "cy-l2-b03",
+              "type": "workedExample",
+              "heading": "Two shapes for one name",
+              "given": [
+                { "label": "Template", "value": "WHERE name = ?" },
+                { "label": "Synthetic input", "value": "sam with an extra quote" },
+                { "label": "Action", "value": "Build a string in the playground only" }
+              ],
+              "unknown": "Which shape keeps the input as data",
+              "method": [
+                "The concatenated shape puts the input inside the quoted text.",
+                "The parameter shape keeps one placeholder and a separate list of values.",
+                "No query is executed in this lesson; only the string shape is compared."
+              ],
+              "result": "1 placeholder and 0 executed queries in the parameter shape",
+              "unitCheck": "Counts describe string shapes, not database operations.",
+              "assumptions": ["The exercise is a string-handling analogy in the Python teaching subset."],
+              "limitations": ["A real database library performs the binding; this model only shows the shape."]
+            },
+            {
+              "id": "cy-l2-b04",
+              "type": "scenario",
+              "heading": "A search box in a teaching app",
+              "title": "One name field, two builders",
+              "context": "A local app searches a list of invented names. The code under review only assembles text; the exercise runs no database command.",
+              "data": [
+                { "label": "Template", "value": "WHERE name = ?" },
+                { "label": "Synthetic input", "value": "sam" },
+                { "label": "Rule", "value": "No query execution, no network, no real records" }
+              ],
+              "tasks": [
+                { "id": "cy-l2-sc1", "prompt": "State what a template is and which part of the safe shape holds the name.", "assesses": ["cy-l2-obj1"], "guidance": ["Look for the placeholder and the separate value list."] },
+                { "id": "cy-l2-sc2", "prompt": "Compare the two strings produced by the playground.", "assesses": ["cy-l2-obj2"], "guidance": ["Notice where the quote characters end up."] },
+                { "id": "cy-l2-sc3", "prompt": "Name the real fix and explain why validation alone is not enough.", "assesses": ["cy-l2-obj3"], "guidance": ["Think about which component knows the query grammar."] }
+              ]
+            },
+            {
+              "id": "cy-l2-b05",
+              "type": "codePlayground",
+              "heading": "Compare string shapes",
+              "prompt": "Run the starter to compare a concatenated string with a parameter-shaped template. The text is never executed as a query.",
+              "language": "python",
+              "starterPython": "def concatenated(name):\n    return \"WHERE name = '\" + name + \"'\"\n\ndef parameter_shape(name):\n    return {\"template\": \"WHERE name = ?\", \"values\": [name]}\n\nnames = [\"sam\", \"sam' OR 'x'='x\"]\nfor name in names:\n    print(\"concat:\", concatenated(name))\n    print(\"bound:\", parameter_shape(name))\n",
+              "task": "Add a third synthetic name and run the code again. Do not change the template text.",
+              "hints": [
+                "Add one more string to the names list.",
+                "The bound line should still show a single question mark."
+              ],
+              "expectedOutput": "WHERE name = ?",
+              "editorRows": 14,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "cy-l2-b06",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Escaping quotes is the same as parameter binding.", "correction": "Escaping depends on getting every context right. Binding keeps the value out of the template grammar entirely." },
+                { "claim": "If input is validated, concatenation is safe.", "correction": "Validation narrows input but cannot cover every interpretation by another component. Binding remains the control." },
+                { "claim": "The playground runs a query against a database.", "correction": "It only prints strings built from invented names; no query is executed and no data is stored." }
+              ]
+            },
+            {
+              "id": "cy-l2-b07",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "cy-l2-q1",
+                  "question": "Which change removes the risk that input becomes part of a query's meaning?",
+                  "options": [
+                    "Make the input string longer",
+                    "Use a template with placeholders and separate values",
+                    "Remove all punctuation from the template",
+                    "Print the query before running it"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Parameterised queries keep the value outside the template grammar, so punctuation in the value stays data.",
+                  "hints": ["Think about which part holds the grammar.", "A placeholder plus a value list separates the two roles."],
+                  "misconceptions": {
+                    "0": "Length says nothing about which component interprets the text.",
+                    "2": "The grammar is still concatenated if values are pasted into the template.",
+                    "3": "Printing shows the string but does not change its construction."
+                  },
+                  "assesses": ["cy-l2-obj1", "cy-l2-obj2", "cy-l2-obj3"],
+                  "secondTier": "Why does the position of the quote matter in the concatenated string?",
+                  "cognitiveLevel": "analysis"
+                },
+                {
+                  "id": "cy-l2-q2",
+                  "question": "What is the best role for validation in this lesson?",
+                  "options": [
+                    "It replaces the need for placeholders",
+                    "It checks length and format but keeps binding as the main control",
+                    "It executes the template to confirm the result",
+                    "It hides all punctuation from the database"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Validation rejects clearly wrong input early, while binding is the control that keeps data separate from instructions.",
+                  "hints": ["Look for a defence that complements binding.", "Validation is a filter, not a grammar boundary."],
+                  "misconceptions": {
+                    "0": "Validation cannot replace binding; the two work together.",
+                    "2": "This lesson never executes a query.",
+                    "3": "Hiding punctuation is not the same as binding it as data."
+                  },
+                  "assesses": ["cy-l2-obj1", "cy-l2-obj2", "cy-l2-obj3"],
+                  "secondTier": "Give one input check that validation could perform and one thing binding still does.",
+                  "cognitiveLevel": "engineering-judgement"
+                }
+              ]
+            },
+            {
+              "id": "cy-l2-b08",
+              "type": "openResponse",
+              "heading": "Explain the difference",
+              "prompt": "Using the two string shapes from the playground, explain why concatenation is unsafe and what a parameterised query changes.",
+              "assesses": ["cy-l2-obj1", "cy-l2-obj2", "cy-l2-obj3"],
+              "criteria": [
+                "Describes a template as fixed text with a slot for a value.",
+                "Shows that concatenation lets input punctuation change the string's meaning.",
+                "States that binding sends values separately and is the primary control.",
+                "Gives validation a supporting role and notes that no query is executed here."
+              ],
+              "minWords": 80
+            },
+            {
+              "id": "cy-l2-b09",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Concatenation mixes data with instructions.",
+                "Placeholders plus separate values keep the roles distinct.",
+                "Validation helps, but binding is the control."
+              ],
+              "nextSteps": [
+                "Continue to lesson 3: XSS and safe DOM sinks.",
+                "Change the synthetic name list in the playground and watch the bound shape stay fixed."
+              ]
+            },
+            {
+              "id": "cy-l2-b10",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["cy-l2-obj1"], "evidenceType": "knowledge", "note": "Described templates, values and placeholders in the check questions." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["cy-l2-obj2", "cy-l2-obj3"], "evidenceType": "simulated", "note": "Compared concatenated and parameter-shaped strings in the playground and justified the control." }
+              ]
+            },
+            {
+              "id": "cy-l2-b11",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "REF-OWASP-TOP10",
+                  "author": "OWASP Foundation",
+                  "title": "OWASP Top 10",
+                  "publisher": "OWASP Foundation",
+                  "url": "https://owasp.org/www-project-top-ten/",
+                  "accessed": "2026-11-29",
+                  "sourceType": "technical-reference",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "supports": "Injection as a standard web application risk category."
+                },
+                {
+                  "id": "REF-PORTSWIGGER-ACADEMY",
+                  "author": "PortSwigger",
+                  "title": "Web Security Academy",
+                  "publisher": "PortSwigger",
+                  "url": "https://portswigger.net/web-security",
+                  "accessed": "2026-11-29",
+                  "sourceType": "technical-reference",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "supports": "Topic coverage of injection and free interactive practice labs for later study."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Parameterised queries separate code from data", "Validation narrows input but is not a boundary for query grammar"],
+            "educationalModels": ["String-shape analogy in the Python teaching subset", "No database execution in the lab"],
+            "illustrativeData": ["All names and query strings are synthetic"],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cy-m3",
+      "title": "Module 3 - XSS and Safe DOM Sinks",
+      "description": "Watch a sandboxed preview parse markup in one sink and display it literally in another.",
+      "lessons": [
+        {
+          "id": "cy-l3",
+          "title": "XSS and Safe DOM Sinks",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Compare innerHTML with textContent in a sandboxed iframe",
+          "prerequisites": ["Basic HTML and JavaScript DOM access"],
+          "outcomes": [
+            "Describe XSS as untrusted data becoming page code",
+            "Compare innerHTML and textContent in a sandboxed preview",
+            "Choose textContent for plain text and explain the trade-off"
+          ],
+          "objectives": [
+            { "id": "cy-l3-obj1", "statement": "Define cross-site scripting in terms of untrusted data and a page sink.", "kind": "know" },
+            { "id": "cy-l3-obj2", "statement": "Run the iframe comparison and record what each sink displays.", "kind": "do" },
+            { "id": "cy-l3-obj3", "statement": "Select a safe sink for a plain-text note and justify the choice.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "cy-l3-b01",
+              "type": "explanation",
+              "heading": "A sink decides what the text becomes",
+              "paragraphs": [
+                "Cross-site scripting, often shortened to XSS, happens when untrusted data is put into a page so the browser treats part of it as code. The place where the data lands is called a sink. The same note can appear as literal characters or as markup, depending on the sink chosen.",
+                "textContent writes characters exactly as they are. innerHTML parses the characters as markup before display. For a plain note, textContent is the safe default; if markup is genuinely required, it must be sanitised and the context must be understood.",
+                "The preview runs inside a sandboxed iframe with local, synthetic text. There is no network access and no real user content."
+              ],
+              "keyPoints": [
+                "XSS is about data becoming code at a sink.",
+                "textContent displays characters literally.",
+                "innerHTML parses markup and is not a plain-text sink."
+              ]
+            },
+            {
+              "id": "cy-l3-b02",
+              "type": "terminology",
+              "heading": "Working terms",
+              "terms": [
+                { "term": "XSS", "symbol": "-", "unit": "-", "meaning": "Untrusted data is rendered as code in a page." },
+                { "term": "DOM sink", "symbol": "-", "unit": "-", "meaning": "A property or method that places data into the page." },
+                { "term": "innerHTML", "symbol": "-", "unit": "-", "meaning": "A sink that parses the supplied string as markup." },
+                { "term": "textContent", "symbol": "-", "unit": "-", "meaning": "A sink that writes the supplied string as characters." },
+                { "term": "Output encoding", "symbol": "-", "unit": "-", "meaning": "Transforming data for the exact context where it will be shown." }
+              ]
+            },
+            {
+              "id": "cy-l3-b03",
+              "type": "workedExample",
+              "heading": "One note, two results",
+              "given": [
+                { "label": "Synthetic note", "value": "<em>synthetic note</em>" },
+                { "label": "Sink one", "value": "textContent" },
+                { "label": "Sink two", "value": "innerHTML" }
+              ],
+              "unknown": "Which sink shows the tag characters",
+              "method": [
+                "textContent writes every character, including the angle brackets.",
+                "innerHTML parses the em tags and shows only the styled words.",
+                "The preview is local and uses no external content."
+              ],
+              "result": "textContent shows 2 literal tags; innerHTML shows 0 literal tags",
+              "unitCheck": "Counts refer to visible tag characters in the synthetic note.",
+              "assumptions": ["The note is fixed teaching text with no event attributes."],
+              "limitations": ["A real app must consider many contexts; a safe sink is one part of output handling."]
+            },
+            {
+              "id": "cy-l3-b04",
+              "type": "scenario",
+              "heading": "A username in a comment list",
+              "title": "Two sibling paragraphs",
+              "context": "A teaching page shows the same invented note in two paragraphs so the learner can see the difference between sinks.",
+              "data": [
+                { "label": "Plain paragraph", "value": "Written with textContent" },
+                { "label": "Markup paragraph", "value": "Written with innerHTML" },
+                { "label": "Note", "value": "<em>synthetic note</em>" }
+              ],
+              "tasks": [
+                { "id": "cy-l3-sc1", "prompt": "Define XSS using the note and the two sinks.", "assesses": ["cy-l3-obj1"], "guidance": ["Name the data and the sink."] },
+                { "id": "cy-l3-sc2", "prompt": "State what each paragraph shows after the code runs.", "assesses": ["cy-l3-obj2"], "guidance": ["Look for literal angle brackets."] },
+                { "id": "cy-l3-sc3", "prompt": "Choose a sink for a plain note and explain the trade-off.", "assesses": ["cy-l3-obj3"], "guidance": ["Consider whether styling is actually required."] }
+              ]
+            },
+            {
+              "id": "cy-l3-b05",
+              "type": "codePlayground",
+              "heading": "Safe sink and risky sink",
+              "prompt": "Run the code and compare the two paragraphs, then change the note to a plain sentence and run it again. The preview is a sandboxed iframe with local text only.",
+              "language": "web",
+              "starterHtml": "<div id=\"app\">\n  <h2>Safe sink comparison</h2>\n  <p id=\"plain\"></p>\n  <p id=\"markup\"></p>\n  <button id=\"compare\">Compare again</button>\n</div>\n",
+              "starterCss": "#app { font-family: sans-serif; max-width: 480px; }\n#plain { color: #1b5e20; }\n#markup { color: #b71c1c; }\n",
+              "starterJavaScript": "const note = \"<em>synthetic note</em>\";\nconst plain = document.getElementById(\"plain\");\nconst markup = document.getElementById(\"markup\");\n\nfunction render() {\n  plain.textContent = note;\n  markup.innerHTML = note;\n}\n\ndocument.getElementById(\"compare\").addEventListener(\"click\", render);\nrender();\n",
+              "task": "Replace the note with a plain sentence without any angle brackets and run the code again.",
+              "hints": [
+                "Change only the value assigned to note.",
+                "With no markup in the note, both paragraphs display the same characters."
+              ],
+              "editorRows": 12,
+              "showPreview": true,
+              "showConsole": false
+            },
+            {
+              "id": "cy-l3-b06",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "innerHTML is safe when the string is short.", "correction": "Length says nothing about how the browser parses the string. The sink decides whether markup is interpreted." },
+                { "claim": "textContent is never useful because it removes formatting.", "correction": "Plain text rarely needs formatting, and displaying characters literally is exactly what protects the page." },
+                { "claim": "XSS only happens on a server.", "correction": "Client-side code creates DOM XSS when it writes untrusted data into an interpreting sink." }
+              ]
+            },
+            {
+              "id": "cy-l3-b07",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "cy-l3-q1",
+                  "question": "Why does the markup paragraph differ from the plain paragraph in the preview?",
+                  "options": [
+                    "The note changes between the two writes",
+                    "innerHTML parses the note as markup while textContent writes characters",
+                    "The browser blocks the second write",
+                    "The button only refreshes one paragraph"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The same string is written twice, but innerHTML interprets it as markup and textContent does not.",
+                  "hints": ["Both writes use the same note variable.", "Think about what each sink does with angle brackets."],
+                  "misconceptions": {
+                    "0": "The note variable is unchanged between the two writes.",
+                    "2": "Both paragraphs are written; they are interpreted differently.",
+                    "3": "The button calls the same render function for both paragraphs."
+                  },
+                  "assesses": ["cy-l3-obj1", "cy-l3-obj2", "cy-l3-obj3"],
+                  "secondTier": "What would change if the note contained no markup at all?",
+                  "cognitiveLevel": "analysis"
+                },
+                {
+                  "id": "cy-l3-q2",
+                  "question": "A comment is plain text supplied by a user. Which write is the safe default?",
+                  "options": [
+                    "element.innerHTML = comment",
+                    "element.textContent = comment",
+                    "element.innerHTML = comment.toUpperCase()",
+                    "element.setAttribute(\"id\", comment)"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "textContent writes the supplied characters without parsing them as markup, which is the right default for plain text.",
+                  "hints": ["Choose the sink that does no parsing.", "Changing case does not change how a sink interprets text."],
+                  "misconceptions": {
+                    "0": "innerHTML would still parse any markup in the comment.",
+                    "2": "Case changes do not prevent parsing by a markup sink.",
+                    "3": "An attribute is a different context and still needs context-aware handling."
+                  },
+                  "assesses": ["cy-l3-obj1", "cy-l3-obj2", "cy-l3-obj3"],
+                  "secondTier": "If styled text really were required, what extra step would be needed before using a markup sink?",
+                  "cognitiveLevel": "engineering-judgement"
+                }
+              ]
+            },
+            {
+              "id": "cy-l3-b08",
+              "type": "openResponse",
+              "heading": "Describe what changed",
+              "prompt": "Compare the two sinks in the preview and explain why textContent is the safer default for a plain-text note.",
+              "assesses": ["cy-l3-obj1", "cy-l3-obj2", "cy-l3-obj3"],
+              "criteria": [
+                "Defines XSS as untrusted data becoming code at a sink.",
+                "Records the literal display in textContent and the parsed display in innerHTML.",
+                "Chooses textContent for plain text and explains what formatting is given up.",
+                "Mentions that the lab uses synthetic text in a sandboxed preview."
+              ],
+              "minWords": 70
+            },
+            {
+              "id": "cy-l3-b09",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "The sink decides whether text becomes markup.",
+                "textContent writes characters literally.",
+                "Use safe sinks by default; handle markup as a deliberate exception."
+              ],
+              "nextSteps": [
+                "Continue to lesson 4: authentication and password storage.",
+                "Change the synthetic note in the playground and predict both outputs before running."
+              ]
+            },
+            {
+              "id": "cy-l3-b10",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["cy-l3-obj1"], "evidenceType": "knowledge", "note": "Defined XSS and DOM sinks in the check questions." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["cy-l3-obj2", "cy-l3-obj3"], "evidenceType": "simulated", "note": "Ran the sandboxed sink comparison and chose a safe sink for a plain note." }
+              ]
+            },
+            {
+              "id": "cy-l3-b11",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "REF-OWASP-XSS",
+                  "author": "OWASP Cheat Sheet Series",
+                  "title": "Cross Site Scripting Prevention Cheat Sheet",
+                  "publisher": "OWASP Foundation",
+                  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+                  "accessed": "2026-11-29",
+                  "sourceType": "technical-reference",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "supports": "Untrusted data in a page becoming code, safe sinks such as textContent and context-aware encoding."
+                },
+                {
+                  "id": "REF-PORTSWIGGER-ACADEMY",
+                  "author": "PortSwigger",
+                  "title": "Web Security Academy",
+                  "publisher": "PortSwigger",
+                  "url": "https://portswigger.net/web-security",
+                  "accessed": "2026-11-29",
+                  "sourceType": "technical-reference",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "supports": "Progression of safe, interactive labs covering XSS topics for later practice."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["XSS as untrusted data interpreted as code", "Safe sinks and context-specific output encoding"],
+            "educationalModels": ["Sandboxed iframe comparison of two DOM sinks", "Fixed synthetic note with no event attributes"],
+            "illustrativeData": ["The note and colours are teaching values, not user data"],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cy-m4",
+      "title": "Module 4 - Authentication and Password Storage",
+      "description": "Store a verifier, use a salt to separate identical inputs, and know when a vetted library is required.",
+      "lessons": [
+        {
+          "id": "cy-l4",
+          "title": "Authentication and Password Storage",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Salted hashing as an idea, with a classroom-only mixing function",
+          "prerequisites": ["Python functions, strings and dictionaries"],
+          "outcomes": [
+            "Explain why plaintext password storage is unacceptable",
+            "Describe salted hashing conceptually using a deterministic classroom mix",
+            "State why production needs a vetted password-hashing library"
+          ],
+          "objectives": [
+            { "id": "cy-l4-obj1", "statement": "Explain why a stored password must not be kept as plaintext.", "kind": "know" },
+            { "id": "cy-l4-obj2", "statement": "Demonstrate with a deterministic in-memory mix that a salt changes the stored value.", "kind": "do" },
+            { "id": "cy-l4-obj3", "statement": "Justify the use of a vetted password-hashing library in production.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "cy-l4-b01",
+              "type": "explanation",
+              "heading": "Store a verifier, not a secret",
+              "paragraphs": [
+                "Authentication answers who a user is. Once identity is checked, the app should keep a verifier rather than the original password, so a leaked table does not hand over reusable secrets. A salt is a non-secret value mixed with each password before storage; two users with the same password then have different stored values.",
+                "The playground uses a small deterministic mixing function written in the Python teaching subset. It has no imports and no hashlib. It exists to show that a salt changes the output, and it is fast and weak by design.",
+                "Production systems must use a vetted password-hashing library with a per-user salt and a deliberate work factor, not this classroom function. Never put a real credential in the playground."
+              ],
+              "keyPoints": [
+                "Plaintext storage turns one leak into immediate account takeover.",
+                "A salt is not a secret; it makes stored values differ.",
+                "The classroom mix is a concept demo, never a production control."
+              ]
+            },
+            {
+              "id": "cy-l4-b02",
+              "type": "terminology",
+              "heading": "Working terms",
+              "terms": [
+                { "term": "Authentication", "symbol": "-", "unit": "-", "meaning": "Checking that a user is who they claim to be." },
+                { "term": "Plaintext", "symbol": "-", "unit": "-", "meaning": "The original readable value with no transformation." },
+                { "term": "Password hash", "symbol": "-", "unit": "-", "meaning": "A one-way verifier derived from a password." },
+                { "term": "Salt", "symbol": "-", "unit": "-", "meaning": "A non-secret value mixed in per user before storage." },
+                { "term": "Key derivation function", "symbol": "KDF", "unit": "-", "meaning": "A vetted, deliberately slow function used for real password storage." }
+              ]
+            },
+            {
+              "id": "cy-l4-b03",
+              "type": "workedExample",
+              "heading": "One password, two salts",
+              "given": [
+                { "label": "Synthetic password", "value": "blue-fox" },
+                { "label": "Salt one", "value": "alpha" },
+                { "label": "Salt two", "value": "bravo" }
+              ],
+              "unknown": "Whether the stored values differ",
+              "method": [
+                "Map each character to a small number using a fixed alphabet.",
+                "Combine the password and the salt by repeated multiplication and addition.",
+                "Take the remainder to keep the result small and printable."
+              ],
+              "result": "2 salts produce 2 different stored values for 1 password",
+              "unitCheck": "The counts describe outputs from the classroom mix, not cryptographic strength.",
+              "assumptions": ["The function is deterministic and runs only in memory."],
+              "limitations": ["It is fast and not a cryptographic hash; production must use a vetted library."]
+            },
+            {
+              "id": "cy-l4-b04",
+              "type": "scenario",
+              "heading": "A toy signup form",
+              "title": "Two signups, one password text",
+              "context": "Two invented users pick the same synthetic password text. The playground stores only a dictionary with a salt and a number.",
+              "data": [
+                { "label": "Synthetic password", "value": "blue-fox" },
+                { "label": "Salts", "value": "alpha and bravo" },
+                { "label": "Rule", "value": "No real credentials and no file storage" }
+              ],
+              "tasks": [
+                { "id": "cy-l4-sc1", "prompt": "State what should be stored instead of the original password.", "assesses": ["cy-l4-obj1"], "guidance": ["Think about what a leaked table should reveal."] },
+                { "id": "cy-l4-sc2", "prompt": "Run the mix with both salts and compare the stored values.", "assesses": ["cy-l4-obj2"], "guidance": ["Look at the digest field in each dictionary."] },
+                { "id": "cy-l4-sc3", "prompt": "State what a production app must use instead of the classroom mix.", "assesses": ["cy-l4-obj3"], "guidance": ["Name the library type and the salt requirement."] }
+              ]
+            },
+            {
+              "id": "cy-l4-b05",
+              "type": "codePlayground",
+              "heading": "A classroom-only salted mix",
+              "prompt": "Run the starter to see how a salt changes the stored value. This uses the Python teaching subset with no imports or hashlib; it is a concept demo, not a secure implementation.",
+              "language": "python",
+              "starterPython": "alphabet = \"abcdefghijklmnopqrstuvwxyz0123456789-\"\n\ndef mix(text):\n    value = 0\n    for ch in text:\n        value = (value * 31 + alphabet.find(ch) + 1) % 1000003\n    return value\n\ndef store(password, salt):\n    return {\"salt\": salt, \"digest\": mix(password + salt)}\n\nprint(store(\"blue-fox\", \"alpha\"))\nprint(store(\"blue-fox\", \"bravo\"))\nprint(store(\"red-fox\", \"alpha\"))\n",
+              "task": "Change one salt to a different lowercase word and run the code again. Use only invented password text.",
+              "hints": [
+                "Only lowercase letters, digits and the hyphen are in the classroom alphabet.",
+                "Compare the digest field for the same password with two different salts."
+              ],
+              "expectedOutput": "digest",
+              "editorRows": 16,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "cy-l4-b06",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "A salt is a secret second password.", "correction": "A salt is not secret. Its job is to make stored values differ, while the hash function does the one-way work." },
+                { "claim": "The classroom mix is safe enough for a real app.", "correction": "It is fast, small and weak. Production must use a vetted password-hashing library with a work factor." },
+                { "claim": "Hashing is the same as encryption.", "correction": "Encryption is reversible with a key; a password hash is a one-way verifier checked by recomputing it." }
+              ]
+            },
+            {
+              "id": "cy-l4-b07",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "cy-l4-q1",
+                  "question": "Why is a salt mixed with each password before storage?",
+                  "options": [
+                    "To make the password longer",
+                    "To make identical passwords produce different stored values",
+                    "To keep the password secret from the app",
+                    "To avoid using a hash function"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "A per-user salt makes stored verifiers differ even when two users chose the same password. It is not a secret.",
+                  "hints": ["Think about two users with one password text.", "The salt does not need to be hidden."],
+                  "misconceptions": {
+                    "0": "Length is not the purpose; difference between stored values is.",
+                    "2": "The app still handles the password when checking it; the salt is not a secrecy layer.",
+                    "3": "A salt is used together with a one-way function, not instead of one."
+                  },
+                  "assesses": ["cy-l4-obj1", "cy-l4-obj2", "cy-l4-obj3"],
+                  "secondTier": "What did the two digests in the playground show about the same password with different salts?",
+                  "cognitiveLevel": "analysis"
+                },
+                {
+                  "id": "cy-l4-q2",
+                  "question": "Which statement about the classroom mixing function is correct?",
+                  "options": [
+                    "It is a vetted hash and can be used in production",
+                    "It demonstrates the salt idea but must be replaced in production",
+                    "It encrypts the password so it can be recovered",
+                    "It imports hashlib to do the work"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The function exists only to show how a salt changes a stored value. Production needs a vetted password-hashing library and a work factor.",
+                  "hints": ["Look at how the function is written.", "The lesson states the production rule explicitly."],
+                  "misconceptions": {
+                    "0": "It is deliberately small and fast, so it is not a vetted hash.",
+                    "2": "It is one-way in the teaching sense and has no decryption step.",
+                    "3": "The teaching subset has no imports, including hashlib."
+                  },
+                  "assesses": ["cy-l4-obj1", "cy-l4-obj2", "cy-l4-obj3"],
+                  "secondTier": "Name two properties a real password-hashing library should provide.",
+                  "cognitiveLevel": "engineering-judgement"
+                }
+              ]
+            },
+            {
+              "id": "cy-l4-b08",
+              "type": "openResponse",
+              "heading": "Explain the storage rule",
+              "prompt": "Explain what a leaked password table should reveal, how a salt helps, and why the classroom mix must be replaced in production.",
+              "assesses": ["cy-l4-obj1", "cy-l4-obj2", "cy-l4-obj3"],
+              "criteria": [
+                "States that plaintext storage is unacceptable and a verifier should be kept.",
+                "Explains that a non-secret salt makes stored values differ for identical passwords.",
+                "Refers to the deterministic playground result as evidence for the salt idea.",
+                "Requires a vetted password-hashing library with a per-user salt and work factor in production."
+              ],
+              "minWords": 85
+            },
+            {
+              "id": "cy-l4-b09",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Do not store a password as plaintext.",
+                "A salt makes identical passwords produce different verifiers.",
+                "Use a vetted password-hashing library in production, never the classroom mix."
+              ],
+              "nextSteps": [
+                "Continue to lesson 5: access control and IDOR.",
+                "Try two invented passwords with one salt in the playground and compare the outputs."
+              ]
+            },
+            {
+              "id": "cy-l4-b10",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["cy-l4-obj1"], "evidenceType": "knowledge", "note": "Explained why plaintext storage is unacceptable." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["cy-l4-obj2", "cy-l4-obj3"], "evidenceType": "simulated", "note": "Ran the salted classroom mix and stated the production library rule." }
+              ]
+            },
+            {
+              "id": "cy-l4-b11",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "REF-OWASP-PASSWORDS",
+                  "author": "OWASP Cheat Sheet Series",
+                  "title": "Password Storage Cheat Sheet",
+                  "publisher": "OWASP Foundation",
+                  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+                  "accessed": "2026-11-29",
+                  "sourceType": "technical-reference",
+                  "access": "open",
+                  "verified": "title-verified",
+                  "supports": "Further-reading guidance for salted password storage and vetted password-hashing functions."
+                },
+                {
+                  "id": "REF-OWASP-TOP10",
+                  "author": "OWASP Foundation",
+                  "title": "OWASP Top 10",
+                  "publisher": "OWASP Foundation",
+                  "url": "https://owasp.org/www-project-top-ten/",
+                  "accessed": "2026-11-29",
+                  "sourceType": "technical-reference",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "supports": "Authentication failures as a standard web application risk category."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Store a verifier rather than a reusable secret", "Per-user salts separate identical inputs in stored values"],
+            "educationalModels": ["Deterministic in-memory character mixing in the Python teaching subset", "No imports and no cryptographic library"],
+            "illustrativeData": ["All passwords and salts are invented teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": ["Production password storage must use a vetted password-hashing library with a per-user salt and an appropriate work factor"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cy-m5",
+      "title": "Module 5 - Access Control and IDOR",
+      "description": "Check role and ownership on every request instead of relying on an obscure identifier.",
+      "lessons": [
+        {
+          "id": "cy-l5",
+          "title": "Access Control and IDOR",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Combine role and ownership in a local authorisation check",
+          "prerequisites": ["cy-l4 Authentication basics"],
+          "outcomes": [
+            "Describe IDOR as an object reference checked without authorisation",
+            "Implement a role-and-owner check in the playground",
+            "Explain why hiding an identifier is not access control"
+          ],
+          "objectives": [
+            { "id": "cy-l5-obj1", "statement": "Define insecure direct object reference in terms of an unchecked object id.", "kind": "know" },
+            { "id": "cy-l5-obj2", "statement": "Implement a check that combines role and ownership in the playground.", "kind": "do" },
+            { "id": "cy-l5-obj3", "statement": "Explain why server-side authorisation is required even when an id is obscure.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "cy-l5-b01",
+              "type": "explanation",
+              "heading": "A known id is not permission",
+              "paragraphs": [
+                "Authentication tells the app who is asking. Authorisation decides whether that person may act on a particular object. An insecure direct object reference, often shortened to IDOR, occurs when an object id from a request is trusted without that decision being made.",
+                "A useful check combines two facts: the caller's role and the object's owner. In the playground, a viewer is denied even on their own record for editing, and an editor is denied on a record owned by someone else. Both facts matter.",
+                "Making an id hard to guess is obscurity, not a control. The authorisation decision belongs on the server side, where the app can check the current user and the stored owner."
+              ],
+              "keyPoints": [
+                "Authentication answers who; authorisation answers whether.",
+                "Role and ownership are both needed in this example.",
+                "An obscure identifier is not a security boundary."
+              ]
+            },
+            {
+              "id": "cy-l5-b02",
+              "type": "terminology",
+              "heading": "Working terms",
+              "terms": [
+                { "term": "Authentication", "symbol": "-", "unit": "-", "meaning": "Confirming the identity of the caller." },
+                { "term": "Authorisation", "symbol": "-", "unit": "-", "meaning": "Deciding whether that caller may perform an action on an object." },
+                { "term": "Object id", "symbol": "-", "unit": "-", "meaning": "A value that names a record or object in a request." },
+                { "term": "IDOR", "symbol": "-", "unit": "-", "meaning": "An object id is used without an authorisation check." },
+                { "term": "Ownership", "symbol": "-", "unit": "-", "meaning": "The recorded link between a user and an object." }
+              ]
+            },
+            {
+              "id": "cy-l5-b03",
+              "type": "workedExample",
+              "heading": "Three calls, two records",
+              "given": [
+                { "label": "Users", "value": "mira is a viewer; devon is an editor" },
+                { "label": "Records", "value": "101 owned by mira; 102 owned by devon" },
+                { "label": "Requested action", "value": "Open record 102 as mira" }
+              ],
+              "unknown": "The allowed or denied decision",
+              "method": [
+                "Look up the caller's role: mira has viewer.",
+                "Look up the owner of record 102: devon.",
+                "The role is not editor and the caller is not the owner, so the decision is denied."
+              ],
+              "result": "0 of 1 requests allowed; decision denied",
+              "unitCheck": "The count is the number of allowed requests in this teaching case.",
+              "assumptions": ["Roles and owners are synthetic values held in memory."],
+              "limitations": ["A real app must also handle missing records and audit decisions."]
+            },
+            {
+              "id": "cy-l5-b04",
+              "type": "scenario",
+              "heading": "Two records, two users",
+              "title": "Who may open a note",
+              "context": "The playground holds two invented records and two invented users. Decisions are printed locally and no record leaves the page.",
+              "data": [
+                { "label": "Viewer", "value": "mira" },
+                { "label": "Editor", "value": "devon" },
+                { "label": "Records", "value": "101 owned by mira; 102 owned by devon" }
+              ],
+              "tasks": [
+                { "id": "cy-l5-sc1", "prompt": "Define IDOR using the record id in this scenario.", "assesses": ["cy-l5-obj1"], "guidance": ["Focus on the missing authorisation decision."] },
+                { "id": "cy-l5-sc2", "prompt": "Run the playground and record the three decisions.", "assesses": ["cy-l5-obj2"], "guidance": ["Check both the role and the owner before each result."] },
+                { "id": "cy-l5-sc3", "prompt": "Explain why renaming record 102 would not fix the flaw.", "assesses": ["cy-l5-obj3"], "guidance": ["A decision must be made on every request."] }
+              ]
+            },
+            {
+              "id": "cy-l5-b05",
+              "type": "codePlayground",
+              "heading": "Role and owner check",
+              "prompt": "Run the starter and read the three decisions. Then change devon's role and predict what changes before you run it again.",
+              "language": "python",
+              "starterPython": "users = {\"mira\": \"viewer\", \"devon\": \"editor\"}\nrecords = [{\"id\": 101, \"owner\": \"mira\"}, {\"id\": 102, \"owner\": \"devon\"}]\n\ndef can_edit(user, record):\n    role = users.get(user, \"none\")\n    return role == \"editor\" and record[\"owner\"] == user\n\ndef show_record(user, record_id):\n    for record in records:\n        if record[\"id\"] == record_id:\n            if can_edit(user, record):\n                return f\"allowed: {record_id}\"\n            return \"denied\"\n    return \"missing\"\n\nprint(show_record(\"mira\", 101))\nprint(show_record(\"devon\", 102))\nprint(show_record(\"devon\", 101))\n",
+              "task": "Change devon's role to viewer in the users dictionary and run the code again.",
+              "hints": [
+                "Only the value for devon should change.",
+                "The second printed decision should change from allowed to denied."
+              ],
+              "expectedOutput": "denied",
+              "editorRows": 18,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "cy-l5-b06",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "An unguessable object id is access control.", "correction": "Obscurity slows casual browsing but does not decide whether a caller is allowed. The server must check each request." },
+                { "claim": "Being signed in is enough to open any record.", "correction": "Identity and permission are different questions. The record owner and caller role still matter." },
+                { "claim": "A check in the page protects the data.", "correction": "Client-side checks can be bypassed. The decision must be enforced where the records are held." }
+              ]
+            },
+            {
+              "id": "cy-l5-b07",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "cy-l5-q1",
+                  "question": "An editor asks for a record owned by another user. What should happen?",
+                  "options": [
+                    "Allow it because editors outrank everyone",
+                    "Deny it unless the editor also owns the record",
+                    "Allow it because the id was hard to guess",
+                    "Hide the error text and allow it"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "In this teaching rule both role and ownership must hold. A higher role alone does not grant access to another user's record.",
+                  "hints": ["Look at the can_edit function.", "Two conditions are joined with and."],
+                  "misconceptions": {
+                    "0": "The playground rule requires ownership as well as the editor role.",
+                    "2": "Obscurity is not a permission decision.",
+                    "3": "Hiding the error does not make the decision correct."
+                  },
+                  "assesses": ["cy-l5-obj1", "cy-l5-obj2", "cy-l5-obj3"],
+                  "secondTier": "Which condition would you relax for a support role, and what evidence would you need?",
+                  "cognitiveLevel": "analysis"
+                },
+                {
+                  "id": "cy-l5-q2",
+                  "question": "Why is renaming an object id not a fix for IDOR?",
+                  "options": [
+                    "Because ids must be visible to everyone",
+                    "Because the missing authorisation decision remains on every request",
+                    "Because longer ids are always rejected by browsers",
+                    "Because the owner field is no longer needed"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Changing the identifier changes how easy it is to find, not whether the app checks permission before returning the object.",
+                  "hints": ["Think about what stays the same after renaming.", "The check must happen on each request."],
+                  "misconceptions": {
+                    "0": "Visibility is not the core issue; the missing check is.",
+                    "2": "Browsers do not reject ids by length.",
+                    "3": "Ownership is still useful evidence for the decision."
+                  },
+                  "assesses": ["cy-l5-obj1", "cy-l5-obj2", "cy-l5-obj3"],
+                  "secondTier": "Where should the check live, and why is a page-level check insufficient?",
+                  "cognitiveLevel": "engineering-judgement"
+                }
+              ]
+            },
+            {
+              "id": "cy-l5-b08",
+              "type": "openResponse",
+              "heading": "Justify the decision",
+              "prompt": "Explain why a viewer who knows record 102 must be denied, and what the server must check before returning a record.",
+              "assesses": ["cy-l5-obj1", "cy-l5-obj2", "cy-l5-obj3"],
+              "criteria": [
+                "Defines IDOR as trusting an object id without an authorisation decision.",
+                "Refers to the role and owner conditions in the playground.",
+                "States that the decision must be enforced on the server for every request.",
+                "Explains why obscuring the id does not fix the flaw."
+              ],
+              "minWords": 75
+            },
+            {
+              "id": "cy-l5-b09",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Authentication and authorisation are different checks.",
+                "Combine role with ownership for object-level decisions.",
+                "Obscure ids do not replace server-side authorisation."
+              ],
+              "nextSteps": [
+                "Continue to lesson 6: secrets, headers and dependency hygiene.",
+                "Try a new user role in the playground and predict all three decisions."
+              ]
+            },
+            {
+              "id": "cy-l5-b10",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["cy-l5-obj1"], "evidenceType": "knowledge", "note": "Defined IDOR and distinguished it from authentication." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["cy-l5-obj2", "cy-l5-obj3"], "evidenceType": "simulated", "note": "Implemented and tested role plus ownership checks in the playground." }
+              ]
+            },
+            {
+              "id": "cy-l5-b11",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "REF-OWASP-TOP10",
+                  "author": "OWASP Foundation",
+                  "title": "OWASP Top 10",
+                  "publisher": "OWASP Foundation",
+                  "url": "https://owasp.org/www-project-top-ten/",
+                  "accessed": "2026-11-29",
+                  "sourceType": "technical-reference",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "supports": "Broken access control as a standard web application risk category."
+                },
+                {
+                  "id": "REF-PORTSWIGGER-ACADEMY",
+                  "author": "PortSwigger",
+                  "title": "Web Security Academy",
+                  "publisher": "PortSwigger",
+                  "url": "https://portswigger.net/web-security",
+                  "accessed": "2026-11-29",
+                  "sourceType": "technical-reference",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "supports": "Access-control topics and safe interactive labs for further practice."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Authorisation must be enforced where data is held", "Object-level checks require caller context and object ownership"],
+            "educationalModels": ["In-memory user roles and record owner fields", "Three printed access decisions"],
+            "illustrativeData": ["All users, roles and record ids are invented"],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cy-m6",
+      "title": "Module 6 - Secrets, Headers and Dependency Hygiene",
+      "description": "Audit synthetic configuration and choose defaults that reduce avoidable exposure.",
+      "lessons": [
+        {
+          "id": "cy-l6",
+          "title": "Secrets, Headers and Dependency Hygiene",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "A local config audit with placeholder values and safe defaults",
+          "prerequisites": ["cy-l5 Authorisation basics", "Python lists and dictionaries"],
+          "outcomes": [
+            "Identify a hardcoded secret in a local config dictionary",
+            "Explain why debug mode and stale dependencies add risk",
+            "Describe safe defaults for configuration review"
+          ],
+          "objectives": [
+            { "id": "cy-l6-obj1", "statement": "Define a secret and explain why it should not live in source code.", "kind": "know" },
+            { "id": "cy-l6-obj2", "statement": "Audit a synthetic config dictionary and list the findings.", "kind": "do" },
+            { "id": "cy-l6-obj3", "statement": "State two safe defaults for headers and dependency updates.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "cy-l6-b01",
+              "type": "explanation",
+              "heading": "Small defaults, large effect",
+              "paragraphs": [
+                "A secret is a value that grants access, such as an API key. It belongs outside source code, supplied at run time from a protected store. The playground contains a visible placeholder only; there is no real credential anywhere in this lesson.",
+                "Debug mode is useful while learning but should be off in a deployed build, because it can reveal more than a user should see. Security headers such as Content-Security-Policy and X-Content-Type-Options add defence in depth when a primary check fails.",
+                "Dependencies also deserve attention: keep them current, review what you add and remove what you no longer use. No package manager or network call is used here; the audit runs over a local dictionary."
+              ],
+              "keyPoints": [
+                "Secrets are supplied at run time, not committed with code.",
+                "Debug off and useful headers are sensible deployed defaults.",
+                "Dependencies need review and timely updates."
+              ]
+            },
+            {
+              "id": "cy-l6-b02",
+              "type": "terminology",
+              "heading": "Working terms",
+              "terms": [
+                { "term": "Secret", "symbol": "-", "unit": "-", "meaning": "A value that grants access and must not be published in source." },
+                { "term": "Configuration", "symbol": "-", "unit": "-", "meaning": "Settings supplied to an app at run time." },
+                { "term": "Debug flag", "symbol": "-", "unit": "-", "meaning": "A setting that enables verbose developer behaviour." },
+                { "term": "Security header", "symbol": "-", "unit": "-", "meaning": "A response header that adds a browser-side defence." },
+                { "term": "Dependency", "symbol": "-", "unit": "-", "meaning": "External code an app relies on." }
+              ]
+            },
+            {
+              "id": "cy-l6-b03",
+              "type": "workedExample",
+              "heading": "Audit one dictionary",
+              "given": [
+                { "label": "Config keys", "value": "debug, api_key, headers" },
+                { "label": "Debug value", "value": "on" },
+                { "label": "Header list", "value": "X-Content-Type-Options only" }
+              ],
+              "unknown": "The number of findings",
+              "method": [
+                "The key api_key matches the secret-name list.",
+                "The debug value is on, so it is a finding.",
+                "One recommended header is absent from the header list."
+              ],
+              "result": "3 findings from 3 config keys in this teaching case",
+              "unitCheck": "Findings are counted separately from keys; a key can trigger more than one check.",
+              "assumptions": ["The api_key value is a placeholder with no access to anything."],
+              "limitations": ["A real audit also checks the deployment context and current dependency advisories."]
+            },
+            {
+              "id": "cy-l6-b04",
+              "type": "scenario",
+              "heading": "A config file in a teaching repo",
+              "title": "Three keys to review",
+              "context": "The config is a Python dictionary with invented values. No real service, account or network is involved.",
+              "data": [
+                { "label": "Debug", "value": "on" },
+                { "label": "API key", "value": "PLACEHOLDER-only" },
+                { "label": "Headers", "value": "X-Content-Type-Options" }
+              ],
+              "tasks": [
+                { "id": "cy-l6-sc1", "prompt": "Define a secret and identify the key that looks like one.", "assesses": ["cy-l6-obj1"], "guidance": ["Think about what the value would grant in a real app."] },
+                { "id": "cy-l6-sc2", "prompt": "Run the audit and write down each finding.", "assesses": ["cy-l6-obj2"], "guidance": ["Check secret names, debug state and the header list."] },
+                { "id": "cy-l6-sc3", "prompt": "State one header default and one dependency default for a deployed app.", "assesses": ["cy-l6-obj3"], "guidance": ["Think about browser defences and timely updates."] }
+              ]
+            },
+            {
+              "id": "cy-l6-b05",
+              "type": "codePlayground",
+              "heading": "Audit a synthetic config",
+              "prompt": "Run the starter to list findings from a local config dictionary. All values are placeholders and nothing is sent anywhere.",
+              "language": "python",
+              "starterPython": "config = {\"debug\": \"on\", \"api_key\": \"PLACEHOLDER-only\", \"headers\": [\"X-Content-Type-Options\"]}\nsecret_names = [\"api_key\", \"password\", \"token\"]\nrecommended = [\"Content-Security-Policy\", \"X-Content-Type-Options\"]\n\ndef audit(settings):\n    findings = []\n    for key in settings:\n        if key in secret_names:\n            findings.append(\"secret in config: \" + key)\n    if settings.get(\"debug\") == \"on\":\n        findings.append(\"debug is on\")\n    for header in recommended:\n        if settings[\"headers\"].count(header) == 0:\n            findings.append(\"missing header: \" + header)\n    return findings\n\nfor finding in audit(config):\n    print(finding)\n",
+              "task": "Change debug to off and add the missing header to the headers list, then run the code again.",
+              "hints": [
+                "The missing header is named in the printed finding.",
+                "After both changes the audit should print one finding."
+              ],
+              "expectedOutput": "secret in config: api_key",
+              "editorRows": 18,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "cy-l6-b06",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "A security header replaces safe code.", "correction": "Headers are defence in depth. They reduce harm when another control fails but do not fix the underlying flaw." },
+                { "claim": "Debug mode is harmless after launch.", "correction": "Verbose developer behaviour can expose details meant for maintainers, so deployed builds should keep it off." },
+                { "claim": "Dependencies can be forgotten once an app ships.", "correction": "Dependencies change over time. Review additions and apply timely updates to known-good versions." }
+              ]
+            },
+            {
+              "id": "cy-l6-b07",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "cy-l6-q1",
+                  "question": "Where should a real API key be supplied to an app?",
+                  "options": [
+                    "In a constant at the top of the source file",
+                    "At run time from a protected configuration source",
+                    "In a comment beside the code that uses it",
+                    "In the page text so users can check it"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "A secret should be supplied at run time from a protected source, never committed with code or shown to users.",
+                  "hints": ["Think about who can read the source file.", "The playground only contains a placeholder."],
+                  "misconceptions": {
+                    "0": "Source files are widely readable and often published.",
+                    "2": "A comment is still part of the source file.",
+                    "3": "Page text is visible to every visitor."
+                  },
+                  "assesses": ["cy-l6-obj1", "cy-l6-obj2", "cy-l6-obj3"],
+                  "secondTier": "What should the audit do if a placeholder is replaced by a real-looking value?",
+                  "cognitiveLevel": "analysis"
+                },
+                {
+                  "id": "cy-l6-q2",
+                  "question": "Which pair is a sensible deployed default?",
+                  "options": [
+                    "Debug on; no extra headers",
+                    "Debug off; useful security headers set",
+                    "Debug on; comments containing keys",
+                    "Debug off; dependencies never updated"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Debug off limits unnecessary detail, and security headers add browser-side defence in depth. Dependencies still need timely updates.",
+                  "hints": ["One setting limits detail; one adds a browser defence.", "Avoid options that ignore dependency care."],
+                  "misconceptions": {
+                    "0": "Debug on and no headers both increase avoidable exposure.",
+                    "2": "Comments are not a safe place for keys.",
+                    "3": "Dependency updates remain necessary even with debug off."
+                  },
+                  "assesses": ["cy-l6-obj1", "cy-l6-obj2", "cy-l6-obj3"],
+                  "secondTier": "Name two checks you would add to this audit for a real project.",
+                  "cognitiveLevel": "engineering-judgement"
+                }
+              ]
+            },
+            {
+              "id": "cy-l6-b08",
+              "type": "openResponse",
+              "heading": "Write an audit note",
+              "prompt": "Audit the synthetic config and recommend safe defaults for secrets, headers and dependencies.",
+              "assesses": ["cy-l6-obj1", "cy-l6-obj2", "cy-l6-obj3"],
+              "criteria": [
+                "Defines a secret and explains why it should not be committed with code.",
+                "Lists two findings produced by the playground audit.",
+                "Recommends debug off and at least one useful security header.",
+                "States that dependencies should be reviewed and kept current."
+              ],
+              "minWords": 75
+            },
+            {
+              "id": "cy-l6-b09",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Secrets come from run-time configuration, not source code.",
+                "Debug off and security headers are sensible defaults.",
+                "Dependencies need review and timely updates."
+              ],
+              "nextSteps": [
+                "Continue to lesson 7: the capstone security review.",
+                "Apply the audit function to a new synthetic config dictionary."
+              ]
+            },
+            {
+              "id": "cy-l6-b10",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["cy-l6-obj1"], "evidenceType": "knowledge", "note": "Defined secrets and explained why source code is the wrong home for them." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["cy-l6-obj2", "cy-l6-obj3"], "evidenceType": "simulated", "note": "Ran a local config audit and recommended defaults for headers and dependencies." }
+              ]
+            },
+            {
+              "id": "cy-l6-b11",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "REF-OWASP-TOP10",
+                  "author": "OWASP Foundation",
+                  "title": "OWASP Top 10",
+                  "publisher": "OWASP Foundation",
+                  "url": "https://owasp.org/www-project-top-ten/",
+                  "accessed": "2026-11-29",
+                  "sourceType": "technical-reference",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "supports": "Security misconfiguration as a standard web application risk category."
+                },
+                {
+                  "id": "REF-NIST-CSF",
+                  "author": "National Institute of Standards and Technology (NIST)",
+                  "title": "Cybersecurity Framework (CSF 2.0)",
+                  "publisher": "NIST",
+                  "url": "https://www.nist.gov/cyberframework",
+                  "accessed": "2026-11-29",
+                  "sourceType": "standard",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "supports": "Risk-based framing for configuration and improvement decisions."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Secrets belong outside source code", "Security headers and current dependencies reduce avoidable exposure"],
+            "educationalModels": ["Local dictionary audit with placeholder values", "No network calls or package manager access"],
+            "illustrativeData": ["All config values and header lists are synthetic"],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cy-m7",
+      "title": "Module 7 - Capstone Security Review",
+      "description": "Bring the controls together in a short, evidence-led review with a justified priority.",
+      "lessons": [
+        {
+          "id": "cy-l7",
+          "title": "Capstone: Security Review of a Sample App",
+          "type": "lesson",
+          "minutes": 45,
+          "subtitle": "Review four synthetic checks and defend the first fix",
+          "prerequisites": ["All previous lessons in this course"],
+          "outcomes": [
+            "Review a synthetic feature list for injection, XSS, authentication and access-control risks",
+            "Map findings to STRIDE and OWASP categories",
+            "Propose fixes with a short evidence-based justification"
+          ],
+          "objectives": [
+            { "id": "cy-l7-obj1", "statement": "Name the four control families covered in this course.", "kind": "know" },
+            { "id": "cy-l7-obj2", "statement": "Analyse a synthetic review checklist and record findings.", "kind": "do" },
+            { "id": "cy-l7-obj3", "statement": "Defend a prioritised fix using evidence from the review.", "kind": "prove" }
+          ],
+          "blocks": [
+            {
+              "id": "cy-l7-b01",
+              "type": "explanation",
+              "heading": "A review is a short argument with evidence",
+              "paragraphs": [
+                "This capstone brings together four control families: safe data handling, safe page sinks, password storage and authorisation. For each item, ask what untrusted data is involved, who may act, where the data lands and what the evidence shows.",
+                "A finding is a claim backed by a specific observation. A priority is a decision about which finding to fix first, based on impact and on how cheaply the control can be applied. Record what you do not know as well as what you do know.",
+                "The checklist and code below use synthetic results only. No external target, credential or network call is involved."
+              ],
+              "keyPoints": [
+                "Four control families recur across the course.",
+                "A finding needs an observation, not a hunch.",
+                "A priority is a justified decision, not a long list."
+              ]
+            },
+            {
+              "id": "cy-l7-b02",
+              "type": "terminology",
+              "heading": "Working terms",
+              "terms": [
+                { "term": "Finding", "symbol": "-", "unit": "-", "meaning": "A security observation supported by evidence." },
+                { "term": "Evidence", "symbol": "-", "unit": "-", "meaning": "The specific string, decision or setting that supports a finding." },
+                { "term": "Control", "symbol": "-", "unit": "-", "meaning": "A change that reduces a risk." },
+                { "term": "Priority", "symbol": "-", "unit": "-", "meaning": "The order in which findings should be addressed." },
+                { "term": "Remediation", "symbol": "-", "unit": "-", "meaning": "The fix proposed for a finding." }
+              ]
+            },
+            {
+              "id": "cy-l7-b03",
+              "type": "workedExample",
+              "heading": "Count the review results",
+              "given": [
+                { "label": "Checks", "value": "query, dom, password, role" },
+                { "label": "Passing results", "value": "query is bound" },
+                { "label": "Review results", "value": "dom, password, role" }
+              ],
+              "unknown": "Which checks need a finding",
+              "method": [
+                "Compare each result with the safe-result list in the playground.",
+                "The bound query matches a safe result.",
+                "The other three results are recorded for review with their own evidence."
+              ],
+              "result": "3 findings from 4 checks; 1 check passes",
+              "unitCheck": "Counts are of checklist entries, not of app users or records.",
+              "assumptions": ["The checklist is a synthetic teaching artefact."],
+              "limitations": ["A real review would inspect code and behaviour, not a prepared list."]
+            },
+            {
+              "id": "cy-l7-b04",
+              "type": "scenario",
+              "heading": "Review day for a teaching notes app",
+              "title": "Four checks, one decision",
+              "context": "All observations come from an invented app. The goal is a short review note, not an exploit demonstration.",
+              "data": [
+                { "label": "Query check", "value": "bound placeholder" },
+                { "label": "DOM check", "value": "innerHTML" },
+                { "label": "Password check", "value": "classroom mix" },
+                { "label": "Role check", "value": "owner only" }
+              ],
+              "tasks": [
+                { "id": "cy-l7-sc1", "prompt": "Name the four control families from this course.", "assesses": ["cy-l7-obj1"], "guidance": ["Think about data, page sinks, credentials and permissions."] },
+                { "id": "cy-l7-sc2", "prompt": "Record two findings from the four checks and the evidence for each.", "assesses": ["cy-l7-obj2"], "guidance": ["Use the exact result strings in the checklist."] },
+                { "id": "cy-l7-sc3", "prompt": "Map one finding to a STRIDE or OWASP category.", "assesses": ["cy-l7-obj2"], "guidance": ["Name the harm or the risk category."] },
+                { "id": "cy-l7-sc4", "prompt": "Choose the first fix and defend it with evidence.", "assesses": ["cy-l7-obj3"], "guidance": ["Say why it outranks the other findings."] }
+              ]
+            },
+            {
+              "id": "cy-l7-b05",
+              "type": "codePlayground",
+              "heading": "Review checklist runner",
+              "prompt": "Run the starter to classify four synthetic checks, then change one result and observe how the findings change.",
+              "language": "python",
+              "starterPython": "checks = [{\"name\": \"query\", \"result\": \"bound\"}, {\"name\": \"dom\", \"result\": \"innerHTML\"}, {\"name\": \"password\", \"result\": \"classroom-mix\"}, {\"name\": \"role\", \"result\": \"owner-only\"}]\nsafe_results = [\"bound\", \"textContent\"]\n\ndef review(item):\n    if item[\"result\"] in safe_results:\n        return \"pass\"\n    return \"review\"\n\nfor item in checks:\n    print(item[\"name\"] + \": \" + review(item))\n",
+              "task": "Change the dom result to textContent and run the code again.",
+              "hints": [
+                "Edit only the dom entry in the checks list.",
+                "That line should then print pass instead of review."
+              ],
+              "expectedOutput": "dom: review",
+              "editorRows": 16,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "cy-l7-b06",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "One passing check means the app is secure.", "correction": "A review covers the checks you performed. Three other results still need findings here." },
+                { "claim": "A finding without evidence can be closed immediately.", "correction": "State the observation that supports it. Without evidence, a reviewer cannot judge impact or verify a fix." },
+                { "claim": "Every finding needs the same fix at the same time.", "correction": "Prioritise by impact and effort, and explain the order in the review note." }
+              ]
+            },
+            {
+              "id": "cy-l7-b07",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "cy-l7-q1",
+                  "question": "Which mapping of a finding to a category is correct?",
+                  "options": [
+                    "innerHTML for a plain note is a safe DOM sink",
+                    "innerHTML for a plain note maps to an XSS risk",
+                    "A bound query maps to an injection finding",
+                    "A classroom password mix is a vetted storage control"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "Writing a plain note through innerHTML lets markup be parsed, which is the XSS concern covered earlier.",
+                  "hints": ["Recall the sink comparison lesson.", "A bound query is the passing check in this review."],
+                  "misconceptions": {
+                    "0": "innerHTML parses markup and is not a plain-text sink.",
+                    "2": "The bound query is recorded as pass, not as a finding.",
+                    "3": "The classroom mix must be replaced in production."
+                  },
+                  "assesses": ["cy-l7-obj1", "cy-l7-obj2", "cy-l7-obj3"],
+                  "secondTier": "Which STRIDE category could the DOM finding touch if one user's note is altered for another?",
+                  "cognitiveLevel": "analysis"
+                },
+                {
+                  "id": "cy-l7-q2",
+                  "question": "What makes a first fix defensible in a review note?",
+                  "options": [
+                    "It is the shortest change to describe",
+                    "It has a stated observation, a risk and a reason it outranks others",
+                    "It was found last in the checklist",
+                    "It changes every finding at once"
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "A defensible priority ties the fix to evidence and explains the comparison with other findings.",
+                  "hints": ["Think about what a reviewer can check.", "Order needs a reason, not a position in a list."],
+                  "misconceptions": {
+                    "0": "Brevity alone does not show impact or evidence.",
+                    "2": "Checklist order is not a risk ranking.",
+                    "3": "A single sweeping change can hide which control fixed which risk."
+                  },
+                  "assesses": ["cy-l7-obj1", "cy-l7-obj2", "cy-l7-obj3"],
+                  "secondTier": "Which evidence from the playground would you quote to support your chosen fix?",
+                  "cognitiveLevel": "engineering-judgement"
+                }
+              ]
+            },
+            {
+              "id": "cy-l7-b08",
+              "type": "openResponse",
+              "heading": "Write the review note",
+              "prompt": "Identify two findings in the sample review, map one to STRIDE or OWASP, and justify the fix you would ship first.",
+              "assesses": ["cy-l7-obj1", "cy-l7-obj2", "cy-l7-obj3"],
+              "criteria": [
+                "Names the four control families covered by the review.",
+                "Lists two findings with the exact synthetic evidence for each.",
+                "Maps one finding to a STRIDE category or an OWASP risk category and explains the link.",
+                "Justifies the first fix by comparing impact and effort with the other findings.",
+                "States what remains unknown instead of claiming a complete audit."
+              ],
+              "minWords": 100
+            },
+            {
+              "id": "cy-l7-b09",
+              "type": "rubric",
+              "heading": "Review note rubric",
+              "criteria": [
+                {
+                  "id": "cy-l7-rub1",
+                  "title": "Findings and evidence",
+                  "description": "Each finding is tied to a specific synthetic observation from the checklist.",
+                  "levels": [
+                    { "level": "Emerging", "descriptor": "Lists a concern without quoting evidence." },
+                    { "level": "Proficient", "descriptor": "Lists two findings and quotes the exact result for each." }
+                  ]
+                },
+                {
+                  "id": "cy-l7-rub2",
+                  "title": "Category mapping",
+                  "description": "One finding is linked to a STRIDE or OWASP category with a reason.",
+                  "levels": [
+                    { "level": "Emerging", "descriptor": "Names a category without explaining the link." },
+                    { "level": "Proficient", "descriptor": "Explains how the observed harm fits the chosen category." }
+                  ]
+                },
+                {
+                  "id": "cy-l7-rub3",
+                  "title": "Prioritisation",
+                  "description": "The first fix is justified against the other findings.",
+                  "levels": [
+                    { "level": "Emerging", "descriptor": "Chooses a fix but gives no comparison." },
+                    { "level": "Proficient", "descriptor": "Compares impact and effort and states what is still unknown." }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "cy-l7-b10",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Findings need evidence, not adjectives.",
+                "STRIDE and OWASP categories help explain the harm.",
+                "A priority is a reasoned choice, not a list length."
+              ],
+              "nextSteps": [
+                "Revisit any lesson whose control you could not explain in the review note.",
+                "Apply the four-check review to a project you own, using synthetic data first."
+              ]
+            },
+            {
+              "id": "cy-l7-b11",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["cy-l7-obj1"], "evidenceType": "knowledge", "note": "Named the four control families in the check questions." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["cy-l7-obj2", "cy-l7-obj3"], "evidenceType": "simulated", "note": "Ran the synthetic checklist and justified a first fix against the review evidence." }
+              ]
+            },
+            {
+              "id": "cy-l7-b12",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                {
+                  "id": "REF-OWASP-SECURE-REVIEW",
+                  "author": "OWASP Cheat Sheet Series",
+                  "title": "Secure Code Review Cheat Sheet",
+                  "publisher": "OWASP Foundation",
+                  "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html",
+                  "accessed": "2026-11-29",
+                  "sourceType": "technical-reference",
+                  "access": "open",
+                  "verified": "title-verified",
+                  "supports": "Further-reading guidance for evidence-led secure code review and remediation priorities."
+                },
+                {
+                  "id": "REF-OWASP-TOP10",
+                  "author": "OWASP Foundation",
+                  "title": "OWASP Top 10",
+                  "publisher": "OWASP Foundation",
+                  "url": "https://owasp.org/www-project-top-ten/",
+                  "accessed": "2026-11-29",
+                  "sourceType": "technical-reference",
+                  "access": "open",
+                  "verified": "retrieved",
+                  "supports": "Risk categories used when mapping review findings."
+                }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Security findings require evidence", "Remediation priority follows impact and effort"],
+            "educationalModels": ["Four-item synthetic review checklist", "Pass and review classification in the Python teaching subset"],
+            "illustrativeData": ["All checklist results are invented teaching values"],
+            "manufacturerData": []
+          }
+        }
+      ]
+    }
+  ]
+}

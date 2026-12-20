@@ -1,0 +1,328 @@
+{
+  "id": "web-development-wd-l3",
+  "courseId": "web-development",
+  "moduleId": "wd-m3",
+  "title": "CSS selectors and the box model",
+  "subtitle": "Class, id, padding, margin and box-sizing",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "wd-l2 Links, images and forms"
+  ],
+  "objectives": [
+    {
+      "id": "wd-l3-obj1",
+      "statement": "Distinguish class and id selectors and say when each is appropriate.",
+      "kind": "know"
+    },
+    {
+      "id": "wd-l3-obj2",
+      "statement": "Apply padding and margin to change spacing inside and outside a box.",
+      "kind": "do"
+    },
+    {
+      "id": "wd-l3-obj3",
+      "statement": "Predict how box-sizing changes the rendered width of a padded element.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "wd-l3-explanation",
+      "type": "explanation",
+      "heading": "Select, then size",
+      "paragraphs": [
+        "A CSS rule has a selector and declarations. A class selector starts with a full stop and can be reused on many elements; an id selector starts with a hash and should name one element on a page. Use a class for a repeating style and an id for a unique state or a link target.",
+        "Every element is a box. Padding is space between the content and the border, border is the edge, and margin is space outside that edge. Padding changes the space available to the content; margin separates the box from its neighbours.",
+        "With box-sizing: content-box, a declared width covers content only, so padding and border are added on top. With border-box, the declared width already includes padding and border. The playground baseline uses border-box for all elements, which is why increasing padding in the editor moves text inward without widening the card."
+      ],
+      "keyPoints": [
+        "A class is reusable; an id should be unique on a page.",
+        "Padding sits inside the border; margin sits outside it.",
+        "border-box includes padding and border in the declared width."
+      ]
+    },
+    {
+      "id": "wd-l3-terminology",
+      "type": "terminology",
+      "heading": "Selector and box terms",
+      "terms": [
+        {
+          "term": "Class selector",
+          "symbol": ".name",
+          "unit": "-",
+          "meaning": "Matches every element carrying that class."
+        },
+        {
+          "term": "Id selector",
+          "symbol": "#name",
+          "unit": "-",
+          "meaning": "Matches the single element with that id."
+        },
+        {
+          "term": "Padding",
+          "symbol": "-",
+          "unit": "px",
+          "meaning": "Space between content and border."
+        },
+        {
+          "term": "Margin",
+          "symbol": "-",
+          "unit": "px",
+          "meaning": "Space outside the border."
+        },
+        {
+          "term": "Box sizing",
+          "symbol": "box-sizing",
+          "unit": "-",
+          "meaning": "Chooses whether declared width includes padding and border."
+        }
+      ]
+    },
+    {
+      "id": "wd-l3-worked",
+      "type": "workedExample",
+      "heading": "Predict a rendered width",
+      "given": [
+        {
+          "label": "Declared width",
+          "value": "200px"
+        },
+        {
+          "label": "Padding each side",
+          "value": "16px"
+        },
+        {
+          "label": "Border each side",
+          "value": "2px"
+        }
+      ],
+      "unknown": "Outer width under content-box and border-box",
+      "method": [
+        "For content-box, add both padding sides and both border sides: 200 + 32 + 4.",
+        "That gives an outer width of 236px.",
+        "For border-box, the declared 200px already includes padding and border, so the content area is 200 - 36."
+      ],
+      "result": "content-box renders 236px; border-box renders 200px overall",
+      "unitCheck": "Pixels are CSS length units, so the sums are consistent.",
+      "assumptions": [
+        "Margin is not part of the width calculation.",
+        "No min-width or max-width rule overrides the declared width."
+      ],
+      "limitations": [
+        "The playground body limits elements to the width of the preview pane."
+      ]
+    },
+    {
+      "id": "wd-l3-code",
+      "type": "codePlayground",
+      "heading": "Style with a class and an id",
+      "prompt": "Run the card styles, then give the note a reusable class and style that class.",
+      "language": "web",
+      "starterHtml": "<div class='card'>\n  <h2>Box model</h2>\n  <p>Padding is inside the border; margin is outside.</p>\n</div>\n<p id='note'>One-off note for this page.</p>",
+      "starterCss": ".card {\n  width: 320px;\n  padding: 16px;\n  margin: 24px auto;\n  border: 2px solid #2b6cb0;\n  border-radius: 8px;\n  background: #f4f7fb;\n}\n\n#note {\n  border-left: 4px solid #805ad5;\n  padding-left: 8px;\n}",
+      "starterJavaScript": "",
+      "task": "Add class='highlight' to the note paragraph, then add a .highlight rule that sets background-color: #fff3cd.",
+      "hints": [
+        "The paragraph currently has an id. Add a class attribute alongside it.",
+        "The CSS rule for a class starts with a full stop, unlike the existing id rule."
+      ],
+      "editorRows": 16,
+      "showPreview": true,
+      "showConsole": false
+    },
+    {
+      "id": "wd-l3-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "An id can be reused on several elements to share a style.",
+          "correction": "Use a class for shared styles. An id should name one element; the playground shows one note with a unique id."
+        },
+        {
+          "claim": "Padding and margin are two names for the same space.",
+          "correction": "Padding is inside the border and changes the content area; margin is outside and separates boxes."
+        },
+        {
+          "claim": "A width of 300px always gives a 300px outer box.",
+          "correction": "Only border-box includes padding and border in that figure. Under content-box the outer width is larger."
+        }
+      ]
+    },
+    {
+      "id": "wd-l3-questions",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "wd-l3-q1",
+          "question": "A box has width: 300px, padding: 20px on each side and box-sizing: content-box. What is its outer width before any margin?",
+          "options": [
+            "300px",
+            "340px",
+            "260px",
+            "320px"
+          ],
+          "correctIndex": 1,
+          "explanation": "Under content-box, both padding sides are added to the declared width: 300 + 20 + 20 = 340px.",
+          "hints": [
+            "Check whether the declared width includes padding.",
+            "There are two padding sides, so add 40px rather than 20px."
+          ],
+          "misconceptions": {
+            "0": "That is the declared width, which excludes padding under content-box.",
+            "2": "That would subtract padding instead of adding it.",
+            "3": "That counts only one padding side."
+          },
+          "assesses": [
+            "wd-l3-obj1",
+            "wd-l3-obj2",
+            "wd-l3-obj3"
+          ],
+          "secondTier": "Explain why switching this box to border-box would change the content area but not the outer width.",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "wd-l3-open",
+      "type": "openResponse",
+      "heading": "Explain the box",
+      "prompt": "Compare class and id selectors, then explain where padding and margin sit in the box model and how box-sizing changes a declared width.",
+      "assesses": [
+        "wd-l3-obj1",
+        "wd-l3-obj2",
+        "wd-l3-obj3"
+      ],
+      "criteria": [
+        "States that a class can match many elements while an id should match one.",
+        "Places padding inside the border and margin outside the border.",
+        "Calculates or describes the difference between content-box and border-box widths.",
+        "Refers to an observed change from the playground, such as text moving inward when padding grows."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "wd-l3-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Classes repeat; ids are unique.",
+        "Padding is inside the border, margin is outside.",
+        "border-box keeps a declared width stable when padding changes."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 4 to arrange several boxes with Flexbox.",
+        "Change one padding value in a page you know and predict what will move."
+      ]
+    },
+    {
+      "id": "wd-l3-evidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "wd-l3-obj1",
+            "wd-l3-obj2",
+            "wd-l3-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Edited CSS and HTML to add a reusable class and observed box spacing in the web playground."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "wd-l3-obj2",
+            "wd-l3-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Predicted outer width under both box-sizing values in the assessment."
+        }
+      ]
+    },
+    {
+      "id": "wd-l3-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-MDN-LEARN",
+          "title": "Learn web development",
+          "author": "MDN Web Docs (Mozilla)",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Structured CSS learning sequence and edit-and-run practice pattern."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-W3SCHOOLS-TRYIT",
+          "title": "HTML Introduction / Tryit editor",
+          "author": "W3Schools",
+          "url": "https://www.w3schools.com/html/html_intro.asp",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Interaction pattern only: short explanation, editable example and visible result. No text was copied."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-MDN-LEARN",
+      "title": "Learn web development",
+      "author": "MDN Web Docs (Mozilla)",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Structured CSS learning sequence and edit-and-run practice pattern."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-W3SCHOOLS-TRYIT",
+      "title": "HTML Introduction / Tryit editor",
+      "author": "W3Schools",
+      "url": "https://www.w3schools.com/html/html_intro.asp",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Interaction pattern only: short explanation, editable example and visible result. No text was copied."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "wd-l3",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Web Development strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "CSS selectors bind declarations to elements",
+      "The box model distinguishes padding, border and margin",
+      "box-sizing determines whether width includes padding and border"
+    ],
+    "educationalModels": [
+      "A single card with a fixed declared width",
+      "A preview pane that constrains maximum width"
+    ],
+    "illustrativeData": [
+      "The 200px worked example uses teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

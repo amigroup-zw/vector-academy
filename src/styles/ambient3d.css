@@ -1,0 +1,73 @@
+/* Fluid ambient 3D: a living technical texture inside the persistent top bar.
+ * It never sits inside course, lesson or lab content, and it is never present
+ * on phones or for readers who prefer reduced motion.
+ */
+.ambient-3d {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  filter: saturate(1.12);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+.ambient-3d.is-ready { opacity: 0.82; }
+.ambient-3d canvas { display: block; width: 100%; height: 100%; }
+
+.topbar { isolation: isolate; }
+.topbar > :not(.ambient-3d) { position: relative; z-index: 2; }
+
+/* A slow current running along the underside of the chrome. It is a single
+   composited gradient, not layout, and it disappears with motion preferences. */
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(31, 79, 216, 0.5) 28%,
+    rgba(200, 243, 106, 0.65) 58%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  animation: topbar-flow 7s linear infinite;
+}
+@keyframes topbar-flow {
+  from { background-position: 100% 0; }
+  to   { background-position: -120% 0; }
+}
+
+/* Chrome controls respond to the pointer with a soft halo. Transform is left
+   to the motion runtime so the two never compete over the same property. */
+.topbar-search,
+.workspace-chip,
+.icon-btn {
+  transition:
+    box-shadow var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard);
+}
+.topbar-search:hover,
+.workspace-chip:hover,
+.icon-btn:hover {
+  box-shadow: 0 8px 20px rgba(31, 79, 216, 0.14);
+}
+.topbar-search:hover { border-color: rgba(31, 79, 216, 0.38); }
+
+@media (max-width: 1023px) {
+  .ambient-3d,
+  .topbar::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-3d,
+  .topbar::after { display: none; }
+}

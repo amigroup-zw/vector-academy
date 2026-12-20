@@ -1,0 +1,327 @@
+{
+  "id": "web-development-wd-l7",
+  "courseId": "web-development",
+  "moduleId": "wd-m7",
+  "title": "Capstone - accessible personal profile",
+  "subtitle": "HTML, CSS and JavaScript in one small page",
+  "estimatedMinutes": 35,
+  "prerequisites": [
+    "wd-l6 Events and form validation"
+  ],
+  "objectives": [
+    {
+      "id": "wd-l7-obj1",
+      "statement": "Assemble a profile page with semantic sections and readable CSS.",
+      "kind": "do"
+    },
+    {
+      "id": "wd-l7-obj2",
+      "statement": "Use querySelector and event handling to update text and state classes.",
+      "kind": "do"
+    },
+    {
+      "id": "wd-l7-obj3",
+      "statement": "Justify accessibility choices including heading order, labels and alt text.",
+      "kind": "prove"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "wd-l7-explanation",
+      "type": "explanation",
+      "heading": "Three languages, one page",
+      "paragraphs": [
+        "HTML gives the profile its meaning: one h1 for the person, h2 for sections, a labelled form and an image with alt text. CSS gives the card its spacing, colour and a focus style that makes keyboard use visible. Keep those jobs separate so a change to appearance does not disturb the outline.",
+        "JavaScript adds one small behaviour. It selects the form, input and result paragraph, listens for submit, cancels the default navigation, then writes a short message with textContent. Classes carry the success or error state to CSS.",
+        "Accessibility is a set of choices you can check. Does one heading name the page? Does every input have a label? Does the image's alt text say what the picture contributes? A page that passes those checks is easier to use with a keyboard, a screen reader or a narrow screen."
+      ],
+      "keyPoints": [
+        "HTML supplies meaning, CSS supplies presentation and JavaScript supplies behaviour.",
+        "A submit handler can update a status paragraph without reloading the page.",
+        "Heading order, labels and alt text are checkable accessibility choices."
+      ]
+    },
+    {
+      "id": "wd-l7-terminology",
+      "type": "terminology",
+      "heading": "Capstone terms",
+      "terms": [
+        {
+          "term": "Accessible name",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The name assistive technology announces for a control, here supplied by a label."
+        },
+        {
+          "term": "Heading order",
+          "symbol": "h1 then h2",
+          "unit": "-",
+          "meaning": "The sequence that keeps the page outline meaningful."
+        },
+        {
+          "term": "Status region",
+          "symbol": "role=status",
+          "unit": "-",
+          "meaning": "A paragraph intended for short updates after an action."
+        },
+        {
+          "term": "Focus style",
+          "symbol": ":focus",
+          "unit": "-",
+          "meaning": "A visible CSS state that shows which control has keyboard focus."
+        },
+        {
+          "term": "State class",
+          "symbol": "ok or error",
+          "unit": "-",
+          "meaning": "A class that lets CSS present a result without changing the text in JavaScript."
+        }
+      ]
+    },
+    {
+      "id": "wd-l7-worked",
+      "type": "workedExample",
+      "heading": "Run the accessibility checks",
+      "given": [
+        {
+          "label": "Headings",
+          "value": "1 h1 and 1 h2"
+        },
+        {
+          "label": "Form",
+          "value": "1 label matched to 1 input"
+        },
+        {
+          "label": "Image",
+          "value": "1 alt description"
+        }
+      ],
+      "unknown": "Whether the page passes the basic checks",
+      "method": [
+        "Confirm the h1 names the person and the h2 names the section topic.",
+        "Confirm the label's for value equals the input's id.",
+        "Confirm the alt text describes what the image communicates."
+      ],
+      "result": "1 profile page passes 3 basic accessibility checks",
+      "unitCheck": "These are element and check counts, not physical units.",
+      "assumptions": [
+        "The checks are a teaching subset, not a full accessibility audit."
+      ],
+      "limitations": [
+        "A real audit also tests contrast, keyboard paths and assistive technology behaviour."
+      ]
+    },
+    {
+      "id": "wd-l7-code",
+      "type": "codePlayground",
+      "heading": "Finish the profile page",
+      "prompt": "Run the complete page, then change the input value and watch the status update.",
+      "language": "web",
+      "starterHtml": "<header>\n  <h1>Ada Rivera</h1>\n  <p class='tagline'>Trainee web developer</p>\n</header>\n<main>\n  <section class='card' aria-labelledby='about-title'>\n    <h2 id='about-title'>About me</h2>\n    <p id='bio'>I am learning to build pages that everyone can use.</p>\n    <img src='data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2280%22%20height=%2280%22%3E%3Ccircle%20cx=%2240%22%20cy=%2240%22%20r=%2236%22%20fill=%22%232f8553%22/%3E%3Ctext%20x=%2240%22%20y=%2248%22%20text-anchor=%22middle%22%20fill=%22white%22%20font-size=%2220%22%3EAR%3C/text%3E%3C/svg%3E' alt='Green circle with the initials AR'>\n  </section>\n  <form id='topic-form'>\n    <label for='topic'>Favourite topic</label>\n    <input id='topic' name='topic' type='text' value='Semantic HTML'>\n    <button type='submit'>Share</button>\n  </form>\n  <p id='result' role='status'></p>\n</main>",
+      "starterCss": "header { border-bottom: 2px solid #2b6cb0; margin-bottom: 16px; }\n.tagline { color: #4a5568; }\n.card { padding: 16px; border: 1px solid #cbd5e0; border-radius: 8px; background: #f7fafc; }\n.card img { display: block; margin-top: 12px; }\nform { margin-top: 16px; }\nlabel { display: block; font-weight: 600; }\ninput, button { margin: 6px 0; padding: 6px; }\ninput:focus, button:focus { outline: 3px solid #805ad5; outline-offset: 2px; }\n.ok { color: #2f8553; font-weight: 600; }\n.error { color: #c53030; font-weight: 600; }\n.emphasis { font-style: italic; }",
+      "starterJavaScript": "const bio = document.querySelector('#bio');\nbio.classList.add('emphasis');\n\nconst form = document.querySelector('#topic-form');\nconst field = document.querySelector('#topic');\nconst result = document.querySelector('#result');\n\nform.addEventListener('submit', function (event) {\n  event.preventDefault();\n  const topic = field.value.trim();\n  if (topic.length === 0) {\n    result.textContent = 'Please enter a topic.';\n    result.classList.remove('ok');\n    result.classList.add('error');\n  } else {\n    result.textContent = 'Shared topic: ' + topic;\n    result.classList.remove('error');\n    result.classList.add('ok');\n  }\n  console.log(result.textContent);\n});",
+      "task": "Change the input value from Semantic HTML to another topic of your choice, then run and read the status paragraph.",
+      "hints": [
+        "The value is in the input element in the HTML editor.",
+        "Keep the value non-empty so the ok branch writes the status message."
+      ],
+      "expectedOutput": "Shared topic:",
+      "editorRows": 16,
+      "showPreview": true,
+      "showConsole": true
+    },
+    {
+      "id": "wd-l7-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Accessibility is fixed at the end by adding a colour scheme.",
+          "correction": "It starts in the markup with heading order, labels and alt text. CSS and JavaScript should support those choices."
+        },
+        {
+          "claim": "A profile page with one form does not need JavaScript.",
+          "correction": "It can work without it, but this capstone uses a handler to give immediate feedback without a page reload."
+        },
+        {
+          "claim": "Changing the input value changes the CSS file.",
+          "correction": "The handler writes text and classes; CSS already contains the rules for those classes."
+        }
+      ]
+    },
+    {
+      "id": "wd-l7-questions",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "wd-l7-q1",
+          "question": "Which single edit improves both the page's accessibility and its usefulness?",
+          "options": [
+            "Remove the label because the button already says Share",
+            "Keep one h1, use h2 for sections and match the label's for to the input's id",
+            "Replace the image with a plain coloured div and no text",
+            "Write the status message with innerHTML so it appears faster"
+          ],
+          "correctIndex": 1,
+          "explanation": "A clear heading outline and a matching label keep the page understandable without relying on appearance, while the other options remove or weaken information.",
+          "hints": [
+            "Look for the option that adds or preserves meaning rather than styling.",
+            "A control's purpose should not depend on a nearby button or on colour."
+          ],
+          "misconceptions": {
+            "0": "A button label does not name the adjacent input field.",
+            "2": "A decorative div cannot carry the image's meaning, and alt text is lost.",
+            "3": "innerHTML parses markup and offers no speed benefit for a plain status message."
+          },
+          "assesses": [
+            "wd-l7-obj1",
+            "wd-l7-obj2",
+            "wd-l7-obj3"
+          ],
+          "secondTier": "Explain how a screen reader user would experience the page if the label were removed.",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "wd-l7-open",
+      "type": "openResponse",
+      "heading": "Justify the capstone",
+      "prompt": "Explain how the capstone uses semantic HTML, CSS and JavaScript together, then justify two accessibility choices you can point to in the page.",
+      "assesses": [
+        "wd-l7-obj1",
+        "wd-l7-obj2",
+        "wd-l7-obj3"
+      ],
+      "criteria": [
+        "Describes the roles of HTML, CSS and JavaScript in the profile page.",
+        "Cites the h1 and h2 outline, the label and input id pair, or the image alt text.",
+        "Explains how the submit handler updates the status paragraph with textContent and classes.",
+        "Justifies each chosen feature by the benefit to a reader using assistive technology or a narrow screen."
+      ],
+      "minWords": 90
+    },
+    {
+      "id": "wd-l7-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "HTML supplies meaning, CSS supplies presentation and JavaScript supplies behaviour.",
+        "A submit handler can update a status paragraph without reloading the page.",
+        "Heading order, labels and alt text are concrete accessibility checks."
+      ],
+      "nextSteps": [
+        "Revisit any lesson whose playground still feels uncertain and change one more value.",
+        "Build a second profile for a real topic and run the three accessibility checks from this lesson."
+      ]
+    },
+    {
+      "id": "wd-l7-evidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "wd-l7-obj1",
+            "wd-l7-obj2"
+          ],
+          "evidenceType": "simulated",
+          "note": "Edited and ran a complete profile page using all three web playground editors."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "wd-l7-obj1",
+            "wd-l7-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Justified heading order, labels and alt text in the open response."
+        }
+      ]
+    },
+    {
+      "id": "wd-l7-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-MDN-LEARN",
+          "title": "Learn web development",
+          "author": "MDN Web Docs (Mozilla)",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Structured HTML, CSS and JavaScript learning sequence and edit-and-run practice pattern."
+        },
+        {
+          "verified": "title-verified",
+          "id": "EXT-MDN-JS-GUIDE",
+          "title": "JavaScript Guide: control flow, loops, working with objects, using classes",
+          "author": "MDN Web Docs",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Topic reference for JavaScript language features linked from the retrieved MDN Learn page."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-MDN-LEARN",
+      "title": "Learn web development",
+      "author": "MDN Web Docs (Mozilla)",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Structured HTML, CSS and JavaScript learning sequence and edit-and-run practice pattern."
+    },
+    {
+      "verified": "title-verified",
+      "id": "EXT-MDN-JS-GUIDE",
+      "title": "JavaScript Guide: control flow, loops, working with objects, using classes",
+      "author": "MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Topic reference for JavaScript language features linked from the retrieved MDN Learn page."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "wd-l7",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Web Development strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Separation of structure, presentation and behaviour",
+      "Form handlers can give feedback without navigation",
+      "Accessibility depends on checkable markup choices"
+    ],
+    "educationalModels": [
+      "A single profile card with one status region",
+      "A teaching subset of accessibility checks"
+    ],
+    "illustrativeData": [
+      "The profile and its generated image are teaching illustrations"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

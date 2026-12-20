@@ -10,12 +10,19 @@ import "katex/dist/katex.min.css";
 // diagrams. Loaded after the base layers so it is authoritative for technical
 // figures, and before the mobile layer so phone rules remain authoritative.
 import "./styles/engineering.css";
+// Cisco-style shell layer from main.
+import "./styles/cisco-ui.css";
 // The mobile layer is imported last on purpose: it is the only stylesheet
 // allowed to override the desktop shell on a phone.
 import "./styles/mobile.css";
-// The motion layer is imported last of all: it is the single authority on
-// how the interface moves.
+// Lenis smooth-scroll layer from main.
+import "lenis/dist/lenis.css";
+// The motion layer is the single authority on how the interface moves.
 import "./styles/motion.css";
+// Ambient 3D layer from main.
+import "./styles/ambient3d.css";
+import { initUiMotion } from "./ui/uiMotion";
+import { initAmbient3d } from "./ui/ambient3d";
 // Field design system: loaded last, authoritative for tokens, buttons,
 // cards, navigation and the job workflow. See docs/DESIGN_SYSTEM.md.
 import "./styles/field.css";
@@ -32,7 +39,7 @@ import { courses as allCourses, primaryCourse } from "./data/program";
 import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNotes, setNote, getPreferences, setPreference, resetProgress, resetNotes, resetPreferences, exportLearnerData, validateImport, applyImport, loadCompetencies, getCompetencyRecord, recordKnowledgeEvidence, recordSimulatedEvidence, setVerifiedStatus, loadProjects, getProjectRecord, saveProjectRecord, resetProject, addDemonstratedObjectives, setLessonResponse, type CompetencyRecord, type ProjectRecord } from "./storage";
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
 import { icon, icons, type IconName } from "./ui/icons";
-import { isTabRoute, matchesRoute, navItemById, renderBottomNav, renderMoreSheet } from "./ui/navigation";
+import { isTabRoute, matchesRoute, navItemById, renderBottomNav, renderMoreSheet, renderSidebarNav } from "./ui/navigation";
 import { isPilotRoute, PILOT_HOME_ROUTE } from "./data/pilotScope";
 import { jobPacks } from "./data/jobPacks";
 import { moveNavIndicator, observeNavIndicator, runExit } from "./ui/motion";
@@ -128,6 +135,12 @@ function courseForModule(moduleId: string): Course | null {
     if (c.modules.some((m) => m.id === moduleId)) return c;
   }
   return null;
+}
+function isComputerScienceCourse(course: Course | null | undefined): boolean {
+  return Boolean(course?.vector.strand.startsWith("Computer Science"));
+}
+function computerScienceCourses(): Course[] {
+  return courses.filter((course) => isComputerScienceCourse(course));
 }
 function labHref(labId: string | undefined): string | null {
   if (!labId) return null;
@@ -412,8 +425,23 @@ function renderSearchResults(query: string): void {
   const input = document.getElementById("searchInput") as HTMLInputElement;
   const results = document.getElementById("searchResults")!;
   const q = input.value.trim().toLowerCase();
-  // Pilot scope: search indexes only the Solar Installer job packs.
-  const all: Array<{ id: string; title: string; type: string; route: string; group: string }> = jobPacks.map((pack) => ({ id: pack.id, title: pack.title, type: `Job ${pack.sequence}`, route: `#/job?id=${encodeURIComponent(pack.id)}`, group: "Solar Installer" }));
+  // Pilot scope: search indexes the Solar Installer job packs plus the
+  // Computer Science strand. Legacy electrical courses, labs and projects
+  // never surface from the command palette.
+  const all: Array<{ id: string; title: string; type: string; route: string; group: string }> = [
+    ...jobPacks.map((pack) => ({
+      id: pack.id, title: pack.title, type: `Job ${pack.sequence}`,
+      route: `#/job?id=${encodeURIComponent(pack.id)}`, group: "Solar Installer",
+    })),
+    ...computerScienceCourses().flatMap((course) => [
+      { id: course.id, title: course.title, type: "course",
+        route: `#/course?id=${encodeURIComponent(course.id)}`, group: "Computer Science" },
+      ...course.modules.flatMap((module) => module.lessons.map((lesson) => ({
+        id: lesson.id, title: lesson.title, type: "lesson",
+        route: `#/lesson?id=${encodeURIComponent(lesson.id)}`, group: course.title,
+      }))),
+    ]),
+  ];
   const filtered = q ? all.filter((x) => `${x.title} ${x.group} ${x.type}`.toLowerCase().includes(q)) : all;
   if (!filtered.length) {
     results.innerHTML = `<div class="empty"><strong>No results</strong><p>Try a broader term such as “fuse”, “safety” or “measurement”.</p></div>`;
@@ -590,9 +618,20 @@ function route(): void | Promise<void> {
   resetScrollPosition(view);
   const hash = location.hash || "#/home";
   const [path, query] = hash.split("?");
-  // Pilot scope guard: legacy courses/labs/projects/assessments/staff
-  // routes are not fixed for the pilot. Typing one redirects to the
-  // jobs pathway instead of rendering unfixed content.
+  // Pilot scope guard: Jobs 1-9 plus Explore and the Computer Science
+  // strand are reachable. Course, module and lesson routes render only
+  // for Computer Science courses; legacy electrical courses, labs,
+  // projects, assessments and staff routes redirect to the jobs pathway.
+  const routeId = new URLSearchParams(query || "").get("id") || "";
+  const csCourse =
+    path === "#/course" ? courseById(routeId)
+    : path === "#/module" ? courseForModule(routeId)
+    : path === "#/lesson" ? courseForLesson(routeId)
+    : undefined;
+  if ((path === "#/course" || path === "#/module" || path === "#/lesson") && !isComputerScienceCourse(csCourse)) {
+    if (location.hash !== PILOT_HOME_ROUTE) location.hash = PILOT_HOME_ROUTE;
+    return renderJobs(view);
+  }
   if (!isPilotRoute(path)) {
     if (location.hash !== PILOT_HOME_ROUTE) location.hash = PILOT_HOME_ROUTE;
     return renderJobs(view);
@@ -732,49 +771,22 @@ function renderHome(): void {
 }
 
 function renderExplore(): void {
-  const subjects = subjectRegister.subjects;
-  const featured = courses.find((c) => c.id === "electrical-fundamentals") ?? primaryCourse;
+  const csCourses = computerScienceCourses();
+  const csGlyphs = ["{ }", "</>", "01", "λ", "≡", "◆"];
+  const card = (glyph: string, title: string, note: string, href: string, status: string): string =>
+    `<a class="v2-panel v2-discipline" href="${href}">
+       <div class="v2-subject-icon">${glyph}</div>
+       <h3>${title}</h3><p>${note}</p><small>${status.toUpperCase()} ↗</small></a>`;
   view.innerHTML = `
     <section class="page v2-explore">
-      <div class="kicker">Find your next area of mastery</div>
-      <h1>Explore engineering.</h1>
-      <p class="intro">Structured learning for people who want to understand how things work — and why.</p>
-
-      <div class="v2-filters" role="group" aria-label="Filter disciplines">
-        <span class="v2-filter selected">All disciplines</span>
-        ${subjects.slice(0, 5).map((s) => `<span class="v2-filter">${s.title.split(" ")[0]}</span>`).join("")}
-      </div>
-
-      <div class="v2-heading-row"><h3>Choose a discipline</h3><span class="muted small">Explore by subject area</span></div>
+      <div class="kicker">Explore</div>
+      <h1>Solar Installer jobs and Computer Science.</h1>
+      <p class="intro">The flagship Solar Installer pathway stays primary. The Computer Science strand is live here too; legacy electrical courses, labs, projects and assessments remain hidden in the pilot.</p>
       <div class="v2-disciplines">
-        ${subjects.slice(0, 6).map((s, i) => {
-          const courseLink = s.courseId ? `#/course?id=${s.courseId}` : "#/learning";
-          const glyphs = ["ϟ", "⌘", "⌁", "∑", "{ }", "⚙"];
-          const status = s.status === "authored" ? "Explore courses" : s.status === "partially-authored" ? "In development" : "Mapped";
-          return `<a class="v2-panel v2-discipline" href="${courseLink}">
-            <div class="v2-subject-icon">${glyphs[i % glyphs.length]}</div>
-            <h3>${s.title}</h3>
-            <p>${s.note}</p>
-            <small>${status.toUpperCase()} ↗</small>
-          </a>`;
-        }).join("")}
+        ${card("☀", "Solar Installer", "Jobs 1–9: real solar installation and fault-finding work, with safety gates and evidence.", "#/jobs", "Jobs 1–9 available")}
+        ${csCourses.map((c, i) => card(csGlyphs[i % csGlyphs.length], c.title, truncateText(c.description, 150), `#/course?id=${encodeURIComponent(c.id)}`, "Course available")).join("")}
       </div>
-
-      <div class="v2-heading-row"><h3>Recommended for your next step</h3></div>
-      <article class="v2-panel v2-feature-course">
-        <div class="v2-feature-main">
-          <div class="kicker">Foundations · Electrical engineering</div>
-          <h3>${featured.title}</h3>
-          <p>${truncateText(featured.description, 260)}</p>
-          <a class="btn" href="#/course?id=${featured.id}">View learning path →</a>
-        </div>
-        <div class="v2-feature-side">
-          <div><strong>${String(featured.modules.flatMap((m) => m.lessons).length).padStart(2, "0")}</strong><small>structured lessons</small></div>
-          <div><strong>${featured.estimatedHours}h</strong><small>estimated learning time</small></div>
-        </div>
-      </article>
-    </section>
-  `;
+    </section>`;
 }
 
 function renderPractice(): void {
@@ -2536,6 +2548,12 @@ async function main(): Promise<void> {
   }
   const moreSheetList = document.getElementById("moreSheetList");
   if (moreSheetList) renderMoreSheet(moreSheetList);
+  // Desktop Cisco-style rail uses the same navigation model as the tabs.
+  const sidebarNav = document.getElementById("sidebarNav");
+  if (sidebarNav) renderSidebarNav(sidebarNav);
+  // Optional GSAP/Lenis motion and ambient 3D from main.
+  initUiMotion();
+  initAmbient3d();
 
   // The view (and lab roots) are re-rendered on every route change, which
   // drops any icons inside them. Re-run the icon pass whenever the DOM

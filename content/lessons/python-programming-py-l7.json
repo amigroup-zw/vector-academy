@@ -1,0 +1,312 @@
+{
+  "id": "python-programming-py-l7",
+  "courseId": "python-programming",
+  "moduleId": "py-m7",
+  "title": "Mini project",
+  "subtitle": "Analyse a list of log strings in the browser playground",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "py-l6 Files, JSON and exceptions"
+  ],
+  "objectives": [
+    {
+      "id": "py-l7-obj1",
+      "statement": "Use a helper function to extract the first word of a log line.",
+      "kind": "do"
+    },
+    {
+      "id": "py-l7-obj2",
+      "statement": "Count log levels in a dictionary and print each count.",
+      "kind": "do"
+    },
+    {
+      "id": "py-l7-obj3",
+      "statement": "Explain how a second pass can count error lines separately.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Small pieces, one useful result",
+      "paragraphs": [
+        "The capstone starts with a list of log strings. Each line begins with a level such as INFO, WARN or ERROR, followed by a date and a message. A helper function splits a line on spaces and returns the first part.",
+        "A dictionary counts how often each level appears. The helper add_count checks whether a key exists, creates it with a value of 1 or adds 1 to the existing count, and returns the dictionary so the caller can keep using it.",
+        "A second pass through the same list uses a decision to count only ERROR lines. Two passes over a short list are easy to read, and reading the printed totals tells you whether the analyser behaved as expected."
+      ],
+      "keyPoints": [
+        "A helper function can isolate a small transformation.",
+        "A dictionary turns many lines into a few totals.",
+        "A second pass answers a different question about the same data."
+      ],
+      "id": "python-programming-py-l7-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Small vocabulary",
+      "terms": [
+        {
+          "term": "Log line",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One text entry beginning with a severity level."
+        },
+        {
+          "term": "Helper function",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A small named function that performs one step."
+        },
+        {
+          "term": "Split",
+          "symbol": "split(' ')",
+          "unit": "-",
+          "meaning": "Turn text into a list of parts at spaces."
+        },
+        {
+          "term": "Tally",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A stored count for each category."
+        },
+        {
+          "term": "Pass",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One complete visit through every item in a collection."
+        }
+      ],
+      "id": "python-programming-py-l7-b02"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Tally five log lines",
+      "given": [
+        {
+          "label": "Log lines",
+          "value": "5"
+        },
+        {
+          "label": "Levels present",
+          "value": "INFO, WARN, ERROR"
+        }
+      ],
+      "unknown": "The tally for each level and the error count",
+      "method": [
+        "Extract the first word from each line with level_of().",
+        "Visit the five levels and store counts of 2, 1 and 2.",
+        "Visit the same five lines again and count only the two ERROR entries."
+      ],
+      "result": "INFO 2, WARN 1, ERROR 2 and Errors 2 from 5 lines",
+      "unitCheck": "The three level counts add to the number of lines read.",
+      "assumptions": [
+        "Every log line begins with one of the three expected levels."
+      ],
+      "limitations": [
+        "Real log formats vary; this teaching example assumes a simple space-separated prefix."
+      ],
+      "id": "python-programming-py-l7-b03"
+    },
+    {
+      "type": "codePlayground",
+      "heading": "Log analyser capstone",
+      "prompt": "Run the analyser, then add two new log lines and read all four output lines again.",
+      "language": "python",
+      "starterPython": "logs = ['INFO 2026-11-29 Boot complete', 'WARN 2026-11-29 Cache is stale', 'ERROR 2026-11-29 Disk full', 'INFO 2026-11-29 Retry ok', 'ERROR 2026-11-29 Disk full']\n\ndef level_of(line):\n    parts = line.split(' ')\n    return parts[0]\n\ndef add_count(counts, key):\n    if key in counts:\n        counts[key] += 1\n    else:\n        counts[key] = 1\n    return counts\n\ncounts = {}\nfor line in logs:\n    level = level_of(line)\n    counts = add_count(counts, level)\n\nerrors = 0\nfor line in logs:\n    if level_of(line) == 'ERROR':\n        errors += 1\n\nprint(f'Lines read: {len(logs)}')\nfor level in counts:\n    print(f'{level}: {counts[level]}')\nprint(f'Errors: {errors}')",
+      "task": "Add one ERROR line and one INFO line to the list, run again, and explain which printed totals changed.",
+      "hints": [
+        "Copy the shape of an existing line and change the message after the date.",
+        "Look for the counts INFO, ERROR and Lines read in the console output."
+      ],
+      "expectedOutput": "WARN: 1",
+      "showPreview": false,
+      "showConsole": true,
+      "editorRows": 20,
+      "id": "python-programming-py-l7-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "split(' ') removes the level from a log line.",
+          "correction": "It produces a list of parts. Index 0 is the level, so level_of() returns that part."
+        },
+        {
+          "claim": "Returning the dictionary from add_count is unnecessary because dictionaries can be shared.",
+          "correction": "Returning it makes the hand-off explicit and keeps the function useful when you later change how counts are stored."
+        },
+        {
+          "claim": "The error count must always equal the number of distinct levels.",
+          "correction": "It counts lines whose level is ERROR, not the number of different categories."
+        }
+      ],
+      "id": "python-programming-py-l7-b04"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "py-l7-q1",
+          "question": "After adding one ERROR line and one INFO line, which totals must change?",
+          "options": [
+            "Lines read and INFO and ERROR counts",
+            "Only the WARN count",
+            "Only the Errors line",
+            "No totals change because the dictionary was already full"
+          ],
+          "correctIndex": 0,
+          "explanation": "Both added lines increase the total, one increases the INFO tally and one increases both the ERROR tally and the separate Errors count.",
+          "hints": [
+            "Count how many lines the list now contains.",
+            "Match each added level to the dictionary key it updates."
+          ],
+          "misconceptions": {
+            "1": "Neither added line has the level WARN, so that tally stays at 1.",
+            "2": "The level tally and the separate Errors line both respond to an ERROR entry.",
+            "3": "A dictionary gains or updates keys whenever new items are counted."
+          },
+          "assesses": [
+            "py-l7-obj1",
+            "py-l7-obj2",
+            "py-l7-obj3"
+          ],
+          "secondTier": "Explain why the WARN line stays the same even though the total number of lines increases.",
+          "cognitiveLevel": "analysis"
+        }
+      ],
+      "id": "python-programming-py-l7-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Explain how you would extend the analyser to report the message text of every ERROR line, and identify which existing helper or loop you would reuse.",
+      "assesses": [
+        "py-l7-obj1",
+        "py-l7-obj2",
+        "py-l7-obj3"
+      ],
+      "criteria": [
+        "Reuses level_of() or the idea of splitting a line on spaces.",
+        "Adds a decision that prints a line only when its level is ERROR.",
+        "Explains that the message can be taken from a later part of the split list, such as index 2."
+      ],
+      "minWords": 60,
+      "id": "python-programming-py-l7-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Helper functions keep each transformation small.",
+        "A dictionary converts repeated levels into useful totals.",
+        "A second pass can answer a different question from the same list."
+      ],
+      "nextSteps": [
+        "Try the analyser with your own log lines and predict every output line before running.",
+        "Move on to intermediate Python courses that introduce richer data handling."
+      ],
+      "id": "python-programming-py-l7-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "py-l7-obj1",
+            "py-l7-obj2",
+            "py-l7-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Extended and ran a capstone log analyser built from in-memory strings."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "py-l7-obj2"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Interpreted the tally and error total produced by two passes over the data."
+        }
+      ],
+      "id": "python-programming-py-l7-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Sequence combining control flow, data structures and functions in one program."
+        },
+        {
+          "verified": "title-verified",
+          "title": "The Python Tutorial: Classes",
+          "url": "https://docs.python.org/3/tutorial/classes.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Further reading on organising larger programs after this introductory capstone."
+        }
+      ],
+      "id": "python-programming-py-l7-b10"
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Sequence combining control flow, data structures and functions in one program."
+    },
+    {
+      "verified": "title-verified",
+      "title": "The Python Tutorial: Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Further reading on organising larger programs after this introductory capstone."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "py-l7",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Function decomposition",
+      "Counting with dictionaries",
+      "Multiple passes over the same collection"
+    ],
+    "educationalModels": [
+      "Space-separated log lines with a leading level",
+      "Two independent tallies from one list"
+    ],
+    "illustrativeData": [
+      "The five log lines are synthetic teaching data"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

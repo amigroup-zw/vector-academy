@@ -1,0 +1,408 @@
+{
+  "id": "cybersecurity-cy-l1",
+  "courseId": "cybersecurity",
+  "moduleId": "cy-m1",
+  "title": "Risk and Threat Modelling with STRIDE",
+  "subtitle": "Classify a synthetic threat before writing any defensive code",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "Basic Python print and dictionaries"
+  ],
+  "objectives": [
+    {
+      "id": "cy-l1-obj1",
+      "statement": "Define asset, threat and risk in plain language for a small app.",
+      "kind": "know"
+    },
+    {
+      "id": "cy-l1-obj2",
+      "statement": "Classify a synthetic threat description into a STRIDE category.",
+      "kind": "do"
+    },
+    {
+      "id": "cy-l1-obj3",
+      "statement": "Prioritise a mitigation for one classified threat and justify the choice.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "cy-l1-b01",
+      "type": "explanation",
+      "heading": "Start with what could go wrong",
+      "paragraphs": [
+        "An asset is something worth protecting, such as a note in a teaching app. A threat is a way that asset could be harmed. Risk combines how likely that harm is with how much it would matter, so a rare event with a large impact still deserves attention.",
+        "STRIDE is a short memory aid with six categories: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service and Elevation of privilege. You classify the threat first, then pick a control that changes the likelihood or the impact.",
+        "This lesson uses invented notes and invented users. Nothing here contacts a server or uses real personal data."
+      ],
+      "keyPoints": [
+        "Risk is a way to compare threats, not a label for fear.",
+        "STRIDE has six categories and classifies the harm, not the tool.",
+        "A mitigation is chosen after the threat is named."
+      ]
+    },
+    {
+      "id": "cy-l1-b02",
+      "type": "terminology",
+      "heading": "Working terms",
+      "terms": [
+        {
+          "term": "Asset",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Something of value that an app holds or exposes."
+        },
+        {
+          "term": "Threat",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A plausible way that an asset could be harmed."
+        },
+        {
+          "term": "Risk",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A comparison of likelihood and impact for a threat."
+        },
+        {
+          "term": "STRIDE",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Six categories used to classify threats."
+        },
+        {
+          "term": "Mitigation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A control that lowers likelihood or impact."
+        }
+      ]
+    },
+    {
+      "id": "cy-l1-b03",
+      "type": "workedExample",
+      "heading": "Classify one note",
+      "given": [
+        {
+          "label": "Synthetic asset",
+          "value": "A private note in a teaching app"
+        },
+        {
+          "label": "Threat note",
+          "value": "A viewer can read another user's note"
+        }
+      ],
+      "unknown": "The STRIDE category and a first mitigation",
+      "method": [
+        "The harm is reading data without permission, not changing it.",
+        "That maps to Information disclosure in STRIDE.",
+        "A first mitigation is an ownership check on every read request."
+      ],
+      "result": "Category: Information disclosure; tentative priority 4 out of 5",
+      "unitCheck": "A category name and a 1 to 5 teaching priority are the expected outputs here.",
+      "assumptions": [
+        "Likelihood and impact are teaching estimates, not measured rates."
+      ],
+      "limitations": [
+        "Real decisions need observed data and organisational context."
+      ]
+    },
+    {
+      "id": "cy-l1-b05",
+      "type": "codePlayground",
+      "heading": "Classify threat notes",
+      "prompt": "Run the starter to see keyword-based classification, then add a note of your own. This is a local teaching model, not a scanner.",
+      "language": "python",
+      "starterPython": "categories = {\"spoofed\": \"Spoofing\", \"tampered\": \"Tampering\", \"readlog\": \"Repudiation\", \"exposed\": \"Information disclosure\", \"crashed\": \"Denial of service\", \"admin\": \"Elevation of privilege\"}\n\ndef classify(notes):\n    found = []\n    for key in categories:\n        if key in notes:\n            found.append(categories[key])\n    return found\n\nnotes = [\"A spoofed sender changes a receipt\", \"An exposed note appears in a shared view\"]\nfor item in notes:\n    print(item, \"->\", classify(item))\n",
+      "task": "Add a third note containing the word crashed and run the code again.",
+      "hints": [
+        "Add a new string to the notes list.",
+        "The key crashed maps to Denial of service in the dictionary."
+      ],
+      "expectedOutput": "-> [Spoofing]",
+      "editorRows": 16,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "cy-l1-b04",
+      "type": "scenario",
+      "heading": "Two notes, one shared view",
+      "title": "A teaching notes app",
+      "context": "The app shows notes to signed-in learners. All names and notes are invented for this exercise.",
+      "data": [
+        {
+          "label": "Asset",
+          "value": "Two short notes"
+        },
+        {
+          "label": "Threat note",
+          "value": "A viewer reads a note owned by another learner"
+        },
+        {
+          "label": "Available control",
+          "value": "An owner check before the note is displayed"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "cy-l1-sc1",
+          "prompt": "Name the asset and define risk in your own words.",
+          "assesses": [
+            "cy-l1-obj1"
+          ],
+          "guidance": [
+            "Mention both likelihood and impact."
+          ]
+        },
+        {
+          "id": "cy-l1-sc2",
+          "prompt": "Classify the threat note with STRIDE.",
+          "assesses": [
+            "cy-l1-obj2"
+          ],
+          "guidance": [
+            "Ask whether data is being read, changed or denied."
+          ]
+        },
+        {
+          "id": "cy-l1-sc3",
+          "prompt": "Choose one mitigation and say why it outranks a cosmetic change.",
+          "assesses": [
+            "cy-l1-obj3"
+          ],
+          "guidance": [
+            "Name which part of the risk the control changes."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cy-l1-b06",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "STRIDE calculates a risk score.",
+          "correction": "STRIDE classifies the kind of harm. Likelihood and impact are a separate judgement."
+        },
+        {
+          "claim": "A threat and a vulnerability are the same thing.",
+          "correction": "A threat is a possible harm; a vulnerability is a weakness that could let it happen."
+        },
+        {
+          "claim": "A rare threat can be ignored without analysis.",
+          "correction": "Rare events with high impact still need a recorded decision and usually a cheap control."
+        }
+      ]
+    },
+    {
+      "id": "cy-l1-b07",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cy-l1-q1",
+          "question": "A viewer reads another user's private note. Which STRIDE category fits best?",
+          "options": [
+            "Spoofing",
+            "Tampering",
+            "Information disclosure",
+            "Denial of service"
+          ],
+          "correctIndex": 2,
+          "explanation": "The harm is unauthorised reading of data, which is Information disclosure.",
+          "hints": [
+            "Ask what happened to the information.",
+            "Reading is different from changing or deleting it."
+          ],
+          "misconceptions": {
+            "0": "Spoofing is about pretending to be someone else, not about reading data.",
+            "1": "Tampering means changing data or code, not merely seeing it.",
+            "3": "Denial of service stops legitimate use; here the note is still readable."
+          },
+          "assesses": [
+            "cy-l1-obj1",
+            "cy-l1-obj2",
+            "cy-l1-obj3"
+          ],
+          "secondTier": "What control would change the likelihood of this threat?",
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "cy-l1-q2",
+          "question": "A rare event would expose every stored note. What is the best first response?",
+          "options": [
+            "Ignore it because it is rare",
+            "Record high impact and look for a control",
+            "Rename the threat as a harmless bug",
+            "Wait for a real incident before acting"
+          ],
+          "correctIndex": 1,
+          "explanation": "Risk combines likelihood with impact. A high-impact threat deserves a recorded decision and a proportionate control even when likelihood is low.",
+          "hints": [
+            "Think about both halves of risk.",
+            "A small likelihood does not erase a large impact."
+          ],
+          "misconceptions": {
+            "0": "Rare does not mean harmless when impact is large.",
+            "2": "Renaming does not change the exposure.",
+            "3": "Waiting makes the same exposure persist."
+          },
+          "assesses": [
+            "cy-l1-obj1",
+            "cy-l1-obj2",
+            "cy-l1-obj3"
+          ],
+          "secondTier": "Which mitigation would reduce impact rather than likelihood?",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "cy-l1-b08",
+      "type": "openResponse",
+      "heading": "Explain your decision",
+      "prompt": "Classify one threat in the synthetic notes app, estimate its likelihood and impact, and recommend a mitigation with a reason.",
+      "assesses": [
+        "cy-l1-obj1",
+        "cy-l1-obj2",
+        "cy-l1-obj3"
+      ],
+      "criteria": [
+        "Names an asset and defines risk using likelihood and impact.",
+        "Assigns a STRIDE category and explains why it fits the harm.",
+        "Recommends a control and states which part of the risk it changes.",
+        "Uses only the synthetic data from the scenario."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "cy-l1-b09",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Name the asset before naming the control.",
+        "STRIDE classifies six kinds of harm.",
+        "Risk weighs likelihood against impact."
+      ],
+      "nextSteps": [
+        "Continue to lesson 2: injection and safe input handling.",
+        "Add a new threat note to the playground classifier and classify it."
+      ]
+    },
+    {
+      "id": "cy-l1-b10",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "cy-l1-obj1",
+            "cy-l1-obj2"
+          ],
+          "evidenceType": "simulated",
+          "note": "Classified synthetic threat notes with the keyword model in the playground."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "cy-l1-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Justified a mitigation in the open response."
+        }
+      ]
+    },
+    {
+      "id": "cy-l1-b11",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "REF-NIST-CSF",
+          "author": "National Institute of Standards and Technology (NIST)",
+          "title": "Cybersecurity Framework (CSF 2.0)",
+          "publisher": "NIST",
+          "url": "https://www.nist.gov/cyberframework",
+          "accessed": "2026-11-29",
+          "sourceType": "standard",
+          "access": "open",
+          "supports": "Risk-based framing of security outcomes for an organisation."
+        },
+        {
+          "verified": "retrieved",
+          "id": "REF-OWASP-TOP10",
+          "author": "OWASP Foundation",
+          "title": "OWASP Top 10",
+          "publisher": "OWASP Foundation",
+          "url": "https://owasp.org/www-project-top-ten/",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Standard awareness document for critical web application security risks."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "REF-NIST-CSF",
+      "author": "National Institute of Standards and Technology (NIST)",
+      "title": "Cybersecurity Framework (CSF 2.0)",
+      "publisher": "NIST",
+      "url": "https://www.nist.gov/cyberframework",
+      "accessed": "2026-11-29",
+      "sourceType": "standard",
+      "access": "open",
+      "supports": "Risk-based framing of security outcomes for an organisation."
+    },
+    {
+      "verified": "retrieved",
+      "id": "REF-OWASP-TOP10",
+      "author": "OWASP Foundation",
+      "title": "OWASP Top 10",
+      "publisher": "OWASP Foundation",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Standard awareness document for critical web application security risks."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cy-l1",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Security strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Risk combines likelihood and impact",
+      "STRIDE as a threat classification aid"
+    ],
+    "educationalModels": [
+      "Keyword-based threat classification",
+      "1 to 5 teaching priority scale"
+    ],
+    "illustrativeData": [
+      "All notes, users and priorities are invented for teaching"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

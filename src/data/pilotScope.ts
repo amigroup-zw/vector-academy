@@ -1,7 +1,9 @@
 // src/data/pilotScope.ts
 // Pilot scope: what a pilot learner may see.
 //
-// The pilot is one pathway — Solar Installer Jobs 1–9. Legacy courses,
+// The pilot is one primary pathway — Solar Installer Jobs 1–9 — plus
+// Explore and the Computer Science strand (course/module/lesson routes
+// are further guarded to Computer Science in main.ts). Legacy electrical courses,
 // lessons, labs, projects, assessments and staff tools still exist in the
 // codebase (content is not deleted), but they are not fixed/reviewed for
 // the pilot, so they must not be visible or navigable: not in nav, not on
@@ -14,20 +16,20 @@ export const PILOT_ALLOWED_ROUTES: readonly string[] = [
   "#/jobs",
   "#/job",
   "#/offline",
+  "#/explore",
+  "#/course",
+  "#/module",
+  "#/lesson",
 ];
 
 export const PILOT_HOME_ROUTE = "#/jobs";
 
 /** Legacy/unfixed route prefixes hidden during the pilot. */
 export const PILOT_HIDDEN_ROUTES: readonly string[] = [
-  "#/explore",
   "#/learning",
   "#/library",
   "#/paths",
   "#/programme",
-  "#/course",
-  "#/module",
-  "#/lesson",
   "#/practice",
   "#/question",
   "#/labs",

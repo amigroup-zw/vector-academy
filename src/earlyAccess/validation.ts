@@ -13,6 +13,12 @@ export function isValidEmail(value: string): boolean {
   // Guard against obviously malformed domains.
   const domain = email.split("@")[1] ?? "";
   if (domain.startsWith(".") || domain.endsWith(".") || domain.includes("..")) return false;
+  const labels = domain.split(".");
+  if (labels.length < 2) return false;
+  for (const label of labels) {
+    if (label.length === 0 || label.length > 63) return false;
+    if (label.startsWith("-") || label.endsWith("-")) return false;
+  }
   return true;
 }
 

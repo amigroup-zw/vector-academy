@@ -45,8 +45,19 @@ export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
 }
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
+
 export function isValidEmail(value: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(value);
+  const email = normalizeEmail(value);
+  if (email.length === 0 || email.length > 254) return false;
+  if (!EMAIL_REGEX.test(email)) return false;
+  const labels = email.split("@")[1]?.split(".") ?? [];
+  if (labels.length < 2) return false;
+  for (const label of labels) {
+    if (label.length === 0 || label.length > 63) return false;
+    if (label.startsWith("-") || label.endsWith("-")) return false;
+  }
+  return true;
 }
 
 export function generateToken(): string {

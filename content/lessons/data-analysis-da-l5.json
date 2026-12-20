@@ -1,0 +1,324 @@
+{
+  "id": "data-analysis-da-l5",
+  "courseId": "data-analysis",
+  "moduleId": "da-m5",
+  "title": "Charts that communicate",
+  "subtitle": "ASCII bar charts and honest scales",
+  "estimatedMinutes": 20,
+  "prerequisites": [
+    "da-l4 Group and summarise."
+  ],
+  "objectives": [
+    {
+      "id": "da-l5-obj1",
+      "statement": "Choose a bar chart for comparing categories and label it clearly.",
+      "kind": "know"
+    },
+    {
+      "id": "da-l5-obj2",
+      "statement": "Print an ASCII bar chart using string repetition.",
+      "kind": "do"
+    },
+    {
+      "id": "da-l5-obj3",
+      "statement": "Explain how scale and labels change the message of a chart.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "da-l5-b1",
+      "type": "explanation",
+      "heading": "Length encodes magnitude",
+      "paragraphs": [
+        "A chart should make a comparison easier. A bar chart does that by mapping a number to a length, with a label on every bar.",
+        "This playground prints text, so a bar is made from repeated hash characters with '#' * count. The same scaling rule applies in a graphical chart: choose how many units one mark represents and say so.",
+        "A scaled bar chart is not misleading when the scale is stated. It becomes misleading when labels are missing or the scale changes between categories."
+      ],
+      "keyPoints": [
+        "Bar length should be proportional to the value.",
+        "String repetition gives a text bar when no graphics library is available.",
+        "State the scale and label every category."
+      ],
+      "note": "The playground uses a teaching subset with no imports; bars are text, not SVG output."
+    },
+    {
+      "id": "da-l5-b2",
+      "type": "terminology",
+      "heading": "Chart vocabulary",
+      "terms": [
+        {
+          "term": "Bar chart",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A chart that compares categories using bar lengths."
+        },
+        {
+          "term": "Category",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A named group such as a region."
+        },
+        {
+          "term": "Magnitude",
+          "symbol": "-",
+          "unit": "units",
+          "meaning": "The size of the value represented by a bar."
+        },
+        {
+          "term": "Scale",
+          "symbol": "-",
+          "unit": "units per mark",
+          "meaning": "How many data units one printed mark represents."
+        },
+        {
+          "term": "Label",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Text that names a bar or states the scale."
+        }
+      ]
+    },
+    {
+      "id": "da-l5-b3",
+      "type": "workedExample",
+      "heading": "Scale two regional totals",
+      "given": [
+        {
+          "label": "North total",
+          "value": "20 units"
+        },
+        {
+          "label": "South total",
+          "value": "5 units"
+        },
+        {
+          "label": "Scale",
+          "value": "1 mark per 5 units"
+        }
+      ],
+      "unknown": "The number of marks in each bar.",
+      "method": [
+        "North: 20 // 5 = 4 marks.",
+        "South: 5 // 5 = 1 mark.",
+        "Both bars use the same divisor, so their lengths remain comparable."
+      ],
+      "result": "4 marks for North and 1 mark for South",
+      "unitCheck": "Marks are counts of characters; the printed label states the units per mark.",
+      "assumptions": [
+        "The scale divides both values without loss in this small example."
+      ],
+      "limitations": [
+        "Rounding to whole marks can hide small differences between categories."
+      ]
+    },
+    {
+      "id": "da-l5-b4",
+      "type": "codePlayground",
+      "heading": "Print an ASCII bar chart",
+      "prompt": "Run the code to print one bar per region. Each hash character represents two units, and the printed header states that scale.",
+      "language": "python",
+      "starterPython": "totals = {'North': 20, 'South': 5, 'East': 7, 'West': 12}\nscale = 2\n\nprint('Units by region (1 # =', scale, 'units)')\nfor region in totals:\n    count = totals[region]\n    bar = '#' * (count // scale)\n    print(region + ':', bar, count)\n\nprint('Largest by units:', max(totals.values()))",
+      "task": "Change scale to 1, rerun, and explain why every bar doubles in length.",
+      "hints": [
+        "The number of marks is the value divided by scale.",
+        "Halving the units per mark doubles the mark count for the same value."
+      ],
+      "expectedOutput": "1 # = 2 units",
+      "editorRows": 14,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "da-l5-b5",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A chart with no scale label is still clear because the bars look different.",
+          "correction": "Without a scale the reader cannot tell what a mark means or whether two charts are comparable."
+        },
+        {
+          "claim": "Changing the scale between bars makes the largest bar easier to see.",
+          "correction": "It makes the comparison invalid because equal lengths no longer mean equal values."
+        },
+        {
+          "claim": "A bar chart is the best choice for every dataset.",
+          "correction": "It suits category comparisons; trends over time or relationships between two numbers need other views."
+        }
+      ]
+    },
+    {
+      "id": "da-l5-b6",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "da-l5-q1",
+          "question": "With scale set to 2 units per mark, a region with 12 units produces which bar?",
+          "options": [
+            "'#' * 2",
+            "'#' * 6",
+            "'#' * 12",
+            "'#' * 24"
+          ],
+          "correctIndex": 1,
+          "explanation": "12 // 2 gives 6 marks, so the expression is '#' * 6.",
+          "hints": [
+            "Divide the value by the units per mark.",
+            "Integer division gives the number of whole marks."
+          ],
+          "misconceptions": {
+            "0": "2 is the units per mark, not the number of marks.",
+            "2": "That would be the bar for a scale of one unit per mark.",
+            "3": "That would multiply rather than divide by the scale."
+          },
+          "assesses": [
+            "da-l5-obj1",
+            "da-l5-obj2",
+            "da-l5-obj3"
+          ],
+          "secondTier": "Why must the same scale be used for every bar in one chart?",
+          "cognitiveLevel": "application"
+        }
+      ]
+    },
+    {
+      "id": "da-l5-b7",
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "Describe what changes in the printed chart when the scale moves from two units per mark to one, and explain which information must stay labelled.",
+      "assesses": [
+        "da-l5-obj1",
+        "da-l5-obj2",
+        "da-l5-obj3"
+      ],
+      "criteria": [
+        "States that each bar doubles in character count.",
+        "States that the underlying values do not change.",
+        "Identifies the scale statement and the category labels as required information.",
+        "Explains that comparisons stay valid only when one scale applies to every bar."
+      ],
+      "minWords": 60
+    },
+    {
+      "id": "da-l5-b8",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Bar length should represent the value on a stated scale.",
+        "'#' * count prints an ASCII bar in the teaching subset.",
+        "Labels and a consistent scale keep the chart honest."
+      ],
+      "nextSteps": [
+        "Continue to da-l6: capstone sales insight brief.",
+        "Redraw one chart with a different scale and compare the message."
+      ]
+    },
+    {
+      "id": "da-l5-b9",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "da-l5-obj1",
+            "da-l5-obj3"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Justified the bar chart choice and explained the role of labels and scale."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "da-l5-obj2"
+          ],
+          "evidenceType": "simulated",
+          "note": "Printed a scaled ASCII bar chart with string repetition."
+        }
+      ]
+    },
+    {
+      "id": "da-l5-b10",
+      "type": "references",
+      "heading": "Sources and further reading",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-PYTHON-TUTORIAL",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "publisher": "Python Software Foundation",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Strings, loops and dictionaries used to print the bars."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-PANDAS-GETTING-STARTED",
+          "title": "pandas Getting started",
+          "publisher": "pandas / NumFOCUS",
+          "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Further reading only: plotting workflows in a full data library."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-PYTHON-TUTORIAL",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "publisher": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Strings, loops and dictionaries used to print the bars."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-PANDAS-GETTING-STARTED",
+      "title": "pandas Getting started",
+      "publisher": "pandas / NumFOCUS",
+      "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Further reading only: plotting workflows in a full data library."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "da-l5",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Data Literacy strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Bar length encodes magnitude",
+      "A stated scale is required for comparison"
+    ],
+    "educationalModels": [
+      "Text bars built with string repetition",
+      "One scale applied to every category"
+    ],
+    "illustrativeData": [
+      "The regional totals are teaching data."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

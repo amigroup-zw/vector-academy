@@ -1,0 +1,311 @@
+{
+  "id": "python-programming-py-l6",
+  "courseId": "python-programming",
+  "moduleId": "py-m6",
+  "title": "Files, JSON and exceptions",
+  "subtitle": "Validate in-memory records in the teaching subset",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "py-l5 Lists and dictionaries"
+  ],
+  "objectives": [
+    {
+      "id": "py-l6-obj1",
+      "statement": "Describe why fields are checked before they are used.",
+      "kind": "know"
+    },
+    {
+      "id": "py-l6-obj2",
+      "statement": "Validate a record using get with a default when a key is missing.",
+      "kind": "do"
+    },
+    {
+      "id": "py-l6-obj3",
+      "statement": "Explain that the playground uses a teaching subset instead of files or json.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "The idea, without the file",
+      "paragraphs": [
+        "Real programs often read files containing JSON text. The useful shape is familiar: one record is a dictionary, and many records are a list of dictionaries. Each record has fields such as a name and a level, and those fields may be missing or unexpected.",
+        "Full Python handles unreadable input with exceptions and try/except. This playground uses a documented teaching subset: there are no imports, no file I/O and no json module. We model the same validation idea with records already in memory, so you can focus on checking shape and choosing sensible defaults.",
+        "A missing key need not stop the exercise. The get method accepts a default value, so record.get('level', 0) returns 0 when level is absent. Decide what counts as valid, keep good records, and report the rejects rather than assuming every field exists."
+      ],
+      "keyPoints": [
+        "A record is a dictionary; a collection of records is a list.",
+        "get(key, default) avoids relying on a missing key.",
+        "The playground uses a teaching subset: no imports, file I/O or json."
+      ],
+      "note": "Teaching subset only: the code below creates records in memory. It does not open a file, import json or use try/except.",
+      "id": "python-programming-py-l6-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Small vocabulary",
+      "terms": [
+        {
+          "term": "Record",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A dictionary describing one item with named fields."
+        },
+        {
+          "term": "Field",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A named value inside a record."
+        },
+        {
+          "term": "Default",
+          "symbol": "get(key, value)",
+          "unit": "-",
+          "meaning": "The value used when a key is missing."
+        },
+        {
+          "term": "Validation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Checking data before relying on it."
+        },
+        {
+          "term": "Exception",
+          "symbol": "try/except",
+          "unit": "-",
+          "meaning": "A full Python mechanism for handling an operation that cannot finish; outside this playground subset."
+        }
+      ],
+      "id": "python-programming-py-l6-b02"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Keep the usable records",
+      "given": [
+        {
+          "label": "Records supplied",
+          "value": "4"
+        },
+        {
+          "label": "Rule",
+          "value": "level must be greater than 0"
+        }
+      ],
+      "unknown": "How many records are usable",
+      "method": [
+        "For each record, read name with get('name', 'unknown').",
+        "Read level with get('level', 0) and compare it with 0.",
+        "Append passing records to clean and record the others in problems."
+      ],
+      "result": "3 usable records from 4 supplied records",
+      "unitCheck": "The two result counts add to the number of records supplied.",
+      "assumptions": [
+        "A missing level has the default value 0 and is therefore rejected."
+      ],
+      "limitations": [
+        "Malformed text and real exceptions are outside this teaching subset."
+      ],
+      "id": "python-programming-py-l6-b03"
+    },
+    {
+      "type": "codePlayground",
+      "heading": "Validate records in memory",
+      "prompt": "Run the validation exercise and read the two summary lines in the console.",
+      "language": "python",
+      "starterPython": "records = [{'name': 'Ada', 'level': 2}, {'name': 'Ben'}, {'level': 4}, {'name': 'Cleo', 'level': 1}]\n\nclean = []\nproblems = []\n\nfor record in records:\n    name = record.get('name', 'unknown')\n    level = record.get('level', 0)\n    if level > 0:\n        clean.append({'name': name, 'level': level})\n    else:\n        problems.append(name)\n\nprint(f'Usable records: {len(clean)}')\nprint(f'Rejected records: {len(problems)}')\nfor row in clean:\n    name = row['name']\n    level = row['level']\n    print(f'{name} level {level}')",
+      "task": "Add a record with no name but a valid level, then run again and compare the two summary lines.",
+      "hints": [
+        "Use get('name', 'unknown') so a missing name has a fallback.",
+        "A record such as {'level': 5} is usable but has no supplied name."
+      ],
+      "expectedOutput": "Rejected records: 1",
+      "showPreview": false,
+      "showConsole": true,
+      "editorRows": 18,
+      "id": "python-programming-py-l6-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "This playground can open a real file with open().",
+          "correction": "It cannot. The teaching subset has no file I/O and no imports. All records are created in memory."
+        },
+        {
+          "claim": "A missing dictionary key always stops this program.",
+          "correction": "Indexing a missing key reports an error, but get(key, default) supplies a safe fallback."
+        },
+        {
+          "claim": "JSON data and dictionaries have nothing in common.",
+          "correction": "JSON objects and Python dictionaries both pair names with values, which is why an in-memory dictionary is a useful teaching model."
+        }
+      ],
+      "id": "python-programming-py-l6-b04"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "py-l6-q1",
+          "question": "Why does this lesson use in-memory records instead of opening a file?",
+          "options": [
+            "Because the playground uses a teaching subset with no imports or file I/O",
+            "Because dictionaries cannot hold text values",
+            "Because records never need validation",
+            "Because print() cannot display a number"
+          ],
+          "correctIndex": 0,
+          "explanation": "The runner supports a small teaching subset. The in-memory records let you practise the validation idea without features the playground does not provide.",
+          "hints": [
+            "Look at the limitation notice at the top of the course.",
+            "Think about which features are absent: imports, files and json."
+          ],
+          "misconceptions": {
+            "1": "Dictionary values can be strings, numbers, lists or other dictionaries.",
+            "2": "Validation is exactly why this check is useful, even in memory.",
+            "3": "print() displays numbers as part of an f-string."
+          },
+          "assesses": [
+            "py-l6-obj1",
+            "py-l6-obj2",
+            "py-l6-obj3"
+          ],
+          "secondTier": "Explain what get('level', 0) contributes when a record has no level field.",
+          "cognitiveLevel": "application"
+        }
+      ],
+      "id": "python-programming-py-l6-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Explain how you would add a rule that rejects records with a name shorter than 2 characters, and state what the playground can and cannot do for real file input.",
+      "assesses": [
+        "py-l6-obj1",
+        "py-l6-obj2",
+        "py-l6-obj3"
+      ],
+      "criteria": [
+        "Uses len(name) with a comparison in the existing validation branch.",
+        "States that a default from get() keeps the program working when a field is absent.",
+        "States clearly that the teaching subset has no imports, file I/O or json module, and that full Python would handle malformed input with exceptions."
+      ],
+      "minWords": 60,
+      "id": "python-programming-py-l6-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A list of dictionaries is a useful model for records.",
+        "get with a default keeps missing fields safe.",
+        "The playground is a teaching subset with no imports, file I/O or json."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 7, where all these ideas combine in a log analyser."
+      ],
+      "id": "python-programming-py-l6-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "py-l6-obj2",
+            "py-l6-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Validated in-memory records and identified the teaching-subset boundary."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "py-l6-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained why fields are checked before use."
+        }
+      ],
+      "id": "python-programming-py-l6-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "title-verified",
+          "title": "The Python Tutorial: Errors and Exceptions",
+          "url": "https://docs.python.org/3/tutorial/errors.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Explains exceptions and try/except in full Python, which the teaching subset represents with explicit checks."
+        },
+        {
+          "verified": "retrieved",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Data structures section covering dictionaries and their methods."
+        }
+      ],
+      "id": "python-programming-py-l6-b10"
+    }
+  ],
+  "references": [
+    {
+      "verified": "title-verified",
+      "title": "The Python Tutorial: Errors and Exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Explains exceptions and try/except in full Python, which the teaching subset represents with explicit checks."
+    },
+    {
+      "verified": "retrieved",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Data structures section covering dictionaries and their methods."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "py-l6",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Records as key-to-value mappings",
+      "Validation before field use",
+      "Defaults for missing data"
+    ],
+    "educationalModels": [
+      "In-memory list of dictionaries in place of parsed file content",
+      "Explicit checks in place of exception handling"
+    ],
+    "illustrativeData": [
+      "The four records are synthetic teaching data"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

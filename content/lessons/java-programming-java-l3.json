@@ -1,0 +1,328 @@
+{
+  "id": "java-programming-java-l3",
+  "courseId": "java-programming",
+  "moduleId": "java-m3",
+  "title": "Methods and arrays",
+  "subtitle": "Parameters, return values and indexed storage",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "java-l2 Conditionals and loops"
+  ],
+  "objectives": [
+    {
+      "id": "java-l3-obj1",
+      "statement": "Distinguish a method parameter from a method return value.",
+      "kind": "know"
+    },
+    {
+      "id": "java-l3-obj2",
+      "statement": "Write a method that returns the largest value in an int array.",
+      "kind": "do"
+    },
+    {
+      "id": "java-l3-obj3",
+      "statement": "Call a method from main and print the value it returns.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "java-l3-blk-explanation",
+      "type": "explanation",
+      "heading": "Reusable methods and indexed values",
+      "paragraphs": [
+        "A method groups statements under a name. Parameters are the values passed in when the method is called; the return statement sends one value back. This lets main ask a question and receive an answer without repeating the scanning code.",
+        "An array stores several values of the same type. Each slot has an index starting at 0, and the number of slots is written as values.length in this playground. The runner does not accept brace initialisers, so the examples create an array with new int[4] and assign each slot."
+      ],
+      "keyPoints": [
+        "A parameter passes a value into a method.",
+        "return sends one value back to the caller.",
+        "Array slots are indexed from 0 and length is a field, not a method call."
+      ],
+      "note": "Methods are called through an object in these examples because the teaching subset does not resolve bare calls to static helper methods."
+    },
+    {
+      "id": "java-l3-blk-terminology",
+      "type": "terminology",
+      "heading": "Words used in this lesson",
+      "terms": [
+        {
+          "term": "method",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A named block of statements that can take parameters and return a value."
+        },
+        {
+          "term": "parameter",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A named value supplied by the caller when a method is called."
+        },
+        {
+          "term": "return value",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The single value sent back to the caller by return."
+        },
+        {
+          "term": "array",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A fixed number of indexed slots of one type."
+        },
+        {
+          "term": "index",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The position of a slot, starting at 0."
+        }
+      ]
+    },
+    {
+      "id": "java-l3-blk-workedExample",
+      "type": "workedExample",
+      "heading": "Find the largest mark",
+      "given": [
+        {
+          "label": "values[0]",
+          "value": "4"
+        },
+        {
+          "label": "values[1]",
+          "value": "9"
+        },
+        {
+          "label": "values[2]",
+          "value": "2"
+        }
+      ],
+      "unknown": "The value returned by largest",
+      "method": [
+        "Start best at values[0], which is 4.",
+        "Compare 9 with 4 and replace best with 9.",
+        "Compare 2 with 9 and keep best at 9.",
+        "Return best."
+      ],
+      "result": "The method returns 9",
+      "unitCheck": "The result is a mark with no physical unit.",
+      "assumptions": [
+        "The array holds at least one value and holds only int values."
+      ],
+      "limitations": [
+        "An empty array would not be handled in this small example."
+      ]
+    },
+    {
+      "id": "java-l3-blk-playground",
+      "type": "codePlayground",
+      "heading": "Try it: scan an array",
+      "prompt": "Run the method, then change one mark so the returned best value changes.",
+      "language": "java",
+      "starterJava": "public class Scores {\n    public int largest(int[] values) {\n        int best = values[0];\n        for (int i = 1; i < values.length; i++) {\n            if (values[i] > best) {\n                best = values[i];\n            }\n        }\n        return best;\n    }\n\n    public static void main(String[] args) {\n        Scores s = new Scores();\n        int[] marks = new int[4];\n        marks[0] = 4;\n        marks[1] = 9;\n        marks[2] = 2;\n        marks[3] = 7;\n        System.out.println(\"Best: \" + s.largest(marks));\n    }\n}",
+      "task": "Change marks[2] from 2 to 12, then run the program again.",
+      "hints": [
+        "The method scans every slot, including index 2.",
+        "Only one assignment needs to change."
+      ],
+      "expectedOutput": "Best: 12",
+      "editorRows": 22,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "java-l3-blk-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Array length is written values.length().",
+          "correction": "In this runner, length is a field: write values.length without parentheses."
+        },
+        {
+          "claim": "A parameter is the value that a method returns.",
+          "correction": "A parameter goes into a method; the return value comes out of it."
+        },
+        {
+          "claim": "An array can be created with int[] marks = {4, 9}; in this playground.",
+          "correction": "The runner does not parse brace initialisers. Use new int[2] and assign marks[0] and marks[1]."
+        }
+      ]
+    },
+    {
+      "id": "java-l3-blk-questionSet",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "java-l3-q1",
+          "question": "Which line creates a two-slot int array in this playground?",
+          "options": [
+            "int[] a = {1, 2};",
+            "int[] a = new int[2]; then assign a[0] and a[1]",
+            "int a = new int[2];",
+            "int[] a = new int[];"
+          ],
+          "correctIndex": 1,
+          "explanation": "The runner supports new int[2] followed by indexed assignments. It does not parse brace initialisers or a size-free new int[] form.",
+          "hints": [
+            "The runner needs a size inside square brackets.",
+            "Array slots can be filled one at a time after creation."
+          ],
+          "misconceptions": {
+            "0": "Brace initialisers are not supported by this teaching subset.",
+            "2": "A single int cannot hold two indexed slots.",
+            "3": "The square brackets need a size expression."
+          },
+          "assesses": [
+            "java-l3-obj1",
+            "java-l3-obj2",
+            "java-l3-obj3"
+          ],
+          "secondTier": "Explain why values.length has no parentheses in the loop condition.",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "java-l3-blk-openResponse",
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Explain how a method parameter differs from a return value. Then describe how to find the largest value in an array of four marks and state the exact line that prints the result.",
+      "assesses": [
+        "java-l3-obj1",
+        "java-l3-obj2",
+        "java-l3-obj3"
+      ],
+      "criteria": [
+        "States that the parameter is supplied by the caller and the return value is sent back.",
+        "Describes scanning each index and keeping the largest value seen so far.",
+        "Gives a print line that calls the method and displays its returned value."
+      ],
+      "minWords": 60
+    },
+    {
+      "id": "java-l3-blk-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Parameters pass values in; return sends a value back.",
+        "Arrays use indexes starting at 0 and a length field.",
+        "The runner needs new int[n] plus assignments, not brace initialisers."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 4: classes and objects.",
+        "Add a fifth mark to the playground and update the array size."
+      ]
+    },
+    {
+      "id": "java-l3-blk-competencyEvidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "java-l3-obj2",
+            "java-l3-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Edited an array value and confirmed the method return changed the printed output."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "java-l3-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained the direction of data flow through parameters and return values."
+        }
+      ]
+    },
+    {
+      "id": "java-l3-blk-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-ORACLE-JAVA-OOP",
+          "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+          "publisher": "Oracle Corporation",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+          "accessed": "2026-11-29",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Provides the class and object context in which Java methods are defined."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-W3SCHOOLS-TRYIT",
+          "title": "HTML Introduction / Tryit editor",
+          "publisher": "W3Schools",
+          "url": "https://www.w3schools.com/html/html_intro.asp",
+          "accessed": "2026-11-29",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Demonstrates the small example and immediate practice pattern."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-ORACLE-JAVA-OOP",
+      "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+      "publisher": "Oracle Corporation",
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "accessed": "2026-11-29",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Provides the class and object context in which Java methods are defined."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-W3SCHOOLS-TRYIT",
+      "title": "HTML Introduction / Tryit editor",
+      "publisher": "W3Schools",
+      "url": "https://www.w3schools.com/html/html_intro.asp",
+      "accessed": "2026-11-29",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Demonstrates the small example and immediate practice pattern."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "java-l3",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Methods encapsulate a reusable computation",
+      "Return values pass results back to callers",
+      "Arrays provide indexed storage of fixed length"
+    ],
+    "educationalModels": [
+      "Single-pass maximum scan",
+      "Zero-based indexing"
+    ],
+    "illustrativeData": [
+      "The four marks are teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

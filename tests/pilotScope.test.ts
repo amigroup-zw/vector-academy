@@ -8,14 +8,14 @@ import {
 import { bottomTabs, navGroups, renderBottomNav, renderMoreSheet } from "../src/ui/navigation";
 
 const LEGACY_LABELS = [
-  "Explore", "My Learning", "Course Library", "Learning Paths", "Programme",
+  "My Learning", "Course Library", "Learning Paths", "Programme",
   "Practice Studio", "Practice Labs", "Labs", "Engineering Projects",
   "Assessments", "Competencies", "Progress", "Leaderboard", "Reading Notes",
   "Instructor Workspace", "Content Studio",
 ];
 
 describe("pilot scope — legacy courses/labs hidden", () => {
-  it("nav and bottom tabs expose only Home, Jobs and Offline", () => {
+  it("nav and bottom tabs expose only Home, Jobs, Explore and Offline", () => {
     const routes = [
       ...navGroups.flatMap((g) => g.items.map((i) => i.route)),
       ...bottomTabs.map((t) => t.route),
@@ -37,20 +37,26 @@ describe("pilot scope — legacy courses/labs hidden", () => {
     for (const legacy of LEGACY_LABELS) expect(html).not.toContain(legacy);
     for (const hidden of PILOT_HIDDEN_ROUTES) expect(html).not.toContain(`href="${hidden}"`);
     expect(html).toContain("#/jobs");
+    expect(html).toContain("#/explore");
   });
 
-  it("route guard allows only the pathway and refuses every legacy route", () => {
+  it("route guard allows the pathway, Explore and Computer Science, and refuses legacy routes", () => {
     for (const route of PILOT_ALLOWED_ROUTES) expect(isPilotRoute(route)).toBe(true);
     for (const route of PILOT_HIDDEN_ROUTES) expect(isPilotRoute(route)).toBe(false);
     expect(isPilotRoute("#/unknown-thing")).toBe(false);
+    for (const route of ["#/explore", "#/course", "#/module", "#/lesson"]) {
+      expect(PILOT_ALLOWED_ROUTES).toContain(route);
+      expect(PILOT_HIDDEN_ROUTES).not.toContain(route);
+    }
   });
 
-  it("search indexes job packs only, Home has no reference courses, shell has no legacy menu", () => {
+  it("search indexes job packs and Computer Science, Home has no reference courses, shell has no legacy menu", () => {
     const main = readFileSync("src/main.ts", "utf8");
     const search = main.slice(main.indexOf("function renderSearchResults"), main.indexOf("function handleSearchRouteClick"));
     expect(search).toContain("jobPacks.map");
     expect(search).not.toContain("allLessons()");
-    expect(search).not.toContain("#/course");
+    expect(search).toContain("computerScienceCourses");
+    expect(search).toContain("#/course");
     expect(search).not.toContain("#/lab");
     const home = main.slice(main.indexOf("function renderHome"), main.indexOf("function renderExplore"));
     expect(home).not.toContain("Reference courses");
@@ -58,7 +64,10 @@ describe("pilot scope — legacy courses/labs hidden", () => {
     expect(home).not.toContain("#/lesson");
     expect(home).not.toContain("#/lab");
     const shell = readFileSync("index.html", "utf8");
-    expect(shell).toContain("Search jobs");
+    expect(shell).toContain("Search jobs and Computer Science");
+    expect(shell).not.toContain("workspaceMenu");
+    expect(shell).not.toContain("#/settings");
+    expect(shell).not.toContain("#/notes");
     expect(shell).not.toContain("Search courses");
     expect(shell).not.toContain('data-route="#/profile"');
     expect(shell).not.toContain("data-audience-choice");

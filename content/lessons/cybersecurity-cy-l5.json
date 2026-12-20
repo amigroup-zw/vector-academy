@@ -1,0 +1,412 @@
+{
+  "id": "cybersecurity-cy-l5",
+  "courseId": "cybersecurity",
+  "moduleId": "cy-m5",
+  "title": "Access Control and IDOR",
+  "subtitle": "Combine role and ownership in a local authorisation check",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "cy-l4 Authentication basics"
+  ],
+  "objectives": [
+    {
+      "id": "cy-l5-obj1",
+      "statement": "Define insecure direct object reference in terms of an unchecked object id.",
+      "kind": "know"
+    },
+    {
+      "id": "cy-l5-obj2",
+      "statement": "Implement a check that combines role and ownership in the playground.",
+      "kind": "do"
+    },
+    {
+      "id": "cy-l5-obj3",
+      "statement": "Explain why server-side authorisation is required even when an id is obscure.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "cy-l5-b01",
+      "type": "explanation",
+      "heading": "A known id is not permission",
+      "paragraphs": [
+        "Authentication tells the app who is asking. Authorisation decides whether that person may act on a particular object. An insecure direct object reference, often shortened to IDOR, occurs when an object id from a request is trusted without that decision being made.",
+        "A useful check combines two facts: the caller's role and the object's owner. In the playground, a viewer is denied even on their own record for editing, and an editor is denied on a record owned by someone else. Both facts matter.",
+        "Making an id hard to guess is obscurity, not a control. The authorisation decision belongs on the server side, where the app can check the current user and the stored owner."
+      ],
+      "keyPoints": [
+        "Authentication answers who; authorisation answers whether.",
+        "Role and ownership are both needed in this example.",
+        "An obscure identifier is not a security boundary."
+      ]
+    },
+    {
+      "id": "cy-l5-b02",
+      "type": "terminology",
+      "heading": "Working terms",
+      "terms": [
+        {
+          "term": "Authentication",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Confirming the identity of the caller."
+        },
+        {
+          "term": "Authorisation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Deciding whether that caller may perform an action on an object."
+        },
+        {
+          "term": "Object id",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A value that names a record or object in a request."
+        },
+        {
+          "term": "IDOR",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An object id is used without an authorisation check."
+        },
+        {
+          "term": "Ownership",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The recorded link between a user and an object."
+        }
+      ]
+    },
+    {
+      "id": "cy-l5-b03",
+      "type": "workedExample",
+      "heading": "Three calls, two records",
+      "given": [
+        {
+          "label": "Users",
+          "value": "mira is a viewer; devon is an editor"
+        },
+        {
+          "label": "Records",
+          "value": "101 owned by mira; 102 owned by devon"
+        },
+        {
+          "label": "Requested action",
+          "value": "Open record 102 as mira"
+        }
+      ],
+      "unknown": "The allowed or denied decision",
+      "method": [
+        "Look up the caller's role: mira has viewer.",
+        "Look up the owner of record 102: devon.",
+        "The role is not editor and the caller is not the owner, so the decision is denied."
+      ],
+      "result": "0 of 1 requests allowed; decision denied",
+      "unitCheck": "The count is the number of allowed requests in this teaching case.",
+      "assumptions": [
+        "Roles and owners are synthetic values held in memory."
+      ],
+      "limitations": [
+        "A real app must also handle missing records and audit decisions."
+      ]
+    },
+    {
+      "id": "cy-l5-b05",
+      "type": "codePlayground",
+      "heading": "Role and owner check",
+      "prompt": "Run the starter and read the three decisions. Then change devon's role and predict what changes before you run it again.",
+      "language": "python",
+      "starterPython": "users = {\"mira\": \"viewer\", \"devon\": \"editor\"}\nrecords = [{\"id\": 101, \"owner\": \"mira\"}, {\"id\": 102, \"owner\": \"devon\"}]\n\ndef can_edit(user, record):\n    role = users.get(user, \"none\")\n    return role == \"editor\" and record[\"owner\"] == user\n\ndef show_record(user, record_id):\n    for record in records:\n        if record[\"id\"] == record_id:\n            if can_edit(user, record):\n                return f\"allowed: {record_id}\"\n            return \"denied\"\n    return \"missing\"\n\nprint(show_record(\"mira\", 101))\nprint(show_record(\"devon\", 102))\nprint(show_record(\"devon\", 101))\n",
+      "task": "Change devon's role to viewer in the users dictionary and run the code again.",
+      "hints": [
+        "Only the value for devon should change.",
+        "The second printed decision should change from allowed to denied."
+      ],
+      "expectedOutput": "denied",
+      "editorRows": 18,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "cy-l5-b04",
+      "type": "scenario",
+      "heading": "Two records, two users",
+      "title": "Who may open a note",
+      "context": "The playground holds two invented records and two invented users. Decisions are printed locally and no record leaves the page.",
+      "data": [
+        {
+          "label": "Viewer",
+          "value": "mira"
+        },
+        {
+          "label": "Editor",
+          "value": "devon"
+        },
+        {
+          "label": "Records",
+          "value": "101 owned by mira; 102 owned by devon"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "cy-l5-sc1",
+          "prompt": "Define IDOR using the record id in this scenario.",
+          "assesses": [
+            "cy-l5-obj1"
+          ],
+          "guidance": [
+            "Focus on the missing authorisation decision."
+          ]
+        },
+        {
+          "id": "cy-l5-sc2",
+          "prompt": "Run the playground and record the three decisions.",
+          "assesses": [
+            "cy-l5-obj2"
+          ],
+          "guidance": [
+            "Check both the role and the owner before each result."
+          ]
+        },
+        {
+          "id": "cy-l5-sc3",
+          "prompt": "Explain why renaming record 102 would not fix the flaw.",
+          "assesses": [
+            "cy-l5-obj3"
+          ],
+          "guidance": [
+            "A decision must be made on every request."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cy-l5-b06",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "An unguessable object id is access control.",
+          "correction": "Obscurity slows casual browsing but does not decide whether a caller is allowed. The server must check each request."
+        },
+        {
+          "claim": "Being signed in is enough to open any record.",
+          "correction": "Identity and permission are different questions. The record owner and caller role still matter."
+        },
+        {
+          "claim": "A check in the page protects the data.",
+          "correction": "Client-side checks can be bypassed. The decision must be enforced where the records are held."
+        }
+      ]
+    },
+    {
+      "id": "cy-l5-b07",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "cy-l5-q1",
+          "question": "An editor asks for a record owned by another user. What should happen?",
+          "options": [
+            "Allow it because editors outrank everyone",
+            "Deny it unless the editor also owns the record",
+            "Allow it because the id was hard to guess",
+            "Hide the error text and allow it"
+          ],
+          "correctIndex": 1,
+          "explanation": "In this teaching rule both role and ownership must hold. A higher role alone does not grant access to another user's record.",
+          "hints": [
+            "Look at the can_edit function.",
+            "Two conditions are joined with and."
+          ],
+          "misconceptions": {
+            "0": "The playground rule requires ownership as well as the editor role.",
+            "2": "Obscurity is not a permission decision.",
+            "3": "Hiding the error does not make the decision correct."
+          },
+          "assesses": [
+            "cy-l5-obj1",
+            "cy-l5-obj2",
+            "cy-l5-obj3"
+          ],
+          "secondTier": "Which condition would you relax for a support role, and what evidence would you need?",
+          "cognitiveLevel": "analysis"
+        },
+        {
+          "id": "cy-l5-q2",
+          "question": "Why is renaming an object id not a fix for IDOR?",
+          "options": [
+            "Because ids must be visible to everyone",
+            "Because the missing authorisation decision remains on every request",
+            "Because longer ids are always rejected by browsers",
+            "Because the owner field is no longer needed"
+          ],
+          "correctIndex": 1,
+          "explanation": "Changing the identifier changes how easy it is to find, not whether the app checks permission before returning the object.",
+          "hints": [
+            "Think about what stays the same after renaming.",
+            "The check must happen on each request."
+          ],
+          "misconceptions": {
+            "0": "Visibility is not the core issue; the missing check is.",
+            "2": "Browsers do not reject ids by length.",
+            "3": "Ownership is still useful evidence for the decision."
+          },
+          "assesses": [
+            "cy-l5-obj1",
+            "cy-l5-obj2",
+            "cy-l5-obj3"
+          ],
+          "secondTier": "Where should the check live, and why is a page-level check insufficient?",
+          "cognitiveLevel": "engineering-judgement"
+        }
+      ]
+    },
+    {
+      "id": "cy-l5-b08",
+      "type": "openResponse",
+      "heading": "Justify the decision",
+      "prompt": "Explain why a viewer who knows record 102 must be denied, and what the server must check before returning a record.",
+      "assesses": [
+        "cy-l5-obj1",
+        "cy-l5-obj2",
+        "cy-l5-obj3"
+      ],
+      "criteria": [
+        "Defines IDOR as trusting an object id without an authorisation decision.",
+        "Refers to the role and owner conditions in the playground.",
+        "States that the decision must be enforced on the server for every request.",
+        "Explains why obscuring the id does not fix the flaw."
+      ],
+      "minWords": 75
+    },
+    {
+      "id": "cy-l5-b09",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Authentication and authorisation are different checks.",
+        "Combine role with ownership for object-level decisions.",
+        "Obscure ids do not replace server-side authorisation."
+      ],
+      "nextSteps": [
+        "Continue to lesson 6: secrets, headers and dependency hygiene.",
+        "Try a new user role in the playground and predict all three decisions."
+      ]
+    },
+    {
+      "id": "cy-l5-b10",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "cy-l5-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Defined IDOR and distinguished it from authentication."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "cy-l5-obj2",
+            "cy-l5-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Implemented and tested role plus ownership checks in the playground."
+        }
+      ]
+    },
+    {
+      "id": "cy-l5-b11",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "REF-OWASP-TOP10",
+          "author": "OWASP Foundation",
+          "title": "OWASP Top 10",
+          "publisher": "OWASP Foundation",
+          "url": "https://owasp.org/www-project-top-ten/",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Broken access control as a standard web application risk category."
+        },
+        {
+          "verified": "retrieved",
+          "id": "REF-PORTSWIGGER-ACADEMY",
+          "author": "PortSwigger",
+          "title": "Web Security Academy",
+          "publisher": "PortSwigger",
+          "url": "https://portswigger.net/web-security",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Access-control topics and safe interactive labs for further practice."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "REF-OWASP-TOP10",
+      "author": "OWASP Foundation",
+      "title": "OWASP Top 10",
+      "publisher": "OWASP Foundation",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Broken access control as a standard web application risk category."
+    },
+    {
+      "verified": "retrieved",
+      "id": "REF-PORTSWIGGER-ACADEMY",
+      "author": "PortSwigger",
+      "title": "Web Security Academy",
+      "publisher": "PortSwigger",
+      "url": "https://portswigger.net/web-security",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Access-control topics and safe interactive labs for further practice."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "cy-l5",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Security strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Authorisation must be enforced where data is held",
+      "Object-level checks require caller context and object ownership"
+    ],
+    "educationalModels": [
+      "In-memory user roles and record owner fields",
+      "Three printed access decisions"
+    ],
+    "illustrativeData": [
+      "All users, roles and record ids are invented"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

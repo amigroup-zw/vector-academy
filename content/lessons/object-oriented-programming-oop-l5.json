@@ -1,0 +1,387 @@
+{
+  "id": "object-oriented-programming-oop-l5",
+  "courseId": "object-oriented-programming",
+  "moduleId": "oop-m5",
+  "title": "Refactor a Messy Class",
+  "subtitle": "Split responsibilities and pass in collaborators",
+  "estimatedMinutes": 35,
+  "prerequisites": [
+    "oop-l4 Interfaces, protocols and polymorphism"
+  ],
+  "objectives": [
+    {
+      "id": "oop-l5-obj1",
+      "statement": "Identify two responsibilities that should not live in one class.",
+      "kind": "know"
+    },
+    {
+      "id": "oop-l5-obj2",
+      "statement": "Split calculation and formatting into separate classes.",
+      "kind": "do"
+    },
+    {
+      "id": "oop-l5-obj3",
+      "statement": "Inject a collaborator through a constructor instead of creating it inside a method.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "oop-l5-b1",
+      "type": "explanation",
+      "heading": "One reason to change",
+      "paragraphs": [
+        "A class with several responsibilities is hard to change because a fix in one area can disturb another. An order total class that both adds numbers and builds display text has two reasons to change: the arithmetic rule and the presentation rule. Splitting them gives each part a clear job and makes it possible to reuse the arithmetic with a different display.",
+        "Dependency injection means passing a collaborator into an object instead of constructing it inside a method. The Order class in the playground receives a Totaler and a LineFormatter in its constructor. The playground uses a teaching subset with no imports or property decorators, so the split is shown with plain classes and ordinary method calls."
+      ],
+      "keyPoints": [
+        "A responsibility is a reason for a class to change.",
+        "Separate calculation from presentation when their rules differ.",
+        "Injection passes collaborators in, so the owner does not build them."
+      ]
+    },
+    {
+      "id": "oop-l5-b2",
+      "type": "terminology",
+      "heading": "Words used in this lesson",
+      "terms": [
+        {
+          "term": "Responsibility",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "One job or one reason for a class to change."
+        },
+        {
+          "term": "Refactoring",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Changing structure without changing the outcome."
+        },
+        {
+          "term": "Single responsibility",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The idea that a class should have one main reason to change."
+        },
+        {
+          "term": "Dependency injection",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Passing a needed object into a class instead of creating it there."
+        },
+        {
+          "term": "Collaborator",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "Another object that a class calls to get part of the work done."
+        }
+      ]
+    },
+    {
+      "id": "oop-l5-b3",
+      "type": "workedExample",
+      "heading": "Before and after the split",
+      "given": [
+        {
+          "label": "Order values",
+          "value": "4 and 6"
+        },
+        {
+          "label": "Old design",
+          "value": "One class adds and formats"
+        },
+        {
+          "label": "New design",
+          "value": "Totaler plus LineFormatter"
+        }
+      ],
+      "unknown": "The formatted summary and the number of collaborators",
+      "method": [
+        "Totaler.add stores the two values in a list.",
+        "Totaler.total returns their sum, which is 10.",
+        "LineFormatter.render places the label before the number."
+      ],
+      "result": "The summary is order total: 10 and Order receives 2 collaborators",
+      "unitCheck": "The output is a string built from an integer sum, so no unit conversion is involved.",
+      "assumptions": [
+        "Both values are integers.",
+        "The Order class does not create its own collaborators."
+      ],
+      "limitations": [
+        "A larger system would also need to handle currency and rounding rules."
+      ]
+    },
+    {
+      "id": "oop-l5-b4",
+      "type": "codePlayground",
+      "heading": "Playground: an injected order summary",
+      "prompt": "Run the starter code. Totaler handles arithmetic, LineFormatter handles text, and Order only coordinates them. Then add a third value to the totaler and run it again.",
+      "language": "python",
+      "starterPython": "class Totaler:\n    def __init__(self):\n        self.values = []\n\n    def add(self, value):\n        self.values.append(value)\n\n    def total(self):\n        return sum(self.values)\n\nclass LineFormatter:\n    def __init__(self, label):\n        self.label = label\n\n    def render(self, amount):\n        return self.label + ': ' + str(amount)\n\nclass Order:\n    def __init__(self, totaler, formatter):\n        self.totaler = totaler\n        self.formatter = formatter\n\n    def summary(self):\n        return self.formatter.render(self.totaler.total())\n\ntotals = Totaler()\ntotals.add(4)\ntotals.add(6)\norder = Order(totals, LineFormatter('order total'))\nprint(order.summary())",
+      "task": "Add totals.add(5) before the summary is printed, then run the program again.",
+      "hints": [
+        "Place the new add call next to the other two add calls.",
+        "The Order object does not need to change because its collaborators do the work."
+      ],
+      "expectedOutput": "order total: 10",
+      "editorRows": 18,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "oop-l5-b5",
+      "type": "table",
+      "heading": "What changed in the refactor",
+      "caption": "Responsibilities before and after splitting the class.",
+      "columns": [
+        "Concern",
+        "Before refactor",
+        "After refactor"
+      ],
+      "rows": [
+        [
+          "Adding values",
+          "Mixed into the order class",
+          "Totaler.add"
+        ],
+        [
+          "Calculating a total",
+          "Mixed into the summary method",
+          "Totaler.total"
+        ],
+        [
+          "Building display text",
+          "Mixed into the same method",
+          "LineFormatter.render"
+        ],
+        [
+          "Coordinating the two",
+          "Implicit in one large method",
+          "Order.summary"
+        ],
+        [
+          "Changing the label",
+          "Requires editing the order class",
+          "Create a different LineFormatter"
+        ]
+      ],
+      "source": "Original Vector Academy teaching summary of the playground code.",
+      "illustrative": false
+    },
+    {
+      "id": "oop-l5-b6",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Refactoring means changing what the program prints.",
+          "correction": "The output stays the same; the structure changes so the design is easier to maintain."
+        },
+        {
+          "claim": "Dependency injection means using a global variable.",
+          "correction": "It means passing the collaborator in, normally through the constructor or a method parameter."
+        },
+        {
+          "claim": "More classes are always better.",
+          "correction": "The split is useful here because arithmetic and presentation have different reasons to change."
+        }
+      ]
+    },
+    {
+      "id": "oop-l5-b7",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "oop-l5-q1",
+          "question": "Why does Order receive a LineFormatter instead of building one inside summary?",
+          "options": [
+            "To hide the total from the user",
+            "So presentation can be changed without editing Order",
+            "Because Python cannot create objects inside methods",
+            "To make the total larger"
+          ],
+          "correctIndex": 1,
+          "explanation": "Injection keeps the formatting choice outside Order, so a different formatter can be supplied at construction time.",
+          "hints": [
+            "Look at the arguments passed to Order.",
+            "Ask which class should change if the display style changes."
+          ],
+          "misconceptions": {
+            "0": "The total is still passed to the formatter.",
+            "2": "Python can create objects inside methods; this is a design choice.",
+            "3": "Injection does not alter arithmetic."
+          },
+          "assesses": [
+            "oop-l5-obj1",
+            "oop-l5-obj2",
+            "oop-l5-obj3"
+          ],
+          "secondTier": "Describe how you would print the same total with a different label.",
+          "cognitiveLevel": "engineering-judgement"
+        },
+        {
+          "id": "oop-l5-q2",
+          "question": "Which pair of responsibilities was separated in the refactor?",
+          "options": [
+            "Creating objects and deleting objects",
+            "Adding numbers and formatting text",
+            "Printing and reading input",
+            "Storing strings and sorting strings"
+          ],
+          "correctIndex": 1,
+          "explanation": "Totaler owns the arithmetic and LineFormatter owns the display text.",
+          "hints": [
+            "One new class has an add method and a total method.",
+            "The other new class has a render method."
+          ],
+          "misconceptions": {
+            "0": "No object creation policy was the issue.",
+            "2": "The playground does not read input.",
+            "3": "Sorting is not part of this example."
+          },
+          "assesses": [
+            "oop-l5-obj1",
+            "oop-l5-obj2",
+            "oop-l5-obj3"
+          ],
+          "secondTier": "Explain why keeping both jobs in one class gives it two reasons to change.",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "oop-l5-b8",
+      "type": "openResponse",
+      "heading": "Justify the refactor",
+      "prompt": "Explain the two responsibilities that were split in the order example and justify the use of constructor injection for the collaborators.",
+      "assesses": [
+        "oop-l5-obj1",
+        "oop-l5-obj2",
+        "oop-l5-obj3"
+      ],
+      "criteria": [
+        "Identifies arithmetic and presentation as the two responsibilities.",
+        "Describes Totaler and LineFormatter as separate classes with distinct methods.",
+        "Explains that Order stores injected collaborators in its fields.",
+        "Gives a concrete change, such as a new label, that no longer requires editing Order."
+      ],
+      "minWords": 75
+    },
+    {
+      "id": "oop-l5-b9",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A class should have one clear reason to change.",
+        "Splitting calculation from presentation makes both easier to reuse.",
+        "Injection passes collaborators in instead of building them inside methods."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 6, the library loan design exercise.",
+        "Try a different LineFormatter without changing Order."
+      ]
+    },
+    {
+      "id": "oop-l5-b10",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "oop-l5-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Identified separate reasons to change in a class."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "oop-l5-obj2",
+            "oop-l5-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Split a class into collaborators and injected them through a constructor in the playground."
+        }
+      ]
+    },
+    {
+      "id": "oop-l5-b11",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-PYTHON-TUTORIAL",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Class construction and method calls used in the refactored playground."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-ORACLE-JAVA-OOP",
+          "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+          "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Terminology for objects, state and behaviour used when describing responsibilities."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-PYTHON-TUTORIAL",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Class construction and method calls used in the refactored playground."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-ORACLE-JAVA-OOP",
+      "title": "The Java Tutorials: Object-Oriented Programming Concepts",
+      "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Terminology for objects, state and behaviour used when describing responsibilities."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "oop-l5",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Software Design strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Single responsibility reduces coupling between reasons to change",
+      "Injection makes collaborators explicit"
+    ],
+    "educationalModels": [
+      "Order with Totaler and LineFormatter",
+      "In-memory totals with no external storage"
+    ],
+    "illustrativeData": [
+      "The values 4 and 6 are teaching inputs"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

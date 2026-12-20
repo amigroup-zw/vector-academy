@@ -1,0 +1,363 @@
+{
+  "id": "software-engineering-se-l3",
+  "courseId": "software-engineering",
+  "moduleId": "se-m3",
+  "title": "Unit tests and edge cases",
+  "subtitle": "Plain checks that make expected behaviour explicit",
+  "estimatedMinutes": 30,
+  "prerequisites": [
+    "se-l2 Version control workflow",
+    "Python functions and lists"
+  ],
+  "objectives": [
+    {
+      "id": "se-l3-obj1",
+      "statement": "Explain the role of a small check in documenting expected behaviour.",
+      "kind": "know"
+    },
+    {
+      "id": "se-l3-obj2",
+      "statement": "Write plain Python checks for typical and boundary inputs.",
+      "kind": "do"
+    },
+    {
+      "id": "se-l3-obj3",
+      "statement": "Use a failing check to identify a missing rule in a function.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "se-l3-explanation",
+      "type": "explanation",
+      "heading": "A check is a question with a known answer",
+      "paragraphs": [
+        "A unit check calls one small piece of code with a known input and compares the result with an expected value. The important part is the expectation: it forces you to say what correct means before you run the code. A failing check is useful information, not a nuisance.",
+        "The playground uses a teaching subset of Python. It has no unittest import, so the examples use a small check function that prints PASS or FAIL. The idea is the same: compare actual with expected, report the difference and keep the case around so the behaviour can be rechecked after an edit.",
+        "Pick inputs in two groups. Typical inputs cover the normal path. Boundary inputs sit at the edges: an empty list, a single item, a zero rate or a value that should be rejected. If a boundary reveals a question the function never answered, add the rule rather than deleting the check."
+      ],
+      "keyPoints": [
+        "Write the expected value before you trust the implementation.",
+        "A tiny check helper is enough to make behaviour repeatable.",
+        "Boundaries reveal missing rules, not just missing data."
+      ]
+    },
+    {
+      "id": "se-l3-terminology",
+      "type": "terminology",
+      "heading": "Terms used in this lesson",
+      "terms": [
+        {
+          "term": "Unit check",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A check of one small function with a known input."
+        },
+        {
+          "term": "Expected value",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The result the function should produce, decided before running the code."
+        },
+        {
+          "term": "Actual value",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The result the function really produces."
+        },
+        {
+          "term": "Boundary input",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An input at the edge of the expected range, such as an empty list."
+        },
+        {
+          "term": "Regression",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A behaviour that used to work but broke after a change."
+        }
+      ]
+    },
+    {
+      "id": "se-l3-workedExample",
+      "type": "workedExample",
+      "heading": "Check a fee calculation",
+      "given": [
+        {
+          "label": "Function",
+          "value": "weekly_total(prices, surcharge)"
+        },
+        {
+          "label": "Known case",
+          "value": "prices [5, 10, 15], surcharge 2"
+        }
+      ],
+      "unknown": "Whether the function handles empty and zero-rate inputs",
+      "method": [
+        "Compute the known case by hand: 5 + 10 + 15 + 2 = 32.",
+        "Write a check comparing weekly_total([5, 10, 15], 2) with 32.",
+        "Add an empty-list check with surcharge 2, expecting 2.",
+        "Add a zero-surcharge check with one price, expecting 7."
+      ],
+      "result": "4 checks, of which 2 cover boundaries",
+      "unitCheck": "Each expected value is computed from the stated inputs, independent of the function output.",
+      "assumptions": [
+        "A surcharge is added even when there are no prices.",
+        "Prices are non-negative numbers."
+      ],
+      "limitations": [
+        "Negative prices are not covered by the starter checks; the task asks you to add that rule."
+      ]
+    },
+    {
+      "id": "se-l3-code",
+      "type": "codePlayground",
+      "heading": "Plain Python checks",
+      "prompt": "Run the three checks. They use a small teaching-subset helper because unittest is not available here. Then add the rule for negative prices and re-run.",
+      "language": "python",
+      "starterPython": "def check(name, actual, expected):\n    if actual == expected:\n        print('PASS ' + name)\n    else:\n        print('FAIL ' + name + ': expected ' + str(expected) + ' got ' + str(actual))\n\ndef weekly_total(prices, surcharge):\n    total = sum(prices)\n    return total + surcharge\n\ncheck('three prices', weekly_total([5, 10, 15], 2), 32)\ncheck('empty week', weekly_total([], 2), 2)\ncheck('no surcharge', weekly_total([7], 0), 7)",
+      "task": "Add a fourth check for [-3, 10] with surcharge 2, then change weekly_total to ignore non-positive prices and make all four checks print PASS.",
+      "hints": [
+        "A loop can add only prices greater than 0 instead of calling sum on the whole list.",
+        "Write the expected value for the negative case before you change the function."
+      ],
+      "expectedOutput": "PASS three prices\nPASS empty week\nPASS no surcharge",
+      "editorRows": 14,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "se-l3-table",
+      "type": "table",
+      "heading": "Choosing inputs",
+      "caption": "Typical and boundary cases for weekly_total(prices, surcharge).",
+      "columns": [
+        "Case",
+        "Input",
+        "Expected result",
+        "Why it matters"
+      ],
+      "rows": [
+        [
+          "Typical",
+          "[5, 10, 15], 2",
+          "32",
+          "Shows the normal arithmetic path."
+        ],
+        [
+          "Empty list",
+          "[], 2",
+          "2",
+          "Checks that zero prices are handled without guessing."
+        ],
+        [
+          "Zero surcharge",
+          "[7], 0",
+          "7",
+          "Checks that no extra fee is invented."
+        ],
+        [
+          "Negative price",
+          "[-3, 10], 2",
+          "Rule needed",
+          "Exposes a missing decision about invalid data."
+        ]
+      ],
+      "source": "Original Vector Academy teaching example.",
+      "illustrative": true
+    },
+    {
+      "id": "se-l3-misconceptions",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "A failing check means the expected value is wrong.",
+          "correction": "It means the code and the expectation disagree. Decide which one is wrong from the stated rule, not from the colour of the output."
+        },
+        {
+          "claim": "Checks should only use normal inputs.",
+          "correction": "Normal inputs confirm the happy path; boundaries expose missing rules such as how to handle an empty list."
+        },
+        {
+          "claim": "You need a large testing framework to check a small function.",
+          "correction": "A short comparison helper is enough to document behaviour and repeat it after a change."
+        }
+      ]
+    },
+    {
+      "id": "se-l3-questionSet",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "se-l3-q1",
+          "question": "A check for an empty list fails while the three-price check passes. What is the best next step?",
+          "options": [
+            "Delete the empty-list check so the suite passes.",
+            "Change the expected value to match the current output without checking the rule.",
+            "Decide the rule for an empty list, then change the function or the expectation deliberately.",
+            "Add ten more typical checks to dilute the failure."
+          ],
+          "correctIndex": 2,
+          "explanation": "A failure exposes a missing or violated rule. Make an explicit decision about the rule and record it in the code and the expectation.",
+          "hints": [
+            "Ask which behaviour the team actually wants for an empty list.",
+            "A passing suite is only useful if each expectation is deliberate."
+          ],
+          "misconceptions": {
+            "0": "Removing the check hides the missing rule instead of resolving it.",
+            "1": "Changing the expectation to match output documents a bug as if it were correct.",
+            "3": "More typical cases do not resolve a boundary failure."
+          },
+          "assesses": [
+            "se-l3-obj1",
+            "se-l3-obj2",
+            "se-l3-obj3"
+          ],
+          "secondTier": "State what rule you would choose for negative prices and how you would encode it in a check.",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "se-l3-openResponse",
+      "type": "openResponse",
+      "heading": "Explain the boundary",
+      "prompt": "Explain why an empty-list check can reveal a rule that a typical check misses. Use the fee example and state how you would record the decision.",
+      "assesses": [
+        "se-l3-obj1",
+        "se-l3-obj2",
+        "se-l3-obj3"
+      ],
+      "criteria": [
+        "Distinguishes typical input from a boundary input.",
+        "States a concrete expectation for the empty-list case.",
+        "Explains that the failure indicates a missing rule rather than a bad test.",
+        "Says how the decision is recorded in code and in the check."
+      ],
+      "minWords": 70
+    },
+    {
+      "id": "se-l3-summary",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "A check compares actual output with an expectation chosen in advance.",
+        "Typical cases cover the normal path; boundaries expose missing rules.",
+        "Keep a failing check visible until the rule is decided."
+      ],
+      "nextSteps": [
+        "Continue to debugging with evidence.",
+        "Add one boundary check to a function you have written recently."
+      ]
+    },
+    {
+      "id": "se-l3-competencyEvidence",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "se-l3-obj2",
+            "se-l3-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Ran plain Python checks, added a boundary case and changed the function to satisfy a stated rule."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "se-l3-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained how a check documents expected behaviour."
+        }
+      ]
+    },
+    {
+      "id": "se-l3-references",
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "author": "Python Software Foundation",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Documentation context for functions and control flow used in the teaching-subset exercise."
+        },
+        {
+          "verified": "retrieved",
+          "title": "Learn web development",
+          "author": "MDN Web Docs (Mozilla)",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+          "accessed": "2026-11-29",
+          "sourceType": "technical-reference",
+          "access": "open",
+          "supports": "Edit-and-run challenge pattern used by the lesson activity."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "author": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Documentation context for functions and control flow used in the teaching-subset exercise."
+    },
+    {
+      "verified": "retrieved",
+      "title": "Learn web development",
+      "author": "MDN Web Docs (Mozilla)",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "accessed": "2026-11-29",
+      "sourceType": "technical-reference",
+      "access": "open",
+      "supports": "Edit-and-run challenge pattern used by the lesson activity."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "se-l3",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Software Engineering strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Expected values must be independent of the implementation",
+      "Boundary inputs expose unspecified behaviour"
+    ],
+    "educationalModels": [
+      "Plain PASS and FAIL helper instead of a testing framework",
+      "In-memory fee calculation with synthetic values"
+    ],
+    "illustrativeData": [
+      "Prices and surcharges are teaching values, not measured data"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": [],
+    "criticalVoices": []
+  }
+}

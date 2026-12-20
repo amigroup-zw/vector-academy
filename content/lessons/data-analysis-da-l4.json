@@ -1,0 +1,355 @@
+{
+  "id": "data-analysis-da-l4",
+  "courseId": "data-analysis",
+  "moduleId": "da-m4",
+  "title": "Group and summarise",
+  "subtitle": "From rows to category totals",
+  "estimatedMinutes": 25,
+  "prerequisites": [
+    "da-l3 Descriptive statistics."
+  ],
+  "objectives": [
+    {
+      "id": "da-l4-obj1",
+      "statement": "Explain why grouping turns individual records into category totals.",
+      "kind": "know"
+    },
+    {
+      "id": "da-l4-obj2",
+      "statement": "Build a dictionary accumulator that adds values to a category key.",
+      "kind": "do"
+    },
+    {
+      "id": "da-l4-obj3",
+      "statement": "Reconcile group totals with the sum of the original values.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "da-l4-b1",
+      "type": "explanation",
+      "heading": "Accumulate against a key",
+      "paragraphs": [
+        "Grouping answers questions of the form 'how much for each category?' Instead of reading every row one by one, you accumulate a total against a key such as region.",
+        "A dictionary is a natural accumulator: check whether the key exists, start it at zero if not, then add the row value. Real CSV tools do the same job with a group-by operation, but the teaching subset uses in-memory rows.",
+        "Always reconcile: add the group totals and compare with the sum of the original values. If they differ, a row was missed or counted twice."
+      ],
+      "keyPoints": [
+        "A group key chooses the category being compared.",
+        "The accumulator pattern is: initialise once, then add each row.",
+        "Reconciliation catches missed or double-counted rows."
+      ],
+      "note": "The playground uses a teaching subset with no imports and no file access."
+    },
+    {
+      "id": "da-l4-b2",
+      "type": "terminology",
+      "heading": "Grouping vocabulary",
+      "terms": [
+        {
+          "term": "Group",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A set of rows sharing the same category value."
+        },
+        {
+          "term": "Key",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The category value used to place a row in a group."
+        },
+        {
+          "term": "Accumulator",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A running total updated once per row."
+        },
+        {
+          "term": "Reconciliation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A check that group totals add up to the original total."
+        },
+        {
+          "term": "Category",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "A field used to split rows, such as region."
+        }
+      ]
+    },
+    {
+      "id": "da-l4-b3",
+      "type": "workedExample",
+      "heading": "Group four sales rows by region",
+      "given": [
+        {
+          "label": "Rows",
+          "value": "North 12, South 5, North 8, East 7"
+        },
+        {
+          "label": "Key",
+          "value": "region"
+        }
+      ],
+      "unknown": "The regional totals and the grand total.",
+      "method": [
+        "Start North at 0, then add 12 and 8 to reach 20.",
+        "South receives 5; East receives 7.",
+        "Add the group totals: 20 + 5 + 7 = 32."
+      ],
+      "result": "20, 5 and 7 units in three groups, grand total 32",
+      "unitCheck": "The grand total equals the sum of the original four unit values.",
+      "assumptions": [
+        "Every row has a region and an integer units value."
+      ],
+      "limitations": [
+        "A missing region would need its own rule before grouping."
+      ]
+    },
+    {
+      "id": "da-l4-b4",
+      "type": "codePlayground",
+      "heading": "Build and reconcile groups",
+      "prompt": "Run the code to build regional totals from the embedded rows and reconcile them with a grand total.",
+      "language": "python",
+      "starterPython": "rows = [{'product': 'Pen', 'region': 'North', 'units': 12}, {'product': 'Notebook', 'region': 'South', 'units': 5}, {'product': 'Pen', 'region': 'North', 'units': 8}, {'product': 'Folder', 'region': 'East', 'units': 7}]\n\ntotals = {}\nfor row in rows:\n    region = row['region']\n    if region in totals:\n        totals[region] = totals[region] + row['units']\n    else:\n        totals[region] = row['units']\n\ngrand_total = 0\nfor region in totals:\n    print(region, totals[region])\n    grand_total = grand_total + totals[region]\n\nprint('Groups:', len(totals))\nprint('Total units:', grand_total)",
+      "task": "Add a Pen sale in East with 3 units, rerun, and confirm that the grand total becomes 35.",
+      "hints": [
+        "Append a dictionary with product, region and units keys.",
+        "The accumulator only creates a new key when the region is not already present."
+      ],
+      "expectedOutput": "Total units: 32",
+      "editorRows": 16,
+      "showPreview": false,
+      "showConsole": true
+    },
+    {
+      "id": "da-l4-b5",
+      "type": "table",
+      "heading": "Grouped result",
+      "caption": "Totals produced by the grouping code.",
+      "columns": [
+        "Region",
+        "Rows summed",
+        "Units"
+      ],
+      "rows": [
+        [
+          "North",
+          "2",
+          "20"
+        ],
+        [
+          "South",
+          "1",
+          "5"
+        ],
+        [
+          "East",
+          "1",
+          "7"
+        ],
+        [
+          "All",
+          "4",
+          "32"
+        ]
+      ],
+      "source": "Computed from the lesson rows.",
+      "illustrative": true
+    },
+    {
+      "id": "da-l4-b6",
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Grouping changes the original rows.",
+          "correction": "Grouping produces a summary. The original rows remain available for inspection."
+        },
+        {
+          "claim": "A dictionary key must be a number.",
+          "correction": "Region names are strings and work well as keys."
+        },
+        {
+          "claim": "The grand total is optional once the groups look reasonable.",
+          "correction": "Reconciliation is the check that no row was lost or counted twice."
+        }
+      ]
+    },
+    {
+      "id": "da-l4-b7",
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "da-l4-q1",
+          "question": "After grouping, North is 20, South is 5 and East is 7. What should the reconciliation check report?",
+          "options": [
+            "3 groups and 20 units",
+            "3 groups and 32 units",
+            "4 groups and 32 units",
+            "1 group and 32 units"
+          ],
+          "correctIndex": 1,
+          "explanation": "There are three region keys, and 20 + 5 + 7 = 32 units in total.",
+          "hints": [
+            "Count the distinct region keys.",
+            "Add the three group totals rather than reading one of them."
+          ],
+          "misconceptions": {
+            "0": "20 is the North total, not the sum of all groups.",
+            "2": "There are four source rows but only three region keys.",
+            "3": "The groups remain separate; they are not merged into one key."
+          },
+          "assesses": [
+            "da-l4-obj1",
+            "da-l4-obj2",
+            "da-l4-obj3"
+          ],
+          "secondTier": "How would you notice that one row had been added to two groups?",
+          "cognitiveLevel": "analysis"
+        }
+      ]
+    },
+    {
+      "id": "da-l4-b8",
+      "type": "openResponse",
+      "heading": "Reasoning task",
+      "prompt": "Explain how the accumulator in this lesson works and why the grand total is part of the result, not an optional extra.",
+      "assesses": [
+        "da-l4-obj1",
+        "da-l4-obj2",
+        "da-l4-obj3"
+      ],
+      "criteria": [
+        "Describes the initialise-if-missing step for a new region key.",
+        "Describes adding each row's units to the matching key.",
+        "Explains that the sum of groups should equal the sum of source rows.",
+        "States that a mismatch signals a lost or double-counted row."
+      ],
+      "minWords": 60
+    },
+    {
+      "id": "da-l4-b9",
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Grouping reduces rows to totals by a chosen key.",
+        "Initialise a new key once, then add every matching row.",
+        "Reconcile group totals with the original sum."
+      ],
+      "nextSteps": [
+        "Continue to da-l5: charts that communicate.",
+        "Group a small table you know by a category of your choice."
+      ]
+    },
+    {
+      "id": "da-l4-b10",
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "da-l4-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained how a group key converts records into category totals."
+        },
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "da-l4-obj2",
+            "da-l4-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Built a dictionary accumulator and reconciled its totals in the playground."
+        }
+      ]
+    },
+    {
+      "id": "da-l4-b11",
+      "type": "references",
+      "heading": "Sources and further reading",
+      "items": [
+        {
+          "verified": "retrieved",
+          "id": "EXT-PYTHON-TUTORIAL",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "publisher": "Python Software Foundation",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Dictionaries and loops used to accumulate grouped totals."
+        },
+        {
+          "verified": "retrieved",
+          "id": "EXT-PANDAS-GETTING-STARTED",
+          "title": "pandas Getting started",
+          "publisher": "pandas / NumFOCUS",
+          "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Further reading only: group-by operations in a full data library."
+        }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "id": "EXT-PYTHON-TUTORIAL",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "publisher": "Python Software Foundation",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Dictionaries and loops used to accumulate grouped totals."
+    },
+    {
+      "verified": "retrieved",
+      "id": "EXT-PANDAS-GETTING-STARTED",
+      "title": "pandas Getting started",
+      "publisher": "pandas / NumFOCUS",
+      "url": "https://pandas.pydata.org/docs/getting_started/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Further reading only: group-by operations in a full data library."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "da-l4",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Data Literacy strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Grouping as key-based accumulation",
+      "Reconciliation as a consistency check"
+    ],
+    "educationalModels": [
+      "Dictionary accumulator over in-memory rows",
+      "Region as the grouping key"
+    ],
+    "illustrativeData": [
+      "The four sales rows and their totals are teaching data."
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}

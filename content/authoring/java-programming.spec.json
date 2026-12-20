@@ -1,0 +1,1114 @@
+{
+  "course": {
+    "id": "java-programming",
+    "title": "Java Programming",
+    "description": "A practice-first introduction to Java through the in-platform teaching subset: program structure, decisions and loops, methods and arrays, classes and objects, inheritance and interfaces, and a small grade book capstone.",
+    "difficulty": "beginner",
+    "outcomes": [
+      "Write and run a small Java program with a class, a main method and console output",
+      "Use conditionals and loops to control the order of execution",
+      "Write methods that take parameters and return values, and use arrays",
+      "Define classes with fields, constructors and methods, then create objects",
+      "Extend classes, implement a simple interface and call the same method on different objects",
+      "Combine the teaching subset into a graded grade book program and verify its output"
+    ],
+    "prerequisites": [
+      "No prior programming experience; comfort with arithmetic and editing text"
+    ],
+    "estimatedHours": 3,
+    "reviewVersion": "1.0.0",
+    "technicalReferences": [
+      "Oracle Corporation: The Java Tutorials: Object-Oriented Programming Concepts - https://docs.oracle.com/javase/tutorial/java/concepts/index.html",
+      "W3Schools: HTML Introduction / Tryit editor - https://www.w3schools.com/html/html_intro.asp",
+      "Vector Academy Java teaching-source notes (DOC-CS-JAVA)"
+    ],
+    "limitationNotice": "The in-platform Java runner is a teaching subset, not a full JDK. It supports one or more classes with static main(String[] args), int/long/double/float/boolean/char/String, arrays, if/else, for/while, methods, constructors, fields, extends, implements, System.out.print/println, selected String methods and selected Math methods. It does not support imports, generics, collections, exceptions or Scanner. No installation or account is required.",
+    "vector": {
+      "level": 1,
+      "strand": "Computer Science - Programming",
+      "blueprintModules": [],
+      "deliveryTier": "Tier 0 - Conceptual simulator",
+      "licensingCategory": "A - reusable",
+      "jurisdictionNote": "Original Vector Academy authored content with cited open references; no jurisdiction-specific statutory advice.",
+      "competencyIds": ["CS-GENERAL", "CS-PRACTICE"],
+      "sourceDocuments": ["DOC-CS-JAVA"]
+    }
+  },
+  "modules": [
+    {
+      "id": "java-m1",
+      "title": "Module 1 - Program structure and output",
+      "description": "A first Java program: class, main, typed variables and console output.",
+      "lessons": [
+        {
+          "id": "java-l1",
+          "title": "Program structure, variables and output",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "From a class and main method to a line on the console",
+          "prerequisites": ["No prior programming experience"],
+          "outcomes": [
+            "Identify the class, main method and print calls in a small program",
+            "Declare typed variables and print their values",
+            "Predict console output without running the code"
+          ],
+          "objectives": [
+            { "id": "java-l1-obj1", "statement": "Identify the class, main method and print calls in a small Java program.", "kind": "know" },
+            { "id": "java-l1-obj2", "statement": "Write a program that declares int and String variables and prints a formatted line.", "kind": "do" },
+            { "id": "java-l1-obj3", "statement": "Predict the output of print and println calls from the order of statements.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "java-l1-blk-explanation",
+              "type": "explanation",
+              "heading": "Where a Java program starts",
+              "paragraphs": [
+                "A Java program is organised into classes. The teaching runner looks for a static main method and starts there. Statements inside main run from top to bottom unless a condition or loop changes the order.",
+                "A declaration such as int score = 8 gives a name, a type and a starting value. String holds text and int holds whole numbers. System.out.println writes a line and moves to the next line; System.out.print writes without moving on."
+              ],
+              "keyPoints": [
+                "The runner starts at a static main method inside a class.",
+                "A declaration gives a variable a name, a type and a value.",
+                "println adds a newline; print does not."
+              ],
+              "note": "The playground is a teaching subset, not a full JDK."
+            },
+            {
+              "id": "java-l1-blk-terminology",
+              "type": "terminology",
+              "heading": "Words used in this lesson",
+              "terms": [
+                { "term": "class", "symbol": "-", "unit": "-", "meaning": "A named block that holds methods and, later, fields." },
+                { "term": "main method", "symbol": "-", "unit": "-", "meaning": "The static method the teaching runner calls first." },
+                { "term": "variable", "symbol": "-", "unit": "-", "meaning": "A named place that stores a value of a declared type." },
+                { "term": "int", "symbol": "-", "unit": "-", "meaning": "A type for whole numbers." },
+                { "term": "String", "symbol": "-", "unit": "-", "meaning": "A type for text." },
+                { "term": "println", "symbol": "-", "unit": "-", "meaning": "Prints text followed by a newline." }
+              ]
+            },
+            {
+              "id": "java-l1-blk-workedExample",
+              "type": "workedExample",
+              "heading": "Trace three output calls",
+              "given": [
+                { "label": "Call 1", "value": "System.out.print(\"A\")" },
+                { "label": "Call 2", "value": "System.out.println(\"B\")" },
+                { "label": "Call 3", "value": "System.out.println(3 + 4)" }
+              ],
+              "unknown": "The exact console output",
+              "method": [
+                "Call 1 writes A and leaves the cursor on the same line.",
+                "Call 2 writes B then moves to a new line.",
+                "Call 3 evaluates 3 + 4 as 7 and writes 7 on that new line."
+              ],
+              "result": "AB on the first line and 7 on the second line",
+              "unitCheck": "Console output has no unit; the trace follows statement order.",
+              "assumptions": ["The three calls run in the order shown."],
+              "limitations": ["The runner prints numeric results without extra formatting."]
+            },
+            {
+              "id": "java-l1-blk-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "print and println produce the same output.", "correction": "Both write text, but println moves to a new line afterwards and print does not." },
+                { "claim": "An int variable can hold text such as Ada.", "correction": "An int holds whole numbers. Text belongs in a String variable." },
+                { "claim": "The main method is optional in this playground.", "correction": "The runner needs a static main method to know where to start." }
+              ]
+            },
+            {
+              "id": "java-l1-blk-playground",
+              "type": "codePlayground",
+              "heading": "Try it: a two-line profile",
+              "prompt": "Run the program, then change the name and score to produce the target output.",
+              "language": "java",
+              "starterJava": "public class Profile {\n    public static void main(String[] args) {\n        String name = \"Ada\";\n        int score = 8;\n        System.out.println(\"Learner: \" + name);\n        System.out.println(\"Score: \" + score);\n    }\n}",
+              "task": "Change name to Lin and score to 12, then run the program again.",
+              "hints": [
+                "The text inside quotes is literal; the variable after the plus sign is inserted.",
+                "Change only the values after the equals signs."
+              ],
+              "expectedOutput": "Learner: Lin\nScore: 12",
+              "editorRows": 14,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "java-l1-blk-questionSet",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "java-l1-q1",
+                  "question": "System.out.print(\"A\"); is followed by System.out.println(\"B\"); What appears on the console?",
+                  "options": ["AB on one line", "A and B on separate lines", "Nothing, because print has no newline", "A B with a space between them"],
+                  "correctIndex": 0,
+                  "explanation": "print writes A without a newline, so the next call writes B immediately after it. The newline comes from println after B.",
+                  "hints": [
+                    "Decide which call, if any, moves to a new line.",
+                    "Look at the call that comes second."
+                  ],
+                  "misconceptions": {
+                    "1": "Only println moves to a new line, and the first call is print.",
+                    "2": "print still writes its text; it simply does not add a newline.",
+                    "3": "No space is added unless the code includes one."
+                  },
+                  "assesses": ["java-l1-obj1", "java-l1-obj2", "java-l1-obj3"],
+                  "secondTier": "Explain why the position of the newline depends on the second call, not the first.",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "id": "java-l1-blk-openResponse",
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Explain how the class, main method and println calls work together in the profile program. State exactly what you would edit to print a different name and score, then predict the two output lines.",
+              "assesses": ["java-l1-obj1", "java-l1-obj2", "java-l1-obj3"],
+              "criteria": [
+                "Identifies the class as the container and main as the starting method.",
+                "Describes how a String variable and an int variable hold the values used in the output.",
+                "Predicts both output lines exactly, with the correct newline between them."
+              ],
+              "minWords": 60
+            },
+            {
+              "id": "java-l1-blk-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Execution begins at a static main method inside a class.",
+                "A variable declaration names a type and a starting value.",
+                "println adds a newline; print does not."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 2: conditionals and loops.",
+                "Change both variables again and predict the output before running."
+              ]
+            },
+            {
+              "id": "java-l1-blk-competencyEvidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["java-l1-obj2", "java-l1-obj3"], "evidenceType": "simulated", "note": "Edited a Java program and matched the expected console output." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["java-l1-obj1"], "evidenceType": "knowledge", "note": "Identified class, main and print calls in a small program." }
+              ]
+            },
+            {
+              "id": "java-l1-blk-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-ORACLE-JAVA-OOP", "title": "The Java Tutorials: Object-Oriented Programming Concepts", "publisher": "Oracle Corporation", "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html", "accessed": "2026-11-29", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Defines the class as a blueprint and introduces object state and behaviour." },
+                { "id": "EXT-W3SCHOOLS-TRYIT", "title": "HTML Introduction / Tryit editor", "publisher": "W3Schools", "url": "https://www.w3schools.com/html/html_intro.asp", "accessed": "2026-11-29", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Demonstrates the short example, immediate edit-and-run exercise pattern used by this lesson." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["A static main method is an entry point", "Typed declarations bind names to values", "print and println differ by a trailing newline"],
+            "educationalModels": ["Top-to-bottom statement execution", "Console output as a sequence of characters"],
+            "illustrativeData": ["The learner name and score are teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java-m2",
+      "title": "Module 2 - Decisions and repetition",
+      "description": "Use if/else to choose a branch and loops to repeat a small calculation.",
+      "lessons": [
+        {
+          "id": "java-l2",
+          "title": "Conditionals and loops",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Choosing a branch and repeating a known number of times",
+          "prerequisites": ["java-l1 Program structure, variables and output"],
+          "outcomes": [
+            "Explain how if/else selects one branch",
+            "Write a for loop that adds a range of values",
+            "Rewrite a for loop as a while loop with the same output"
+          ],
+          "objectives": [
+            { "id": "java-l2-obj1", "statement": "Explain how an if/else statement selects exactly one branch.", "kind": "know" },
+            { "id": "java-l2-obj2", "statement": "Write a for loop that sums a small range of whole numbers.", "kind": "do" },
+            { "id": "java-l2-obj3", "statement": "Rewrite a for loop as a while loop without changing the output.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "java-l2-blk-explanation",
+              "type": "explanation",
+              "heading": "Branching and repeating",
+              "paragraphs": [
+                "An if statement evaluates a condition. If the condition is true, the first block runs; otherwise the else block runs when it is present. Only one of the two blocks runs for a given evaluation.",
+                "A for loop keeps a counter in one line: start, continue condition and update. A while loop does the same work with the update written inside the body. Both forms can produce identical output when the counter follows the same sequence."
+              ],
+              "keyPoints": [
+                "if/else chooses one branch per evaluation.",
+                "A for loop collects the counter start, condition and update in its header.",
+                "A while loop needs its own counter update inside the body."
+              ],
+              "note": "The runner supports if/else, for and while, but not switch or do-while."
+            },
+            {
+              "id": "java-l2-blk-terminology",
+              "type": "terminology",
+              "heading": "Words used in this lesson",
+              "terms": [
+                { "term": "condition", "symbol": "-", "unit": "-", "meaning": "An expression that evaluates to true or false." },
+                { "term": "branch", "symbol": "-", "unit": "-", "meaning": "One block of statements selected by a condition." },
+                { "term": "counter", "symbol": "-", "unit": "-", "meaning": "A variable that changes on each loop pass." },
+                { "term": "iteration", "symbol": "-", "unit": "-", "meaning": "One pass through a loop body." }
+              ]
+            },
+            {
+              "id": "java-l2-blk-workedExample",
+              "type": "workedExample",
+              "heading": "Trace a loop and a branch",
+              "given": [
+                { "label": "Starting total", "value": "0" },
+                { "label": "Loop", "value": "i from 1 to 3, adding i each time" },
+                { "label": "Branch test", "value": "total > 4" }
+              ],
+              "unknown": "The final total and the selected branch",
+              "method": [
+                "Pass 1 adds 1, giving total 1.",
+                "Pass 2 adds 2, giving total 3.",
+                "Pass 3 adds 3, giving total 6.",
+                "Since 6 is greater than 4, the true branch is selected."
+              ],
+              "result": "Total 6 and the true branch",
+              "unitCheck": "The total is a count with no physical unit.",
+              "assumptions": ["The counter starts at 1 and the condition uses less than or equal to 3."],
+              "limitations": ["A different bound would change both the total and the branch."]
+            },
+            {
+              "id": "java-l2-blk-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "An if/else statement runs both blocks.", "correction": "It runs one branch. The else block runs only when the condition is false." },
+                { "claim": "A for loop counter must start at 0.", "correction": "The start is chosen by the program. Starting at 1 is common when counting items directly." },
+                { "claim": "A while loop updates its counter automatically.", "correction": "The body must change the counter, or the loop will not finish." }
+              ]
+            },
+            {
+              "id": "java-l2-blk-playground",
+              "type": "codePlayground",
+              "heading": "Try it: total and branch",
+              "prompt": "Run the for loop, then change the bound and repeat the work with a while loop.",
+              "language": "java",
+              "starterJava": "public class Counter {\n    public static void main(String[] args) {\n        int total = 0;\n        for (int i = 1; i <= 4; i++) {\n            total = total + i;\n        }\n        System.out.println(\"Total: \" + total);\n        if (total > 8) {\n            System.out.println(\"High\");\n        } else {\n            System.out.println(\"Low\");\n        }\n    }\n}",
+              "task": "Change the upper bound from 4 to 5, then replace the for loop with a while loop that gives the same output.",
+              "hints": [
+                "The upper bound is the number after the <= sign.",
+                "A while version needs int i = 1 before the loop and i++ inside it."
+              ],
+              "expectedOutput": "Total: 15\nHigh",
+              "editorRows": 18,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "java-l2-blk-questionSet",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "java-l2-q1",
+                  "question": "With total starting at 0, how many times does for (int i = 1; i <= 3; i++) add to total, and what is the final value?",
+                  "options": ["2 times, total 3", "3 times, total 6", "3 times, total 3", "4 times, total 10"],
+                  "correctIndex": 1,
+                  "explanation": "The counter takes the values 1, 2 and 3, so the body runs three times and the total becomes 1 + 2 + 3 = 6.",
+                  "hints": [
+                    "List the counter values one by one.",
+                    "The condition includes 3 because it uses <=."
+                  ],
+                  "misconceptions": {
+                    "0": "The counter also takes the value 3, so there are three passes.",
+                    "2": "The total is the sum of the counter values, not the last counter value.",
+                    "3": "The counter stops at 3; it does not reach 4."
+                  },
+                  "assesses": ["java-l2-obj1", "java-l2-obj2", "java-l2-obj3"],
+                  "secondTier": "Explain which part of the header decides when the loop stops.",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "id": "java-l2-blk-openResponse",
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Explain how you would change a for loop into a while loop without changing its output. State which part of each loop controls the number of repeats and how you would check that both versions agree.",
+              "assesses": ["java-l2-obj1", "java-l2-obj2", "java-l2-obj3"],
+              "criteria": [
+                "States that the counter must start at the same value in both versions.",
+                "Identifies the for header condition and the matching while condition.",
+                "Notes that the while body must update the counter, and that identical output confirms equivalence."
+              ],
+              "minWords": 60
+            },
+            {
+              "id": "java-l2-blk-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "if/else selects one branch from a condition.",
+                "A for loop puts start, condition and update in the header.",
+                "A while loop moves the update into the body and can match a for loop exactly."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 3: methods and arrays.",
+                "Predict the output before you press Run on each playground."
+              ]
+            },
+            {
+              "id": "java-l2-blk-competencyEvidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["java-l2-obj2", "java-l2-obj3"], "evidenceType": "simulated", "note": "Edited loop bounds and substituted a while loop while matching the expected output." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["java-l2-obj1"], "evidenceType": "knowledge", "note": "Explained branch selection from a boolean condition." }
+              ]
+            },
+            {
+              "id": "java-l2-blk-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-W3SCHOOLS-TRYIT", "title": "HTML Introduction / Tryit editor", "publisher": "W3Schools", "url": "https://www.w3schools.com/html/html_intro.asp", "accessed": "2026-11-29", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Demonstrates the edit-and-run exercise pattern used for loop practice." },
+                { "id": "EXT-ORACLE-JAVA-OOP", "title": "The Java Tutorials: Object-Oriented Programming Concepts", "publisher": "Oracle Corporation", "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html", "accessed": "2026-11-29", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Provides the authoritative context for Java class-based examples." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["A boolean condition selects one branch", "A loop repeats a body while a condition holds", "Counter updates determine iteration count"],
+            "educationalModels": ["Integer counter loops", "Deterministic branch tracing"],
+            "illustrativeData": ["The totals 10 and 15 are teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java-m3",
+      "title": "Module 3 - Methods and arrays",
+      "description": "Pass values into methods, return results and scan an array held in memory.",
+      "lessons": [
+        {
+          "id": "java-l3",
+          "title": "Methods and arrays",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Parameters, return values and indexed storage",
+          "prerequisites": ["java-l2 Conditionals and loops"],
+          "outcomes": [
+            "Distinguish a method parameter from a return value",
+            "Write a method that finds the largest value in an int array",
+            "Call a method from main and print its result"
+          ],
+          "objectives": [
+            { "id": "java-l3-obj1", "statement": "Distinguish a method parameter from a method return value.", "kind": "know" },
+            { "id": "java-l3-obj2", "statement": "Write a method that returns the largest value in an int array.", "kind": "do" },
+            { "id": "java-l3-obj3", "statement": "Call a method from main and print the value it returns.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "java-l3-blk-explanation",
+              "type": "explanation",
+              "heading": "Reusable methods and indexed values",
+              "paragraphs": [
+                "A method groups statements under a name. Parameters are the values passed in when the method is called; the return statement sends one value back. This lets main ask a question and receive an answer without repeating the scanning code.",
+                "An array stores several values of the same type. Each slot has an index starting at 0, and the number of slots is written as values.length in this playground. The runner does not accept brace initialisers, so the examples create an array with new int[4] and assign each slot."
+              ],
+              "keyPoints": [
+                "A parameter passes a value into a method.",
+                "return sends one value back to the caller.",
+                "Array slots are indexed from 0 and length is a field, not a method call."
+              ],
+              "note": "Methods are called through an object in these examples because the teaching subset does not resolve bare calls to static helper methods."
+            },
+            {
+              "id": "java-l3-blk-terminology",
+              "type": "terminology",
+              "heading": "Words used in this lesson",
+              "terms": [
+                { "term": "method", "symbol": "-", "unit": "-", "meaning": "A named block of statements that can take parameters and return a value." },
+                { "term": "parameter", "symbol": "-", "unit": "-", "meaning": "A named value supplied by the caller when a method is called." },
+                { "term": "return value", "symbol": "-", "unit": "-", "meaning": "The single value sent back to the caller by return." },
+                { "term": "array", "symbol": "-", "unit": "-", "meaning": "A fixed number of indexed slots of one type." },
+                { "term": "index", "symbol": "-", "unit": "-", "meaning": "The position of a slot, starting at 0." }
+              ]
+            },
+            {
+              "id": "java-l3-blk-workedExample",
+              "type": "workedExample",
+              "heading": "Find the largest mark",
+              "given": [
+                { "label": "values[0]", "value": "4" },
+                { "label": "values[1]", "value": "9" },
+                { "label": "values[2]", "value": "2" }
+              ],
+              "unknown": "The value returned by largest",
+              "method": [
+                "Start best at values[0], which is 4.",
+                "Compare 9 with 4 and replace best with 9.",
+                "Compare 2 with 9 and keep best at 9.",
+                "Return best."
+              ],
+              "result": "The method returns 9",
+              "unitCheck": "The result is a mark with no physical unit.",
+              "assumptions": ["The array holds at least one value and holds only int values."],
+              "limitations": ["An empty array would not be handled in this small example."]
+            },
+            {
+              "id": "java-l3-blk-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Array length is written values.length().", "correction": "In this runner, length is a field: write values.length without parentheses." },
+                { "claim": "A parameter is the value that a method returns.", "correction": "A parameter goes into a method; the return value comes out of it." },
+                { "claim": "An array can be created with int[] marks = {4, 9}; in this playground.", "correction": "The runner does not parse brace initialisers. Use new int[2] and assign marks[0] and marks[1]." }
+              ]
+            },
+            {
+              "id": "java-l3-blk-playground",
+              "type": "codePlayground",
+              "heading": "Try it: scan an array",
+              "prompt": "Run the method, then change one mark so the returned best value changes.",
+              "language": "java",
+              "starterJava": "public class Scores {\n    public int largest(int[] values) {\n        int best = values[0];\n        for (int i = 1; i < values.length; i++) {\n            if (values[i] > best) {\n                best = values[i];\n            }\n        }\n        return best;\n    }\n\n    public static void main(String[] args) {\n        Scores s = new Scores();\n        int[] marks = new int[4];\n        marks[0] = 4;\n        marks[1] = 9;\n        marks[2] = 2;\n        marks[3] = 7;\n        System.out.println(\"Best: \" + s.largest(marks));\n    }\n}",
+              "task": "Change marks[2] from 2 to 12, then run the program again.",
+              "hints": [
+                "The method scans every slot, including index 2.",
+                "Only one assignment needs to change."
+              ],
+              "expectedOutput": "Best: 12",
+              "editorRows": 22,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "java-l3-blk-questionSet",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "java-l3-q1",
+                  "question": "Which line creates a two-slot int array in this playground?",
+                  "options": ["int[] a = {1, 2};", "int[] a = new int[2]; then assign a[0] and a[1]", "int a = new int[2];", "int[] a = new int[];"],
+                  "correctIndex": 1,
+                  "explanation": "The runner supports new int[2] followed by indexed assignments. It does not parse brace initialisers or a size-free new int[] form.",
+                  "hints": [
+                    "The runner needs a size inside square brackets.",
+                    "Array slots can be filled one at a time after creation."
+                  ],
+                  "misconceptions": {
+                    "0": "Brace initialisers are not supported by this teaching subset.",
+                    "2": "A single int cannot hold two indexed slots.",
+                    "3": "The square brackets need a size expression."
+                  },
+                  "assesses": ["java-l3-obj1", "java-l3-obj2", "java-l3-obj3"],
+                  "secondTier": "Explain why values.length has no parentheses in the loop condition.",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "id": "java-l3-blk-openResponse",
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Explain how a method parameter differs from a return value. Then describe how to find the largest value in an array of four marks and state the exact line that prints the result.",
+              "assesses": ["java-l3-obj1", "java-l3-obj2", "java-l3-obj3"],
+              "criteria": [
+                "States that the parameter is supplied by the caller and the return value is sent back.",
+                "Describes scanning each index and keeping the largest value seen so far.",
+                "Gives a print line that calls the method and displays its returned value."
+              ],
+              "minWords": 60
+            },
+            {
+              "id": "java-l3-blk-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Parameters pass values in; return sends a value back.",
+                "Arrays use indexes starting at 0 and a length field.",
+                "The runner needs new int[n] plus assignments, not brace initialisers."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 4: classes and objects.",
+                "Add a fifth mark to the playground and update the array size."
+              ]
+            },
+            {
+              "id": "java-l3-blk-competencyEvidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["java-l3-obj2", "java-l3-obj3"], "evidenceType": "simulated", "note": "Edited an array value and confirmed the method return changed the printed output." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["java-l3-obj1"], "evidenceType": "knowledge", "note": "Explained the direction of data flow through parameters and return values." }
+              ]
+            },
+            {
+              "id": "java-l3-blk-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-ORACLE-JAVA-OOP", "title": "The Java Tutorials: Object-Oriented Programming Concepts", "publisher": "Oracle Corporation", "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html", "accessed": "2026-11-29", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Provides the class and object context in which Java methods are defined." },
+                { "id": "EXT-W3SCHOOLS-TRYIT", "title": "HTML Introduction / Tryit editor", "publisher": "W3Schools", "url": "https://www.w3schools.com/html/html_intro.asp", "accessed": "2026-11-29", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Demonstrates the small example and immediate practice pattern." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Methods encapsulate a reusable computation", "Return values pass results back to callers", "Arrays provide indexed storage of fixed length"],
+            "educationalModels": ["Single-pass maximum scan", "Zero-based indexing"],
+            "illustrativeData": ["The four marks are teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java-m4",
+      "title": "Module 4 - Classes and objects",
+      "description": "Model state with fields, set it with constructors and read it through methods.",
+      "lessons": [
+        {
+          "id": "java-l4",
+          "title": "Classes and objects",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "Fields, constructors and two independent instances",
+          "prerequisites": ["java-l3 Methods and arrays"],
+          "outcomes": [
+            "Describe a class as a template and an object as an instance with its own fields",
+            "Write a class with fields, a constructor and a method",
+            "Create two objects whose fields hold different values"
+          ],
+          "objectives": [
+            { "id": "java-l4-obj1", "statement": "Describe a class as a template and an object as an instance with its own fields.", "kind": "know" },
+            { "id": "java-l4-obj2", "statement": "Write a class with fields, a constructor and a method that reads those fields.", "kind": "do" },
+            { "id": "java-l4-obj3", "statement": "Create two objects and show that their field values can differ.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "java-l4-blk-explanation",
+              "type": "explanation",
+              "heading": "Templates and instances",
+              "paragraphs": [
+                "A class describes the fields and methods that its objects will have. An object is one instance of that class, with its own field values. Two objects made from the same class can therefore hold different data.",
+                "A constructor runs when new creates an object. It assigns the starting field values. A method can then read those fields with this.field or by using the field name directly inside the class; the teaching runner does not enforce the private keyword at runtime."
+              ],
+              "keyPoints": [
+                "A class is a template; an object is one instance.",
+                "A constructor sets initial field values when new is used.",
+                "Each object keeps its own copy of the field values."
+              ],
+              "note": "The teaching runner accepts field declarations but ignores initialisers, so constructors do the setup work."
+            },
+            {
+              "id": "java-l4-blk-terminology",
+              "type": "terminology",
+              "heading": "Words used in this lesson",
+              "terms": [
+                { "term": "class", "symbol": "-", "unit": "-", "meaning": "A template that declares fields and methods." },
+                { "term": "object", "symbol": "-", "unit": "-", "meaning": "One instance of a class with its own field values." },
+                { "term": "field", "symbol": "-", "unit": "-", "meaning": "A named value stored inside an object." },
+                { "term": "constructor", "symbol": "-", "unit": "-", "meaning": "A method named after the class that runs when new creates an object." },
+                { "term": "instance", "symbol": "-", "unit": "-", "meaning": "A particular object made from a class." }
+              ]
+            },
+            {
+              "id": "java-l4-blk-workedExample",
+              "type": "workedExample",
+              "heading": "Two objects, two field sets",
+              "given": [
+                { "label": "First constructor call", "value": "new Account(\"Ada\", 30)" },
+                { "label": "Second constructor call", "value": "new Account(\"Lin\", 50)" }
+              ],
+              "unknown": "What each object's summary method reports",
+              "method": [
+                "The first constructor stores owner as Ada and balance as 30.",
+                "The second constructor stores owner as Lin and balance as 50.",
+                "Each summary method reads the fields of its own object."
+              ],
+              "result": "Ada: 30 and Lin: 50",
+              "unitCheck": "The values are teaching balances with no physical unit.",
+              "assumptions": ["The constructor assigns every field it uses."],
+              "limitations": ["The class shown in the example does not validate negative balances."]
+            },
+            {
+              "id": "java-l4-blk-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Objects made from one class share the same field values.", "correction": "Each object stores its own field values, so changing one object does not change the other." },
+                { "claim": "A constructor must declare a return type.", "correction": "A constructor is named after the class and has no return type." },
+                { "claim": "Fields must be public to be read by a method in the same class.", "correction": "A method in the same class can read its object's fields; the runner treats private as a declaration modifier only." }
+              ]
+            },
+            {
+              "id": "java-l4-blk-playground",
+              "type": "codePlayground",
+              "heading": "Try it: two books",
+              "prompt": "Run the program, then change the second book's page count to produce the target output.",
+              "language": "java",
+              "starterJava": "public class Book {\n    private String title;\n    private int pages;\n\n    public Book(String t, int p) {\n        this.title = t;\n        this.pages = p;\n    }\n\n    public String describe() {\n        return title + \" has \" + pages + \" pages\";\n    }\n\n    public static void main(String[] args) {\n        Book first = new Book(\"Map\", 120);\n        Book second = new Book(\"Code\", 200);\n        System.out.println(first.describe());\n        System.out.println(second.describe());\n    }\n}",
+              "task": "Change the second constructor call to new Book(\"Code\", 240), then run the program.",
+              "hints": [
+                "The constructor arguments set the title and page fields.",
+                "Leave the first book unchanged so you can compare the two objects."
+              ],
+              "expectedOutput": "Code has 240 pages",
+              "editorRows": 22,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "java-l4-blk-questionSet",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "java-l4-q1",
+                  "question": "What does new Book(\"Map\", 120) do in the playground?",
+                  "options": ["Declares a new class", "Creates an object and runs the constructor with two arguments", "Prints the title immediately", "Returns an int value"],
+                  "correctIndex": 1,
+                  "explanation": "new creates an instance of Book and calls the constructor with those arguments so the fields can be set.",
+                  "hints": [
+                    "Look at the expression on the right-hand side of the declaration.",
+                    "A constructor has the same name as the class."
+                  ],
+                  "misconceptions": {
+                    "0": "The class is declared with the class keyword, not with new.",
+                    "2": "Printing happens only when a System.out call runs.",
+                    "3": "The constructor does not return a value; the new expression produces the object."
+                  },
+                  "assesses": ["java-l4-obj1", "java-l4-obj2", "java-l4-obj3"],
+                  "secondTier": "Explain why first.describe() and second.describe() can print different text.",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "id": "java-l4-blk-openResponse",
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Explain how fields, a constructor and a method work together in the Book class. Predict what changes when you create two objects with different constructor arguments.",
+              "assesses": ["java-l4-obj1", "java-l4-obj2", "java-l4-obj3"],
+              "criteria": [
+                "Identifies fields as per-object state.",
+                "Explains that the constructor assigns the fields when new is used.",
+                "Predicts that each describe call reads the fields of its own object."
+              ],
+              "minWords": 60
+            },
+            {
+              "id": "java-l4-blk-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "A class templates fields and methods; objects hold their own field values.",
+                "A constructor sets starting values when new creates an object.",
+                "Two objects of one class can print different results."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 5: inheritance and interfaces.",
+                "Add a third Book object and predict its describe line."
+              ]
+            },
+            {
+              "id": "java-l4-blk-competencyEvidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["java-l4-obj2", "java-l4-obj3"], "evidenceType": "simulated", "note": "Changed constructor arguments and observed object-specific output." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["java-l4-obj1"], "evidenceType": "knowledge", "note": "Explained the class-as-template and object-as-instance distinction." }
+              ]
+            },
+            {
+              "id": "java-l4-blk-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-ORACLE-JAVA-OOP", "title": "The Java Tutorials: Object-Oriented Programming Concepts", "publisher": "Oracle Corporation", "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html", "accessed": "2026-11-29", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Defines object, class, state, behaviour, encapsulation and class-as-blueprint terminology." },
+                { "id": "EXT-W3SCHOOLS-TRYIT", "title": "HTML Introduction / Tryit editor", "publisher": "W3Schools", "url": "https://www.w3schools.com/html/html_intro.asp", "accessed": "2026-11-29", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Models a short example followed immediately by an editable exercise." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["A class is a blueprint for objects", "Objects hold independent state", "Constructors initialise state at creation"],
+            "educationalModels": ["Two instances with different field values", "Method calls that read object state"],
+            "illustrativeData": ["Book titles and page counts are teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java-m5",
+      "title": "Module 5 - Inheritance and interfaces",
+      "description": "Reuse a parent class, implement a simple interface and call one method on mixed objects.",
+      "lessons": [
+        {
+          "id": "java-l5",
+          "title": "Inheritance and interfaces",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "extends, implements and one method call for several objects",
+          "prerequisites": ["java-l4 Classes and objects"],
+          "outcomes": [
+            "Explain how extends lets a subclass reuse a parent method",
+            "Write a class that implements a simple interface and overrides a parent method",
+            "Store related objects in one array and call the same method on each"
+          ],
+          "objectives": [
+            { "id": "java-l5-obj1", "statement": "Explain how extends lets a subclass reuse a parent method.", "kind": "know" },
+            { "id": "java-l5-obj2", "statement": "Write a class that implements a simple interface and overrides a parent method.", "kind": "do" },
+            { "id": "java-l5-obj3", "statement": "Store related objects in one array and call the same method on each object.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "java-l5-blk-explanation",
+              "type": "explanation",
+              "heading": "Reuse, specialise and group",
+              "paragraphs": [
+                "The extends keyword makes a subclass based on a parent class. The subclass can use an inherited method or provide its own version with the same name. That second form is called overriding, and it is what lets one method call produce different results for different objects.",
+                "The implements keyword attaches an interface to a class. In this teaching subset the interface is a marker with an empty body; the full JDK normally uses interfaces to declare method contracts. Because the subclasses share a parent, they can be stored in one parent-type array and the loop can call report on every element."
+              ],
+              "keyPoints": [
+                "extends builds a subclass from a parent class.",
+                "Overriding replaces an inherited method for that subclass.",
+                "A parent-type array can hold subclass objects and call a shared method."
+              ],
+              "note": "The interface in this playground is a tag. It shows the implements syntax without requiring unsupported method declarations."
+            },
+            {
+              "id": "java-l5-blk-terminology",
+              "type": "terminology",
+              "heading": "Words used in this lesson",
+              "terms": [
+                { "term": "superclass", "symbol": "-", "unit": "-", "meaning": "The parent class that a subclass extends." },
+                { "term": "subclass", "symbol": "-", "unit": "-", "meaning": "A class declared with extends from a parent." },
+                { "term": "override", "symbol": "-", "unit": "-", "meaning": "A subclass method with the same name as a parent method." },
+                { "term": "interface", "symbol": "-", "unit": "-", "meaning": "A named type a class can implement; a marker here." },
+                { "term": "polymorphism", "symbol": "-", "unit": "-", "meaning": "One method call taking different forms for different object types." }
+              ]
+            },
+            {
+              "id": "java-l5-blk-workedExample",
+              "type": "workedExample",
+              "heading": "One call, two answers",
+              "given": [
+                { "label": "Parent method", "value": "label() returns Item" },
+                { "label": "Child override 1", "value": "label() returns Item: book" },
+                { "label": "Child override 2", "value": "label() returns Item: pen" }
+              ],
+              "unknown": "The two lines printed by one loop over two child objects",
+              "method": [
+                "Store both child objects in an array of the parent type.",
+                "Call label on the first element and get the first override.",
+                "Call label on the second element and get the second override."
+              ],
+              "result": "2 lines: Item: book then Item: pen",
+              "unitCheck": "The count 2 matches the two array slots.",
+              "assumptions": ["Both child classes override the same parent method name."],
+              "limitations": ["The marker interface in this subset does not declare methods."]
+            },
+            {
+              "id": "java-l5-blk-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "extends copies parent code into the child at runtime.", "correction": "The subclass can reuse inherited methods through lookup; it does not copy a second version of each method." },
+                { "claim": "implements always requires method bodies inside the interface in this playground.", "correction": "This subset uses an empty marker interface. Full JDK interfaces declare method signatures, which the runner does not parse." },
+                { "claim": "A parent-type array cannot hold subclass objects.", "correction": "A subclass object can be assigned to a parent-type slot, which is what makes one shared loop possible." }
+              ]
+            },
+            {
+              "id": "java-l5-blk-playground",
+              "type": "codePlayground",
+              "heading": "Try it: one loop, two report methods",
+              "prompt": "Run the program, then change one override so the second output line changes.",
+              "language": "java",
+              "starterJava": "interface Marked {\n}\n\npublic class Assessment {\n    public String report() {\n        return \"Assessment\";\n    }\n\n    public static void main(String[] args) {\n        Assessment[] work = new Assessment[2];\n        work[0] = new Quiz();\n        work[1] = new Essay();\n        for (int i = 0; i < work.length; i++) {\n            System.out.println(work[i].report());\n        }\n    }\n}\n\nclass Quiz extends Assessment implements Marked {\n    public String report() {\n        return \"Quiz scored\";\n    }\n}\n\nclass Essay extends Assessment implements Marked {\n    public String report() {\n        return \"Essay scored\";\n    }\n}",
+              "task": "Change the Essay report text to Essay graded, then run the program.",
+              "hints": [
+                "Each subclass supplies the text returned by its own report method.",
+                "The loop calls report on both array elements without testing their types."
+              ],
+              "expectedOutput": "Essay graded",
+              "editorRows": 26,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "java-l5-blk-questionSet",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "java-l5-q1",
+                  "question": "In class Quiz extends Assessment implements Marked, what is true?",
+                  "options": ["Assessment is a subclass of Quiz", "Quiz reuses Assessment and is marked as Marked", "Marked is a subclass of Quiz", "Quiz cannot define its own report method"],
+                  "correctIndex": 1,
+                  "explanation": "extends makes Quiz a subclass of Assessment, and implements attaches the Marked interface. Quiz can override report with its own text.",
+                  "hints": [
+                    "The keyword before a class name tells you the direction of the relationship.",
+                    "The implements keyword names a type the class agrees to implement."
+                  ],
+                  "misconceptions": {
+                    "0": "The direction is the other way: Quiz extends Assessment.",
+                    "2": "Marked is an interface here, not a subclass of Quiz.",
+                    "3": "Defining a method with the same name is exactly how overriding works."
+                  },
+                  "assesses": ["java-l5-obj1", "java-l5-obj2", "java-l5-obj3"],
+                  "secondTier": "Explain why the loop can call report on both objects with one line of code.",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "id": "java-l5-blk-openResponse",
+              "type": "openResponse",
+              "heading": "Explain the change",
+              "prompt": "Describe how extends, implements and an overridden method work together in the playground example. Predict what would happen if you added a third subclass object to the array and called the same loop.",
+              "assesses": ["java-l5-obj1", "java-l5-obj2", "java-l5-obj3"],
+              "criteria": [
+                "States that extends makes a subclass of the parent class.",
+                "Explains that an override supplies a different method body for that subclass.",
+                "Predicts that a third object would be printed by the loop using its own report text."
+              ],
+              "minWords": 60
+            },
+            {
+              "id": "java-l5-blk-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "extends makes a subclass that can reuse or override parent methods.",
+                "implements attaches an interface; this subset uses an empty marker.",
+                "A parent-type array allows one method call to produce different results."
+              ],
+              "nextSteps": [
+                "Continue to Lesson 6: the grade book capstone.",
+                "Add a third subclass to the playground and predict the printed lines."
+              ]
+            },
+            {
+              "id": "java-l5-blk-competencyEvidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["java-l5-obj2", "java-l5-obj3"], "evidenceType": "simulated", "note": "Edited an override and verified the printed output changed for one array element." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["java-l5-obj1"], "evidenceType": "knowledge", "note": "Explained inheritance, interface implementation and overriding in the example." }
+              ]
+            },
+            {
+              "id": "java-l5-blk-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-ORACLE-JAVA-OOP", "title": "The Java Tutorials: Object-Oriented Programming Concepts", "publisher": "Oracle Corporation", "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html", "accessed": "2026-11-29", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Gives canonical definitions of object, class, inheritance, interface and package." },
+                { "id": "EXT-W3SCHOOLS-TRYIT", "title": "HTML Introduction / Tryit editor", "publisher": "W3Schools", "url": "https://www.w3schools.com/html/html_intro.asp", "accessed": "2026-11-29", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Supports the edit, run and observe pattern used for the inheritance exercise." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Inheritance supports reuse and overriding", "Interfaces name a type a class implements", "Dynamic dispatch selects the overriding method"],
+            "educationalModels": ["Marker interface without method contracts", "Array of a parent type holding subclass objects"],
+            "illustrativeData": ["Quiz and Essay labels are teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java-m6",
+      "title": "Module 6 - Capstone",
+      "description": "Bring arrays, classes, String methods and Math together in a small grade book.",
+      "lessons": [
+        {
+          "id": "java-l6",
+          "title": "Capstone - grade book application",
+          "type": "lesson",
+          "minutes": 35,
+          "subtitle": "Combine the teaching subset and verify the printed result",
+          "prerequisites": ["java-l5 Inheritance and interfaces"],
+          "outcomes": [
+            "Combine arrays, a class and a method to compute an average",
+            "Use String and Math methods to format a printed result",
+            "Verify program output against a hand calculation"
+          ],
+          "objectives": [
+            { "id": "java-l6-obj1", "statement": "Combine an array, a class and a method to compute an average of four marks.", "kind": "do" },
+            { "id": "java-l6-obj2", "statement": "Use String methods and Math.round to format the printed result.", "kind": "do" },
+            { "id": "java-l6-obj3", "statement": "Verify the printed result against a hand calculation.", "kind": "prove" }
+          ],
+          "blocks": [
+            {
+              "id": "java-l6-blk-explanation",
+              "type": "explanation",
+              "heading": "A small program made of earlier parts",
+              "paragraphs": [
+                "The grade book uses a class with an owner field and a constructor. Its average method scans an int array, adds the marks and returns a scaled total. The main method creates the object, fills the array and prints one labelled line.",
+                "The teaching runner truncates integer division, so this example multiplies the total by 0.25 for four marks instead of dividing by the array length. String trim and toUpperCase clean and format the owner name, and Math.round turns the average into a whole number for display."
+              ],
+              "keyPoints": [
+                "The class keeps the owner name; the method computes the result.",
+                "The runner truncates integer division, so the example scales by 0.25.",
+                "A hand calculation confirms what the console should show."
+              ],
+              "note": "This capstone uses only features supported by the teaching subset."
+            },
+            {
+              "id": "java-l6-blk-terminology",
+              "type": "terminology",
+              "heading": "Words used in this lesson",
+              "terms": [
+                { "term": "grade book", "symbol": "-", "unit": "-", "meaning": "A small program that stores marks and reports a result." },
+                { "term": "average", "symbol": "-", "unit": "-", "meaning": "A single value representing a set of marks." },
+                { "term": "scaling factor", "symbol": "-", "unit": "-", "meaning": "A multiplier used instead of division in this teaching subset." },
+                { "term": "rounding", "symbol": "-", "unit": "-", "meaning": "Reducing a numeric result to the nearest whole number." },
+                { "term": "format", "symbol": "-", "unit": "-", "meaning": "Preparing text for display with string methods." }
+              ]
+            },
+            {
+              "id": "java-l6-blk-workedExample",
+              "type": "workedExample",
+              "heading": "Check the average by hand",
+              "given": [
+                { "label": "Marks", "value": "8, 6, 9, 7" },
+                { "label": "Scaling factor", "value": "0.25" },
+                { "label": "Display step", "value": "Math.round" }
+              ],
+              "unknown": "The number printed after the label",
+              "method": [
+                "Add the four marks: 8 + 6 + 9 + 7 = 30.",
+                "Scale the total: 30 x 0.25 = 7.5.",
+                "Round 7.5 with Math.round to get 8."
+              ],
+              "result": "The printed number is 8",
+              "unitCheck": "The result is a rounded mark with no physical unit.",
+              "assumptions": ["There are exactly four marks, so 0.25 is the correct scaling factor."],
+              "limitations": ["A different number of marks would need a different scaling factor in this subset."]
+            },
+            {
+              "id": "java-l6-blk-misconceptions",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "The runner evaluates 30 / 4 as 7.5.", "correction": "It truncates integer division, so the example multiplies the total by 0.25 instead." },
+                { "claim": "Math.round returns a String.", "correction": "Math.round returns a numeric value; string concatenation creates the printed text." },
+                { "claim": "trim removes spaces inside a name.", "correction": "trim removes leading and trailing whitespace only." }
+              ]
+            },
+            {
+              "id": "java-l6-blk-playground",
+              "type": "codePlayground",
+              "heading": "Try it: finish the grade book",
+              "prompt": "Run the capstone, then change one mark and check the printed result against your own arithmetic.",
+              "language": "java",
+              "starterJava": "public class GradeBook {\n    private String owner;\n\n    public GradeBook(String name) {\n        this.owner = name;\n    }\n\n    public double average(int[] marks) {\n        int total = 0;\n        for (int i = 0; i < marks.length; i++) {\n            total = total + marks[i];\n        }\n        return total * 0.25;\n    }\n\n    public static void main(String[] args) {\n        GradeBook book = new GradeBook(\"Ada\");\n        int[] marks = new int[4];\n        marks[0] = 8;\n        marks[1] = 6;\n        marks[2] = 9;\n        marks[3] = 7;\n        double result = book.average(marks);\n        String label = book.owner.trim().toUpperCase();\n        System.out.println(label + \" average: \" + Math.round(result));\n    }\n}",
+              "task": "Change the last mark from 7 to 5, then run the program again and verify the printed number.",
+              "hints": [
+                "Adding the four new marks gives a different total before scaling by 0.25.",
+                "Math.round changes 7.0 to 7, not to 8."
+              ],
+              "expectedOutput": "ADA average: 7",
+              "editorRows": 28,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "java-l6-blk-questionSet",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "java-l6-q1",
+                  "question": "Why does the capstone use total * 0.25 instead of total / marks.length?",
+                  "options": ["marks.length is not supported", "The teaching runner truncates division, and 0.25 scales four marks correctly", "double values cannot be divided", "Math.round requires a fraction"],
+                  "correctIndex": 1,
+                  "explanation": "Division truncates in the teaching runner. For exactly four marks, multiplying by 0.25 gives the same non-truncated scaling as dividing by four.",
+                  "hints": [
+                    "Think about what the runner does to 30 / 4.",
+                    "Four equal parts correspond to a multiplier of 0.25."
+                  ],
+                  "misconceptions": {
+                    "0": "marks.length works and is used in the loop condition.",
+                    "2": "The issue is the runner's division rule, not the double type.",
+                    "3": "Math.round works for whole numbers too."
+                  },
+                  "assesses": ["java-l6-obj1", "java-l6-obj2", "java-l6-obj3"],
+                  "secondTier": "Hand-check the original marks 8, 6, 9 and 7 and explain why the printed value is 8.",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "id": "java-l6-blk-openResponse",
+              "type": "openResponse",
+              "heading": "Verify the capstone",
+              "prompt": "Predict the printed result when the last mark changes from 7 to 5. Justify it with a hand calculation, and explain how the class, the array and the String method each contribute to that line.",
+              "assesses": ["java-l6-obj1", "java-l6-obj2", "java-l6-obj3"],
+              "criteria": [
+                "Adds the four marks as 8 + 6 + 9 + 5 = 28.",
+                "Scales 28 by 0.25 to get 7.0 and rounds to 7.",
+                "Explains that the class stores the owner, the array stores marks and toUpperCase formats the label."
+              ],
+              "minWords": 70
+            },
+            {
+              "id": "java-l6-blk-summary",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "The grade book combines a class, a method, an array and a loop.",
+                "The runner truncates division, so four marks are scaled by 0.25.",
+                "A hand calculation confirms the printed rounded value."
+              ],
+              "nextSteps": [
+                "Change all four marks and verify the new output by hand.",
+                "Review Lessons 1 to 5 and rebuild the capstone from an empty editor."
+              ]
+            },
+            {
+              "id": "java-l6-blk-competencyEvidence",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["java-l6-obj1", "java-l6-obj2"], "evidenceType": "simulated", "note": "Edited a mark, ran the capstone and matched the expected formatted output." },
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["java-l6-obj3"], "evidenceType": "knowledge", "note": "Verified the printed result against an independent hand calculation." }
+              ]
+            },
+            {
+              "id": "java-l6-blk-references",
+              "type": "references",
+              "heading": "Sources",
+              "items": [
+                { "id": "EXT-ORACLE-JAVA-OOP", "title": "The Java Tutorials: Object-Oriented Programming Concepts", "publisher": "Oracle Corporation", "url": "https://docs.oracle.com/javase/tutorial/java/concepts/index.html", "accessed": "2026-11-29", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Supports the object state and behaviour used by the grade book class." },
+                { "id": "EXT-W3SCHOOLS-TRYIT", "title": "HTML Introduction / Tryit editor", "publisher": "W3Schools", "url": "https://www.w3schools.com/html/html_intro.asp", "accessed": "2026-11-29", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Supports the edit, run and verify pattern used in the capstone." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["A class encapsulates state and behaviour", "Loops accumulate values from an array", "Independent calculation verifies program output"],
+            "educationalModels": ["Four-mark scaling by 0.25", "Console output as verifiable evidence"],
+            "illustrativeData": ["All marks and the owner name are teaching values"],
+            "manufacturerData": [],
+            "engineeringRequirements": []
+          }
+        }
+      ]
+    }
+  ]
+}

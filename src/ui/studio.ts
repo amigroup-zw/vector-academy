@@ -522,6 +522,27 @@ export const BLOCK_FIELD_SPECS: Record<ContentBlockType, FieldSpec[]> = {
     { kind: "stringList", path: "claimsRequiringVerification", label: "Claims requiring verification" },
     { kind: "long", path: "gapAnalysis", label: "Gap analysis note" },
   ],
+  codePlayground: [
+    { kind: "text", path: "heading", label: "Heading" },
+    { kind: "long", path: "prompt", label: "Prompt" },
+    {
+      kind: "enum",
+      path: "language",
+      label: "Language",
+      options: ["web", "javascript", "python", "java"],
+    },
+    { kind: "long", path: "starterHtml", label: "Starter HTML" },
+    { kind: "long", path: "starterCss", label: "Starter CSS" },
+    { kind: "long", path: "starterJavaScript", label: "Starter JavaScript" },
+    { kind: "long", path: "starterPython", label: "Starter Python" },
+    { kind: "long", path: "starterJava", label: "Starter Java" },
+    { kind: "long", path: "task", label: "Learner task" },
+    { kind: "text", path: "expectedOutput", label: "Expected output (self-check)" },
+    { kind: "stringList", path: "hints", label: "Progressive hints" },
+    { kind: "number", path: "editorRows", label: "Editor rows" },
+    { kind: "boolean", path: "showPreview", label: "Show preview" },
+    { kind: "boolean", path: "showConsole", label: "Show console" },
+  ],
 };
 
 /** Editable description of the document-level metadata. */

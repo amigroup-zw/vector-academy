@@ -1,0 +1,1158 @@
+{
+  "course": {
+    "id": "data-analysis",
+    "title": "Data Analysis",
+    "description": "A practice-first introduction to asking questions of tabular data, cleaning messy records, summarising them, grouping them, drawing simple charts and writing an evidence-backed insight brief.",
+    "difficulty": "beginner",
+    "outcomes": [
+      "Frame a question that tabular data can answer and describe the CSV format.",
+      "Clean missing, mistyped and duplicate records with explicit rules.",
+      "Compute mean, median, minimum and maximum without third-party libraries.",
+      "Group records into category totals and reconcile the totals.",
+      "Build a labelled ASCII bar chart and explain how scale changes its message.",
+      "Write a short insight brief supported by computed evidence and a stated limitation."
+    ],
+    "prerequisites": [
+      "Python Programming (python-programming): variables, lists, dictionaries, loops and functions.",
+      "Comfort with arithmetic and reading a small table."
+    ],
+    "estimatedHours": 3,
+    "reviewVersion": "1.0.0",
+    "technicalReferences": [
+      "Python Software Foundation: The Python Tutorial (Python 3.15 documentation) - https://docs.python.org/3/tutorial/index.html",
+      "pandas / NumFOCUS: pandas Getting started - https://pandas.pydata.org/docs/getting_started/index.html (further reading only)"
+    ],
+    "limitationNotice": "Teaching subset runs locally in the browser; no third-party tools or accounts are required. Python playgrounds use in-memory rows because the subset has no imports, no file I/O and no data-analysis libraries.",
+    "vector": {
+      "level": 1,
+      "strand": "Computer Science - Data Literacy",
+      "blueprintModules": [],
+      "deliveryTier": "Tier 0 - Conceptual simulator",
+      "licensingCategory": "A - reusable",
+      "jurisdictionNote": "Original Vector Academy authored content with cited open references; no jurisdiction-specific statutory advice.",
+      "competencyIds": ["CS-GENERAL", "CS-PRACTICE"],
+      "sourceDocuments": ["DOC-CS-DATA"]
+    }
+  },
+  "modules": [
+    {
+      "id": "da-m1",
+      "title": "Module 1 - Ask a question and inspect CSV data",
+      "description": "Start with a question, understand what a CSV file contains, and inspect rows held in memory.",
+      "lessons": [
+        {
+          "id": "da-l1",
+          "title": "Ask a question and inspect CSV data",
+          "type": "lesson",
+          "minutes": 20,
+          "subtitle": "Question first, data second",
+          "prerequisites": ["Python variables, lists, dictionaries, loops and functions."],
+          "outcomes": [
+            "State a question that tabular data can answer and name the fields it needs.",
+            "Describe how CSV rows and columns map to dictionaries in the playground.",
+            "Inspect embedded rows and count records and distinct values."
+          ],
+          "objectives": [
+            { "id": "da-l1-obj1", "statement": "State a question that tabular data can answer and name the fields it needs.", "kind": "know" },
+            { "id": "da-l1-obj2", "statement": "Describe how CSV rows and columns become dictionaries in the teaching subset.", "kind": "do" },
+            { "id": "da-l1-obj3", "statement": "Inspect embedded rows and count records and distinct field values.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "da-l1-b1",
+              "type": "explanation",
+              "heading": "Start with the question",
+              "paragraphs": [
+                "Data analysis starts with a question, not with a tool. Ask what you want to know, then list the fields that could answer it. If a required field is missing, the dataset cannot answer the question.",
+                "A CSV file is plain text: one row per record, values separated by commas, and usually a header row naming the columns. Real tools read that file with a library, but this playground is a teaching subset with no imports or file I/O, so the same rows are embedded as dictionaries.",
+                "Inspection means counting records, looking at the first row and listing distinct values in a field. Those checks come before calculation because they show what the data actually contains."
+              ],
+              "keyPoints": [
+                "Write the question before choosing a calculation.",
+                "CSV rows become dictionaries keyed by the header names.",
+                "Count records and distinct values before trusting a result."
+              ],
+              "note": "The playground uses a teaching subset: no imports, no csv module and no file access."
+            },
+            {
+              "id": "da-l1-b2",
+              "type": "terminology",
+              "heading": "Words for tabular data",
+              "terms": [
+                { "term": "CSV", "symbol": "-", "unit": "-", "meaning": "Comma-separated values, a plain-text way to store a table." },
+                { "term": "Record", "symbol": "-", "unit": "-", "meaning": "One row describing one item or event." },
+                { "term": "Field", "symbol": "-", "unit": "-", "meaning": "One column of a table, such as region or units." },
+                { "term": "Header", "symbol": "-", "unit": "-", "meaning": "The first row that names the fields." },
+                { "term": "Distinct value", "symbol": "-", "unit": "-", "meaning": "A value counted once however often it appears." }
+              ]
+            },
+            {
+              "id": "da-l1-b3",
+              "type": "workedExample",
+              "heading": "Inspect four sales rows",
+              "given": [
+                { "label": "Rows", "value": "4 records" },
+                { "label": "Fields", "value": "date, product, region, units, price" }
+              ],
+              "unknown": "The number of records and the number of distinct products.",
+              "method": [
+                "Count the embedded list with len(rows) to get 4.",
+                "Walk the rows and add a product name only when it has not been seen before.",
+                "The distinct names are Pen, Notebook and Folder."
+              ],
+              "result": "4 records and 3 distinct products",
+              "unitCheck": "Records and product names are counted as whole numbers, not summed as units.",
+              "assumptions": ["The real CSV header is represented here as dictionary keys."],
+              "limitations": ["A larger file could contain products that this small sample does not show."]
+            },
+            {
+              "id": "da-l1-b4",
+              "type": "codePlayground",
+              "heading": "Inspect the embedded rows",
+              "prompt": "Run the code to see the record count, the first row and the distinct products. The rows stand in for CSV records that a real program would read from a file.",
+              "language": "python",
+              "starterPython": "rows = [{'date': '2026-01-04', 'product': 'Pen', 'region': 'North', 'units': 12, 'price': 2}, {'date': '2026-01-04', 'product': 'Notebook', 'region': 'South', 'units': 5, 'price': 4}, {'date': '2026-01-05', 'product': 'Pen', 'region': 'North', 'units': 8, 'price': 2}, {'date': '2026-01-05', 'product': 'Folder', 'region': 'East', 'units': 7, 'price': 3}]\n\nprint('Records:', len(rows))\nprint('First row:', rows[0])\n\nproducts = []\nfor row in rows:\n    if row['product'] in products:\n        continue\n    products.append(row['product'])\n\nprint('Products:', products)",
+              "task": "Add one more row for a product of your choice, then rerun and report how many distinct products appear.",
+              "hints": [
+                "Append a dictionary with the same five keys as the other rows.",
+                "The products list grows only when a name is not already present."
+              ],
+              "expectedOutput": "Records: 4",
+              "editorRows": 16,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "da-l1-b5",
+              "type": "table",
+              "heading": "Dataset dictionary",
+              "caption": "The fields in the sales rows used throughout this lesson.",
+              "columns": ["Field", "Meaning", "Example", "Type"],
+              "rows": [
+                ["date", "Day the sale was recorded", "2026-01-04", "string"],
+                ["product", "Item sold", "Pen", "string"],
+                ["region", "Sales region", "North", "string"],
+                ["units", "Quantity sold", "12", "integer"],
+                ["price", "Unit price in currency units", "2", "integer"]
+              ],
+              "source": "Vector Academy illustrative dataset.",
+              "illustrative": true
+            },
+            {
+              "id": "da-l1-b6",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "CSV data must be opened in a spreadsheet before it can be analysed.", "correction": "CSV is plain text. A program can work with the rows directly, and this playground keeps them in memory." },
+                { "claim": "The header row is another sale that should be counted.", "correction": "The header names the fields. In this lesson it is represented as dictionary keys, not as a record." },
+                { "claim": "More rows always produce a better answer.", "correction": "The rows must contain the fields the question needs and must be trustworthy." }
+              ]
+            },
+            {
+              "id": "da-l1-b7",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "da-l1-q1",
+                  "question": "A CSV file has a header row followed by rows of values. Which statement about this playground is correct?",
+                  "options": [
+                    "Each later row can be represented as a dictionary keyed by the header names.",
+                    "The header row must be deleted before any question can be asked.",
+                    "CSV data can only be analysed after opening a spreadsheet application.",
+                    "A column always contains text, so numbers must stay as strings."
+                  ],
+                  "correctIndex": 0,
+                  "explanation": "The header supplies the keys and each data row supplies the values. Numbers can be stored as integers once the rows are in memory.",
+                  "hints": [
+                    "Think about where the field names go when a row becomes a dictionary.",
+                    "The teaching subset has no file I/O, so records are embedded in the code."
+                  ],
+                  "misconceptions": {
+                    "1": "The header is useful as names for the fields; it is not a data record to delete.",
+                    "2": "No spreadsheet is needed. CSV is plain text that code can process.",
+                    "3": "CSV stores text, but a program may convert numeric fields to numbers."
+                  },
+                  "assesses": ["da-l1-obj1", "da-l1-obj2", "da-l1-obj3"],
+                  "secondTier": "Why does keeping the header names as dictionary keys make an inspection task easier?",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "id": "da-l1-b8",
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "State one question this sales dataset can answer, name the fields required, and explain what you would inspect before trusting the answer.",
+              "assesses": ["da-l1-obj1", "da-l1-obj2", "da-l1-obj3"],
+              "criteria": [
+                "States a specific question about the sales rows rather than a vague topic.",
+                "Names the fields needed and links each one to the question.",
+                "Explains that record count, first row and distinct values are checked first."
+              ],
+              "minWords": 60
+            },
+            {
+              "id": "da-l1-b9",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "A question defines which fields matter.",
+                "CSV rows map to dictionaries keyed by header names in this playground.",
+                "Inspect record counts and distinct values before calculating."
+              ],
+              "nextSteps": [
+                "Continue to da-l2: clean messy data.",
+                "Write down a question you could ask of a table you use at work or study."
+              ]
+            },
+            {
+              "id": "da-l1-b10",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["da-l1-obj1", "da-l1-obj2"], "evidenceType": "knowledge", "note": "Explained how a question maps to fields and how CSV rows become dictionaries." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["da-l1-obj3"], "evidenceType": "simulated", "note": "Counted records and distinct products in the in-memory playground rows." }
+              ]
+            },
+            {
+              "id": "da-l1-b11",
+              "type": "references",
+              "heading": "Sources and further reading",
+              "items": [
+                { "id": "EXT-PYTHON-TUTORIAL", "title": "The Python Tutorial (Python 3.15 documentation)", "publisher": "Python Software Foundation", "url": "https://docs.python.org/3/tutorial/index.html", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Lists, dictionaries, loops and functions used to inspect in-memory rows." },
+                { "id": "EXT-PANDAS-GETTING-STARTED", "title": "pandas Getting started", "publisher": "pandas / NumFOCUS", "url": "https://pandas.pydata.org/docs/getting_started/index.html", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Further reading only: the DataFrame model for tabular data beyond this teaching subset." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["A data question determines the required fields", "CSV is a plain-text table representation"],
+            "educationalModels": ["CSV rows represented as in-memory dictionaries", "Distinct values counted by a single pass"],
+            "illustrativeData": ["The four sales rows are teaching data, not measured sales."],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "da-m2",
+      "title": "Module 2 - Clean messy data",
+      "description": "Apply explicit rules to blanks, text numbers, mixed case and duplicate records.",
+      "lessons": [
+        {
+          "id": "da-l2",
+          "title": "Clean messy data",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "Missing values, types and duplicates",
+          "prerequisites": ["da-l1 Inspecting tabular data."],
+          "outcomes": [
+            "Identify missing values, wrong types and duplicate records.",
+            "Write a function that converts numeric strings to integers and flags blanks.",
+            "Remove duplicates using a stated key and explain the rule."
+          ],
+          "objectives": [
+            { "id": "da-l2-obj1", "statement": "Identify missing values, mistyped values and duplicate records in a small table.", "kind": "know" },
+            { "id": "da-l2-obj2", "statement": "Write a function that converts numeric strings to integers and flags blanks.", "kind": "do" },
+            { "id": "da-l2-obj3", "statement": "Remove duplicate records using a stated key and explain the rule.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "da-l2-b1",
+              "type": "explanation",
+              "heading": "Cleaning is a set of rules",
+              "paragraphs": [
+                "Messy data is normal: blanks appear, numbers arrive as text, and the same record may be entered twice. Cleaning is the set of explicit rules you apply before calculating anything.",
+                "A real CSV workflow might read the file with a library. The teaching subset has no imports, no csv module and no file I/O, so the rows here are already in memory as dictionaries.",
+                "Record each rule: what counts as missing, how text becomes a number, and which fields form the duplicate key. A rule you cannot state is a rule you cannot defend."
+              ],
+              "keyPoints": [
+                "Decide how to treat blanks before summing a column.",
+                "Convert numeric text only when every character is a digit.",
+                "A duplicate key states which fields make two rows the same."
+              ],
+              "note": "The playground uses a teaching subset with no imports and no file access."
+            },
+            {
+              "id": "da-l2-b2",
+              "type": "terminology",
+              "heading": "Cleaning vocabulary",
+              "terms": [
+                { "term": "Missing value", "symbol": "-", "unit": "-", "meaning": "A field with no usable value, shown here as an empty string." },
+                { "term": "Type conversion", "symbol": "-", "unit": "-", "meaning": "Changing a value such as '12' into the integer 12." },
+                { "term": "Duplicate key", "symbol": "-", "unit": "-", "meaning": "The combination of fields used to decide that two rows are the same." },
+                { "term": "Normalisation", "symbol": "-", "unit": "-", "meaning": "Putting text into a consistent form, such as title case." },
+                { "term": "Cleaning rule", "symbol": "-", "unit": "-", "meaning": "An explicit decision about how a problem value is handled." }
+              ]
+            },
+            {
+              "id": "da-l2-b3",
+              "type": "workedExample",
+              "heading": "Clean five unit values",
+              "given": [
+                { "label": "Raw unit values", "value": "12, 12, blank, 7, 7" },
+                { "label": "Rule", "value": "Keep digit strings, then remove rows with the same key" }
+              ],
+              "unknown": "How many rows are kept, skipped and removed as duplicates.",
+              "method": [
+                "Strip whitespace and treat an empty string as missing.",
+                "Check each remaining character before calling int().",
+                "Normalise product and region, then form a key from product, units and region.",
+                "Keep the first Pen 12 North row and the first Folder 7 East row."
+              ],
+              "result": "2 kept rows, 1 skipped row and 2 duplicates removed",
+              "unitCheck": "Counts are whole records, so each source row contributes to exactly one category.",
+              "assumptions": ["Missing values are skipped rather than replaced with zero."],
+              "limitations": ["A different business rule could impute a missing value instead of skipping it."]
+            },
+            {
+              "id": "da-l2-b4",
+              "type": "codePlayground",
+              "heading": "Clean the rows",
+              "prompt": "Run the code. It normalises product names, converts units to integers, skips blanks and removes rows with the same product, units and region.",
+              "language": "python",
+              "starterPython": "rows = [{'product': 'Pen', 'units': '12', 'region': 'north'}, {'product': 'Pen', 'units': '12', 'region': 'north'}, {'product': 'Notebook', 'units': '', 'region': 'South'}, {'product': 'folder', 'units': '7', 'region': 'East'}, {'product': 'Folder', 'units': '7', 'region': 'East'}]\n\ndef to_number(text):\n    value = text.strip()\n    if value == '':\n        return None\n    for ch in value:\n        if ch in '0123456789':\n            continue\n        return None\n    return int(value)\n\nseen = {}\nclean = []\nfor row in rows:\n    name = row['product'].strip().title()\n    units = to_number(row['units'])\n    if units == None:\n        print('Skipped:', row['product'])\n        continue\n    region = row['region'].strip().title()\n    key = name + '|' + str(units) + '|' + region\n    if key in seen:\n        continue\n    seen[key] = True\n    clean.append({'product': name, 'units': units, 'region': region})\n\nprint('Kept:', len(clean))\nfor row in clean:\n    print(row)",
+              "task": "Change one units value to 'x', rerun, and confirm that the row is skipped.",
+              "hints": [
+                "The to_number function returns None when a character is not a digit.",
+                "The duplicate key joins product, units and region with a separator."
+              ],
+              "expectedOutput": "Kept: 2",
+              "editorRows": 20,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "da-l2-b5",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "A blank cell can be treated as zero without recording the decision.", "correction": "Zero is a value. A blank is missing, and replacing it changes the meaning unless the rule is stated." },
+                { "claim": "Two rows with different letter case are always different records.", "correction": "Case can be an entry inconsistency. Normalising text before forming the key prevents false duplicates." },
+                { "claim": "Cleaning should happen after the statistics are calculated.", "correction": "Dirty values flow into every later calculation, so cleaning comes first." }
+              ]
+            },
+            {
+              "id": "da-l2-b6",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "da-l2-q1",
+                  "question": "The units column contains '12', '' and 'x'. What is the safest first cleaning step in this playground?",
+                  "options": [
+                    "Treat every value as zero so the total stays simple.",
+                    "Convert all three values to integers with int().",
+                    "Classify blanks and non-digit text as unusable, then keep only digit strings.",
+                    "Delete the whole column because it contains an error."
+                  ],
+                  "correctIndex": 2,
+                  "explanation": "A blank and a letter are different problems from a valid digit string. Classify them first, then convert only the values that pass the rule.",
+                  "hints": [
+                    "int('x') is not a valid conversion in the teaching subset.",
+                    "Ask which values can be trusted before doing arithmetic."
+                  ],
+                  "misconceptions": {
+                    "0": "Turning missing data into zero changes the meaning of the field.",
+                    "1": "int() fails on a blank or a letter, so the values must be checked first.",
+                    "3": "One bad entry does not make an entire field useless."
+                  },
+                  "assesses": ["da-l2-obj1", "da-l2-obj2", "da-l2-obj3"],
+                  "secondTier": "Why must the digit check happen before calling int()?",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "id": "da-l2-b7",
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "Explain the duplicate rule used in the playground and state what would change if the rule used only product as the key.",
+              "assesses": ["da-l2-obj1", "da-l2-obj2", "da-l2-obj3"],
+              "criteria": [
+                "States that the key combines product, converted units and normalised region.",
+                "Explains that rows with the same key are kept once.",
+                "Predicts that a product-only key would merge genuine separate sales of the same product."
+              ],
+              "minWords": 60
+            },
+            {
+              "id": "da-l2-b8",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Classify missing and invalid values before converting them.",
+                "Convert digit strings with int() only after a character check.",
+                "A stated duplicate key decides which rows are the same."
+              ],
+              "nextSteps": [
+                "Continue to da-l3: descriptive statistics.",
+                "Write the cleaning rule as a sentence before changing code."
+              ]
+            },
+            {
+              "id": "da-l2-b9",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["da-l2-obj1"], "evidenceType": "knowledge", "note": "Classified blanks, text numbers and duplicates in a small table." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["da-l2-obj2", "da-l2-obj3"], "evidenceType": "simulated", "note": "Implemented conversion and duplicate removal in the in-memory playground." }
+              ]
+            },
+            {
+              "id": "da-l2-b10",
+              "type": "references",
+              "heading": "Sources and further reading",
+              "items": [
+                { "id": "EXT-PYTHON-TUTORIAL", "title": "The Python Tutorial (Python 3.15 documentation)", "publisher": "Python Software Foundation", "url": "https://docs.python.org/3/tutorial/index.html", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "String methods, loops and functions used in the cleaning exercise." },
+                { "id": "EXT-PANDAS-GETTING-STARTED", "title": "pandas Getting started", "publisher": "pandas / NumFOCUS", "url": "https://pandas.pydata.org/docs/getting_started/index.html", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Further reading only: library-based data cleaning beyond the teaching subset." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Cleaning decisions must be explicit", "Type conversion requires valid input"],
+            "educationalModels": ["Missing values represented by empty strings", "Duplicate key formed by joining normalised fields"],
+            "illustrativeData": ["The five raw rows are teaching data."],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "da-m3",
+      "title": "Module 3 - Descriptive statistics",
+      "description": "Compute mean, median, minimum and maximum with loops and sorting rather than imports.",
+      "lessons": [
+        {
+          "id": "da-l3",
+          "title": "Descriptive statistics",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "Mean, median, minimum and maximum",
+          "prerequisites": ["da-l2 Cleaning messy data."],
+          "outcomes": [
+            "Explain what mean, median, minimum and maximum describe.",
+            "Compute a mean with a loop and division.",
+            "Compute a median after sorting, including the even-length case."
+          ],
+          "objectives": [
+            { "id": "da-l3-obj1", "statement": "Explain what mean, median, minimum and maximum describe about a numeric column.", "kind": "know" },
+            { "id": "da-l3-obj2", "statement": "Compute a mean by summing values with iteration and division without importing a statistics module.", "kind": "do" },
+            { "id": "da-l3-obj3", "statement": "Compute a median after sorting and handle an even number of values.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "da-l3-b1",
+              "type": "explanation",
+              "heading": "A few numbers to describe a column",
+              "paragraphs": [
+                "Descriptive statistics reduce a column to a few values. The mean is the total divided by the count; the median is the middle value after sorting; minimum and maximum are the extremes.",
+                "Many analysts use a statistics library for these values. The teaching subset has no imports and no statistics module, so you will compute them with loops, sorted() and arithmetic.",
+                "The mean reacts to every value, including an outlier. The median reacts mainly to position, so it often describes a skewed column better."
+              ],
+              "keyPoints": [
+                "Mean uses every value; median uses position after sorting.",
+                "Minimum and maximum are the extremes of the column.",
+                "No import is needed for these four measures."
+              ],
+              "note": "The playground uses a teaching subset with no imports and no statistics module."
+            },
+            {
+              "id": "da-l3-b2",
+              "type": "terminology",
+              "heading": "Statistical terms",
+              "terms": [
+                { "term": "Mean", "symbol": "-", "unit": "same as data", "meaning": "The sum of values divided by the number of values." },
+                { "term": "Median", "symbol": "-", "unit": "same as data", "meaning": "The middle sorted value, or the mean of the two middle values." },
+                { "term": "Minimum", "symbol": "-", "unit": "same as data", "meaning": "The smallest value in the column." },
+                { "term": "Maximum", "symbol": "-", "unit": "same as data", "meaning": "The largest value in the column." },
+                { "term": "Outlier", "symbol": "-", "unit": "same as data", "meaning": "A value far from most others that can move the mean strongly." }
+              ]
+            },
+            {
+              "id": "da-l3-b3",
+              "type": "workedExample",
+              "heading": "Summarise four unit counts",
+              "given": [
+                { "label": "Values", "value": "12, 5, 8, 7" },
+                { "label": "Sorted values", "value": "5, 7, 8, 12" }
+              ],
+              "unknown": "Mean, median, minimum and maximum.",
+              "method": [
+                "Mean: (12 + 5 + 8 + 7) / 4 = 32 / 4 = 8.0.",
+                "There are four values, so the median is the mean of the two middle values: (7 + 8) / 2 = 7.5.",
+                "Minimum is 5 and maximum is 12."
+              ],
+              "result": "mean 8.0, median 7.5, minimum 5 and maximum 12",
+              "unitCheck": "Every statistic is in the same unit as the original unit counts.",
+              "assumptions": ["All four values are numeric and complete."],
+              "limitations": ["With a different distribution, the mean and median can differ much more."]
+            },
+            {
+              "id": "da-l3-b4",
+              "type": "codePlayground",
+              "heading": "Compute the four measures",
+              "prompt": "Run the code to see a mean built from a loop and a median built from a sorted list. The playground deliberately avoids imports.",
+              "language": "python",
+              "starterPython": "values = [12, 5, 8, 7, 20]\n\ntotal = 0\nfor value in values:\n    total = total + value\nmean = total / len(values)\n\nordered = sorted(values)\nmiddle = len(ordered) // 2\nif len(ordered) % 2 == 1:\n    median = ordered[middle]\nelse:\n    median = (ordered[middle - 1] + ordered[middle]) / 2\n\nprint('Count:', len(values))\nprint('Mean:', round(mean, 2))\nprint('Median:', round(median, 2))\nprint('Min:', min(values))\nprint('Max:', max(values))",
+              "task": "Remove the final 20 so the list has four values, rerun, and explain which two values form the median.",
+              "hints": [
+                "The else branch runs when the list length is even.",
+                "For four sorted values, the middle positions are 1 and 2."
+              ],
+              "expectedOutput": "Mean: 10.4",
+              "editorRows": 16,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "da-l3-b5",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "The mean is always the most typical value.", "correction": "A single extreme value can pull the mean away from most of the data." },
+                { "claim": "The median can be found without sorting.", "correction": "The median is defined by position in an ordered list, so sorting is the natural step." },
+                { "claim": "Minimum and maximum describe the average.", "correction": "They describe the extremes; they say nothing about the values in between." }
+              ]
+            },
+            {
+              "id": "da-l3-b6",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "da-l3-q1",
+                  "question": "For sorted values [5, 7, 8, 12], what does the playground print as the median?",
+                  "options": ["7", "7.5", "8", "8.0"],
+                  "correctIndex": 1,
+                  "explanation": "There are four values, so the median is the mean of the two middle values: (7 + 8) / 2 = 7.5.",
+                  "hints": [
+                    "An even-length list has two middle positions.",
+                    "Positions 1 and 2 hold 7 and 8."
+                  ],
+                  "misconceptions": {
+                    "0": "7 is one middle value but the even-length rule requires their mean.",
+                    "2": "8 is the other middle value, not the mean of the pair.",
+                    "3": "8.0 is the mean of the unsorted values, not the median."
+                  },
+                  "assesses": ["da-l3-obj1", "da-l3-obj2", "da-l3-obj3"],
+                  "secondTier": "Why does adding a very large value change the mean more than the median?",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "id": "da-l3-b7",
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "Explain when you would report the median instead of the mean, using a value you computed in this lesson as evidence.",
+              "assesses": ["da-l3-obj1", "da-l3-obj2", "da-l3-obj3"],
+              "criteria": [
+                "Explains that the mean uses every value and is sensitive to outliers.",
+                "Explains that the median uses sorted position and is more robust to extreme values.",
+                "Refers to a computed value such as the original mean of 10.4 or the median of 8."
+              ],
+              "minWords": 60
+            },
+            {
+              "id": "da-l3-b8",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Mean is total divided by count.",
+                "Median comes from sorted position and averages two middles when the count is even.",
+                "Minimum and maximum give the range endpoints, not the typical value."
+              ],
+              "nextSteps": [
+                "Continue to da-l4: group and summarise.",
+                "Try both mean and median on a column with one extreme value."
+              ]
+            },
+            {
+              "id": "da-l3-b9",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["da-l3-obj1"], "evidenceType": "knowledge", "note": "Distinguished mean, median and extremes." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["da-l3-obj2", "da-l3-obj3"], "evidenceType": "simulated", "note": "Computed all four measures from in-memory values without imports." }
+              ]
+            },
+            {
+              "id": "da-l3-b10",
+              "type": "references",
+              "heading": "Sources and further reading",
+              "items": [
+                { "id": "EXT-PYTHON-TUTORIAL", "title": "The Python Tutorial (Python 3.15 documentation)", "publisher": "Python Software Foundation", "url": "https://docs.python.org/3/tutorial/index.html", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Built-in functions and control flow used for the hand-written statistics." },
+                { "id": "EXT-PANDAS-GETTING-STARTED", "title": "pandas Getting started", "publisher": "pandas / NumFOCUS", "url": "https://pandas.pydata.org/docs/getting_started/index.html", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Further reading only: library summary statistics beyond this teaching subset." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Mean as sum divided by count", "Median as an order statistic"],
+            "educationalModels": ["Complete numeric column with no missing values", "Manual computation without external libraries"],
+            "illustrativeData": ["The five unit counts are teaching data."],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "da-m4",
+      "title": "Module 4 - Group and summarise",
+      "description": "Accumulate category totals in a dictionary and check that the groups reconcile.",
+      "lessons": [
+        {
+          "id": "da-l4",
+          "title": "Group and summarise",
+          "type": "lesson",
+          "minutes": 25,
+          "subtitle": "From rows to category totals",
+          "prerequisites": ["da-l3 Descriptive statistics."],
+          "outcomes": [
+            "Explain why grouping turns individual records into category totals.",
+            "Build a dictionary accumulator for totals by region.",
+            "Reconcile group totals with the sum of the original values."
+          ],
+          "objectives": [
+            { "id": "da-l4-obj1", "statement": "Explain why grouping turns individual records into category totals.", "kind": "know" },
+            { "id": "da-l4-obj2", "statement": "Build a dictionary accumulator that adds values to a category key.", "kind": "do" },
+            { "id": "da-l4-obj3", "statement": "Reconcile group totals with the sum of the original values.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "da-l4-b1",
+              "type": "explanation",
+              "heading": "Accumulate against a key",
+              "paragraphs": [
+                "Grouping answers questions of the form 'how much for each category?' Instead of reading every row one by one, you accumulate a total against a key such as region.",
+                "A dictionary is a natural accumulator: check whether the key exists, start it at zero if not, then add the row value. Real CSV tools do the same job with a group-by operation, but the teaching subset uses in-memory rows.",
+                "Always reconcile: add the group totals and compare with the sum of the original values. If they differ, a row was missed or counted twice."
+              ],
+              "keyPoints": [
+                "A group key chooses the category being compared.",
+                "The accumulator pattern is: initialise once, then add each row.",
+                "Reconciliation catches missed or double-counted rows."
+              ],
+              "note": "The playground uses a teaching subset with no imports and no file access."
+            },
+            {
+              "id": "da-l4-b2",
+              "type": "terminology",
+              "heading": "Grouping vocabulary",
+              "terms": [
+                { "term": "Group", "symbol": "-", "unit": "-", "meaning": "A set of rows sharing the same category value." },
+                { "term": "Key", "symbol": "-", "unit": "-", "meaning": "The category value used to place a row in a group." },
+                { "term": "Accumulator", "symbol": "-", "unit": "-", "meaning": "A running total updated once per row." },
+                { "term": "Reconciliation", "symbol": "-", "unit": "-", "meaning": "A check that group totals add up to the original total." },
+                { "term": "Category", "symbol": "-", "unit": "-", "meaning": "A field used to split rows, such as region." }
+              ]
+            },
+            {
+              "id": "da-l4-b3",
+              "type": "workedExample",
+              "heading": "Group four sales rows by region",
+              "given": [
+                { "label": "Rows", "value": "North 12, South 5, North 8, East 7" },
+                { "label": "Key", "value": "region" }
+              ],
+              "unknown": "The regional totals and the grand total.",
+              "method": [
+                "Start North at 0, then add 12 and 8 to reach 20.",
+                "South receives 5; East receives 7.",
+                "Add the group totals: 20 + 5 + 7 = 32."
+              ],
+              "result": "20, 5 and 7 units in three groups, grand total 32",
+              "unitCheck": "The grand total equals the sum of the original four unit values.",
+              "assumptions": ["Every row has a region and an integer units value."],
+              "limitations": ["A missing region would need its own rule before grouping."]
+            },
+            {
+              "id": "da-l4-b4",
+              "type": "codePlayground",
+              "heading": "Build and reconcile groups",
+              "prompt": "Run the code to build regional totals from the embedded rows and reconcile them with a grand total.",
+              "language": "python",
+              "starterPython": "rows = [{'product': 'Pen', 'region': 'North', 'units': 12}, {'product': 'Notebook', 'region': 'South', 'units': 5}, {'product': 'Pen', 'region': 'North', 'units': 8}, {'product': 'Folder', 'region': 'East', 'units': 7}]\n\ntotals = {}\nfor row in rows:\n    region = row['region']\n    if region in totals:\n        totals[region] = totals[region] + row['units']\n    else:\n        totals[region] = row['units']\n\ngrand_total = 0\nfor region in totals:\n    print(region, totals[region])\n    grand_total = grand_total + totals[region]\n\nprint('Groups:', len(totals))\nprint('Total units:', grand_total)",
+              "task": "Add a Pen sale in East with 3 units, rerun, and confirm that the grand total becomes 35.",
+              "hints": [
+                "Append a dictionary with product, region and units keys.",
+                "The accumulator only creates a new key when the region is not already present."
+              ],
+              "expectedOutput": "Total units: 32",
+              "editorRows": 16,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "da-l4-b5",
+              "type": "table",
+              "heading": "Grouped result",
+              "caption": "Totals produced by the grouping code.",
+              "columns": ["Region", "Rows summed", "Units"],
+              "rows": [
+                ["North", "2", "20"],
+                ["South", "1", "5"],
+                ["East", "1", "7"],
+                ["All", "4", "32"]
+              ],
+              "source": "Computed from the lesson rows.",
+              "illustrative": true
+            },
+            {
+              "id": "da-l4-b6",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "Grouping changes the original rows.", "correction": "Grouping produces a summary. The original rows remain available for inspection." },
+                { "claim": "A dictionary key must be a number.", "correction": "Region names are strings and work well as keys." },
+                { "claim": "The grand total is optional once the groups look reasonable.", "correction": "Reconciliation is the check that no row was lost or counted twice." }
+              ]
+            },
+            {
+              "id": "da-l4-b7",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "da-l4-q1",
+                  "question": "After grouping, North is 20, South is 5 and East is 7. What should the reconciliation check report?",
+                  "options": ["3 groups and 20 units", "3 groups and 32 units", "4 groups and 32 units", "1 group and 32 units"],
+                  "correctIndex": 1,
+                  "explanation": "There are three region keys, and 20 + 5 + 7 = 32 units in total.",
+                  "hints": [
+                    "Count the distinct region keys.",
+                    "Add the three group totals rather than reading one of them."
+                  ],
+                  "misconceptions": {
+                    "0": "20 is the North total, not the sum of all groups.",
+                    "2": "There are four source rows but only three region keys.",
+                    "3": "The groups remain separate; they are not merged into one key."
+                  },
+                  "assesses": ["da-l4-obj1", "da-l4-obj2", "da-l4-obj3"],
+                  "secondTier": "How would you notice that one row had been added to two groups?",
+                  "cognitiveLevel": "analysis"
+                }
+              ]
+            },
+            {
+              "id": "da-l4-b8",
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "Explain how the accumulator in this lesson works and why the grand total is part of the result, not an optional extra.",
+              "assesses": ["da-l4-obj1", "da-l4-obj2", "da-l4-obj3"],
+              "criteria": [
+                "Describes the initialise-if-missing step for a new region key.",
+                "Describes adding each row's units to the matching key.",
+                "Explains that the sum of groups should equal the sum of source rows.",
+                "States that a mismatch signals a lost or double-counted row."
+              ],
+              "minWords": 60
+            },
+            {
+              "id": "da-l4-b9",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Grouping reduces rows to totals by a chosen key.",
+                "Initialise a new key once, then add every matching row.",
+                "Reconcile group totals with the original sum."
+              ],
+              "nextSteps": [
+                "Continue to da-l5: charts that communicate.",
+                "Group a small table you know by a category of your choice."
+              ]
+            },
+            {
+              "id": "da-l4-b10",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["da-l4-obj1"], "evidenceType": "knowledge", "note": "Explained how a group key converts records into category totals." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["da-l4-obj2", "da-l4-obj3"], "evidenceType": "simulated", "note": "Built a dictionary accumulator and reconciled its totals in the playground." }
+              ]
+            },
+            {
+              "id": "da-l4-b11",
+              "type": "references",
+              "heading": "Sources and further reading",
+              "items": [
+                { "id": "EXT-PYTHON-TUTORIAL", "title": "The Python Tutorial (Python 3.15 documentation)", "publisher": "Python Software Foundation", "url": "https://docs.python.org/3/tutorial/index.html", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Dictionaries and loops used to accumulate grouped totals." },
+                { "id": "EXT-PANDAS-GETTING-STARTED", "title": "pandas Getting started", "publisher": "pandas / NumFOCUS", "url": "https://pandas.pydata.org/docs/getting_started/index.html", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Further reading only: group-by operations in a full data library." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Grouping as key-based accumulation", "Reconciliation as a consistency check"],
+            "educationalModels": ["Dictionary accumulator over in-memory rows", "Region as the grouping key"],
+            "illustrativeData": ["The four sales rows and their totals are teaching data."],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "da-m5",
+      "title": "Module 5 - Charts that communicate",
+      "description": "Turn grouped totals into a labelled ASCII bar chart and reason about scale.",
+      "lessons": [
+        {
+          "id": "da-l5",
+          "title": "Charts that communicate",
+          "type": "lesson",
+          "minutes": 20,
+          "subtitle": "ASCII bar charts and honest scales",
+          "prerequisites": ["da-l4 Group and summarise."],
+          "outcomes": [
+            "Choose a bar chart for comparing categories and label it clearly.",
+            "Print an ASCII bar chart using string repetition.",
+            "Explain how scale and labels change the message of a chart."
+          ],
+          "objectives": [
+            { "id": "da-l5-obj1", "statement": "Choose a bar chart for comparing categories and label it clearly.", "kind": "know" },
+            { "id": "da-l5-obj2", "statement": "Print an ASCII bar chart using string repetition.", "kind": "do" },
+            { "id": "da-l5-obj3", "statement": "Explain how scale and labels change the message of a chart.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "da-l5-b1",
+              "type": "explanation",
+              "heading": "Length encodes magnitude",
+              "paragraphs": [
+                "A chart should make a comparison easier. A bar chart does that by mapping a number to a length, with a label on every bar.",
+                "This playground prints text, so a bar is made from repeated hash characters with '#' * count. The same scaling rule applies in a graphical chart: choose how many units one mark represents and say so.",
+                "A scaled bar chart is not misleading when the scale is stated. It becomes misleading when labels are missing or the scale changes between categories."
+              ],
+              "keyPoints": [
+                "Bar length should be proportional to the value.",
+                "String repetition gives a text bar when no graphics library is available.",
+                "State the scale and label every category."
+              ],
+              "note": "The playground uses a teaching subset with no imports; bars are text, not SVG output."
+            },
+            {
+              "id": "da-l5-b2",
+              "type": "terminology",
+              "heading": "Chart vocabulary",
+              "terms": [
+                { "term": "Bar chart", "symbol": "-", "unit": "-", "meaning": "A chart that compares categories using bar lengths." },
+                { "term": "Category", "symbol": "-", "unit": "-", "meaning": "A named group such as a region." },
+                { "term": "Magnitude", "symbol": "-", "unit": "units", "meaning": "The size of the value represented by a bar." },
+                { "term": "Scale", "symbol": "-", "unit": "units per mark", "meaning": "How many data units one printed mark represents." },
+                { "term": "Label", "symbol": "-", "unit": "-", "meaning": "Text that names a bar or states the scale." }
+              ]
+            },
+            {
+              "id": "da-l5-b3",
+              "type": "workedExample",
+              "heading": "Scale two regional totals",
+              "given": [
+                { "label": "North total", "value": "20 units" },
+                { "label": "South total", "value": "5 units" },
+                { "label": "Scale", "value": "1 mark per 5 units" }
+              ],
+              "unknown": "The number of marks in each bar.",
+              "method": [
+                "North: 20 // 5 = 4 marks.",
+                "South: 5 // 5 = 1 mark.",
+                "Both bars use the same divisor, so their lengths remain comparable."
+              ],
+              "result": "4 marks for North and 1 mark for South",
+              "unitCheck": "Marks are counts of characters; the printed label states the units per mark.",
+              "assumptions": ["The scale divides both values without loss in this small example."],
+              "limitations": ["Rounding to whole marks can hide small differences between categories."]
+            },
+            {
+              "id": "da-l5-b4",
+              "type": "codePlayground",
+              "heading": "Print an ASCII bar chart",
+              "prompt": "Run the code to print one bar per region. Each hash character represents two units, and the printed header states that scale.",
+              "language": "python",
+              "starterPython": "totals = {'North': 20, 'South': 5, 'East': 7, 'West': 12}\nscale = 2\n\nprint('Units by region (1 # =', scale, 'units)')\nfor region in totals:\n    count = totals[region]\n    bar = '#' * (count // scale)\n    print(region + ':', bar, count)\n\nprint('Largest by units:', max(totals.values()))",
+              "task": "Change scale to 1, rerun, and explain why every bar doubles in length.",
+              "hints": [
+                "The number of marks is the value divided by scale.",
+                "Halving the units per mark doubles the mark count for the same value."
+              ],
+              "expectedOutput": "1 # = 2 units",
+              "editorRows": 14,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "da-l5-b5",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "A chart with no scale label is still clear because the bars look different.", "correction": "Without a scale the reader cannot tell what a mark means or whether two charts are comparable." },
+                { "claim": "Changing the scale between bars makes the largest bar easier to see.", "correction": "It makes the comparison invalid because equal lengths no longer mean equal values." },
+                { "claim": "A bar chart is the best choice for every dataset.", "correction": "It suits category comparisons; trends over time or relationships between two numbers need other views." }
+              ]
+            },
+            {
+              "id": "da-l5-b6",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "da-l5-q1",
+                  "question": "With scale set to 2 units per mark, a region with 12 units produces which bar?",
+                  "options": ["'#' * 2", "'#' * 6", "'#' * 12", "'#' * 24"],
+                  "correctIndex": 1,
+                  "explanation": "12 // 2 gives 6 marks, so the expression is '#' * 6.",
+                  "hints": [
+                    "Divide the value by the units per mark.",
+                    "Integer division gives the number of whole marks."
+                  ],
+                  "misconceptions": {
+                    "0": "2 is the units per mark, not the number of marks.",
+                    "2": "That would be the bar for a scale of one unit per mark.",
+                    "3": "That would multiply rather than divide by the scale."
+                  },
+                  "assesses": ["da-l5-obj1", "da-l5-obj2", "da-l5-obj3"],
+                  "secondTier": "Why must the same scale be used for every bar in one chart?",
+                  "cognitiveLevel": "application"
+                }
+              ]
+            },
+            {
+              "id": "da-l5-b7",
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "Describe what changes in the printed chart when the scale moves from two units per mark to one, and explain which information must stay labelled.",
+              "assesses": ["da-l5-obj1", "da-l5-obj2", "da-l5-obj3"],
+              "criteria": [
+                "States that each bar doubles in character count.",
+                "States that the underlying values do not change.",
+                "Identifies the scale statement and the category labels as required information.",
+                "Explains that comparisons stay valid only when one scale applies to every bar."
+              ],
+              "minWords": 60
+            },
+            {
+              "id": "da-l5-b8",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "Bar length should represent the value on a stated scale.",
+                "'#' * count prints an ASCII bar in the teaching subset.",
+                "Labels and a consistent scale keep the chart honest."
+              ],
+              "nextSteps": [
+                "Continue to da-l6: capstone sales insight brief.",
+                "Redraw one chart with a different scale and compare the message."
+              ]
+            },
+            {
+              "id": "da-l5-b9",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["da-l5-obj1", "da-l5-obj3"], "evidenceType": "knowledge", "note": "Justified the bar chart choice and explained the role of labels and scale." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["da-l5-obj2"], "evidenceType": "simulated", "note": "Printed a scaled ASCII bar chart with string repetition." }
+              ]
+            },
+            {
+              "id": "da-l5-b10",
+              "type": "references",
+              "heading": "Sources and further reading",
+              "items": [
+                { "id": "EXT-PYTHON-TUTORIAL", "title": "The Python Tutorial (Python 3.15 documentation)", "publisher": "Python Software Foundation", "url": "https://docs.python.org/3/tutorial/index.html", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Strings, loops and dictionaries used to print the bars." },
+                { "id": "EXT-PANDAS-GETTING-STARTED", "title": "pandas Getting started", "publisher": "pandas / NumFOCUS", "url": "https://pandas.pydata.org/docs/getting_started/index.html", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Further reading only: plotting workflows in a full data library." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["Bar length encodes magnitude", "A stated scale is required for comparison"],
+            "educationalModels": ["Text bars built with string repetition", "One scale applied to every category"],
+            "illustrativeData": ["The regional totals are teaching data."],
+            "manufacturerData": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "da-m6",
+      "title": "Module 6 - Capstone sales insight brief",
+      "description": "Combine inspecting, cleaning, grouping, summarising and charting into one evidence-backed brief.",
+      "lessons": [
+        {
+          "id": "da-l6",
+          "title": "Capstone - sales insight brief with evidence",
+          "type": "lesson",
+          "minutes": 30,
+          "subtitle": "From rows to a defended conclusion",
+          "prerequisites": ["da-l1 through da-l5."],
+          "outcomes": [
+            "Combine cleaning, grouping, summarising and charting in one analysis.",
+            "State an insight supported by a computed number.",
+            "State a limitation and the extra data that would improve the brief."
+          ],
+          "objectives": [
+            { "id": "da-l6-obj1", "statement": "Combine cleaning, grouping, summarising and charting steps into one short analysis.", "kind": "do" },
+            { "id": "da-l6-obj2", "statement": "State an insight and support it with a number from the computed results.", "kind": "do" },
+            { "id": "da-l6-obj3", "statement": "Explain a limitation of the analysis and what extra data would improve it.", "kind": "do" }
+          ],
+          "blocks": [
+            {
+              "id": "da-l6-b1",
+              "type": "explanation",
+              "heading": "The brief is the product",
+              "paragraphs": [
+                "A capstone turns separate techniques into one answer: ask a question, clean the rows, group them, chart the totals, then write a brief. The brief is the product, not the code.",
+                "Real CSV work would read a file; this teaching subset uses embedded rows and no imports. The arithmetic and the reasoning are the same.",
+                "An insight must point to a computed number, and a limitation must say what the data cannot support. Both belong in the brief."
+              ],
+              "keyPoints": [
+                "Follow the chain: question, clean, group, chart, brief.",
+                "Cite a number that the code actually printed.",
+                "Name a limitation instead of overstating the result."
+              ],
+              "note": "The playground uses a teaching subset: no imports, no csv module and no file access."
+            },
+            {
+              "id": "da-l6-b2",
+              "type": "terminology",
+              "heading": "Brief vocabulary",
+              "terms": [
+                { "term": "Insight", "symbol": "-", "unit": "-", "meaning": "A useful conclusion drawn from the computed results." },
+                { "term": "Evidence", "symbol": "-", "unit": "-", "meaning": "The computed number that supports the insight." },
+                { "term": "Limitation", "symbol": "-", "unit": "-", "meaning": "A constraint that stops the data from supporting a stronger claim." },
+                { "term": "Metric", "symbol": "-", "unit": "-", "meaning": "A measured quantity such as revenue or units sold." },
+                { "term": "Brief", "symbol": "-", "unit": "-", "meaning": "A short written report for a reader who did not run the code." }
+              ]
+            },
+            {
+              "id": "da-l6-b3",
+              "type": "workedExample",
+              "heading": "Turn grouped totals into an insight",
+              "given": [
+                { "label": "Regional units", "value": "North 20, South 5, East 7, West 12" },
+                { "label": "Question", "value": "Which region leads by units?" }
+              ],
+              "unknown": "A comparative insight with evidence.",
+              "method": [
+                "Compare the largest total, 20 for North, with the next largest, 12 for West.",
+                "Compute the gap: 20 - 12 = 8 units over the runner-up.",
+                "State the gap and note that the data has no cost or customer information."
+              ],
+              "result": "North leads the next region by 8 units",
+              "unitCheck": "The gap is measured in the same units as the totals.",
+              "assumptions": ["Every row is complete and represents one sale."],
+              "limitations": ["Units alone do not reveal profit or customer satisfaction."]
+            },
+            {
+              "id": "da-l6-b4",
+              "type": "codePlayground",
+              "heading": "Run the full analysis",
+              "prompt": "Run the code. It computes revenue, groups units by region and prints a scaled ASCII chart from the same embedded rows.",
+              "language": "python",
+              "starterPython": "rows = [{'product': 'Pen', 'region': 'North', 'units': 12, 'price': 2}, {'product': 'Notebook', 'region': 'South', 'units': 5, 'price': 4}, {'product': 'Pen', 'region': 'North', 'units': 8, 'price': 2}, {'product': 'Folder', 'region': 'East', 'units': 7, 'price': 3}, {'product': 'Pen', 'region': 'West', 'units': 12, 'price': 2}]\n\ndef revenue(row):\n    return row['units'] * row['price']\n\ndef total_by_region(data):\n    totals = {}\n    for row in data:\n        region = row['region']\n        if region in totals:\n            totals[region] = totals[region] + row['units']\n        else:\n            totals[region] = row['units']\n    return totals\n\nregion_totals = total_by_region(rows)\nsales = 0\nfor row in rows:\n    sales = sales + revenue(row)\n\nprint('Revenue:', sales)\nprint('Units by region (1 # = 4 units)')\nfor region in region_totals:\n    bar = '#' * (region_totals[region] // 4)\n    print(region + ':', bar, region_totals[region])",
+              "task": "Add one row for a new region, rerun, then write a one-sentence insight that cites the printed revenue or a regional total.",
+              "hints": [
+                "Keep the four keys used by the other rows so revenue can be computed.",
+                "Your insight should name a number that appears in the console output."
+              ],
+              "expectedOutput": "Revenue: 105",
+              "editorRows": 22,
+              "showPreview": false,
+              "showConsole": true
+            },
+            {
+              "id": "da-l6-b5",
+              "type": "misconceptions",
+              "heading": "Common misconceptions",
+              "items": [
+                { "claim": "The insight can be written before running the analysis.", "correction": "Write it from the computed output, otherwise the brief is a guess." },
+                { "claim": "One metric proves why something happened.", "correction": "A metric shows what happened; explaining why needs further data or a stated assumption." },
+                { "claim": "A brief does not need a limitation when the numbers are correct.", "correction": "Correct numbers can still be incomplete, so the limits of the data belong in the brief." }
+              ]
+            },
+            {
+              "id": "da-l6-b6",
+              "type": "questionSet",
+              "heading": "Check your understanding",
+              "questions": [
+                {
+                  "id": "da-l6-q1",
+                  "question": "The capstone prints revenue 105 and regional units North 20, South 5, East 7, West 12. Which brief line is best supported?",
+                  "options": [
+                        "Customers prefer Pen because it appears three times.",
+                        "North has the highest unit total among the four regions at 20 units.",
+                        "The business will grow next quarter because revenue is 105.",
+                        "East is the least profitable region because its total is 7 units."
+                  ],
+                  "correctIndex": 1,
+                  "explanation": "The computed totals directly support the claim that North leads by units. The other lines infer preference, future growth or profit without evidence in the data.",
+                  "hints": [
+                    "Choose the claim that uses only a printed number.",
+                    "Ask whether the data contains customers, forecasts or costs."
+                  ],
+                  "misconceptions": {
+                    "0": "Counting appearances does not measure customer preference.",
+                    "2": "A single revenue figure is not a forecast.",
+                    "3": "Units are not profit; cost data is missing."
+                  },
+                  "assesses": ["da-l6-obj1", "da-l6-obj2", "da-l6-obj3"],
+                  "secondTier": "What extra field would be needed to support a claim about profitability?",
+                  "cognitiveLevel": "engineering-judgement"
+                }
+              ]
+            },
+            {
+              "id": "da-l6-b7",
+              "type": "openResponse",
+              "heading": "Reasoning task",
+              "prompt": "Write a three-sentence insight brief for this sales data. Cite one computed number and state one limitation.",
+              "assesses": ["da-l6-obj1", "da-l6-obj2", "da-l6-obj3"],
+              "criteria": [
+                "States a clear insight about the sales rows.",
+                "Cites a number that the code printed, such as revenue 105 or North unit total 20.",
+                "States a limitation such as missing costs, dates or customer information.",
+                "Suggests one additional field that would improve the brief."
+              ],
+              "minWords": 60
+            },
+            {
+              "id": "da-l6-b8",
+              "type": "summary",
+              "heading": "Summary",
+              "points": [
+                "The analysis chain ends in a brief, not just a console dump.",
+                "Every insight needs a computed number as evidence.",
+                "A limitation keeps the conclusion within what the data supports."
+              ],
+              "nextSteps": [
+                "Revisit da-l2 and add a cleaning rule for a missing value before repeating the capstone.",
+                "Try the same brief with a dataset you know and state its limitation."
+              ]
+            },
+            {
+              "id": "da-l6-b9",
+              "type": "competencyEvidence",
+              "heading": "Competency evidence",
+              "items": [
+                { "competencyId": "CS-GENERAL", "objectiveIds": ["da-l6-obj2", "da-l6-obj3"], "evidenceType": "knowledge", "note": "Wrote an insight tied to printed evidence and identified a data limitation." },
+                { "competencyId": "CS-PRACTICE", "objectiveIds": ["da-l6-obj1"], "evidenceType": "simulated", "note": "Combined cleaning, grouping, revenue and charting in one in-memory analysis." }
+              ]
+            },
+            {
+              "id": "da-l6-b10",
+              "type": "references",
+              "heading": "Sources and further reading",
+              "items": [
+                { "id": "EXT-PYTHON-TUTORIAL", "title": "The Python Tutorial (Python 3.15 documentation)", "publisher": "Python Software Foundation", "url": "https://docs.python.org/3/tutorial/index.html", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Functions, dictionaries and loops used across the capstone analysis." },
+                { "id": "EXT-PANDAS-GETTING-STARTED", "title": "pandas Getting started", "publisher": "pandas / NumFOCUS", "url": "https://pandas.pydata.org/docs/getting_started/index.html", "access": "open", "verified": "retrieved", "sourceType": "technical-reference", "supports": "Further reading only: full DataFrame workflows for larger analyses." }
+              ]
+            }
+          ],
+          "integrity": {
+            "establishedPrinciples": ["A conclusion must be supported by computed evidence", "Limitations bound the claims a dataset can support"],
+            "educationalModels": ["End-to-end pipeline over embedded rows", "Brief with evidence and limitation"],
+            "illustrativeData": ["The five capstone sales rows are teaching data."],
+            "manufacturerData": []
+          }
+        }
+      ]
+    }
+  ]
+}

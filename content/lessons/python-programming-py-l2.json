@@ -1,0 +1,297 @@
+{
+  "id": "python-programming-py-l2",
+  "courseId": "python-programming",
+  "moduleId": "py-m2",
+  "title": "Decisions",
+  "subtitle": "if, elif and else in a grade classifier",
+  "estimatedMinutes": 20,
+  "prerequisites": [
+    "py-l1 Print, variables and types"
+  ],
+  "objectives": [
+    {
+      "id": "py-l2-obj1",
+      "statement": "Write a comparison such as score >= 60 and state when it is true.",
+      "kind": "know"
+    },
+    {
+      "id": "py-l2-obj2",
+      "statement": "Classify a score with if, elif and else branches.",
+      "kind": "do"
+    },
+    {
+      "id": "py-l2-obj3",
+      "statement": "Predict which branch runs for a specified score.",
+      "kind": "do"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "explanation",
+      "heading": "Choose one path",
+      "paragraphs": [
+        "A comparison asks a question that has a true or false answer: score >= 60 is true when the stored score is 60 or more. An if statement runs its indented block only when that answer is true.",
+        "elif adds another question, tried only when earlier questions were false. else catches every remaining case. Because questions are tried from top to bottom, the order matters: put the most specific condition first.",
+        "Use the classifier as a small decision table. Change the score, run the program, and check which single branch assigned the grade."
+      ],
+      "keyPoints": [
+        "A comparison produces True or False.",
+        "Only the first true branch runs.",
+        "else runs when no earlier condition was true."
+      ],
+      "id": "python-programming-py-l2-b01"
+    },
+    {
+      "type": "terminology",
+      "heading": "Small vocabulary",
+      "terms": [
+        {
+          "term": "Condition",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An expression that is either True or False."
+        },
+        {
+          "term": "Comparison",
+          "symbol": ">=",
+          "unit": "-",
+          "meaning": "An operator such as >= that tests an order or equality."
+        },
+        {
+          "term": "elif",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "An extra question tried after earlier conditions fail."
+        },
+        {
+          "term": "else",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The block used when no condition matched."
+        },
+        {
+          "term": "Indentation",
+          "symbol": "-",
+          "unit": "-",
+          "meaning": "The spaces that show which statements belong to a block."
+        }
+      ],
+      "id": "python-programming-py-l2-b02"
+    },
+    {
+      "type": "workedExample",
+      "heading": "Classify a score of 72",
+      "given": [
+        {
+          "label": "Score",
+          "value": "72"
+        },
+        {
+          "label": "Distinction threshold",
+          "value": "90"
+        },
+        {
+          "label": "Pass threshold",
+          "value": "60"
+        }
+      ],
+      "unknown": "The grade assigned to the score",
+      "method": [
+        "Test score >= 90: 72 >= 90 is False.",
+        "Test score >= 60: 72 >= 60 is True, so the Pass branch runs.",
+        "The remaining branches are skipped and the grade is printed once."
+      ],
+      "result": "Score 72: Pass, from 1 matching branch",
+      "unitCheck": "The score is a number and the thresholds are numbers, so the comparisons are meaningful.",
+      "assumptions": [
+        "Branches are written from the highest threshold to the lowest."
+      ],
+      "limitations": [
+        "Boundary rules such as whether 60 is a Pass are teaching choices, not an external standard."
+      ],
+      "id": "python-programming-py-l2-b03"
+    },
+    {
+      "type": "codePlayground",
+      "heading": "Grade classifier",
+      "prompt": "Run the classifier, then try boundary scores such as 40, 60 and 90.",
+      "language": "python",
+      "starterPython": "score = 72\n\nif score >= 90:\n    grade = 'Distinction'\nelif score >= 60:\n    grade = 'Pass'\nelif score >= 40:\n    grade = 'Borderline'\nelse:\n    grade = 'Fail'\n\nprint(f'Score {score}: {grade}')",
+      "task": "Add a second score variable and a second if/elif/else chain that prints another grade. Keep the first print line unchanged.",
+      "hints": [
+        "Indent the statements that belong to each branch with four spaces.",
+        "The chain is tried from top to bottom, so place larger thresholds first."
+      ],
+      "showPreview": false,
+      "showConsole": true,
+      "editorRows": 14,
+      "id": "python-programming-py-l2-b05"
+    },
+    {
+      "type": "misconceptions",
+      "heading": "Common misconceptions",
+      "items": [
+        {
+          "claim": "Every true branch runs in turn.",
+          "correction": "Python stops at the first true condition and skips the rest of the chain."
+        },
+        {
+          "claim": "else runs when the first condition is false, even if a later elif is true.",
+          "correction": "else runs only when every condition in the chain was false."
+        },
+        {
+          "claim": "Writing score = 60 in a condition tests for equality.",
+          "correction": "A single equals sign assigns. Testing equality uses ==."
+        }
+      ],
+      "id": "python-programming-py-l2-b04"
+    },
+    {
+      "type": "questionSet",
+      "heading": "Check your understanding",
+      "questions": [
+        {
+          "id": "py-l2-q1",
+          "question": "With the thresholds 90, 60 and 40, what is printed for a score of 59?",
+          "options": [
+            "Score 59: Borderline",
+            "Score 59: Pass",
+            "Score 59: Fail",
+            "Both Borderline and Fail, because both tests are false"
+          ],
+          "correctIndex": 0,
+          "explanation": "The 90 and 60 tests are false, the 40 test is true, so the Borderline branch runs and the chain stops.",
+          "hints": [
+            "Test the conditions in the order they appear.",
+            "Find the first threshold that the score reaches."
+          ],
+          "misconceptions": {
+            "1": "59 does not reach 60, so this cannot be a Pass.",
+            "2": "59 reaches 40, so else is skipped.",
+            "3": "Only one branch runs; a false earlier test does not force else."
+          },
+          "assesses": [
+            "py-l2-obj1",
+            "py-l2-obj2",
+            "py-l2-obj3"
+          ],
+          "secondTier": "Explain why moving the 40 test above the 60 test would give the wrong grade for 72.",
+          "cognitiveLevel": "analysis"
+        }
+      ],
+      "id": "python-programming-py-l2-b06"
+    },
+    {
+      "type": "openResponse",
+      "heading": "Explain the change",
+      "prompt": "Explain what would happen if the Pass threshold moved from 60 to 65, and list the scores between 40 and 70 whose grades would change.",
+      "assesses": [
+        "py-l2-obj1",
+        "py-l2-obj2",
+        "py-l2-obj3"
+      ],
+      "criteria": [
+        "States that scores from 60 to 64 move from Pass to Borderline.",
+        "Explains that the first true branch still determines the single grade.",
+        "Notes that scores below 60 and scores at or above 65 keep their original grades."
+      ],
+      "minWords": 50,
+      "id": "python-programming-py-l2-b07"
+    },
+    {
+      "type": "summary",
+      "heading": "Summary",
+      "points": [
+        "Comparisons answer true or false questions.",
+        "The first true branch wins and the rest are skipped.",
+        "else covers every case not matched earlier."
+      ],
+      "nextSteps": [
+        "Continue to Lesson 3, where statements run many times."
+      ],
+      "id": "python-programming-py-l2-b08"
+    },
+    {
+      "type": "competencyEvidence",
+      "heading": "Competency evidence",
+      "items": [
+        {
+          "competencyId": "CS-PRACTICE",
+          "objectiveIds": [
+            "py-l2-obj2",
+            "py-l2-obj3"
+          ],
+          "evidenceType": "simulated",
+          "note": "Ran a grade classifier at boundary scores and added a second chain."
+        },
+        {
+          "competencyId": "CS-GENERAL",
+          "objectiveIds": [
+            "py-l2-obj1"
+          ],
+          "evidenceType": "knowledge",
+          "note": "Explained how a comparison controls branch selection."
+        }
+      ],
+      "id": "python-programming-py-l2-b09"
+    },
+    {
+      "type": "references",
+      "heading": "Sources",
+      "items": [
+        {
+          "verified": "retrieved",
+          "title": "The Python Tutorial (Python 3.15 documentation)",
+          "url": "https://docs.python.org/3/tutorial/index.html",
+          "access": "open",
+          "sourceType": "technical-reference",
+          "supports": "Control flow section covering if, elif and else."
+        }
+      ],
+      "id": "python-programming-py-l2-b10"
+    }
+  ],
+  "references": [
+    {
+      "verified": "retrieved",
+      "title": "The Python Tutorial (Python 3.15 documentation)",
+      "url": "https://docs.python.org/3/tutorial/index.html",
+      "access": "open",
+      "sourceType": "technical-reference",
+      "supports": "Control flow section covering if, elif and else."
+    }
+  ],
+  "provenance": {
+    "origin": "authored",
+    "sourceLessonId": "py-l2",
+    "migratedAt": "2026-11-12",
+    "requiresReview": true,
+    "suppliedMaterials": [],
+    "externalSources": [],
+    "synthesis": [],
+    "verificationNotes": [],
+    "note": "Authored for the VECTOR programme from the Computer Science - Programming strand. Awaiting subject-matter review before release."
+  },
+  "review": {
+    "reviewer": "unreviewed",
+    "reviewDate": "2026-11-12",
+    "reviewVersion": "1.0.0",
+    "status": "unreviewed"
+  },
+  "integrity": {
+    "establishedPrinciples": [
+      "Boolean comparisons",
+      "Ordered conditional branching",
+      "Indentation defines block membership"
+    ],
+    "educationalModels": [
+      "A grade classifier with three thresholds",
+      "One grade assigned per run"
+    ],
+    "illustrativeData": [
+      "The thresholds 90, 60 and 40 are teaching values"
+    ],
+    "manufacturerData": [],
+    "engineeringRequirements": []
+  }
+}
