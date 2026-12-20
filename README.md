@@ -12,6 +12,8 @@ records locally in IndexedDB, and needs no server.
 ## What is in the programme
 
 Nine courses, ninety structured lesson documents, ninety-six learning activities, twenty-five
+
+> The Computer Science strand is live in Explore, with practice-first courses and in-platform code playgrounds.
 competencies and twelve pathway stages.
 
 | Course | Level | Strand | Lessons |
