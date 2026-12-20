@@ -743,9 +743,9 @@ function diagramSvg(diagram: JobPackDiagram): string {
       <circle cx="52" cy="454" r="26" fill="${ink}"/><text x="52" y="464" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">4</text>
       <circle cx="52" cy="580" r="26" fill="${ink}"/><text x="52" y="590" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">5</text>
       <circle cx="52" cy="706" r="26" fill="${ink}"/><text x="52" y="716" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">6</text>
-      <circle cx="120" cy="800" r="16" fill="#2e7d32"/><text x="185" y="810" text-anchor="middle" font-size="26" font-weight="700">Green ok</text>
-      <circle cx="300" cy="800" r="16" fill="${amber}"/><text x="375" y="810" text-anchor="middle" font-size="26" font-weight="700">Amber watch</text>
-      <circle cx="492" cy="800" r="16" fill="${red}"/><text x="552" y="810" text-anchor="middle" font-size="26" font-weight="700">Red act</text>
+      <circle data-legend-dot="green" cx="60" cy="800" r="16" fill="#2e7d32"/><text data-legend-label="green" x="88" y="810" font-size="26" font-weight="700">Green ok</text>
+      <circle data-legend-dot="amber" cx="240" cy="800" r="16" fill="${amber}"/><text data-legend-label="amber" x="268" y="810" font-size="26" font-weight="700">Amber watch</text>
+      <circle data-legend-dot="red" cx="468" cy="800" r="16" fill="${red}"/><text data-legend-label="red" x="496" y="810" font-size="26" font-weight="700">Red act</text>
       <circle cx="270" cy="122" r="8" fill="${ink}"/><circle cx="270" cy="156" r="8" fill="${ink}"/>
       <circle cx="270" cy="248" r="8" fill="${ink}"/><circle cx="270" cy="282" r="8" fill="${ink}"/>
       <circle cx="270" cy="374" r="8" fill="${red}"/><circle cx="270" cy="408" r="8" fill="${red}"/>

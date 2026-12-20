@@ -228,6 +228,13 @@ h3, .card-title { font-size: 17px !important; line-height: 1.35; font-weight: 70
   cursor: pointer;
   box-shadow: var(--field-shadow) !important;
   box-sizing: border-box;
+  /* Long labels wrap inside the card, never clip off a phone screen:
+     the legacy .btn rule sets white-space: nowrap, which made the
+     508px "Clear my checklist..." button overflow a 390px viewport. */
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: break-word;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -272,6 +279,26 @@ h3, .card-title { font-size: 17px !important; line-height: 1.35; font-weight: 70
 }
 .btn-quiet, a.btn-quiet { color: var(--field-ink-2) !important; border-color: var(--field-line) !important; }
 .icon-btn { min-width: 48px; min-height: 48px; }
+/* The clear/reset action spans its card so its long label wraps onto
+   two centred lines at 360-390px instead of running off-screen. */
+[data-job-reset] { width: 100%; }
+
+/* Search palette: centred with left/right + auto margins, never a
+   centring transform. The legacy rule centres with a translateX(-50%)
+   transform, but motion.css gives the palette a modal-enter animation
+   (fill both, ending at transform: none) which overrides it — the
+   palette then starts at left: 50% and its right half clips off a
+   phone (x=195, right edge 569 at 390px). Same failure the job
+   next-bar rule below already guards against. */
+.command-palette {
+  left: 12px; right: 12px; margin-inline: auto;
+  width: min(680px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  transform: none;
+}
+.command-input input { min-width: 0; }
+.command-result { box-sizing: border-box; max-width: 100%; }
 
 /* ------------------------------------------------------------------ Inputs */
 input[type="text"], input[type="date"], input[type="search"], input[type="number"],

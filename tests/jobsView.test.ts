@@ -461,6 +461,29 @@ describe("visual polish: next bar, anchors, locked, gate copy", () => {
     );
   });
 
+  it("phone overflow regressions: palette centred, long buttons wrap", () => {
+    const css = readFileSync("src/styles/field.css", "utf8");
+    // Search palette must centre without a transform: motion.css
+    // modal-enter (fill both, ends transform: none) overrides a
+    // translateX(-50%) centring transform and pushed the palette's
+    // right half off a 390px phone (x=195, right edge 569).
+    expect(css).toContain(".command-palette {");
+    expect(css).toContain("left: 12px; right: 12px; margin-inline: auto;");
+    expect(css).toContain("width: min(680px, calc(100vw - 24px));");
+    expect(css).toContain("max-width: calc(100vw - 24px);");
+    expect(css).toContain(".command-input input { min-width: 0; }");
+    // Long button labels wrap inside their card: legacy .btn nowrap
+    // made "Clear my checklist..." 508px wide at a 390px viewport.
+    expect(css).toContain("max-width: 100%;\n  white-space: normal;");
+    expect(css).toContain("[data-job-reset] { width: 100%; }");
+    // The reset button itself is present with its full label.
+    const container = document.createElement("div");
+    renderJobPack(container, jobPacks[0]!.id);
+    expect(container.querySelector("[data-job-reset]")?.textContent).toContain(
+      "Clear my checklist, readings and assessor entry for this job",
+    );
+  });
+
   it("phase tab labels are short and consistent on every job", () => {
     for (const pack of jobPacks) {
       const container = document.createElement("div");
@@ -688,6 +711,26 @@ describe("Jobs 4-9 diagrams: labels fit, terminals separate, fuses drawn", () =>
     for (const fuse of ["F1", "F4"]) {
       expect(svg.querySelectorAll(`[data-diagram-fuse="${fuse}"]`), fuse).toHaveLength(1);
     }
+  });
+
+  it("Job 8 legend dots never overlap their labels", () => {
+    const svg = diagramOf(7);
+    for (const name of ["green", "amber", "red"]) {
+      const dot = svg.querySelector(`[data-legend-dot="${name}"]`)!;
+      const label = svg.querySelector(`[data-legend-label="${name}"]`)!;
+      const dotRight = Number(dot.getAttribute("cx")) + Number(dot.getAttribute("r"));
+      // Left-anchored label starts clear of the dot with a real gap,
+      // and its estimated width stays inside the 640 viewBox and
+      // clear of the next legend dot.
+      expect(label.getAttribute("text-anchor")).toBeNull();
+      expect(Number(label.getAttribute("x")) - dotRight).toBeGreaterThanOrEqual(10);
+      const box = textBoxes(svg).find((b) => b.label === label.textContent)!;
+      expect(box.x1).toBeLessThanOrEqual(638);
+    }
+    const green = textBoxes(svg).find((b) => b.label === "Green ok")!;
+    const amber = textBoxes(svg).find((b) => b.label === "Amber watch")!;
+    expect(green.x1).toBeLessThan(240 - 16);
+    expect(amber.x1).toBeLessThan(468 - 16);
   });
 
   it("Job 9 capstone draws F1-F4, terminals and the scope limit", () => {
