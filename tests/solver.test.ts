@@ -122,4 +122,38 @@ describe("solver", () => {
     expect(res.ok).toBe(true);
     expect(res.nodeVoltages["n1"]).toBeCloseTo(-8, 6);
   });
+
+  it("ideal voltage source shorted by a wire is singular", () => {
+    const c = C(["n0", "n1"], [
+      { id: "vs", type: "voltageSource", label: "Vs", nodes: ["n1", "n0"], params: { voltage: 12 } },
+      { id: "wire", type: "wire", label: "w", nodes: ["n1", "n0"] },
+    ]);
+    const res = solveCircuit(c, { sourcesEnabled: true });
+    expect(res.ok).toBe(false);
+    expect(res.singular).toBe(true);
+  });
+
+  it("battery shorted by a wire still solves when it has internal resistance", () => {
+    // Not singular: the internal resistance limits the short-circuit
+    // current to V / rInt = 12 / 0.05 = 240 A and the terminal voltage
+    // collapses to 0.
+    const c = C(["n0", "n1"], [
+      { id: "bat", type: "battery", label: "bat", nodes: ["n1", "n0"], params: { voltage: 12, internalResistance: 0.05 } },
+      { id: "wire", type: "wire", label: "w", nodes: ["n1", "n0"] },
+    ]);
+    const res = solveCircuit(c, { sourcesEnabled: true });
+    expect(res.ok).toBe(true);
+    expect(res.nodeVoltages["n1"]).toBeCloseTo(0, 6);
+    expect(Math.abs(res.sourceCurrents["bat"])).toBeCloseTo(240, 3);
+  });
+
+  it("floating battery with a load but no ground reference is singular", () => {
+    const c = C(["n0", "n1", "n2"], [
+      { id: "bat", type: "battery", label: "bat", nodes: ["n1", "n2"], params: { voltage: 12, internalResistance: 0.05 } },
+      { id: "r", type: "resistor", label: "r", nodes: ["n1", "n2"], params: { resistance: 10 } },
+    ]);
+    const res = solveCircuit(c, { sourcesEnabled: true });
+    expect(res.ok).toBe(false);
+    expect(res.singular).toBe(true);
+  });
 });
