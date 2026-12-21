@@ -224,6 +224,27 @@ export function solveCircuit(circuit: RuntimeCircuit, opts: SolveOptions): Solve
     return idx;
   }
 
+  // An ideal voltage source whose terminals are the same supernode (a wire,
+  // closed switch or short directly across it, with no internal resistance
+  // in between) demands V = value across a 0 V short: contradictory for a
+  // non-zero source and current-indeterminate for a zero one. That is a
+  // singular circuit, not a solvable 0 V one — silently dropping the source
+  // would teach that a dead short across a battery does nothing.
+  // Likewise a real source in a subcircuit with no path to ground has no
+  // defined node voltages; reporting ok with every node at 0 V would show
+  // a live battery measuring 0 V. Passive floating nodes stay anchored at
+  // 0 V (above), but a floating source is singular. The resistance-meter
+  // test source is exempt from the floating rule: probing an isolated
+  // component must keep reporting open-circuit, not a solver failure.
+  const singularVSource = vsources.find((vs) => {
+    if (uf.find(vs.a) === uf.find(vs.b)) return true;
+    if (vs.id === "__testsource") return false;
+    return !anchored.has(uf.find(vs.a)) && !anchored.has(uf.find(vs.b));
+  });
+  if (singularVSource) {
+    return { ok: false, error: "Singular or unsolvable circuit", nodeVoltages: {}, sourceCurrents: {}, resistorCurrents: {}, totalNodes: n, singular: true };
+  }
+
   const floatingVSources = vsources.filter((vs) => nodeIndex(vs.a) < 0 && nodeIndex(vs.b) < 0);
   const solvableVSources = vsources.filter((vs) => nodeIndex(vs.a) >= 0 || nodeIndex(vs.b) >= 0);
   const m = solvableVSources.length;
