@@ -43,6 +43,7 @@ import {
   type SimulatorProgress,
 } from "../simulator/rig";
 import { prototypeWarning } from "./jobs";
+import { renderFreeLab } from "./lab";
 
 function esc(value: string): string {
   return value
@@ -186,6 +187,11 @@ function lanesHtml(progress: SimulatorProgress): string {
 function benchPickerHtml(progress: SimulatorProgress, activeId: BenchId | null): string {
   return `
   <nav class="sim-picker" aria-label="Simulator benches">
+    <a class="sim-picker-item sim-picker-free" href="#/simulator?bench=free-lab">
+      <span class="sim-picker-job">Full lab · connect on your own</span>
+      <strong>Free-connect bench</strong>
+      <span class="sim-picker-state">Place every wire yourself — panels, controller, batteries, fuse, lamps, inverter. Wrong wiring has real consequences.</span>
+    </a>
     ${BENCHES.map((bench) => {
       const p = benchProgress(progress, bench.id);
       return `<a class="sim-picker-item${bench.id === activeId ? " is-active" : ""}" href="#/simulator?bench=${bench.id}">
@@ -504,6 +510,7 @@ function probePoints(bench: Bench): string[] {
 }
 
 export function renderSimulator(container: HTMLElement, benchIdRaw = ""): void {
+  if (benchIdRaw === "free-lab") return renderFreeLab(container);
   const progress = loadSimulatorProgress();
   const bench = benchById(benchIdRaw);
   if (!bench) {
@@ -513,7 +520,7 @@ export function renderSimulator(container: HTMLElement, benchIdRaw = ""): void {
       <div class="page-header">
         <span class="eyebrow"><span class="eyebrow-part">Solar installer</span><span class="eyebrow-part">No-kit simulator</span></span>
         <h1>Try the job before you touch kit</h1>
-        <p class="page-sub">Jobs 1–3 and fault-finding on a virtual practice rig. Phone only, offline, landscape works best — instructions stay beside the rig.</p>
+        <p class="page-sub">Full free-connect lab plus Jobs 1–3 and fault-finding on a virtual practice rig. Phone only, offline, landscape works best — instructions stay beside the rig.</p>
       </div>
       ${prototypeWarning(true)}
       ${lanesHtml(progress)}

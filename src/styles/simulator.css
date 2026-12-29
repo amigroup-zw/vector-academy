@@ -223,3 +223,106 @@
 }
 
 .sim-bench-nav { margin: 0 0 8px; font-weight: 700; }
+
+/* Free-connect lab bench */
+.sim-picker-free { border-color: var(--field-primary); background: var(--field-primary-soft); }
+.lab-svg { width: 100%; height: auto; display: block; background: var(--field-surface-2); border: 1px solid var(--field-line); border-radius: var(--field-radius-sm); touch-action: manipulation; }
+.lab-box rect { fill: var(--field-surface); stroke: var(--field-line-strong); stroke-width: 2; }
+.lab-box.is-lit rect { fill: var(--field-success-soft); stroke: var(--field-success); }
+.lab-box-title { font: 700 15px var(--field-font, sans-serif); fill: var(--field-ink); }
+.lab-box-sub { font: 12px var(--field-font, sans-serif); fill: var(--field-ink-2); }
+.lab-wire { pointer-events: stroke; cursor: pointer; }
+.lab-wire-hit { pointer-events: stroke; cursor: pointer; }
+.lab-terminal { cursor: pointer; }
+.lab-term-hit { fill: transparent; }
+.lab-term { fill: var(--field-surface); stroke-width: 2.5; }
+.lab-term.is-plus { stroke: #c62828; } .lab-term.is-minus { stroke: #212121; }
+.lab-terminal.is-selected .lab-term { fill: var(--field-primary-soft); stroke: var(--field-primary); stroke-width: 4; }
+.lab-term-sign { font: 800 13px sans-serif; fill: var(--field-ink); pointer-events: none; }
+.lab-term-label { font: 700 10px sans-serif; fill: var(--field-ink-2); pointer-events: none; }
+.lab-probe-dot.is-red { fill: #c62828; } .lab-probe-dot.is-black { fill: #212121; }
+.lab-probe-letter { font: 800 9px sans-serif; fill: #fff; pointer-events: none; }
+.lab-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.lab-tools .sim-chip-btn { min-height: 44px; }
+.lab-colours { display: inline-flex; gap: 6px; margin-left: auto; }
+.lab-colour { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--field-line-strong); cursor: pointer; padding: 0; }
+.lab-colour.is-active { border-color: var(--field-primary); outline: 2px solid var(--field-primary-soft); }
+.lab-presets { display: grid; gap: 8px; margin-bottom: 12px; }
+.lab-controls { display: grid; gap: 10px; margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab { grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); }
+  .lab-tools .sim-chip-btn { min-height: 38px; padding: 6px 10px; font-size: 13.5px; }
+  .lab-colour { width: 30px; height: 30px; }
+  .lab-controls { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  /* Free lab: whole bench visible, no scroll-away. Slim meter row. */
+  .page-simulator:has(.sim-layout-lab) .prototype-banner { display: none; }
+  .sim-layout-lab { height: calc(100dvh - 52px); }
+  .sim-layout-lab .sim-bench-scroll { overflow: hidden; display: flex; flex-direction: column; }
+  .sim-layout-lab .lab-svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; }
+  .sim-layout-lab .lab-controls, .sim-layout-lab .sim-bench-scroll > .sim-note { display: none; }
+  .sim-layout-lab .lab-tools { margin-bottom: 4px; flex-wrap: nowrap; overflow-x: auto; }
+  .sim-layout-lab .sim-meter {
+    grid-template-columns: 1.2fr 2fr auto; grid-template-areas: "display modes measure";
+    padding: 6px 10px; margin-top: 6px;
+  }
+  .sim-layout-lab .sim-meter-why, .sim-layout-lab .sim-meter .sim-note { display: none; }
+  .sim-layout-lab .sim-meter-modes { flex-wrap: nowrap; overflow-x: auto; }
+  .sim-layout-lab .sim-tasks li { padding: 5px 8px; font-size: 12.5px; }
+  .sim-layout-lab .lab-presets { gap: 6px; }
+  .sim-layout-lab .lab-presets .sim-chip-btn { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab .lab-status { margin: 2px 0 4px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sim-layout-lab .lab-live { display: none; }
+  .sim-layout-lab .lab-controls {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin-top: 6px;
+    align-items: center; padding-bottom: 2px;
+  }
+  .sim-layout-lab .lab-controls > * { flex: 0 0 auto; }
+  .sim-layout-lab .lab-controls .sim-range { min-width: 150px; }
+  .sim-layout-lab .lab-controls .sim-chip-btn { min-height: 38px; padding: 6px 10px; font-size: 13px; }
+  .sim-layout-lab .lab-controls select { min-height: 38px; padding: 6px; }
+  .sim-layout-lab .lab-controls .sim-select-label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab { grid-template-columns: 218px minmax(0, 1fr); gap: 8px; }
+  .sim-layout-lab .sim-instructions { padding: 8px 10px; }
+  .sim-layout-lab .sim-instructions h2 { font-size: 15px; }
+  .sim-layout-lab .lab-bench {
+    display: grid; grid-template-columns: minmax(0, 1fr) 166px; gap: 8px; padding: 8px;
+  }
+  .sim-layout-lab .sim-bench-scroll { min-width: 0; }
+  .sim-layout-lab .lab-tools { flex-wrap: wrap; overflow: visible; gap: 5px; }
+  .sim-layout-lab .lab-tools .sim-chip-btn { min-height: 34px; padding: 5px 9px; font-size: 12.5px; }
+  .sim-layout-lab .lab-colours { margin-left: 0; }
+  .sim-layout-lab .lab-colour { width: 26px; height: 26px; }
+  .sim-layout-lab .sim-meter {
+    display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 8px;
+  }
+  .sim-layout-lab .sim-meter-display { padding: 8px 10px; }
+  .sim-layout-lab .sim-meter-value { font-size: 22px; }
+  .sim-layout-lab .sim-meter-modes { flex-wrap: wrap; overflow: visible; }
+  .sim-layout-lab .sim-meter-modes .sim-chip-btn { min-height: 34px; padding: 5px 9px; font-size: 12.5px; }
+  .sim-layout-lab .sim-meter .btn-block { margin-top: auto; min-height: 44px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab .lab-tools { flex-wrap: nowrap; }
+  .sim-layout-lab .lab-tools .sim-chip-btn { font-size: 11.5px; padding: 4px 7px; white-space: nowrap; }
+  .sim-layout-lab .lab-colour { width: 22px; height: 22px; border-width: 2px; }
+  .sim-layout-lab .sim-meter-display { flex-direction: column; align-items: flex-start; gap: 0; }
+  .sim-layout-lab .sim-meter-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .sim-layout-lab .sim-meter-modes .sim-chip-btn { font-size: 11.5px; padding: 4px 6px; text-align: center; }
+  .sim-layout-lab .lab-controls { margin-top: 4px; }
+  .sim-layout-lab .lab-controls .sim-range { font-size: 12px; }
+  .sim-layout-lab .lab-controls input[type="range"] { min-height: 28px; }
+}
+@media (min-width: 1024px) {
+  .sim-layout-lab { grid-template-columns: 320px minmax(0, 1fr); }
+  .sim-layout-lab .lab-svg { max-width: 680px; margin: 0 auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab .lab-tools .sim-chip-btn { font-size: 11px; padding: 4px 6px; }
+  .sim-layout-lab .lab-colours { gap: 4px; }
+}

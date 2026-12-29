@@ -20,6 +20,23 @@ assessor rig pass. Completion is not hands-on competence, not an
 installer qualification and not a licence. Roof work, grid connection
 and house wiring stay outside the course.
 
+## Free-connect lab
+
+Route `#/simulator?bench=free-lab`. Full bench where the learner places
+every wire terminal-to-terminal (tap-tap or drag, wire colours, remove
+tool): P-01/P-02 panels, C-01 PWM/MPPT controller, B-01/B-02 batteries,
+F1 fuse with rating choice, S1 switch, L1/L2 lamps, I-01 inverter on an
+isolated load. A nodal solver (`src/simulator/lab.ts`) computes behaviour
+from the learner's actual connections: charging, lamp brightness,
+series/parallel sums, controller Voc limit, reversed polarity, fuse
+blow, unfused short stop, inverter DC current. Meter probes are placed
+on terminals; amps is measured in a wire (series). Guided presets
+(Jobs 2/3/5/6/7) feed the lab and can be rewired freely; random seeded
+faults (blown fuse, corroded terminal, shaded panel, open return,
+reversed panel) are diagnosed by probing. Theory + safety gate before
+the bench unlocks. Landscape is the primary lab orientation:
+instructions beside the bench, meter rail pinned, whole bench visible.
+
 ## Benches
 
 - **Job 1 · Multimeter and battery checks** — rested/loaded voltage,
