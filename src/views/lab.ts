@@ -21,7 +21,7 @@ interface LabState {
   selected: TerminalId | null; red: TerminalId | null; black: TerminalId | null;
   meterMode: MeterMode; reading: MeterReading | null; feedback: string; stop: string | null;
   log: string[]; achievements: Record<string, boolean>; presetTask: string; seq: number;
-  pvBeforeBatteryWarned: boolean;
+  pvBeforeBatteryWarned: boolean; zoom: number;
 }
 const GATE_KEY = "vector-free-lab-gate-v1";
 let st: LabState | null = null;
@@ -33,7 +33,7 @@ function fresh(): LabState {
     wires: [], settings: { ...DEFAULT_LAB }, tool: "wire", colour: "red",
     selected: null, red: null, black: null, meterMode: "volts", reading: null,
     feedback: "Tap a terminal, then tap another terminal to place a wire. Or drag terminal to terminal. You connect it — the lab only tells the truth about what you built.",
-    stop: null, log: [], achievements: {}, presetTask: "", seq: 1, pvBeforeBatteryWarned: false,
+    stop: null, log: [], achievements: {}, presetTask: "", seq: 1, pvBeforeBatteryWarned: false, zoom: (typeof window !== "undefined" && window.innerWidth < 500 ? 140 : 100),
   };
 }
 
@@ -47,15 +47,14 @@ const GATE = [
 const BOXES: Array<{ x: number; y: number; w: number; h: number; title: string; sub: (r: ReturnType<typeof solveLab>, s: LabSettings) => string; cls?: string }> = [
   { x: 8, y: 8, w: 118, h: 64, title: "P-01 panel", sub: (r, s) => s.panelCovered ? "covered" : `${Math.round(s.sun * 100)}% sun · ${r.panel1Amps} A` },
   { x: 8, y: 104, w: 118, h: 64, title: "P-02 panel", sub: (r) => `${r.panel2Amps} A` },
-  { x: 176, y: 8, w: 164, h: 96, title: "C-01 controller", sub: (r, s) => `${s.controller.toUpperCase()} · max ${RIG.controllerMaxPvV} V · ${r.chargeAmps} A` },
+  { x: 176, y: 8, w: 164, h: 96, title: "C-01 controller", sub: (r, s) => `${s.controller.toUpperCase()} · max ${RIG.controllerMaxPvV}V · ${r.chargeAmps} A` },
   { x: 392, y: 8, w: 118, h: 64, title: "B-01 battery", sub: (r, s) => `${r.volts["b1+"].toFixed(1)} V · ${Math.round(s.soc1)}%` },
   { x: 392, y: 104, w: 118, h: 64, title: "B-02 battery", sub: (r, s) => `${Math.round(s.soc2)}% · ${r.battery2Amps} A` },
   { x: 176, y: 140, w: 76, h: 48, title: "F1 fuse", sub: (_r, s) => s.fuseBlown ? "BLOWN" : s.fuseRatingA ? `${s.fuseRatingA} A fitted` : "no fuse" },
   { x: 288, y: 140, w: 76, h: 48, title: "S1 switch", sub: (_r, s) => s.switchClosed ? "closed" : "open" },
-  { x: 392, y: 212, w: 118, h: 64, title: "L1 lamp 6 W", sub: (r) => r.lamp1.lit ? `lit ${r.lamp1.brightnessPct}% · ${r.lamp1.volts} V · ${r.lamp1.amps} A` : "dark" },
+  { x: 392, y: 212, w: 118, h: 64, title: "L1 lamp 6 W", sub: (r) => r.lamp1.lit ? `lit ${r.lamp1.brightnessPct}% · ${r.lamp1.volts}V` : "dark" },
   { x: 392, y: 300, w: 118, h: 52, title: "L2 lamp 6 W", sub: (r) => r.lamp2.lit ? `lit ${r.lamp2.brightnessPct}% · ${r.lamp2.amps} A` : "dark" },
   { x: 176, y: 232, w: 164, h: 84, title: "I-01 inverter", sub: (r, s) => s.inverterLoadW ? `${s.inverterLoadW} W AC · DC ${r.inverterDcAmps} A` : "isolated load · off" },
-  { x: 8, y: 232, w: 118, h: 84, title: "Bench rules", sub: () => "fuse · polarity · prove" },
 ];
 const POS: Record<TerminalId, [number, number]> = {
   "p1+": [38, 72], "p1-": [96, 72], "p2+": [38, 168], "p2-": [96, 168],
@@ -66,6 +65,16 @@ const POS: Record<TerminalId, [number, number]> = {
   "l1+": [422, 212], "l1-": [480, 212], "l2+": [422, 300], "l2-": [480, 300],
   "i+": [228, 316], "i-": [288, 316],
 };
+// Terminal name sits outside its box, never over the value line.
+const LABEL_OFF: Partial<Record<TerminalId, [number, number, string]>> = {
+  "p1+": [0, 28, "middle"], "p1-": [0, 28, "middle"], "p2+": [0, 28, "middle"], "p2-": [0, 28, "middle"],
+  "b1+": [0, 28, "middle"], "b1-": [0, 28, "middle"], "b2+": [0, 28, "middle"], "b2-": [0, 28, "middle"],
+  "cpv+": [-16, 5, "end"], "cpv-": [-16, 5, "end"], "cl+": [16, 5, "start"], "cl-": [16, 5, "start"],
+  "cb+": [0, 28, "middle"], "cb-": [0, 28, "middle"],
+  f1a: [0, 28, "middle"], f1b: [0, 28, "middle"], s1a: [0, 28, "middle"], s1b: [0, 28, "middle"],
+  "i+": [0, -18, "middle"], "i-": [0, -18, "middle"],
+  "l2+": [0, -17, "middle"], "l2-": [0, -17, "middle"],
+};
 const WIRE_HEX: Record<WireColour, string> = { red: "#c62828", black: "#212121", blue: "#1565c0", yellow: "#f9a825" };
 
 function benchSvg(): string {
@@ -73,10 +82,18 @@ function benchSvg(): string {
   const r = solveLab(s.wires, s.settings);
   const wires = s.wires.map((wire, i) => {
     const [x1, y1] = POS[wire.a]; const [x2, y2] = POS[wire.b];
-    const mx = (x1 + x2) / 2; const my = (y1 + y2) / 2 - 18 - (i % 4) * 7;
+    // Tidy routing: bow away from the bench centre, stagger parallel
+    // runs, white halo so crossings never hide a label.
+    const mx = (x1 + x2) / 2; const my = (y1 + y2) / 2;
+    const dx = x2 - x1; const dy = y2 - y1; const len = Math.hypot(dx, dy) || 1;
+    const bow = Math.min(46, len * 0.22) + (i % 3) * 9;
+    const cx = mx + (-dy / len) * bow * (my < 182 ? -1 : 1);
+    const cy = my + (dx / len) * bow * (my < 182 ? -1 : 1);
+    const d = `M ${x1} ${y1} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}`;
     const amps = Math.abs(r.wireAmps[wire.id] ?? 0);
-    return `<path class="lab-wire" data-wire="${wire.id}" d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" stroke="${WIRE_HEX[wire.colour]}" stroke-width="${amps > 0.05 ? 5 : 3.5}" fill="none" stroke-linecap="round"><title>${esc(TERMINAL_LABELS[wire.a])} to ${esc(TERMINAL_LABELS[wire.b])} · ${amps} A — tap with Remove tool to take it out</title></path>
-    <path class="lab-wire-hit" data-wire="${wire.id}" d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" stroke="transparent" stroke-width="22" fill="none" />`;
+    return `<path class="lab-wire-halo" d="${d}" fill="none" stroke-linecap="round" />
+    <path class="lab-wire" data-wire="${wire.id}" d="${d}" stroke="${WIRE_HEX[wire.colour]}" stroke-width="${amps > 0.05 ? 5.5 : 4}" fill="none" stroke-linecap="round"><title>${esc(TERMINAL_LABELS[wire.a])} to ${esc(TERMINAL_LABELS[wire.b])} · ${amps} A — tap with Remove tool to take it out</title></path>
+    <path class="lab-wire-hit" data-wire="${wire.id}" d="${d}" stroke="transparent" stroke-width="24" fill="none" />`;
   }).join("");
   const boxes = BOXES.map((b) => `
     <g class="lab-box ${b.title.startsWith("L1") && r.lamp1.lit ? "is-lit" : ""} ${b.title.startsWith("L2") && r.lamp2.lit ? "is-lit" : ""}">
@@ -89,15 +106,15 @@ function benchSvg(): string {
     const plus = t.endsWith("+") || t === "f1a" || t === "s1a";
     const sel = s.selected === t; const isRed = s.red === t; const isBlack = s.black === t;
     return `<g class="lab-terminal ${sel ? "is-selected" : ""}" data-terminal="${t}" role="button" tabindex="0" aria-label="Terminal ${esc(TERMINAL_LABELS[t])}, ${r.volts[t]} volts">
-      <circle cx="${x}" cy="${y}" r="23" class="lab-term-hit" />
-      <circle cx="${x}" cy="${y}" r="9" class="lab-term ${plus ? "is-plus" : "is-minus"}" />
-      <text x="${x}" y="${y + 4}" text-anchor="middle" class="lab-term-sign">${plus ? "+" : "−"}</text>
-      <text x="${x}" y="${y - 15}" text-anchor="middle" class="lab-term-label">${esc(t.replace("cpv", "PV").replace("cb", "B").replace("cl", "L").toUpperCase())}</text>
+      <circle cx="${x}" cy="${y}" r="26" class="lab-term-hit" />
+      <circle cx="${x}" cy="${y}" r="11" class="lab-term ${plus ? "is-plus" : "is-minus"}" />
+      <text x="${x}" y="${y + 5}" text-anchor="middle" class="lab-term-sign">${plus ? "+" : "−"}</text>
+      <text x="${x + (LABEL_OFF[t]?.[0] ?? 0)}" y="${y + (LABEL_OFF[t]?.[1] ?? -17)}" text-anchor="${LABEL_OFF[t]?.[2] ?? "middle"}" class="lab-term-label">${esc(t.replace("cpv", "PV").replace("cb", "B").replace("cl", "L").toUpperCase())}</text>
       ${isRed ? `<circle cx="${x + 13}" cy="${y - 13}" r="7" class="lab-probe-dot is-red" /><text x="${x + 13}" y="${y - 9}" text-anchor="middle" class="lab-probe-letter">R</text>` : ""}
       ${isBlack ? `<circle cx="${x - 13}" cy="${y - 13}" r="7" class="lab-probe-dot is-black" /><text x="${x - 13}" y="${y - 9}" text-anchor="middle" class="lab-probe-letter">B</text>` : ""}
     </g>`;
   }).join("");
-  return `<svg class="lab-svg" viewBox="0 0 528 364" role="application" aria-label="Free-connect practice bench. Tap two terminals to place a wire.">${boxes}${wires}${terminals}</svg>`;
+  return `<svg class="lab-svg" viewBox="0 0 528 364" style="width:${s.zoom}%" role="application" aria-label="Free-connect practice bench. Tap two terminals to place a wire.">${wires}${boxes}${terminals}</svg>`;
 }
 
 function achievementsHtml(): string {
@@ -150,6 +167,7 @@ export function renderFreeLab(container: HTMLElement): void {
         <p class="sim-bench-nav"><a href="#/simulator">← Guided benches</a> · <a href="#/jobs">Jobs 1–9</a></p>
         <h2>Your bench, your wiring</h2>
         ${achievementsHtml()}
+        <p class="sim-note lab-status" role="status">${esc(s.selected ? `${TERMINAL_LABELS[s.selected]} selected — tap the other terminal to place the ${s.colour} wire.` : s.feedback)}</p>
         ${s.presetTask ? `<p class="sim-feedback">${esc(s.presetTask)}</p>` : ""}
         <h3>Start from a job</h3>
         <div class="lab-presets">${LAB_PRESETS.map((p) => `<button type="button" class="sim-chip-btn" data-lab="preset" data-preset="${p.id}">${esc(p.title)}</button>`).join("")}
@@ -164,34 +182,34 @@ export function renderFreeLab(container: HTMLElement): void {
           ${stopEvent || s.stop ? `<div class="sim-stop" role="alert" data-sim-stop><strong>STOP</strong><p>${esc((s.stop ?? stopEvent!.message).replace(/^STOP — /,""))}</p></div>` : ""}
           ${events.filter((e) => e.kind === "warn").map((e) => `<p class="sim-feedback" role="status">${esc(e.message)}</p>`).join("")}
           <div class="lab-tools" role="group" aria-label="Bench tools">
-            ${([["wire", "Wire"], ["red", "Red probe"], ["black", "Black probe"], ["remove", "Remove wire"]] as Array<[Tool, string]>).map(([tool, label]) => `<button type="button" class="sim-chip-btn${s.tool === tool ? " is-active" : ""}" data-lab="tool" data-tool="${tool}" aria-pressed="${s.tool === tool}">${label}</button>`).join("")}
+            ${([["wire", "Wire"], ["red", "Red probe"], ["black", "Black probe"], ["remove", "Remove"]] as Array<[Tool, string]>).map(([tool, label]) => `<button type="button" class="sim-chip-btn${s.tool === tool ? " is-active" : ""}" data-lab="tool" data-tool="${tool}" aria-pressed="${s.tool === tool}">${label}</button>`).join("")}
+            <span class="lab-zoom-inline"><button type="button" class="sim-chip-btn" data-lab="zoom-out" aria-label="Zoom bench out">−</button><span>${s.zoom}%</span><button type="button" class="sim-chip-btn" data-lab="zoom-in" aria-label="Zoom bench in for bigger terminals">+</button></span>
             <span class="lab-colours" role="group" aria-label="Wire colour">${(Object.keys(WIRE_HEX) as WireColour[]).map((c) => `<button type="button" class="lab-colour${s.colour === c ? " is-active" : ""}" data-lab="colour" data-colour="${c}" style="background:${WIRE_HEX[c]}" aria-label="${c} wire" aria-pressed="${s.colour === c}"></button>`).join("")}</span>
           </div>
-          <p class="sim-note lab-status" role="status">${esc(s.selected ? `${TERMINAL_LABELS[s.selected]} selected — tap the other terminal to place the ${s.colour} wire.` : s.feedback)}</p>
-          ${benchSvg()}
-          <div class="lab-controls">
-            <label class="sim-range">Sun <strong>${Math.round(s.settings.sun * 100)}%</strong><input type="range" min="0" max="100" value="${Math.round(s.settings.sun * 100)}" data-lab-sun /></label>
-            <button type="button" class="sim-chip-btn${s.settings.panelCovered ? " is-active" : ""}" data-lab="cover" aria-pressed="${s.settings.panelCovered}">Panels ${s.settings.panelCovered ? "covered" : "uncovered"}</button>
-            <button type="button" class="sim-chip-btn" data-lab="controller">C-01: ${s.settings.controller.toUpperCase()} (tap to swap)</button>
-            <label class="sim-select-label">F1 fuse<select data-lab-fuse>
-              ${[0, 1, 3, 10, 30, 100].map((a) => `<option value="${a}" ${s.settings.fuseRatingA === a ? "selected" : ""}>${a === 0 ? "No fuse fitted" : `${a} A`}</option>`).join("")}
-            </select></label>
-            ${s.settings.fuseBlown ? `<button type="button" class="btn btn-secondary" data-lab="replace-fuse">Replace blown F1 (same rating)</button>` : ""}
-            <button type="button" class="sim-chip-btn${s.settings.switchClosed ? " is-active" : ""}" data-lab="switch" aria-pressed="${s.settings.switchClosed}">S1 ${s.settings.switchClosed ? "closed" : "open"}</button>
-            <label class="sim-select-label">I-01 isolated AC load<select data-lab-inverter>
-              ${[0, 100, 500, 800].map((w) => `<option value="${w}" ${s.settings.inverterLoadW === w ? "selected" : ""}>${w} W</option>`).join("")}
-            </select></label>
-            <button type="button" class="btn btn-secondary" data-lab="advance">Advance 30 minutes</button>
-          </div>
+          <div class="lab-zoom-wrap">${benchSvg()}</div>
           <p class="sim-note lab-live">Live: B-01 ${r.volts["b1+"].toFixed(2)} V (${r.battery1Amps} A) · charge ${r.chargeAmps} A · L1 ${r.lamp1.volts} V / ${r.lamp1.amps} A · F1 ${r.fuseAmps} A · inverter DC ${r.inverterDcAmps} A. Practice values — assumptions below.</p>
         </div>
         <section class="sim-meter" aria-label="Virtual multimeter">
           <div class="sim-meter-display" data-meter-display aria-live="polite"><span class="sim-meter-value">${s.reading ? esc(s.reading.display) : "— — —"}</span><span class="sim-meter-mode">${esc(s.meterMode)}</span></div>
           <p class="sim-meter-why">${esc(s.reading ? s.reading.explanation : "Place red and black probes on terminals (probe tools above), choose a mode, measure. Amps: tap a wire to measure current in series.")}</p>
-          <div class="sim-meter-modes">${(["volts", "amps", "ohms", "continuity", "off"] as MeterMode[]).map((m) => `<button type="button" class="sim-chip-btn${s.meterMode === m ? " is-active" : ""}" data-lab="meter-mode" data-mode="${m}" aria-pressed="${s.meterMode === m}">${m === "volts" ? "V ⎓ volts" : m === "amps" ? "A ⎓ amps" : m === "ohms" ? "Ω ohms" : m === "continuity" ? "•))) continuity" : "OFF"}</button>`).join("")}</div>
+          <div class="sim-meter-modes">${(["volts", "amps", "ohms", "continuity", "off"] as MeterMode[]).map((m) => `<button type="button" class="sim-chip-btn${s.meterMode === m ? " is-active" : ""}" data-lab="meter-mode" data-mode="${m}" aria-pressed="${s.meterMode === m}">${m === "volts" ? "V" : m === "amps" ? "A" : m === "ohms" ? "Ω" : m === "continuity" ? "•)))" : "OFF"}</button>`).join("")}</div>
           <p class="sim-note">Probes: red ${s.red ? esc(TERMINAL_LABELS[s.red]) : "not placed"} · black ${s.black ? esc(TERMINAL_LABELS[s.black]) : "not placed"}</p>
           <button type="button" class="btn btn-block" data-lab="measure">Measure</button>
         </section>
+          <div class="lab-controls">
+            <label class="sim-range">Sun <strong>${Math.round(s.settings.sun * 100)}%</strong><input type="range" min="0" max="100" value="${Math.round(s.settings.sun * 100)}" data-lab-sun /></label>
+            <button type="button" class="sim-chip-btn${s.settings.panelCovered ? " is-active" : ""}" data-lab="cover" aria-pressed="${s.settings.panelCovered}">${s.settings.panelCovered ? "Covered ✓" : "Cover panels"}</button>
+            <button type="button" class="sim-chip-btn" data-lab="controller">C-01 ${s.settings.controller.toUpperCase()} ⇄</button>
+            <label class="sim-select-label">F1 fuse<select data-lab-fuse>
+              ${[0, 1, 3, 10, 30, 100].map((a) => `<option value="${a}" ${s.settings.fuseRatingA === a ? "selected" : ""}>${a === 0 ? "No fuse fitted" : `${a} A`}</option>`).join("")}
+            </select></label>
+            ${s.settings.fuseBlown ? `<button type="button" class="btn btn-secondary" data-lab="replace-fuse">Replace blown F1 (same rating)</button>` : ""}
+            <button type="button" class="sim-chip-btn${s.settings.switchClosed ? " is-active" : ""}" data-lab="switch" aria-pressed="${s.settings.switchClosed}">S1: ${s.settings.switchClosed ? "closed" : "open"}</button>
+            <label class="sim-select-label">I-01 load<select data-lab-inverter>
+              ${[0, 100, 500, 800].map((w) => `<option value="${w}" ${s.settings.inverterLoadW === w ? "selected" : ""}>${w} W</option>`).join("")}
+            </select></label>
+            <button type="button" class="btn btn-secondary" data-lab="advance">Advance 30m</button>
+          </div>
       </div>
     </div>
     <details class="sim-assumptions"><summary>Practice values and assumptions</summary><ul>${PRACTICE_ASSUMPTIONS.map((a) => `<li>${esc(a)}</li>`).join("")}<li>Free-lab wires are short practice leads; long cable runs drop more volts (Job 2). Inverter efficiency 85% practice value; isolated load only, never grid or house wiring.</li></ul></details>
@@ -304,6 +322,9 @@ function wireLab(container: HTMLElement): void {
     button.addEventListener("click", () => {
       const action = button.dataset.lab!;
       if (action === "tool") s.tool = button.dataset.tool as Tool;
+      if (action === "zoom-in") s.zoom = Math.min(200, s.zoom + 40);
+      if (action === "zoom-out") s.zoom = Math.max(100, s.zoom - 40);
+      if (action === "zoom-fit") s.zoom = 100;
       if (action === "colour") { s.colour = button.dataset.colour as WireColour; s.tool = "wire"; }
       if (action === "cover") s.settings.panelCovered = !s.settings.panelCovered;
       if (action === "controller") { s.settings.controller = s.settings.controller === "pwm" ? "mppt" : "pwm"; s.feedback = `C-01 swapped to ${s.settings.controller.toUpperCase()}. Same wiring — compare charge amps.`; }

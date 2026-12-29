@@ -326,3 +326,160 @@
   .sim-layout-lab .lab-tools .sim-chip-btn { font-size: 11px; padding: 4px 6px; }
   .sim-layout-lab .lab-colours { gap: 4px; }
 }
+
+/* --- Free-lab polish round (user: "Is this your best" — no) ---
+   Readable labels, no clipped controls, tidy wires. Bench gets the
+   width; instructions and meter rail slim down; zoom/pan for touch. */
+.lab-box-title { font-size: 17px; }
+.lab-box-sub { font-size: 13.5px; font-weight: 600; }
+.lab-term-label { font-size: 12.5px; paint-order: stroke; stroke: var(--field-surface-2); stroke-width: 3px; }
+.lab-term-sign { font-size: 15px; }
+.lab-wire-halo { stroke: var(--field-surface-2); stroke-width: 9; opacity: .85; pointer-events: none; }
+.lab-zoom { display: flex; gap: 6px; align-items: center; justify-content: flex-end; margin: 2px 0 6px; font-weight: 700; }
+.lab-zoom .sim-chip-btn { min-height: 38px; padding: 6px 12px; }
+.lab-zoom-wrap { overflow: auto; overscroll-behavior: contain; border-radius: var(--field-radius-sm); }
+.lab-zoom-wrap .lab-svg { max-width: none; }
+.lab-status { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+.lab-controls .sim-chip-btn { text-align: center; white-space: normal; }
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab { grid-template-columns: 196px minmax(0, 1fr); gap: 8px; }
+  .sim-layout-lab .sim-instructions { padding: 8px 10px 18px; }
+  .sim-layout-lab .sim-instructions h2 { font-size: 15px; line-height: 1.25; }
+  .sim-layout-lab .sim-tasks li { font-size: 12.5px; line-height: 1.35; }
+  .sim-layout-lab .lab-presets { grid-template-columns: 1fr 1fr; gap: 5px; }
+  .sim-layout-lab .lab-presets .sim-chip-btn { min-height: 38px; padding: 5px 7px; font-size: 12px; text-align: center; }
+  .sim-layout-lab .lab-bench { grid-template-columns: minmax(0, 1fr) 140px; gap: 8px; padding: 8px; }
+  .sim-layout-lab .sim-meter { padding: 8px; gap: 6px; }
+  .sim-layout-lab .sim-meter-value { font-size: 21px; }
+  .sim-layout-lab .sim-meter-modes { grid-template-columns: 1fr; gap: 5px; }
+  .sim-layout-lab .sim-meter-modes .sim-chip-btn { min-height: 36px; font-size: 12.5px; }
+  .sim-layout-lab .lab-tools { flex-wrap: wrap; gap: 5px; }
+  .sim-layout-lab .lab-tools .sim-chip-btn { min-height: 38px; font-size: 12.5px; padding: 5px 9px; }
+  .sim-layout-lab .lab-colour { width: 28px; height: 28px; }
+  .sim-layout-lab .lab-status { font-size: 12.5px; line-height: 1.35; margin: 4px 0; }
+  .sim-layout-lab .lab-zoom { margin: 0 0 4px; }
+  .sim-layout-lab .lab-zoom .sim-chip-btn { min-height: 32px; padding: 4px 10px; font-size: 12.5px; }
+  /* Controls: two full rows, every control visible — no scroll row. */
+  .sim-layout-lab .lab-controls {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px; overflow: visible; margin-top: 6px; align-items: stretch;
+  }
+  .sim-layout-lab .lab-controls > * { min-width: 0; }
+  .sim-layout-lab .lab-controls .sim-range { min-width: 0; font-size: 12.5px; }
+  .sim-layout-lab .lab-controls .sim-chip-btn { min-height: 40px; font-size: 12.5px; padding: 6px 8px; }
+  .sim-layout-lab .lab-controls .sim-select-label { font-size: 12.5px; }
+  .sim-layout-lab .lab-controls select { min-height: 40px; width: 100%; }
+}
+@media (min-width: 1024px) {
+  .sim-layout-lab .lab-svg { max-width: 780px; }
+  .sim-layout-lab .lab-zoom-wrap .lab-svg { margin: 0 auto; }
+}
+
+/* Polish round 2: controls live in the right rail under the meter
+   (landscape) so the bench keeps its height; status overlays bench. */
+.lab-zoom-wrap { position: relative; }
+.lab-zoom-wrap .lab-status {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0;
+  background: color-mix(in srgb, var(--field-surface) 92%, transparent);
+  border: 1px solid var(--field-line); border-radius: 8px; padding: 6px 10px;
+  font-weight: 600; pointer-events: none;
+}
+.lab-zoom-inline { display: inline-flex; gap: 5px; align-items: center; font-weight: 700; }
+.lab-controls { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab .lab-bench {
+    grid-template-columns: minmax(0, 1fr) 196px;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "bench meter" "bench controls";
+  }
+  .sim-layout-lab .sim-bench-scroll { grid-area: bench; overflow: hidden; }
+  .sim-layout-lab .sim-meter { grid-area: meter; }
+  .sim-layout-lab .lab-controls {
+    grid-area: controls; display: grid; grid-template-columns: 1fr;
+    gap: 6px; margin: 0; overflow-y: auto; align-content: start; padding-right: 2px;
+  }
+  .sim-layout-lab .lab-svg { height: auto; }
+  .sim-layout-lab .lab-zoom-wrap { max-height: calc(100dvh - 108px); }
+  .sim-layout-lab .lab-tools .sim-chip-btn { min-height: 36px; }
+  .sim-layout-lab .lab-zoom-inline .sim-chip-btn { padding: 5px 8px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .page-simulator:has(.sim-layout-lab) .sim-assumptions { display: none; }
+  .sim-layout-lab .sim-meter-modes { grid-template-columns: repeat(3, 1fr); }
+  .sim-layout-lab .sim-meter-modes .sim-chip-btn { min-height: 36px; font-size: 12px; padding: 5px 4px; }
+  .sim-layout-lab .lab-controls { grid-template-columns: 1fr 1fr; overflow: visible; }
+  .sim-layout-lab .lab-controls .sim-range { grid-column: 1 / -1; }
+  .sim-layout-lab .lab-controls .sim-chip-btn { min-height: 40px; font-size: 12px; padding: 6px 6px; }
+  .sim-layout-lab .lab-controls select { min-height: 40px; font-size: 13px; }
+  .sim-layout-lab .lab-controls .sim-select-label { font-size: 12px; gap: 3px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  body.route-simulator { overflow: hidden; }
+  body.route-simulator .content { height: calc(100dvh - 36px); overflow: hidden; box-sizing: border-box; }
+  .page-simulator:has(.sim-layout-lab) { height: 100%; }
+  .sim-layout-lab { height: 100%; min-height: 0; }
+  .sim-layout-lab .lab-bench { min-height: 0; height: 100%; box-sizing: border-box; }
+  .sim-layout-lab .lab-controls { overflow-y: auto; min-height: 0; }
+  .sim-layout-lab .lab-status {
+    position: static; background: var(--field-primary-soft); border: 0;
+    font-size: 12.5px; line-height: 1.35; padding: 7px 9px; margin: 0 0 8px;
+  }
+  .sim-layout-lab .lab-zoom-wrap { max-height: calc(100dvh - 100px); }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  body.route-simulator .content { height: calc(100dvh - 36px) !important; max-height: calc(100dvh - 36px) !important; }
+  .sim-layout-lab { height: calc(100dvh - 52px) !important; max-height: calc(100dvh - 52px) !important; }
+  .sim-layout-lab .lab-controls { grid-auto-rows: min-content; align-content: start; }
+  .sim-layout-lab .sim-instructions { max-height: 100%; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab .lab-tools { flex-wrap: nowrap; gap: 4px; margin-bottom: 4px; }
+  .sim-layout-lab .lab-tools .sim-chip-btn { min-height: 36px; font-size: 11.5px; padding: 5px 7px; white-space: nowrap; }
+  .sim-layout-lab .lab-colour { width: 24px; height: 24px; }
+  .sim-layout-lab .lab-colours { gap: 3px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab .lab-zoom-inline > span { display: none; }
+  .sim-layout-lab .lab-colour { width: 20px; height: 20px; border-width: 2px; }
+  .sim-layout-lab .sim-meter { gap: 5px; padding: 7px; }
+  .sim-layout-lab .sim-meter-display { padding: 5px 10px; flex-direction: row; align-items: baseline; }
+  .sim-layout-lab .sim-meter-value { font-size: 20px; }
+  .sim-layout-lab .sim-meter-modes { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .sim-layout-lab .sim-meter-modes .sim-chip-btn { min-height: 38px; font-size: 13px; padding: 5px 2px; }
+  .sim-layout-lab .sim-meter .btn-block { min-height: 42px; margin-top: 0; }
+  .sim-layout-lab .lab-controls .sim-range input { min-height: 30px; }
+  .sim-layout-lab .lab-controls { gap: 5px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab .sim-meter-value { font-size: 19px; }
+  .sim-layout-lab .sim-meter-mode { font-size: 11px; }
+  .sim-layout-lab .lab-controls .sim-range { display: flex; align-items: center; gap: 8px; }
+  .sim-layout-lab .lab-controls .sim-range input { flex: 1 1 auto; min-width: 0; }
+  .sim-layout-lab .lab-controls .sim-select-label { display: flex; align-items: center; gap: 5px; }
+  .sim-layout-lab .lab-controls .sim-select-label select { flex: 1 1 auto; min-width: 0; }
+  .sim-layout-lab .lab-controls .sim-chip-btn { min-height: 40px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab .lab-controls .sim-range { white-space: nowrap; font-size: 12.5px; }
+  .sim-layout-lab .lab-controls .sim-chip-btn { min-height: 36px; }
+  .sim-layout-lab .lab-controls select { min-height: 36px; }
+  .sim-layout-lab .sim-meter-modes .sim-chip-btn { min-height: 34px; }
+  .sim-layout-lab .sim-meter .btn-block { min-height: 38px; }
+  .sim-layout-lab .lab-bench { padding: 6px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab .lab-controls .sim-chip-btn { font-size: 11.5px; white-space: nowrap; padding: 6px 4px; }
+  .sim-layout-lab .lab-controls .sim-select-label { font-size: 11.5px; white-space: nowrap; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .sim-layout-lab .sim-meter-display { padding: 3px 10px; }
+  .sim-layout-lab .sim-meter-modes .sim-chip-btn { min-height: 32px; }
+  .sim-layout-lab .sim-meter .btn-block { min-height: 36px; }
+  .sim-layout-lab .lab-controls { gap: 4px; }
+  .sim-layout-lab .lab-controls .sim-range input { min-height: 26px; }
+  .sim-layout-lab .lab-controls .sim-chip-btn, .sim-layout-lab .lab-controls select { min-height: 34px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  body.route-simulator .content { padding-top: 4px !important; }
+}
