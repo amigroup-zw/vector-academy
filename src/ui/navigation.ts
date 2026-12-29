@@ -65,7 +65,7 @@ export const bottomTabs: NavItem[] = [
     route: "#/jobs",
     label: "Jobs",
     icon: "check",
-    aliases: ["#/job"],
+    aliases: ["#/job", "#/simulator"],
   },
   { id: "tab-explore", route: "#/explore", label: "Explore", icon: "grid", aliases: ["#/course", "#/module", "#/lesson"] },
   { id: "tab-offline", route: "#/offline", label: "Offline", icon: "offline" },

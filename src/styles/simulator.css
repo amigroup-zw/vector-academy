@@ -56,8 +56,12 @@
 }
 @media (orientation: landscape) and (min-width: 700px) {
   .sim-layout { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); }
-  .sim-instructions { position: sticky; top: calc(var(--field-topbar-h) + 72px); max-height: calc(100vh - var(--field-topbar-h) - 84px); overflow: auto; }
   .sim-picker { grid-template-columns: repeat(4, 1fr); }
+}
+/* Desktop / tall landscape: natural page flow. No sticky scroll-trap
+   column — the honest-claim card must never sit clipped mid-text. */
+@media (orientation: landscape) and (min-width: 700px) and (min-height: 501px) {
+  .sim-instructions { position: sticky; top: 150px; }
 }
 .sim-tasks { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
 .sim-tasks li { padding: 10px 12px; border: 1px solid var(--field-line); border-radius: var(--field-radius-sm); font-weight: 600; }
@@ -124,3 +128,98 @@
 @media (max-width: 430px) { .sim-probes { grid-template-columns: 1fr; } }
 .sim-assumptions summary { min-height: 52px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
 .sim-complete { border-color: var(--field-success); background: var(--field-success-soft); }
+
+/* ------------------------------------------------------------------
+   Landscape bench mode (short landscape phones, e.g. 844x390).
+   The lab is a working bench, not a page: slim top bar, no bottom
+   nav over the work, instructions and rig side by side in columns
+   that scroll independently, meter pinned so Measure + reading are
+   always visible. Nothing may clip mid-card. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  body.route-simulator .bottom-nav { display: none !important; }
+  body.route-simulator .topbar {
+    height: 36px !important; min-height: 36px !important; padding: 0 12px !important;
+  }
+  body.route-simulator .topbar-search,
+  body.route-simulator .topbar-actions,
+  body.route-simulator .topbar-crumb { display: none !important; }
+  body.route-simulator .topbar-title { font-size: 15px !important; }
+  body.route-simulator .content { max-width: none; padding: 6px 10px 10px !important; }
+  .page-simulator { gap: 6px; }
+  /* Bench open: header/picker repeat topbar + exit links, so they
+     yield their height to the work. */
+  .page-simulator:has(.sim-layout) .page-header,
+  .page-simulator:has(.sim-layout) .sim-rotate-hint,
+  .page-simulator:has(.sim-layout) .sim-picker { display: none; }
+  .page-simulator .prototype-banner.is-compact {
+    padding: 3px 10px; gap: 8px; align-items: center; border-radius: 8px;
+  }
+  .page-simulator .prototype-banner.is-compact .banner-mark {
+    width: 20px; height: 20px; font-size: 13px; margin: 0;
+  }
+  .page-simulator .prototype-banner.is-compact h2,
+  .page-simulator .prototype-banner.is-compact p {
+    display: inline; font-size: 11.5px !important; line-height: 1.3; margin: 0;
+  }
+  .page-simulator .prototype-banner.is-compact h2::after { content: " — "; }
+  .page-simulator .prototype-banner .banner-detail { display: none; }
+  .sim-picker { gap: 6px; }
+  .sim-picker-item { min-height: 0; padding: 4px 10px; gap: 1px; }
+  .sim-picker-state { display: none; }
+  .sim-picker-job { font-size: 10.5px; }
+  .sim-picker-item strong { font-size: 12.5px; line-height: 1.15; }
+
+  .sim-layout {
+    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+    gap: 10px; align-items: stretch;
+    height: calc(100dvh - 86px); min-height: 220px;
+  }
+  .sim-instructions, .sim-bench { padding: 10px 12px; min-height: 0; }
+  .sim-instructions { overflow-y: auto; overscroll-behavior: contain; }
+  .sim-bench-nav { margin-bottom: 2px; font-size: 13.5px; }
+  .sim-instructions h2 { font-size: 16px; margin: 0 0 6px; }
+  .sim-tasks { gap: 6px; margin-bottom: 8px; }
+  .sim-tasks li { padding: 6px 9px; font-size: 13.5px; line-height: 1.35; }
+  .sim-bench { display: flex; flex-direction: column; }
+  .sim-bench-scroll {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    overscroll-behavior: contain; padding-bottom: 6px;
+  }
+  .sim-rig { padding: 5px 4px; }
+  .sim-box { padding: 3px 4px; gap: 1px; font-size: 11px; line-height: 1.25; }
+  .sim-box strong { font-size: 13.5px; }
+  .sim-rig-note { display: none; }
+  .sim-controls { margin-top: 8px; gap: 8px; }
+  .sim-chip-btn { min-height: 40px; padding: 7px 12px; }
+  .sim-select-label select { min-height: 42px; padding: 7px 10px; }
+
+  /* Meter pinned at the foot of the bench column: reading, modes,
+     probes and Measure always on screen, never under nav chrome. */
+  .sim-meter {
+    flex: none; margin-top: 8px; padding: 7px 10px;
+    display: grid; gap: 6px 10px; align-items: center;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas:
+      "display display display why why why"
+      "modes modes modes modes modes modes"
+      "probes probes probes probes measure measure";
+  }
+  .sim-meter-display { grid-area: display; padding: 4px 12px; }
+  .sim-meter-value { font-size: 24px; }
+  .sim-meter-why { grid-area: why; margin: 0; font-size: 11.5px; line-height: 1.3; }
+  .sim-meter-modes {
+    grid-area: modes; margin: 0; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px;
+  }
+  .sim-meter-modes .sim-chip-btn {
+    min-height: 34px; padding: 5px 10px; font-size: 13.5px; white-space: nowrap;
+  }
+  .sim-probes { grid-area: probes; margin: 0; gap: 8px; }
+  .sim-probes label { display: flex; align-items: center; gap: 4px; font-size: 11.5px; }
+  .sim-probes select {
+    flex: 1 1 auto; min-width: 0; min-height: 40px;
+    font-size: 13px; padding: 5px 2px;
+  }
+  .sim-meter .btn-block { grid-area: measure; min-height: 44px; }
+}
+
+.sim-bench-nav { margin: 0 0 8px; font-weight: 700; }

@@ -548,6 +548,7 @@ export function renderSimulator(container: HTMLElement, benchIdRaw = ""): void {
         ? `
     <div class="sim-layout">
       <aside class="sim-instructions" aria-label="Instructions">
+        <p class="sim-bench-nav"><a href="#/simulator">← All benches</a> · <a href="#/jobs">Jobs 1–9</a></p>
         <h2>Do it in order</h2>
         ${tasksHtml(benchTasks(bench))}
         ${s.feedback ? `<p class="sim-feedback" role="status">${esc(s.feedback)}</p>` : ""}
@@ -556,9 +557,11 @@ export function renderSimulator(container: HTMLElement, benchIdRaw = ""): void {
         <p class="sim-claim">${esc(SIMULATOR_CLAIM)}</p>
       </aside>
       <div class="sim-bench">
-        ${stopHtml()}
-        ${rigDiagramHtml(bench.id)}
-        ${benchControlsHtml(bench)}
+        <div class="sim-bench-scroll">
+          ${stopHtml()}
+          ${rigDiagramHtml(bench.id)}
+          ${benchControlsHtml(bench)}
+        </div>
         ${meterHtml(probePoints(bench))}
       </div>
     </div>

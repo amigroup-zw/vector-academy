@@ -650,6 +650,7 @@ function route(): void | Promise<void> {
   }
   const params = new URLSearchParams(query || "");
   setActiveNav(path);
+  document.body.classList.toggle("route-simulator", path === "#/simulator");
   setTopbar(path, query);
   syncAudienceVisibility();
   view.classList.toggle("is-studio", path === "#/studio");
