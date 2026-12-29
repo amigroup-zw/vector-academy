@@ -62,6 +62,22 @@ const LABEL_OFF: Partial<Record<TerminalId, [number, number, string]>> = {
   f1a: [0, 28, "middle"], f1b: [0, 28, "middle"], s1a: [0, 28, "middle"], s1b: [0, 28, "middle"],
   "i+": [0, -18, "middle"], "i-": [0, -18, "middle"],
   "l2+": [0, -17, "middle"], "l2-": [0, -17, "middle"],
+  // Course boards: labels clear of LCDs, plates and equipment bodies.
+  "pcpv+": [-6, -19, "end"], "pcpv-": [-6, 30, "end"], "pco+": [6, -19, "start"], "pco-": [6, 30, "start"],
+  "float-a": [0, -19, "middle"], "float-b": [0, -19, "middle"],
+  "pump+": [0, -19, "middle"], "pump-": [0, -19, "middle"],
+  "src-l": [20, 5, "start"], "src-n": [20, 5, "start"], "src-pe": [20, 5, "start"],
+  "brk-in": [0, -19, "middle"], "brk-out": [0, -19, "middle"],
+  "rcd-l-in": [-6, 5, "end"], "rcd-n-in": [-6, 5, "end"], "rcd-l-out": [6, 5, "start"], "rcd-n-out": [6, 5, "start"],
+  "sock-l": [0, -19, "middle"], "sock-n": [0, -19, "middle"], "sock-pe": [22, 5, "start"],
+  "hlamp-l": [0, 30, "middle"], "hlamp-n": [0, 30, "middle"],
+  "stop-a": [0, -19, "middle"], "stop-b": [0, -19, "middle"],
+  "start-a": [0, 30, "middle"], "start-b": [0, 30, "middle"],
+  "coil-a": [22, 5, "start"], "coil-b": [22, 5, "start"],
+  "aux-a": [0, -19, "middle"], "aux-b": [0, -19, "middle"],
+  "cont-in": [0, -19, "middle"], "cont-out": [0, -19, "middle"],
+  "ovl-in": [0, -19, "middle"], "ovl-out": [0, -19, "middle"],
+  "motor+": [-20, 5, "end"], "motor-": [-20, 5, "end"],
 };
 function posOf(t: TerminalId): [number, number] {
   if (st && st.board !== "solar") {
@@ -74,7 +90,13 @@ function boardTerminals(): TerminalId[] {
   if (!st || st.board === "solar") return Object.keys(POS) as TerminalId[];
   return Object.keys(BOARD_POS[st.board]) as TerminalId[];
 }
-const WIRE_HEX: Record<WireColour, string> = { red: "#c62828", black: "#212121", blue: "#1565c0", yellow: "#f9a825" };
+const WIRE_HEX: Record<WireColour, string> = { red: "#c62828", black: "#212121", blue: "#1565c0", yellow: "#f9a825", brown: "#6d4c41", greenyellow: "#43a047" };
+/** Only wires on the visible board are solved — hidden boards never act. */
+function boardWires(): LabWire[] {
+  if (!st) return [];
+  const terms = new Set(boardTerminals());
+  return st.wires.filter((w) => terms.has(w.a) && terms.has(w.b));
+}
 
 type LabResult = ReturnType<typeof solveLab>;
 function plate(x:number,y:number,w:number,title:string,sub:string):string{
@@ -115,7 +137,7 @@ function controllerArt(r:LabResult,s:LabSettings):string{
     <rect x="176" y="8" width="164" height="76" rx="9" class="eq-ctrl-case"/>
     ${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${184+i*19}" y="12" width="9" height="14" rx="2" class="eq-fin"/>`).join('')}
     <rect x="196" y="30" width="92" height="30" rx="4" class="eq-lcd"/>
-    <text x="242" y="44" text-anchor="middle" class="eq-lcd-main">${r.volts['b1+'].toFixed(1)}V ${charging?r.chargeAmps+'A':'—'}</text>
+    <text x="242" y="44" text-anchor="middle" class="eq-lcd-main">${r.chargeAmps>0.05||r.panel1Amps>0.05?r.volts['cb+'].toFixed(1)+'V':'--.-V'} ${charging?r.chargeAmps+'A':'—'}</text>
     <text x="242" y="56" text-anchor="middle" class="eq-lcd-sub">${s.controller.toUpperCase()} · max ${RIG.controllerMaxPvV}V PV</text>
     ${led(306,pvOn,'is-pv','PV')}${led(324,charging,'is-charge','CHG')}
     <text x="258" y="93" text-anchor="middle" class="eq-title-dark">C-01 controller</text>
@@ -154,7 +176,7 @@ function lampArt(x:number,y:number,id:string,lamp:LabResult['lamp1']):string{
   </g>`;
 }
 function inverterArt(r:LabResult,s:LabSettings):string{
-  const on=s.inverterLoadW>0;
+  const on=r.inverterOn;
   return `<g class="eq eq-inverter">
     <rect x="176" y="232" width="164" height="62" rx="9" class="eq-inv-case"/>
     ${[0,1,2,3,4].map(i=>`<rect x="${184+i*13}" y="238" width="7" height="42" rx="2" class="eq-fin"/>`).join('')}
@@ -170,7 +192,7 @@ function inverterArt(r:LabResult,s:LabSettings):string{
 
 function benchSvg(): string {
   const s = st!;
-  const r = solveLab(s.wires, s.settings);
+  const r = solveLab(boardWires(), s.settings);
   const boardTerms = new Set(boardTerminals());
   const wires = s.wires.filter((w) => boardTerms.has(w.a) && boardTerms.has(w.b)).map((wire, i) => {
     const [x1, y1] = posOf(wire.a); const [x2, y2] = posOf(wire.b);
@@ -182,7 +204,7 @@ function benchSvg(): string {
     const d = `M ${x1} ${y1} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}`;
     const amps = Math.abs(r.wireAmps[wire.id] ?? 0);
     return `<path class="lab-wire-halo" d="${d}" fill="none" stroke-linecap="round" />
-    <path class="lab-wire" data-wire="${wire.id}" d="${d}" stroke="${WIRE_HEX[wire.colour]}" stroke-width="${amps > 0.05 ? 7.5 : 6}" fill="none" stroke-linecap="round"><title>${esc(TERMINAL_LABELS[wire.a])} to ${esc(TERMINAL_LABELS[wire.b])} · ${amps} A — tap with Remove tool to take it out</title></path>
+    <path class="lab-wire" data-wire="${wire.id}" d="${d}" stroke="${WIRE_HEX[wire.colour]}" stroke-width="${amps > 0.05 ? 7.5 : 6}" fill="none" stroke-linecap="round"><title>${esc(TERMINAL_LABELS[wire.a])} to ${esc(TERMINAL_LABELS[wire.b])} — measure current in amps mode, or tap with Remove tool</title></path>
     <path class="lab-wire-shine" d="${d}" fill="none" stroke-linecap="round" />
     <path class="lab-wire-hit" data-wire="${wire.id}" d="${d}" stroke="transparent" stroke-width="24" fill="none" />`;
   }).join("");
@@ -203,13 +225,13 @@ function benchSvg(): string {
   };
   const terminals = boardTerminals().map((t) => {
     const [x, y] = posOf(t);
-    const plus = t.endsWith("+") || ["f1a","s1a","float-a","src-l","brk-in","rcd-l-in","rcd-l-out","sock-l","hlamp-l","stop-a","start-a","coil-a","cont-in","ovl-in"].includes(t);
+    const plus = t.endsWith("+"); const minus = t.endsWith("-");
     const sel = s.selected === t;
-    return `<g class="lab-terminal ${sel ? "is-selected" : ""}" data-terminal="${t}" role="button" tabindex="0" aria-label="Terminal ${esc(TERMINAL_LABELS[t])}, ${r.volts[t]} volts">
+    return `<g class="lab-terminal ${sel ? "is-selected" : ""}" data-terminal="${t}" role="button" tabindex="0" aria-label="Terminal ${esc(TERMINAL_LABELS[t])}">
       <circle cx="${x}" cy="${y}" r="26" class="lab-term-hit" />
-      <circle cx="${x}" cy="${y}" r="12" class="lab-term ${plus ? "is-plus" : "is-minus"}" />
-      <text x="${x}" y="${y+5}" text-anchor="middle" class="lab-term-sign">${plus ? "+" : "−"}</text>
-      ${s.board === "solar" && /^(p1|p2|b1|b2|l1|l2|i)[+-]$|^(f1|s1)[ab]$/.test(t) ? "" : `<text x="${x + (LABEL_OFF[t]?.[0] ?? 0)}" y="${y + (LABEL_OFF[t]?.[1] ?? -19)}" text-anchor="${LABEL_OFF[t]?.[2] ?? "middle"}" class="lab-term-label">${esc(({ "pcpv+":"PV+","pcpv-":"PV−","pco+":"OUT+","pco-":"OUT−","float-a":"Float a","float-b":"Float b","pump+":"Pump+","pump-":"Pump−","src-l":"L","src-n":"N","src-pe":"PE","brk-in":"In","brk-out":"Out","rcd-l-in":"L in","rcd-n-in":"N in","rcd-l-out":"L out","rcd-n-out":"N out","sock-l":"L","sock-n":"N","sock-pe":"PE","hlamp-l":"L","hlamp-n":"N","stop-a":"a","stop-b":"b","start-a":"a","start-b":"b","coil-a":"Coil a","coil-b":"Coil b","cont-in":"In","cont-out":"Out","ovl-in":"In","ovl-out":"Out","motor+":"M+","motor-":"M−","f1a":"F1 a","f1b":"F1 b" } as Partial<Record<TerminalId,string>>)[t] ?? TERMINAL_LABELS[t])}</text>`}
+      <circle cx="${x}" cy="${y}" r="12" class="lab-term ${plus ? "is-plus" : minus ? "is-minus" : "is-contact"}" />
+      ${plus || minus ? `<text x="${x}" y="${y+5}" text-anchor="middle" class="lab-term-sign">${plus ? "+" : "−"}</text>` : `<circle cx="${x}" cy="${y}" r="3.5" class="lab-term-dot" />`}
+      ${s.board === "solar" && /^(p1|p2|b1|b2|l1|l2|i)[+-]$|^(f1|s1)[ab]$/.test(t) ? "" : `<text x="${x + (LABEL_OFF[t]?.[0] ?? 0)}" y="${y + (LABEL_OFF[t]?.[1] ?? -19)}" text-anchor="${LABEL_OFF[t]?.[2] ?? "middle"}" class="lab-term-label">${esc(({ "pcpv+":"PV+","pcpv-":"PV−","pco+":"OUT+","pco-":"OUT−","float-a":"Float a","float-b":"Float b","pump+":"Pump+","pump-":"Pump−","src-l":"L","src-n":"N","src-pe":"PE","brk-in":"In","brk-out":"Out","rcd-l-in":"L in","rcd-n-in":"N in","rcd-l-out":"L out","rcd-n-out":"N out","sock-l":"L","sock-n":"N","sock-pe":"PE","hlamp-l":"L","hlamp-n":"N","stop-a":"a","stop-b":"b","start-a":"a","start-b":"b","coil-a":"Coil a","coil-b":"Coil b","cont-in":"In","cont-out":"Out","ovl-in":"In","ovl-out":"Out","motor+":"M+","motor-":"M−","f1a":"F1 a","f1b":"F1 b","aux-a":"Aux a","aux-b":"Aux b" } as Partial<Record<TerminalId,string>>)[t] ?? TERMINAL_LABELS[t])}</text>`}
     </g>`;
   }).join("");
   return `<svg class="lab-svg" viewBox="0 0 528 364" style="width:${s.zoom}%" role="application" aria-label="Free-connect practice bench with real equipment. Tap two terminals to place a wire."><defs><radialGradient id="eq-glow-grad"><stop offset="0%" stop-color="#ffe082"/><stop offset="100%" stop-color="#ffe082" stop-opacity="0"/></radialGradient></defs>${wires}${equipment}${probeLead(s.red,'#c62828')}${probeLead(s.black,'#212121')}${terminals}</svg>`;
@@ -253,7 +275,7 @@ export function renderFreeLab(container: HTMLElement): void {
     return;
   }
 
-  const r = solveLab(s.wires, s.settings);
+  const r = solveLab(boardWires(), s.settings);
   // Fuse consequence is state, not just a message.
   const events = [...r.events];
   const stopEvent = events.find((e) => e.kind === "stop");
@@ -276,7 +298,7 @@ export function renderFreeLab(container: HTMLElement): void {
         ${s.presetTask ? `<p class="sim-feedback">${esc(s.presetTask)}</p>` : ""}
         <h3>Start from a job</h3>
         <div class="lab-presets">${LAB_PRESETS.filter((p) => s.board === "solar" ? !["pump","house","motor"].includes(p.id) : p.id === s.board).map((p) => `<button type="button" class="sim-chip-btn" data-lab="preset" data-preset="${p.id}">${esc(p.title)}</button>`).join("")}
-        <button type="button" class="sim-chip-btn" data-lab="fault">Seed a random fault</button>
+        ${s.board === "solar" ? `<button type="button" class="sim-chip-btn" data-lab="fault">Seed a random fault</button>` : ""}
         <button type="button" class="sim-chip-btn" data-lab="clear">Clear all wires</button></div>
         <h3>Evidence log</h3>
         ${s.log.length ? `<ol class="sim-log">${s.log.map((l) => `<li>${esc(l)}</li>`).join("")}</ol>` : `<p class="sim-empty">Readings and events build here.</p>`}
@@ -305,15 +327,15 @@ export function renderFreeLab(container: HTMLElement): void {
             ${s.board === "solar" || s.board === "pump" ? `<label class="sim-range">Sun <strong>${Math.round(s.settings.sun * 100)}%</strong><input type="range" min="0" max="100" value="${Math.round(s.settings.sun * 100)}" data-lab-sun /></label>` : ""}
             ${s.board === "solar" || s.board === "pump" ? `<button type="button" class="sim-chip-btn${s.settings.panelCovered ? " is-active" : ""}" data-lab="cover" aria-pressed="${s.settings.panelCovered}">${s.settings.panelCovered ? "Covered ✓" : "Cover panels"}</button>` : ""}
             ${s.board === "solar" ? `<button type="button" class="sim-chip-btn" data-lab="controller">C-01 ${s.settings.controller.toUpperCase()} ⇄</button>` : ""}
-            <label class="sim-select-label">F1 fuse<select data-lab-fuse>
-              ${[0, 1, 3, 10, 30, 100].map((a) => `<option value="${a}" ${s.settings.fuseRatingA === a ? "selected" : ""}>${a === 0 ? "No fuse fitted" : `${a} A`}</option>`).join("")}
-            </select></label>
-            ${s.settings.fuseBlown ? `<button type="button" class="btn btn-secondary" data-lab="replace-fuse">Replace blown F1 (same rating)</button>` : ""}
+            ${s.board !== "house" ? `<label class="sim-select-label">F1 fuse<select data-lab-fuse>
+              ${[0, 1, 3, 10, 30, 63, 100].map((a) => `<option value="${a}" ${s.settings.fuseRatingA === a ? "selected" : ""}>${a === 0 ? "No fuse fitted" : `${a} A`}</option>`).join("")}
+            </select></label>` : ""}
+            ${s.board !== "house" && s.settings.fuseBlown ? `<button type="button" class="btn btn-secondary" data-lab="replace-fuse">Replace blown F1 (same rating)</button>` : ""}
             ${s.board === "solar" ? `<button type="button" class="sim-chip-btn${s.settings.switchClosed ? " is-active" : ""}" data-lab="switch" aria-pressed="${s.settings.switchClosed}">S1: ${s.settings.switchClosed ? "closed" : "open"}</button>` : ""}
             ${s.board === "solar" ? `<label class="sim-select-label">I-01 load<select data-lab-inverter>
               ${[0, 100, 500, 800].map((w) => `<option value="${w}" ${s.settings.inverterLoadW === w ? "selected" : ""}>${w} W</option>`).join("")}
             </select></label>` : ""}
-            <button type="button" class="btn btn-secondary" data-lab="advance">Advance 30m</button>
+            ${s.board === "solar" || s.board === "pump" ? `<button type="button" class="btn btn-secondary" data-lab="advance">Advance 30m</button>` : ""}
             ${s.board === "pump" ? `
             <label class="sim-range">Head <strong>${s.settings.headM} m</strong><input type="range" min="0" max="60" value="${s.settings.headM}" data-lab-head /></label>
             <label class="sim-range">Tank <strong>${Math.round(s.settings.tankLevelPct)}%</strong><input type="range" min="0" max="100" value="${Math.round(s.settings.tankLevelPct)}" data-lab-tank /></label>
@@ -343,7 +365,8 @@ export function renderFreeLab(container: HTMLElement): void {
 function rerender(container: HTMLElement): void {
   // Achievement + fuse-blow state transitions from the solved circuit.
   const s = st!;
-  const r = solveLab(s.wires, s.settings);
+  const r = solveLab(boardWires(), s.settings);
+  s.settings.contactorHeld = r.motor.contactorClosed && !s.settings.stopPressed;
   if (r.lamp1.lit || r.lamp2.lit) s.achievements.lit = true;
   if (r.chargeAmps > 0.2) s.achievements.charge = true;
   if (r.events.some((e) => e.kind === "stop")) s.achievements.fault = true;
@@ -436,7 +459,7 @@ function wireLab(container: HTMLElement): void {
         return rerender(container);
       }
       if (s.meterMode === "amps") {
-        const r = solveLab(s.wires, s.settings);
+        const r = solveLab(boardWires(), s.settings);
         const amps = r.wireAmps[wire.id] ?? 0;
         s.reading = { display: `${Math.abs(amps).toFixed(2)} A`, value: Math.abs(amps), unit: "A DC", beep: false, stop: null, explanation: `Current in series in the wire ${TERMINAL_LABELS[wire.a]} → ${TERMINAL_LABELS[wire.b]}. Direction ${amps >= 0 ? "as wired" : "opposite to the wire order"}. Current is measured in series — the meter becomes part of the circuit.` };
         s.achievements.amps = true;
@@ -465,11 +488,11 @@ function wireLab(container: HTMLElement): void {
   container.querySelectorAll<HTMLButtonElement>("[data-lab]").forEach((button) => {
     button.addEventListener("click", () => {
       const action = button.dataset.lab!;
-      if (action === "board") { s.board = button.dataset.board as BoardId; s.selected = null; s.red = null; s.black = null; s.stop = null; s.presetTask = ""; s.feedback = `${BOARDS.find((b) => b.id === s.board)?.title} board. Wires from other boards are kept but not shown here. Load the course preset or wire it yourself.`; }
+      if (action === "board") { s.board = button.dataset.board as BoardId; s.selected = null; s.red = null; s.black = null; s.stop = null; s.presetTask = ""; s.feedback = `${BOARDS.find((b) => b.id === s.board)?.title} board. Only this board is live — wires on other boards are parked and cannot affect it. Load the course preset or wire it yourself.`; }
       if (action === "dry") { s.settings.sourceDry = !s.settings.sourceDry; s.feedback = s.settings.sourceDry ? "Source dry. A pump running dry destroys seals — protection must stop it." : "Source has water again."; }
       if (action === "earth-fault") { s.settings.earthFault = !s.settings.earthFault; s.feedback = s.settings.earthFault ? "Earth fault seeded on the socket circuit. Watch the RCD." : "Earth fault cleared. Reset protection and retest."; }
       if (action === "reset-protection") { s.settings.breakerTripped = false; s.settings.rcdTripped = false; s.feedback = "Breaker and RCD reset. If the fault remains they will trip again — that is information."; }
-      if (action === "start") { s.settings.startPressed = !s.settings.startPressed; s.feedback = s.settings.startPressed ? "START pressed. Coil should pull the contactor in." : "START released. Without a seal-in contact the motor stops — that is the next lesson."; }
+      if (action === "start") { s.settings.startPressed = !s.settings.startPressed; s.feedback = s.settings.startPressed ? "START pressed. Coil should pull the contactor in." : "START released. If the seal-in aux is wired across START, the contactor holds itself in; if not, the motor stops — wire the latch."; }
       if (action === "stop-btn") { s.settings.stopPressed = !s.settings.stopPressed; s.feedback = s.settings.stopPressed ? "STOP pressed: control circuit broken, contactor drops." : "STOP released (NC contact closed again)."; }
       if (action === "reset-overload") { s.settings.overloadTripped = false; s.feedback = "Overload reset. Find why it tripped before restarting under load."; }
       if (action === "tool") s.tool = button.dataset.tool as Tool;
@@ -481,12 +504,12 @@ function wireLab(container: HTMLElement): void {
       if (action === "controller") { s.settings.controller = s.settings.controller === "pwm" ? "mppt" : "pwm"; s.feedback = `C-01 swapped to ${s.settings.controller.toUpperCase()}. Same wiring — compare charge amps.`; }
       if (action === "switch") s.settings.switchClosed = !s.settings.switchClosed;
       if (action === "replace-fuse") { s.settings.fuseBlown = false; s.feedback = "F1 replaced, same rating. If the fault is still there it will blow again — that is information, not bad luck."; }
-      if (action === "clear") { s.wires = []; s.stop = null; s.presetTask = ""; s.feedback = "Bench cleared. Every wire from here is yours."; }
+      if (action === "clear") { const terms = new Set(boardTerminals()); s.wires = s.wires.filter((w) => !(terms.has(w.a) && terms.has(w.b))); s.stop = null; s.presetTask = ""; s.feedback = "This board cleared. Every wire from here is yours."; }
       if (action === "advance") {
-        const r = solveLab(s.wires, s.settings);
+        const r = solveLab(boardWires(), s.settings);
         s.settings.soc1 = Math.min(100, Math.max(0, s.settings.soc1 + (r.battery1Amps * 0.5 / 60) * 100));
         s.settings.soc2 = Math.min(100, Math.max(0, s.settings.soc2 + (r.battery2Amps * 0.5 / 60) * 100));
-        if (r.pump.flowLMin > 0) s.settings.tankLevelPct = Math.min(100, s.settings.tankLevelPct + r.pump.flowLMin * 30 / 10);
+        if (r.pump.flowLMin > 0) s.settings.tankLevelPct = Math.min(90, s.settings.tankLevelPct + r.pump.flowLMin * 30 / 10); // 1000 L practice tank; float stops pump at 90%
         s.feedback = `30 minutes pass. B-01 ${Math.round(s.settings.soc1)}% (was ${r.battery1Amps} A), B-02 ${Math.round(s.settings.soc2)}%${r.pump.flowLMin > 0 ? `, tank now ${Math.round(s.settings.tankLevelPct)}%` : ""}. Energy and water are flow over time.`;
       }
       if (action === "preset") {
@@ -515,7 +538,7 @@ function wireLab(container: HTMLElement): void {
       if (action === "measure") {
         if (s.meterMode === "off") { s.feedback = "Meter is OFF. Choose a mode and check lead sockets before probing."; return rerender(container); }
         if (!s.red || !s.black) { s.feedback = "Place both probes first: Red probe tool → tap terminal, Black probe tool → tap terminal."; return rerender(container); }
-        const r = solveLab(s.wires, s.settings);
+        const r = solveLab(boardWires(), s.settings);
         if (s.meterMode === "volts") {
           s.reading = meterVolts(r.volts[s.red], r.volts[s.black]);
           s.achievements.volts = true;
@@ -526,7 +549,7 @@ function wireLab(container: HTMLElement): void {
           else s.feedback = "Amps is series: tap a wire to measure the current flowing in it. Probing two points with the amps range is not a measurement.";
         } else {
           const liveV = Math.abs(r.volts[s.red] - r.volts[s.black]);
-          const ohms = labResistance(s.wires, s.settings, s.red, s.black);
+          const ohms = labResistance(boardWires(), s.settings, s.red, s.black);
           s.reading = meterOhms(ohms, liveV, s.meterMode);
           if (s.reading.stop) { s.stop = s.reading.stop; s.achievements.fault = true; }
           else s.log = [...s.log.slice(-11), `${s.reading.display} ${TERMINAL_LABELS[s.red]} → ${TERMINAL_LABELS[s.black]}`];

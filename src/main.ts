@@ -780,7 +780,7 @@ function renderHome(): void {
       <article class="card">
         <p class="eyebrow"><span class="eyebrow-part">No equipment?</span><span class="eyebrow-part">Phone only</span></p>
         <h2>Try the job on the virtual rig</h2>
-        <p>Most learners do not own a practice rig. The no-kit simulator covers Jobs 1–3 and fault-finding: wire, probe and diagnose offline, instructions beside the rig in landscape. Finish means ready for supervised practice — real-kit sign-off still needs a shared or own rig and an assessor.</p>
+        <p>Most learners do not own a practice rig. The no-kit lab covers solar, pumping, house-board and motor benches: wire every terminal yourself, probe and diagnose offline, instructions beside the rig in landscape. Finish means ready for supervised practice — real-kit sign-off still needs a shared or own rig and an assessor.</p>
         <p><a class="btn btn-block" href="#/simulator">Open no-kit simulator →</a></p>
       </article>
       ${prototypeWarning(true)}
@@ -813,7 +813,7 @@ function renderExplore(): void {
       <h1>Job courses and Computer Science.</h1>
       <p class="intro">Every job course is visible here for one integrated review. Each is a prototype that needs practitioner review: finishing means ready for supervised practice, not approved training or a licence. The Computer Science strand is live here too; legacy electrical courses, labs, projects and assessments remain hidden in the pilot.</p>
       <div class="v2-disciplines">
-        ${card("⚗", "No-kit simulator", "Jobs 1–3 and fault-finding on a virtual rig for learners without equipment. Ready for supervised practice, not a sign-off.", "#/simulator", "Phone only · offline")}
+        ${card("⚗", "No-kit simulator", "Solar, pump, house-board and motor benches on a virtual rig for learners without equipment. Ready for supervised practice, not a sign-off.", "#/simulator", "Phone only · offline")}
         ${courseGroups.map((group) => card(
           courseGlyphs[group.pathway] ?? "⚒",
           group.pathway,

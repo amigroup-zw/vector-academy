@@ -127,38 +127,41 @@ describe("practice house board lab", () => {
 describe("motor starter lab", () => {
   it("start+stop control circuit pulls contactor in and motor runs", () => {
     const { wires, settings } = preset("motor");
-    const r = solveLab(wires, settings);
+    const r = solveLab(wires, { ...settings, startPressed: true });
     expect(r.motor.coilVolts).toBeGreaterThan(9);
     expect(r.motor.contactorClosed).toBe(true);
     expect(r.motor.running).toBe(true);
     expect(r.motor.motorAmps).toBeGreaterThan(3);
     expect(r.motor.motorAmps).toBeLessThan(8);
   });
-  it("releasing start (no seal-in in practice model) drops the contactor", () => {
+  it("seal-in aux holds the latch after start is released; removing it drops the contactor", () => {
     const { wires, settings } = preset("motor");
-    const r = solveLab(wires, { ...settings, startPressed: false });
-    expect(Math.abs(r.motor.coilVolts)).toBeLessThan(1);
-    expect(r.motor.contactorClosed).toBe(false);
-    expect(r.motor.running).toBe(false);
-    expect(r.motor.motorAmps).toBeLessThan(0.05);
+    const latched = solveLab(wires, { ...settings, startPressed: false, contactorHeld: true });
+    expect(latched.motor.contactorClosed).toBe(true);
+    expect(latched.motor.running).toBe(true);
+    const noAux = wires.filter((w) => ![w.a, w.b].includes("aux-a") && ![w.a, w.b].includes("aux-b"));
+    const dropped = solveLab(noAux, { ...settings, startPressed: false, contactorHeld: true });
+    expect(Math.abs(dropped.motor.coilVolts)).toBeLessThan(1);
+    expect(dropped.motor.contactorClosed).toBe(false);
+    expect(dropped.motor.running).toBe(false);
   });
   it("stop pressed drops the coil even with start held", () => {
     const { wires, settings } = preset("motor");
-    const r = solveLab(wires, { ...settings, stopPressed: true });
+    const r = solveLab(wires, { ...settings, startPressed: true, stopPressed: true });
     expect(Math.abs(r.motor.coilVolts)).toBeLessThan(1);
     expect(r.motor.contactorClosed).toBe(false);
     expect(r.motor.running).toBe(false);
   });
   it("overload tripped stops the motor while control still pulls in", () => {
     const { wires, settings } = preset("motor");
-    const r = solveLab(wires, { ...settings, overloadTripped: true });
+    const r = solveLab(wires, { ...settings, startPressed: true, overloadTripped: true });
     expect(r.motor.contactorClosed).toBe(true);
     expect(r.motor.running).toBe(false);
     expect(r.motor.motorAmps).toBeLessThan(0.05);
   });
   it("motor load past practice FLA raises the overload trip stop", () => {
     const { wires, settings } = preset("motor");
-    const r = solveLab(wires, { ...settings, motorLoadPct: 160 });
+    const r = solveLab(wires, { ...settings, startPressed: true, motorLoadPct: 160 });
     expect(r.motor.motorAmps).toBeGreaterThan(8);
     expect(r.events.some((e) => e.message.includes("Motor overload"))).toBe(true);
   });
@@ -169,5 +172,43 @@ describe("motor starter lab", () => {
     expect(r.inverterOn).toBe(false);
     const repaired = solveLab(wires, { ...settings, fuseBlown: false });
     expect(repaired.inverterOn).toBe(true);
+  });
+});
+
+describe("top-quality audit regressions", () => {
+  it("MPPT never creates energy: charge power <= panel max power", () => {
+    const { wires, settings } = preset("job3");
+    const r = solveLab(wires, { ...settings, controller: "mppt", sun: 0.8 });
+    const panelMaxW = 18 * 2.8 * 0.8; // Vmp x Imp x sun, practice label
+    const outW = r.volts["b1+"] * Math.max(0, r.battery1Amps) + r.lamp1.watts;
+    expect(outW).toBeLessThanOrEqual(panelMaxW + 1);
+    expect(r.chargeAmps).toBeGreaterThan(0.5);
+  });
+  it("inverter 500 W: DC amps flow in the wire and fuse (KCL)", () => {
+    const { wires, settings } = preset("job6");
+    const r = solveLab(wires, { ...settings, inverterLoadW: 500 });
+    expect(r.inverterOn).toBe(true);
+    expect(r.inverterDcAmps).toBeGreaterThan(40);
+    expect(r.fuseAmps).toBeGreaterThan(40);
+    expect(Math.abs(r.battery1Amps)).toBeGreaterThan(40);
+  });
+  it("pump flow respects 40% wire-to-water cap and thin cable starves it", () => {
+    const { wires, settings } = preset("pump");
+    const good = solveLab(wires, settings);
+    const hydraulicW = (9810 * (good.pump.flowLMin / 60000) * settings.headM);
+    expect(hydraulicW).toBeLessThanOrEqual(0.41 * good.pump.volts * good.pump.amps + 0.1);
+    const thin = solveLab(wires, { ...settings, pumpCableOhm: 4 });
+    expect(thin.pump.flowLMin).toBeLessThan(good.pump.flowLMin * 0.5);
+  });
+  it("house socket reads about 230 V loaded", () => {
+    const { wires, settings } = preset("house");
+    const r = solveLab(wires, settings);
+    expect(r.house.socketVolts).toBeGreaterThan(224);
+    expect(r.house.socketVolts).toBeLessThan(232);
+  });
+  it("series batteries into 12 V lamp is an overvoltage stop", () => {
+    const wires = [w("b1+", "b2-"), w("b2+", "l1+"), w("l1-", "b1-")];
+    const r = solveLab(wires, { ...DEFAULT_LAB });
+    expect(r.events.some((e) => e.kind === "stop" && e.message.includes("overvoltage"))).toBe(true);
   });
 });

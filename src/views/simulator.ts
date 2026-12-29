@@ -520,7 +520,7 @@ export function renderSimulator(container: HTMLElement, benchIdRaw = ""): void {
       <div class="page-header">
         <span class="eyebrow"><span class="eyebrow-part">Solar installer</span><span class="eyebrow-part">No-kit simulator</span></span>
         <h1>Try the job before you touch kit</h1>
-        <p class="page-sub">Full free-connect lab plus Jobs 1–3 and fault-finding on a virtual practice rig. Phone only, offline, landscape works best — instructions stay beside the rig.</p>
+        <p class="page-sub">Full free-connect lab: solar, pump, house-board and motor benches on a virtual practice rig. Phone only, offline, landscape works best — instructions stay beside the rig.</p>
       </div>
       ${prototypeWarning(true)}
       ${lanesHtml(progress)}

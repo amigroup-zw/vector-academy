@@ -38,6 +38,7 @@ export const BOARD_POS: Record<Exclude<BoardId, "solar">, Partial<Record<Termina
     "ovl-in": [312, 232], "ovl-out": [368, 232],
     "motor+": [448, 262], "motor-": [448, 318],
     f1a: [28, 196], f1b: [106, 196],
+    "aux-a": [300, 172], "aux-b": [356, 172],
   },
 };
 
@@ -57,7 +58,7 @@ export const BOARD_TASKS: Record<BoardId, string[]> = {
   ],
   motor: [
     "Control first: B-01 → STOP (NC) → START (NO) → coil → B-01−.",
-    "Power: B-01 → contactor → overload → motor. Press START.",
+    "Power: B-01 → F1 → contactor → overload → motor. Seal-in aux across START holds the latch.",
     "STOP drops the contactor. Overload trip protects the motor.",
     "Low-voltage practice only — not 3-phase competence.",
   ],

@@ -231,6 +231,17 @@ describe("gating, focus and honesty states", () => {
     }
     expect(containers[2]!.innerHTML).toContain(">Fuse<");
     expect(containers[2]!.querySelectorAll("[data-job-guide]").length).toBeGreaterThanOrEqual(6);
+    // Jobs 10-30 draw their own equipment, not reused solar diagrams.
+    expect(containers[9]!.innerHTML).toContain(">Tank + float<");
+    expect(containers[9]!.innerHTML).toContain(">Well / borehole<");
+    expect(containers[20]!.innerHTML).toContain(">ISOLATED PRACTICE BOARD ONLY<");
+    expect(containers[20]!.innerHTML).toContain(">RCD<");
+    expect(containers[25]!.innerHTML).toContain(">Contactor<");
+    expect(containers[25]!.innerHTML).toContain(">Nameplate<");
+    for (const c of containers.slice(9)) {
+      expect(c.innerHTML).not.toContain("reused as a thinking aid");
+      expect(c.innerHTML).not.toContain("Practitioner to confirm a pumping diagram");
+    }
     // Label floor: viewBox 640 wide at ~340px => scale 0.53, so font-size
     // 26 renders at ~13.8px; nothing smaller may ship.
     for (const container of containers) {

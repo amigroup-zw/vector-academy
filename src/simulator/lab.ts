@@ -24,7 +24,8 @@ export type TerminalId =
   // Motor starter practice kit: contactor coil + main contact, overload,
   // motor, start (NO) and stop (NC) buttons.
   | "coil-a" | "coil-b" | "cont-in" | "cont-out" | "ovl-in" | "ovl-out"
-  | "motor+" | "motor-" | "start-a" | "start-b" | "stop-a" | "stop-b";
+  | "motor+" | "motor-" | "start-a" | "start-b" | "stop-a" | "stop-b"
+  | "aux-a" | "aux-b"; // contactor seal-in auxiliary contact
 
 export const TERMINALS: TerminalId[] = [
   "p1+", "p1-", "p2+", "p2-", "cpv+", "cpv-", "cb+", "cb-", "cl+", "cl-",
@@ -35,7 +36,7 @@ export const TERMINALS: TerminalId[] = [
   "rcd-l-in", "rcd-n-in", "rcd-l-out", "rcd-n-out",
   "sock-l", "sock-n", "sock-pe", "hlamp-l", "hlamp-n",
   "coil-a", "coil-b", "cont-in", "cont-out", "ovl-in", "ovl-out",
-  "motor+", "motor-", "start-a", "start-b", "stop-a", "stop-b",
+  "motor+", "motor-", "start-a", "start-b", "stop-a", "stop-b", "aux-a", "aux-b",
 ];
 
 export const TERMINAL_LABELS: Record<TerminalId, string> = {
@@ -59,9 +60,10 @@ export const TERMINAL_LABELS: Record<TerminalId, string> = {
   "ovl-in": "Overload in", "ovl-out": "Overload out",
   "motor+": "Motor +", "motor-": "Motor −",
   "start-a": "Start a", "start-b": "Start b", "stop-a": "Stop a", "stop-b": "Stop b",
+  "aux-a": "Seal-in aux a", "aux-b": "Seal-in aux b",
 };
 
-export type WireColour = "red" | "black" | "blue" | "yellow";
+export type WireColour = "red" | "black" | "blue" | "yellow" | "brown" | "greenyellow";
 export interface LabWire { id: string; a: TerminalId; b: TerminalId; colour: WireColour }
 
 export interface LabSettings {
@@ -89,6 +91,7 @@ export interface LabSettings {
   overloadTripped: boolean;
   motorLoadPct: number; // 100 = practice full-load amps
   startPressed: boolean; // NO start button held
+  contactorHeld?: boolean; // seal-in latch state from previous solve (view-maintained)
   stopPressed: boolean; // NC stop button pressed (opens control circuit)
 }
 
@@ -183,7 +186,7 @@ export function solveLab(wires: LabWire[], s: LabSettings): LabResult {
   //   does not chatter it off — real controllers have hysteresis/manuals.
   // - Contactor main contact is closed iff coil volts exceed 9 V
   //   (practice pull-in), re-evaluated each pass until stable.
-  let contactorClosed = false;
+  let contactorClosed = Boolean(s.contactorHeld);
   let pumpCtrlOn = false;
   let result = solveLabInternal(wires, s, { controllerOpen: false, contactorClosed, pumpCtrlOn });
   for (let pass = 0; pass < 3; pass++) {
@@ -239,10 +242,9 @@ function solveLabInternal(wires: LabWire[], sIn: LabSettings, opts: SolveOpts): 
       if (s.controller === "pwm") {
         return head > 0.3 ? Math.min((head - 0.3) * 3, RIG.controllerRatedA) * taper : va / 100000;
       }
-      // MPPT: draw panel power, inject converted power at battery side.
-      // Modelled as PV-side draw here; battery-side injection added below
-      // as a second element whose current depends on PV draw estimate.
-      return head > 1 ? Math.min(2.9 * sun * 2, RIG.controllerRatedA) * taper : va / 100000;
+      // MPPT: draw at panel max-power current (Imp x sun); battery-side
+      // injection below converts panel max power, never creates energy.
+      return head > 1 ? Math.min(panelState(sun).impA, RIG.controllerRatedA) * taper : va / 100000;
     },
   };
   if (!controllerOpen) elements.push(ctrlEl);
@@ -252,10 +254,10 @@ function solveLabInternal(wires: LabWire[], sIn: LabSettings, opts: SolveOpts): 
       a: "cb+", b: "cpv+",
       current: (vb, va) => {
         if (vb < 8 || vb > 16.5 || va - vb <= 1) return 0;
-        const pvW = Math.max(0, va) * Math.min(2.9 * sun * 2, RIG.controllerRatedA) * taper;
+        const pvW = panelState(sun).pmpW * taper;
         const chargeA = Math.min((pvW * RIG.mpptEfficiency) / Math.max(vb, 10), RIG.controllerRatedA);
         // subtract the PV draw already counted in ctrlEl to net correctly:
-        return -(chargeA - Math.min(2.9 * sun * 2, RIG.controllerRatedA) * taper);
+        return -(chargeA - Math.min(panelState(sun).impA, RIG.controllerRatedA) * taper);
       },
     });
   }
@@ -298,11 +300,11 @@ function solveLabInternal(wires: LabWire[], sIn: LabSettings, opts: SolveOpts): 
   if (!tankFull) elements.push(resistor("float-a", "float-b", 0.01));
 
   // ---- Isolated practice house board (practice assumptions) ----
-  // Source is a Thevenin 230 V / 3 ohm L-N practice supply. PE is tied to
+  // Source is a Thevenin 230 V / 0.5 ohm L-N practice supply (stiff, so a loaded socket still reads about 230 V). PE is tied to
   // N at the source on this isolated board only — never grid, never real
   // house wiring. N is weakly bonded to the lab reference so absolute
   // node volts read sensibly (L about 230, N/PE about 0).
-  elements.push({ a: "src-l", b: "src-n", current: (va, vb) => ((va - vb) - 230) / 3 });
+  elements.push({ a: "src-l", b: "src-n", current: (va, vb) => ((va - vb) - 230) / 0.5 });
   elements.push(resistor("src-pe", "src-n", 0.01));
   elements.push(resistor("src-n", REF, 10));
   // Breaker: contact unless tripped. Practice rating 16 A (event below).
@@ -336,7 +338,7 @@ function solveLabInternal(wires: LabWire[], sIn: LabSettings, opts: SolveOpts): 
   // solve (closed iff coil volts > 9 V practice pull-in).
   const coilEl = resistor("coil-a", "coil-b", 40);
   elements.push(coilEl);
-  if (opts.contactorClosed) elements.push(resistor("cont-in", "cont-out", 0.01));
+  if (opts.contactorClosed) { elements.push(resistor("cont-in", "cont-out", 0.01)); elements.push(resistor("aux-a", "aux-b", 0.01)); }
   // Overload contact unless tripped; start NO contact while pressed;
   // stop NC contact closed unless pressed.
   if (!s.overloadTripped) elements.push(resistor("ovl-in", "ovl-out", 0.01));
@@ -366,6 +368,7 @@ function solveLabInternal(wires: LabWire[], sIn: LabSettings, opts: SolveOpts): 
     if (wired.has(t)) seed[t] = 12;
   }
   for (const t of ["p1+", "p2+"] as TerminalId[]) if (wired.has(t)) seed[t] = 18;
+  if (wired.has("i+") && s.inverterLoadW > 0 && s.fuseRatingA > 0 && !s.fuseBlown) { seed["i+"] = 12; if (wired.has("f1b")) seed["f1b"] = 12; }
   // House L-side seeding only where a real path back to src-l exists
   // (wires + closed breaker/RCD contacts). Seeding a floating socket at
   // 230 V would let its constant-power load phantom-sustain itself.
@@ -390,7 +393,7 @@ function solveLabInternal(wires: LabWire[], sIn: LabSettings, opts: SolveOpts): 
     }
     return r;
   };
-  for (let iter = 0; iter < 60; iter++) {
+  for (let iter = 0; iter < 120; iter++) {
     const r = residual(x);
     const norm = Math.max(...r.map(Math.abs));
     if (norm < 1e-7) break;
@@ -423,15 +426,13 @@ function solveLabInternal(wires: LabWire[], sIn: LabSettings, opts: SolveOpts): 
         for (let k = col; k <= n; k++) A[row][k] -= f * A[col][k];
       }
     }
-    // Damped step: cap the largest node move at 8 V per iteration.
-    // (Per-node clamping overshoots the nonlinear DC elements; house
-    // nodes are seeded near 230 V so the cap costs few iterations.)
-    let step = 1;
+    // Per-node damped step: clamp each node move to 6 V. A single global
+    // step scale stalls the whole solve when one floating node wants a
+    // huge move (that hid inverter current: KCL violated at 47 A).
     for (let i = 0; i < n; i++) {
       const dx = A[i][n] / (A[i][i] || 1e-12);
-      if (Math.abs(dx) > 8) step = Math.min(step, 8 / Math.abs(dx));
+      x[i] += clamp(dx, -6, 6);
     }
-    for (let i = 0; i < n; i++) x[i] += step * (A[i][n] / (A[i][i] || 1e-12));
     for (let i = 0; i < n; i++) x[i] = clamp(x[i], -320, 320);
   }
 
@@ -463,8 +464,14 @@ function solveLabInternal(wires: LabWire[], sIn: LabSettings, opts: SolveOpts): 
   const pumpRunning = pumpPowered && !s.sourceDry;
   // Practice flow curve: 14 L/min ceiling, rising with motor volts above
   // a 3 V start threshold and falling linearly to zero at 70 m head.
+  // Wire-to-water efficiency practice cap 40%: hydraulic power
+  // rho*g*Q*H can never exceed 40% of electrical power left after
+  // pump-cable loss, so a long thin cable visibly starves flow.
+  const cableLossW = pumpAmpsRaw * pumpAmpsRaw * Math.max(0, s.pumpCableOhm);
+  const usableW = Math.max(0, pumpVoltsRaw * pumpAmpsRaw - cableLossW);
+  const efficiencyFlow = s.headM > 0.5 ? (0.4 * usableW * 60000) / (9810 * s.headM) : 14;
   const flowLMin = pumpRunning && !tankFull
-    ? 14 * clamp((pumpVoltsRaw - 3) / 9, 0, 1) * clamp(1 - s.headM / 70, 0, 1)
+    ? Math.min(14 * clamp((pumpVoltsRaw - 3) / 9, 0, 1) * clamp(1 - s.headM / 70, 0, 1), efficiencyFlow)
     : 0;
   const pumpWired = wires.some((w) => ["pump+", "pump-", "pco+", "pco-", "float-a", "float-b"].includes(w.a) || ["pump+", "pump-", "pco+", "pco-", "float-a", "float-b"].includes(w.b));
   const pumpCtrlInV = voltsOf("pcpv+", x) - voltsOf("pcpv-", x);
@@ -544,14 +551,23 @@ function solveLabInternal(wires: LabWire[], sIn: LabSettings, opts: SolveOpts): 
     events.push({ kind: "warn", message: `P-01 polarity reversed at C-01 (${round2(pvV)} V): no charging. Cover the panel, isolate, correct polarity, then prove charge current.` });
   }
   const maxWireA = Math.max(0, ...Object.values(wireAmps).map(Math.abs));
-  const shortCircuit = maxWireA > 40 || Math.abs(batt1A) > 60 || Math.abs(batt2A) > 60;
+  const fuseProtecting = s.fuseRatingA > 0 && !s.fuseBlown && fuseAmps > 0.1 && fuseAmps <= s.fuseRatingA;
+  const shortCircuit = !fuseProtecting && (maxWireA > 40 || Math.abs(batt1A) > 60 || Math.abs(batt2A) > 60);
   if (s.fuseRatingA > 0 && !s.fuseBlown && fuseAmps > s.fuseRatingA) {
     events.push({ kind: "stop", message: `F1 blew: about ${round2(fuseAmps)} A through a ${s.fuseRatingA} A fuse. That is the fuse doing its job. Find the fault first, then replace with the same rating — never bigger.` });
   } else if (shortCircuit) {
     events.push({ kind: "stop", message: `STOP — short circuit: about ${Math.round(Math.max(maxWireA, Math.abs(batt1A)))} A is flowing with no fuse interrupting it. On real kit cables heat, insulation melts and batteries can vent. Remove the fault wire and put F1 in the positive lead close to B-01.` });
   }
-  if (s.fuseRatingA >= 20 && (lamp(lamp1El, "l1+", "l1-").lit || fuseAmps > 0.1)) {
+  if (s.fuseRatingA >= 20 && s.inverterLoadW <= 0 && (lamp(lamp1El, "l1+", "l1-").lit || fuseAmps > 0.1)) {
     events.push({ kind: "warn", message: `F1 is ${s.fuseRatingA} A on a lamp branch that draws about 0.5 A. The cable would burn before that fuse opened. Fit the 3 A practice spec.` });
+  }
+  const lamp1V = voltsOf("l1+", x) - voltsOf("l1-", x);
+  const lamp2V = voltsOf("l2+", x) - voltsOf("l2-", x);
+  if (lamp1V > 15 || lamp2V > 15) {
+    events.push({ kind: "stop", message: `STOP — lamp overvoltage: about ${round2(Math.max(lamp1V, lamp2V))} V on a 12 V practice lamp. Series batteries add volts; a 12 V load on 24 V overheats and fails. Disconnect and match load voltage to bank voltage.` });
+  }
+  if (battWired && cbV > 16.5) {
+    events.push({ kind: "stop", message: `STOP — battery voltage at C-01 is about ${round2(cbV)} V, above this 12 V practice controller's window. A series bank is a 24 V bank: it needs a controller matched to it. Disconnect before damage.` });
   }
   const chargeAmps = Math.max(0, round2(batt1A + batt2A > 0 && pvWired ? batt1A + batt2A : 0));
   return {
@@ -600,6 +616,7 @@ export function labResistance(wires: LabWire[], s: LabSettings, a: TerminalId, b
   if (!st.rcdTripped) edges.push(["rcd-l-in", "rcd-l-out", 0.01], ["rcd-n-in", "rcd-n-out", 0.01]);
   edges.push(["hlamp-l", "hlamp-n", (230 * 230) / 100]);
   edges.push(["coil-a", "coil-b", 40]);
+  if (st.startPressed) edges.push(["aux-a", "aux-b", 0.01]);
   if (!st.overloadTripped) edges.push(["ovl-in", "ovl-out", 0.01]);
   edges.push(["motor+", "motor-", 150 / clamp(st.motorLoadPct, 5, 200)]);
   if (st.startPressed) edges.push(["start-a", "start-b", 0.01]);
@@ -672,8 +689,8 @@ export const LAB_PRESETS: LabPreset[] = [
   {
     id: "job6", title: "Job 6 — Inverter, isolated load", job: "DC current is the lesson",
     wires: [["b1+", "f1a", "red"], ["f1b", "i+", "red"], ["i-", "b1-", "black"]],
-    settings: { fuseRatingA: 30, inverterLoadW: 0 },
-    task: "Set the isolated AC load to 500 W and read DC amps: about 49 A. That is why inverter cable and fuse are serious. Never grid, never house wiring — isolated load only.",
+    settings: { fuseRatingA: 63, inverterLoadW: 0 },
+    task: "Set the isolated AC load to 500 W and read DC amps: about 50 A, through a 63 A practice fuse. That is why inverter cable and fuse are serious — a 30 A fuse here blows, correctly. Never grid, never house wiring — isolated load only.",
   },
   {
     id: "fault", title: "Job 7 — Seeded fault", job: "Diagnose by probing",
@@ -689,15 +706,15 @@ export const LAB_PRESETS: LabPreset[] = [
   },
   {
     id: "house", title: "Practice house board — breaker, RCD, socket", job: "Isolated board, never grid",
-    wires: [["src-l", "brk-in", "red"], ["brk-out", "rcd-l-in", "red"], ["rcd-l-out", "sock-l", "red"], ["src-n", "rcd-n-in", "blue"], ["rcd-n-out", "sock-n", "blue"], ["src-pe", "sock-pe", "yellow"], ["sock-l", "hlamp-l", "red"], ["sock-n", "hlamp-n", "blue"]],
+    wires: [["src-l", "brk-in", "brown"], ["brk-out", "rcd-l-in", "brown"], ["rcd-l-out", "sock-l", "brown"], ["src-n", "rcd-n-in", "blue"], ["rcd-n-out", "sock-n", "blue"], ["src-pe", "sock-pe", "greenyellow"], ["sock-l", "hlamp-l", "brown"], ["sock-n", "hlamp-n", "blue"]],
     settings: { houseLoadW: 500, breakerTripped: false, rcdTripped: false, earthFault: false },
     task: "Isolated practice board only — not grid, not real house wiring. Prove about 230 V L-N at the socket, L-PE and N-PE readings, then trip the breaker and the RCD in turn. Remove PE, reverse L/N, seed an earth fault and overload the socket: read each stop before resetting anything.",
   },
   {
     id: "motor", title: "Motor starter — stop, start, contactor, overload", job: "Control vs power circuit",
-    wires: [["b1+", "stop-a", "red"], ["stop-b", "start-a", "red"], ["start-b", "coil-a", "red"], ["coil-b", "b1-", "black"], ["b1+", "cont-in", "red"], ["cont-out", "ovl-in", "red"], ["ovl-out", "motor+", "red"], ["motor-", "b1-", "black"]],
-    settings: { startPressed: true, stopPressed: false, overloadTripped: false, motorLoadPct: 70 },
-    task: "B-01 powers both circuits on this practice starter (no seal-in contact in the model, so Start is held). Prove coil volts, contactor pull-in and motor amps. Press Stop, release Start, trip the overload and raise motor load past full-load amps: each stops the motor for a different reason.",
+    wires: [["b1+", "stop-a", "red"], ["stop-b", "start-a", "red"], ["start-b", "coil-a", "red"], ["stop-b", "aux-a", "red"], ["aux-b", "coil-a", "red"], ["coil-b", "b1-", "black"], ["b1+", "f1a", "red"], ["f1b", "cont-in", "red"], ["cont-out", "ovl-in", "red"], ["ovl-out", "motor+", "red"], ["motor-", "b1-", "black"]],
+    settings: { startPressed: false, stopPressed: false, overloadTripped: false, motorLoadPct: 70, fuseRatingA: 10 },
+    task: "Press START, then release it: the seal-in aux contact (wired across START) holds the coil in — that latch is the starter. STOP breaks it. Power runs B-01 → F1 10 A → contactor → overload → motor. Remove the seal-in wire and the motor stops when START is released. Trip the overload and raise load past FLA: each stop has a different cause.",
   },
   {
     id: "service-fault", title: "Service fault — inverter dead", job: "Diagnose by probing",

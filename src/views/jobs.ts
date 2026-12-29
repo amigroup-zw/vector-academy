@@ -911,6 +911,101 @@ function diagramSvg(diagram: JobPackDiagram): string {
       <circle cx="250" cy="630" r="8" fill="${amber}"/><circle cx="250" cy="670" r="8" fill="${amber}"/>
     </svg>`;
   }
+  if (diagram.kind === "pump-system") {
+    return `<svg ${common} viewBox="0 0 640 660">
+      <rect x="30" y="40" width="190" height="120" rx="10" fill="#1d4e89" stroke="${ink}" stroke-width="3"/>
+      <path d="M77 40 V160 M125 40 V160 M172 40 V160 M30 80 H220 M30 120 H220" stroke="#9fc3e8" stroke-width="3"/>
+      <text x="125" y="195" text-anchor="middle" font-size="28" font-weight="700">Panel</text>
+      <path d="M220 75 H300" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M220 130 H300" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="300" y="45" width="170" height="140" rx="14" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="385" y="95" text-anchor="middle" font-size="28" font-weight="700">Pump</text>
+      <text x="385" y="130" text-anchor="middle" font-size="28" font-weight="700">controller</text>
+      <text x="385" y="165" text-anchor="middle" font-size="26">PV in · pump out</text>
+      <path d="M470 80 H545 V150" fill="none" stroke="${amber}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="480" y="150" width="130" height="150" rx="12" fill="#dff1fb" stroke="${ink}" stroke-width="3"/>
+      <path d="M480 215 H610" stroke="#2f7fc4" stroke-width="5"/>
+      <circle cx="545" cy="200" r="17" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="545" y="340" text-anchor="middle" font-size="28" font-weight="700">Tank + float</text>
+      <path d="M385 185 V470 H300" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M340 185 V510 H300" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="70" y="420" width="230" height="190" rx="14" fill="#dff1fb" stroke="${ink}" stroke-width="3"/>
+      <path d="M70 475 H300" stroke="#2f7fc4" stroke-width="5"/>
+      <rect x="140" y="500" width="90" height="70" rx="18" fill="#37474f"/>
+      <text x="185" y="545" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">PUMP</text>
+      <text x="185" y="645" text-anchor="middle" font-size="28" font-weight="700">Well / borehole</text>
+      <path d="M255 500 V360 H545 V300" fill="none" stroke="#2f7fc4" stroke-width="9" stroke-linecap="round"/>
+      <text x="330" y="345" text-anchor="middle" font-size="26" font-weight="700">Pipe: flow against head</text>
+      <path d="M95 420 V215" stroke="${amber}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M95 215 L80 245 H110 Z" fill="${amber}"/>
+      <text x="60" y="330" font-size="26" font-weight="700">Head</text>
+      <circle cx="220" cy="75" r="8" fill="${red}"/><circle cx="300" cy="75" r="8" fill="${red}"/>
+      <circle cx="385" cy="185" r="8" fill="${red}"/><circle cx="300" cy="470" r="8" fill="${red}"/>
+      <circle cx="545" cy="150" r="8" fill="${amber}"/>
+    </svg>`;
+  }
+  if (diagram.kind === "house-board") {
+    return `<svg ${common} viewBox="0 0 640 660">
+      <rect x="30" y="30" width="580" height="600" rx="18" fill="#f7f3ea" stroke="${ink}" stroke-width="4"/>
+      <text x="320" y="82" text-anchor="middle" font-size="30" font-weight="700" fill="${red}">ISOLATED PRACTICE BOARD ONLY</text>
+      <rect x="60" y="120" width="170" height="110" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="145" y="165" text-anchor="middle" font-size="27" font-weight="700">Isolated</text>
+      <text x="145" y="200" text-anchor="middle" font-size="27" font-weight="700">supply</text>
+      <path d="M230 150 H300 M230 195 H300" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="300" y="115" width="110" height="120" rx="10" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="355" y="165" text-anchor="middle" font-size="27" font-weight="700">Breaker</text>
+      <text x="355" y="200" text-anchor="middle" font-size="26">overload</text>
+      <path d="M410 150 H480 M410 195 H480" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="480" y="115" width="110" height="120" rx="10" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="535" y="165" text-anchor="middle" font-size="29" font-weight="700">RCD</text>
+      <text x="535" y="200" text-anchor="middle" font-size="26">earth fault</text>
+      <path d="M535 235 V320 H180 V390 M355 235 V320" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="180" cy="450" r="52" fill="#fff7cc" stroke="${amber}" stroke-width="4"/>
+      <polyline points="180,420 160,445 200,460 160,480 180,500" fill="none" stroke="${amber}" stroke-width="6" stroke-linejoin="round"/>
+      <text x="180" y="545" text-anchor="middle" font-size="28" font-weight="700">Lamp + switch</text>
+      <rect x="390" y="390" width="150" height="110" rx="14" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <circle cx="440" cy="435" r="11" fill="${ink}"/><circle cx="490" cy="435" r="11" fill="${ink}"/>
+      <rect x="457" y="462" width="16" height="24" fill="${ink}"/>
+      <text x="465" y="545" text-anchor="middle" font-size="28" font-weight="700">Socket</text>
+      <path d="M535 320 H465 V390" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M145 230 V585 H580" fill="none" stroke="#2e7d32" stroke-width="7" stroke-linecap="round"/>
+      <text x="360" y="620" text-anchor="middle" font-size="26" font-weight="700">Earth bar · prove dead before touch</text>
+      <circle cx="230" cy="150" r="8" fill="${red}"/><circle cx="300" cy="150" r="8" fill="${red}"/>
+      <circle cx="410" cy="150" r="8" fill="${red}"/><circle cx="480" cy="150" r="8" fill="${red}"/>
+      <circle cx="180" cy="390" r="8" fill="${red}"/><circle cx="465" cy="390" r="8" fill="${red}"/>
+    </svg>`;
+  }
+  if (diagram.kind === "motor-starter") {
+    return `<svg ${common} viewBox="0 0 640 660">
+      <rect x="40" y="50" width="180" height="100" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="130" y="95" text-anchor="middle" font-size="27" font-weight="700">Low-voltage</text>
+      <text x="130" y="130" text-anchor="middle" font-size="27" font-weight="700">supply</text>
+      <path d="M220 85 H285 M220 125 H285" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="330" cy="85" r="38" fill="#c1271b"/>
+      <text x="330" y="95" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">STOP</text>
+      <circle cx="430" cy="85" r="38" fill="#2e7d32"/>
+      <text x="430" y="95" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">START</text>
+      <path d="M364 85 H396 M464 85 H540 V210 H470" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="300" y="180" width="170" height="150" rx="14" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="385" y="230" text-anchor="middle" font-size="28" font-weight="700">Contactor</text>
+      <text x="385" y="268" text-anchor="middle" font-size="26">coil + contacts</text>
+      <text x="385" y="305" text-anchor="middle" font-size="26">seal-in aux</text>
+      <rect x="300" y="370" width="170" height="90" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="385" y="408" text-anchor="middle" font-size="27" font-weight="700">Overload</text>
+      <text x="385" y="440" text-anchor="middle" font-size="26">set from nameplate</text>
+      <path d="M385 330 V370 M385 460 V540 H300" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="170" cy="540" r="72" fill="#fff" stroke="${ink}" stroke-width="4"/>
+      <text x="170" y="562" text-anchor="middle" font-size="56" font-weight="700">M</text>
+      <text x="170" y="645" text-anchor="middle" font-size="28" font-weight="700">Motor + load</text>
+      <rect x="40" y="250" width="190" height="130" rx="10" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="135" y="292" text-anchor="middle" font-size="26" font-weight="700">Nameplate</text>
+      <text x="135" y="328" text-anchor="middle" font-size="26">V · A · kW · rpm</text>
+      <text x="135" y="360" text-anchor="middle" font-size="26">read, don't guess</text>
+      <path d="M130 150 V250" stroke="${muted}" stroke-width="5" stroke-dasharray="8 8"/>
+      <circle cx="220" cy="85" r="8" fill="${red}"/><circle cx="540" cy="85" r="8" fill="${red}"/>
+      <circle cx="385" cy="330" r="8" fill="${red}"/><circle cx="300" cy="540" r="8" fill="${red}"/>
+    </svg>`;
+  }
   return `<svg ${common} viewBox="0 0 640 770">
     <path d="M214 100 H230 M320 100 H360 V200 H400" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M214 155 H270 V270 H400" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1230,7 +1325,7 @@ export function renderJobs(container: HTMLElement): void {
       <article class="card">
         <p class="eyebrow"><span class="eyebrow-part">No kit?</span><span class="eyebrow-part">Simulator lane</span></p>
         <h2>No equipment to try it out?</h2>
-        <p>Use the virtual rig for Jobs 1–3 and fault-finding on your phone. Simulator progress is recorded separately and never counts as assessor sign-off — that happens on a shared or own rig.</p>
+        <p>Use the free-connect lab — solar, pump, house-board and motor benches — on your phone. Simulator progress is recorded separately and never counts as assessor sign-off — that happens on a shared or own rig.</p>
         <p><a class="btn btn-block" href="#/simulator">Open no-kit simulator →</a></p>
       </article>
       ${pilotRecordCard(progress)}
