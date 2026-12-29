@@ -43,19 +43,6 @@ const GATE = [
   { id: "g3", q: "Panel Voc 24 V, controller limit 30 V. Two panels in series?", options: ["48 V — stop, exceeds the limit", "Fine, MPPT handles it", "Fine, voltage halves in series"], correct: 0, why: "Series voltage adds. Controller type does not forgive over-voltage." },
 ];
 
-// Component boxes + terminal positions on a 660x360 bench.
-const BOXES: Array<{ x: number; y: number; w: number; h: number; title: string; sub: (r: ReturnType<typeof solveLab>, s: LabSettings) => string; cls?: string }> = [
-  { x: 8, y: 8, w: 118, h: 64, title: "P-01 panel", sub: (r, s) => s.panelCovered ? "covered" : `${Math.round(s.sun * 100)}% sun · ${r.panel1Amps} A` },
-  { x: 8, y: 104, w: 118, h: 64, title: "P-02 panel", sub: (r) => `${r.panel2Amps} A` },
-  { x: 176, y: 8, w: 164, h: 96, title: "C-01 controller", sub: (r, s) => `${s.controller.toUpperCase()} · max ${RIG.controllerMaxPvV}V · ${r.chargeAmps} A` },
-  { x: 392, y: 8, w: 118, h: 64, title: "B-01 battery", sub: (r, s) => `${r.volts["b1+"].toFixed(1)} V · ${Math.round(s.soc1)}%` },
-  { x: 392, y: 104, w: 118, h: 64, title: "B-02 battery", sub: (r, s) => `${Math.round(s.soc2)}% · ${r.battery2Amps} A` },
-  { x: 176, y: 140, w: 76, h: 48, title: "F1 fuse", sub: (_r, s) => s.fuseBlown ? "BLOWN" : s.fuseRatingA ? `${s.fuseRatingA} A fitted` : "no fuse" },
-  { x: 288, y: 140, w: 76, h: 48, title: "S1 switch", sub: (_r, s) => s.switchClosed ? "closed" : "open" },
-  { x: 392, y: 212, w: 118, h: 64, title: "L1 lamp 6 W", sub: (r) => r.lamp1.lit ? `lit ${r.lamp1.brightnessPct}% · ${r.lamp1.volts}V` : "dark" },
-  { x: 392, y: 300, w: 118, h: 52, title: "L2 lamp 6 W", sub: (r) => r.lamp2.lit ? `lit ${r.lamp2.brightnessPct}% · ${r.lamp2.amps} A` : "dark" },
-  { x: 176, y: 232, w: 164, h: 84, title: "I-01 inverter", sub: (r, s) => s.inverterLoadW ? `${s.inverterLoadW} W AC · DC ${r.inverterDcAmps} A` : "isolated load · off" },
-];
 const POS: Record<TerminalId, [number, number]> = {
   "p1+": [38, 72], "p1-": [96, 72], "p2+": [38, 168], "p2-": [96, 168],
   "cpv+": [176, 36], "cpv-": [176, 76], "cb+": [228, 104], "cb-": [288, 104],
@@ -77,13 +64,101 @@ const LABEL_OFF: Partial<Record<TerminalId, [number, number, string]>> = {
 };
 const WIRE_HEX: Record<WireColour, string> = { red: "#c62828", black: "#212121", blue: "#1565c0", yellow: "#f9a825" };
 
+type LabResult = ReturnType<typeof solveLab>;
+function plate(x:number,y:number,w:number,title:string,sub:string):string{
+  return `<g class="eq-plate"><rect x="${x}" y="${y}" width="${w}" height="22" rx="5"/><text x="${x+w/2}" y="${y+9}" text-anchor="middle" class="eq-title">${esc(title)}</text><text x="${x+w/2}" y="${y+19}" text-anchor="middle" class="eq-sub">${esc(sub)}</text></g>`;
+}
+function panelArt(x:number,y:number,id:string,r:LabResult,s:LabSettings):string{
+  const covered=s.panelCovered, shaded=s.shaded&&id==='P-01';
+  const sun=covered?0:shaded?0.15:s.sun;
+  let cells='';
+  for(let row=0;row<2;row++)for(let col=0;col<5;col++)
+    cells+=`<rect x="${x+7+col*21}" y="${y+6+row*17}" width="18" height="14" rx="2" class="eq-cell" opacity="${0.45+sun*0.55}"/>`;
+  return `<g class="eq eq-panel" aria-label="${id} solar panel">
+    <rect x="${x}" y="${y}" width="118" height="44" rx="4" class="eq-panel-frame"/>${cells}
+    ${covered?`<path d="M ${x+2} ${y+40} L ${x+58} ${y+3} L ${x+116} ${y+40} Z" class="eq-cover"/><text x="${x+59}" y="${y+34}" text-anchor="middle" class="eq-cover-label">COVERED</text>`:''}
+    ${!covered&&sun>0.05?`<circle cx="${x+106}" cy="${y+9}" r="${4+sun*4}" class="eq-sun"/>`:''}
+    ${plate(x,y+44,118,`${id} panel`,covered?'covered':`${shaded?'shade ':''}${Math.round(sun*100)}% · ${(id==='P-01'?r.panel1Amps:r.panel2Amps)}A`)}
+  </g>`;
+}
+function batteryArt(x:number,y:number,id:string,soc:number,volts:number,amps:number):string{
+  const caps=[0,1,2,3,4,5].map(i=>`<rect x="${x+18+i*15}" y="${y+7}" width="10" height="6" rx="2" class="eq-batt-cap"/>`).join('');
+  return `<g class="eq eq-battery">
+    <rect x="${x+4}" y="${y+10}" width="110" height="38" rx="5" class="eq-batt-case"/>
+    <rect x="${x+4}" y="${y+10}" width="110" height="10" class="eq-batt-top"/>${caps}
+    <rect x="${x+14}" y="${y+24}" width="90" height="15" rx="3" class="eq-batt-label"/>
+    <text x="${x+59}" y="${y+35}" text-anchor="middle" class="eq-batt-text">${id} · 12V</text>
+    <rect x="${x+14}" y="${y+41}" width="90" height="5" rx="2.5" class="eq-soc-bg"/>
+    <rect x="${x+14}" y="${y+41}" width="${Math.max(0,Math.min(90,soc*0.9)).toFixed(0)}" height="5" rx="2.5" class="eq-soc ${soc<30?'is-low':''}"/>
+    ${plate(x,y+49,118,`${id} battery`,`${volts.toFixed(1)}V · ${Math.round(soc)}%`)}
+  </g>`;
+}
+function controllerArt(r:LabResult,s:LabSettings):string{
+  const charging=r.chargeAmps>0.05;
+  const pvOn=r.panel1Amps>0.05||r.panel2Amps>0.05;
+  const led=(cx:number,on:boolean,cls:string,label:string)=>`<circle cx="${cx}" cy="66" r="5" class="eq-led ${cls} ${on?'is-on':''}"/><text x="${cx}" y="80" text-anchor="middle" class="eq-led-label">${label}</text>`;
+  return `<g class="eq eq-controller">
+    <rect x="176" y="8" width="164" height="76" rx="9" class="eq-ctrl-case"/>
+    ${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${184+i*19}" y="12" width="9" height="14" rx="2" class="eq-fin"/>`).join('')}
+    <rect x="196" y="30" width="92" height="30" rx="4" class="eq-lcd"/>
+    <text x="242" y="44" text-anchor="middle" class="eq-lcd-main">${r.volts['b1+'].toFixed(1)}V ${charging?r.chargeAmps+'A':'—'}</text>
+    <text x="242" y="56" text-anchor="middle" class="eq-lcd-sub">${s.controller.toUpperCase()} · max ${RIG.controllerMaxPvV}V PV</text>
+    ${led(306,pvOn,'is-pv','PV')}${led(324,charging,'is-charge','CHG')}
+    <text x="258" y="93" text-anchor="middle" class="eq-title-dark">C-01 controller</text>
+  </g>`;
+}
+function fuseArt(s:LabSettings):string{
+  const blown=s.fuseBlown, none=s.fuseRatingA===0;
+  return `<g class="eq eq-fuse" data-equipment="fuse" role="button" tabindex="0" aria-label="F1 fuse ${blown?'blown, tap to replace same rating':none?'no fuse fitted':s.fuseRatingA+' amps fitted'}">
+    <rect x="180" y="142" width="68" height="30" rx="6" class="eq-holder"/>
+    <rect x="188" y="150" width="10" height="14" class="eq-clip"/><rect x="230" y="150" width="10" height="14" class="eq-clip"/>
+    ${none?`<text x="214" y="162" text-anchor="middle" class="eq-none">NO FUSE</text>`:
+    `<rect x="196" y="151" width="36" height="12" rx="6" class="eq-glass ${blown?'is-blown':''}"/>
+     ${blown?`<path d="M198 157 H210 M218 157 H230" class="eq-element is-blown"/><circle cx="214" cy="157" r="4" class="eq-scorch"/>`:`<path d="M198 157 Q206 151 214 157 T230 157" class="eq-element"/>`}`}
+    ${plate(176,174,76,'F1 fuse',blown?'BLOWN — tap it':none?'holder empty':`${s.fuseRatingA}A fitted`)}
+  </g>`;
+}
+function switchArt(s:LabSettings):string{
+  const closed=s.switchClosed;
+  return `<g class="eq eq-switch" data-equipment="switch" role="button" tabindex="0" aria-label="S1 switch ${closed?'closed':'open'}, tap to ${closed?'open':'close'}">
+    <rect x="292" y="140" width="68" height="32" rx="6" class="eq-holder"/>
+    <circle cx="308" cy="164" r="5" class="eq-pivot"/><circle cx="344" cy="164" r="5" class="eq-pivot"/>
+    <line x1="308" y1="164" x2="${closed?344:336}" y2="${closed?164:146}" class="eq-lever"/>
+    <circle cx="${closed?344:336}" cy="${closed?164:146}" r="7" class="eq-knob"/>
+    <text x="326" y="152" text-anchor="middle" class="eq-switch-state">${closed?'ON':'OFF'}</text>
+    ${plate(288,174,76,'S1 switch',closed?'closed':'open')}
+  </g>`;
+}
+function lampArt(x:number,y:number,id:string,lamp:LabResult['lamp1']):string{
+  const glow=lamp.lit?0.25+lamp.brightnessPct/130:0;
+  return `<g class="eq eq-lamp">
+    ${lamp.lit?`<circle cx="${x+59}" cy="${y+24}" r="${24+lamp.brightnessPct*0.14}" class="eq-glow" opacity="${glow.toFixed(2)}"/>`:''}
+    <path d="M ${x+42} ${y+38} C ${x+34} ${y+18} ${x+44} ${y+4} ${x+59} ${y+4} C ${x+74} ${y+4} ${x+84} ${y+18} ${x+76} ${y+38} Z" class="eq-bulb ${lamp.lit?'is-lit':''}"/>
+    <path d="M ${x+50} ${y+34} L ${x+54} ${y+20} L ${x+59} ${y+28} L ${x+64} ${y+20} L ${x+68} ${y+34}" class="eq-filament ${lamp.lit?'is-lit':''}"/>
+    <rect x="${x+48}" y="${y+38}" width="22" height="9" rx="2" class="eq-screwbase"/>
+    ${plate(x,y+50,118,`${id} lamp 6 W`,lamp.lit?`${lamp.brightnessPct}% · ${lamp.volts}V`:'dark')}
+  </g>`;
+}
+function inverterArt(r:LabResult,s:LabSettings):string{
+  const on=s.inverterLoadW>0;
+  return `<g class="eq eq-inverter">
+    <rect x="176" y="232" width="164" height="62" rx="9" class="eq-inv-case"/>
+    ${[0,1,2,3,4].map(i=>`<rect x="${184+i*13}" y="238" width="7" height="42" rx="2" class="eq-fin"/>`).join('')}
+    <circle cx="282" cy="258" r="19" class="eq-fan-ring"/>
+    <g class="eq-fan ${on?'is-spinning':''}">${[0,60,120,180,240,300].map(a=>`<path d="M282 258 L282 243 Q290 248 286 256 Z" transform="rotate(${a} 282 258)"/>`).join('')}</g>
+    <circle cx="282" cy="258" r="4" class="eq-fan-hub"/>
+    <rect x="308" y="242" width="24" height="24" rx="4" class="eq-socket"/>
+    <circle cx="316" cy="252" r="2.5" class="eq-socket-hole"/><circle cx="324" cy="252" r="2.5" class="eq-socket-hole"/>
+    <circle cx="320" cy="274" r="4" class="eq-led is-charge ${on?'is-on':''}"/>
+    ${plate(176,290,164,'I-01 inverter',on?`${s.inverterLoadW}W · DC ${r.inverterDcAmps}A`:'isolated · off')}
+  </g>`;
+}
+
 function benchSvg(): string {
   const s = st!;
   const r = solveLab(s.wires, s.settings);
   const wires = s.wires.map((wire, i) => {
     const [x1, y1] = POS[wire.a]; const [x2, y2] = POS[wire.b];
-    // Tidy routing: bow away from the bench centre, stagger parallel
-    // runs, white halo so crossings never hide a label.
     const mx = (x1 + x2) / 2; const my = (y1 + y2) / 2;
     const dx = x2 - x1; const dy = y2 - y1; const len = Math.hypot(dx, dy) || 1;
     const bow = Math.min(46, len * 0.22) + (i % 3) * 9;
@@ -92,29 +167,37 @@ function benchSvg(): string {
     const d = `M ${x1} ${y1} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}`;
     const amps = Math.abs(r.wireAmps[wire.id] ?? 0);
     return `<path class="lab-wire-halo" d="${d}" fill="none" stroke-linecap="round" />
-    <path class="lab-wire" data-wire="${wire.id}" d="${d}" stroke="${WIRE_HEX[wire.colour]}" stroke-width="${amps > 0.05 ? 5.5 : 4}" fill="none" stroke-linecap="round"><title>${esc(TERMINAL_LABELS[wire.a])} to ${esc(TERMINAL_LABELS[wire.b])} · ${amps} A — tap with Remove tool to take it out</title></path>
+    <path class="lab-wire" data-wire="${wire.id}" d="${d}" stroke="${WIRE_HEX[wire.colour]}" stroke-width="${amps > 0.05 ? 7.5 : 6}" fill="none" stroke-linecap="round"><title>${esc(TERMINAL_LABELS[wire.a])} to ${esc(TERMINAL_LABELS[wire.b])} · ${amps} A — tap with Remove tool to take it out</title></path>
+    <path class="lab-wire-shine" d="${d}" fill="none" stroke-linecap="round" />
     <path class="lab-wire-hit" data-wire="${wire.id}" d="${d}" stroke="transparent" stroke-width="24" fill="none" />`;
   }).join("");
-  const boxes = BOXES.map((b) => `
-    <g class="lab-box ${b.title.startsWith("L1") && r.lamp1.lit ? "is-lit" : ""} ${b.title.startsWith("L2") && r.lamp2.lit ? "is-lit" : ""}">
-      <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10" />
-      <text x="${b.x + b.w / 2}" y="${b.y + 24}" text-anchor="middle" class="lab-box-title">${esc(b.title)}</text>
-      <text x="${b.x + b.w / 2}" y="${b.y + 44}" text-anchor="middle" class="lab-box-sub">${esc(b.sub(r, s.settings))}</text>
-    </g>`).join("");
+  const equipment = [
+    panelArt(8,8,'P-01',r,s.settings), panelArt(8,104,'P-02',r,s.settings),
+    controllerArt(r,s.settings),
+    batteryArt(392,8,'B-01',s.settings.soc1,r.volts['b1+'],r.battery1Amps),
+    batteryArt(392,104,'B-02',s.settings.soc2,r.volts['b2+'],r.battery2Amps),
+    fuseArt(s.settings), switchArt(s.settings),
+    lampArt(392,200,'L1',r.lamp1), lampArt(392,282,'L2',r.lamp2),
+    inverterArt(r,s.settings),
+  ].join('');
+  const probeLead=(t:TerminalId|null,colour:string)=>{
+    if(!t) return '';
+    const [x,y]=POS[t];
+    return `<path d="M ${x} ${y} Q ${Math.min(520,x+90)} ${Math.min(356,y+90)} 524 360" class="eq-probe-lead" stroke="${colour}"/>
+      <g transform="rotate(35 ${x} ${y})"><rect x="${x-4}" y="${y-26}" width="8" height="22" rx="4" fill="${colour}" class="eq-probe-handle"/><path d="M ${x} ${y-4} L ${x} ${y+2}" class="eq-probe-tip"/></g>`;
+  };
   const terminals = (Object.keys(POS) as TerminalId[]).map((t) => {
     const [x, y] = POS[t];
     const plus = t.endsWith("+") || t === "f1a" || t === "s1a";
-    const sel = s.selected === t; const isRed = s.red === t; const isBlack = s.black === t;
+    const sel = s.selected === t;
     return `<g class="lab-terminal ${sel ? "is-selected" : ""}" data-terminal="${t}" role="button" tabindex="0" aria-label="Terminal ${esc(TERMINAL_LABELS[t])}, ${r.volts[t]} volts">
       <circle cx="${x}" cy="${y}" r="26" class="lab-term-hit" />
       <circle cx="${x}" cy="${y}" r="11" class="lab-term ${plus ? "is-plus" : "is-minus"}" />
-      <text x="${x}" y="${y + 5}" text-anchor="middle" class="lab-term-sign">${plus ? "+" : "−"}</text>
+      <path d="M ${x-6} ${y} H ${x+6} M ${x} ${y-6} V ${y+6}" class="lab-term-slot"/>
       <text x="${x + (LABEL_OFF[t]?.[0] ?? 0)}" y="${y + (LABEL_OFF[t]?.[1] ?? -17)}" text-anchor="${LABEL_OFF[t]?.[2] ?? "middle"}" class="lab-term-label">${esc(t.replace("cpv", "PV").replace("cb", "B").replace("cl", "L").toUpperCase())}</text>
-      ${isRed ? `<circle cx="${x + 13}" cy="${y - 13}" r="7" class="lab-probe-dot is-red" /><text x="${x + 13}" y="${y - 9}" text-anchor="middle" class="lab-probe-letter">R</text>` : ""}
-      ${isBlack ? `<circle cx="${x - 13}" cy="${y - 13}" r="7" class="lab-probe-dot is-black" /><text x="${x - 13}" y="${y - 9}" text-anchor="middle" class="lab-probe-letter">B</text>` : ""}
     </g>`;
   }).join("");
-  return `<svg class="lab-svg" viewBox="0 0 528 364" style="width:${s.zoom}%" role="application" aria-label="Free-connect practice bench. Tap two terminals to place a wire.">${wires}${boxes}${terminals}</svg>`;
+  return `<svg class="lab-svg" viewBox="0 0 528 364" style="width:${s.zoom}%" role="application" aria-label="Free-connect practice bench with real equipment. Tap two terminals to place a wire."><defs><radialGradient id="eq-glow-grad"><stop offset="0%" stop-color="#ffe082"/><stop offset="100%" stop-color="#ffe082" stop-opacity="0"/></radialGradient></defs>${wires}${equipment}${probeLead(s.red,'#c62828')}${probeLead(s.black,'#212121')}${terminals}</svg>`;
 }
 
 function achievementsHtml(): string {
@@ -287,6 +370,18 @@ function wireLab(container: HTMLElement): void {
       else { dragFrom = null; terminalTap(container, t); }
     });
     el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); terminalTap(container, t); } });
+  });
+  container.querySelectorAll<SVGGElement>("[data-equipment]").forEach((el) => {
+    const act = () => {
+      if (el.dataset.equipment === "switch") { s.settings.switchClosed = !s.settings.switchClosed; s.feedback = s.settings.switchClosed ? "S1 lever closed. Circuit live — read the bench." : "S1 lever open. Load isolated."; }
+      if (el.dataset.equipment === "fuse") {
+        if (s.settings.fuseBlown) { s.settings.fuseBlown = false; s.feedback = "Blown F1 pulled and replaced, same rating. If the fault remains it will blow again."; }
+        else s.feedback = s.settings.fuseRatingA ? `F1 element intact, ${s.settings.fuseRatingA} A. Change rating in controls below.` : "F1 holder empty — fit a fuse in controls before energising.";
+      }
+      rerender(container);
+    };
+    el.addEventListener("click", act);
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
   });
   container.querySelectorAll<SVGPathElement>("[data-wire]").forEach((el) => {
     el.addEventListener("click", () => {
