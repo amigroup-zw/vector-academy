@@ -1,0 +1,964 @@
+{
+  "id": "job-10-size-water-need-head-flow",
+  "version": "0.4.0",
+  "sequence": 10,
+  "stage": "Size the water job",
+  "title": "Size the water need, head and flow before choosing a pump",
+  "subtitle": "No-kit first: count litres, measure vertical lift, add friction honestly, then trace the power sum.",
+  "pathway": "Solar Water Pumping",
+  "estimatedMinutes": 150,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "job-09-capstone-full-job"
+  ],
+  "scope": {
+    "inScope": [
+      "Counting daily water need with the customer",
+      "Measuring static lift and estimating total dynamic head",
+      "Converting litres/day and pumping hours into required flow",
+      "Tracing hydraulic power from flow and head"
+    ],
+    "outOfScope": [
+      "Choosing or selling a specific pump or panel",
+      "Drilling, borehole yield testing or water-quality decisions",
+      "Any plumbing or electrical installation"
+    ],
+    "limits": [
+      "A sizing sheet is not a pump recommendation until a practitioner checks the pump curve against it.",
+      "Friction allowance here is a labelled estimate, not a pipe-design calculation."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "No-kit first: paper, tape measure, bucket and stopwatch exercises work without a pump. Shared kit only for the timed-bucket flow practice.",
+  "customerSituation": "A customer wants water lifted to a tank but has been quoted a pump by its wattage alone. Nobody has counted daily litres, measured the lift from water level to tank inlet, or asked how many pumping hours are acceptable. Your job is the sizing sheet, not a sale and not an installation.",
+  "finishedResult": "A signed-off sizing sheet states daily litres, required flow, static lift, friction allowance, total dynamic head, hydraulic power and the labelled assumptions behind each number, with unknowns marked for site measurement. Claim: ready for supervised practice only.",
+  "story": {
+    "continuity": "New pathway, same discipline as Jobs 1-9: measure first, label assumptions, never sell from a wattage sticker. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Solar Water Pumping job applies that discipline to its own practice kit, not to her home.",
+    "customerGoal": "Enough water in the tank each day without buying a pump that cannot lift it.",
+    "handoverGoal": "Show every number's source: counted, measured, or labelled practice assumption still to confirm on site."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 45,
+      "note": "Theory gate for Size the water need, head and flow before choosing a pump: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 22,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 52,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 18,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 13,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before I touch anything, let me confirm the goal: Enough water in the tank each day without buying a pump that cannot lift it.",
+      "This is supervised practice work with a clear boundary: A sizing sheet is not a pump recommendation until a practitioner checks the pump curve against it. I will stop and explain if a safety gate fails."
+    ],
+    "faultFound": [
+      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
+      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+    ],
+    "handover": [
+      "Show every number's source: counted, measured, or labelled practice assumption still to confirm on site.",
+      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+    ],
+    "escalate": [
+      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
+      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Daily litres and use table",
+      "example": "Practice example: 1,500 L/day (labelled assumption)",
+      "why": "Every later number traces to it"
+    },
+    {
+      "field": "Pumping window",
+      "example": "Practice example: 5 h",
+      "why": "Sets required flow"
+    },
+    {
+      "field": "Required flow",
+      "example": "300 L/h = 5 L/min from the practice numbers",
+      "why": "Compared with curve flow at TDH"
+    },
+    {
+      "field": "Static lift and method",
+      "example": "21 m, tape from safe ground (practice sketch)",
+      "why": "Proves head was measured, not guessed"
+    },
+    {
+      "field": "Friction allowance and source",
+      "example": "4 m, labelled practice allowance",
+      "why": "Shows what must be replaced by pipe data"
+    },
+    {
+      "field": "TDH and power sum",
+      "example": "25 m; about 20 W hydraulic, about 58 W at labelled 35% efficiency",
+      "why": "Traced arithmetic an assessor can re-do"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Tape measure",
+      "Check out and inspect: Bucket of known volume",
+      "Check out and inspect: Stopwatch or phone timer",
+      "Check out and inspect: Notebook and calculator",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Tape measure",
+      "Clean, inspect and return: Bucket of known volume",
+      "Clean, inspect and return: Stopwatch or phone timer",
+      "Clean, inspect and return: Notebook and calculator",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Decide the pumping window and delivery point",
+    "intro": "Flow and head are choices before they are purchases. Use counted litres and measured lift; label the rest.",
+    "rows": [
+      {
+        "condition": "Daily need counted and window agreed",
+        "decision": "Size flow = litres / hours",
+        "evidence": "Signed use table and window"
+      },
+      {
+        "condition": "Window very short",
+        "decision": "Expect larger flow and power; offer longer window + tank storage",
+        "evidence": "Flow sums for both windows"
+      },
+      {
+        "condition": "Delivery point can be lowered safely",
+        "decision": "Recompute static lift and TDH",
+        "evidence": "New measured heights"
+      },
+      {
+        "condition": "Friction allowance is a guess",
+        "decision": "Give TDH as a range; no pump recommendation yet",
+        "evidence": "Assumption label on sheet"
+      },
+      {
+        "condition": "Source level draws down while pumping",
+        "decision": "Size from pumping level, not resting level",
+        "evidence": "Drawdown noted as unknown to measure"
+      },
+      {
+        "condition": "Customer wants a product name today",
+        "decision": "Stop at sizing; Job 11 matching with a curve comes first",
+        "evidence": "Handover script used"
+      }
+    ],
+    "workedExample": [
+      "Practice assumption: 1,500 L/day counted with the customer.",
+      "Window 5 h gives 300 L/h = 5 L/min.",
+      "Static lift 21 m + friction allowance 4 m = TDH 25 m.",
+      "Hydraulic power about 20 W; at labelled 35% efficiency, about 58 W electrical while pumping."
+    ],
+    "yourTurn": {
+      "question": "Practice assumption: 900 L/day, 3 h window, TDH 20 m. Required flow and hydraulic power?",
+      "answer": "300 L/h = 5 L/min. Q = 8.33e-5 m3/s; P = 1,000 x 9.81 x 8.33e-5 x 20 = about 16 W hydraulic."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "Tank empties by afternoon on paper",
+      "symptom": "Counted need exceeds what the agreed window can deliver at required flow.",
+      "safetyFirst": "No kit is touched; this is a paper fault. Keep the customer in the decision.",
+      "testOrder": [
+        "Re-add the use table",
+        "Check the pumping window",
+        "Recompute required flow",
+        "Compare flow at TDH, not at zero head"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Uncounted use",
+          "evidence": "A use line is missing or zero"
+        },
+        {
+          "cause": "Window too short",
+          "evidence": "Flow required is far above curve flow at TDH"
+        },
+        {
+          "cause": "Head underestimated",
+          "evidence": "Static lift measured from ground"
+        }
+      ],
+      "fix": "Correct the table/window/head and re-size before any product talk.",
+      "proveFixed": "New sheet balances: flow x hours >= daily litres at TDH.",
+      "escalateIf": "Escalate if the source yield itself is in doubt; that needs a specialist test."
+    },
+    {
+      "id": "f2",
+      "title": "Pump quoted by watts cannot lift",
+      "symptom": "A wattage-only quote ignores head; at TDH the curve flow is near zero.",
+      "safetyFirst": "Do not connect or test the pump to prove a point.",
+      "testOrder": [
+        "Read the sizing sheet TDH and flow",
+        "Ask for the pump curve",
+        "Find flow at TDH on the curve",
+        "Compare with required flow"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Maximum head near TDH",
+          "evidence": "Curve flow collapses near maximum head"
+        },
+        {
+          "cause": "Wrong voltage version",
+          "evidence": "Label voltage differs from supply plan"
+        },
+        {
+          "cause": "Friction ignored",
+          "evidence": "TDH used static lift only"
+        }
+      ],
+      "fix": "Reject the quote on evidence and return to Job 11 matching.",
+      "proveFixed": "Curve point at TDH meets required flow with stated margin.",
+      "escalateIf": "Escalate if no curve/manual exists for the offered pump."
+    },
+    {
+      "id": "f3",
+      "title": "Flow collapses when the tank is nearly full",
+      "symptom": "Delivery point rises or friction was underestimated, so TDH grows as the tank fills.",
+      "safetyFirst": "Observe from safe ground; do not climb to inspect the inlet.",
+      "testOrder": [
+        "Note tank level when flow drops",
+        "Re-check inlet height used in sizing",
+        "Re-check friction allowance source",
+        "Recompute TDH at full-tank condition"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Inlet higher than assumed",
+          "evidence": "Measured inlet differs from sheet"
+        },
+        {
+          "cause": "Undersized/long pipe",
+          "evidence": "Friction allowance was a guess"
+        },
+        {
+          "cause": "Partial blockage",
+          "evidence": "Flow also poor at low tank level"
+        }
+      ],
+      "fix": "Correct the sheet; pipe/pump changes are a practitioner decision.",
+      "proveFixed": "Revised TDH explains the observed flow drop.",
+      "escalateIf": "Escalate if blockage or source drawdown is suspected."
+    },
+    {
+      "id": "f4",
+      "title": "Sizing sheet balances but source cannot sustain flow",
+      "symptom": "Paper flow meets need, yet source level falls fast while pumping in practice records.",
+      "safetyFirst": "Paper diagnosis only; never enter or lean over source to test yield.",
+      "testOrder": [
+        "Compare pumping level vs resting level records",
+        "Recompute TDH at drawn-down level",
+        "Check required flow vs any sourced yield evidence",
+        "Flag yield test as specialist escalation"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Drawdown underestimated",
+          "evidence": "Pumping level far below resting level"
+        },
+        {
+          "cause": "Yield below required flow",
+          "evidence": "Level keeps falling at duty flow"
+        },
+        {
+          "cause": "Need/window unrealistic",
+          "evidence": "Counted litres cannot be met in window"
+        }
+      ],
+      "fix": "Re-size from pumping level/window and escalate yield testing; no pump promise.",
+      "proveFixed": "Revised sheet states drawdown/yield unknowns with owners.",
+      "escalateIf": "Escalate borehole/source yield assessment to specialist."
+    }
+  ],
+  "outcomeSummary": [
+    "Count daily litres with the customer instead of guessing",
+    "Measure static lift from water level, not from ground",
+    "Turn litres/day into litres/hour and litres/minute",
+    "Trace hydraulic power and label every assumption"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Build a water-need table the customer agrees to",
+    "Measure and record static lift correctly",
+    "Calculate total dynamic head with a stated friction allowance",
+    "Explain why pump watts alone cannot size a job"
+  ],
+  "tools": [
+    {
+      "name": "Tape measure",
+      "purpose": "Measure vertical lift and pipe route length",
+      "alternatives": [
+        "Marked rope measured against a known length"
+      ],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Tape measure is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Bucket of known volume",
+      "purpose": "Timed-fill flow practice; read its marked volume, do not assume it",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Bucket of known volume is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Stopwatch or phone timer",
+      "purpose": "Time the bucket fill for flow",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Stopwatch or phone timer is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Notebook and calculator",
+      "purpose": "Record sources and trace every sum",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Notebook and calculator is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Spirit level or clear hose with water",
+      "purpose": "Check which point is truly higher when measuring lift",
+      "alternatives": [
+        "Supervisor-provided level"
+      ],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Spirit level or clear hose with water is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Sizing sheet (paper)",
+      "specification": "Blank table: use, litres/day, source of number",
+      "alternatives": [],
+      "notes": "Paper counts as evidence; no phone needed",
+      "ifMissing": "Stop the hands-on part if Sizing sheet (paper) is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Practice site sketch",
+      "specification": "Labelled practice drawing with heights marked as assumptions",
+      "alternatives": [],
+      "notes": "Never present the sketch as a real site survey",
+      "ifMissing": "Stop the hands-on part if Practice site sketch is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Theory gate passed: you can explain head, flow and why watts alone do not size a pump",
+      "Customer agrees the uses counted in the daily total",
+      "You know which numbers are measured and which are assumptions",
+      "No installation is promised from this sheet alone"
+    ],
+    "stopRules": [
+      "Stop if the water source level cannot be identified or safely approached",
+      "Stop if heights would require climbing a tank, roof or unstable structure",
+      "Stop if the customer asks for a guaranteed pump choice from this sheet alone",
+      "Stop if any number's source cannot be stated"
+    ],
+    "ppe": [
+      "Closed shoes for site walking",
+      "Sun hat and drinking water for outdoor measuring"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Agree the job boundary",
+      "action": "State aloud: sizing sheet only, no pump sale or installation today.",
+      "detail": "Use the start script. Agree who decides daily uses.",
+      "expected": "Customer agrees the boundary and the counting method.",
+      "ifNot": "Do not size. Resolve expectations first.",
+      "hazard": false
+    },
+    {
+      "id": "s2",
+      "title": "Count daily uses with the customer",
+      "action": "List each use, litres per use and uses per day; total them.",
+      "detail": "Mark each line counted, customer-stated or assumed.",
+      "expected": "A total with a source on every line.",
+      "ifNot": "If a use cannot be estimated, record it as an open assumption, not zero.",
+      "hazard": false,
+      "checkpointId": "c1"
+    },
+    {
+      "id": "s3",
+      "title": "Agree the pumping window",
+      "action": "Ask over how many hours pumping may happen and when water is needed.",
+      "detail": "Tank storage can separate pumping time from use time.",
+      "expected": "An agreed window in hours, recorded.",
+      "ifNot": "If no window can be agreed, present flow for two windows and stop for a decision.",
+      "hazard": false
+    },
+    {
+      "id": "s4",
+      "title": "Convert need into required flow",
+      "action": "Divide litres/day by pumping hours, then by 60 for litres/minute.",
+      "detail": "Show the division; do not hide it in a calculator result.",
+      "expected": "Flow in L/h and L/min that traces to steps s2-s3.",
+      "ifNot": "Recalculate with the customer watching; find the arithmetic slip.",
+      "hazard": false,
+      "checkpointId": "c2"
+    },
+    {
+      "id": "s5",
+      "title": "Measure static lift",
+      "action": "Measure vertically from source water surface to tank inlet.",
+      "detail": "Use tape/level from safe ground. Never climb the tank or enter a well/borehole.",
+      "expected": "Static lift in metres with method recorded.",
+      "ifNot": "If it cannot be measured safely, record an assumption and escalate the survey.",
+      "hazard": true,
+      "checkpointId": "c3",
+      "stopRule": "Stop if measuring requires climbing, leaning over an open well, or entering any confined space.",
+      "warning": "Open wells and tanks are fall and drowning hazards."
+    },
+    {
+      "id": "s6",
+      "title": "Add a labelled friction allowance",
+      "action": "Add friction allowance for pipe, bends and valves; label its source.",
+      "detail": "State plainly that real pipe data must replace a practice allowance.",
+      "expected": "TDH = static + friction (+ delivery pressure head if any).",
+      "ifNot": "If pipe route is unknown, give TDH as a range and mark it unconfirmed.",
+      "hazard": false
+    },
+    {
+      "id": "s7",
+      "title": "Trace hydraulic and electrical power",
+      "action": "Calculate P = rho g Q H, then divide by a labelled efficiency assumption.",
+      "detail": "Keep units in every line. Round only at the end.",
+      "expected": "Hydraulic watts and estimated electrical watts, both traced.",
+      "ifNot": "If units do not cancel to watts, stop and fix the sum.",
+      "hazard": false,
+      "checkpointId": "c4"
+    },
+    {
+      "id": "s8",
+      "title": "Sanity-check pressure from head",
+      "action": "Convert TDH to approximate bar and note the lowest point.",
+      "detail": "Compare only with ratings printed on actual labels/manuals.",
+      "expected": "Approximate pressure recorded beside TDH.",
+      "ifNot": "If no label rating is available, record 'rating to confirm'; do not guess.",
+      "hazard": false
+    },
+    {
+      "id": "s9",
+      "title": "List unknowns and who confirms them",
+      "action": "Write each assumption, who confirms it, and how.",
+      "detail": "Examples: drawdown level, pipe size, pump curve point.",
+      "expected": "An unknowns list with owners.",
+      "ifNot": "An unknown with no owner blocks a pump recommendation.",
+      "hazard": false
+    },
+    {
+      "id": "s10",
+      "title": "Present two honest options",
+      "action": "Show how a longer pumping window or lower delivery point changes flow/power.",
+      "detail": "Use the decision guide; do not promise prices or products.",
+      "expected": "Customer sees the trade-off in numbers.",
+      "ifNot": "If the customer demands a product name, escalate to the practitioner.",
+      "hazard": false
+    },
+    {
+      "id": "s11",
+      "title": "Record the sizing sheet",
+      "action": "Complete every record-sheet field; customer signs the counted uses.",
+      "detail": "Paper copy stays with the customer.",
+      "expected": "A complete sheet with sources and assumptions.",
+      "ifNot": "Missing fields are completed now, not from memory later.",
+      "hazard": false
+    },
+    {
+      "id": "s12",
+      "title": "Hand over limits",
+      "action": "Explain what the sheet proves and what Job 11 must still check on a pump curve.",
+      "detail": "Use the handover script.",
+      "expected": "Customer can repeat the next step and the limits.",
+      "ifNot": "If the customer believes a pump is already chosen, correct it before leaving.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Daily need total",
+      "howToMeasure": "Re-add the use table line by line with the customer.",
+      "expected": "Total equals the sum of sourced lines; assumptions are flagged.",
+      "branches": [
+        {
+          "ifYouRead": "Total does not match line sum",
+          "likelyCause": "Arithmetic slip",
+          "checkNext": "Re-add in a different order",
+          "stop": false
+        },
+        {
+          "ifYouRead": "A use has no litres figure",
+          "likelyCause": "Uncounted use hidden as zero",
+          "checkNext": "Estimate it with the customer or flag it open",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Customer disputes a line",
+          "likelyCause": "Use pattern differs from assumption",
+          "checkNext": "Correct the line and re-total",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Every line has a source",
+        "Total re-adds correctly",
+        "Customer agrees or disputes are recorded"
+      ],
+      "commonFailures": [
+        "Copying a standard household figure",
+        "Treating an unknown use as zero"
+      ],
+      "remediation": "Practise, then retry: Rebuild the table from uses, then re-total.",
+      "evidenceRecord": "Sizing sheet use table, signed"
+    },
+    {
+      "id": "c2",
+      "title": "Required flow conversion",
+      "howToMeasure": "Divide litres/day by hours, then by 60; cross-check with a timed bucket.",
+      "expected": "L/h and L/min agree; bucket timing matches the same flow within practice tolerance stated by the assessor.",
+      "branches": [
+        {
+          "ifYouRead": "L/min is 60x too big",
+          "likelyCause": "Forgot to divide by 60",
+          "checkNext": "Redo with units written out",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Bucket fills far faster than required flow",
+          "likelyCause": "Bucket volume misread",
+          "checkNext": "Read the marked volume and re-time",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Flow needs an unrealistic window",
+          "likelyCause": "Window too short for the need",
+          "checkNext": "Present a longer-window option",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Units shown in the division",
+        "Bucket flow traced from volume/time",
+        "Window recorded beside flow"
+      ],
+      "commonFailures": [
+        "Mixing L/h and L/min",
+        "Assuming bucket volume"
+      ],
+      "remediation": "Practise three conversions, then re-time the bucket.",
+      "evidenceRecord": "Flow sum plus bucket volume/time record"
+    },
+    {
+      "id": "c3",
+      "title": "Static lift measurement",
+      "howToMeasure": "Measure vertical distance water surface to tank inlet from safe ground.",
+      "expected": "Lift in metres with method and both end points named.",
+      "branches": [
+        {
+          "ifYouRead": "Lift equals pipe length",
+          "likelyCause": "Route length mistaken for vertical lift",
+          "checkNext": "Re-measure vertical only",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Lift measured from ground",
+          "likelyCause": "Water level below ground ignored",
+          "checkNext": "Add depth below ground",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Measurement needs climbing",
+          "likelyCause": "Unsafe access",
+          "checkNext": "Stop; record assumption and escalate survey",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Both end points named",
+        "Vertical method stated",
+        "No climbing or leaning over open water"
+      ],
+      "commonFailures": [
+        "Measuring to tank base instead of inlet",
+        "Ignoring drawdown"
+      ],
+      "remediation": "Practise, then retry: Re-draw the section sketch and re-measure.",
+      "evidenceRecord": "Section sketch with heights and sources"
+    },
+    {
+      "id": "c4",
+      "title": "Traced power sum",
+      "howToMeasure": "P = rho g Q H with Q in m3/s; divide by labelled efficiency.",
+      "expected": "Hydraulic watts traced; electrical estimate labelled with its efficiency assumption.",
+      "branches": [
+        {
+          "ifYouRead": "Power is 1,000x too big",
+          "likelyCause": "Litres used instead of m3",
+          "checkNext": "Convert: 1 m3 = 1,000 L",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Electrical equals hydraulic",
+          "likelyCause": "Efficiency forgotten",
+          "checkNext": "Divide by the labelled efficiency",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Efficiency presented as fact",
+          "likelyCause": "Assumption disguised",
+          "checkNext": "Label it practice assumption to replace from curve data",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Units cancel to watts",
+        "Efficiency labelled as assumption",
+        "Rounding only at the end"
+      ],
+      "commonFailures": [
+        "Using L/h directly as Q",
+        "Quoting watts without head/flow"
+      ],
+      "remediation": "Practise, then retry: Redo the sum line by line with units.",
+      "evidenceRecord": "Power sum with units and assumption labels"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Sizing from pump watts",
+      "whyItMatters": "Watts say nothing about flow at head",
+      "doInstead": "Size litres, flow and TDH first; match a curve in Job 11"
+    },
+    {
+      "mistake": "Measuring lift from ground",
+      "whyItMatters": "Below-ground water depth is real lift",
+      "doInstead": "Measure water surface to delivery point"
+    },
+    {
+      "mistake": "Treating friction allowance as measured",
+      "whyItMatters": "A guess presented as fact mis-sizes the pump",
+      "doInstead": "Label it and replace it with pipe data"
+    },
+    {
+      "mistake": "Forgetting drawdown",
+      "whyItMatters": "Pumping level can be lower than resting level",
+      "doInstead": "Ask/record drawdown as an unknown to measure"
+    },
+    {
+      "mistake": "Promising a product from a sizing sheet",
+      "whyItMatters": "Curve, voltage and protection are unchecked",
+      "doInstead": "Hand over limits; matching is the next job"
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: water is lifted by head and flow, not by watts",
+    "intro": "A pump must move a volume against a height. Learn those two numbers and the power sum that joins them before touching any pump.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "Daily need is counted, not guessed",
+        "concept": "List each use, how many litres each use takes, and how often it happens. The customer owns the uses; you own the arithmetic. Growth, visitors and dry-season changes are questions to ask, not numbers to invent.",
+        "example": "Practice assumption (labelled, not Zimbabwe data): uses total 1,500 L/day. That total is only as honest as the list behind it.",
+        "misconception": "Wrong idea: a standard household figure can replace counting. Uses differ; an uncounted use becomes an empty tank.",
+        "paysOffAt": "Pays off at step s2 and checkpoint c1 when the customer agrees the total.",
+        "checkQuestions": [
+          {
+            "question": "The customer adds a new use after sizing. What changes?",
+            "answer": "Daily litres, required flow, and possibly the pump choice.",
+            "explanation": "Every later number traces back to the counted total."
+          },
+          {
+            "question": "A number has no source. How is it recorded?",
+            "answer": "As a labelled assumption to confirm, never as a measurement.",
+            "explanation": "Assumptions are allowed; disguised assumptions are not."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Flow is volume divided by time",
+        "concept": "Required average flow equals daily litres divided by acceptable pumping hours. A shorter pumping window demands a bigger flow and usually more power. Solar pumping often stores water in a tank instead of storing electricity in a battery.",
+        "example": "Practice assumption: 1,500 L over a 5 h pumping window = 300 L/h = 5 L/min. A 20 L bucket filling in 4 min is also 5 L/min.",
+        "misconception": "Wrong idea: litres/day alone chooses the pump. The same litres in 2 h need 2.5 times the flow of 5 h.",
+        "paysOffAt": "Pays off at step s4 and checkpoint c2, the timed-bucket flow check.",
+        "checkQuestions": [
+          {
+            "question": "1,500 L in 3 h needs what flow?",
+            "answer": "500 L/h, about 8.3 L/min.",
+            "explanation": "1,500 / 3 = 500 L/h; 500 / 60 = 8.3 L/min."
+          },
+          {
+            "question": "Why pump to a tank in daylight?",
+            "answer": "The tank stores water so use can happen when the pump is not running.",
+            "explanation": "Storing water can avoid or shrink battery storage; Job 11 decides."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Static lift is water level to delivery point",
+        "concept": "Static lift is the vertical distance from the source water surface (while pumping, if it draws down) to the highest delivery point, usually the tank inlet. Ground level, pump position and pipe length are not the lift.",
+        "example": "Practice assumption: water surface to tank inlet measures 21 m vertically, even though the pipe route is 40 m long. Static lift is 21 m.",
+        "misconception": "Wrong idea: pipe length is head. A long flat pipe adds friction, not static lift.",
+        "paysOffAt": "Pays off at step s5 and checkpoint c3 when you measure lift.",
+        "checkQuestions": [
+          {
+            "question": "Tank inlet is 3 m above ground and water level is 18 m below ground. Static lift?",
+            "answer": "21 m.",
+            "explanation": "Add below-ground depth to above-ground height: 18 + 3 = 21 m."
+          },
+          {
+            "question": "The pump sits halfway down. Does that halve the lift?",
+            "answer": "No. Lift is water surface to delivery point.",
+            "explanation": "Pump position affects suction/pressure details, not total static lift."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Friction adds head the pump must also overcome",
+        "concept": "Moving water loses pressure to pipe friction, bends, valves and filters. Total dynamic head (TDH) = static lift + friction allowance + any required delivery pressure head. Smaller pipe and higher flow raise friction fast.",
+        "example": "Practice assumption: static 21 m + friction allowance 4 m = TDH 25 m. The 4 m is labelled for replacement by pipe data/manual figures on a real job.",
+        "misconception": "Wrong idea: if a pump's maximum head equals static lift it will deliver the needed flow. At maximum head, flow is near zero on a typical curve.",
+        "paysOffAt": "Pays off at step s6 and the decision guide when TDH is compared with a curve in Job 11.",
+        "checkQuestions": [
+          {
+            "question": "Why not use the smallest pipe to save money?",
+            "answer": "Friction head rises, flow falls, and the pump works against more head.",
+            "explanation": "Pipe choice is a head decision, not only a price decision."
+          },
+          {
+            "question": "What three parts make TDH here?",
+            "answer": "Static lift, friction allowance, delivery pressure head if required.",
+            "explanation": "Each part needs a stated source."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Hydraulic power joins flow and head",
+        "concept": "Hydraulic power P = rho x g x Q x H, with rho about 1,000 kg/m3 for water, g = 9.81 m/s2, Q in m3/s and H in metres. Electrical input is larger because pump and motor efficiency are below 100%.",
+        "example": "Traced practice sum: Q = 300 L/h = 8.33e-5 m3/s, H = 25 m, so P = 1,000 x 9.81 x 8.33e-5 x 25 = about 20 W hydraulic. At a labelled practice overall efficiency of 35%, electrical input is about 20 / 0.35 = 58 W while pumping.",
+        "misconception": "Wrong idea: a 58 W electrical estimate means any 60 W pump works. The pump must deliver the flow at the head on its curve, at the voltage available.",
+        "paysOffAt": "Pays off at step s7 and checkpoint c4, the traced power sum.",
+        "checkQuestions": [
+          {
+            "question": "Flow doubles at the same head. Hydraulic power?",
+            "answer": "It doubles, before friction changes are counted.",
+            "explanation": "P is proportional to Q; friction head would also rise in practice."
+          },
+          {
+            "question": "Why is electrical input bigger than hydraulic power?",
+            "answer": "Motor and pump losses turn part of the input into heat and noise.",
+            "explanation": "Efficiency below 100% means input = hydraulic / efficiency."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Head and pressure are the same story in different units",
+        "concept": "Pressure from a water column is rho x g x h. About 10 m of water is about 98 kPa, roughly 1 bar. This lets you sanity-check pressure gauges and pipe pressure ratings read from labels.",
+        "example": "Traced sum: 25 m head x 1,000 x 9.81 = 245,250 Pa, about 2.5 bar at the lowest point before pump pressure is added.",
+        "misconception": "Wrong idea: pressure at the tank inlet equals pressure at the pump. The lowest point sees the full column.",
+        "paysOffAt": "Pays off at step s8 when pipe/tank labels are checked against head in Job 13.",
+        "checkQuestions": [
+          {
+            "question": "Roughly what pressure does a 10 m column make?",
+            "answer": "About 1 bar (98 kPa).",
+            "explanation": "1,000 x 9.81 x 10 = 98,100 Pa. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Where is pressure highest in a rising pipe?",
+            "answer": "At the lowest point.",
+            "explanation": "It carries the whole column above it."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Explain static lift, friction head and total dynamic head in your own words",
+      "Convert litres/day over pumping hours into litres/minute without help",
+      "Trace hydraulic power P = rho x g x Q x H with units",
+      "State which numbers are assumptions and what must be measured on site"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Re-size for a different window",
+    "task": "Repeat the sheet for a 3 h and an 8 h window with the same counted litres and TDH.",
+    "successLooksLike": "Both flows and powers traced; learner explains the tank-storage trade-off."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Daily need total",
+      "why": "Every line has a source; Total re-adds correctly; Customer agrees or disputes are recorded",
+      "artefact": "Sizing sheet use table, signed",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: Required flow conversion",
+      "why": "Units shown in the division; Bucket flow traced from volume/time; Window recorded beside flow",
+      "artefact": "Flow sum plus bucket volume/time record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Static lift measurement",
+      "why": "Both end points named; Vertical method stated; No climbing or leaning over open water",
+      "artefact": "Section sketch with heights and sources",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Traced power sum",
+      "why": "Units cancel to watts; Efficiency labelled as assumption; Rounding only at the end",
+      "artefact": "Power sum with units and assumption labels",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Size the water need, head and flow before choosing a pump' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: A sizing sheet is not a pump recommendation until a practitioner checks the pump curve against it.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Daily need total",
+      "Checkpoint proved: Required flow conversion",
+      "Checkpoint proved: Static lift measurement",
+      "Checkpoint proved: Traced power sum",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "confirmItems": [
+      "Friction-allowance teaching is safe without pipe tables",
+      "Drawdown wording cannot mislead learners",
+      "Hydraulic-power sum and rounding are correct",
+      "Bucket-flow practice tolerance is assessable on shared kit"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Static lift",
+      "plainMeaning": "Vertical distance from source water surface to delivery point",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Total dynamic head (TDH)",
+      "plainMeaning": "Static lift plus friction and any delivery pressure head",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Flow rate",
+      "plainMeaning": "Volume per time, e.g. litres per minute",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Hydraulic power",
+      "plainMeaning": "Power delivered to the water: rho g Q H",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Efficiency",
+      "plainMeaning": "Useful output divided by input, as a fraction or percent",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Drawdown",
+      "plainMeaning": "Fall in source water level while pumping",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Friction head",
+      "plainMeaning": "Head lost pushing water through pipe, bends and valves",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Pump curve",
+      "plainMeaning": "Manufacturer graph of flow against head for a pump",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Assumption",
+      "plainMeaning": "A labelled number still to be confirmed by measurement",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Delivery point",
+      "plainMeaning": "Highest point water must reach, often the tank inlet",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Pumping water level",
+      "plainMeaning": "Source level while pumping, after drawdown",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Yield",
+      "plainMeaning": "Rate source can sustainably supply, specialist-tested",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "load-energy-balance",
+      "title": "Need, flow and head must balance",
+      "caption": "Existing generic balance diagram reused as a thinking aid only; it does not draw a pump, pipe or tank. Practitioner to confirm a pumping diagram is added before learner use.",
+      "altText": "Balance diagram used only as a thinking aid for litres, flow and head."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Paper sizing sheets and a tape measure complete this job with no signal and no pump.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ],
+  "sizingGuide": {
+    "title": "Water sizing method (traced, assumption-labelled)",
+    "method": [
+      "Count litres/day with the customer; source every line",
+      "Agree pumping window; flow = litres / hours",
+      "Measure static lift water-surface to delivery point",
+      "TDH = static + labelled friction allowance (+ delivery pressure head)",
+      "Hydraulic power = rho g Q H; electrical = hydraulic / labelled efficiency"
+    ],
+    "workedExample": [
+      "Practice assumption: 1,500 L/day over 5 h = 300 L/h = 5 L/min",
+      "TDH = 21 m static + 4 m labelled friction = 25 m",
+      "P = 1,000 x 9.81 x 8.33e-5 x 25 = about 20 W hydraulic; about 58 W electrical at labelled 35% efficiency"
+    ],
+    "selectionRules": [
+      "Never select a pump from watts alone",
+      "Compare curve flow at TDH with required flow (Job 11)",
+      "Replace every labelled assumption with label/manual/site data before a real recommendation",
+      "State unknowns and their owners on the sheet"
+    ]
+  }
+}

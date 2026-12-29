@@ -1,0 +1,941 @@
+{
+  "id": "job-28-start-stop-control-circuit",
+  "version": "0.4.0",
+  "sequence": 28,
+  "stage": "Control logic",
+  "title": "Start/stop control circuit with seal-in",
+  "subtitle": "Momentary start, stop priority, auxiliary seal-in and overload in series — low-voltage practice logic only.",
+  "pathway": "Motor Control",
+  "estimatedMinutes": 180,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "job-27-contactor-overload-protection"
+  ],
+  "scope": {
+    "inScope": [
+      "Low-voltage start/stop/seal-in wiring dead",
+      "NO/NC contact logic and truth table",
+      "Overload/stop series priority",
+      "Supply-loss restart behaviour on practice kit"
+    ],
+    "outOfScope": [
+      "Industrial panel/machinery control",
+      "Safety-rated emergency-stop design claims",
+      "Three-phase starter wiring",
+      "Bypassing stop/overload"
+    ],
+    "limits": [
+      "Simplified low-voltage practice logic; stop button here is not claimed as safety-rated emergency stop design.",
+      "Actual terminal/device identity from manuals/diagram only."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Shared low-voltage control rig; no-kit learners draw logic/truth tables and fault cards first.",
+  "customerSituation": "Build start/stop control dead on low-voltage practice kit: momentary NO start, NC stop, contactor aux seal-in, overload NC in series. Supervisor energises; learners prove logic dead first. No industrial/three-phase panel work.",
+  "finishedResult": "Control circuit wired dead to diagram, truth table proved, stop/overload priority demonstrated under supervisor, restart behaviour after supply loss explained. Claim: ready for supervised practice only; not industrial competence.",
+  "story": {
+    "continuity": "Job 27 proved contactor/overload; Job 28 adds human control logic that Job 29 fault-finds. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Motor Control job applies that discipline to its own practice kit, not to her home.",
+    "customerGoal": "Motor starts on momentary press, seals in, stops reliably, and cannot restart unexpectedly in practice logic.",
+    "handoverGoal": "Show logic diagram/truth table and prove stop/overload priority."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 54,
+      "note": "Theory gate for Start/stop control circuit with seal-in: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 27,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 63,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 22,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 14,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before I touch anything, let me confirm the goal: Motor starts on momentary press, seals in, stops reliably, and cannot restart unexpectedly in practice logic.",
+      "This is supervised practice work with a clear boundary: Simplified low-voltage practice logic; stop button here is not claimed as safety-rated emergency stop design. I will stop and explain if a safety gate fails."
+    ],
+    "faultFound": [
+      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
+      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+    ],
+    "handover": [
+      "Show logic diagram/truth table and prove stop/overload priority.",
+      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+    ],
+    "escalate": [
+      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
+      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Ladder diagram/logic equation",
+      "example": "Series/parallel paths",
+      "why": "Design proof"
+    },
+    {
+      "field": "Contact identity",
+      "example": "NO/NC rest/actuated dead",
+      "why": "Logic base"
+    },
+    {
+      "field": "Truth table dead",
+      "example": "Expected vs actual states",
+      "why": "Gate proof"
+    },
+    {
+      "field": "Termination inspection",
+      "example": "Control wiring soundness",
+      "why": "Reliability proof"
+    },
+    {
+      "field": "Operation sequence",
+      "example": "Start/seal/stop/fresh start supervisor record",
+      "why": "Behaviour proof"
+    },
+    {
+      "field": "Behaviour/limits",
+      "example": "Overload/supply-loss/not-safety-rated",
+      "why": "Honest handover"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Control diagram/manuals",
+      "Check out and inspect: Multimeter continuity",
+      "Check out and inspect: Insulated tools/labels",
+      "Check out and inspect: Truth-table sheet",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Control diagram/manuals",
+      "Clean, inspect and return: Multimeter continuity",
+      "Clean, inspect and return: Insulated tools/labels",
+      "Clean, inspect and return: Truth-table sheet",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Logic gate: series permission, parallel seal, stop priority",
+    "intro": "Truth table dead first; supervisor operation second; bypass never.",
+    "rows": [
+      {
+        "condition": "Contact identity unknown",
+        "decision": "Stop wiring/manual identification",
+        "evidence": "Contact record"
+      },
+      {
+        "condition": "Stop/overload not series priority",
+        "decision": "No energisation; rewire diagram dead",
+        "evidence": "Truth table"
+      },
+      {
+        "condition": "Seal branch open",
+        "decision": "Dead aux fault-find",
+        "evidence": "Branch continuity"
+      },
+      {
+        "condition": "Run-on/auto-restart",
+        "decision": "Isolate/escalate welded/bypass fault",
+        "evidence": "Operation log"
+      },
+      {
+        "condition": "Logic/operation pass",
+        "decision": "Hand over with not-safety-rated limit",
+        "evidence": "Diagram/truth record"
+      },
+      {
+        "condition": "Industrial machinery request",
+        "decision": "Refuse/escalate qualified design",
+        "evidence": "Limits script"
+      }
+    ],
+    "workedExample": [
+      "Logic: Coil = StopNC AND OverloadNC AND (Start OR AuxNO).",
+      "Start press: coil on, aux closes.",
+      "Release start: aux seals coil on.",
+      "Stop press: series opens, coil off, aux opens; fresh start required."
+    ],
+    "yourTurn": {
+      "question": "Start released, aux closed, stop pressed: 1 series contact open. Coil state?",
+      "answer": "Off: 1 open series stop contact breaks coil path despite seal-in."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "Motor runs only while start held",
+      "symptom": "Seal-in fails on button release.",
+      "safetyFirst": "Supervisor isolates before dead aux-branch tests.",
+      "testOrder": [
+        "Truth table prediction",
+        "Aux NO identity/state dead",
+        "Seal branch continuity segments",
+        "Coil/control terminations dead"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Aux branch open",
+          "evidence": "Continuity absent branch"
+        },
+        {
+          "cause": "Wrong aux contact NC",
+          "evidence": "State logic inverted"
+        },
+        {
+          "cause": "Loose termination",
+          "evidence": "Intermittent branch continuity"
+        }
+      ],
+      "fix": "Correct aux branch dead; repeat truth/operation gate.",
+      "proveFixed": "Seal holds after release, stop drops out.",
+      "escalateIf": "Escalate damaged aux/contactor."
+    },
+    {
+      "id": "f2",
+      "title": "Motor will not start",
+      "symptom": "Start press no pull-in in supervisor observation.",
+      "safetyFirst": "Do not hold start repeatedly; supervisor isolates dead checks.",
+      "testOrder": [
+        "Stop/overload series continuity dead",
+        "Start NO actuated continuity",
+        "Coil path/rating labels",
+        "Control supply identity supervisor evidence"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Stop/overload open",
+          "evidence": "Series path absent"
+        },
+        {
+          "cause": "Start contact fault",
+          "evidence": "No closure pressed"
+        },
+        {
+          "cause": "Coil/control fault",
+          "evidence": "Path proves, no pull-in"
+        }
+      ],
+      "fix": "Correct dead logic/control fault supervised or escalate coil/contactor.",
+      "proveFixed": "Clean start/seal/stop sequence.",
+      "escalateIf": "Escalate damaged control devices."
+    },
+    {
+      "id": "f3",
+      "title": "Motor will not stop / restarts unexpectedly",
+      "symptom": "Stop press or supply return causes run-on/restart.",
+      "safetyFirst": "Supervisor isolates supply immediately; treat as hazardous control fault.",
+      "testOrder": [
+        "Record exact behaviour",
+        "Dead stop/overload series proof",
+        "Aux welded/bypass inspection dead",
+        "Main contact welded check Job 27"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Stop bypass/short",
+          "evidence": "Series path remains closed"
+        },
+        {
+          "cause": "Aux welded",
+          "evidence": "Seal path closed at rest"
+        },
+        {
+          "cause": "Main contacts welded",
+          "evidence": "Motor path closed coil off"
+        }
+      ],
+      "fix": "Withdraw/escalate faulty device; correct wiring dead only if diagram fault proved.",
+      "proveFixed": "Stop priority and fresh-start behaviour proved.",
+      "escalateIf": "Escalate welded/safety-control faults."
+    },
+    {
+      "id": "f4",
+      "title": "Start works from one button state only after supply interruption",
+      "symptom": "Logic behaviour changes after supply dip/return in supervisor observation.",
+      "safetyFirst": "Supervisor isolates if run-on; dead truth-table diagnosis.",
+      "testOrder": [
+        "Record supply/start/stop sequence exactly",
+        "Seal aux rest state dead proof",
+        "Stop/overload series continuity",
+        "Welded/bypass inspection dead"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Aux welded/intermittent",
+          "evidence": "Rest continuity evidence"
+        },
+        {
+          "cause": "Seal branch loose",
+          "evidence": "Intermittent branch continuity"
+        },
+        {
+          "cause": "Control supply instability",
+          "evidence": "Supervisor supply evidence"
+        }
+      ],
+      "fix": "Correct dead logic/device fault supervised or withdraw/escalate.",
+      "proveFixed": "Fresh-start/no-restart sequence proved repeatedly.",
+      "escalateIf": "Escalate welded/safety-control fault."
+    }
+  ],
+  "outcomeSummary": [
+    "Wire NO start, NC stop, aux seal-in dead",
+    "Prove truth table continuity dead",
+    "Explain stop/overload series priority",
+    "Predict no-voltage release behaviour"
+  ],
+  "guideRequirements": {
+    "sizing": false,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Draw control ladder diagram",
+    "Dead-test each logic path",
+    "Diagnose seal-in failure on paper",
+    "State industrial/safety limits"
+  ],
+  "tools": [
+    {
+      "name": "Control diagram/manuals",
+      "purpose": "Terminal/logic authority",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Control diagram/manuals is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Multimeter continuity",
+      "purpose": "Dead logic path tests",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Multimeter continuity is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Insulated tools/labels",
+      "purpose": "Dead wiring/identification",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Insulated tools/labels is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Truth-table sheet",
+      "purpose": "State predictions/record",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Truth-table sheet is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Notebook",
+      "purpose": "Operation/fault record",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Notebook is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Practice start/stop buttons, contactor/overload",
+      "specification": "NO/NC identity/rating labels",
+      "alternatives": [],
+      "notes": "Unknown contact identity stops wiring",
+      "ifMissing": "Stop the hands-on part if Practice start/stop buttons, contactor/overload is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Low-voltage control supply per rig design",
+      "specification": "Label/manual rating",
+      "alternatives": [],
+      "notes": "Mismatch stops energising",
+      "ifMissing": "Stop the hands-on part if Low-voltage control supply per rig design is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Theory gate: NO/NC/seal-in/stop priority explained",
+      "Diagram/manuals/terminal map from Job 27 in hand",
+      "Learner wiring dead; supervisor energises",
+      "Not-industrial/safety-rated limit agreed"
+    ],
+    "stopRules": [
+      "Stop unknown button/contact identity",
+      "Stop stop/overload bypass proposal",
+      "Stop chatter/run-on/heat in operation",
+      "Stop industrial/safety-rated design requests: escalate"
+    ],
+    "ppe": [
+      "Eye protection",
+      "Insulated tools; no loose clothing near motor"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Agree logic scope, read diagram/manuals",
+      "action": "Control supply, coil, buttons, aux, overload identity/ratings; not-industrial limit.",
+      "detail": "Ladder diagram in hand.",
+      "expected": "Inputs recorded.",
+      "ifNot": "Unknown identity/rating stops wiring.",
+      "hazard": true,
+      "stopRule": "Stop if button/contact/coil identity or control rating cannot be identified."
+    },
+    {
+      "id": "s2",
+      "title": "Draw ladder logic and truth table",
+      "action": "Series stop/overload, parallel start/aux, coil; predict all states.",
+      "detail": "Partner checks logic equation.",
+      "expected": "Drawing/truth table approved dead.",
+      "ifNot": "Bypass logic rejected/redrawn.",
+      "hazard": false
+    },
+    {
+      "id": "s3",
+      "title": "Identify NO/NC contacts dead",
+      "action": "Start/stop/aux/overload rest/actuated continuity vs manual.",
+      "detail": "Labels applied.",
+      "expected": "Contact identity proved.",
+      "ifNot": "Stop wiring until manual/diagram identifies every contact.",
+      "hazard": false,
+      "checkpointId": "c1"
+    },
+    {
+      "id": "s4",
+      "title": "Wire series permission path dead",
+      "action": "Control supply through stop NC and overload NC per diagram.",
+      "detail": "Terminations inspected.",
+      "expected": "Series path wired dead.",
+      "ifNot": "Stop/overload bypass stops job.",
+      "hazard": true,
+      "stopRule": "Stop any proposal to bypass stop or overload contact."
+    },
+    {
+      "id": "s5",
+      "title": "Wire start/seal-in parallel branches dead",
+      "action": "Start NO branch and aux NO branch in parallel to coil per diagram.",
+      "detail": "Branch labels distinct.",
+      "expected": "Parallel logic wired dead.",
+      "ifNot": "Aux/main confusion remapped dead.",
+      "hazard": false
+    },
+    {
+      "id": "s6",
+      "title": "Wire coil return dead",
+      "action": "Coil to control return per diagram; main motor path from Job 27 unchanged/guard checked.",
+      "detail": "Coil voltage label rechecked.",
+      "expected": "Control circuit complete dead.",
+      "ifNot": "Rating mismatch stops energising.",
+      "hazard": false
+    },
+    {
+      "id": "s7",
+      "title": "Dead-test truth table",
+      "action": "Continuity predictions start/stop/aux simulated states as diagram/manual allows dead.",
+      "detail": "Expected vs actual table.",
+      "expected": "Logic gate pass/fail.",
+      "ifNot": "Dead fault-find logic segment; no supervisor operation until truth table passes.",
+      "hazard": false,
+      "checkpointId": "c2"
+    },
+    {
+      "id": "s8",
+      "title": "Inspect terminations/labels dead",
+      "action": "Strands, tightness, insulation, button/aux identity, cable strain.",
+      "detail": "Partner inspection.",
+      "expected": "Sound control wiring.",
+      "ifNot": "Loose/nicked remade dead.",
+      "hazard": false
+    },
+    {
+      "id": "s9",
+      "title": "Supervisor start/seal/stop observation",
+      "action": "Supervisor energises; start momentary, release seals, stop drops out, fresh start required.",
+      "detail": "Learners clear motor/guard.",
+      "expected": "Operation sequence proved.",
+      "ifNot": "Run-on/chatter/heat stops/isolation escalates.",
+      "hazard": true,
+      "checkpointId": "c3",
+      "stopRule": "Stop immediately for run-on after stop, chatter, heat or abnormal motor behaviour."
+    },
+    {
+      "id": "s10",
+      "title": "Overload/supply-loss behaviour",
+      "action": "Manual overload trip simulation only if rig procedure designed; supply interruption supervisor-only if allowed.",
+      "detail": "No forced overload/bypass.",
+      "expected": "Priority/no-restart behaviour recorded or not-tested honest.",
+      "ifNot": "Record not tested with reason; never force overload or bypass to prove behaviour.",
+      "hazard": false,
+      "checkpointId": "c4"
+    },
+    {
+      "id": "s11",
+      "title": "Fault-card logic diagnosis",
+      "action": "Runs only held, will not start, will not stop, restarts on supply return cards to dead tests.",
+      "detail": "No live probing learner.",
+      "expected": "Diagnosis logic recorded.",
+      "ifNot": "Bypass answers rejected.",
+      "hazard": false
+    },
+    {
+      "id": "s12",
+      "title": "Hand over diagram/truth/limits",
+      "action": "Ladder diagram, truth table, operation proof, not-safety-rated/industrial teach-back.",
+      "detail": "Assessor checks stop priority.",
+      "expected": "Handover complete.",
+      "ifNot": "Correct emergency-stop competence belief.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Contact identity",
+      "howToMeasure": "NO/NC rest/actuated dead continuity vs manual.",
+      "expected": "Start/stop/aux/overload states proved.",
+      "branches": [
+        {
+          "ifYouRead": "Stop wired NO contact",
+          "likelyCause": "Logic/safety inverted",
+          "checkNext": "Correct terminal dead",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Aux NC used as seal-in",
+          "likelyCause": "Logic fails/dangerous",
+          "checkNext": "Remap aux NO dead",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Identity guessed",
+          "likelyCause": "Unknown contact",
+          "checkNext": "Stop/manual identification",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Rest states recorded",
+        "Actuated states recorded",
+        "Labels match diagram"
+      ],
+      "commonFailures": [
+        "Button appearance identity",
+        "Colour-only terminals"
+      ],
+      "remediation": "Practise, then retry: Contact card drill.",
+      "evidenceRecord": "Contact identity record"
+    },
+    {
+      "id": "c2",
+      "title": "Truth-table dead logic",
+      "howToMeasure": "Expected vs actual continuity states start/stop/seal branches.",
+      "expected": "Logic equation proved dead.",
+      "branches": [
+        {
+          "ifYouRead": "Seal branch open",
+          "likelyCause": "Runs only held predicted",
+          "checkNext": "Dead branch fault-find",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Stop does not open path",
+          "likelyCause": "Priority failure",
+          "checkNext": "No energisation, rewire dead",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Start bypassed",
+          "likelyCause": "Coil always permitted",
+          "checkNext": "Dead inspection/diagram",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "All states predicted",
+        "Actual recorded",
+        "Series priority proved"
+      ],
+      "commonFailures": [
+        "Energise to discover logic",
+        "Parallel stop wiring"
+      ],
+      "remediation": "Practise, then retry: Truth-table drills.",
+      "evidenceRecord": "Truth-table record"
+    },
+    {
+      "id": "c3",
+      "title": "Supervisor operation sequence",
+      "howToMeasure": "Start-release-seal-stop-fresh start observation.",
+      "expected": "Clean sequence, no run-on/chatter.",
+      "branches": [
+        {
+          "ifYouRead": "Drops on release",
+          "likelyCause": "Seal-in fault",
+          "checkNext": "Supervisor isolate, dead aux branch test",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Runs after stop",
+          "likelyCause": "Welded/bypass/control fault",
+          "checkNext": "Isolate/escalate",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Chatter",
+          "likelyCause": "Coil/control supply fault",
+          "checkNext": "Stop/isolation diagnosis",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Momentary start",
+        "Seal holds",
+        "Stop priority"
+      ],
+      "commonFailures": [
+        "Holding start as fix",
+        "Manual contactor push"
+      ],
+      "remediation": "Practise, then retry: Sequence rehearsal paper.",
+      "evidenceRecord": "Operation record"
+    },
+    {
+      "id": "c4",
+      "title": "Overload/supply-loss behaviour",
+      "howToMeasure": "Manual/rig procedure observation or not-tested; restart requires start.",
+      "expected": "Priority/no-voltage release understood honestly.",
+      "branches": [
+        {
+          "ifYouRead": "Auto-restart on supply return",
+          "likelyCause": "Seal/bypass/welded aux suspect",
+          "checkNext": "Isolate/escalate dead proof",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Overload bypassed",
+          "likelyCause": "Protection defeated",
+          "checkNext": "Stop/restore diagram",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Test invented",
+          "likelyCause": "False evidence",
+          "checkNext": "Record not tested reason",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Overload series stated",
+        "Fresh start required",
+        "Honest test record"
+      ],
+      "commonFailures": [
+        "Forced overload learner test",
+        "Safety-rated claim"
+      ],
+      "remediation": "Practise, then retry: Logic fault cards.",
+      "evidenceRecord": "Behaviour record"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Stop in parallel/bypassed",
+      "whyItMatters": "Stop priority lost",
+      "doInstead": "Series NC stop/overload"
+    },
+    {
+      "mistake": "Seal-in aux NC/wrong branch",
+      "whyItMatters": "Runs only held or unsafe logic",
+      "doInstead": "Aux NO parallel start"
+    },
+    {
+      "mistake": "Maintained switch substitution",
+      "whyItMatters": "Unexpected restart risk",
+      "doInstead": "Momentary start/seal logic"
+    },
+    {
+      "mistake": "Buttons carry motor current",
+      "whyItMatters": "Contact rating/fire risk",
+      "doInstead": "Control path only"
+    },
+    {
+      "mistake": "Practice stop equals emergency-stop design",
+      "whyItMatters": "Safety overclaim",
+      "doInstead": "Qualified design escalation"
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: logic is contacts in series and parallel",
+    "intro": "Start momentarily makes coil path; aux contact seals it; stop/overload NC contacts break it with priority. Series means AND permission, parallel means OR path.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "NO start, NC stop: rest states matter",
+        "concept": "Start button NO closes only while pressed. Stop button NC is closed at rest and opens when pressed. Overload NC similarly permits control until trip opens it.",
+        "example": "Dead continuity: start open/pressed closed; stop closed/pressed open; overload closed unless tripped, per manual/diagram.",
+        "misconception": "Wrong idea: buttons identical because both momentary. Rest contact state defines logic/safety.",
+        "paysOffAt": "Pays off at step s3 contact identification and c1.",
+        "checkQuestions": [
+          {
+            "question": "Stop button continuity at rest?",
+            "answer": "Closed (NC).",
+            "explanation": "Pressing opens coil path. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Start button at rest?",
+            "answer": "Open (NO).",
+            "explanation": "Pressing momentarily closes. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Seal-in aux contact parallels start button",
+        "concept": "When contactor pulls in, aux NO closes in parallel with start, maintaining coil after button release. If aux path open, motor runs only while start held.",
+        "example": "Truth table: start pressed coil on; released aux holds; stop pressed coil off; released stop stays off until start again.",
+        "misconception": "Wrong idea: contactor mechanically latches. Seal-in is electrical aux path; supply loss drops it.",
+        "paysOffAt": "Pays off at steps s5-s7 wiring/truth table.",
+        "checkQuestions": [
+          {
+            "question": "Runs only while start held. Suspect?",
+            "answer": "Seal-in aux path open/miswired.",
+            "explanation": "Dead continuity aux branch. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Supply dips and returns. Motor state?",
+            "answer": "Dropped out, needs fresh start in this logic.",
+            "explanation": "No-voltage release behaviour. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Series stop/overload have priority",
+        "concept": "Stop NC and overload NC in series with coil: either opening de-energises coil regardless of start/seal-in. Parallel bypass around either defeats protection/control and is refused.",
+        "example": "Logic equation practice: Coil = Supply AND StopNC AND OverloadNC AND (Start OR Aux). Any series term false makes coil false.",
+        "misconception": "Wrong idea: holding start overrides stop/overload. Series priority prevents it in correct diagram.",
+        "paysOffAt": "Pays off at checkpoint c3 priority proof.",
+        "checkQuestions": [
+          {
+            "question": "Start held, stop pressed. Coil?",
+            "answer": "Off; stop series opens path.",
+            "explanation": "Priority by series position. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Overload trips, start held. Coil?",
+            "answer": "Off until reset/cause cleared per manual.",
+            "explanation": "Overload NC opens. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "No-voltage release prevents surprise restart",
+        "concept": "Seal-in drops on supply loss; restoration alone does not restart motor until start pressed. This practice behaviour is explained, not claimed as full machinery safety design.",
+        "example": "Supervisor supply interruption observation if rig procedure allows; restart requires start press.",
+        "misconception": "Wrong idea: maintained switch control is equivalent. It can restart on supply return.",
+        "paysOffAt": "Pays off at step s10 supply-loss observation.",
+        "checkQuestions": [
+          {
+            "question": "Maintained toggle left on, supply returns. Risk?",
+            "answer": "Unexpected restart.",
+            "explanation": "Momentary/seal-in logic avoids in practice design."
+          },
+          {
+            "question": "Seal-in aux welded closed risk?",
+            "answer": "Restart/run-on hazard; isolate/escalate.",
+            "explanation": "Aux state dead proof matters. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Control voltage and contact ratings match",
+        "concept": "Buttons/aux/overload control contacts and coil share control supply rating per labels/manual. Main motor current never routes through buttons/aux.",
+        "example": "Practice labels audited: coil voltage, button/aux contact ratings, control supply identity.",
+        "misconception": "Wrong idea: control contacts can carry load because voltage low. Current/rating still bind.",
+        "paysOffAt": "Pays off at gate and step s2 label audit.",
+        "checkQuestions": [
+          {
+            "question": "Aux contact motor load allowed?",
+            "answer": "Only if manual rating/design states; here control duty only.",
+            "explanation": "Function/rating separation. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Coil voltage mismatch effect?",
+            "answer": "No pull-in/chatter/burnout.",
+            "explanation": "Label match gate. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Emergency stop is a design discipline beyond this pack",
+        "concept": "Practice stop button teaches logic priority only. Real machinery emergency-stop category, redundancy, monitoring and regulations require qualified design/authoritative rules not stated here.",
+        "example": "Handover script distinguishes control stop from safety-rated emergency-stop system.",
+        "misconception": "Wrong idea: red button equals compliant emergency stop. Design system decides.",
+        "paysOffAt": "Pays off at limits teach-back. It pays off at the final checkpoint and fault scenario before sign-off.",
+        "checkQuestions": [
+          {
+            "question": "Practice stop claimed safety-rated?",
+            "answer": "No; logic training only.",
+            "explanation": "Qualified design escalation. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Customer machinery stop design request?",
+            "answer": "Refuse/escalate qualified designer.",
+            "explanation": "Scope boundary. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Draw ladder logic without notes",
+      "Predict truth table all button states",
+      "Explain seal-in and stop priority",
+      "State supply-loss restart behaviour"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Logic drawing/fault cards",
+    "task": "Draw variants and diagnose held-only/no-start/run-on on paper.",
+    "successLooksLike": "Truth tables and dead tests correct."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Contact identity",
+      "why": "Rest states recorded; Actuated states recorded; Labels match diagram",
+      "artefact": "Contact identity record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: Truth-table dead logic",
+      "why": "All states predicted; Actual recorded; Series priority proved",
+      "artefact": "Truth-table record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Supervisor operation sequence",
+      "why": "Momentary start; Seal holds; Stop priority",
+      "artefact": "Operation record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Overload/supply-loss behaviour",
+      "why": "Overload series stated; Fresh start required; Honest test record",
+      "artefact": "Behaviour record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Start/stop control circuit with seal-in' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: Simplified low-voltage practice logic; stop button here is not claimed as safety-rated emergency stop design.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Contact identity",
+      "Checkpoint proved: Truth-table dead logic",
+      "Checkpoint proved: Supervisor operation sequence",
+      "Checkpoint proved: Overload/supply-loss behaviour",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "confirmItems": [
+      "Rig control diagram/terminals match kit",
+      "Supply-loss/overload observation procedure safe or not-tested",
+      "Emergency-stop limit wording clear",
+      "No industrial claim implied"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Ladder diagram",
+      "plainMeaning": "Control logic drawing series/parallel contacts",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Momentary contact",
+      "plainMeaning": "State only while actuated",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Seal-in",
+      "plainMeaning": "Aux contact maintaining coil after start release",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Series priority",
+      "plainMeaning": "Any series contact opening breaks coil path",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "No-voltage release",
+      "plainMeaning": "Drop-out on supply loss requiring fresh start",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Truth table",
+      "plainMeaning": "Input states vs coil output",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Control circuit",
+      "plainMeaning": "Low-power logic/coil path",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Run-on",
+      "plainMeaning": "Motor continues after stop command",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Bypass",
+      "plainMeaning": "Unauthorised path defeating contact/protection",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Emergency-stop system",
+      "plainMeaning": "Qualified safety design beyond this pack",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Supply dip",
+      "plainMeaning": "Brief control voltage fall that may drop contactor",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Fresh start",
+      "plainMeaning": "Deliberate start press required after stop/supply loss",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "controller-terminals",
+      "title": "Control terminals and logic paths",
+      "caption": "Existing terminal diagram reused as mapping aid; ladder diagram/manual governs logic.",
+      "altText": "Control terminal mapping aid."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Logic/truth/fault cards offline; operation supervisor rig only.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ]
+}

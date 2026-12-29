@@ -1,0 +1,949 @@
+{
+  "id": "job-13-pipe-tank-float-switch-basics",
+  "version": "0.4.0",
+  "sequence": 13,
+  "stage": "Move and store water",
+  "title": "Pipe, tank and float-switch basics",
+  "subtitle": "Route pipe without trapping air, prove tank level control, and keep overflow and contamination honest.",
+  "pathway": "Solar Water Pumping",
+  "estimatedMinutes": 150,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "job-12-wire-pump-controller-safely"
+  ],
+  "scope": {
+    "inScope": [
+      "Practice pipe routing, joints and leak check",
+      "Tank inlet, overflow and level marks",
+      "Float switch stop/restart proof",
+      "Timed flow at the tank"
+    ],
+    "outOfScope": [
+      "Customer plumbing, roof tanks or climbing",
+      "Borehole installation/retrieval",
+      "Water treatment or potability claims",
+      "Pressurised household plumbing"
+    ],
+    "limits": [
+      "Ground-level practice tank success does not authorise elevated/customer tank work.",
+      "Float wiring follows controller manual; no improvised mains switching."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Shared ground-level tank/pipe rig; no-kit learners draw pipe route, level logic and overflow path on paper first.",
+  "customerSituation": "The practice pump runs. Now connect pipe to a practice tank, fit level control, and prove the pump stops before overflow and restarts as level falls — all at ground level, no climbing, no customer plumbing.",
+  "finishedResult": "Practice pipe run leak-checked, tank fill/stop/restart proved by timed flow and level marks, float switch action recorded, overflow path shown. Claim: ready for supervised practice only.",
+  "story": {
+    "continuity": "Job 12 proved electrics on a rig. Job 13 adds water path and level control; Job 14 fault-finds the whole pumping chain. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Solar Water Pumping job applies that discipline to its own practice kit, not to her home.",
+    "customerGoal": "Tank fills, pump stops before overflow, restarts on demand, and leaks are found by inspection not by flood.",
+    "handoverGoal": "Show level marks, stop/restart proof, timed flow and overflow route."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 45,
+      "note": "Theory gate for Pipe, tank and float-switch basics: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 22,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 52,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 18,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 13,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before I touch anything, let me confirm the goal: Tank fills, pump stops before overflow, restarts on demand, and leaks are found by inspection not by flood.",
+      "This is supervised practice work with a clear boundary: Ground-level practice tank success does not authorise elevated/customer tank work. I will stop and explain if a safety gate fails."
+    ],
+    "faultFound": [
+      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
+      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+    ],
+    "handover": [
+      "Show level marks, stop/restart proof, timed flow and overflow route.",
+      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+    ],
+    "escalate": [
+      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
+      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Route drawing",
+      "example": "High points and supports marked",
+      "why": "Shows air-trap thinking"
+    },
+    {
+      "field": "Float dead proof",
+      "example": "Contact states on rise/fall",
+      "why": "Gate before wiring"
+    },
+    {
+      "field": "Stop/restart marks",
+      "example": "Rig litres/percent, labelled practice",
+      "why": "Proves hysteresis"
+    },
+    {
+      "field": "Timed flow",
+      "example": "Volume/time converted to L/h with tank level",
+      "why": "Compared with duty flow"
+    },
+    {
+      "field": "Overflow proof",
+      "example": "Pour test before fill",
+      "why": "Safety path evidence"
+    },
+    {
+      "field": "Leak inspection",
+      "example": "Each joint dry/fixed",
+      "why": "Prevents flood damage"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Pipe cutter and deburring tool",
+      "Check out and inspect: Tape measure and marker",
+      "Check out and inspect: Bucket and stopwatch",
+      "Check out and inspect: Multimeter (continuity, dead)",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Pipe cutter and deburring tool",
+      "Clean, inspect and return: Tape measure and marker",
+      "Clean, inspect and return: Bucket and stopwatch",
+      "Clean, inspect and return: Multimeter (continuity, dead)",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Fill-test gate: pipe, tank, float, overflow",
+    "intro": "Water is admitted only when every path — in, out, overflow, stop signal — is proved.",
+    "rows": [
+      {
+        "condition": "Overflow unproved/blocked",
+        "decision": "No fill test",
+        "evidence": "Pour-test record"
+      },
+      {
+        "condition": "Float contact unproved",
+        "decision": "No electrical connection",
+        "evidence": "Dead continuity record"
+      },
+      {
+        "condition": "Joint method unknown",
+        "decision": "No assembly; obtain instructions",
+        "evidence": "Fitting instruction noted"
+      },
+      {
+        "condition": "Route has unavoidable high trap",
+        "decision": "Redesign/escalate before fill",
+        "evidence": "Route drawing"
+      },
+      {
+        "condition": "Stop/restart marks coincide",
+        "decision": "Reset marks for hysteresis",
+        "evidence": "Level marks recorded"
+      },
+      {
+        "condition": "All gates pass",
+        "decision": "Fill test with shutdown owner",
+        "evidence": "First-run plan"
+      }
+    ],
+    "workedExample": [
+      "Practice tank usable 500 L (labelled rig value).",
+      "Duty flow 300 L/h from Job 11 practice curve.",
+      "Ideal fill time 500/300 = 1.67 h, about 100 min.",
+      "Actual timed flow is recorded because head rises as tank fills."
+    ],
+    "yourTurn": {
+      "question": "Practice: 240 L to fill at timed 240 L/h. Fill time?",
+      "answer": "1 h, if flow stayed constant; record actual level/flow change."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "Tank overflows, pump keeps running",
+      "symptom": "Level control failed to stop pump.",
+      "safetyFirst": "Shut pump down manually first; keep water away from electrics.",
+      "testOrder": [
+        "Confirm manual shutdown works",
+        "Isolate and dead-prove float contact",
+        "Check float freedom/cable damage",
+        "Check controller input setting per manual"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Float stuck",
+          "evidence": "Float does not move with level"
+        },
+        {
+          "cause": "Wrong contact type",
+          "evidence": "Dead proof opposite manual need"
+        },
+        {
+          "cause": "Controller input fault",
+          "evidence": "Float proof passes, input ignored"
+        }
+      ],
+      "fix": "Correct float/wiring/setting under supervision; re-prove full cycle.",
+      "proveFixed": "Stop before overflow on two consecutive cycles.",
+      "escalateIf": "Escalate if controller ignores proved input; do not improvise bypass wiring."
+    },
+    {
+      "id": "f2",
+      "title": "Flow weak and surging with air",
+      "symptom": "Air trap, suction leak or priming loss.",
+      "safetyFirst": "Shut down if pump runs dry against manual.",
+      "testOrder": [
+        "Note where air appears",
+        "Inspect route high points",
+        "Check joints/suction side per manual",
+        "Re-time flow after correction"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "High loop trap",
+          "evidence": "Route rises then falls unnecessarily"
+        },
+        {
+          "cause": "Suction joint leak",
+          "evidence": "Air drawn in, water may not leak out"
+        },
+        {
+          "cause": "Source level low",
+          "evidence": "Pump drawing air at intake"
+        }
+      ],
+      "fix": "Re-route/remake joints/prime per manual under supervision.",
+      "proveFixed": "Steady timed flow near duty expectation.",
+      "escalateIf": "Escalate if source yield/intake position is the cause."
+    },
+    {
+      "id": "f3",
+      "title": "Pump chatters near full",
+      "symptom": "Rapid start/stop at stop level.",
+      "safetyFirst": "Shut down to protect controller/pump from chatter.",
+      "testOrder": [
+        "Observe float movement/ripples",
+        "Check stop/restart gap",
+        "Dead-prove contact stability",
+        "Check manual delay/setting options"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "No hysteresis",
+          "evidence": "Stop and restart marks coincide"
+        },
+        {
+          "cause": "Float bobbing",
+          "evidence": "Inlet turbulence moves float"
+        },
+        {
+          "cause": "Intermittent cable",
+          "evidence": "Contact flickers when cable moved dead"
+        }
+      ],
+      "fix": "Restore hysteresis, calm float position, replace faulty cable/float.",
+      "proveFixed": "One stop, one restart per cycle.",
+      "escalateIf": "Escalate if controller setting/manual is unclear."
+    },
+    {
+      "id": "f4",
+      "title": "Tank fills but outlet delivers weak flow",
+      "symptom": "Level control works, yet draw-off flow is poor in practice test.",
+      "safetyFirst": "Observe from safe ground; no climbing or tank entry.",
+      "testOrder": [
+        "Time outlet flow with bucket",
+        "Inspect outlet/valve/screen condition from safe access",
+        "Check tank level/airlock in outlet pipe route",
+        "Compare inlet duty flow vs outlet flow"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Blocked outlet/screen",
+          "evidence": "Debris/restriction evidence"
+        },
+        {
+          "cause": "Airlock in outlet route",
+          "evidence": "Surging/weak flow after fill"
+        },
+        {
+          "cause": "Low tank head",
+          "evidence": "Flow improves as level rises"
+        }
+      ],
+      "fix": "Clear/re-route practice outlet supervised; re-time flow at stated level.",
+      "proveFixed": "Outlet flow timed and level recorded.",
+      "escalateIf": "Escalate contamination/tank internal issues."
+    }
+  ],
+  "outcomeSummary": [
+    "Route pipe avoiding air traps and strain",
+    "Prove float stop and restart levels",
+    "Time flow into the tank and compare with duty flow",
+    "Show a safe overflow path"
+  ],
+  "guideRequirements": {
+    "sizing": false,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Make and leak-check practice joints",
+    "Set/record float levels from manual/rig marks",
+    "Explain hysteresis: stop level above restart level",
+    "State contamination and overflow limits"
+  ],
+  "tools": [
+    {
+      "name": "Pipe cutter and deburring tool",
+      "purpose": "Clean square practice pipe cuts",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Pipe cutter and deburring tool is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Tape measure and marker",
+      "purpose": "Level marks and pipe lengths",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Tape measure and marker is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Bucket and stopwatch",
+      "purpose": "Timed flow at tank inlet",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Bucket and stopwatch is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Multimeter (continuity, dead)",
+      "purpose": "Prove float switch contact change dead",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Multimeter (continuity, dead) is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Torch",
+      "purpose": "Inspect joints and tank interior from safe ground",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Torch is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Practice pipe/fittings",
+      "specification": "Size/rating read from print line/manual",
+      "alternatives": [],
+      "notes": "Substitute only supervisor-approved training pipe",
+      "ifMissing": "Stop the hands-on part if Practice pipe/fittings is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Ground-level practice tank",
+      "specification": "Inlet, outlet, overflow identified",
+      "alternatives": [],
+      "notes": "No climbing to inspect or fit",
+      "ifMissing": "Stop the hands-on part if Ground-level practice tank is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Float switch per controller manual",
+      "specification": "Contact type/rating from manual",
+      "alternatives": [],
+      "notes": "Wrong rating stops electrical connection",
+      "ifMissing": "Stop the hands-on part if Float switch per controller manual is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Theory gate passed: head, friction, float logic explained",
+      "Tank at ground level; no climbing planned",
+      "Controller manual float-input wiring in hand",
+      "Overflow route clear before first fill"
+    ],
+    "stopRules": [
+      "Stop for leaks spraying electrics or undermining the rig",
+      "Stop if float wiring/rating is unclear from manual",
+      "Stop if tank must be climbed or entered",
+      "Stop for contaminated water claims — this job proves level control only"
+    ],
+    "ppe": [
+      "Eye protection cutting pipe",
+      "Closed shoes; gloves for rough pipe edges"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Draw the water path first",
+      "action": "Sketch source, pump, pipe route, tank inlet, overflow and float levels.",
+      "detail": "No-kit paper route before touching pipe.",
+      "expected": "Route drawing with high points marked.",
+      "ifNot": "Unclear route is resolved on paper first.",
+      "hazard": false
+    },
+    {
+      "id": "s2",
+      "title": "Identify tank ports from safe ground",
+      "action": "Label inlet, outlet, overflow, vent/cover; confirm no climbing.",
+      "detail": "Torch inspection from ground only.",
+      "expected": "Ports identified and recorded.",
+      "ifNot": "Unidentified port stops fitting.",
+      "hazard": true,
+      "stopRule": "Stop if identification requires climbing or entering the tank."
+    },
+    {
+      "id": "s3",
+      "title": "Cut and prepare practice pipe",
+      "action": "Measure, cut square, deburr, dry-fit route.",
+      "detail": "Eye protection; support pipe against strain.",
+      "expected": "Clean dry-fit route without forced bends.",
+      "ifNot": "Cracked/strained pipe is replaced, not forced.",
+      "hazard": false
+    },
+    {
+      "id": "s4",
+      "title": "Route to avoid air traps",
+      "action": "Remove unnecessary high loops; support pipe; keep electrics dry.",
+      "detail": "Check route against drawing.",
+      "expected": "Simple supported route, no trap loops.",
+      "ifNot": "Trap that cannot be removed is escalated for redesign.",
+      "hazard": false
+    },
+    {
+      "id": "s5",
+      "title": "Make joints per fitting instructions",
+      "action": "Join pipe/fittings exactly as their instructions state.",
+      "detail": "Cure/set time observed if instructions require.",
+      "expected": "Joints made and marked for leak check.",
+      "ifNot": "Unknown fitting method stops assembly.",
+      "hazard": false
+    },
+    {
+      "id": "s6",
+      "title": "Prove overflow path before filling",
+      "action": "Pour water to overflow mark with pump stopped; watch exit route.",
+      "detail": "Overflow clear of electrics/foundations.",
+      "expected": "Overflow carries water safely away.",
+      "ifNot": "Blocked/misrouted overflow stops fill test.",
+      "hazard": true,
+      "checkpointId": "c4",
+      "stopRule": "Stop fill test if overflow is blocked or discharges onto electrics."
+    },
+    {
+      "id": "s7",
+      "title": "Wire float switch dead per manual",
+      "action": "Isolate controller; prove float contact change dead; wire to manual input.",
+      "detail": "Contact type matched to manual before connection.",
+      "expected": "Float input wired and dead-proved.",
+      "ifNot": "Unclear contact/rating stops electrical connection.",
+      "hazard": true,
+      "checkpointId": "c1",
+      "stopRule": "Stop if float contact type or rating cannot be proved from manual/meter dead checks."
+    },
+    {
+      "id": "s8",
+      "title": "Set level marks",
+      "action": "Mark stop and restart levels on tank/rig gauge per practice plan.",
+      "detail": "Stop above restart: hysteresis visible.",
+      "expected": "Level marks recorded in litres/percent of rig.",
+      "ifNot": "Marks that allow overflow are reset lower.",
+      "hazard": false
+    },
+    {
+      "id": "s9",
+      "title": "Fill test with shutdown owner",
+      "action": "Run pump, watch joints, level rise and float stop.",
+      "detail": "One person owns shutdown; electrics stay dry.",
+      "expected": "Pump stops at stop mark before overflow.",
+      "ifNot": "Leak spray, failed stop or overflow: shut down immediately.",
+      "hazard": true,
+      "checkpointId": "c2",
+      "stopRule": "Stop immediately if pump does not stop at stop level or leaks reach electrics."
+    },
+    {
+      "id": "s10",
+      "title": "Time flow into tank",
+      "action": "Bucket/stopwatch at inlet or level-rise timing; convert to L/h.",
+      "detail": "Compare with Job 11 duty flow.",
+      "expected": "Timed flow recorded with lift/level noted.",
+      "ifNot": "Large shortfall enters Job 14 fault logic, not guesswork.",
+      "hazard": false,
+      "checkpointId": "c3"
+    },
+    {
+      "id": "s11",
+      "title": "Prove restart on falling level",
+      "action": "Draw water down to restart mark; confirm pump restarts once, no chatter.",
+      "detail": "Observe full stop/restart cycle.",
+      "expected": "Single clean restart at restart mark.",
+      "ifNot": "Chatter: shut down, check float freedom/hysteresis/wiring.",
+      "hazard": false
+    },
+    {
+      "id": "s12",
+      "title": "Hand over levels and limits",
+      "action": "Show marks, overflow, cover/screen, fill time and potability limit.",
+      "detail": "Customer repeats stop/restart meaning.",
+      "expected": "Handover with recorded levels/flow.",
+      "ifNot": "Correct any potability or elevated-tank assumption.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Float contact dead proof",
+      "howToMeasure": "Continuity change as float raised/lowered by hand, controller isolated.",
+      "expected": "Contact state matches manual input requirement at rise/fall.",
+      "branches": [
+        {
+          "ifYouRead": "No contact change",
+          "likelyCause": "Float faulty or wrong terminals",
+          "checkNext": "Check manual terminals; replace float under supervision",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Contact opposite to manual need",
+          "likelyCause": "Wrong float type/configuration",
+          "checkNext": "Do not connect; supervisor/manual decision",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Intermittent contact",
+          "likelyCause": "Damaged cable/float",
+          "checkNext": "Replace; do not tape-repair control cable",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Proved dead before wiring",
+        "Rise/fall states recorded",
+        "Manual input matched"
+      ],
+      "commonFailures": [
+        "Wiring live to test",
+        "Guessing contact type"
+      ],
+      "remediation": "Practise, then retry: Repeat dead proof with partner moving float.",
+      "evidenceRecord": "Float contact record"
+    },
+    {
+      "id": "c2",
+      "title": "Stop/restart levels",
+      "howToMeasure": "Fill to stop, draw down to restart, observe pump and marks.",
+      "expected": "Stop before overflow; single restart; hysteresis gap visible.",
+      "branches": [
+        {
+          "ifYouRead": "Pump runs past stop mark",
+          "likelyCause": "Float/wiring/controller fault",
+          "checkNext": "Shut down manually; fault-find dead",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Chattering at level",
+          "likelyCause": "No hysteresis/float bobbing",
+          "checkNext": "Shut down; correct levels/freedom",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Never restarts",
+          "likelyCause": "Float stuck/input fault",
+          "checkNext": "Isolate; dead-prove float again",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Stop level recorded",
+        "Restart level recorded",
+        "No overflow, no chatter"
+      ],
+      "commonFailures": [
+        "Testing without shutdown owner",
+        "Blocking overflow for test"
+      ],
+      "remediation": "Practise, then retry: Repeat cycle after correcting one variable.",
+      "evidenceRecord": "Level marks and cycle record"
+    },
+    {
+      "id": "c3",
+      "title": "Timed flow at tank",
+      "howToMeasure": "Bucket volume/time or level rise converted to L/h at stated tank level.",
+      "expected": "Flow compared with duty flow; difference explained by head/friction/air.",
+      "branches": [
+        {
+          "ifYouRead": "Flow far below duty",
+          "likelyCause": "Friction, air trap, head or pump issue",
+          "checkNext": "Enter fault order; do not adjust electrics randomly",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Flow surging",
+          "likelyCause": "Air in pipe",
+          "checkNext": "Check high points/priming per manual",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Timing volume assumed",
+          "likelyCause": "Bucket unmarked",
+          "checkNext": "Use marked volume or level litres",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Volume and time both recorded",
+        "Tank level during timing noted",
+        "L/h conversion shown"
+      ],
+      "commonFailures": [
+        "Guessing bucket volume",
+        "Timing during float stop"
+      ],
+      "remediation": "Practise, then retry: Re-time after route correction.",
+      "evidenceRecord": "Timed flow record"
+    },
+    {
+      "id": "c4",
+      "title": "Overflow and leak inspection",
+      "howToMeasure": "Overflow pour test plus joint inspection under fill pressure.",
+      "expected": "Overflow clear/safe; joints dry or leaks recorded and fixed.",
+      "branches": [
+        {
+          "ifYouRead": "Overflow blocked",
+          "likelyCause": "Debris/screen blockage",
+          "checkNext": "Clear and re-prove before fill",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Joint weeps",
+          "likelyCause": "Poor joint preparation",
+          "checkNext": "Drain/isolate, remake joint",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Leak reaches electrics",
+          "likelyCause": "Layout failure",
+          "checkNext": "Shut down, dry, re-route separation",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Overflow proved before fill",
+        "Every joint inspected",
+        "Electrics dry throughout"
+      ],
+      "commonFailures": [
+        "Ignoring weeps",
+        "Blocking overflow"
+      ],
+      "remediation": "Practise, then retry: Repeat pour test after clearing/remaking.",
+      "evidenceRecord": "Overflow/leak inspection record"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Blocking overflow to store more",
+      "whyItMatters": "Failed float then floods",
+      "doInstead": "Prove and keep overflow clear"
+    },
+    {
+      "mistake": "Stop and restart at same level",
+      "whyItMatters": "Pump chatters and wears",
+      "doInstead": "Set hysteresis gap"
+    },
+    {
+      "mistake": "Guessing float contact type",
+      "whyItMatters": "Pump may run when full",
+      "doInstead": "Dead-prove against manual"
+    },
+    {
+      "mistake": "Ignoring air-trap loops",
+      "whyItMatters": "Flow surges or stops",
+      "doInstead": "Route simply, avoid high loops"
+    },
+    {
+      "mistake": "Claiming drinking-water safety",
+      "whyItMatters": "Appearance proves nothing",
+      "doInstead": "State potability limit plainly"
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: water path, air, levels and overflow",
+    "intro": "Pipe adds friction and air traps; the tank adds levels; the float switch turns level into a stop/start decision with deliberate hysteresis.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "Pipe size trades friction against cost",
+        "concept": "Smaller pipe raises friction head and cuts flow at the duty point; larger pipe costs more and holds more water. Job 10 friction allowance must be replaced by real pipe data on a real job.",
+        "example": "Practice comparison: same pump, two practice pipe sizes, timed flow into bucket at same lift; difference is recorded, not assumed.",
+        "misconception": "Wrong idea: pipe is just plumbing, pump does the work. Pipe decides part of TDH.",
+        "paysOffAt": "Pays off at step s3 routing and checkpoint c3 timed flow.",
+        "checkQuestions": [
+          {
+            "question": "Flow falls after fitting smaller pipe. Likely cause?",
+            "answer": "Higher friction head moved duty point.",
+            "explanation": "TDH rose; curve flow fell. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Where does real friction data come from?",
+            "answer": "Pipe/manufacturer data for actual size/flow.",
+            "explanation": "Practice allowance is labelled, temporary."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Air traps and high points steal flow",
+        "concept": "Air collects at high loops, narrows the water path and can stop flow or cause noisy surging. Route pipe to avoid unnecessary high points and provide manual-approved venting/priming where required.",
+        "example": "Practice rig: a deliberate high loop is introduced, flow timed, then route corrected and flow re-timed.",
+        "misconception": "Wrong idea: pump pressure will always push air out. Trapped air can persist.",
+        "paysOffAt": "Pays off at step s4 route inspection and fault scenario 2.",
+        "checkQuestions": [
+          {
+            "question": "Surging flow with air spitting at inlet suggests?",
+            "answer": "Air in pipe/priming problem.",
+            "explanation": "Check route high points and suction leaks per manual."
+          },
+          {
+            "question": "Why avoid extra bends?",
+            "answer": "Each fitting adds friction and leak points.",
+            "explanation": "Route simply, support properly."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Float switch logic has hysteresis",
+        "concept": "A float switch changes contact state as level rises/falls. Stop level is set above restart level so the pump does not chatter on every ripple. Contact type (open/close on rise) must match controller manual input.",
+        "example": "Practice marks: stop at labelled 80% rig mark, restart at labelled 60% rig mark; percentages are rig practice marks, not universal settings.",
+        "misconception": "Wrong idea: one exact level for stop and start. That chatters the pump.",
+        "paysOffAt": "Pays off at steps s7-s9 and checkpoint c2.",
+        "checkQuestions": [
+          {
+            "question": "Pump starts/stops every few seconds at full tank. Suspect?",
+            "answer": "No hysteresis or float bobbing/wiring fault.",
+            "explanation": "Check levels, float freedom and manual input logic."
+          },
+          {
+            "question": "Float contact type unknown. Action?",
+            "answer": "Prove dead with meter and manual before connecting.",
+            "explanation": "Never guess control wiring. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Overflow is a safety path, not waste",
+        "concept": "If level control fails, overflow must carry water safely away without flooding electrics, undermining structures or contaminating the source. Overflow is never blocked to 'save water'.",
+        "example": "Practice proof: with pump stopped, water poured to overflow mark exits by overflow route clear of electrics.",
+        "misconception": "Wrong idea: blocking overflow forces more storage. It forces flood damage instead.",
+        "paysOffAt": "Pays off at step s6 and checkpoint c4.",
+        "checkQuestions": [
+          {
+            "question": "Overflow drips onto controller. Decision?",
+            "answer": "Stop; re-route overflow/electrics separation.",
+            "explanation": "Water/electric separation is a gate."
+          },
+          {
+            "question": "Overflow blocked by debris. Action?",
+            "answer": "Clear it before fill test.",
+            "explanation": "Failed float then has no safe path."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Tank volume turns flow into time",
+        "concept": "Fill time = volume to fill divided by flow. Level marks convert vague 'nearly full' into litres and minutes the customer can plan around.",
+        "example": "Traced practice sum: labelled practice tank usable 500 L, flow 300 L/h, fill from empty = 500/300 = 1.67 h, about 100 min, if flow stayed constant.",
+        "misconception": "Wrong idea: tank size alone says how long filling takes. Flow at head decides.",
+        "paysOffAt": "Pays off at step s10 and record sheet.",
+        "checkQuestions": [
+          {
+            "question": "250 L at 300 L/h takes?",
+            "answer": "0.83 h, about 50 min.",
+            "explanation": "Time = volume/flow. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Flow falls as tank fills. Why?",
+            "answer": "Delivery head rises with level.",
+            "explanation": "Duty point moves; average flow is lower."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Clean water needs covered, screened openings",
+        "concept": "Open tanks collect debris, insects and contamination. Covers, screened vents/overflows and clean pipe practice protect water quality; this pack makes no potability claim.",
+        "example": "Practice inspection: cover fitted, overflow screened per rig design, no hose end left submerged in dirty container.",
+        "misconception": "Wrong idea: clear-looking water is proven safe to drink. Appearance proves nothing.",
+        "paysOffAt": "Pays off at step s11 handover limits.",
+        "checkQuestions": [
+          {
+            "question": "Customer asks if water is safe to drink. Answer?",
+            "answer": "This job does not prove potability; testing/treatment is specialist work.",
+            "explanation": "Never claim beyond evidence. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Why screen overflow?",
+            "answer": "Keep insects/debris out while keeping path open.",
+            "explanation": "Screen must not block overflow flow."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Explain why high loops trap air and add head",
+      "State stop vs restart level and hysteresis",
+      "Trace timed flow into litres/hour",
+      "Show overflow path and why it must never be blocked"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Introduce and remove an air trap",
+    "task": "Time flow with a practice high loop, correct route, re-time.",
+    "successLooksLike": "Learner predicts direction of change and explains with friction/air, not magic."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Float contact dead proof",
+      "why": "Proved dead before wiring; Rise/fall states recorded; Manual input matched",
+      "artefact": "Float contact record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: Stop/restart levels",
+      "why": "Stop level recorded; Restart level recorded; No overflow, no chatter",
+      "artefact": "Level marks and cycle record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Timed flow at tank",
+      "why": "Volume and time both recorded; Tank level during timing noted; L/h conversion shown",
+      "artefact": "Timed flow record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Overflow and leak inspection",
+      "why": "Overflow proved before fill; Every joint inspected; Electrics dry throughout",
+      "artefact": "Overflow/leak inspection record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Pipe, tank and float-switch basics' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: Ground-level practice tank success does not authorise elevated/customer tank work.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Float contact dead proof",
+      "Checkpoint proved: Stop/restart levels",
+      "Checkpoint proved: Timed flow at tank",
+      "Checkpoint proved: Overflow and leak inspection",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "confirmItems": [
+      "Float hysteresis teaching matches common controller manuals",
+      "Overflow/screen guidance is safe and clear",
+      "Air-trap rig exercise cannot damage pump",
+      "Potability limit wording is unmistakable"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Float switch",
+      "plainMeaning": "Level-operated switch that signals stop/start",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Hysteresis",
+      "plainMeaning": "Deliberate gap between stop and restart levels",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Overflow",
+      "plainMeaning": "Safe escape path if level control fails",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Air trap",
+      "plainMeaning": "High point where air collects and blocks flow",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Priming",
+      "plainMeaning": "Preparing pump/pipe with water per manual before running",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Duty flow",
+      "plainMeaning": "Flow at TDH from pump curve",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Level mark",
+      "plainMeaning": "Recorded tank level for stop/restart",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Weep",
+      "plainMeaning": "Slow joint leak",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Contact type",
+      "plainMeaning": "Whether contact opens or closes on rising level",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Fill time",
+      "plainMeaning": "Volume divided by flow",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Draw-off flow",
+      "plainMeaning": "Timed flow leaving tank outlet at stated level",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Airlock",
+      "plainMeaning": "Trapped air restricting water path",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "service-route",
+      "title": "Water path must be walked end to end",
+      "caption": "Existing service-route diagram reused as a route-check thinking aid only; it does not draw pipe/tank/float. Practitioner to confirm suitable diagram.",
+      "altText": "Route diagram used only as an end-to-end check aid."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Paper route/level logic first; fill test needs shared rig and supervision.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ]
+}

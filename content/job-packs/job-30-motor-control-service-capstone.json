@@ -1,0 +1,962 @@
+{
+  "id": "job-30-motor-control-service-capstone",
+  "version": "0.4.0",
+  "sequence": 30,
+  "stage": "Prove the control job",
+  "title": "Capstone: motor control service on practice kit",
+  "subtitle": "Nameplate, contactor, overload, start/stop logic, fault-find and handover — supervised practice only, not three-phase competence.",
+  "pathway": "Motor Control",
+  "estimatedMinutes": 240,
+  "difficulty": "advanced",
+  "prerequisites": [
+    "job-29-fault-find-motor-wont-start-trips"
+  ],
+  "scope": {
+    "inScope": [
+      "Assessed low-voltage motor control service",
+      "Nameplate/FLA/contactor/overload/logic audit",
+      "Introduced fault diagnosis/fix dead",
+      "Commissioning sequence and teach-back"
+    ],
+    "outOfScope": [
+      "Three-phase/industrial machinery work",
+      "Safety-rated emergency-stop design",
+      "Motor/contactor internal repair",
+      "Customer machinery service unsupervised"
+    ],
+    "limits": [
+      "Capstone pass means ready for supervised practice only; not three-phase competence.",
+      "Ratings/settings/logic from actual manuals/diagrams/nameplate only."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Full low-voltage rig with introduced fault; paper capstone variant no-kit, rig assessment when available.",
+  "customerSituation": "Assessed practice service: motor complaint, nameplate/FLA audit, contactor/overload setting, start/stop logic proof, introduced fault, customer pressing for industrial machinery work. Lead evidence-first service on low-voltage kit.",
+  "finishedResult": "Service report proves nameplate/FLA, terminal/logic maps, overload setting, start/seal/stop/no-restart sequence, fault log, current vs FLA and limits teach-back. Claim: ready for supervised practice only; explicitly not three-phase/industrial competence.",
+  "story": {
+    "continuity": "Capstone of Motor Control integrating Jobs 26-29 without expanding authorisation beyond low-voltage practice. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Motor Control job applies that discipline to its own practice kit, not to her home.",
+    "customerGoal": "Reliable practice motor control with protection/logic proved and scope firmly handed over.",
+    "handoverGoal": "Assessor/customer audit every setting/reading and repeat not-industrial limit."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 72,
+      "note": "Theory gate for Capstone: motor control service on practice kit: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 36,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 84,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 29,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 19,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before I touch anything, let me confirm the goal: Reliable practice motor control with protection/logic proved and scope firmly handed over.",
+      "This is supervised practice work with a clear boundary: Capstone pass means ready for supervised practice only; not three-phase competence. I will stop and explain if a safety gate fails."
+    ],
+    "faultFound": [
+      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
+      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+    ],
+    "handover": [
+      "Assessor/customer audit every setting/reading and repeat not-industrial limit.",
+      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+    ],
+    "escalate": [
+      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
+      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Chain audit",
+      "example": "Nameplate/ratings/dial/logic/load",
+      "why": "Agreement proof"
+    },
+    {
+      "field": "Terminal/logic/truth records",
+      "example": "Identity and dead gate",
+      "why": "Control proof"
+    },
+    {
+      "field": "Setting/baseline log",
+      "example": "FLA/dial/current/load/sequence",
+      "why": "Protection/behaviour proof"
+    },
+    {
+      "field": "Fault log/fix",
+      "example": "Introduced fault evidence/one fix",
+      "why": "Diagnostic proof"
+    },
+    {
+      "field": "Commissioning proof",
+      "example": "Full sequence/supply-loss/not-tested honesty",
+      "why": "Service proof"
+    },
+    {
+      "field": "Teach-back/limits",
+      "example": "Operator behaviours/not-industrial claim",
+      "why": "Handover proof"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Manuals/diagrams/nameplate record",
+      "Check out and inspect: Multimeter continuity/clamp if procedure allows",
+      "Check out and inspect: Insulated tools/labels",
+      "Check out and inspect: Guard/inspection torch",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Manuals/diagrams/nameplate record",
+      "Clean, inspect and return: Multimeter continuity/clamp if procedure allows",
+      "Clean, inspect and return: Insulated tools/labels",
+      "Clean, inspect and return: Guard/inspection torch",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Capstone gates: audit, logic, setting, sequence, fault, teach-back",
+    "intro": "Each gate earns next; scope never expands to industrial/three-phase work.",
+    "rows": [
+      {
+        "condition": "Chain mismatch",
+        "decision": "Correct/manual decision before operation",
+        "evidence": "Audit table"
+      },
+      {
+        "condition": "Logic gate fail",
+        "decision": "Dead fault-find, no supervisor operation",
+        "evidence": "Truth record"
+      },
+      {
+        "condition": "Setting/FLA unknown",
+        "decision": "No operation decision, obtain manual/nameplate",
+        "evidence": "Setting record"
+      },
+      {
+        "condition": "Baseline abnormal",
+        "decision": "Isolate/classify/half-split",
+        "evidence": "Operation log"
+      },
+      {
+        "condition": "Fault fix proved",
+        "decision": "Full sequence same load",
+        "evidence": "Before/after log"
+      },
+      {
+        "condition": "Teach-back/scope fail",
+        "decision": "Re-teach/escalate, no sign-off",
+        "evidence": "Handover record"
+      }
+    ],
+    "workedExample": [
+      "Audit FLA/dial/coil/main/control/logic/load agreement.",
+      "Truth table dead proves stop/overload priority and seal-in.",
+      "Supervisor sequence records current vs FLA.",
+      "Introduced fault half-split, fix, full proof, teach-back."
+    ],
+    "yourTurn": {
+      "question": "Capstone motor starts/seals but 1 stop press does not drop it out. Verdict?",
+      "answer": "Fail hazardous: 0 stop priority proved; supervisor isolate, welded/bypass/control diagnosis dead/escalate, no sign-off."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "Baseline sequence fails",
+      "symptom": "Won't start, held-only, chatter or run-on at assessment start.",
+      "safetyFirst": "Supervisor isolate for run-on/chatter; dead half-split.",
+      "testOrder": [
+        "Classify symptom",
+        "Truth-table dead segments",
+        "Contactor rest states/setting",
+        "Motor/load mechanical inspection"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Control logic fault",
+          "evidence": "Segment continuity evidence"
+        },
+        {
+          "cause": "Contactor/overload fault",
+          "evidence": "Rest state/setting evidence"
+        },
+        {
+          "cause": "Motor/load fault",
+          "evidence": "External chain proved"
+        }
+      ],
+      "fix": "Fix condemned practice link dead/escalate internal.",
+      "proveFixed": "Full sequence proof.",
+      "escalateIf": "Escalate welded/internal/industrial faults."
+    },
+    {
+      "id": "f2",
+      "title": "Trips under service load",
+      "symptom": "Overload/protection operation during commissioning.",
+      "safetyFirst": "Stop repeated starts; record trip data, cool per manual.",
+      "testOrder": [
+        "FLA/dial/current/duration",
+        "Mechanical load/jam inspection",
+        "Supply/nameplate comparison",
+        "Manual trip characteristic"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "True overload/jam",
+          "evidence": "Sustained over-FLA/load evidence"
+        },
+        {
+          "cause": "Setting fault",
+          "evidence": "Dial/current/FLA mismatch"
+        },
+        {
+          "cause": "Severe/short fault",
+          "evidence": "Instant trip/fault signs"
+        }
+      ],
+      "fix": "Clear load/setting cause supervised; never uprate/bypass.",
+      "proveFixed": "Stable load at/below FLA or honest escalation.",
+      "escalateIf": "Escalate motor/protection internal fault."
+    },
+    {
+      "id": "f3",
+      "title": "Teach-back/scope failure",
+      "symptom": "Operator/customer expects industrial work, bypass or guaranteed machinery service.",
+      "safetyFirst": "Do not sign off unsafe understanding/scope.",
+      "testOrder": [
+        "Teach-back behaviours",
+        "Scope/not-three-phase statement",
+        "Trip reporting rules",
+        "Qualified escalation route"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Bypass intent",
+          "evidence": "Protection seen as nuisance"
+        },
+        {
+          "cause": "Industrial overclaim",
+          "evidence": "Practice scope misread"
+        },
+        {
+          "cause": "Guarantee assumed",
+          "evidence": "Limits unclear"
+        }
+      ],
+      "fix": "Re-teach with evidence; escalate real machinery work.",
+      "proveFixed": "Operator repeats behaviours/limits.",
+      "escalateIf": "Escalate persistent unsafe intent."
+    },
+    {
+      "id": "f4",
+      "title": "Capstone sequence passes cold, fails sustained load",
+      "symptom": "Start/seal/stop proof passes, trip/heat/current fault develops over time.",
+      "safetyFirst": "Stop sustained run at manual/FLA/heat limit; supervisor isolates.",
+      "testOrder": [
+        "Record current/load/duration/heat trend",
+        "Audit FLA/dial/duty/cooling/load",
+        "Mechanical jam/alignment inspection isolated",
+        "Settings/termination heat evidence dead after cooling"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "True overload/duty exceeded",
+          "evidence": "Current/time evidence"
+        },
+        {
+          "cause": "Cooling/mechanical cause",
+          "evidence": "Vent/load inspection"
+        },
+        {
+          "cause": "Degrading motor/device",
+          "evidence": "Repeat sustained failure"
+        }
+      ],
+      "fix": "Correct cause supervised or escalate; no sign-off on cold proof alone.",
+      "proveFixed": "Sustained agreed-load sequence within manual or escalation.",
+      "escalateIf": "Escalate internal/thermal/industrial faults."
+    }
+  ],
+  "outcomeSummary": [
+    "Audit nameplate/FLA/setting/logic as one chain",
+    "Lead fault diagnosis dead half-split",
+    "Commission full control sequence",
+    "Refuse industrial extension with teach-back"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Defend overload setting from FLA/manual",
+    "Prove stop/overload priority and no-restart",
+    "Locate introduced fault by evidence",
+    "Write auditable service report"
+  ],
+  "tools": [
+    {
+      "name": "Manuals/diagrams/nameplate record",
+      "purpose": "Ratings/logic/setting authority",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Manuals/diagrams/nameplate record is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Multimeter continuity/clamp if procedure allows",
+      "purpose": "Dead logic and operating current",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Multimeter continuity/clamp if procedure allows is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Insulated tools/labels",
+      "purpose": "Dead repair/identification",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Insulated tools/labels is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Guard/inspection torch",
+      "purpose": "Mechanical safety",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Guard/inspection torch is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Service report/truth table",
+      "purpose": "Assessor evidence",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Service report/truth table is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Low-voltage practice motor/control rig",
+      "specification": "Guarded, manuals/labels, planted fault",
+      "alternatives": [],
+      "notes": "Paper capstone if no rig",
+      "ifMissing": "Stop the hands-on part if Low-voltage practice motor/control rig is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Approved practice replacement parts supervised",
+      "specification": "Manual-compatible only",
+      "alternatives": [],
+      "notes": "No speculative swapping",
+      "ifMissing": "Stop the hands-on part if Approved practice replacement parts supervised is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Theory gates Jobs 26-29 passed",
+      "Manuals/diagrams/nameplate/FLA records in hand",
+      "Supervisor energisation/isolation and guard agreed",
+      "Not-three-phase/industrial/safety-rated limit stated"
+    ],
+    "stopRules": [
+      "Stop run-on/chatter/heat/smell/vibration: supervisor isolate",
+      "Stop unknown rating/terminal/setting/manual",
+      "Stop bypass stop/overload/seal logic",
+      "Stop industrial/three-phase/safety design requests: escalate"
+    ],
+    "ppe": [
+      "Eye protection",
+      "No loose clothing/jewellery; insulated tools"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Brief complaint/boundary/guard",
+      "action": "Customer complaint, assessor, supervisor isolation/energisation, not-industrial limit.",
+      "detail": "Guard/clothing/jewellery check.",
+      "expected": "Brief recorded.",
+      "ifNot": "Industrial demand refused/escalated.",
+      "hazard": false
+    },
+    {
+      "id": "s2",
+      "title": "Audit chain agreement",
+      "action": "Nameplate FLA, dial, contactor coil/main/aux ratings, control voltage, logic diagram, load.",
+      "detail": "Mismatch list before running.",
+      "expected": "Audit table complete.",
+      "ifNot": "Rating/setting mismatch stops operation gate.",
+      "hazard": false,
+      "checkpointId": "c1"
+    },
+    {
+      "id": "s3",
+      "title": "Inspect motor/load/control dead",
+      "action": "Guard, vents, mounting, jam/load, cable/terminations, button/device condition.",
+      "detail": "Supervisor isolation/prove procedure.",
+      "expected": "Inspection record.",
+      "ifNot": "Damage/unguarded stops running.",
+      "hazard": true,
+      "stopRule": "Stop running if guard, motor/load or control device condition unsafe/unknown."
+    },
+    {
+      "id": "s4",
+      "title": "Map terminals/logic dead",
+      "action": "Coil/main/aux/overload/start/stop identity vs manuals/diagram.",
+      "detail": "Labels partner-checked.",
+      "expected": "Terminal/logic map complete.",
+      "ifNot": "Guessed terminal stops wiring/operation.",
+      "hazard": false
+    },
+    {
+      "id": "s5",
+      "title": "Truth-table dead gate",
+      "action": "Series/parallel/coil continuity predictions vs actual; contact rest states.",
+      "detail": "Welded/bypass indication stops energisation.",
+      "expected": "Logic gate pass/fail.",
+      "ifNot": "Dead fault-find logic; no baseline sequence until gate passes.",
+      "hazard": false,
+      "checkpointId": "c2"
+    },
+    {
+      "id": "s6",
+      "title": "Set/verify overload from FLA",
+      "action": "Dial manual method, partner independent read, trip/reset mode record.",
+      "detail": "No bypass/uprate.",
+      "expected": "Setting evidence signed.",
+      "ifNot": "FLA/manual uncertainty stops operation.",
+      "hazard": false,
+      "checkpointId": "c3"
+    },
+    {
+      "id": "s7",
+      "title": "Supervisor baseline sequence",
+      "action": "Start/seal/stop/fresh start, current vs FLA, heat/noise/vibration/chatter watch.",
+      "detail": "Same load condition recorded.",
+      "expected": "Baseline operation log.",
+      "ifNot": "Run-on/chatter/heat/over-FLA stops/isolation.",
+      "hazard": true,
+      "stopRule": "Stop immediately for run-on, chatter, heat, smell, vibration or sustained over-FLA current."
+    },
+    {
+      "id": "s8",
+      "title": "Diagnose introduced fault",
+      "action": "Symptom class, midpoint dead tests, condemned link evidence before fix.",
+      "detail": "No repeated starts/resets/bypass.",
+      "expected": "Fault log complete.",
+      "ifNot": "State remaining test/escalation; do not swap parts on guess.",
+      "hazard": false,
+      "checkpointId": "c4"
+    },
+    {
+      "id": "s9",
+      "title": "Fix/escalate within practice scope",
+      "action": "One dead repair/setting/load correction supervised or internal/industrial escalation.",
+      "detail": "Repeat affected dead gate.",
+      "expected": "Fix/escalation record.",
+      "ifNot": "Welded/internal fault withdrawn/escalated.",
+      "hazard": true,
+      "stopRule": "Stop repair if terminal/rating/mechanical safety doubtful; escalate."
+    },
+    {
+      "id": "s10",
+      "title": "Commission full sequence",
+      "action": "Start/seal/stop/overload state/supply-loss behaviour per rig procedure, current/load/duration.",
+      "detail": "Honest not-tested where procedure disallows.",
+      "expected": "Commissioning proof log.",
+      "ifNot": "Sequence failure reopens diagnosis/isolation.",
+      "hazard": false
+    },
+    {
+      "id": "s11",
+      "title": "Complete service report",
+      "action": "Audit, maps, setting, baseline, fault, fix, commissioning, watch items.",
+      "detail": "Assessor/customer copies.",
+      "expected": "Auditable report.",
+      "ifNot": "Missing evidence completed before sign-off.",
+      "hazard": false
+    },
+    {
+      "id": "s12",
+      "title": "Teach-back/sign-off limits",
+      "action": "Operator behaviours, trip reporting, never bypass/push, not-three-phase/industrial claim.",
+      "detail": "Assessor checks refusal script.",
+      "expected": "Teach-back passed, supervised sign-off.",
+      "ifNot": "Overclaim/unsafe intent re-taught/escalated.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Chain agreement audit",
+      "howToMeasure": "Nameplate/dial/ratings/control/logic/load cross-check.",
+      "expected": "All pairings/settings agree or mismatches gated.",
+      "branches": [
+        {
+          "ifYouRead": "Dial/FLA mismatch",
+          "likelyCause": "Protection fault",
+          "checkNext": "Manual correction before run",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Coil/control mismatch",
+          "likelyCause": "Pairing fault",
+          "checkNext": "No energisation",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Load unknown",
+          "likelyCause": "Current verdict limited",
+          "checkNext": "Inventory/state unknown",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Labels/manuals cited",
+        "FLA/dial compared",
+        "Weakest link named"
+      ],
+      "commonFailures": [
+        "Device-by-device pass only",
+        "Guessed ratings"
+      ],
+      "remediation": "Practise, then retry: Audit table drill.",
+      "evidenceRecord": "Audit record filed on the record sheet"
+    },
+    {
+      "id": "c2",
+      "title": "Logic/truth dead gate",
+      "howToMeasure": "Contact identity, truth table, rest states expected vs actual.",
+      "expected": "Stop/overload priority and seal logic proved dead.",
+      "branches": [
+        {
+          "ifYouRead": "Seal branch open",
+          "likelyCause": "Held-only fault",
+          "checkNext": "Dead repair/re-gate",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Stop bypassed",
+          "likelyCause": "Priority lost",
+          "checkNext": "No energisation/correct dead",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Main/aux welded",
+          "likelyCause": "Run-on hazard",
+          "checkNext": "Withdraw/escalate",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Equation predicted",
+        "Actual recorded",
+        "Gate decision"
+      ],
+      "commonFailures": [
+        "Button trial logic",
+        "Bypass jumper"
+      ],
+      "remediation": "Practise, then retry: Truth-table variants.",
+      "evidenceRecord": "Logic gate record"
+    },
+    {
+      "id": "c3",
+      "title": "Overload setting/baseline current",
+      "howToMeasure": "FLA/manual/dial partner read; supervisor current vs FLA load stated.",
+      "expected": "Setting correct; operation within FLA or fault verdict.",
+      "branches": [
+        {
+          "ifYouRead": "Dial wrong",
+          "likelyCause": "Setting fault",
+          "checkNext": "Manual correction",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Current over FLA",
+          "likelyCause": "Overload/load/supply fault",
+          "checkNext": "Stop/reduce/diagnose",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Current invented",
+          "likelyCause": "False evidence",
+          "checkNext": "Record unmeasured",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "FLA cited",
+        "Dial independently read",
+        "Load condition stated"
+      ],
+      "commonFailures": [
+        "Breaker-size dial",
+        "Sound as current proof"
+      ],
+      "remediation": "Practise, then retry: Setting/current drills.",
+      "evidenceRecord": "Setting/baseline log"
+    },
+    {
+      "id": "c4",
+      "title": "Fault fix/full proof",
+      "howToMeasure": "Introduced fault condemned, fix gated, full sequence same load.",
+      "expected": "Start/seal/stop/no-restart/current proved.",
+      "branches": [
+        {
+          "ifYouRead": "Parts swapped guess",
+          "likelyCause": "No evidence",
+          "checkNext": "Restart fault log",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Partial proof start only",
+          "likelyCause": "Logic/protection unproved",
+          "checkNext": "Full sequence",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Run-on after fix",
+          "likelyCause": "Hazard remains",
+          "checkNext": "Isolate/escalate",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Link evidence",
+        "One fix",
+        "Full sequence proof"
+      ],
+      "commonFailures": [
+        "Repeated resets",
+        "Bypass fix"
+      ],
+      "remediation": "Practise, then retry: Second introduced fault.",
+      "evidenceRecord": "Capstone fault/proof log"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Device pass without chain agreement",
+      "whyItMatters": "Pairing/setting faults missed",
+      "doInstead": "Cross-audit all labels/logic"
+    },
+    {
+      "mistake": "Start success as service proof",
+      "whyItMatters": "Stop/overload/current unproved",
+      "doInstead": "Full sequence/current"
+    },
+    {
+      "mistake": "Repeated trip resets",
+      "whyItMatters": "Heat/evidence loss",
+      "doInstead": "Trip data/cause/cooling"
+    },
+    {
+      "mistake": "Bypass/manual push fix",
+      "whyItMatters": "Protection/control defeated",
+      "doInstead": "Dead repair/escalate"
+    },
+    {
+      "mistake": "Industrial/three-phase overclaim",
+      "whyItMatters": "Scope exceeded dangerously",
+      "doInstead": "Supervised practice only"
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: motor, protection and logic must agree",
+    "intro": "FLA sets overload, coil/main ratings set contactor suitability, ladder logic sets behaviour, mechanical load sets current. Capstone audits agreement.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "Chain agreement audit",
+        "concept": "Nameplate FLA, overload dial, contactor main/coil ratings, control voltage, logic diagram and mechanical load must describe same practice system. Any mismatch is fault/risk before running.",
+        "example": "Practice audit table cross-checks each label/manual value; planted dial mismatch found on paper.",
+        "misconception": "Wrong idea: each device individually working means system correct. Pairing/settings decide.",
+        "paysOffAt": "Pays off at step s2 audit and c1.",
+        "checkQuestions": [
+          {
+            "question": "Dial above FLA no manual basis. Run?",
+            "answer": "No; correct setting/manual decision first.",
+            "explanation": "Protection agreement failed. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Coil voltage mismatch. Logic proof?",
+            "answer": "No energisation; rating fault.",
+            "explanation": "Pairing audit gate. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Logic behaviour is predictable before power",
+        "concept": "Truth table predicts start/seal/stop/overload/supply-loss states. Dead continuity proves equation; supervisor operation confirms.",
+        "example": "Capstone truth table signed dead before first start.",
+        "misconception": "Wrong idea: try buttons to learn logic. Prediction/dead proof first.",
+        "paysOffAt": "Pays off at step s5 truth gate.",
+        "checkQuestions": [
+          {
+            "question": "Stop priority prediction?",
+            "answer": "Coil off regardless start/seal.",
+            "explanation": "Series NC logic. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Supply return prediction?",
+            "answer": "No restart until fresh start.",
+            "explanation": "Seal-in drop-out. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Current/load/duty prove motor health in service",
+        "concept": "Running current vs FLA at stated load, start behaviour, heat/noise/vibration and duty/cooling combine. Single start success is weak evidence.",
+        "example": "Service log records load condition/current/duration/observations.",
+        "misconception": "Wrong idea: motor turns so service passes. Over-FLA/heat/logic faults may remain.",
+        "paysOffAt": "Pays off at step s10 commissioning.",
+        "checkQuestions": [
+          {
+            "question": "Current over FLA sustained. Verdict?",
+            "answer": "Overload/load/supply fault; stop/reduce/escalate.",
+            "explanation": "Nameplate limit. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Current unmeasured claimed normal?",
+            "answer": "False evidence; record unmeasured.",
+            "explanation": "Honesty gate. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Fault diagnosis remains half-split under pressure",
+        "concept": "Customer urgency/assessor fault does not justify bypass, repeated starts or parts swapping. Symptom class, midpoint dead test, condemned link, one fix, full proof.",
+        "example": "Introduced fault log written before repair attempt.",
+        "misconception": "Wrong idea: speed proves competence. Evidence order proves competence.",
+        "paysOffAt": "Pays off at steps s7-s9 fault work.",
+        "checkQuestions": [
+          {
+            "question": "Run-on under assessment. First action?",
+            "answer": "Supervisor isolate, welded/bypass dead diagnosis.",
+            "explanation": "Hazard priority. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Trip repeated. Reset cycle?",
+            "answer": "No; trip data/cause/cooling.",
+            "explanation": "Protection evidence. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Service handover includes behaviour limits",
+        "concept": "Operator teach-back: start/stop, overload trip reporting, no bypass/manual push, heat/noise/jam reporting, fresh start after supply loss, scope limit.",
+        "example": "Customer repeats five behaviours before sign-off.",
+        "misconception": "Wrong idea: report paper equals handover. Operator understanding prevents recurrence.",
+        "paysOffAt": "Pays off at step s12 teach-back.",
+        "checkQuestions": [
+          {
+            "question": "Operator plans bypass overload. Sign off?",
+            "answer": "No; correct/escalate unsafe intent.",
+            "explanation": "Understanding gate. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Trip report includes what?",
+            "answer": "Load, timing, current if known, heat/noise/jam signs.",
+            "explanation": "Evidence for technician. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Honest claim is capstone criterion",
+        "concept": "Low-voltage practice success explicitly does not transfer to three-phase, industrial panels, machinery safety design or unsupervised service. Overclaim fails assessment.",
+        "example": "Sign-off statement read aloud with not-three-phase wording.",
+        "misconception": "Wrong idea: capstone equals motor control qualification. Supervised practice only.",
+        "paysOffAt": "Pays off at sign-off. It pays off at the final checkpoint and fault scenario before sign-off.",
+        "checkQuestions": [
+          {
+            "question": "Capstone authorises what?",
+            "answer": "Supervised low-voltage practice only.",
+            "explanation": "Scope absolute. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Industrial request route?",
+            "answer": "Qualified designer/technician escalation.",
+            "explanation": "No invented competence. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Trace FLA-to-dial, logic equation, current/load",
+      "Order service tests dead before operation",
+      "State trip/run-on/chatter actions",
+      "Name honest claim and escalation"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Paper motor capstone",
+    "task": "Full paper service with audit/truth/trip/fault tables.",
+    "successLooksLike": "Verdicts trace to FLA/logic/current evidence."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Chain agreement audit",
+      "why": "Labels/manuals cited; FLA/dial compared; Weakest link named",
+      "artefact": "Audit record filed on the record sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: Logic/truth dead gate",
+      "why": "Equation predicted; Actual recorded; Gate decision",
+      "artefact": "Logic gate record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Overload setting/baseline current",
+      "why": "FLA cited; Dial independently read; Load condition stated",
+      "artefact": "Setting/baseline log",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Fault fix/full proof",
+      "why": "Link evidence; One fix; Full sequence proof",
+      "artefact": "Capstone fault/proof log",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Capstone: motor control service on practice kit' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: Capstone pass means ready for supervised practice only; not three-phase competence.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Chain agreement audit",
+      "Checkpoint proved: Logic/truth dead gate",
+      "Checkpoint proved: Overload setting/baseline current",
+      "Checkpoint proved: Fault fix/full proof",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "confirmItems": [
+      "Capstone integrates Jobs 26-29",
+      "Introduced fault safe/reversible",
+      "Supply-loss/overload test procedure or not-tested",
+      "Not-three-phase wording absolute"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Chain agreement",
+      "plainMeaning": "Ratings/settings/logic/load describing same system",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Baseline sequence",
+      "plainMeaning": "First proved start/seal/stop/current record",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Watch item",
+      "plainMeaning": "Drift/risk to re-check in service",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Operator teach-back",
+      "plainMeaning": "User repeats behaviours/limits",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "No-voltage release",
+      "plainMeaning": "Fresh start required after supply loss",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Stop priority",
+      "plainMeaning": "Series stop/overload breaks coil path",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Service report",
+      "plainMeaning": "Audit/readings/fault/proof record",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Escalation",
+      "plainMeaning": "Qualified handover with evidence",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Practice kit",
+      "plainMeaning": "Simplified low-voltage training system",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Not three-phase competence",
+      "plainMeaning": "Explicit scope limit of pathway",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Sustained-load proof",
+      "plainMeaning": "Operation over agreed duration, not one start",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Thermal margin",
+      "plainMeaning": "Headroom before manual temperature/duty limit",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "capstone-system",
+      "title": "Motor/control/protection/load chain",
+      "caption": "Existing capstone diagram reused as chain overview; manuals/diagrams govern specifics.",
+      "altText": "Capstone chain overview."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Paper capstone offline; rig service supervisor/assessor controlled.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ],
+  "sizingGuide": {
+    "title": "Capstone motor service sums",
+    "method": [
+      "FLA to overload dial per manual",
+      "Logic equation truth table dead",
+      "Running current vs FLA at stated load",
+      "Power/torque labelled sums where needed",
+      "Trip current/duration/setting analysis"
+    ],
+    "workedExample": [
+      "Dial partner-read against nameplate FLA",
+      "Coil = StopNC AND OverloadNC AND (Start OR Aux)",
+      "Full sequence current/load recorded"
+    ],
+    "selectionRules": [
+      "Chain agreement before operation",
+      "Never bypass/uprate/manual-push",
+      "Welded/run-on escalate",
+      "Supervised practice only"
+    ]
+  }
+}

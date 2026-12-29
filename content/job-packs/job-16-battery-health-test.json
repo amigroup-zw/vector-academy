@@ -1,0 +1,964 @@
+{
+  "id": "job-16-battery-health-test",
+  "version": "0.4.0",
+  "sequence": 16,
+  "stage": "Test before replacing",
+  "title": "Test battery health before condemning it",
+  "subtitle": "Rested voltage is a clue, not a verdict: load behaviour, amp-hours removed and connections tell the story.",
+  "pathway": "Battery + Inverter Service",
+  "estimatedMinutes": 150,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "job-09-capstone-full-job"
+  ],
+  "scope": {
+    "inScope": [
+      "Battery history, inspection and connection checks",
+      "Rested/loaded voltage and controlled discharge observation",
+      "Amp-hour accounting for a test load",
+      "Health verdict with escalation limits"
+    ],
+    "outOfScope": [
+      "Opening sealed batteries or adding electrolyte unless manual/trained procedure allows",
+      "Deep-discharge capacity testing beyond manual limits",
+      "Selling/replacing bank (Job 18)",
+      "Inverter internal repair"
+    ],
+    "limits": [
+      "A short load test estimates health; full capacity proof needs manual-specified procedure/time.",
+      "Chemistry-specific limits come from the actual battery manual/label."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Shared practice battery/load; no-kit learners analyse recorded reading sets and trace amp-hour sums on paper first.",
+  "customerSituation": "A customer's lights/inverter cut out early and a new battery has been recommended without tests. You test the practice battery bank: history, connections, rested voltage, controlled load behaviour and recovery — no sale, no deep-discharge abuse.",
+  "finishedResult": "Health report states chemistry/manual limits, rested and loaded readings, amp-hours removed in test, connection condition, and a verdict: healthy, charge/settings issue, connection fault, degraded, or escalate. Claim: ready for supervised practice only.",
+  "story": {
+    "continuity": "Jobs 1-9 built solar systems; this pathway services their battery/inverter heart, starting with evidence before replacement. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Battery + Inverter Service job applies that discipline to its own practice kit, not to her home.",
+    "customerGoal": "Know whether the battery is truly degraded or being failed by charging, settings or connections.",
+    "handoverGoal": "Show readings and explain why replacement is or is not justified yet."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 45,
+      "note": "Theory gate for Test battery health before condemning it: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 22,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 52,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 18,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 13,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before I touch anything, let me confirm the goal: Know whether the battery is truly degraded or being failed by charging, settings or connections.",
+      "This is supervised practice work with a clear boundary: A short load test estimates health; full capacity proof needs manual-specified procedure/time. I will stop and explain if a safety gate fails."
+    ],
+    "faultFound": [
+      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
+      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+    ],
+    "handover": [
+      "Show readings and explain why replacement is or is not justified yet.",
+      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+    ],
+    "escalate": [
+      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
+      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Battery identity/manual limits",
+      "example": "Chemistry, nominal V/Ah, stop limits",
+      "why": "Rules for test"
+    },
+    {
+      "field": "History/energy clues",
+      "example": "Loads, charging, cut-out timing",
+      "why": "Cause context"
+    },
+    {
+      "field": "Rested voltage/rest time",
+      "example": "At posts, conditions noted",
+      "why": "Charge clue"
+    },
+    {
+      "field": "Loaded log",
+      "example": "Volts posts/lugs, current, time, Ah",
+      "why": "Health evidence"
+    },
+    {
+      "field": "Recovery log",
+      "example": "Load-off and manual points",
+      "why": "Trend evidence"
+    },
+    {
+      "field": "Verdict and limits",
+      "example": "Cause/replacement/escalate with uncertainty",
+      "why": "Honest decision"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Multimeter",
+      "Check out and inspect: DC clamp meter if available",
+      "Check out and inspect: Controlled practice load",
+      "Check out and inspect: Insulated tools",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Multimeter",
+      "Clean, inspect and return: DC clamp meter if available",
+      "Clean, inspect and return: Controlled practice load",
+      "Clean, inspect and return: Insulated tools",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Replace, repair cause, or retest?",
+    "intro": "Replacement is last, after charging, settings, connections and load evidence.",
+    "rows": [
+      {
+        "condition": "Charging/settings wrong",
+        "decision": "Correct per manual, charge, retest",
+        "evidence": "Settings vs manual record"
+      },
+      {
+        "condition": "Connection sag located",
+        "decision": "Remake connection, shallow retest",
+        "evidence": "Post vs lug readings"
+      },
+      {
+        "condition": "Load grew beyond design",
+        "decision": "Energy-balance decision before battery sale",
+        "evidence": "Load/current history"
+      },
+      {
+        "condition": "Posts collapse after small Ah",
+        "decision": "Degraded evidence; practitioner replacement decision",
+        "evidence": "Ah log to stop limit"
+      },
+      {
+        "condition": "Hazard signs present",
+        "decision": "Stop, isolate per manual, escalate",
+        "evidence": "Inspection record"
+      },
+      {
+        "condition": "Evidence incomplete",
+        "decision": "State limit, plan manual fuller test",
+        "evidence": "Uncertainty on report"
+      }
+    ],
+    "workedExample": [
+      "Practice: 5 A for 2 h removes 10 Ah.",
+      "Labelled nominal 100 Ah: test depth 10% of nominal.",
+      "Sag practice 0.5 V at 10 A: apparent R 0.05 ohm.",
+      "Post vs lug split decides battery vs connection."
+    ],
+    "yourTurn": {
+      "question": "Practice: load 8 A for 1.5 h. Ah removed?",
+      "answer": "8 x 1.5 = 12 Ah."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "Early cut-out, rested voltage fair",
+      "symptom": "System dies early under load despite acceptable rested volts.",
+      "safetyFirst": "Stop load test at manual limits; watch heat/connections.",
+      "testOrder": [
+        "History/energy balance",
+        "Inspect connections",
+        "Loaded post/lug voltages",
+        "Ah removed to cut-out"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Connection resistance",
+          "evidence": "Lug sag exceeds post sag"
+        },
+        {
+          "cause": "Degraded capacity",
+          "evidence": "Posts collapse after small Ah"
+        },
+        {
+          "cause": "Overload/new load",
+          "evidence": "Current above design/manual"
+        }
+      ],
+      "fix": "Fix connection/load/charge cause or escalate degraded bank.",
+      "proveFixed": "Runtime/Ah restored or replacement evidence solid.",
+      "escalateIf": "Escalate swelling/heat/internal/BMS faults."
+    },
+    {
+      "id": "f2",
+      "title": "Battery never reaches full",
+      "symptom": "Charging ends early or voltage stays low per manual table.",
+      "safetyFirst": "Do not force charge beyond manual settings.",
+      "testOrder": [
+        "Controller settings vs battery manual",
+        "Charging current/voltage observation",
+        "Load during charging check",
+        "Rest/recovery after charge"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Wrong chemistry setting",
+          "evidence": "Settings mismatch manual"
+        },
+        {
+          "cause": "Charge source shortfall",
+          "evidence": "Energy balance negative"
+        },
+        {
+          "cause": "Degraded battery",
+          "evidence": "Correct charge, poor capacity"
+        }
+      ],
+      "fix": "Correct settings/source under supervision; retest health.",
+      "proveFixed": "Full charge evidence plus load behaviour.",
+      "escalateIf": "Escalate charger/controller internal fault."
+    },
+    {
+      "id": "f3",
+      "title": "One battery in bank drags others down",
+      "symptom": "Bank voltage/runtime poor; individual readings differ (only where manual allows individual checks).",
+      "safetyFirst": "Isolate bank per procedure before individual terminal work.",
+      "testOrder": [
+        "Bank history/configuration",
+        "Individual rested voltages if manual allows",
+        "Connection inspection per battery",
+        "Loaded sag comparison"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Weak unit",
+          "evidence": "One unit sags/collapses first"
+        },
+        {
+          "cause": "Loose interconnect",
+          "evidence": "Local lug sag/heat"
+        },
+        {
+          "cause": "Mixed age/type",
+          "evidence": "Labels differ; manual compatibility issue"
+        }
+      ],
+      "fix": "Escalate bank redesign/replacement decision with evidence; do not mix casually.",
+      "proveFixed": "Bank decision by practitioner with unit evidence.",
+      "escalateIf": "Escalate heat/swelling/mixed-chemistry hazards."
+    },
+    {
+      "id": "f4",
+      "title": "Battery voltage recovers but runtime stays short",
+      "symptom": "Recovery looks fair after shallow test, yet load cut-out repeats early.",
+      "safetyFirst": "Respect manual test limits; no deep-discharge proof attempt.",
+      "testOrder": [
+        "Compare Ah removed to cut-out vs usable capacity",
+        "Check load current growth",
+        "Review charging completeness/settings",
+        "Post vs lug sag under real load"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Capacity degraded",
+          "evidence": "Small Ah to cut-out"
+        },
+        {
+          "cause": "Load grew",
+          "evidence": "Current above design history"
+        },
+        {
+          "cause": "Undercharging",
+          "evidence": "Charge evidence/settings mismatch"
+        }
+      ],
+      "fix": "Correct load/charge cause or escalate fuller capacity/replacement decision.",
+      "proveFixed": "Runtime/Ah evidence explains verdict.",
+      "escalateIf": "Escalate BMS/internal/hazard signs."
+    }
+  ],
+  "outcomeSummary": [
+    "Separate rested voltage from capacity",
+    "Trace amp-hours removed by a test load",
+    "Spot connection voltage drop under load",
+    "Give a verdict that does not oversell replacement"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Inspect terminals/cables safely",
+    "Run a controlled load observation within manual limits",
+    "Compute apparent resistance from sag/current",
+    "State what the test cannot prove"
+  ],
+  "tools": [
+    {
+      "name": "Multimeter",
+      "purpose": "Rested/loaded voltage at posts and lugs",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Multimeter is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "DC clamp meter if available",
+      "purpose": "Load/charge current",
+      "alternatives": [
+        "Record current unmeasured if absent; verdict limited"
+      ],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if DC clamp meter if available is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Controlled practice load",
+      "purpose": "Known current draw within manual limits",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Controlled practice load is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Insulated tools",
+      "purpose": "Terminal inspection dead/isolated per procedure",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Insulated tools is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Notebook/timer",
+      "purpose": "Voltage vs time and amp-hour log",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Notebook/timer is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Practice battery bank with label/manual",
+      "specification": "Chemistry, nominal V/Ah, limits read first",
+      "alternatives": [],
+      "notes": "Unknown chemistry/limits stops load test",
+      "ifMissing": "Stop the hands-on part if Practice battery bank with label/manual is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Health report sheet",
+      "specification": "History, readings, verdict, limits",
+      "alternatives": [],
+      "notes": "Paper evidence counts",
+      "ifMissing": "Stop the hands-on part if Health report sheet is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Theory gate passed: voltage vs capacity explained",
+      "Battery label/manual limits in hand",
+      "Load and stop voltage/time agreed from manual before test",
+      "Ventilation/PPE per manual; no sparks near battery"
+    ],
+    "stopRules": [
+      "Stop for swelling, leakage, heat, smell, damaged case/terminals",
+      "Stop test at manual voltage/time limit, whichever first",
+      "Stop if chemistry/manual limits unknown",
+      "Stop for sparking/loose high-current connections under load"
+    ],
+    "ppe": [
+      "Eye protection around batteries",
+      "Gloves per manual; no metal jewellery/watches near terminals"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Agree test boundary and manual limits",
+      "action": "State health test only; read chemistry, nominal Ah, stop limits aloud.",
+      "detail": "No replacement sale from one reading.",
+      "expected": "Limits and stop rule recorded.",
+      "ifNot": "Unknown manual/chemistry stops test.",
+      "hazard": true,
+      "stopRule": "Stop if battery chemistry or manual test limits cannot be identified."
+    },
+    {
+      "id": "s2",
+      "title": "Take history and energy-balance clues",
+      "action": "Loads, charging, cut-out timing, recent changes, maintenance.",
+      "detail": "Customer words recorded separately from readings.",
+      "expected": "History sheet complete.",
+      "ifNot": "Missing history noted as verdict limit.",
+      "hazard": false
+    },
+    {
+      "id": "s3",
+      "title": "Inspect battery and connections",
+      "action": "Case, terminals, cables, corrosion, tightness, ventilation, labels.",
+      "detail": "Isolate per procedure before touching terminals.",
+      "expected": "Inspection record; hazards flagged.",
+      "ifNot": "Swelling/leak/heat stops test and escalates.",
+      "hazard": true,
+      "checkpointId": "c1",
+      "stopRule": "Stop for swelling, leakage, heat, smell or damaged case/terminals; escalate."
+    },
+    {
+      "id": "s4",
+      "title": "Rest and measure voltage at posts",
+      "action": "Rest per manual, measure at battery posts, record temperature conditions if manual requires.",
+      "detail": "No charge/load during rest.",
+      "expected": "Rested voltage with rest time recorded.",
+      "ifNot": "Charger/load still connected invalidates rest.",
+      "hazard": false
+    },
+    {
+      "id": "s5",
+      "title": "Check charge source/settings evidence",
+      "action": "Controller settings vs battery manual; charging current/voltage observed if available.",
+      "detail": "Settings changed only under supervision per manual.",
+      "expected": "Charging verdict recorded.",
+      "ifNot": "Wrong settings corrected before condemning battery.",
+      "hazard": false
+    },
+    {
+      "id": "s6",
+      "title": "Apply controlled load within limits",
+      "action": "Known load current; start timer; watch voltage, heat, connections.",
+      "detail": "Stop voltage/time agreed before starting.",
+      "expected": "Load running within manual limits.",
+      "ifNot": "Heat/spark/smell stops test immediately.",
+      "hazard": true,
+      "stopRule": "Stop load immediately for heat, sparking, smell or manual limit reached."
+    },
+    {
+      "id": "s7",
+      "title": "Log loaded voltage/current over time",
+      "action": "Readings at posts and lugs at agreed times; compute Ah removed.",
+      "detail": "Clamp current or record unmeasured.",
+      "expected": "Voltage/time/Ah log complete.",
+      "ifNot": "Manual stop limit ends test even if curious.",
+      "hazard": false,
+      "checkpointId": "c2"
+    },
+    {
+      "id": "s8",
+      "title": "Remove load and log recovery",
+      "action": "Voltage at load-off and manual recovery points.",
+      "detail": "No charging during recovery unless manual procedure says.",
+      "expected": "Recovery trend recorded.",
+      "ifNot": "Abnormal recovery escalates verdict.",
+      "hazard": false,
+      "checkpointId": "c3"
+    },
+    {
+      "id": "s9",
+      "title": "Split connection vs battery resistance",
+      "action": "Compare post vs lug sag; inspect/remake suspect connections isolated, retest shallow.",
+      "detail": "One change at a time.",
+      "expected": "Resistance located: battery, connection, or both.",
+      "ifNot": "Internal fault suspected escalates; do not open battery.",
+      "hazard": false,
+      "checkpointId": "c4"
+    },
+    {
+      "id": "s10",
+      "title": "Compare with nominal/usable capacity",
+      "action": "Ah removed vs nominal/usable; state test depth honestly.",
+      "detail": "Short test is estimate, not full capacity proof.",
+      "expected": "Depth percent and limits stated.",
+      "ifNot": "Deep test beyond manual is refused.",
+      "hazard": false
+    },
+    {
+      "id": "s11",
+      "title": "Write health verdict",
+      "action": "Healthy / charge-settings / connection / degraded / escalate, with evidence.",
+      "detail": "Replacement only if evidence condemns battery.",
+      "expected": "Verdict report signed.",
+      "ifNot": "Uncertain verdict says what test remains.",
+      "hazard": false
+    },
+    {
+      "id": "s12",
+      "title": "Hand over care and next steps",
+      "action": "Charging, load, connection care, reportable symptoms, retest plan.",
+      "detail": "Customer teach-back.",
+      "expected": "Customer repeats next step/limits.",
+      "ifNot": "Correct 'new battery guaranteed fix' belief.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Inspection and label limits",
+      "howToMeasure": "Case/terminals/cables/ventilation plus manual limits transcribed.",
+      "expected": "Safe to test or stopped with reason.",
+      "branches": [
+        {
+          "ifYouRead": "Swelling/leak/heat",
+          "likelyCause": "Battery hazard",
+          "checkNext": "Stop, isolate per manual, escalate",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Corroded/loose lugs",
+          "likelyCause": "Connection resistance likely",
+          "checkNext": "Remake isolated, retest",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Chemistry unknown",
+          "likelyCause": "Limits unknown",
+          "checkNext": "Stop until identified",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Manual limits recorded",
+        "Hazards checked",
+        "Connections inspected"
+      ],
+      "commonFailures": [
+        "Testing unknown battery",
+        "Ignoring corrosion"
+      ],
+      "remediation": "Practise, then retry: Inspection drill on practice photos/rig.",
+      "evidenceRecord": "Inspection/limits record"
+    },
+    {
+      "id": "c2",
+      "title": "Rested vs loaded voltage",
+      "howToMeasure": "Rested posts, loaded posts/lugs, current, sag/R calculation.",
+      "expected": "Sag explained; connection split measured.",
+      "branches": [
+        {
+          "ifYouRead": "Lug sag exceeds post sag",
+          "likelyCause": "Connection resistance",
+          "checkNext": "Remake connection, retest",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Both collapse quickly",
+          "likelyCause": "Degraded/deep discharged",
+          "checkNext": "Check charge history, escalate capacity test",
+          "stop": false
+        },
+        {
+          "ifYouRead": "No sag at tiny load",
+          "likelyCause": "Test too shallow",
+          "checkNext": "Use manual-appropriate load",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Rest time recorded",
+        "Posts and lugs both measured",
+        "R = sag/current traced"
+      ],
+      "commonFailures": [
+        "Rested volts as verdict",
+        "Measuring only cable ends"
+      ],
+      "remediation": "Practise, then retry: Repeat with planted loose lug.",
+      "evidenceRecord": "Voltage/sag record"
+    },
+    {
+      "id": "c3",
+      "title": "Amp-hour test depth",
+      "howToMeasure": "Current x hours vs nominal/usable Ah; recovery log.",
+      "expected": "Depth percent stated; recovery trend recorded.",
+      "branches": [
+        {
+          "ifYouRead": "Ah removed tiny vs capacity",
+          "likelyCause": "Test cannot judge capacity",
+          "checkNext": "State limit or extend within manual",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Stop limit reached early",
+          "likelyCause": "Degradation/deep discharge evidence",
+          "checkNext": "End test, verdict/escalate",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Current unmeasured",
+          "likelyCause": "Ah unknown",
+          "checkNext": "Verdict limited; obtain clamp meter",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Ah traced",
+        "Usable limit respected",
+        "Recovery times logged"
+      ],
+      "commonFailures": [
+        "Deep discharge to prove point",
+        "Nominal as usable"
+      ],
+      "remediation": "Practise, then retry: Paper Ah drills, then shallow rig test.",
+      "evidenceRecord": "Ah/recovery log filed on the record sheet"
+    },
+    {
+      "id": "c4",
+      "title": "Verdict evidence",
+      "howToMeasure": "History, charging, connections, readings combined.",
+      "expected": "Verdict follows evidence; replacement justified or refused.",
+      "branches": [
+        {
+          "ifYouRead": "Charging fault found",
+          "likelyCause": "Battery may recover",
+          "checkNext": "Correct settings/charge, retest",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Connection fault fixed",
+          "likelyCause": "Health restored on retest",
+          "checkNext": "Record before/after",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Evidence mixed",
+          "likelyCause": "Uncertain health",
+          "checkNext": "Escalate fuller manual test",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Each verdict line cites reading",
+        "Limits stated",
+        "Next step owned"
+      ],
+      "commonFailures": [
+        "Selling replacement on rested volts",
+        "Hiding uncertainty"
+      ],
+      "remediation": "Practise, then retry: Verdict drill on three reading sets.",
+      "evidenceRecord": "Health report filed on the record sheet"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Rested voltage verdict",
+      "whyItMatters": "Capacity unproved",
+      "doInstead": "Load/Ah/connection evidence"
+    },
+    {
+      "mistake": "Deep-discharging to test",
+      "whyItMatters": "Harms battery, violates manual",
+      "doInstead": "Stop at manual limits"
+    },
+    {
+      "mistake": "Ignoring connections",
+      "whyItMatters": "Good battery condemned",
+      "doInstead": "Post vs lug sag split"
+    },
+    {
+      "mistake": "Wrong chemistry rules",
+      "whyItMatters": "Limits/settings dangerous",
+      "doInstead": "Actual manual governs"
+    },
+    {
+      "mistake": "Selling replacement first",
+      "whyItMatters": "Cause remains, new battery fails too",
+      "doInstead": "Fix charge/load/connection causes"
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: voltage is a clue, capacity is amp-hours over time",
+    "intro": "A battery can show fair rested voltage and collapse under load, or look flat because it was never charged. Health testing separates state of charge, capacity and connections.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "Rested voltage indicates charge, not capacity",
+        "concept": "After rest with no charge/load, voltage correlates with state of charge for a given chemistry/temperature per manual tables. It does not measure how many amp-hours the battery can still deliver.",
+        "example": "Practice reading set (labelled): rested voltage looks acceptable, yet loaded voltage collapses quickly — capacity/connection fault hides behind rested volts.",
+        "misconception": "Wrong idea: good rested volts means good battery. Load behaviour decides.",
+        "paysOffAt": "Pays off at steps s4-s7 and checkpoint c2.",
+        "checkQuestions": [
+          {
+            "question": "Rested volts fair, load collapses. Verdict?",
+            "answer": "Not healthy yet; test connections/capacity within manual.",
+            "explanation": "Rested volts cannot clear a battery."
+          },
+          {
+            "question": "What must rest mean?",
+            "answer": "No charge/load for manual-stated period.",
+            "explanation": "Surface charge misleads immediate readings."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Amp-hours removed is current times hours",
+        "concept": "Charge removed Q = I x t. Comparing Ah removed with nominal Ah shows how deep a test went; usable Ah is smaller and manual/chemistry-defined.",
+        "example": "Traced practice sum: 5 A load for 2 h removes 10 Ah. On labelled practice 100 Ah nominal battery that is 10% of nominal, before usable limits.",
+        "misconception": "Wrong idea: two hours of load is a full capacity test regardless of current. Ah accounting decides depth.",
+        "paysOffAt": "Pays off at step s7 and checkpoint c3.",
+        "checkQuestions": [
+          {
+            "question": "10 A for 30 min removes?",
+            "answer": "5 Ah.",
+            "explanation": "10 x 0.5 = 5 Ah. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Why compare with usable, not nominal?",
+            "answer": "Manual usable fraction protects battery life.",
+            "explanation": "Nominal overstates allowed draw."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Voltage sag reveals resistance",
+        "concept": "Under load, terminal voltage falls by about I x R (internal plus connection resistance). Sag divided by current estimates apparent resistance; measuring at posts vs lugs splits battery from connection.",
+        "example": "Traced practice sum: rested 12.6 V labelled practice reading, loaded 12.1 V at 10 A, sag 0.5 V, apparent R = 0.5/10 = 0.05 ohm including connections.",
+        "misconception": "Wrong idea: sag is only battery internal resistance. Loose/corroded lugs sag too.",
+        "paysOffAt": "Pays off at checkpoint c2 post-vs-lug readings.",
+        "checkQuestions": [
+          {
+            "question": "Posts hold, lugs sag under load. Fault where?",
+            "answer": "Connection between post and lug.",
+            "explanation": "Split measurement locates resistance."
+          },
+          {
+            "question": "Sag 0.3 V at 6 A: apparent R?",
+            "answer": "0.05 ohm.",
+            "explanation": "0.3/6 = 0.05 ohm. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Charging history can fake a dead battery",
+        "concept": "Undercharging, wrong controller settings, shaded/dirty panels or new loads can leave a healthy battery empty. Health verdict needs charge-source and settings evidence.",
+        "example": "Practice case: battery recovers after correct charging per manual; replacement would have wasted customer money.",
+        "misconception": "Wrong idea: early cut-out always means replace battery. Energy balance may be the fault.",
+        "paysOffAt": "Pays off at step s2 history and decision guide.",
+        "checkQuestions": [
+          {
+            "question": "Battery flat daily, panels undersized for load. Replace battery?",
+            "answer": "Fix energy balance/settings first, then retest.",
+            "explanation": "Bigger battery still empties. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "What history questions matter?",
+            "answer": "Loads added, charging changes, cut-out timing, maintenance.",
+            "explanation": "History directs tests. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Chemistry sets the rules",
+        "concept": "Lead-acid, lithium and other chemistries differ in voltage tables, usable fraction, charging, temperature and safety response. Manual/label for the actual battery governs every limit; habits from another chemistry are dangerous.",
+        "example": "Practice drill: two labelled practice manuals give different stop limits; learner uses the fitted battery's manual only.",
+        "misconception": "Wrong idea: 12 V is 12 V. Chemistry decides behaviour and safety.",
+        "paysOffAt": "Pays off at gate and step s3 label reading.",
+        "checkQuestions": [
+          {
+            "question": "Manual missing, chemistry unknown. Load test?",
+            "answer": "Stop; obtain identification/manual.",
+            "explanation": "Limits cannot be guessed. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Lithium BMS cut out. Meaning?",
+            "answer": "Protection acted; diagnose per manual, do not bypass.",
+            "explanation": "BMS is protection, not inconvenience."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Recovery after load adds evidence",
+        "concept": "After load removal, voltage recovery speed/level helps separate temporary sag from deep discharge/degradation, interpreted only against manual expectations and test depth.",
+        "example": "Practice log records voltage at load-off, 5 min and manual rest point; no universal recovery number is claimed.",
+        "misconception": "Wrong idea: instant rebound proves full health. Depth and time matter.",
+        "paysOffAt": "Pays off at step s8 recovery log.",
+        "checkQuestions": [
+          {
+            "question": "Why log recovery times?",
+            "answer": "Trend beats single reading.",
+            "explanation": "Same times allow comparison. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "No recovery after shallow test suggests?",
+            "answer": "Degradation/connection/charge issue to escalate.",
+            "explanation": "Shallow test should not flatten healthy bank."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Explain rested voltage vs capacity",
+      "Trace Ah removed = current x hours",
+      "Compute sag and apparent resistance",
+      "State manual stop limits before testing"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Three reading-set verdicts",
+    "task": "Judge healthy, connection-fault and degraded practice reading sets on paper.",
+    "successLooksLike": "Each verdict cites Ah, sag split and charging evidence."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Inspection and label limits",
+      "why": "Manual limits recorded; Hazards checked; Connections inspected",
+      "artefact": "Inspection/limits record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: Rested vs loaded voltage",
+      "why": "Rest time recorded; Posts and lugs both measured; R = sag/current traced",
+      "artefact": "Voltage/sag record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Amp-hour test depth",
+      "why": "Ah traced; Usable limit respected; Recovery times logged",
+      "artefact": "Ah/recovery log filed on the record sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Verdict evidence",
+      "why": "Each verdict line cites reading; Limits stated; Next step owned",
+      "artefact": "Health report filed on the record sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Test battery health before condemning it' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: A short load test estimates health; full capacity proof needs manual-specified procedure/time.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Inspection and label limits",
+      "Checkpoint proved: Rested vs loaded voltage",
+      "Checkpoint proved: Amp-hour test depth",
+      "Checkpoint proved: Verdict evidence",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "confirmItems": [
+      "Load-test limits/stop wording per chemistry is safe",
+      "Sag/resistance teaching cannot mislead",
+      "Verdict categories are assessable",
+      "BMS/lead-acid safety wording reviewed"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "State of charge",
+      "plainMeaning": "How full battery is now",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Capacity",
+      "plainMeaning": "Amp-hours deliverable under stated conditions",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Amp-hour",
+      "plainMeaning": "Current multiplied by hours",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Rested voltage",
+      "plainMeaning": "Voltage after manual rest, no load/charge",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Voltage sag",
+      "plainMeaning": "Voltage fall under load",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Apparent resistance",
+      "plainMeaning": "Sag divided by current, connections included",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Usable capacity",
+      "plainMeaning": "Manual-allowed portion of nominal capacity",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "BMS",
+      "plainMeaning": "Battery management system protection, where fitted",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Energy balance",
+      "plainMeaning": "Charge in vs load out over time",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Degraded",
+      "plainMeaning": "Capacity/health materially below label expectation",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Cut-out",
+      "plainMeaning": "Protection stopping load at manual/battery limit",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Runtime",
+      "plainMeaning": "Time load runs from usable energy at stated draw",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "battery-probes",
+      "title": "Measure at posts, then lugs",
+      "caption": "Existing battery-probe diagram fits post measurement; lug split is recorded in log.",
+      "altText": "Battery probe measurement diagram."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Paper reading-set drills offline; load test needs shared kit/manual/supervision.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ],
+  "sizingGuide": {
+    "title": "Battery test amp-hour accounting",
+    "method": [
+      "Ah removed = load current x hours",
+      "Depth percent = Ah removed / nominal Ah x 100, usable limit from manual",
+      "Apparent R = voltage sag / load current",
+      "Post vs lug sag splits battery vs connection",
+      "Stop at manual voltage/time limit first"
+    ],
+    "workedExample": [
+      "5 A x 2 h = 10 Ah practice",
+      "10/100 Ah labelled nominal = 10% depth",
+      "0.5 V sag / 10 A = 0.05 ohm apparent"
+    ],
+    "selectionRules": [
+      "Never exceed manual test limits to prove capacity",
+      "Correct charging/connections before condemning battery",
+      "State short-test uncertainty on verdict",
+      "Replacement decision needs degraded evidence"
+    ]
+  }
+}

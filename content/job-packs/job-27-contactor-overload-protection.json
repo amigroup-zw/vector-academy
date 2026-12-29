@@ -1,0 +1,962 @@
+{
+  "id": "job-27-contactor-overload-protection",
+  "version": "0.4.0",
+  "sequence": 27,
+  "stage": "Switch and protect",
+  "title": "Contactor and overload relay on low-voltage practice kit",
+  "subtitle": "Coil circuit vs main contacts, overload dial from nameplate FLA — simplified practice, not industrial starter competence.",
+  "pathway": "Motor Control",
+  "estimatedMinutes": 165,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "job-26-motor-basics-nameplate"
+  ],
+  "scope": {
+    "inScope": [
+      "Low-voltage practice contactor/overload identification",
+      "Coil, main, auxiliary, overload terminal mapping dead",
+      "Overload setting from FLA/manual",
+      "Supervisor-controlled pull-in/drop-out observation"
+    ],
+    "outOfScope": [
+      "Three-phase starter/panel installation",
+      "Industrial machinery control",
+      "Short-circuit protection design/rating selection",
+      "Bypassing overload"
+    ],
+    "limits": [
+      "Simplified low-voltage practice only; not industrial/three-phase competence.",
+      "Settings/ratings/terminal identity from actual manuals/labels only."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Shared low-voltage contactor/overload rig; no-kit learners map terminal diagrams and setting sums on paper.",
+  "customerSituation": "Wire and test a contactor plus overload relay on simplified low-voltage practice kit: coil energised by control circuit, main contacts feed practice motor/load, overload set from Job 26 FLA per manual. No three-phase/industrial panel work.",
+  "finishedResult": "Contactor/overload identified, coil/main/auxiliary/overload terminals mapped dead, overload set/recorded from FLA/manual, supervisor-controlled operation proved. Claim: ready for supervised practice only; not three-phase competence.",
+  "story": {
+    "continuity": "Job 26 supplied FLA; Job 27 builds switching/protection that Job 28 controls with start/stop logic. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Motor Control job applies that discipline to its own practice kit, not to her home.",
+    "customerGoal": "Motor load switched by contactor and protected by correctly set overload, with terminals never guessed.",
+    "handoverGoal": "Show terminal map, FLA setting evidence and contactor operation proof."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 50,
+      "note": "Theory gate for Contactor and overload relay on low-voltage practice kit: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 25,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 58,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 20,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 12,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before I touch anything, let me confirm the goal: Motor load switched by contactor and protected by correctly set overload, with terminals never guessed.",
+      "This is supervised practice work with a clear boundary: Simplified low-voltage practice only; not industrial/three-phase competence. I will stop and explain if a safety gate fails."
+    ],
+    "faultFound": [
+      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
+      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+    ],
+    "handover": [
+      "Show terminal map, FLA setting evidence and contactor operation proof.",
+      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+    ],
+    "escalate": [
+      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
+      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Device identity/ratings",
+      "example": "Coil/main/aux/overload labels/manual",
+      "why": "Gate authority"
+    },
+    {
+      "field": "Terminal/path map",
+      "example": "Control vs main vs aux",
+      "why": "Wiring proof"
+    },
+    {
+      "field": "FLA/setting evidence",
+      "example": "Nameplate FLA, manual method, dial read",
+      "why": "Protection proof"
+    },
+    {
+      "field": "Dead contact states",
+      "example": "Main/aux/overload expected vs actual",
+      "why": "Energisation gate"
+    },
+    {
+      "field": "Operation record",
+      "example": "Pull-in/drop-out/current/heat/chatter",
+      "why": "Behaviour proof"
+    },
+    {
+      "field": "Trip/reset/limits",
+      "example": "Cause/reset logic, not-industrial claim",
+      "why": "Handover"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Contactor/overload manuals/labels",
+      "Check out and inspect: Multimeter continuity",
+      "Check out and inspect: Insulated tools",
+      "Check out and inspect: Labels/marker",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Contactor/overload manuals/labels",
+      "Clean, inspect and return: Multimeter continuity",
+      "Clean, inspect and return: Insulated tools",
+      "Clean, inspect and return: Labels/marker",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Pull in, trip, or stop?",
+    "intro": "Terminal identity, FLA setting and dead contact states gate supervisor operation.",
+    "rows": [
+      {
+        "condition": "Terminal/coil rating unknown",
+        "decision": "Stop, manual identification",
+        "evidence": "Terminal map"
+      },
+      {
+        "condition": "FLA/setting unknown",
+        "decision": "No overload setting/energisation decision",
+        "evidence": "Setting record"
+      },
+      {
+        "condition": "Main continuity at rest",
+        "decision": "Welded suspect; no energisation, escalate",
+        "evidence": "Dead state record"
+      },
+      {
+        "condition": "Chatter/run-on",
+        "decision": "Supervisor isolate, dead diagnosis/escalate",
+        "evidence": "Operation log"
+      },
+      {
+        "condition": "Overload trip",
+        "decision": "Cause/cool/deliberate manual reset",
+        "evidence": "Trip record"
+      },
+      {
+        "condition": "Industrial/three-phase request",
+        "decision": "Refuse/escalate qualified route",
+        "evidence": "Limits script"
+      }
+    ],
+    "workedExample": [
+      "Practice FLA labelled 4.0 A example from nameplate card.",
+      "Overload dial set by actual manual method for 4.0 A; partner reads dial.",
+      "Coil path and main path mapped separately.",
+      "Dead main open/aux states proved before supervisor pull-in."
+    ],
+    "yourTurn": {
+      "question": "Overload dial set 8 A for labelled FLA 4 A without manual basis. Verdict?",
+      "answer": "Fail: dial is 2x FLA, motor under-protected; reset exactly per manual for 4 A FLA."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "Contactor will not pull in",
+      "symptom": "Control command present in supervisor observation, no pull-in/motor run.",
+      "safetyFirst": "Supervisor isolates before learner dead checks.",
+      "testOrder": [
+        "Overload control contact state",
+        "Coil path continuity dead",
+        "Coil voltage rating vs control supply label",
+        "Stop/control switch path diagram"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Overload tripped/open",
+          "evidence": "Control continuity absent"
+        },
+        {
+          "cause": "Coil open/wrong voltage",
+          "evidence": "Coil path/rating evidence"
+        },
+        {
+          "cause": "Control wiring open",
+          "evidence": "Segment continuity break"
+        }
+      ],
+      "fix": "Correct dead control fault/setting supervised or escalate contactor.",
+      "proveFixed": "Clean pull-in/drop-out proof.",
+      "escalateIf": "Escalate damaged coil/contactor."
+    },
+    {
+      "id": "f2",
+      "title": "Contactor chatters",
+      "symptom": "Rapid pull-in/drop-out, noise, motor jerking.",
+      "safetyFirst": "Supervisor stops/isolates immediately; contact damage risk.",
+      "testOrder": [
+        "Record control supply/load conditions",
+        "Dead control termination inspection",
+        "Coil rating vs supply label",
+        "Overload/control contact stability dead"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Coil voltage sag/loose control",
+          "evidence": "Intermittent control path"
+        },
+        {
+          "cause": "Wrong coil voltage",
+          "evidence": "Label mismatch"
+        },
+        {
+          "cause": "Damaged contactor",
+          "evidence": "Mechanical/contact evidence"
+        }
+      ],
+      "fix": "Correct control supply/termination supervised or replace/escalate contactor.",
+      "proveFixed": "Single clean pull-in, stable run.",
+      "escalateIf": "Escalate welded/damaged contacts."
+    },
+    {
+      "id": "f3",
+      "title": "Overload trips repeatedly / never trips",
+      "symptom": "Nuisance trips at normal load or sustained over-FLA without trip in records.",
+      "safetyFirst": "Stop repeated starts; motor heat accumulates.",
+      "testOrder": [
+        "FLA vs dial setting record",
+        "Load current/duration evidence",
+        "Mechanical load inspection",
+        "Manual trip/reset characteristic"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Dial below FLA",
+          "evidence": "Setting record mismatch"
+        },
+        {
+          "cause": "True overload/jam",
+          "evidence": "Current/load evidence"
+        },
+        {
+          "cause": "Dial above FLA/device fault",
+          "evidence": "Setting/manual mismatch"
+        }
+      ],
+      "fix": "Correct setting/load cause supervised; escalate device fault.",
+      "proveFixed": "Run within FLA/setting or honest escalation.",
+      "escalateIf": "Escalate motor/overload internal fault."
+    },
+    {
+      "id": "f4",
+      "title": "Contactor pulls in but motor/load does not run",
+      "symptom": "Click heard, main output absent in supervisor observation.",
+      "safetyFirst": "Supervisor isolates; dead main-path tests, no manual push-in.",
+      "testOrder": [
+        "Main contact rest/operation evidence manual allows",
+        "Overload sensing/main path continuity dead",
+        "Motor/load path segment split",
+        "Coil vs main rating/terminal map recheck"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Main contact failure",
+          "evidence": "Coil operates, main path open"
+        },
+        {
+          "cause": "Overload/main wiring open",
+          "evidence": "Segment continuity absent"
+        },
+        {
+          "cause": "Motor/load fault",
+          "evidence": "Main path proves to motor"
+        }
+      ],
+      "fix": "Correct dead wiring supervised or escalate/replace contactor supervised.",
+      "proveFixed": "Pull-in plus load run/drop-out proved.",
+      "escalateIf": "Escalate damaged contactor/motor."
+    }
+  ],
+  "outcomeSummary": [
+    "Separate coil, main, auxiliary and overload functions",
+    "Set overload from FLA/manual and record dial",
+    "Prove contactor pull-in/drop-out under supervisor",
+    "State overload vs short-circuit protection difference"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Map terminals dead from manual",
+    "Trace control vs load current paths",
+    "Explain thermal overload trip/reset per manual",
+    "Refuse bypass/industrial extension"
+  ],
+  "tools": [
+    {
+      "name": "Contactor/overload manuals/labels",
+      "purpose": "Terminal/rating/setting authority",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Contactor/overload manuals/labels is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Multimeter continuity",
+      "purpose": "Dead terminal/contact checks",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Multimeter continuity is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Insulated tools",
+      "purpose": "Dead terminations",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Insulated tools is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Labels/marker",
+      "purpose": "Terminal map",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Labels/marker is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Notebook",
+      "purpose": "Setting/operation record",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Notebook is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Low-voltage practice contactor/overload",
+      "specification": "Coil voltage/contact ratings labelled",
+      "alternatives": [],
+      "notes": "Mismatch stops energising",
+      "ifMissing": "Stop the hands-on part if Low-voltage practice contactor/overload is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Practice motor/load from Job 26",
+      "specification": "FLA record available",
+      "alternatives": [],
+      "notes": "Unknown FLA stops overload setting",
+      "ifMissing": "Stop the hands-on part if Practice motor/load from Job 26 is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Theory gate: coil/main/overload functions explained",
+      "Manuals/labels/FLA record in hand",
+      "Learner wiring dead; supervisor energises control/load",
+      "Not-three-phase/industrial limit agreed"
+    ],
+    "stopRules": [
+      "Stop unknown coil voltage/terminal/rating",
+      "Stop overload setting without FLA/manual",
+      "Stop heat/chatter/welded-contact signs",
+      "Stop bypass overload or industrial panel requests"
+    ],
+    "ppe": [
+      "Eye protection",
+      "Insulated tools; no loose clothing near motor"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Agree practice limit, read manuals/labels",
+      "action": "Coil voltage, main/aux ratings, overload range/setting method, FLA record.",
+      "detail": "Not-three-phase limit restated.",
+      "expected": "Identity/setting inputs recorded.",
+      "ifNot": "Unknown rating/FLA stops energising/setting.",
+      "hazard": true,
+      "stopRule": "Stop if coil/main/overload ratings or motor FLA cannot be identified."
+    },
+    {
+      "id": "s2",
+      "title": "Draw control vs main paths",
+      "action": "Coil circuit, main load path, aux contacts, overload sensing/control contact.",
+      "detail": "Partner checks separation.",
+      "expected": "Path drawing approved dead.",
+      "ifNot": "Mixed paths corrected on paper.",
+      "hazard": false
+    },
+    {
+      "id": "s3",
+      "title": "Map terminals dead",
+      "action": "Label coil, main in/out, aux NO/NC, overload terminals from manual.",
+      "detail": "Continuity predictions written.",
+      "expected": "Terminal map complete.",
+      "ifNot": "Guessed terminal stops wiring.",
+      "hazard": false,
+      "checkpointId": "c1"
+    },
+    {
+      "id": "s4",
+      "title": "Wire main/load path dead",
+      "action": "Practice supply-protection-contactor main-overload-motor/load per rig diagram.",
+      "detail": "Terminations inspected; guard in place.",
+      "expected": "Main path wired dead.",
+      "ifNot": "Damaged/loose stops gate.",
+      "hazard": false
+    },
+    {
+      "id": "s5",
+      "title": "Wire coil/aux/overload control dead",
+      "action": "Control supply via overload NC/control contact and supervisor switch to coil per diagram.",
+      "detail": "Aux state predictions recorded.",
+      "expected": "Control path wired dead.",
+      "ifNot": "Coil voltage mismatch stops energising.",
+      "hazard": false,
+      "checkpointId": "c2"
+    },
+    {
+      "id": "s6",
+      "title": "Set overload from FLA/manual",
+      "action": "Dial/setting exactly manual method for Job 26 FLA; record before/after.",
+      "detail": "Partner reads dial independently.",
+      "expected": "Setting evidence recorded.",
+      "ifNot": "FLA/manual uncertainty stops setting.",
+      "hazard": false,
+      "checkpointId": "c3"
+    },
+    {
+      "id": "s7",
+      "title": "Dead-test contacts/paths",
+      "action": "Main open at rest, aux NO/NC states, overload control continuity, no shorts per diagram.",
+      "detail": "Expected vs actual table.",
+      "expected": "Dead gate pass/fail recorded.",
+      "ifNot": "Welded/short indication stops energisation.",
+      "hazard": true,
+      "stopRule": "Stop energisation if main contacts appear welded/shorted dead or paths contradict diagram."
+    },
+    {
+      "id": "s8",
+      "title": "Supervisor pull-in/drop-out observation",
+      "action": "Supervisor energises control; contactor pulls in, motor/load runs guarded, drop-out on control off.",
+      "detail": "Learners clear; watch chatter/heat/noise.",
+      "expected": "Operation proof recorded.",
+      "ifNot": "Chatter/heat/no drop-out stops/isolation escalates.",
+      "hazard": true,
+      "checkpointId": "c4",
+      "stopRule": "Stop immediately for chatter, heat, smell, welded-run-on or abnormal motor behaviour."
+    },
+    {
+      "id": "s9",
+      "title": "Measure/record operating current if procedure allows",
+      "action": "Load current vs FLA/setting, coil/control state, duration.",
+      "detail": "Meter/procedure supervisor-approved or unmeasured.",
+      "expected": "Operating record honest.",
+      "ifNot": "Over-FLA sustained stops load.",
+      "hazard": false
+    },
+    {
+      "id": "s10",
+      "title": "Overload trip/reset drill paper/manual",
+      "action": "Trip cause record, cooling/reset method, auto/manual mode from manual; no forced live overload unless rig manual/supervisor procedure specifically designed.",
+      "detail": "Never bypass overload.",
+      "expected": "Reset logic recorded.",
+      "ifNot": "Repeated reset plan rejected.",
+      "hazard": false
+    },
+    {
+      "id": "s11",
+      "title": "Fault-card diagnosis",
+      "action": "Chatter, welded, no pull-in, nuisance trip, no trip cards sorted to next safe test.",
+      "detail": "Dead/supervisor tests only.",
+      "expected": "Diagnosis logic recorded.",
+      "ifNot": "Manual contactor push refused.",
+      "hazard": false
+    },
+    {
+      "id": "s12",
+      "title": "Hand over map/setting/limits",
+      "action": "Terminal map, FLA setting, operation proof, not-industrial teach-back.",
+      "detail": "Assessor checks setting evidence.",
+      "expected": "Handover complete.",
+      "ifNot": "Correct starter-competence belief.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Terminal map",
+      "howToMeasure": "Manual labels vs dead continuity predictions coil/main/aux/overload.",
+      "expected": "Every terminal identified, paths separated.",
+      "branches": [
+        {
+          "ifYouRead": "Coil/main confused",
+          "likelyCause": "Path mixing danger",
+          "checkNext": "Redraw/relabel dead",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Aux rating assumed load",
+          "likelyCause": "Function error",
+          "checkNext": "Manual rating check",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Terminal guessed",
+          "likelyCause": "Unknown identity",
+          "checkNext": "Stop/manual resolves",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Diagram agreement",
+        "Control/main separated",
+        "Labels clear"
+      ],
+      "commonFailures": [
+        "Symbol guessing",
+        "Colour-only identity"
+      ],
+      "remediation": "Practise, then retry: Terminal card drill.",
+      "evidenceRecord": "Terminal map filed on the record sheet"
+    },
+    {
+      "id": "c2",
+      "title": "Dead contact states",
+      "howToMeasure": "Main open, aux NO/NC, overload control continuity at rest.",
+      "expected": "States match manual/diagram.",
+      "branches": [
+        {
+          "ifYouRead": "Main continuity at rest",
+          "likelyCause": "Welded/bypass suspect",
+          "checkNext": "No energisation, escalate",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Aux state reversed",
+          "likelyCause": "Terminal/symbol error",
+          "checkNext": "Remap dead",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Overload control open",
+          "likelyCause": "Tripped/wiring fault",
+          "checkNext": "Manual reset/diagnosis",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Expected table",
+        "Actual recorded",
+        "Gate decision"
+      ],
+      "commonFailures": [
+        "Energise to identify",
+        "Holding contactor manually"
+      ],
+      "remediation": "Practise, then retry: Contact-state drill.",
+      "evidenceRecord": "Dead state record"
+    },
+    {
+      "id": "c3",
+      "title": "Overload setting",
+      "howToMeasure": "FLA record, manual method, dial read by partner.",
+      "expected": "Setting matches FLA/manual exactly.",
+      "branches": [
+        {
+          "ifYouRead": "Dial above FLA without manual basis",
+          "likelyCause": "Motor unprotected",
+          "checkNext": "Reset per manual",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Dial below FLA",
+          "likelyCause": "Nuisance trip",
+          "checkNext": "Correct per manual",
+          "stop": false
+        },
+        {
+          "ifYouRead": "FLA unknown",
+          "likelyCause": "Setting impossible",
+          "checkNext": "Stop, obtain nameplate/manual",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "FLA cited",
+        "Manual method cited",
+        "Dial independently read"
+      ],
+      "commonFailures": [
+        "Cable/breaker-based dial",
+        "Service factor guessed"
+      ],
+      "remediation": "Practise, then retry: Setting card drills.",
+      "evidenceRecord": "Setting record filed on the record sheet"
+    },
+    {
+      "id": "c4",
+      "title": "Operation/fault matrix",
+      "howToMeasure": "Supervisor pull-in/drop-out; fault cards overload/short/chatter/welded sorted.",
+      "expected": "Clean operation or stopped/escalated; blind spots stated.",
+      "branches": [
+        {
+          "ifYouRead": "Chatter observed",
+          "likelyCause": "Coil/control/damage fault",
+          "checkNext": "Stop/isolation diagnosis",
+          "stop": true
+        },
+        {
+          "ifYouRead": "No drop-out",
+          "likelyCause": "Welded/control fault",
+          "checkNext": "Isolate/escalate",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Overload claimed short protection",
+          "likelyCause": "Fault family error",
+          "checkNext": "Re-teach matrix",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Pull-in/drop-out proved",
+        "No chatter/heat",
+        "Fault families sorted"
+      ],
+      "commonFailures": [
+        "Manual push-in",
+        "Bypass overload"
+      ],
+      "remediation": "Practise, then retry: Fault-card repeat.",
+      "evidenceRecord": "Operation/matrix record"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Button carries motor current assumption",
+      "whyItMatters": "Control/main confusion",
+      "doInstead": "Separate coil/main paths"
+    },
+    {
+      "mistake": "Overload dial by cable/breaker",
+      "whyItMatters": "Motor heating unprotected",
+      "doInstead": "FLA/manual setting"
+    },
+    {
+      "mistake": "Overload equals short protection",
+      "whyItMatters": "Fault family gap",
+      "doInstead": "Designed short protection practitioner"
+    },
+    {
+      "mistake": "Holding contactor in manually",
+      "whyItMatters": "Control/protection defeated",
+      "doInstead": "Supervisor diagnosis/escalate"
+    },
+    {
+      "mistake": "Repeated overload resets",
+      "whyItMatters": "Heat/fault accumulation",
+      "doInstead": "Cause/cool/deliberate reset"
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: small coil commands large contacts, overload watches heat",
+    "intro": "Contactor separates control decision from load switching; overload relay models motor heating from current over time.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "Coil circuit and main circuit are separate",
+        "concept": "Control voltage energises coil; magnetic pull closes main contacts feeding motor/load. Coil current is small compared with load current; ratings for both are read separately from labels/manual.",
+        "example": "Practice terminal map colours coil path and main path differently on paper; currents traced from labels.",
+        "misconception": "Wrong idea: start button carries motor current in contactor circuit. Button carries coil/control current.",
+        "paysOffAt": "Pays off at step s3 terminal map and c1.",
+        "checkQuestions": [
+          {
+            "question": "Coil voltage mismatch risk?",
+            "answer": "No pull-in or coil burnout.",
+            "explanation": "Label/manual coil rating governs."
+          },
+          {
+            "question": "Main contact rating based on what?",
+            "answer": "Load/motor duty per manual.",
+            "explanation": "Coil rating does not prove main rating."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Auxiliary contacts report/command logic",
+        "concept": "Auxiliary NO/NC contacts change state with contactor for seal-in (Job 28), interlocks/indication per diagram. Aux rating is control duty, not motor load duty unless manual states.",
+        "example": "Dead continuity aux NO open at rest, NC closed at rest predicted from manual symbols.",
+        "misconception": "Wrong idea: any spare contact can carry motor load. Ratings/functions differ.",
+        "paysOffAt": "Pays off at step s5 aux dead proof.",
+        "checkQuestions": [
+          {
+            "question": "NO aux at rest state?",
+            "answer": "Open until contactor pulls in.",
+            "explanation": "Symbol/manual defines. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "NC aux use in logic?",
+            "answer": "Interlock/indication/stop paths per diagram.",
+            "explanation": "State changes on pull-in. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Overload relay models motor heating",
+        "concept": "Current through overload sensing path heats thermal/electronic model; sustained over-FLA current trips control contact to drop contactor per manual curve. Brief starting current is tolerated by time characteristic.",
+        "example": "Practice setting: labelled FLA 4.0 A example, dial set exactly as manual instructs for that FLA; setting photographed/sketched/recorded.",
+        "misconception": "Wrong idea: overload trips instantly at FLA. It is time-current heating protection.",
+        "paysOffAt": "Pays off at step s6 setting and c3.",
+        "checkQuestions": [
+          {
+            "question": "Dial set far above FLA risk?",
+            "answer": "Motor overheats before trip.",
+            "explanation": "FLA/manual setting protects. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Dial far below FLA effect?",
+            "answer": "Nuisance trips on normal/start current.",
+            "explanation": "Setting accuracy matters. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Overload is not short-circuit protection",
+        "concept": "Overload handles sustained overcurrent/heating; short circuit needs fuse/breaker protection designed for fault current per manual/practitioner. This pack selects no short-circuit ratings.",
+        "example": "Fault cards sorted: sustained 150% FLA, dead short, earth fault, control open — device response predicted.",
+        "misconception": "Wrong idea: overload relay makes fuses/breakers unnecessary. Fault families differ.",
+        "paysOffAt": "Pays off at checkpoint c4 fault matrix.",
+        "checkQuestions": [
+          {
+            "question": "Dead short: overload alone enough?",
+            "answer": "No; short-circuit protection design needed.",
+            "explanation": "Time/current fault huge. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Sustained overload: breaker alone may miss?",
+            "answer": "Motor heating needs overload function.",
+            "explanation": "FLA-based protection. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Chatter and welded contacts are failure signs",
+        "concept": "Low coil voltage, loose control connection or damaged contactor can chatter; welded main contacts can keep motor running after coil off. Both stop operation and escalate; never hold contactor in by hand.",
+        "example": "Practice symptom cards: rapid clicking, motor runs with control off, one contact continuity closed dead — actions stated.",
+        "misconception": "Wrong idea: push contactor manually to start motor. Defeats control/protection, crush/arc risk.",
+        "paysOffAt": "Pays off at fault scenarios and stop rules.",
+        "checkQuestions": [
+          {
+            "question": "Motor runs after stop command. Suspect?",
+            "answer": "Welded contacts/control fault; isolate supervisor/escalate.",
+            "explanation": "Do not trust stop button. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Chatter cause examples?",
+            "answer": "Coil voltage sag/loose control/damage.",
+            "explanation": "Stop, dead/supervisor diagnosis."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Reset is manual, deliberate and diagnostic",
+        "concept": "Overload reset mode/method per manual; auto-reset can restart unexpectedly and is used only if design/manual/supervisor specifically allows. Trip cause found before reset/restart.",
+        "example": "Practice trip record: current/load/duration/setting/cause/reset decision.",
+        "misconception": "Wrong idea: reset repeatedly until motor holds. Heat/fault accumulates.",
+        "paysOffAt": "Pays off at step s10 trip/reset drill.",
+        "checkQuestions": [
+          {
+            "question": "Overload tripped. First action?",
+            "answer": "Record/find cause, cool per manual, deliberate reset.",
+            "explanation": "No repeated forced starts. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Auto-reset danger?",
+            "answer": "Unexpected restart.",
+            "explanation": "Design/manual decision only. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Draw coil/main/aux/overload paths",
+      "Set overload from FLA/manual example",
+      "Explain overload vs short-circuit protection",
+      "State chatter/welded contact danger"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Terminal/setting cards",
+    "task": "Map terminals and set dial on paper for varied FLA/manual instructions.",
+    "successLooksLike": "No guessed terminals/settings."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Terminal map",
+      "why": "Diagram agreement; Control/main separated; Labels clear",
+      "artefact": "Terminal map filed on the record sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: Dead contact states",
+      "why": "Expected table; Actual recorded; Gate decision",
+      "artefact": "Dead state record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Overload setting",
+      "why": "FLA cited; Manual method cited; Dial independently read",
+      "artefact": "Setting record filed on the record sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Operation/fault matrix",
+      "why": "Pull-in/drop-out proved; No chatter/heat; Fault families sorted",
+      "artefact": "Operation/matrix record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Contactor and overload relay on low-voltage practice kit' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: Simplified low-voltage practice only; not industrial/three-phase competence.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Terminal map",
+      "Checkpoint proved: Dead contact states",
+      "Checkpoint proved: Overload setting",
+      "Checkpoint proved: Operation/fault matrix",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "confirmItems": [
+      "Practice contactor/overload manuals match rig",
+      "FLA setting method wording exact",
+      "Chatter/welded stop procedure safe",
+      "Not-industrial wording absolute"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Contactor",
+      "plainMeaning": "Electrically operated power switch",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Coil",
+      "plainMeaning": "Electromagnet pulling contacts closed",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Main contacts",
+      "plainMeaning": "Load-current switching contacts",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Auxiliary contact",
+      "plainMeaning": "Control-duty state contact",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Overload relay",
+      "plainMeaning": "Current/time motor heating protection",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Pull-in",
+      "plainMeaning": "Contactor closing on coil energisation",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Drop-out",
+      "plainMeaning": "Contactor opening on coil de-energisation",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Chatter",
+      "plainMeaning": "Rapid repeated pull-in/drop-out",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Welded contacts",
+      "plainMeaning": "Main contacts stuck closed",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "FLA setting",
+      "plainMeaning": "Overload adjustment based on nameplate FLA/manual",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Main path",
+      "plainMeaning": "Load-current route through contactor/overload to motor",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Contact failure",
+      "plainMeaning": "Contacts not conducting despite coil operation",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "controller-terminals",
+      "title": "Coil, main, aux and overload terminals",
+      "caption": "Existing terminal diagram reused as mapping aid; actual device manual governs terminals.",
+      "altText": "Terminal mapping aid diagram."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Terminal/setting cards offline; operation supervisor-controlled rig.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ],
+  "sizingGuide": {
+    "title": "Overload setting from FLA",
+    "method": [
+      "Transcribe motor FLA from nameplate",
+      "Read overload manual setting method/range",
+      "Set dial exactly manual instruction for FLA",
+      "Partner independently reads dial",
+      "Record load current vs FLA in operation"
+    ],
+    "workedExample": [
+      "Labelled practice FLA 4.0 A example",
+      "Dial set per manual for 4.0 A, not cable/breaker size",
+      "Sustained over-FLA trips by time characteristic"
+    ],
+    "selectionRules": [
+      "Coil voltage and main/aux ratings matched labels",
+      "Overload range includes FLA per manual",
+      "Short-circuit protection design practitioner/manual",
+      "Never bypass overload"
+    ]
+  }
+}

@@ -1,0 +1,970 @@
+{
+  "id": "job-19-replace-upgrade-inverter",
+  "version": "0.4.0",
+  "sequence": 19,
+  "stage": "Replace or upgrade honestly",
+  "title": "Replace or upgrade an inverter without overselling",
+  "subtitle": "Load, surge, DC current, cable/protection and settings decide size — bigger is not automatically better.",
+  "pathway": "Battery + Inverter Service",
+  "estimatedMinutes": 180,
+  "difficulty": "advanced",
+  "prerequisites": [
+    "job-18-replace-battery-bank-safely"
+  ],
+  "scope": {
+    "inScope": [
+      "Inverter sizing from load/surge evidence",
+      "Practice rig removal/replacement",
+      "DC cable/protection check per manual",
+      "Settings and stepwise commissioning"
+    ],
+    "outOfScope": [
+      "Grid-tie/backfeed connection",
+      "Customer AC distribution wiring",
+      "Opening/repairing inverter internals",
+      "Guaranteeing future loads not inventoried"
+    ],
+    "limits": [
+      "Upgrade size approved by practitioner from load/DC evidence; learner does not sell size.",
+      "Cable/protection values from actual manuals/datasheets only."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Shared rig; no-kit learners size from load inventories and sequence replacement on paper first.",
+  "customerSituation": "Job 17 triage proves inverter-internal fault or a genuine load upgrade need on the practice rig. You select size on paper from load evidence, replace under supervision, update DC protection/settings, and commission stepwise. No grid work.",
+  "finishedResult": "Replacement/upgrade justified by load/surge/DC sums, installed on rig with manual protection/settings, commissioning load steps recorded, limits handed over. Claim: ready for supervised practice only.",
+  "story": {
+    "continuity": "Battery bank proved in Job 18; inverter replacement now matches load and DC supply instead of sales size. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Battery + Inverter Service job applies that discipline to its own practice kit, not to her home.",
+    "customerGoal": "Reliable AC for agreed loads without starving DC side or encouraging overload.",
+    "handoverGoal": "Show load total, surge, DC current, protection/settings and commissioning proof."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 54,
+      "note": "Theory gate for Replace or upgrade an inverter without overselling: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 27,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 63,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 22,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 14,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before I touch anything, let me confirm the goal: Reliable AC for agreed loads without starving DC side or encouraging overload.",
+      "This is supervised practice work with a clear boundary: Upgrade size approved by practitioner from load/DC evidence; learner does not sell size. I will stop and explain if a safety gate fails."
+    ],
+    "faultFound": [
+      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
+      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+    ],
+    "handover": [
+      "Show load total, surge, DC current, protection/settings and commissioning proof.",
+      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+    ],
+    "escalate": [
+      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
+      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Evidence/approval",
+      "example": "Triage or upgrade need, practitioner decision",
+      "why": "Justification"
+    },
+    {
+      "field": "Load/surge sizing",
+      "example": "W/VA/simultaneous/surge vs ratings",
+      "why": "Size proof"
+    },
+    {
+      "field": "DC chain audit",
+      "example": "Current, drop, protection, usable Wh",
+      "why": "Weakest link"
+    },
+    {
+      "field": "Isolation/polarity/protection",
+      "example": "Sequence and meter proof",
+      "why": "Safety evidence"
+    },
+    {
+      "field": "Settings before/after",
+      "example": "Manual values for paired kit",
+      "why": "Future triage baseline"
+    },
+    {
+      "field": "Commissioning/handover",
+      "example": "Load steps, runtime/limits teach-back",
+      "why": "Proof and understanding"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Multimeter/clamp meter if available",
+      "Check out and inspect: Insulated tools",
+      "Check out and inspect: Load inventory/practice loads",
+      "Check out and inspect: Manuals: inverter/battery/controller",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Multimeter/clamp meter if available",
+      "Clean, inspect and return: Insulated tools",
+      "Clean, inspect and return: Load inventory/practice loads",
+      "Clean, inspect and return: Manuals: inverter/battery/controller",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Replace, upgrade, limit load, or redesign?",
+    "intro": "Inverter size follows inventoried load and DC chain capability; weakest link sets honest limit.",
+    "rows": [
+      {
+        "condition": "Internal fault proved, load unchanged",
+        "decision": "Like-for-like/manual-compatible replacement",
+        "evidence": "Job 17 triage log"
+      },
+      {
+        "condition": "Load grew, DC chain capable",
+        "decision": "Upgrade sized W/VA/surge with margin",
+        "evidence": "Load/DC sheets"
+      },
+      {
+        "condition": "Load grew, DC chain weak",
+        "decision": "Limit load or redesign battery/cable/charging first",
+        "evidence": "DC audit recorded on the sheet"
+      },
+      {
+        "condition": "Runtime complaint only",
+        "decision": "Energy/battery/settings check before bigger inverter",
+        "evidence": "Runtime sum"
+      },
+      {
+        "condition": "Protection/cable unknown",
+        "decision": "Stop install until manual/datasheet confirms",
+        "evidence": "Protection plan"
+      },
+      {
+        "condition": "Grid connection requested",
+        "decision": "Out of scope; qualified escalation",
+        "evidence": "Boundary record"
+      }
+    ],
+    "workedExample": [
+      "Practice load 1,000 W AC, eff labelled 0.85, 24 V DC.",
+      "DC current about 49 A.",
+      "Path resistance labelled 0.01 ohm drops 0.49 V, heats about 24 W.",
+      "Size W/VA/surge and DC chain together."
+    ],
+    "yourTurn": {
+      "question": "Practice: usable 1,800 Wh, load 900 W, eff 0.85. Ideal runtime?",
+      "answer": "1,800x0.85/900 = 1.7 h, labelled practice assumptions."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "New inverter trips immediately",
+      "symptom": "Alarm/trip at no/small load after replacement.",
+      "safetyFirst": "Shut down; do not repeatedly restart into fault.",
+      "testOrder": [
+        "Fault indication/manual meaning",
+        "Settings vs battery/load",
+        "DC polarity/protection/terminal inspection dead",
+        "Load isolation test stepwise"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Wrong setting",
+          "evidence": "Manual mismatch found"
+        },
+        {
+          "cause": "Wiring/protection fault",
+          "evidence": "Dead inspection evidence"
+        },
+        {
+          "cause": "Defective replacement",
+          "evidence": "All external links proved"
+        }
+      ],
+      "fix": "Correct external cause supervised or escalate defective unit route.",
+      "proveFixed": "Stable no-load and load steps.",
+      "escalateIf": "Escalate internal/defective/grid hazards."
+    },
+    {
+      "id": "f2",
+      "title": "Works small load, collapses big load",
+      "symptom": "DC sag/trip at higher agreed load.",
+      "safetyFirst": "Stop load step at manual/trip point.",
+      "testOrder": [
+        "DC terminal volts/current per step",
+        "Battery Job 16 evidence",
+        "Cable/termination drop split",
+        "Load W/VA vs rating"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "DC chain weak",
+          "evidence": "Sag grows with current"
+        },
+        {
+          "cause": "Load over rating",
+          "evidence": "Inventory exceeds continuous/VA"
+        },
+        {
+          "cause": "Battery depleted",
+          "evidence": "Usable Wh/runtime exhausted"
+        }
+      ],
+      "fix": "Limit load or practitioner DC redesign; update sizing sheet.",
+      "proveFixed": "Agreed load stable or honest limit.",
+      "escalateIf": "Escalate redesign beyond rig scope."
+    },
+    {
+      "id": "f3",
+      "title": "Runtime much shorter after upgrade",
+      "symptom": "Customer uses more load; battery empties early.",
+      "safetyFirst": "Check heat/settings before blaming battery.",
+      "testOrder": [
+        "Load inventory actual vs agreed",
+        "Usable Wh/runtime sum",
+        "Charging energy balance",
+        "Settings cut-off check"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Behaviour load growth",
+          "evidence": "Actual loads exceed agreed"
+        },
+        {
+          "cause": "Charging shortfall",
+          "evidence": "Energy in below out"
+        },
+        {
+          "cause": "Wrong cut-off setting",
+          "evidence": "Early trip at healthy voltage"
+        }
+      ],
+      "fix": "Re-agree loads, correct settings/energy plan supervised.",
+      "proveFixed": "Runtime matches traced energy reality.",
+      "escalateIf": "Escalate battery health retest if sums disagree."
+    },
+    {
+      "id": "f4",
+      "title": "Replacement inverter works but charging/load behaviour changed",
+      "symptom": "Combined-unit settings alter battery charging or cut-off after upgrade.",
+      "safetyFirst": "Stop abnormal charge/heat; settings audit before further load.",
+      "testOrder": [
+        "Compare before/after settings with battery/inverter manuals",
+        "Record DC volts/current charging and load steps",
+        "Check low-voltage cut-off vs battery manual",
+        "Review agreed load/runtime sums"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Charge current/voltage wrong for bank",
+          "evidence": "Manual mismatch"
+        },
+        {
+          "cause": "Cut-off setting wrong",
+          "evidence": "Early/late trip evidence"
+        },
+        {
+          "cause": "Load behaviour growth",
+          "evidence": "Inventory vs actual loads"
+        }
+      ],
+      "fix": "Restore manual-correct settings supervised; re-commission stepwise.",
+      "proveFixed": "Charging/load behaviour within manuals and agreed limits.",
+      "escalateIf": "Escalate defective unit/battery harm signs."
+    }
+  ],
+  "outcomeSummary": [
+    "Size continuous/surge from inventoried loads",
+    "Trace DC current and cable drop implications",
+    "Replace with polarity/protection gates",
+    "Commission in load steps with readings"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Refuse oversizing without load/DC evidence",
+    "Compare W/VA/surge ratings",
+    "Update settings for battery/load",
+    "Prove output stepwise"
+  ],
+  "tools": [
+    {
+      "name": "Multimeter/clamp meter if available",
+      "purpose": "DC volts/current commissioning",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Multimeter/clamp meter if available is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Insulated tools",
+      "purpose": "DC terminal work isolated",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Insulated tools is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Load inventory/practice loads",
+      "purpose": "Stepwise commissioning",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Load inventory/practice loads is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Manuals: inverter/battery/controller",
+      "purpose": "Ratings, protection, settings",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Manuals: inverter/battery/controller is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Labels/marker",
+      "purpose": "Cable identification",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Labels/marker is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Approved practice inverter",
+      "specification": "Ratings/manual compatibility documented",
+      "alternatives": [],
+      "notes": "Mismatch stops install",
+      "ifMissing": "Stop the hands-on part if Approved practice inverter is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "DC protection/cable per manual",
+      "specification": "Rating/size confirmed from manual/datasheet",
+      "alternatives": [],
+      "notes": "Unknown stops energising",
+      "ifMissing": "Stop the hands-on part if DC protection/cable per manual is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Terminal covers/lugs per manual",
+      "specification": "Safe high-current terminations",
+      "alternatives": [],
+      "notes": "Damaged lugs replaced supervised",
+      "ifMissing": "Stop the hands-on part if Terminal covers/lugs per manual is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Triage/upgrade evidence and practitioner approval recorded",
+      "Theory gate: W/VA/surge/DC current explained",
+      "Battery bank/DC path proved capable or limits stated",
+      "Manuals/protection/settings plan in hand; no grid connection"
+    ],
+    "stopRules": [
+      "Stop for grid/backfeed possibility",
+      "Stop if DC cable/protection rating unknown",
+      "Stop for reversed polarity, heat, smell, sparking",
+      "Stop if load inventory incomplete but guarantee demanded"
+    ],
+    "ppe": [
+      "Eye protection",
+      "Insulated tools; dry hands; no jewellery near DC terminals"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Confirm triage/upgrade evidence and approval",
+      "action": "Internal fault or load need documented; practitioner approves candidate.",
+      "detail": "No evidence means return to Job 17.",
+      "expected": "Approval recorded.",
+      "ifNot": "Sales-size demand without inventory stops sizing.",
+      "hazard": false
+    },
+    {
+      "id": "s2",
+      "title": "Size from load inventory",
+      "action": "Simultaneous W/VA, motor surge/duration, agreed future load labelled assumption.",
+      "detail": "Compare candidate continuous/surge manual ratings.",
+      "expected": "Sizing sheet with margins stated.",
+      "ifNot": "Incomplete inventory blocks guarantee.",
+      "hazard": false,
+      "checkpointId": "c1"
+    },
+    {
+      "id": "s3",
+      "title": "Audit DC chain capability",
+      "action": "Battery usable Wh, DC current traced, cable/protection/manual limits, charging balance.",
+      "detail": "Upgrade load limited by weakest link.",
+      "expected": "DC chain verdict recorded.",
+      "ifNot": "Weak DC chain limits size/load or escalates redesign.",
+      "hazard": false
+    },
+    {
+      "id": "s4",
+      "title": "Plan protection/settings",
+      "action": "Fuse/breaker, cable, lugs, settings values from manuals/datasheets.",
+      "detail": "Record before removal.",
+      "expected": "Protection/settings plan complete.",
+      "ifNot": "Unknown rating/value stops install.",
+      "hazard": true,
+      "stopRule": "Stop if DC protection/cable rating cannot be confirmed from manual/datasheet."
+    },
+    {
+      "id": "s5",
+      "title": "Isolate and label cables",
+      "action": "AC loads off/isolated, DC isolated per manual, every cable labelled.",
+      "detail": "Prove safe state before terminals.",
+      "expected": "Labelled isolated rig.",
+      "ifNot": "Grid/backfeed suspicion stops and escalates.",
+      "hazard": true,
+      "stopRule": "Stop for any grid/backfeed possibility; isolate and escalate qualified help."
+    },
+    {
+      "id": "s6",
+      "title": "Remove old inverter",
+      "action": "Manual handling, terminal covers, inspect cables/lugs/ventilation space.",
+      "detail": "Old unit labelled fault/upgrade reason.",
+      "expected": "Old inverter removed safely.",
+      "ifNot": "Damage/heat signs recorded, escalated if hazard.",
+      "hazard": false
+    },
+    {
+      "id": "s7",
+      "title": "Mount/install replacement",
+      "action": "Ventilation/clearances/mounting per manual; cable routes protected.",
+      "detail": "No strained/sharp-edge cables.",
+      "expected": "Installed as manual requires.",
+      "ifNot": "Manual clearance impossible stops install.",
+      "hazard": false
+    },
+    {
+      "id": "s8",
+      "title": "Connect DC with polarity proof",
+      "action": "Meter-prove bank polarity, connect DC/protection per manual, torque/terminate manual method.",
+      "detail": "AC loads still isolated.",
+      "expected": "DC connected, polarity/protection proved.",
+      "ifNot": "Reversal/missing protection stops energising.",
+      "hazard": true,
+      "checkpointId": "c2",
+      "stopRule": "Stop energising for reversed polarity or missing/wrong protection."
+    },
+    {
+      "id": "s9",
+      "title": "Set settings per manuals",
+      "action": "Battery/output/charge settings recorded before/after, practitioner-approved values.",
+      "detail": "One setting group at a time.",
+      "expected": "Settings sheet complete.",
+      "ifNot": "Unknown setting stops commissioning.",
+      "hazard": false,
+      "checkpointId": "c4"
+    },
+    {
+      "id": "s10",
+      "title": "No-load energise",
+      "action": "Manual start order, indications, AC behaviour evidence, heat/smell watch.",
+      "detail": "Shutdown owner ready.",
+      "expected": "Stable no-load state.",
+      "ifNot": "Alarm/heat/smell shuts down for triage.",
+      "hazard": true,
+      "stopRule": "Stop immediately for alarm with heat/smell/sparking; do not add load."
+    },
+    {
+      "id": "s11",
+      "title": "Commission in load steps",
+      "action": "Agreed practice loads stepwise; DC volts/current, trip/alarm, runtime energy note.",
+      "detail": "Stop at rating/manual limit.",
+      "expected": "Load-step commissioning log.",
+      "ifNot": "Trip/collapse reopens triage/sizing.",
+      "hazard": false,
+      "checkpointId": "c3"
+    },
+    {
+      "id": "s12",
+      "title": "Hand over agreed loads/runtime/limits",
+      "action": "Teach-back load list, surge caution, runtime reality, reportable faults.",
+      "detail": "Old unit route labelled.",
+      "expected": "Customer repeats limits.",
+      "ifNot": "Correct bigger-means-longer belief.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Load/surge sizing",
+      "howToMeasure": "W/VA simultaneous totals and surge vs manual ratings.",
+      "expected": "Candidate meets agreed load with margin stated.",
+      "branches": [
+        {
+          "ifYouRead": "VA over rating, W under",
+          "likelyCause": "Pf ignored",
+          "checkNext": "Resize/load decision",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Surge duration unknown",
+          "likelyCause": "Startability unproved",
+          "checkNext": "Manual/load data needed",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Future load invented",
+          "likelyCause": "Assumption hidden",
+          "checkNext": "Label customer assumption",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Simultaneous scenario recorded",
+        "W/VA/surge compared",
+        "Margin stated"
+      ],
+      "commonFailures": [
+        "Largest load only",
+        "Maximum rating as continuous"
+      ],
+      "remediation": "Practise, then retry: Sizing drill with motor load.",
+      "evidenceRecord": "Sizing sheet filed on the record sheet"
+    },
+    {
+      "id": "c2",
+      "title": "DC chain/protection audit",
+      "howToMeasure": "DC current traced; cable drop/protection/manual limits compared.",
+      "expected": "DC chain supports agreed load or limit stated.",
+      "branches": [
+        {
+          "ifYouRead": "DC current over protection/cable",
+          "likelyCause": "Upgrade outruns DC chain",
+          "checkNext": "Redesign/limit load practitioner decision",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Drop excessive",
+          "likelyCause": "Cable path resistance",
+          "checkNext": "Manual/datasheet cable decision",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Battery usable Wh tiny vs load",
+          "likelyCause": "Runtime unrealistic",
+          "checkNext": "Energy handover/redesign",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Current traced with efficiency label",
+        "Protection manual-sourced",
+        "Weakest link named"
+      ],
+      "commonFailures": [
+        "Existing cable assumed fit",
+        "Fuse by availability"
+      ],
+      "remediation": "Practise, then retry: DC audit drill at 12 vs 24 V.",
+      "evidenceRecord": "DC chain audit filed on the record sheet"
+    },
+    {
+      "id": "c3",
+      "title": "Commissioning load steps",
+      "howToMeasure": "No-load then steps; DC volts/current/alarm per step.",
+      "expected": "Stable agreed load or trip evidence recorded.",
+      "branches": [
+        {
+          "ifYouRead": "Trip at small load",
+          "likelyCause": "Settings/wiring/internal/load fault",
+          "checkNext": "Triage, do not force",
+          "stop": false
+        },
+        {
+          "ifYouRead": "DC collapse at step",
+          "likelyCause": "Battery/path limit",
+          "checkNext": "Fix DC cause/limit load",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Heat/smell",
+          "likelyCause": "Hazard",
+          "checkNext": "Shutdown immediately",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Steps recorded",
+        "Readings per step",
+        "Manual limits respected"
+      ],
+      "commonFailures": [
+        "Full load first",
+        "Repeated trips"
+      ],
+      "remediation": "Practise, then retry: Repeat steps after setting correction.",
+      "evidenceRecord": "Commissioning log"
+    },
+    {
+      "id": "c4",
+      "title": "Settings record",
+      "howToMeasure": "Before/after battery/output/charge settings vs manuals.",
+      "expected": "Settings match paired equipment.",
+      "branches": [
+        {
+          "ifYouRead": "Old battery setting copied",
+          "likelyCause": "Mismatch harm",
+          "checkNext": "Correct supervised",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Charge current over battery manual",
+          "likelyCause": "Combined-unit risk",
+          "checkNext": "Manual limit set",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Settings undocumented",
+          "likelyCause": "Future triage blind",
+          "checkNext": "Complete record",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Manual cited per setting",
+        "Before/after recorded",
+        "Practitioner approval noted"
+      ],
+      "commonFailures": [
+        "Defaults assumed correct",
+        "Random changes"
+      ],
+      "remediation": "Practise, then retry: Settings audit drill.",
+      "evidenceRecord": "Settings sheet filed on the record sheet"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Bigger inverter, same DC chain",
+      "whyItMatters": "Sag/heat/trips/runtime failure",
+      "doInstead": "Audit weakest link"
+    },
+    {
+      "mistake": "Watts-only sizing",
+      "whyItMatters": "VA/surge trips",
+      "doInstead": "Compare W/VA/surge duration"
+    },
+    {
+      "mistake": "Live cable swap",
+      "whyItMatters": "DC/AC accident",
+      "doInstead": "Isolate, label, polarity proof"
+    },
+    {
+      "mistake": "Defaults/settings copied",
+      "whyItMatters": "Battery/load mismatch",
+      "doInstead": "Manual settings record"
+    },
+    {
+      "mistake": "Upgrade promised longer runtime",
+      "whyItMatters": "Battery Wh unchanged",
+      "doInstead": "Energy runtime handover"
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: size to load and DC supply, not ambition",
+    "intro": "A bigger inverter invites bigger loads, draws bigger DC current and can outrun battery/cable/protection. Sizing is a chain decision.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "Continuous load sets minimum, surge sets startability",
+        "concept": "Sum simultaneous running W and VA; compare with continuous ratings. Largest motor start plus other loads compares with manual surge rating/duration.",
+        "example": "Practice inventory (labelled): simultaneous 700 W, pf-labelled total 875 VA, motor surge note from load manual; candidate ratings compared on both.",
+        "misconception": "Wrong idea: largest single load sizes inverter. Simultaneous plus surge decides.",
+        "paysOffAt": "Pays off at step s2 sizing and c1.",
+        "checkQuestions": [
+          {
+            "question": "Loads never simultaneous. Sizing basis?",
+            "answer": "Agreed simultaneous scenario, recorded.",
+            "explanation": "Customer behaviour assumption labelled."
+          },
+          {
+            "question": "Surge rating without duration. Enough?",
+            "answer": "No; manual duration matters.",
+            "explanation": "Brief surge may not start motor."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "DC current grows with inverter size used",
+        "concept": "DC current approx AC W/(efficiency x DC V). Upgrade used at higher load needs battery Ah, cable, protection and charging to match.",
+        "example": "Traced practice sum: 1,000 W AC, labelled efficiency 0.85, 24 V: DC about 1,000/(0.85x24)=49 A.",
+        "misconception": "Wrong idea: inverter swap alone upgrades system. DC chain limits output.",
+        "paysOffAt": "Pays off at step s3 DC chain audit and c2.",
+        "checkQuestions": [
+          {
+            "question": "1,000 W at 12 V eff 0.85: DC A?",
+            "answer": "About 98 A.",
+            "explanation": "1000/(0.85x12)=98 A. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Battery/cable unchanged, load doubled. Risk?",
+            "answer": "Sag, heat, trips, shortened runtime.",
+            "explanation": "Chain must upgrade together or load limited."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Cable drop and protection are manual/datasheet decisions",
+        "concept": "High DC current makes small resistance large drop/heat. Cable size, length, lugs, fuse/breaker rating/position follow inverter manual and cable datasheet; no universal table is invented here.",
+        "example": "Traced practice drop: 49 A through labelled practice loop resistance 0.01 ohm drops 0.49 V and heats path with I2R = about 24 W.",
+        "misconception": "Wrong idea: existing cable fits any inverter. Current decides drop/heat.",
+        "paysOffAt": "Pays off at step s4 and checkpoint c2.",
+        "checkQuestions": [
+          {
+            "question": "Drop 0.49 V at 49 A: path heat?",
+            "answer": "About 24 W.",
+            "explanation": "P=VxI=0.49x49. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Fuse rating source?",
+            "answer": "Inverter manual/cable rating.",
+            "explanation": "Never availability/habit. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Settings match battery and load behaviour",
+        "concept": "Battery type, low-voltage cut-off, charging if combined unit, output settings per manuals. Copied old settings may harm new bank/inverter pairing.",
+        "example": "Practice settings audit plants wrong battery-type setting; learner catches before commissioning.",
+        "misconception": "Wrong idea: factory defaults are correct. Defaults are starting points.",
+        "paysOffAt": "Pays off at step s9 settings and c4.",
+        "checkQuestions": [
+          {
+            "question": "Combined inverter-charger settings include what?",
+            "answer": "Charge voltage/current per battery manual.",
+            "explanation": "Charging duties follow battery."
+          },
+          {
+            "question": "Record settings why?",
+            "answer": "Future triage needs baseline.",
+            "explanation": "Undocumented changes confuse faults."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Replacement sequence prevents DC/AC accidents",
+        "concept": "Isolate AC loads and DC supply per manual, label cables, prove polarity before reconnect, protection fitted, first energise no-load then load steps.",
+        "example": "Practice sequence cards: isolate, label, remove, inspect, mount, DC polarity, protection, settings, no-load, load steps.",
+        "misconception": "Wrong idea: swap cables one-by-one live to save time. Stored energy/AC risk forbids it.",
+        "paysOffAt": "Pays off at steps s5-s10.",
+        "checkQuestions": [
+          {
+            "question": "First energise with full load?",
+            "answer": "No; no-load then steps.",
+            "explanation": "Faults found small. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Polarity proof when?",
+            "answer": "Before DC reconnection energising.",
+            "explanation": "Reversal destroys electronics. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Upgrade changes customer behaviour",
+        "concept": "More available AC invites more load, faster battery depletion and charging shortfall. Handover states agreed load list, runtime energy reality and what upgrade does not fix.",
+        "example": "Practice energy sum: labelled usable 1,200 Wh at 800 W AC through eff 0.85 gives about 1,200x0.85/800=1.28 h idealised runtime, labelled practice assumptions.",
+        "misconception": "Wrong idea: bigger inverter means longer runtime. Battery Wh decides runtime.",
+        "paysOffAt": "Pays off at step s12 handover.",
+        "checkQuestions": [
+          {
+            "question": "Usable 2,400 Wh, load 600 W, eff 0.85 ideal runtime?",
+            "answer": "About 3.4 h.",
+            "explanation": "2400x0.85/600=3.4 h, assumptions labelled."
+          },
+          {
+            "question": "Upgrade without battery/charging upgrade fixes runtime?",
+            "answer": "No.",
+            "explanation": "Energy chain unchanged. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Trace load W/VA/surge totals",
+      "Compute DC current at battery voltage",
+      "Explain oversizing risks",
+      "State replacement/commissioning gates"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Size three load inventories",
+    "task": "Paper-size resistive, motor-start and oversized-load cases with DC audits.",
+    "successLooksLike": "Each decision names weakest link and margin."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Load/surge sizing",
+      "why": "Simultaneous scenario recorded; W/VA/surge compared; Margin stated",
+      "artefact": "Sizing sheet filed on the record sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: DC chain/protection audit",
+      "why": "Current traced with efficiency label; Protection manual-sourced; Weakest link named",
+      "artefact": "DC chain audit filed on the record sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Commissioning load steps",
+      "why": "Steps recorded; Readings per step; Manual limits respected",
+      "artefact": "Commissioning log",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Settings record",
+      "why": "Manual cited per setting; Before/after recorded; Practitioner approval noted",
+      "artefact": "Settings sheet filed on the record sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Replace or upgrade an inverter without overselling' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: Upgrade size approved by practitioner from load/DC evidence; learner does not sell size.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Load/surge sizing",
+      "Checkpoint proved: DC chain/protection audit",
+      "Checkpoint proved: Commissioning load steps",
+      "Checkpoint proved: Settings record",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "confirmItems": [
+      "DC protection/cable teaching never invents ratings",
+      "Surge duration wording matches manuals",
+      "Runtime sum assumptions labelled",
+      "Grid/backfeed boundary unmistakable"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Continuous rating",
+      "plainMeaning": "Sustained W/VA limit per manual",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Surge duration",
+      "plainMeaning": "How long surge rating may be used",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "DC chain",
+      "plainMeaning": "Battery, cable, protection, charging as one limit",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Weakest link",
+      "plainMeaning": "Component limiting whole system",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "No-load energise",
+      "plainMeaning": "First start without AC load",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Load step",
+      "plainMeaning": "Controlled commissioning load increase",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Runtime",
+      "plainMeaning": "Usable Wh converted through efficiency/load",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Combined inverter-charger",
+      "plainMeaning": "Unit with AC output and battery charging duties",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Margin",
+      "plainMeaning": "Capability above agreed load, stated openly",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Backfeed",
+      "plainMeaning": "Energising grid/circuit from wrong source",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Low-voltage cut-off",
+      "plainMeaning": "Setting stopping inverter output to protect battery per manual",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Agreed load list",
+      "plainMeaning": "Inventoried simultaneous loads customer accepts",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "inverter-rig",
+      "title": "Size inverter and DC chain together",
+      "caption": "Existing inverter-rig diagram fits replacement chain; ratings from manuals.",
+      "altText": "Inverter replacement chain diagram."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Paper sizing/DC audits offline; replacement needs rig/manuals/supervision.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ],
+  "sizingGuide": {
+    "title": "Inverter replacement sizing",
+    "method": [
+      "Simultaneous W and VA totals; surge/duration for motor starts",
+      "DC A approx AC W/(efficiency x DC V), efficiency manual/labelled",
+      "Cable drop = DC A x loop resistance from datasheet; heat = drop x A",
+      "Protection/settings from manuals; usable Wh runtime traced",
+      "Margin and weakest link stated"
+    ],
+    "workedExample": [
+      "1,000 W/(0.85x24)=about 49 A DC practice",
+      "0.01 ohm labelled path: 0.49 V drop, about 24 W heat",
+      "Runtime Wh x eff / load W, assumptions labelled"
+    ],
+    "selectionRules": [
+      "Candidate meets W/VA/surge agreed load",
+      "DC chain supports current or load limited/redesigned",
+      "No grid/backfeed work",
+      "Commission stepwise, never full load first"
+    ]
+  }
+}

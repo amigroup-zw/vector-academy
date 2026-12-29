@@ -1,0 +1,966 @@
+{
+  "id": "job-29-fault-find-motor-wont-start-trips",
+  "version": "0.4.0",
+  "sequence": 29,
+  "stage": "Diagnose the chain",
+  "title": "Fault-find motor won't start, trips or runs on",
+  "subtitle": "Half-split supply, control logic, contactor, overload, motor and mechanical load — dead tests first, practice kit only.",
+  "pathway": "Motor Control",
+  "estimatedMinutes": 165,
+  "difficulty": "advanced",
+  "prerequisites": [
+    "job-28-start-stop-control-circuit"
+  ],
+  "scope": {
+    "inScope": [
+      "Practice motor control fault diagnosis",
+      "Dead logic/contactor/overload tests",
+      "Mechanical load/jam inspection supervised",
+      "Supervisor operation proof after fix"
+    ],
+    "outOfScope": [
+      "Industrial/three-phase machinery repair",
+      "Live fault-finding by learners",
+      "Safety-rated control design",
+      "Motor internal repair/rewind"
+    ],
+    "limits": [
+      "Low-voltage practice kit only; internal/industrial faults escalate.",
+      "Run-on/welded faults treated hazardous: isolate/escalate."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Shared rig planted faults; paper fault cases for no-kit learners with reading/truth tables.",
+  "customerSituation": "Practice motor system faults: won't start, trips, chatters, runs only held, or runs on. Diagnose by chain evidence under supervisor, fix dead within practice diagram, prove sequence. No industrial/three-phase machinery work.",
+  "finishedResult": "Fault log locates link among supply/control/contactor/overload/motor/load, fix/escalation proved by dead gate and supervisor operation sequence. Claim: ready for supervised practice only; not industrial competence.",
+  "story": {
+    "continuity": "Jobs 26-28 built motor/contactor/logic chain; Job 29 breaks it deliberately and teaches diagnosis. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Motor Control job applies that discipline to its own practice kit, not to her home.",
+    "customerGoal": "Restore correct start/seal/stop/protection behaviour by evidence, not parts swapping.",
+    "handoverGoal": "Show symptom, half-split tests, condemned link and proof sequence."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 50,
+      "note": "Theory gate for Fault-find motor won't start, trips or runs on: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 25,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 58,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 20,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 12,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before I touch anything, let me confirm the goal: Restore correct start/seal/stop/protection behaviour by evidence, not parts swapping.",
+      "This is supervised practice work with a clear boundary: Low-voltage practice kit only; internal/industrial faults escalate. I will stop and explain if a safety gate fails."
+    ],
+    "faultFound": [
+      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
+      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+    ],
+    "handover": [
+      "Show symptom, half-split tests, condemned link and proof sequence.",
+      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+    ],
+    "escalate": [
+      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
+      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Symptom class/conditions",
+      "example": "Load/timing/indications/settings",
+      "why": "Diagnosis start"
+    },
+    {
+      "field": "Chain/test order",
+      "example": "Midpoint dead tests planned",
+      "why": "Method proof"
+    },
+    {
+      "field": "Control truth readings",
+      "example": "Series/parallel/coil segments",
+      "why": "Logic evidence"
+    },
+    {
+      "field": "Contactor/overload states",
+      "example": "Rest contacts, FLA/dial",
+      "why": "Device evidence"
+    },
+    {
+      "field": "Current/mechanical evidence",
+      "example": "Load/jam/duration/current",
+      "why": "Trip cause"
+    },
+    {
+      "field": "Fix/full-sequence proof",
+      "example": "Before/after same conditions",
+      "why": "Repair proof"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Diagrams/manuals/nameplate/FLA record",
+      "Check out and inspect: Multimeter continuity",
+      "Check out and inspect: Clamp meter if supervisor procedure allows",
+      "Check out and inspect: Insulated tools/labels",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Diagrams/manuals/nameplate/FLA record",
+      "Clean, inspect and return: Multimeter continuity",
+      "Clean, inspect and return: Clamp meter if supervisor procedure allows",
+      "Clean, inspect and return: Insulated tools/labels",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Symptom to midpoint test",
+    "intro": "Classify first, dead half-split second, repair condemned link third, full sequence proof last.",
+    "rows": [
+      {
+        "condition": "No click/no start",
+        "decision": "Control series/start/coil dead split",
+        "evidence": "Logic record"
+      },
+      {
+        "condition": "Click/no run",
+        "decision": "Main/overload/motor/load split",
+        "evidence": "Contact record"
+      },
+      {
+        "condition": "Trip sustained",
+        "decision": "FLA/dial/current/duration/load analysis",
+        "evidence": "Trip log recorded on the sheet"
+      },
+      {
+        "condition": "Held-only",
+        "decision": "Seal aux branch dead test",
+        "evidence": "Truth table"
+      },
+      {
+        "condition": "Chatter/run-on",
+        "decision": "Isolate; coil stability/welded/bypass diagnosis",
+        "evidence": "Hazard log recorded on the sheet"
+      },
+      {
+        "condition": "Internal/industrial fault",
+        "decision": "Escalate with fault log",
+        "evidence": "Decision record"
+      }
+    ],
+    "workedExample": [
+      "Practice symptom runs only while start held.",
+      "Series permission and start branch prove dead.",
+      "Seal aux branch continuity absent: fault segment located.",
+      "Repair dead, truth table and full sequence proof."
+    ],
+    "yourTurn": {
+      "question": "FLA labelled 4 A, dial 4 A, sustained current 6 A, overload trips. Setting or true overload?",
+      "answer": "True overload: 6 A is 150% of 4 A FLA; find load/jam cause, never uprate dial to cure."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "Won't start, no contactor click",
+      "symptom": "Start press, silence, motor still.",
+      "safetyFirst": "Supervisor isolate; dead control tests.",
+      "testOrder": [
+        "Stop/overload series continuity",
+        "Start branch continuity",
+        "Coil path/rating",
+        "Control supply evidence supervisor"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Series open",
+          "evidence": "Stop/overload segment absent"
+        },
+        {
+          "cause": "Start contact fault",
+          "evidence": "Branch no closure"
+        },
+        {
+          "cause": "Coil/control supply fault",
+          "evidence": "Path/rating evidence"
+        }
+      ],
+      "fix": "Correct dead control link supervised/escalate device.",
+      "proveFixed": "Start/seal/stop sequence proved.",
+      "escalateIf": "Escalate coil/contactor internal fault."
+    },
+    {
+      "id": "f2",
+      "title": "Clicks/trips, motor hums or overload trips",
+      "symptom": "Contactor pulls, motor strains/trips.",
+      "safetyFirst": "Stop repeated starts; heat/jam risk.",
+      "testOrder": [
+        "Record current/duration/dial/FLA",
+        "Mechanical jam/load inspection isolated",
+        "Main path/contact evidence",
+        "Supply/motor label comparison"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Jam/overload",
+          "evidence": "High current, load evidence"
+        },
+        {
+          "cause": "Setting below FLA",
+          "evidence": "Dial/current mismatch"
+        },
+        {
+          "cause": "Motor/main fault",
+          "evidence": "External load/control proved"
+        }
+      ],
+      "fix": "Clear load/setting cause supervised; escalate motor/contactor.",
+      "proveFixed": "Run at/below FLA, sequence proved.",
+      "escalateIf": "Escalate internal/mechanical damage."
+    },
+    {
+      "id": "f3",
+      "title": "Runs only held, chatters, or runs on",
+      "symptom": "Logic/stability/stop priority failure.",
+      "safetyFirst": "Run-on/chatter supervisor isolates immediately.",
+      "testOrder": [
+        "Classify held/chatter/run-on",
+        "Seal branch dead continuity",
+        "Stop/overload series proof",
+        "Aux/main welded rest states"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Seal open",
+          "evidence": "Held-only signature"
+        },
+        {
+          "cause": "Coil supply/control intermittent",
+          "evidence": "Chatter evidence"
+        },
+        {
+          "cause": "Welded/bypass",
+          "evidence": "Run-on/rest continuity"
+        }
+      ],
+      "fix": "Correct wiring dead or withdraw/escalate welded device.",
+      "proveFixed": "Seal/stop/fresh-start/no-restart proved.",
+      "escalateIf": "Escalate welded/safety-control fault."
+    },
+    {
+      "id": "f4",
+      "title": "Fault only appears hot or after running",
+      "symptom": "Cold dead tests pass, trip/chatter/failure after sustained practice run.",
+      "safetyFirst": "Stop run, cool per manual, record time/current/heat evidence.",
+      "testOrder": [
+        "Log duration/current/load to fault",
+        "Inspect vents/load/terminations after isolation/cooling",
+        "Compare FLA/dial/duty",
+        "Repeat dead tests hot only if manual/supervisor allows safe state"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Thermal overload/duty",
+          "evidence": "Time/current/heat trend"
+        },
+        {
+          "cause": "Loose termination heating",
+          "evidence": "Local heat/sag evidence"
+        },
+        {
+          "cause": "Device/motor degradation",
+          "evidence": "Repeat hot failure pattern"
+        }
+      ],
+      "fix": "Correct load/cooling/termination cause supervised or escalate device/motor.",
+      "proveFixed": "Sustained run within FLA/duty or honest escalation.",
+      "escalateIf": "Escalate internal thermal faults."
+    }
+  ],
+  "outcomeSummary": [
+    "Classify won't-start/trip/chatter/run-on symptoms",
+    "Half-split control vs main vs motor/load",
+    "Use FLA/setting/current evidence",
+    "Prove fix by full sequence"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Write test order before touching",
+    "Dead-test logic/contactor states",
+    "Separate overload cause from device fault",
+    "Escalate welded/internal faults"
+  ],
+  "tools": [
+    {
+      "name": "Diagrams/manuals/nameplate/FLA record",
+      "purpose": "Expected logic/ratings",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Diagrams/manuals/nameplate/FLA record is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Multimeter continuity",
+      "purpose": "Dead half-split tests",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Multimeter continuity is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Clamp meter if supervisor procedure allows",
+      "purpose": "Running current vs FLA",
+      "alternatives": [
+        "Record unmeasured if unclear"
+      ],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Clamp meter if supervisor procedure allows is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Insulated tools/labels",
+      "purpose": "Dead repair/identification",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Insulated tools/labels is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Fault log",
+      "purpose": "Symptom/test/evidence/conclusion",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Fault log is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Practice motor control rig",
+      "specification": "Planted reversible faults, guard fitted",
+      "alternatives": [],
+      "notes": "Paper cases if no rig",
+      "ifMissing": "Stop the hands-on part if Practice motor control rig is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Approved replacement control parts supervised",
+      "specification": "Manual-compatible only",
+      "alternatives": [],
+      "notes": "No speculative swapping",
+      "ifMissing": "Stop the hands-on part if Approved replacement control parts supervised is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Theory gate: chain/logic/overload fault families explained",
+      "Diagrams/manuals/FLA/setting records in hand",
+      "Learner dead tests; supervisor energises/isolates",
+      "Run-on/welded hazard procedure agreed"
+    ],
+    "stopRules": [
+      "Stop run-on/chatter/heat/smell: supervisor isolate",
+      "Stop learner live probing/energisation",
+      "Stop bypass stop/overload/seal logic",
+      "Stop industrial/internal machinery faults: escalate"
+    ],
+    "ppe": [
+      "Eye protection",
+      "No loose clothing/jewellery; insulated tools"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Record symptom class exactly",
+      "action": "Won't start/trip/chatter/held-only/run-on, load, timing, indications, settings.",
+      "detail": "Supervisor observation history; no learner live reproduction.",
+      "expected": "Symptom log complete.",
+      "ifNot": "Run-on/chatter supervisor isolates first.",
+      "hazard": true,
+      "stopRule": "Stop/supervisor isolate immediately for run-on, chatter, heat or smell."
+    },
+    {
+      "id": "s2",
+      "title": "Draw chain and expected logic",
+      "action": "Supply-control-contactor-overload-motor-load; ladder equation, FLA/setting.",
+      "detail": "Predict dead readings.",
+      "expected": "Chain/test order written.",
+      "ifNot": "Missing diagram/manual stops diagnosis/escalate.",
+      "hazard": false
+    },
+    {
+      "id": "s3",
+      "title": "Classify and choose midpoint test",
+      "action": "Symptom to first split test safest/cheapest dead.",
+      "detail": "No parts swap before condemned link.",
+      "expected": "Test order approved.",
+      "ifNot": "Bypass/live test proposals rejected.",
+      "hazard": false,
+      "checkpointId": "c1"
+    },
+    {
+      "id": "s4",
+      "title": "Prove dead/isolate for learner tests",
+      "action": "Supervisor isolation/prove procedure for practice rig; learners dead test only.",
+      "detail": "Guard/mechanical state safe.",
+      "expected": "Dead test gate recorded.",
+      "ifNot": "Doubtful state stops touching.",
+      "hazard": true,
+      "stopRule": "Stop touching if rig isolation/dead state doubtful."
+    },
+    {
+      "id": "s5",
+      "title": "Half-split control logic dead",
+      "action": "Stop/overload series, start/seal branches, coil path segment continuity.",
+      "detail": "Expected vs actual truth table.",
+      "expected": "Control link proved/condemned.",
+      "ifNot": "Continue segment split dead; no parts swap without condemned segment.",
+      "hazard": false,
+      "checkpointId": "c2"
+    },
+    {
+      "id": "s6",
+      "title": "Half-split contactor/main/overload dead",
+      "action": "Main/aux rest states, overload setting/control, main path continuity predictions.",
+      "detail": "Welded indication stops energisation.",
+      "expected": "Contactor/protection link proved/condemned.",
+      "ifNot": "Escalate welded/device fault; do not energise to confirm.",
+      "hazard": true,
+      "checkpointId": "c3",
+      "stopRule": "Stop energisation/escalate if main/aux welded or bypass evidence found."
+    },
+    {
+      "id": "s7",
+      "title": "Inspect motor/load mechanically",
+      "action": "Guard, jam, load, vents, mounting, cable condition isolated/manual method.",
+      "detail": "No reaching into rotating parts.",
+      "expected": "Mechanical link proved/condemned.",
+      "ifNot": "Internal/mechanical damage escalates.",
+      "hazard": false
+    },
+    {
+      "id": "s8",
+      "title": "Analyse trip/current/setting evidence",
+      "action": "FLA, dial, current/duration/load/trip timing compared.",
+      "detail": "Reset only deliberate after cause/cooling manual.",
+      "expected": "Trip verdict recorded.",
+      "ifNot": "State uncertainty and next manual test; do not reset repeatedly.",
+      "hazard": false,
+      "checkpointId": "c4"
+    },
+    {
+      "id": "s9",
+      "title": "Decide fix/escalate condemned link",
+      "action": "Evidence, board/practice-scope repair or internal/industrial escalation.",
+      "detail": "One change at a time.",
+      "expected": "Decision log signed.",
+      "ifNot": "Uncertain fault states next test/escalation.",
+      "hazard": false
+    },
+    {
+      "id": "s10",
+      "title": "Repair dead within diagram/manual",
+      "action": "Correct wiring/setting/load obstruction/part supervised; no bypass/design change.",
+      "detail": "Repeat affected dead tests.",
+      "expected": "Repair record complete.",
+      "ifNot": "New doubt stops/re-gates.",
+      "hazard": true,
+      "stopRule": "Stop repair if terminal identity, rating or mechanical safety becomes doubtful."
+    },
+    {
+      "id": "s11",
+      "title": "Supervisor full-sequence proof",
+      "action": "Start/seal/stop/fresh start, current vs FLA, no chatter/run-on/heat.",
+      "detail": "Same load conditions as fault where safe.",
+      "expected": "Before/after proof recorded.",
+      "ifNot": "Any sequence failure reopens diagnosis/isolation.",
+      "hazard": true,
+      "stopRule": "Stop proof immediately for run-on, chatter, heat, smell or over-FLA sustained current."
+    },
+    {
+      "id": "s12",
+      "title": "Hand over fault log/limits",
+      "action": "Symptom/tests/link/fix/proof, practice-only/not-industrial teach-back.",
+      "detail": "Assessor checks evidence order.",
+      "expected": "Handover complete.",
+      "ifNot": "Correct parts-swapping/industrial belief.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Symptom classification/test order",
+      "howToMeasure": "Symptom class to first midpoint dead test.",
+      "expected": "Test splits chain, safest first.",
+      "branches": [
+        {
+          "ifYouRead": "Motor swapped first",
+          "likelyCause": "Guesswork",
+          "checkNext": "Restart chain log",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Run-on treated casually",
+          "likelyCause": "Hazard missed",
+          "checkNext": "Isolate/escalate procedure",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Trip reset before data",
+          "likelyCause": "Evidence lost",
+          "checkNext": "Record current/time/setting",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Class named",
+        "Midpoint test chosen",
+        "No bypass/live learner test"
+      ],
+      "commonFailures": [
+        "Random testing",
+        "Repeated starts"
+      ],
+      "remediation": "Practise, then retry: Symptom card drills.",
+      "evidenceRecord": "Fault log/order filed on the record sheet"
+    },
+    {
+      "id": "c2",
+      "title": "Control logic half-split",
+      "howToMeasure": "Series/parallel/coil segment continuity vs ladder equation.",
+      "expected": "Open/wrong contact segment located.",
+      "branches": [
+        {
+          "ifYouRead": "Seal branch open",
+          "likelyCause": "Held-only fault",
+          "checkNext": "Aux branch repair dead",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Stop/overload open",
+          "likelyCause": "Series permission fault",
+          "checkNext": "Segment/device diagnosis",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Start bypassed",
+          "likelyCause": "Run-on risk",
+          "checkNext": "Isolate/correct dead",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Truth table expected/actual",
+        "Segment named",
+        "Dead only"
+      ],
+      "commonFailures": [
+        "Voltage guessing",
+        "Bypass jumper tests"
+      ],
+      "remediation": "Practise, then retry: Logic reading sets.",
+      "evidenceRecord": "Control test record"
+    },
+    {
+      "id": "c3",
+      "title": "Contactor/main/overload split",
+      "howToMeasure": "Rest contact states, setting, main path predictions.",
+      "expected": "Welded/open/setting fault distinguished.",
+      "branches": [
+        {
+          "ifYouRead": "Main closed at rest",
+          "likelyCause": "Welded/bypass",
+          "checkNext": "No energisation/escalate",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Coil clicks main open",
+          "likelyCause": "Contactor/main fault",
+          "checkNext": "Escalate/replace supervised",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Dial mismatch FLA",
+          "likelyCause": "Setting fault",
+          "checkNext": "Manual correction",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Rest states recorded",
+        "FLA/dial compared",
+        "Gate decision"
+      ],
+      "commonFailures": [
+        "Click equals supply",
+        "Manual push-in"
+      ],
+      "remediation": "Practise, then retry: Contact-state cases.",
+      "evidenceRecord": "Main/protection record"
+    },
+    {
+      "id": "c4",
+      "title": "Trip/current/mechanical evidence",
+      "howToMeasure": "FLA/dial/current/duration/load/jam combined.",
+      "expected": "True overload/setting/short/mechanical distinguished.",
+      "branches": [
+        {
+          "ifYouRead": "Jam with high current",
+          "likelyCause": "Mechanical overload",
+          "checkNext": "Clear cause, never uprate",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Dial below load current",
+          "likelyCause": "Nuisance setting",
+          "checkNext": "Manual setting correction",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Instant severe trip",
+          "likelyCause": "Short fault family",
+          "checkNext": "Isolate/dead escalate",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Three numbers compared",
+        "Load inspected",
+        "Reset deliberate"
+      ],
+      "commonFailures": [
+        "Reset cycles",
+        "Bigger dial cure"
+      ],
+      "remediation": "Practise, then retry: Trip log drills.",
+      "evidenceRecord": "Trip verdict record"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Parts swapping first",
+      "whyItMatters": "Expensive guess, fault remains",
+      "doInstead": "Half-split condemned link"
+    },
+    {
+      "mistake": "Repeated starts/resets",
+      "whyItMatters": "Heat accumulation/damage",
+      "doInstead": "Record, cool, diagnose"
+    },
+    {
+      "mistake": "Uprating overload for jam",
+      "whyItMatters": "Motor protection removed",
+      "doInstead": "Clear mechanical cause"
+    },
+    {
+      "mistake": "Click equals main supply",
+      "whyItMatters": "Main contacts separate link",
+      "doInstead": "Dead state/supervisor proof"
+    },
+    {
+      "mistake": "Run-on treated as minor",
+      "whyItMatters": "Stop priority lost hazard",
+      "doInstead": "Isolate/escalate welded/bypass"
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: six links from supply to load",
+    "intro": "Supply, control logic, contactor, overload, motor and mechanical load each produce overlapping symptoms. Midpoint dead tests split chain.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "Symptom class directs first split",
+        "concept": "Won't start: control/coil/supply/main path. Trips: overload/load/current/setting. Chatter: coil supply/control stability. Run-on: welded/bypass. Held-only: seal-in branch.",
+        "example": "Practice symptom cards sorted to first midpoint test before rig work.",
+        "misconception": "Wrong idea: every fault starts at motor. Symptom class locates likely links.",
+        "paysOffAt": "Pays off at step s3 classification and c1.",
+        "checkQuestions": [
+          {
+            "question": "Runs only held first test?",
+            "answer": "Seal-in aux branch dead continuity.",
+            "explanation": "Logic branch signature. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Run-on first action?",
+            "answer": "Supervisor isolate; welded/bypass diagnosis dead.",
+            "explanation": "Hazard before curiosity. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Control path continuity is logic equation",
+        "concept": "Coil path requires stop NC, overload NC, start-or-aux, coil and return. Dead segment continuity against ladder diagram finds open/wrong contact.",
+        "example": "Practice reading set: series permission good, start branch good, aux branch open — held-only fault located.",
+        "misconception": "Wrong idea: voltage presence guessing replaces logic continuity. Dead equation tests are precise.",
+        "paysOffAt": "Pays off at checkpoint c2 control half-split.",
+        "checkQuestions": [
+          {
+            "question": "Series path open at overload. Causes?",
+            "answer": "Tripped overload, wiring/terminal fault.",
+            "explanation": "Manual state plus segment test."
+          },
+          {
+            "question": "Start branch good, seal branch open symptom?",
+            "answer": "Runs only while held.",
+            "explanation": "Parallel branch split. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Main path and contactor state separate",
+        "concept": "Coil pull-in does not prove main contacts conduct; main continuity at rest suggests welded/bypass. Dead contact states plus supervisor operation/current split contactor from motor/load.",
+        "example": "Practice case: coil clicks, motor silent, main path open dead prediction — contactor/main segment condemned/escalated.",
+        "misconception": "Wrong idea: click equals motor supply proved. Main contacts are separate link.",
+        "paysOffAt": "Pays off at checkpoint c3 main/contactor split.",
+        "checkQuestions": [
+          {
+            "question": "Click, no motor run. Links?",
+            "answer": "Main contacts/path, overload sensing, motor/load.",
+            "explanation": "Control proved, main suspect. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Main continuity coil off. Meaning?",
+            "answer": "Welded/bypass hazard; no energisation.",
+            "explanation": "Escalate device. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Trip diagnosis needs current, time and setting",
+        "concept": "Overload trip after sustained over-FLA differs from instant protection operation/short and nuisance setting below FLA. Record current/load/duration/dial before reset.",
+        "example": "Practice logs compared: FLA 4 A labelled, dial 4 A, current 6 A sustained — true overload; dial 2 A current 3.5 A — setting fault.",
+        "misconception": "Wrong idea: reset and retry is diagnosis. Trip data is evidence.",
+        "paysOffAt": "Pays off at checkpoint c4 trip evidence.",
+        "checkQuestions": [
+          {
+            "question": "Current below FLA, dial below current trips. Cause?",
+            "answer": "Setting too low/manual correction.",
+            "explanation": "Compare three numbers. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Instant trip fault signs. Family?",
+            "answer": "Short/severe fault; isolate/escalate dead checks.",
+            "explanation": "Not overload reset cycle. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Mechanical load can imitate electrical fault",
+        "concept": "Jam, misalignment, excessive load or blocked cooling raises current, prevents start, trips overload. Guarded inspection/manual mechanical checks precede electrical condemnation.",
+        "example": "Practice jam case: hum/no start, current high in supervisor record, shaft/load inspection dead finds obstruction.",
+        "misconception": "Wrong idea: bigger overload setting cures jam. It removes motor protection.",
+        "paysOffAt": "Pays off at step s7 mechanical inspection.",
+        "checkQuestions": [
+          {
+            "question": "Hum/no turn first action?",
+            "answer": "Stop power; jam/control diagnosis.",
+            "explanation": "Stall heating rapid. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Overload trips, load jammed. Setting change?",
+            "answer": "Never uprate; clear load cause.",
+            "explanation": "Protection reporting truth. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Prove fix by full sequence",
+        "concept": "Start, seal, stop, fresh start, overload state, current vs FLA and no chatter/run-on prove repair. One successful start is insufficient.",
+        "example": "Before/after log same load/conditions compared.",
+        "misconception": "Wrong idea: motor runs once equals fixed. Logic/protection sequence proves.",
+        "paysOffAt": "Pays off at step s11 proof.",
+        "checkQuestions": [
+          {
+            "question": "Starts but will not stop after fix. Pass?",
+            "answer": "Fail hazardous; isolate/escalate.",
+            "explanation": "Stop priority essential. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Proof conditions same why?",
+            "answer": "Load/current comparison valid.",
+            "explanation": "Changed load hides fault. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Name six chain links and symptom classes",
+      "Choose first dead test per symptom",
+      "Explain trip vs no-start vs run-on evidence",
+      "State welded/internal escalation"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Fault case set",
+    "task": "Diagnose six paper cases across symptom classes.",
+    "successLooksLike": "First test and condemned link evidence correct."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Symptom classification/test order",
+      "why": "Class named; Midpoint test chosen; No bypass/live learner test",
+      "artefact": "Fault log/order filed on the record sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: Control logic half-split",
+      "why": "Truth table expected/actual; Segment named; Dead only",
+      "artefact": "Control test record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Contactor/main/overload split",
+      "why": "Rest states recorded; FLA/dial compared; Gate decision",
+      "artefact": "Main/protection record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Trip/current/mechanical evidence",
+      "why": "Three numbers compared; Load inspected; Reset deliberate",
+      "artefact": "Trip verdict record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Fault-find motor won't start, trips or runs on' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: Low-voltage practice kit only; internal/industrial faults escalate.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Symptom classification/test order",
+      "Checkpoint proved: Control logic half-split",
+      "Checkpoint proved: Contactor/main/overload split",
+      "Checkpoint proved: Trip/current/mechanical evidence",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "confirmItems": [
+      "Planted faults safe/reversible",
+      "Run-on/chatter isolation procedure clear",
+      "Trip/current evidence assessable",
+      "Not-industrial wording absolute"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Chain link",
+      "plainMeaning": "Supply/control/contactor/overload/motor/load stage",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Midpoint test",
+      "plainMeaning": "Test splitting suspect links",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Held-only fault",
+      "plainMeaning": "Seal-in branch failure signature",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Chatter",
+      "plainMeaning": "Rapid contactor cycling",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Run-on",
+      "plainMeaning": "Continued running after stop",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "True overload",
+      "plainMeaning": "Sustained current above FLA causing trip",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Nuisance trip",
+      "plainMeaning": "Trip from setting below legitimate current",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Jam",
+      "plainMeaning": "Mechanical obstruction preventing rotation",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Condemned link",
+      "plainMeaning": "Stage proved faulty by evidence",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Full-sequence proof",
+      "plainMeaning": "Start/seal/stop/fresh-start/current proof",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Thermal fault",
+      "plainMeaning": "Failure appearing as temperature rises",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Duty cycle",
+      "plainMeaning": "Run/start/cool pattern manual allows",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "fault-half-split",
+      "title": "Split supply-to-load chain",
+      "caption": "Existing half-split diagram fits motor control diagnosis; ladder/manual governs paths.",
+      "altText": "Half-split motor chain diagram."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Paper fault cases offline; rig diagnosis dead/supervisor operation.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ],
+  "sizingGuide": {
+    "title": "Trip evidence numbers",
+    "method": [
+      "Compare FLA, overload dial, measured/recorded current",
+      "Duration/timing separates overload from severe fault",
+      "Load/jam inspection before setting change",
+      "Control logic equation dead tests",
+      "Full sequence proof same load"
+    ],
+    "workedExample": [
+      "FLA/dial labelled 4 A, sustained 6 A: true overload",
+      "Dial 2 A, current 3.5 A below FLA: setting fault example",
+      "Held-only: seal branch segment located"
+    ],
+    "selectionRules": [
+      "Never uprate overload to cure jam/trip",
+      "Welded/run-on escalate",
+      "One change, repeat gate",
+      "Practice-only claim"
+    ]
+  }
+}

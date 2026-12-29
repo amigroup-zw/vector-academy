@@ -3,9 +3,11 @@ import { invalidJobPacks, jobPack, jobPackGraphIssues, jobPacks, nextJobPack, qu
 import { JobPackSchema } from "../schemas/jobPack";
 
 describe("job packs", () => {
-  it("publishes the nine job packs with none quarantined", () => {
+  it("publishes every job pack with none quarantined", () => {
     expect(invalidJobPacks).toEqual([]);
-    expect(jobPacks.map((pack) => pack.id)).toEqual([
+    // The original Solar Installer packs keep their ids and order;
+    // later courses are derived, not hardcoded here.
+    expect(jobPacks.slice(0, 9).map((pack) => pack.id)).toEqual([
       "job-01-multimeter-battery-checks",
       "job-02-dc-lighting",
       "job-03-panel-controller-battery-rig",
@@ -16,10 +18,31 @@ describe("job packs", () => {
       "job-08-service-visit",
       "job-09-capstone-full-job",
     ]);
+    expect(new Set(jobPacks.map((pack) => pack.id)).size).toBe(jobPacks.length);
+  });
+
+  it("final catalogue: sequences 1..30 across five pathways", () => {
+    expect(jobPacks.map((pack) => pack.sequence)).toEqual(
+      Array.from({ length: 30 }, (_, i) => i + 1),
+    );
+    const ranges = new Map<string, number[]>();
+    for (const pack of jobPacks) {
+      ranges.set(pack.pathway, [...(ranges.get(pack.pathway) ?? []), pack.sequence]);
+    }
+    expect([...ranges.entries()]).toEqual([
+      ["Solar Installer and Fault-Finder", [1, 2, 3, 4, 5, 6, 7, 8, 9]],
+      ["Solar Water Pumping", [10, 11, 12, 13, 14, 15]],
+      ["Battery + Inverter Service", [16, 17, 18, 19, 20]],
+      ["House Wiring Basics", [21, 22, 23, 24, 25]],
+      ["Motor Control", [26, 27, 28, 29, 30]],
+    ]);
   });
 
   it("keeps the packs in pathway sequence with earlier packs as prerequisites", () => {
-    expect(jobPacks.map((pack) => pack.sequence)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    // Contiguous sequences from 1, whatever the catalogue size.
+    expect(jobPacks.map((pack) => pack.sequence)).toEqual(
+      jobPacks.map((_, i) => i + 1),
+    );
     expect(jobPacks[0]?.prerequisites).toEqual([]);
     expect(jobPacks[1]?.prerequisites).toContain(jobPacks[0]?.id);
     expect(jobPacks[2]?.prerequisites).toContain(jobPacks[0]?.id);
@@ -40,7 +63,12 @@ describe("job packs", () => {
     expect(nextJobPack(jobPacks[0]!.id)?.id).toBe(jobPacks[1]?.id);
     expect(nextJobPack(jobPacks[2]!.id)?.id).toBe(jobPacks[3]?.id);
     expect(nextJobPack(jobPacks[5]!.id)?.id).toBe(jobPacks[6]?.id);
-    expect(nextJobPack(jobPacks[8]!.id)).toBeNull();
+    // Next-in-sequence crosses course boundaries in the register
+    // (the view decides whether to offer it); only the last pack ends.
+    for (const pack of jobPacks.slice(0, -1)) {
+      expect(nextJobPack(pack.id)?.sequence, pack.id).toBe(pack.sequence + 1);
+    }
+    expect(nextJobPack(jobPacks[jobPacks.length - 1]!.id)).toBeNull();
   });
 
   it("gives every pack a safety gate, stop rules and protective equipment", () => {
@@ -239,9 +267,24 @@ describe("material regressions from re-review", () => {
     // the cascade, not published with prerequisites silently dropped.
     packs[0]!.sequence = 2;
     const { kept, quarantined } = quarantineGraphInvalid(packs);
-    expect(kept).toEqual([]);
-    expect(quarantined.map((q) => q.pack.id).sort()).toEqual(
-      jobPacks.map((p) => p.id).sort(),
+    // Everything that depends (transitively) on the quarantined pair
+    // is quarantined; independent course entry points survive. Derive
+    // the expectation from the prerequisite graph, not a pack count.
+    const tainted = new Set([packs[0]!.id, packs[1]!.id]);
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const pack of packs) {
+        if (!tainted.has(pack.id) && pack.prerequisites.some((id) => tainted.has(id))) {
+          tainted.add(pack.id);
+          grew = true;
+        }
+      }
+    }
+    // The whole Solar Installer chain depends on Jobs 1-2.
+    for (const pack of jobPacks.slice(0, 9)) expect(tainted.has(pack.id)).toBe(true);
+    expect(quarantined.map((q) => q.pack.id).sort()).toEqual([...tainted].sort());
+    expect(kept.map((p) => p.id).sort()).toEqual(
+      packs.filter((p) => !tainted.has(p.id)).map((p) => p.id).sort(),
     );
   });
 });

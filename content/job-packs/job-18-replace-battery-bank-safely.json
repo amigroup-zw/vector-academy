@@ -1,0 +1,973 @@
+{
+  "id": "job-18-replace-battery-bank-safely",
+  "version": "0.4.0",
+  "sequence": 18,
+  "stage": "Replace with evidence",
+  "title": "Replace a battery bank safely",
+  "subtitle": "Series/parallel traced, polarity and torque from manuals, old bank handled honestly — practice rig replacement.",
+  "pathway": "Battery + Inverter Service",
+  "estimatedMinutes": 180,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "job-17-inverter-fault-triage"
+  ],
+  "scope": {
+    "inScope": [
+      "Practice bank removal/replacement under supervision",
+      "Series/parallel voltage/Ah tracing",
+      "Polarity, protection, terminal torque per manual",
+      "Controller/inverter settings update and commissioning"
+    ],
+    "outOfScope": [
+      "Choosing chemistry/brand for a customer",
+      "Disposal/recycling decisions beyond labelling for approved route",
+      "Opening batteries/BMS",
+      "Unsupervised customer replacement"
+    ],
+    "limits": [
+      "Replacement type/capacity approved by practitioner/manual compatibility, not learner guess.",
+      "Torque/settings values only from actual manuals."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Shared practice bank; no-kit learners trace configurations and sequence cards on paper first.",
+  "customerSituation": "Job 16 evidence condemns the practice battery bank and a practitioner has approved replacement type. You replace it on the rig: configuration traced, isolation, polarity, protection, settings and commissioning readings. No customer bank unsupervised.",
+  "finishedResult": "New practice bank installed in traced configuration, polarity/protection/settings proved, charge/load commissioning readings recorded, old bank labelled for approved disposal/return route. Claim: ready for supervised practice only.",
+  "story": {
+    "continuity": "Jobs 16-17 supplied replacement evidence; Job 18 executes replacement without creating a new fault. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Battery + Inverter Service job applies that discipline to its own practice kit, not to her home.",
+    "customerGoal": "Correct voltage/capacity bank, safely connected, charging and loading within manual limits.",
+    "handoverGoal": "Show configuration sum, polarity proof, settings and first readings; explain old-bank route."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 54,
+      "note": "Theory gate for Replace a battery bank safely: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 27,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 63,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 22,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 14,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before I touch anything, let me confirm the goal: Correct voltage/capacity bank, safely connected, charging and loading within manual limits.",
+      "This is supervised practice work with a clear boundary: Replacement type/capacity approved by practitioner/manual compatibility, not learner guess. I will stop and explain if a safety gate fails."
+    ],
+    "faultFound": [
+      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
+      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+    ],
+    "handover": [
+      "Show configuration sum, polarity proof, settings and first readings; explain old-bank route.",
+      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+    ],
+    "escalate": [
+      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
+      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Approval/compatibility",
+      "example": "Evidence and practitioner decision",
+      "why": "Replacement justification"
+    },
+    {
+      "field": "Configuration drawing/sums",
+      "example": "V/Ah/Wh traced vs labels",
+      "why": "Build proof"
+    },
+    {
+      "field": "Isolation/cable map",
+      "example": "Manual order, labels",
+      "why": "Safe sequence"
+    },
+    {
+      "field": "Polarity/voltage proof",
+      "example": "Meter sign/value before loads",
+      "why": "Electronics protection"
+    },
+    {
+      "field": "Protection/settings",
+      "example": "Before/after manual values",
+      "why": "New-bank matching"
+    },
+    {
+      "field": "Commissioning/old-bank label",
+      "example": "Readings plus approved route",
+      "why": "Handover evidence"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Insulated spanners/tools per manual",
+      "Check out and inspect: Multimeter",
+      "Check out and inspect: Torque tool if manual specifies",
+      "Check out and inspect: Cable/terminal inspection light",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Insulated spanners/tools per manual",
+      "Clean, inspect and return: Multimeter",
+      "Clean, inspect and return: Torque tool if manual specifies",
+      "Clean, inspect and return: Cable/terminal inspection light",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Replacement gates",
+    "intro": "Approval, configuration, isolation, polarity, protection, settings, commissioning — in that order.",
+    "rows": [
+      {
+        "condition": "Compatibility undocumented",
+        "decision": "Stop replacement",
+        "evidence": "Approval/label record"
+      },
+      {
+        "condition": "Configuration sum disagrees labels",
+        "decision": "Redraw/recheck before cables",
+        "evidence": "Configuration sheet"
+      },
+      {
+        "condition": "Old bank hazardous",
+        "decision": "Manual handling/escalation route",
+        "evidence": "Inspection record"
+      },
+      {
+        "condition": "Polarity/voltage wrong",
+        "decision": "No load reconnection",
+        "evidence": "Meter proof"
+      },
+      {
+        "condition": "Settings unknown",
+        "decision": "No commissioning",
+        "evidence": "Manual settings sheet"
+      },
+      {
+        "condition": "Commissioning abnormal",
+        "decision": "Triage, do not hand over",
+        "evidence": "Readings log"
+      }
+    ],
+    "workedExample": [
+      "Practice two labelled 12 V 100 Ah units.",
+      "Series: 24 V 100 Ah = 2,400 Wh.",
+      "Parallel: 12 V 200 Ah = 2,400 Wh.",
+      "Meter proof must match drawn configuration before loads."
+    ],
+    "yourTurn": {
+      "question": "Practice: three labelled 12 V 80 Ah in series. V/Ah/Wh?",
+      "answer": "36 V, 80 Ah, 2,880 Wh."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "Bank voltage wrong after install",
+      "symptom": "Meter voltage does not match traced configuration.",
+      "safetyFirst": "Do not reconnect loads; isolate and inspect dead.",
+      "testOrder": [
+        "Compare drawing vs actual interconnects",
+        "Individual unit labels/voltages if manual allows",
+        "Polarity sign check",
+        "Protection/settings state"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Missing series link",
+          "evidence": "Voltage low by one unit"
+        },
+        {
+          "cause": "Extra series unit",
+          "evidence": "Voltage high"
+        },
+        {
+          "cause": "Reversed unit",
+          "evidence": "Voltage low/sign confusion, hazard"
+        }
+      ],
+      "fix": "Correct configuration dead under supervision; re-prove polarity/voltage.",
+      "proveFixed": "Expected voltage/sign before loads.",
+      "escalateIf": "Escalate damaged/mixed units or heat."
+    },
+    {
+      "id": "f2",
+      "title": "Sparking/heat at terminal on reconnect",
+      "symptom": "Spark, hot terminal or smell during commissioning.",
+      "safetyFirst": "Shut down/isolate; do not keep tightening live.",
+      "testOrder": [
+        "Record load/current at event",
+        "Inspect terminal/cable dead",
+        "Check torque/preparation per manual",
+        "Check polarity/protection"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Loose/corroded termination",
+          "evidence": "Local heat/sag"
+        },
+        {
+          "cause": "Reversed polarity",
+          "evidence": "Protection/electronics distress"
+        },
+        {
+          "cause": "Overload/short",
+          "evidence": "Current excessive, protection operates"
+        }
+      ],
+      "fix": "Remake termination isolated or escalate electronics damage.",
+      "proveFixed": "Cool terminals under controlled load.",
+      "escalateIf": "Escalate burn damage/internal fault."
+    },
+    {
+      "id": "f3",
+      "title": "New bank cuts out early",
+      "symptom": "Runtime still poor after replacement.",
+      "safetyFirst": "Do not condemn new bank before settings/energy checks.",
+      "testOrder": [
+        "Settings vs new manual",
+        "Charge source/energy balance",
+        "Loaded volts/current/Ah",
+        "Load inventory change"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Wrong settings",
+          "evidence": "Cut-off/charge mismatch"
+        },
+        {
+          "cause": "Energy balance negative",
+          "evidence": "Load exceeds charging"
+        },
+        {
+          "cause": "Connection sag",
+          "evidence": "Lug vs post split"
+        }
+      ],
+      "fix": "Correct settings/cause supervised; retest Job 16 method.",
+      "proveFixed": "Runtime/Ah behaviour explained.",
+      "escalateIf": "Escalate defective new bank via supplier/practitioner route."
+    },
+    {
+      "id": "f4",
+      "title": "New bank voltage correct but charging will not complete",
+      "symptom": "Commissioning charge stalls, alarms or settings reject new bank.",
+      "safetyFirst": "Stop forcing charge; manual settings/limits govern.",
+      "testOrder": [
+        "Compare controller/inverter settings with new battery manual",
+        "Check polarity/protection/terminal heat evidence",
+        "Record charge volts/current trend supervised",
+        "Verify bank configuration/capacity setting"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Wrong chemistry/capacity setting",
+          "evidence": "Settings sheet mismatch"
+        },
+        {
+          "cause": "Connection resistance",
+          "evidence": "Sag/heat at terminals"
+        },
+        {
+          "cause": "Defective/incompatible bank",
+          "evidence": "External links proved"
+        }
+      ],
+      "fix": "Correct settings/connection supervised or escalate supplier/practitioner.",
+      "proveFixed": "Charge behaviour within manual or honest escalation.",
+      "escalateIf": "Escalate defective/hazardous bank."
+    }
+  ],
+  "outcomeSummary": [
+    "Trace series vs parallel V/Ah/Wh",
+    "Isolate and replace without shorting terminals",
+    "Prove polarity before reconnecting loads",
+    "Update settings and commission readings"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Draw bank configuration before touching cables",
+    "Sequence removal/installation safely",
+    "Measure bank voltage/polarity dead-check style",
+    "Label old bank for approved route"
+  ],
+  "tools": [
+    {
+      "name": "Insulated spanners/tools per manual",
+      "purpose": "Terminal work without shorting",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Insulated spanners/tools per manual is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Multimeter",
+      "purpose": "Bank voltage/polarity proof",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Multimeter is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Torque tool if manual specifies",
+      "purpose": "Terminal torque to manual value",
+      "alternatives": [
+        "Supervisor tool; hand-tight guessing not accepted if manual specifies torque"
+      ],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Torque tool if manual specifies is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Cable/terminal inspection light",
+      "purpose": "Corrosion/damage check",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Cable/terminal inspection light is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Labels/marker",
+      "purpose": "Old/new bank and cable identification",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Labels/marker is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Approved practice replacement bank",
+      "specification": "Chemistry/V/Ah compatibility documented",
+      "alternatives": [],
+      "notes": "Mismatch stops replacement",
+      "ifMissing": "Stop the hands-on part if Approved practice replacement bank is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Protection/fuse per manual",
+      "specification": "Rating/position confirmed",
+      "alternatives": [],
+      "notes": "Missing protection stops energising",
+      "ifMissing": "Stop the hands-on part if Protection/fuse per manual is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Terminal covers/insulation per manual",
+      "specification": "Short protection after install",
+      "alternatives": [],
+      "notes": "Uncovered terminals flagged",
+      "ifMissing": "Stop the hands-on part if Terminal covers/insulation per manual is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Replacement evidence and practitioner approval recorded",
+      "Theory gate: series/parallel and short-circuit energy explained",
+      "Manuals for battery/controller/inverter in hand",
+      "Isolation sequence and old-bank route agreed"
+    ],
+    "stopRules": [
+      "Stop for swelling/leak/heat/damage on old or new bank",
+      "Stop if configuration/chemistry compatibility unclear",
+      "Stop for sparking, reversed polarity or missing protection",
+      "Stop if torque/settings manual values unavailable where required"
+    ],
+    "ppe": [
+      "Eye protection and gloves per manual",
+      "No jewellery/watches; insulated tools near terminals"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Confirm approval and replacement identity",
+      "action": "Evidence, practitioner approval, new bank labels/manual compatibility.",
+      "detail": "No approval/compatibility means no replacement.",
+      "expected": "Approved identity recorded.",
+      "ifNot": "Mismatch stops job.",
+      "hazard": true,
+      "stopRule": "Stop if replacement chemistry/configuration compatibility is not documented."
+    },
+    {
+      "id": "s2",
+      "title": "Draw configuration and trace V/Ah/Wh",
+      "action": "Series/parallel drawing, cable labels, expected bank voltage.",
+      "detail": "Partner checks sum against labels.",
+      "expected": "Traced configuration sheet.",
+      "ifNot": "Sum/label disagreement resolved before touching cables.",
+      "hazard": false,
+      "checkpointId": "c1"
+    },
+    {
+      "id": "s3",
+      "title": "Isolate system in manual order",
+      "action": "Loads/inverter/controller isolated per manuals; prove safe state.",
+      "detail": "Charging source controlled per procedure.",
+      "expected": "Isolated rig recorded.",
+      "ifNot": "Unclear isolation stops terminal work.",
+      "hazard": true,
+      "stopRule": "Stop if system cannot be isolated per manual procedure."
+    },
+    {
+      "id": "s4",
+      "title": "Label and photograph/sketch cables",
+      "action": "Each cable end labelled; polarity marks visible.",
+      "detail": "Paper sketch counts without camera.",
+      "expected": "Cable map complete.",
+      "ifNot": "Unlabelled cable is traced dead before removal.",
+      "hazard": false
+    },
+    {
+      "id": "s5",
+      "title": "Remove old bank safely",
+      "action": "One terminal at a time, insulated tools, covers on exposed terminals, manual lifting/handling.",
+      "detail": "No jewellery; eye protection/gloves.",
+      "expected": "Old bank removed and labelled.",
+      "ifNot": "Heat/swelling/leak stops handling and escalates.",
+      "hazard": true,
+      "checkpointId": "c2",
+      "stopRule": "Stop handling for swelling, leakage, heat or damage; follow manual emergency route."
+    },
+    {
+      "id": "s6",
+      "title": "Inspect tray/cables/protection",
+      "action": "Corrosion, damage, cable size/condition, fuse holder, ventilation.",
+      "detail": "Replace damaged practice parts supervised.",
+      "expected": "Installation area fit.",
+      "ifNot": "Damaged cable/protection stops install.",
+      "hazard": false
+    },
+    {
+      "id": "s7",
+      "title": "Install new units in drawn configuration",
+      "action": "Position, interconnects, terminal preparation per manual.",
+      "detail": "Matched units only; labels visible.",
+      "expected": "Bank built as drawn.",
+      "ifNot": "Configuration drift stops and redraws.",
+      "hazard": false
+    },
+    {
+      "id": "s8",
+      "title": "Torque/terminate per manual",
+      "action": "Terminal tightness/torque exactly manual method; covers fitted.",
+      "detail": "Tug/inspection after termination.",
+      "expected": "Terminations proved and covered.",
+      "ifNot": "Missing required torque value stops energising.",
+      "hazard": true,
+      "stopRule": "Stop if manual-required torque/tool is unavailable; do not guess tightness for high-current terminals."
+    },
+    {
+      "id": "s9",
+      "title": "Prove bank voltage and polarity",
+      "action": "Meter at main terminals before load reconnection; compare traced voltage.",
+      "detail": "+ lead on marked positive must read positive.",
+      "expected": "Polarity/voltage proved recorded.",
+      "ifNot": "Reversal/wrong voltage: isolate, correct configuration.",
+      "hazard": true,
+      "checkpointId": "c3",
+      "stopRule": "Stop load reconnection for reversed polarity or unexpected bank voltage."
+    },
+    {
+      "id": "s10",
+      "title": "Reconnect protection/settings",
+      "action": "Fuse/protection per manual; controller/inverter settings updated/recorded.",
+      "detail": "One system at a time per manual order.",
+      "expected": "Protection/settings sheet complete.",
+      "ifNot": "Unknown setting stops commissioning.",
+      "hazard": false,
+      "checkpointId": "c4"
+    },
+    {
+      "id": "s11",
+      "title": "Commission charge/load stepwise",
+      "action": "Controlled charge observation and load step; volts/current/heat/alarm log.",
+      "detail": "Stop at manual limits/abnormal signs.",
+      "expected": "Commissioning readings within manual.",
+      "ifNot": "Heat/alarm/collapse shuts down for triage.",
+      "hazard": false
+    },
+    {
+      "id": "s12",
+      "title": "Label old bank and hand over",
+      "action": "Old bank approved-route label; customer care/settings/limits teach-back.",
+      "detail": "No disposal guess.",
+      "expected": "Handover and route label complete.",
+      "ifNot": "Correct disposal/mixing misconceptions.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Configuration trace",
+      "howToMeasure": "Drawing plus V/Ah/Wh sums vs labels.",
+      "expected": "Expected bank voltage/capacity traced.",
+      "branches": [
+        {
+          "ifYouRead": "Series Ah doubled in sum",
+          "likelyCause": "Configuration error",
+          "checkNext": "Redo series/parallel rules",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Labels mismatch drawing",
+          "likelyCause": "Wrong/mixed units",
+          "checkNext": "Stop, compatibility decision",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Wh magically increases",
+          "likelyCause": "Arithmetic/configuration error",
+          "checkNext": "Recompute V x Ah",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Drawing matches labels",
+        "V/Ah/Wh traced",
+        "Partner checked"
+      ],
+      "commonFailures": [
+        "Voltage-only compatibility",
+        "Colour-only polarity"
+      ],
+      "remediation": "Practise, then retry: Configuration card drills.",
+      "evidenceRecord": "Configuration sheet"
+    },
+    {
+      "id": "c2",
+      "title": "Safe removal/installation sequence",
+      "howToMeasure": "Observed isolation, labelling, one-terminal discipline, covers/PPE.",
+      "expected": "No short risk behaviour; old bank labelled.",
+      "branches": [
+        {
+          "ifYouRead": "Exposed terminals uncovered",
+          "likelyCause": "Short risk",
+          "checkNext": "Cover immediately, re-brief",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Cables unlabelled",
+          "likelyCause": "Reconnection error risk",
+          "checkNext": "Label/trace dead",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Damaged bank handled casually",
+          "likelyCause": "Hazard",
+          "checkNext": "Stop, manual route",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Isolation proved",
+        "Labels complete",
+        "PPE/tool discipline"
+      ],
+      "commonFailures": [
+        "Jewellery near terminals",
+        "Both terminals loose together"
+      ],
+      "remediation": "Practise, then retry: Sequence-card rehearsal, then rig.",
+      "evidenceRecord": "Sequence observation record"
+    },
+    {
+      "id": "c3",
+      "title": "Voltage/polarity proof",
+      "howToMeasure": "Meter main terminals before loads; compare traced voltage.",
+      "expected": "Correct sign and expected voltage range per manual/state.",
+      "branches": [
+        {
+          "ifYouRead": "Negative reading",
+          "likelyCause": "Reversed polarity/configuration",
+          "checkNext": "Isolate, correct, re-prove",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Voltage half expected",
+          "likelyCause": "Series link missing/wrong config",
+          "checkNext": "Dead inspection vs drawing",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Voltage far above expected",
+          "likelyCause": "Wrong series count",
+          "checkNext": "Stop, redraw configuration",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Meter proof recorded",
+        "Expected vs actual compared",
+        "Loads reconnected only after pass"
+      ],
+      "commonFailures": [
+        "Trusting cable colours",
+        "Connecting loads to test"
+      ],
+      "remediation": "Practise, then retry: Polarity drill on practice bank.",
+      "evidenceRecord": "Polarity/voltage record"
+    },
+    {
+      "id": "c4",
+      "title": "Settings/commissioning",
+      "howToMeasure": "Settings before/after vs manuals; controlled charge/load readings.",
+      "expected": "Settings match new bank; behaviour within manual.",
+      "branches": [
+        {
+          "ifYouRead": "Old chemistry setting remains",
+          "likelyCause": "Charging harm risk",
+          "checkNext": "Correct supervised per manual",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Terminal heat on load",
+          "likelyCause": "Connection resistance",
+          "checkNext": "Shutdown, remake isolated",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Alarm on commissioning",
+          "likelyCause": "Settings/wiring/internal fault",
+          "checkNext": "Triage Jobs 16-17 logic",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Settings recorded",
+        "Load step controlled",
+        "Heat/alarm checked"
+      ],
+      "commonFailures": [
+        "Full load immediately",
+        "Settings by habit"
+      ],
+      "remediation": "Practise, then retry: Settings audit drill.",
+      "evidenceRecord": "Settings/commissioning log"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Series doubles Ah too",
+      "whyItMatters": "Energy invented",
+      "doInstead": "Series V adds, Ah stays"
+    },
+    {
+      "mistake": "Mixing unmatched units",
+      "whyItMatters": "Imbalance/BMS/charging faults",
+      "doInstead": "Compatibility documented first"
+    },
+    {
+      "mistake": "Colour polarity proof",
+      "whyItMatters": "Rebuild errors destroy electronics",
+      "doInstead": "Meter proof before loads"
+    },
+    {
+      "mistake": "Old settings left",
+      "whyItMatters": "New bank harmed/misread",
+      "doInstead": "Update/record per manuals"
+    },
+    {
+      "mistake": "Old bank in general waste guess",
+      "whyItMatters": "Hazardous route needed",
+      "doInstead": "Label for approved route"
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: configuration, stored energy and polarity",
+    "intro": "Batteries store large short-circuit energy at low voltage. Configuration decides voltage/capacity; sequence and polarity decide safety.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "Series adds voltage, parallel adds amp-hours",
+        "concept": "Series: voltages add, Ah stays that of one unit (matched units). Parallel: voltage stays, Ah adds. Energy Wh = V x Ah either way for same units.",
+        "example": "Traced practice sum: two labelled 12 V 100 Ah units series = 24 V 100 Ah = 2,400 Wh. Parallel = 12 V 200 Ah = 2,400 Wh.",
+        "misconception": "Wrong idea: series doubles both V and Ah. Energy would magically double.",
+        "paysOffAt": "Pays off at step s2 configuration drawing and c1.",
+        "checkQuestions": [
+          {
+            "question": "Four labelled 12 V 50 Ah in series?",
+            "answer": "48 V 50 Ah, 2,400 Wh.",
+            "explanation": "Voltage adds; Ah unchanged. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Two 24 V 100 Ah parallel?",
+            "answer": "24 V 200 Ah, 4,800 Wh.",
+            "explanation": "Ah adds; voltage unchanged. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Matched units and compatibility matter",
+        "concept": "Mixing chemistry, age, capacity or state can unbalance bank and confuse charging/BMS. Replacement follows practitioner/manual compatibility; labels are compared before installation.",
+        "example": "Practice drill: one practice unit label differs in Ah/chemistry; learner stops replacement and escalates.",
+        "misconception": "Wrong idea: same voltage means compatible. Chemistry/Ah/age/BMS matter.",
+        "paysOffAt": "Pays off at gate and step s3 label audit.",
+        "checkQuestions": [
+          {
+            "question": "New unit voltage matches, chemistry differs. Install?",
+            "answer": "Stop; compatibility decision needed.",
+            "explanation": "Voltage alone is not compatibility."
+          },
+          {
+            "question": "Why label old bank?",
+            "answer": "Approved return/disposal and fault history.",
+            "explanation": "Old batteries are hazardous waste route, not rubbish guess."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Short-circuit energy burns and welds",
+        "concept": "Low voltage does not mean low danger: battery fault current can melt tools, burn hands and ignite materials. Insulated tools, terminal covers, one terminal at a time and no jewellery are controls.",
+        "example": "Practice sequence cards order isolation, cable labelling, terminal covering and tool discipline before rig work.",
+        "misconception": "Wrong idea: 12/24 V cannot hurt you. Short-circuit burns are the danger.",
+        "paysOffAt": "Pays off at steps s5-s8 replacement sequence.",
+        "checkQuestions": [
+          {
+            "question": "Spanner across terminals risk?",
+            "answer": "Massive short, burns/molten metal.",
+            "explanation": "Insulated tools, covers, sequence."
+          },
+          {
+            "question": "Why one terminal at a time?",
+            "answer": "Limits short paths and confusion.",
+            "explanation": "Controlled sequence prevents accidents."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Polarity and protection before loads",
+        "concept": "Bank polarity is meter-proved at main terminals before controller/inverter reconnection. Fuse/protection rating/position per manual; reversed polarity can destroy electronics instantly.",
+        "example": "Practice proof: meter reads labelled bank voltage with + lead on marked positive before load cables reconnect.",
+        "misconception": "Wrong idea: cable colours prove polarity after bank rebuild. Meter proves.",
+        "paysOffAt": "Pays off at step s9 and checkpoint c3.",
+        "checkQuestions": [
+          {
+            "question": "Meter reads negative on marked positive. Action?",
+            "answer": "Stop; configuration/polarity fault, do not connect loads.",
+            "explanation": "Negative reading is reversal evidence."
+          },
+          {
+            "question": "Fuse missing after replacement. Energise?",
+            "answer": "No; manual protection first.",
+            "explanation": "Protection is gate, not accessory."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Settings must follow the new bank",
+        "concept": "Controller charge settings, inverter low-voltage cut-off and battery type/Ah settings are updated per manuals for new chemistry/capacity, recorded before/after.",
+        "example": "Practice settings sheet compares old vs new manual values; unchanged wrong setting is planted fault.",
+        "misconception": "Wrong idea: new bank, old settings automatically fit. Chemistry/capacity may differ.",
+        "paysOffAt": "Pays off at step s10 and checkpoint c4.",
+        "checkQuestions": [
+          {
+            "question": "Capacity changed, Ah setting old. Risk?",
+            "answer": "Charging/monitoring decisions wrong.",
+            "explanation": "Update per manual, record. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Who approves setting values?",
+            "answer": "Manual/practitioner, not habit.",
+            "explanation": "Settings are equipment-specific."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Commissioning proves charge and load behaviour",
+        "concept": "First charge/load readings, terminal heat check after run, voltage/current logs and alarm state prove replacement. Immediate full-load abuse is not commissioning.",
+        "example": "Practice commissioning: controlled load step, loaded volts/current, terminal inspection after shutdown.",
+        "misconception": "Wrong idea: lights on equals commissioned. Readings prove bank behaviour.",
+        "paysOffAt": "Pays off at step s11 commissioning.",
+        "checkQuestions": [
+          {
+            "question": "Terminal hot after load step. Meaning?",
+            "answer": "High-resistance connection; shut down, remake isolated.",
+            "explanation": "Heat locates resistance. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Why controlled first load?",
+            "answer": "Prove behaviour within limits stepwise.",
+            "explanation": "Faults found small, not at full load."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Trace series/parallel V, Ah and Wh",
+      "Explain short-circuit danger at battery terminals",
+      "State removal/installation sequence",
+      "Name settings that must change with new bank"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Configuration and sequence cards",
+    "task": "Trace four configurations and order replacement sequence cards without kit.",
+    "successLooksLike": "All V/Ah/Wh correct; safety gates in order."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Configuration trace",
+      "why": "Drawing matches labels; V/Ah/Wh traced; Partner checked",
+      "artefact": "Configuration sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: Safe removal/installation sequence",
+      "why": "Isolation proved; Labels complete; PPE/tool discipline",
+      "artefact": "Sequence observation record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Voltage/polarity proof",
+      "why": "Meter proof recorded; Expected vs actual compared; Loads reconnected only after pass",
+      "artefact": "Polarity/voltage record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Settings/commissioning",
+      "why": "Settings recorded; Load step controlled; Heat/alarm checked",
+      "artefact": "Settings/commissioning log",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Replace a battery bank safely' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: Replacement type/capacity approved by practitioner/manual compatibility, not learner guess.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Configuration trace",
+      "Checkpoint proved: Safe removal/installation sequence",
+      "Checkpoint proved: Voltage/polarity proof",
+      "Checkpoint proved: Settings/commissioning",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "confirmItems": [
+      "Torque/handling wording per chemistry reviewed",
+      "Old-bank route wording cannot imply disposal advice",
+      "Series/parallel sums correct",
+      "Settings update list covers controller/inverter"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Series",
+      "plainMeaning": "Units chained + to -; voltage adds",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Parallel",
+      "plainMeaning": "Units + to +, - to -; Ah adds",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Interconnect",
+      "plainMeaning": "Cable linking battery units",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Torque",
+      "plainMeaning": "Manual-specified terminal tightness",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Short circuit",
+      "plainMeaning": "Unintended low-resistance path, huge current",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Commissioning",
+      "plainMeaning": "Controlled first charge/load proof",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Compatibility",
+      "plainMeaning": "Chemistry/V/Ah/BMS suitability documented",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Terminal cover",
+      "plainMeaning": "Insulation guard against shorts",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Bank voltage",
+      "plainMeaning": "Total voltage of configured units",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Approved route",
+      "plainMeaning": "Authorised return/disposal path for old bank",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Charge acceptance",
+      "plainMeaning": "Battery taking charge current within manual behaviour",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Capacity setting",
+      "plainMeaning": "Controller/inverter Ah parameter matched to bank manual",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "series-parallel-rig",
+      "title": "Configuration decides V and Ah",
+      "caption": "Existing series-parallel diagram fits bank configuration; actual labels/manuals govern.",
+      "altText": "Series-parallel bank diagram."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Paper configuration/sequence drills offline; replacement needs rig/supervision.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ],
+  "sizingGuide": {
+    "title": "Bank configuration sizing",
+    "method": [
+      "Series: V adds, Ah = one matched unit Ah",
+      "Parallel: V stays, Ah adds",
+      "Wh = bank V x bank Ah",
+      "Expected meter voltage compared before loads",
+      "Usable Wh from manual/chemistry, not nominal alone"
+    ],
+    "workedExample": [
+      "2 x labelled 12 V 100 Ah series = 24 V 100 Ah, 2,400 Wh",
+      "Same units parallel = 12 V 200 Ah, 2,400 Wh",
+      "Polarity sign proved with meter"
+    ],
+    "selectionRules": [
+      "Matched compatible units only",
+      "Protection/settings per manuals for new bank",
+      "Torque method from manual",
+      "Old bank labelled approved route"
+    ]
+  }
+}

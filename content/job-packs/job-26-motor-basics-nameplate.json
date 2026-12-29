@@ -1,0 +1,963 @@
+{
+  "id": "job-26-motor-basics-nameplate",
+  "version": "0.4.0",
+  "sequence": 26,
+  "stage": "Read the motor first",
+  "title": "Motor basics and nameplate reading",
+  "subtitle": "Simplified low-voltage practice motor: power, current, speed and duty from its label — not three-phase competence.",
+  "pathway": "Motor Control",
+  "estimatedMinutes": 150,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "job-09-capstone-full-job"
+  ],
+  "scope": {
+    "inScope": [
+      "Low-voltage practice motor nameplate/manual reading",
+      "Power/current/speed/torque relationships",
+      "Starting current and duty concepts",
+      "Mechanical safety around rotating practice motor"
+    ],
+    "outOfScope": [
+      "Three-phase motor installation/competence",
+      "Industrial starter/panel work",
+      "Motor rewinding/internal repair",
+      "Customer machinery work"
+    ],
+    "limits": [
+      "Simplified low-voltage practice only; explicitly not three-phase competence.",
+      "Ratings/settings from actual nameplate/manual only."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Shared low-voltage practice motor/load; no-kit learners use nameplate cards and traced sums. Guards/supervisor control any running.",
+  "customerSituation": "A practice motor must be understood before control wiring. Learners read its nameplate/manual, trace power/current/speed relationships, and state limits. Simplified low-voltage practice only; no industrial or three-phase motor work authorised.",
+  "finishedResult": "Nameplate record transcribes rated voltage/current/power/speed/duty from actual label/manual, traced sums labelled, starting/overload implications stated. Claim: ready for supervised practice only; not three-phase competence.",
+  "story": {
+    "continuity": "House board taught protection/limits; motor pathway adds rotating machines, starting current and control logic on low-voltage practice kit. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Motor Control job applies that discipline to its own practice kit, not to her home.",
+    "customerGoal": "Know what the practice motor demands electrically/mechanically before connecting control gear.",
+    "handoverGoal": "Show nameplate evidence and explain FLA, power and speed without guessing."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 45,
+      "note": "Theory gate for Motor basics and nameplate reading: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 22,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 52,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 18,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 13,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before I touch anything, let me confirm the goal: Know what the practice motor demands electrically/mechanically before connecting control gear.",
+      "This is supervised practice work with a clear boundary: Simplified low-voltage practice only; explicitly not three-phase competence. I will stop and explain if a safety gate fails."
+    ],
+    "faultFound": [
+      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
+      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+    ],
+    "handover": [
+      "Show nameplate evidence and explain FLA, power and speed without guessing.",
+      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+    ],
+    "escalate": [
+      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
+      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Nameplate transcription",
+      "example": "Values/unknowns/manual source",
+      "why": "Rating contract"
+    },
+    {
+      "field": "Inspection/guard",
+      "example": "Mount/vents/cable/guard condition",
+      "why": "Run gate"
+    },
+    {
+      "field": "Power/torque sums",
+      "example": "Labelled assumptions traced",
+      "why": "Understanding proof"
+    },
+    {
+      "field": "FLA/protection implication",
+      "example": "Job 27 input circled",
+      "why": "Next-job evidence"
+    },
+    {
+      "field": "Run observation",
+      "example": "Current/load/sound/vibration or not-run",
+      "why": "Behaviour proof"
+    },
+    {
+      "field": "Limits teach-back",
+      "example": "Low-voltage/not-three-phase",
+      "why": "Scope proof"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Practice motor nameplate/manual",
+      "Check out and inspect: Calculator/notebook",
+      "Check out and inspect: Multimeter/clamp meter if supervisor procedure allows",
+      "Check out and inspect: Guard/inspection torch",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Practice motor nameplate/manual",
+      "Clean, inspect and return: Calculator/notebook",
+      "Clean, inspect and return: Multimeter/clamp meter if supervisor procedure allows",
+      "Clean, inspect and return: Guard/inspection torch",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Run, load, or stop?",
+    "intro": "Nameplate/manual/guard evidence gates every run; scope stays low-voltage practice.",
+    "rows": [
+      {
+        "condition": "Rating/duty unknown",
+        "decision": "No load/protection decision; obtain manual",
+        "evidence": "Nameplate record"
+      },
+      {
+        "condition": "Guard/damage issue",
+        "decision": "No run; repair/escalate supervised",
+        "evidence": "Inspection recorded on the sheet"
+      },
+      {
+        "condition": "Current over FLA",
+        "decision": "Stop/reduce load, investigate",
+        "evidence": "Run log recorded on the sheet"
+      },
+      {
+        "condition": "Hum/no start",
+        "decision": "Stop power, jam/control/manual checks",
+        "evidence": "Fault log recorded on the sheet"
+      },
+      {
+        "condition": "Heat/vibration/noise",
+        "decision": "Stop run, isolate, escalate cause",
+        "evidence": "Observation record"
+      },
+      {
+        "condition": "Three-phase/industrial request",
+        "decision": "Refuse/escalate qualified route",
+        "evidence": "Limits script"
+      }
+    ],
+    "workedExample": [
+      "Labelled practice DC input 24 V x 5 A = 120 W.",
+      "Efficiency labelled 0.75: shaft about 90 W, heat 30 W.",
+      "1,500 rpm = 157 rad/s; torque 90/157 = 0.57 Nm.",
+      "FLA transcribed for Job 27 overload setting."
+    ],
+    "yourTurn": {
+      "question": "Practice input 240 W, efficiency labelled 0.75. Shaft/heat?",
+      "answer": "Shaft 180 W, heat about 60 W."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "Motor hums, does not start",
+      "symptom": "Power applied in supervisor observation, shaft does not turn.",
+      "safetyFirst": "Stop power immediately; stalled current heats motor.",
+      "testOrder": [
+        "Record supply/control state",
+        "Isolate, inspect mechanical freedom per manual",
+        "Check load/jam/guard",
+        "Electrical checks dead/manual only"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Mechanical jam/load",
+          "evidence": "Shaft/load cannot turn"
+        },
+        {
+          "cause": "Supply/control fault",
+          "evidence": "Voltage/control evidence absent"
+        },
+        {
+          "cause": "Motor internal fault",
+          "evidence": "External links proved"
+        }
+      ],
+      "fix": "Clear jam/control cause supervised or escalate internal.",
+      "proveFixed": "Clean start/run within FLA or honest escalation.",
+      "escalateIf": "Escalate internal/industrial machinery faults."
+    },
+    {
+      "id": "f2",
+      "title": "Running current above FLA",
+      "symptom": "Clamp/manual reading exceeds nameplate at stated load.",
+      "safetyFirst": "Stop/reduce load supervised; heat risk.",
+      "testOrder": [
+        "Confirm meter/load condition",
+        "Mechanical load inspection",
+        "Supply voltage vs rating manual",
+        "Ventilation/duty check"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Mechanical overload",
+          "evidence": "Load beyond rating"
+        },
+        {
+          "cause": "Supply mismatch",
+          "evidence": "Voltage differs nameplate/manual"
+        },
+        {
+          "cause": "Motor fault",
+          "evidence": "Current high at light load"
+        }
+      ],
+      "fix": "Reduce load/correct supply supervised or escalate motor.",
+      "proveFixed": "Current at/below FLA for load or verdict recorded.",
+      "escalateIf": "Escalate internal/overheat signs."
+    },
+    {
+      "id": "f3",
+      "title": "Overheats/vibrates in run",
+      "symptom": "Heat, smell, vibration or abnormal noise.",
+      "safetyFirst": "Stop run, isolate, allow manual cooling, do not touch hot parts.",
+      "testOrder": [
+        "Record load/current/duration",
+        "Inspect guard/mount/vents dead",
+        "Load alignment/jam check manual",
+        "Duty/start frequency review"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Overload/duty exceeded",
+          "evidence": "Current/duration evidence"
+        },
+        {
+          "cause": "Mechanical imbalance/jam",
+          "evidence": "Vibration/noise evidence"
+        },
+        {
+          "cause": "Cooling blocked",
+          "evidence": "Vent inspection"
+        }
+      ],
+      "fix": "Correct cause supervised or withdraw motor/escalate.",
+      "proveFixed": "Cool/stable run within manual or withdrawn.",
+      "escalateIf": "Escalate internal/mechanical damage."
+    },
+    {
+      "id": "f4",
+      "title": "Motor runs but speed/load behaviour abnormal",
+      "symptom": "Speed drops heavily, noise or current rises under practice load.",
+      "safetyFirst": "Supervisor stops run; no reaching near rotating parts.",
+      "testOrder": [
+        "Record load/current/speed condition",
+        "Inspect mechanical load/jam/vents isolated",
+        "Compare supply/nameplate/manual",
+        "Duty/cooling/start frequency review"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Mechanical overload/jam",
+          "evidence": "Load/current evidence"
+        },
+        {
+          "cause": "Supply mismatch",
+          "evidence": "Voltage/rating evidence"
+        },
+        {
+          "cause": "Motor internal fault",
+          "evidence": "External links proved"
+        }
+      ],
+      "fix": "Reduce load/correct supply supervised or withdraw/escalate motor.",
+      "proveFixed": "Stable run within FLA/manual or honest escalation.",
+      "escalateIf": "Escalate internal/mechanical damage."
+    }
+  ],
+  "outcomeSummary": [
+    "Transcribe nameplate without inventing missing values",
+    "Trace electrical input vs shaft output/efficiency",
+    "Explain FLA and starting current",
+    "State rotating-machine and scope limits"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Read rated V/A/W/rpm/duty from label",
+    "Compute torque from power/speed labelled example",
+    "Predict overload/starting implications",
+    "Refuse three-phase/industrial extension"
+  ],
+  "tools": [
+    {
+      "name": "Practice motor nameplate/manual",
+      "purpose": "Rating authority",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Practice motor nameplate/manual is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Calculator/notebook",
+      "purpose": "Power/torque sums",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Calculator/notebook is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Multimeter/clamp meter if supervisor procedure allows",
+      "purpose": "Low-voltage practice readings",
+      "alternatives": [
+        "Record unmeasured if procedure/meter unclear"
+      ],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Multimeter/clamp meter if supervisor procedure allows is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Guard/inspection torch",
+      "purpose": "Mechanical condition from safe position",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Guard/inspection torch is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Labels/marker",
+      "purpose": "Nameplate record",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Labels/marker is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Low-voltage practice motor",
+      "specification": "Guarded, manual/label present",
+      "alternatives": [],
+      "notes": "Unknown rating/guard stops running",
+      "ifMissing": "Stop the hands-on part if Low-voltage practice motor is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Nameplate record sheet",
+      "specification": "Transcribed values and unknowns",
+      "alternatives": [],
+      "notes": "Paper evidence",
+      "ifMissing": "Stop the hands-on part if Nameplate record sheet is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Theory gate: FLA/power/speed/duty explained",
+      "Motor label/manual and guard inspected",
+      "Supervisor controls running; loose clothing/jewellery removed",
+      "Low-voltage practice/not-three-phase limit agreed"
+    ],
+    "stopRules": [
+      "Stop unguarded/damaged motor or unclear rating",
+      "Stop heat/smell/vibration/abnormal noise on run",
+      "Stop reaching near rotating parts",
+      "Stop three-phase/industrial work requests: escalate"
+    ],
+    "ppe": [
+      "Eye protection",
+      "No loose clothing/jewellery; hair secured near rotating kit"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Agree low-voltage practice limit",
+      "action": "State simplified practice, not three-phase/industrial authorisation.",
+      "detail": "Supervisor controls running.",
+      "expected": "Limit recorded/repeated.",
+      "ifNot": "Real machinery request escalates.",
+      "hazard": false
+    },
+    {
+      "id": "s2",
+      "title": "Transcribe nameplate/manual",
+      "action": "Voltage, FLA, power type, rpm, duty, insulation/temperature if labelled, serial/model for record.",
+      "detail": "Missing values marked unknown.",
+      "expected": "Nameplate record exact.",
+      "ifNot": "Illegible rating stops running decisions.",
+      "hazard": false,
+      "checkpointId": "c1"
+    },
+    {
+      "id": "s3",
+      "title": "Inspect motor/guard/vents dead",
+      "action": "Mounting, guard, shaft freedom only as manual/supervisor allows, cable condition.",
+      "detail": "No reaching into rotating parts; isolated.",
+      "expected": "Inspection record.",
+      "ifNot": "Unguarded/damaged stops running.",
+      "hazard": true,
+      "stopRule": "Stop running if guard missing/damaged or motor condition unsafe."
+    },
+    {
+      "id": "s4",
+      "title": "Trace input/output/efficiency",
+      "action": "Labelled practice/manual values; heat difference stated.",
+      "detail": "AC pf caveat where relevant.",
+      "expected": "Power sum traced.",
+      "ifNot": "Invented efficiency labelled practice only.",
+      "hazard": false,
+      "checkpointId": "c2"
+    },
+    {
+      "id": "s5",
+      "title": "Trace torque/speed",
+      "action": "Rpm to rad/s, torque=P/omega labelled example.",
+      "detail": "Units checked.",
+      "expected": "Torque sum recorded.",
+      "ifNot": "Power type confusion resolved from manual.",
+      "hazard": false
+    },
+    {
+      "id": "s6",
+      "title": "Identify FLA and protection implication",
+      "action": "Circle FLA as Job 27 overload input; starting/stall behaviour explained.",
+      "detail": "No setting changed yet.",
+      "expected": "FLA record ready.",
+      "ifNot": "FLA unknown stops overload setting later.",
+      "hazard": false,
+      "checkpointId": "c3"
+    },
+    {
+      "id": "s7",
+      "title": "Predict load behaviour",
+      "action": "Light/full/overload/stall current and heat direction predicted.",
+      "detail": "Manual limits noted.",
+      "expected": "Prediction sheet complete.",
+      "ifNot": "Stall test by holding shaft refused.",
+      "hazard": false
+    },
+    {
+      "id": "s8",
+      "title": "Supervisor run observation",
+      "action": "Guarded practice run, start/run current/sound/vibration observation if procedure allows.",
+      "detail": "Learners clear of rotating parts.",
+      "expected": "Run record or not-run reason.",
+      "ifNot": "Heat/smell/vibration/noise stops run.",
+      "hazard": true,
+      "checkpointId": "c4",
+      "stopRule": "Stop run immediately for heat, smell, vibration, abnormal noise or guard issue."
+    },
+    {
+      "id": "s9",
+      "title": "Compare readings with nameplate",
+      "action": "Running current vs FLA, speed/load condition stated.",
+      "detail": "Light load below FLA explained.",
+      "expected": "Comparison recorded.",
+      "ifNot": "Over-FLA running escalates load/supply check.",
+      "hazard": false
+    },
+    {
+      "id": "s10",
+      "title": "Duty/cooling handover points",
+      "action": "Run/start limits, vent clearance, reportable heat/noise/vibration.",
+      "detail": "Manual cited.",
+      "expected": "Care points recorded.",
+      "ifNot": "Unknown duty stated unknown.",
+      "hazard": false
+    },
+    {
+      "id": "s11",
+      "title": "Refusal script",
+      "action": "Three-phase/industrial/customer machinery request refused/escalated.",
+      "detail": "No competence invented.",
+      "expected": "Clear escalation.",
+      "ifNot": "Hesitation re-taught.",
+      "hazard": false
+    },
+    {
+      "id": "s12",
+      "title": "Hand over nameplate record/limits",
+      "action": "Values, sums, unknowns, not-three-phase teach-back.",
+      "detail": "Assessor checks FLA meaning.",
+      "expected": "Handover complete.",
+      "ifNot": "Correct industrial-readiness belief.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Nameplate transcription",
+      "howToMeasure": "Label/manual values exact; unknowns marked.",
+      "expected": "Rated V/FLA/power/rpm/duty recorded or unknown.",
+      "branches": [
+        {
+          "ifYouRead": "Missing value guessed",
+          "likelyCause": "Invented rating",
+          "checkNext": "Mark unknown/manual needed",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Power type assumed",
+          "likelyCause": "Input/shaft confusion",
+          "checkNext": "Manual convention recorded",
+          "stop": false
+        },
+        {
+          "ifYouRead": "FLA confused with breaker size",
+          "likelyCause": "Protection error seed",
+          "checkNext": "Circle FLA manual meaning",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Exact transcription",
+        "Unknowns honest",
+        "Manual cited"
+      ],
+      "commonFailures": [
+        "Voltage-only suitability",
+        "Guessed duty"
+      ],
+      "remediation": "Practise, then retry: Nameplate card drills.",
+      "evidenceRecord": "Nameplate record"
+    },
+    {
+      "id": "c2",
+      "title": "Power/efficiency sum",
+      "howToMeasure": "Input, efficiency labelled/manual, shaft/heat traced.",
+      "expected": "Units and caveats correct.",
+      "branches": [
+        {
+          "ifYouRead": "Efficiency over 1",
+          "likelyCause": "Impossible gain",
+          "checkNext": "Correct fraction",
+          "stop": false
+        },
+        {
+          "ifYouRead": "AC W/V current claimed exact",
+          "likelyCause": "Pf ignored",
+          "checkNext": "Use FLA/manual",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Heat ignored",
+          "likelyCause": "Losses hidden",
+          "checkNext": "Input minus shaft stated",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Traced arithmetic",
+        "Labelled assumptions",
+        "Heat stated"
+      ],
+      "commonFailures": [
+        "All input becomes work",
+        "Invented efficiency fact"
+      ],
+      "remediation": "Practise, then retry: Power sum drills.",
+      "evidenceRecord": "Power sheet filed on the record sheet"
+    },
+    {
+      "id": "c3",
+      "title": "Torque/FLA implication",
+      "howToMeasure": "Torque sum; FLA role in overload/starting explained.",
+      "expected": "Numbers traced; setting input identified.",
+      "branches": [
+        {
+          "ifYouRead": "Rpm used as rad/s",
+          "likelyCause": "Unit error",
+          "checkNext": "Convert 2pi/60",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Overload set from cable",
+          "likelyCause": "Wrong authority",
+          "checkNext": "FLA/manual governs Job 27",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Stall current ignored",
+          "likelyCause": "Heat risk missed",
+          "checkNext": "Protection implication stated",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Omega conversion",
+        "Torque units Nm",
+        "FLA circled"
+      ],
+      "commonFailures": [
+        "Speed equals strength",
+        "Breaker equals overload"
+      ],
+      "remediation": "Practise, then retry: Torque drills.",
+      "evidenceRecord": "Torque/FLA record"
+    },
+    {
+      "id": "c4",
+      "title": "Guarded run observation",
+      "howToMeasure": "Supervisor run, readings/sound/vibration vs nameplate.",
+      "expected": "Behaviour within manual or stopped/escalated.",
+      "branches": [
+        {
+          "ifYouRead": "Current over FLA",
+          "likelyCause": "Overload/supply/load fault",
+          "checkNext": "Stop, investigate supervised",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Vibration/noise",
+          "likelyCause": "Mechanical fault",
+          "checkNext": "Stop run, escalate",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Reading invented",
+          "likelyCause": "False evidence",
+          "checkNext": "Record unmeasured",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Guard/supervisor boundary",
+        "Load condition stated",
+        "Honest readings"
+      ],
+      "commonFailures": [
+        "Reaching near shaft",
+        "Holding stall"
+      ],
+      "remediation": "Practise, then retry: Observation log drill.",
+      "evidenceRecord": "Run record filed on the record sheet"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Voltage-only suitability",
+      "whyItMatters": "Current/power/duty ignored",
+      "doInstead": "Full nameplate contract"
+    },
+    {
+      "mistake": "Guessing missing ratings",
+      "whyItMatters": "Protection/load decisions false",
+      "doInstead": "Unknown/manual needed"
+    },
+    {
+      "mistake": "Holding stalled motor",
+      "whyItMatters": "Rapid overheating",
+      "doInstead": "Stop power, diagnose"
+    },
+    {
+      "mistake": "Overload from breaker size",
+      "whyItMatters": "Motor unprotected",
+      "doInstead": "FLA/manual in Job 27"
+    },
+    {
+      "mistake": "Three-phase overclaim",
+      "whyItMatters": "Practice scope exceeded",
+      "doInstead": "Low-voltage supervised only"
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: nameplate is the motor's contract",
+    "intro": "Voltage, full-load current, shaft power, speed and duty define what supply/control/protection must handle. Missing values stay unknown.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "Nameplate values are rated conditions",
+        "concept": "Rated voltage/current/power/speed apply together at stated duty/conditions per manual. Running beyond them overheats or shortens life; one value alone does not describe motor.",
+        "example": "Practice nameplate card (labelled): values transcribed exactly; missing duty marked unknown, not guessed.",
+        "misconception": "Wrong idea: voltage match alone means suitable. Current/power/speed/duty also bind.",
+        "paysOffAt": "Pays off at step s2 transcription and c1.",
+        "checkQuestions": [
+          {
+            "question": "Label current missing. Guess from watts?",
+            "answer": "No; manual/manufacturer data or unknown.",
+            "explanation": "Efficiency/pf/duty affect current."
+          },
+          {
+            "question": "Rated power means input or shaft?",
+            "answer": "Manual/nameplate convention for that motor; record which.",
+            "explanation": "Do not assume. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Electrical input exceeds shaft output",
+        "concept": "Efficiency = shaft output / electrical input. Input watts = V x A only for DC/simple labelled case; AC motor current needs manual/pf data. Heat is the difference.",
+        "example": "Traced labelled practice DC example: input 24 V x 5 A = 120 W; labelled efficiency 0.75 gives shaft about 90 W, heat about 30 W.",
+        "misconception": "Wrong idea: input watts all become work. Losses heat motor.",
+        "paysOffAt": "Pays off at step s4 power sum and c2.",
+        "checkQuestions": [
+          {
+            "question": "Input 200 W eff 0.8 shaft?",
+            "answer": "160 W.",
+            "explanation": "200x0.8=160. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "AC current from W/V alone reliable?",
+            "answer": "No; pf/efficiency/manual data needed.",
+            "explanation": "Nameplate FLA governs. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Torque, speed and power are linked",
+        "concept": "Shaft power P = torque x angular speed. Angular speed rad/s = rpm x 2pi/60. Same power at lower speed means higher torque.",
+        "example": "Traced practice sum: 90 W at labelled 1,500 rpm; omega=157 rad/s; torque=90/157=about 0.57 Nm.",
+        "misconception": "Wrong idea: rpm alone is strength. Torque at speed is power.",
+        "paysOffAt": "Pays off at step s5 torque sum.",
+        "checkQuestions": [
+          {
+            "question": "Power doubles, speed same: torque?",
+            "answer": "Doubles.",
+            "explanation": "P proportional torque at fixed omega."
+          },
+          {
+            "question": "1,500 rpm to rad/s approx?",
+            "answer": "157 rad/s.",
+            "explanation": "1500x2pi/60. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Full-load amps set protection/control thinking",
+        "concept": "FLA is rated current at full load per nameplate. Overload setting in Job 27 starts from FLA/manual instruction, never cable size or guess. Light-load current is lower; stalled current far higher.",
+        "example": "Practice label FLA transcribed and circled as Job 27 input; no setting made yet.",
+        "misconception": "Wrong idea: overload dial set to supply breaker size. Motor FLA/manual governs.",
+        "paysOffAt": "Pays off at Job 27 and checkpoint c3.",
+        "checkQuestions": [
+          {
+            "question": "Motor lightly loaded current vs FLA?",
+            "answer": "Below FLA normally.",
+            "explanation": "FLA is full-load rating. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Stalled motor current?",
+            "answer": "High, heating rapidly; protection must act.",
+            "explanation": "Never hold stalled motor powered."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Starting current and mechanical load interact",
+        "concept": "Motor draws extra current accelerating load; heavy/high-inertia load prolongs start and heating. Control/protection/supply must handle manual starting behaviour.",
+        "example": "Supervisor practice run records start vs running current if meter/procedure allows, or records unmeasured honestly.",
+        "misconception": "Wrong idea: running amps size everything. Starting is severe interval.",
+        "paysOffAt": "Pays off at step s8 supervised run observation.",
+        "checkQuestions": [
+          {
+            "question": "Start takes long, current high. Risk?",
+            "answer": "Overheating/trip/supply sag.",
+            "explanation": "Load/inertia/manual limits. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Repeated starts risk?",
+            "answer": "Heat accumulation beyond duty.",
+            "explanation": "Duty/manual start limits. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Duty and cooling limit work",
+        "concept": "Duty rating/manual states how long/how often motor may run/start and cooling needed. Blocked ventilation, hot environment or overload shorten life even at rated voltage.",
+        "example": "Practice inspection checks vents/guard/fan cover clear without reaching into rotating parts.",
+        "misconception": "Wrong idea: motor can run forever if it starts. Duty/cooling decide endurance.",
+        "paysOffAt": "Pays off at step s3 inspection and handover.",
+        "checkQuestions": [
+          {
+            "question": "Vents blocked. Run?",
+            "answer": "Stop/clear per manual supervised.",
+            "explanation": "Cooling is rating condition. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Duty unknown. Assume continuous?",
+            "answer": "No; unknown/manual needed.",
+            "explanation": "Missing value stays unknown. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Define FLA, shaft power, efficiency, rpm",
+      "Trace P=torque x angular speed labelled example",
+      "Explain starting current vs running current",
+      "State not-three-phase limit"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Nameplate card set",
+    "task": "Transcribe/sum three practice nameplates with missing values.",
+    "successLooksLike": "Unknowns never guessed; FLA identified."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Nameplate transcription",
+      "why": "Exact transcription; Unknowns honest; Manual cited",
+      "artefact": "Nameplate record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: Power/efficiency sum",
+      "why": "Traced arithmetic; Labelled assumptions; Heat stated",
+      "artefact": "Power sheet filed on the record sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Torque/FLA implication",
+      "why": "Omega conversion; Torque units Nm; FLA circled",
+      "artefact": "Torque/FLA record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Guarded run observation",
+      "why": "Guard/supervisor boundary; Load condition stated; Honest readings",
+      "artefact": "Run record filed on the record sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Motor basics and nameplate reading' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: Simplified low-voltage practice only; explicitly not three-phase competence.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Nameplate transcription",
+      "Checkpoint proved: Power/efficiency sum",
+      "Checkpoint proved: Torque/FLA implication",
+      "Checkpoint proved: Guarded run observation",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "confirmItems": [
+      "Practice motor values/manual match training kit",
+      "Torque/power sums correct",
+      "Guard/run procedure safe",
+      "Not-three-phase wording absolute"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Nameplate",
+      "plainMeaning": "Manufacturer rating label",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "FLA",
+      "plainMeaning": "Full-load amps at rated conditions",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Shaft power",
+      "plainMeaning": "Mechanical output power",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Efficiency",
+      "plainMeaning": "Output divided by input",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Torque",
+      "plainMeaning": "Turning force, newton-metres",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Angular speed",
+      "plainMeaning": "Radians per second from rpm",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Duty",
+      "plainMeaning": "Manual run/start/cooling regime",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Stall",
+      "plainMeaning": "Powered but shaft not turning",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Starting current",
+      "plainMeaning": "Extra current while accelerating",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Guard",
+      "plainMeaning": "Physical protection around rotating parts",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Speed droop",
+      "plainMeaning": "Speed falling under load beyond manual expectation",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Mechanical load",
+      "plainMeaning": "Resistance motor must drive, affecting current/heat",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "inverter-rig",
+      "title": "Supply, motor, mechanical load chain",
+      "caption": "Existing diagram reused only as energy-chain thinking aid; motor manual/nameplate governs.",
+      "altText": "Energy-chain thinking-aid diagram."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Nameplate cards/sums offline; running needs guarded kit/supervisor.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ],
+  "sizingGuide": {
+    "title": "Motor power/torque tracing",
+    "method": [
+      "Transcribe nameplate V/FLA/power/rpm/duty",
+      "Input/output via manual efficiency; label practice efficiency",
+      "Omega = rpm x 2pi/60; torque = shaft P/omega",
+      "FLA is overload-setting input per manual",
+      "Starting/stall/duty limits from manual"
+    ],
+    "workedExample": [
+      "24 V x 5 A labelled practice = 120 W input",
+      "0.75 labelled efficiency: 90 W shaft",
+      "1500 rpm=157 rad/s; torque about 0.57 Nm"
+    ],
+    "selectionRules": [
+      "Matched voltage/current/power/duty only",
+      "Guarded supervised running",
+      "No three-phase/industrial claim",
+      "Unknown ratings stop decisions"
+    ]
+  }
+}

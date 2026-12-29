@@ -1,0 +1,963 @@
+{
+  "id": "job-17-inverter-fault-triage",
+  "version": "0.4.0",
+  "sequence": 17,
+  "stage": "Triage before replacing",
+  "title": "Inverter fault triage: power in, load out, fault code",
+  "subtitle": "Prove DC supply under load, AC load size and manual fault meaning before condemning the inverter.",
+  "pathway": "Battery + Inverter Service",
+  "estimatedMinutes": 150,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "job-16-battery-health-test"
+  ],
+  "scope": {
+    "inScope": [
+      "Inverter symptom/fault indication recording",
+      "DC input voltage/current under load",
+      "AC load inventory vs continuous/surge ratings",
+      "Settings/protection checks per manual"
+    ],
+    "outOfScope": [
+      "Opening inverter or component repair",
+      "Grid connection/backfeed work",
+      "Bypassing protection or alarms",
+      "Customer AC wiring alterations"
+    ],
+    "limits": [
+      "AC output measurement only with suitable meter/procedure and supervision; otherwise record unmeasured.",
+      "Fault meanings come from actual manual, never generic code guessing."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Shared inverter rig with practice loads; no-kit learners triage recorded symptom/reading sets on paper first.",
+  "customerSituation": "An inverter trips, alarms or gives no AC output on the practice rig. A replacement has been suggested. You triage DC input, load, settings and fault indication from the manual — no enclosure opening, no bypass.",
+  "finishedResult": "Triage report locates fault to DC supply, overload/load, settings, wiring/protection, or inverter-internal escalation, with loaded readings and manual fault meaning. Claim: ready for supervised practice only.",
+  "story": {
+    "continuity": "Job 16 proved battery health; Job 17 uses that evidence so a weak DC supply is not mistaken for a dead inverter. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Battery + Inverter Service job applies that discipline to its own practice kit, not to her home.",
+    "customerGoal": "Restore AC safely by fixing the real link, or escalate internal fault with evidence.",
+    "handoverGoal": "Show DC-in, load-out and fault-code evidence behind the decision."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 45,
+      "note": "Theory gate for Inverter fault triage: power in, load out, fault code: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 22,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 52,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 18,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 13,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before I touch anything, let me confirm the goal: Restore AC safely by fixing the real link, or escalate internal fault with evidence.",
+      "This is supervised practice work with a clear boundary: AC output measurement only with suitable meter/procedure and supervision; otherwise record unmeasured. I will stop and explain if a safety gate fails."
+    ],
+    "faultFound": [
+      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
+      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+    ],
+    "handover": [
+      "Show DC-in, load-out and fault-code evidence behind the decision.",
+      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+    ],
+    "escalate": [
+      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
+      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Symptom/fault indication",
+      "example": "Exact code/light plus conditions",
+      "why": "Manual interpretation base"
+    },
+    {
+      "field": "Ratings/settings baseline",
+      "example": "Continuous/surge/DC range/settings",
+      "why": "Comparison limits"
+    },
+    {
+      "field": "DC load-step log",
+      "example": "Terminal volts/current per load",
+      "why": "Supply evidence"
+    },
+    {
+      "field": "Load inventory",
+      "example": "W/VA/surge total vs ratings",
+      "why": "Overload evidence"
+    },
+    {
+      "field": "Manual fault meaning",
+      "example": "Cited from fitted manual",
+      "why": "No guessed codes"
+    },
+    {
+      "field": "Verdict/escalation",
+      "example": "Link named, fix or internal escalation",
+      "why": "Honest decision"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Multimeter suitable for DC and, if procedure allows, AC",
+      "Check out and inspect: DC clamp meter if available",
+      "Check out and inspect: Practice AC loads with labels",
+      "Check out and inspect: Inverter manual",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Multimeter suitable for DC and, if procedure allows, AC",
+      "Clean, inspect and return: DC clamp meter if available",
+      "Clean, inspect and return: Practice AC loads with labels",
+      "Clean, inspect and return: Inverter manual",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Supply, load, settings, or internal?",
+    "intro": "Condemn the inverter only after DC input, load size and settings/protection are proved.",
+    "rows": [
+      {
+        "condition": "DC input collapses",
+        "decision": "Fix battery/connection/cable; inverter not condemned",
+        "evidence": "Loaded DC log"
+      },
+      {
+        "condition": "Load W/VA/surge over rating",
+        "decision": "Load/matching decision; do not force starts",
+        "evidence": "Load/rating sheet"
+      },
+      {
+        "condition": "Settings mismatch manual",
+        "decision": "Correct supervised, retest stepwise",
+        "evidence": "Settings baseline"
+      },
+      {
+        "condition": "Protection open repeatedly",
+        "decision": "Dead fault-find; manual rating only",
+        "evidence": "Protection log"
+      },
+      {
+        "condition": "DC solid, load small, fault persists",
+        "decision": "Escalate internal fault with evidence",
+        "evidence": "Triage report"
+      },
+      {
+        "condition": "AC procedure/meter unclear",
+        "decision": "Record AC unmeasured; escalate procedure",
+        "evidence": "Safety gate note"
+      }
+    ],
+    "workedExample": [
+      "Practice: 800 W out, efficiency labelled 0.85, 24 V DC.",
+      "Input about 941 W; DC current about 39 A.",
+      "Load pf labelled 0.8: 800 W = 1,000 VA.",
+      "Compare W, VA, surge and DC sag before verdict."
+    ],
+    "yourTurn": {
+      "question": "Practice: 500 W out, eff 0.8, 24 V. DC current approx?",
+      "answer": "500/0.8=625 W in; 625/24=about 26 A."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "No AC output, no fault light",
+      "symptom": "Inverter appears dead.",
+      "safetyFirst": "Check DC hazards first; isolate before terminal work.",
+      "testOrder": [
+        "DC voltage at inverter terminals",
+        "DC protection state dead",
+        "Switch/settings per manual",
+        "Battery evidence Job 16"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "No DC input",
+          "evidence": "Protection/open cable/battery fault"
+        },
+        {
+          "cause": "Settings/switch off",
+          "evidence": "Manual state prevents output"
+        },
+        {
+          "cause": "Internal fault",
+          "evidence": "DC proved, no response"
+        }
+      ],
+      "fix": "Fix supply/settings cause or escalate internal with log.",
+      "proveFixed": "Output proved with agreed load.",
+      "escalateIf": "Escalate internal/grid/heat hazards."
+    },
+    {
+      "id": "f2",
+      "title": "Trips when motor load starts",
+      "symptom": "Runs resistive load, trips on fridge/pump start.",
+      "safetyFirst": "Do not repeatedly force starts.",
+      "testOrder": [
+        "Load W/VA/surge inventory",
+        "DC sag during start attempt",
+        "Manual surge rating/duration",
+        "Battery/connection evidence"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Surge exceeded",
+          "evidence": "Start demand over manual surge"
+        },
+        {
+          "cause": "DC collapse",
+          "evidence": "Input sag at start current"
+        },
+        {
+          "cause": "Load fault",
+          "evidence": "Motor draws abnormal current"
+        }
+      ],
+      "fix": "Load/inverter matching decision by practitioner; fix DC cause if located.",
+      "proveFixed": "Motor starts reliably or honest mismatch verdict.",
+      "escalateIf": "Escalate load internal fault."
+    },
+    {
+      "id": "f3",
+      "title": "Trips after running a while",
+      "symptom": "Output stable then alarm/trip.",
+      "safetyFirst": "Stop for heat/smell; allow manual cooling procedure.",
+      "testOrder": [
+        "Time/load at trip",
+        "DC volts trend",
+        "Ventilation/temperature signs",
+        "Settings/protection state"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Battery discharging to cut-off",
+          "evidence": "DC volts fall over time"
+        },
+        {
+          "cause": "Overheat/overload",
+          "evidence": "Heat signs, load near rating"
+        },
+        {
+          "cause": "Intermittent connection",
+          "evidence": "Sag jumps with movement/heat"
+        }
+      ],
+      "fix": "Energy/load/ventilation/connection cause corrected supervised.",
+      "proveFixed": "Sustained agreed-load proof.",
+      "escalateIf": "Escalate internal thermal fault."
+    },
+    {
+      "id": "f4",
+      "title": "Inverter alarms only when charger/panels connected",
+      "symptom": "Output stable on battery alone in records, fault appears with charging source.",
+      "safetyFirst": "Isolate charging/inverter per manuals; no bypass or enclosure opening.",
+      "testOrder": [
+        "Record fault indication/manual meaning per source state",
+        "Check charger/controller settings vs battery manual",
+        "Measure DC terminal volts in each state supervised",
+        "Inspect DC connections dead for sag/heat signs"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Charging voltage/settings mismatch",
+          "evidence": "DC volts/settings evidence"
+        },
+        {
+          "cause": "Connection sag under combined current",
+          "evidence": "Loaded terminal drop"
+        },
+        {
+          "cause": "Combined-unit internal fault",
+          "evidence": "External states proved"
+        }
+      ],
+      "fix": "Correct settings/connection supervised per manuals or escalate unit.",
+      "proveFixed": "Stable output in both states or honest escalation.",
+      "escalateIf": "Escalate internal/combined-unit fault."
+    }
+  ],
+  "outcomeSummary": [
+    "Separate DC starvation from inverter failure",
+    "Compare load watts/VA with ratings",
+    "Read fault indication through manual",
+    "Escalate internal faults without opening"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Record symptom/fault exactly",
+    "Measure DC input sag under load",
+    "Inventory AC loads and surge risks",
+    "State triage verdict with evidence"
+  ],
+  "tools": [
+    {
+      "name": "Multimeter suitable for DC and, if procedure allows, AC",
+      "purpose": "DC input and supervised AC output checks",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Multimeter suitable for DC and, if procedure allows, AC is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "DC clamp meter if available",
+      "purpose": "Inverter DC current",
+      "alternatives": [
+        "Record unmeasured if absent"
+      ],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if DC clamp meter if available is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Practice AC loads with labels",
+      "purpose": "Known watts/VA load steps",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Practice AC loads with labels is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Inverter manual",
+      "purpose": "Fault table, ratings, settings",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Inverter manual is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Triage log",
+      "purpose": "Symptom, readings, manual meaning, verdict",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Triage log is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Practice inverter/battery rig",
+      "specification": "Labels/manual present, protection fitted",
+      "alternatives": [],
+      "notes": "Unknown ratings stop load testing",
+      "ifMissing": "Stop the hands-on part if Practice inverter/battery rig is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Load inventory sheet",
+      "specification": "Each load W/VA/surge note",
+      "alternatives": [],
+      "notes": "Paper evidence",
+      "ifMissing": "Stop the hands-on part if Load inventory sheet is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Theory gate passed: DC-in/load-out/fault logic explained",
+      "Manual ratings/fault table in hand",
+      "Battery evidence from Job 16 or fresh DC checks planned",
+      "No enclosure opening/bypass; AC procedure agreed"
+    ],
+    "stopRules": [
+      "Stop for heat, smell, sparking, damaged cables/terminals",
+      "Stop if AC measurement procedure/meter suitability unclear",
+      "Stop repeated tripping into same overload",
+      "Stop for grid/backfeed suspicion; isolate and escalate"
+    ],
+    "ppe": [
+      "Eye protection",
+      "Insulated tools; dry hands; no jewellery near DC terminals"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Record symptom and fault indication exactly",
+      "action": "Lights/code/beeps, load connected, timing, customer words.",
+      "detail": "Manual fault table open beside log.",
+      "expected": "Exact symptom record.",
+      "ifNot": "Vague 'not working' clarified first.",
+      "hazard": false,
+      "checkpointId": "c1"
+    },
+    {
+      "id": "s2",
+      "title": "Safety inspect rig and cables",
+      "action": "Heat, smell, damage, loose DC terminals, AC lead condition, ventilation.",
+      "detail": "Isolate before touching terminals.",
+      "expected": "Safe rig or stopped job.",
+      "ifNot": "Hazard signs stop triage and escalate.",
+      "hazard": true,
+      "stopRule": "Stop for heat, smell, sparking, damaged insulation or grid/backfeed suspicion."
+    },
+    {
+      "id": "s3",
+      "title": "Read ratings and settings baseline",
+      "action": "Continuous/surge W/VA, DC voltage range, settings vs manual/battery.",
+      "detail": "Record before changing anything.",
+      "expected": "Ratings/settings baseline.",
+      "ifNot": "Unknown ratings stop load testing.",
+      "hazard": false
+    },
+    {
+      "id": "s4",
+      "title": "Measure DC input rested and at load steps",
+      "action": "Volts at inverter DC terminals, current if clamp available, stepwise practice load.",
+      "detail": "Watch sag/trip point; stop at manual limits.",
+      "expected": "DC supply proved or condemned under load.",
+      "ifNot": "Collapse/heat/over-current stops load step.",
+      "hazard": true,
+      "checkpointId": "c2",
+      "stopRule": "Stop load step for DC collapse beyond manual, heat, smell or over-current."
+    },
+    {
+      "id": "s5",
+      "title": "Inventory AC loads",
+      "action": "Each load W, VA/pf if labelled, motor/surge note, total vs ratings.",
+      "detail": "One load at a time on rig.",
+      "expected": "Load total traced vs continuous/surge.",
+      "ifNot": "Unlabelled load treated as unknown, not zero.",
+      "hazard": false,
+      "checkpointId": "c3"
+    },
+    {
+      "id": "s6",
+      "title": "Reproduce trip with smallest load step",
+      "action": "Add practice loads stepwise; record exact trip load/readings/indication.",
+      "detail": "Never repeatedly trip same overload.",
+      "expected": "Trip threshold evidence.",
+      "ifNot": "Instant trip on tiny load isolates output fault/escalates.",
+      "hazard": false
+    },
+    {
+      "id": "s7",
+      "title": "Check protection/settings per manual",
+      "action": "Fuses/breakers state, battery/output settings vs manual, ventilation/temperature signs.",
+      "detail": "Changes only supervised, one at a time.",
+      "expected": "Settings/protection verdict.",
+      "ifNot": "Unclear setting/manual stops adjustment.",
+      "hazard": false,
+      "checkpointId": "c4"
+    },
+    {
+      "id": "s8",
+      "title": "Split supply vs load vs inverter",
+      "action": "Combine DC sag, load total, fault meaning, settings into chain verdict.",
+      "detail": "Use decision guide rows.",
+      "expected": "Failed link named with evidence.",
+      "ifNot": "Mixed evidence stated, next test planned.",
+      "hazard": false
+    },
+    {
+      "id": "s9",
+      "title": "Fix within scope or escalate",
+      "action": "Connection/settings/load cause corrected supervised; internal fault escalated with log.",
+      "detail": "No opening, no bypass.",
+      "expected": "Fix/escalation recorded.",
+      "ifNot": "Internal fault never opened to confirm.",
+      "hazard": false
+    },
+    {
+      "id": "s10",
+      "title": "Prove output with agreed load",
+      "action": "Run agreed practice load, record DC in, AC behaviour, duration, indications.",
+      "detail": "AC measurement only if procedure/meter confirmed.",
+      "expected": "Stable output proof or honest unmeasured note.",
+      "ifNot": "Trip/heat during proof reopens triage.",
+      "hazard": false
+    },
+    {
+      "id": "s11",
+      "title": "Write triage report",
+      "action": "Symptom, ratings, readings, manual meaning, verdict, limits.",
+      "detail": "Replacement justified only by internal-fault evidence/escalation.",
+      "expected": "Auditable report.",
+      "ifNot": "Uncertainty stated plainly.",
+      "hazard": false
+    },
+    {
+      "id": "s12",
+      "title": "Hand over load limits",
+      "action": "Customer repeats max load, surge caution, reportable faults, never-bypass rule.",
+      "detail": "Teach-back before sign-off.",
+      "expected": "Customer understands limits.",
+      "ifNot": "Correct 'bigger load is fine' belief.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Symptom/fault record",
+      "howToMeasure": "Indication exact plus load/DC/timing conditions; manual meaning cited.",
+      "expected": "Manual-specific interpretation, no guessed code.",
+      "branches": [
+        {
+          "ifYouRead": "Code from another model used",
+          "likelyCause": "Wrong manual language",
+          "checkNext": "Cite fitted manual only",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Indication not recorded",
+          "likelyCause": "Evidence lost",
+          "checkNext": "Reproduce safely or record unknown",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Conditions missing",
+          "likelyCause": "Code uninterpretable",
+          "checkNext": "Add load/DC/timing",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Exact indication",
+        "Manual meaning cited",
+        "Conditions recorded"
+      ],
+      "commonFailures": [
+        "Generic code guessing",
+        "Resetting before recording"
+      ],
+      "remediation": "Practise, then retry: Fault-record drill on practice manuals.",
+      "evidenceRecord": "Symptom/manual record"
+    },
+    {
+      "id": "c2",
+      "title": "DC input under load",
+      "howToMeasure": "Volts at inverter terminals per load step; current vs traced expectation.",
+      "expected": "Supply holds or sag located.",
+      "branches": [
+        {
+          "ifYouRead": "Volts collapse at trip",
+          "likelyCause": "Battery/connection/cable starvation",
+          "checkNext": "Job 16 checks, connection split",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Volts solid, current excessive",
+          "likelyCause": "Overload/internal fault",
+          "checkNext": "Reduce load, escalate stepwise",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Rested volts only",
+          "likelyCause": "Sag hidden",
+          "checkNext": "Load-step measurement",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Loaded terminal volts",
+        "Current measured/unmeasured honestly",
+        "Trip point recorded"
+      ],
+      "commonFailures": [
+        "Battery-post volts only",
+        "Repeated tripping"
+      ],
+      "remediation": "Practise, then retry: Planted loose DC connection triage.",
+      "evidenceRecord": "DC load-step log"
+    },
+    {
+      "id": "c3",
+      "title": "Load vs ratings",
+      "howToMeasure": "W and VA totals, surge notes vs continuous/surge manual ratings.",
+      "expected": "Overload proved or cleared numerically.",
+      "branches": [
+        {
+          "ifYouRead": "W within, VA over",
+          "likelyCause": "Power factor ignored",
+          "checkNext": "Compare VA rating",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Running within, start trips",
+          "likelyCause": "Surge exceeded",
+          "checkNext": "Motor start evidence/manual surge",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Unlabelled load as zero",
+          "likelyCause": "Inventory incomplete",
+          "checkNext": "Label unknown, measure/escalate",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "W and VA both compared",
+        "Surge considered",
+        "Unknowns flagged"
+      ],
+      "commonFailures": [
+        "Watts-only sizing",
+        "Nameplate maximum as continuous"
+      ],
+      "remediation": "Practise, then retry: Load inventory drill with motor load.",
+      "evidenceRecord": "Load/rating sheet"
+    },
+    {
+      "id": "c4",
+      "title": "Settings/protection check",
+      "howToMeasure": "Settings vs manual/battery; protection state; ventilation.",
+      "expected": "Mismatch found/cleared without random changes.",
+      "branches": [
+        {
+          "ifYouRead": "Wrong battery setting",
+          "likelyCause": "Early trip",
+          "checkNext": "Correct supervised per manual",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Protection open",
+          "likelyCause": "Fault reported",
+          "checkNext": "Dead fault-find, manual rating",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Overheat signs",
+          "likelyCause": "Ventilation/overload",
+          "checkNext": "Stop, cool, escalate cause",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Baseline recorded first",
+        "One change at a time",
+        "Manual cited"
+      ],
+      "commonFailures": [
+        "Random setting changes",
+        "Bypassing protection"
+      ],
+      "remediation": "Practise, then retry: Settings audit drill.",
+      "evidenceRecord": "Settings/protection record"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Condemning inverter on trip code",
+      "whyItMatters": "Supply/load cause hidden",
+      "doInstead": "Prove DC/load/settings first"
+    },
+    {
+      "mistake": "Watts-only load check",
+      "whyItMatters": "VA/surge trips missed",
+      "doInstead": "Compare W, VA, surge"
+    },
+    {
+      "mistake": "Rested DC voltage proof",
+      "whyItMatters": "Sag under load invisible",
+      "doInstead": "Load-step terminal volts"
+    },
+    {
+      "mistake": "Opening enclosure",
+      "whyItMatters": "Internal repair outside scope/safety",
+      "doInstead": "Escalate with triage log"
+    },
+    {
+      "mistake": "Repeated reset into overload",
+      "whyItMatters": "Damage/heat risk",
+      "doInstead": "Record trip point, fix cause"
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: inverter is middle of a chain",
+    "intro": "DC supply, inverter conversion, AC load and protection/settings each can trip the same alarm. Triage proves input and output before blaming the box.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "DC current is larger than AC intuition",
+        "concept": "Input power = output power / efficiency. DC current = input power / DC voltage. Low battery voltage means high DC current for same AC load.",
+        "example": "Traced practice sum: 800 W AC out, labelled practice efficiency 0.85, 24 V DC: input about 941 W, current about 941/24 = 39 A.",
+        "misconception": "Wrong idea: 800 W load means small battery current. Voltage conversion multiplies current.",
+        "paysOffAt": "Pays off at checkpoint c2 DC loaded readings.",
+        "checkQuestions": [
+          {
+            "question": "400 W out, eff 0.8, 12 V: DC current?",
+            "answer": "About 42 A.",
+            "explanation": "400/0.8=500 W; 500/12=41.7 A. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Battery voltage falls, load constant. DC current?",
+            "answer": "Rises.",
+            "explanation": "Same power at lower volts needs more amps."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Watts, VA, continuous and surge are different limits",
+        "concept": "Continuous rating is sustained output; surge is brief starting allowance per manual. VA includes power factor: VA = W / pf. Motor/compressor starting can trip an inverter whose running watts look fine.",
+        "example": "Traced practice sum: 800 W load at labelled practice pf 0.8 needs 1,000 VA. Compare both W and VA with manual ratings.",
+        "misconception": "Wrong idea: running watts below rating guarantees start. Surge/pf may exceed limits.",
+        "paysOffAt": "Pays off at step s5 load inventory and c3.",
+        "checkQuestions": [
+          {
+            "question": "600 W, pf 0.75: VA?",
+            "answer": "800 VA.",
+            "explanation": "600/0.75=800. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Fridge runs but will not start. Suspect?",
+            "answer": "Surge limit or DC sag on start.",
+            "explanation": "Running watts hide starting demand."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "DC sag imitates inverter failure",
+        "concept": "Weak battery, loose/high-resistance DC path or undersized cable collapses input voltage under load; inverter low-voltage trip protects itself/battery. Job 16 evidence separates supply from inverter.",
+        "example": "Practice pair: DC input rested acceptable, collapses at load step, inverter trips low-voltage per manual.",
+        "misconception": "Wrong idea: trip code naming inverter proves internal fault. Input evidence decides.",
+        "paysOffAt": "Pays off at steps s4-s6 load-step test.",
+        "checkQuestions": [
+          {
+            "question": "Input collapses before trip. First fix?",
+            "answer": "Battery/connection/cable cause.",
+            "explanation": "Inverter is reporting starvation."
+          },
+          {
+            "question": "Input solid, small load trips overload. Suspect?",
+            "answer": "Load fault/settings/internal; escalate stepwise.",
+            "explanation": "Supply proved, output side leads."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Fault indications are manual-specific",
+        "concept": "Lights/codes/beeps mean what the actual manual says for that model/firmware. Record indication exactly, conditions when it occurs, and manual meaning; never translate from another brand/model.",
+        "example": "Practice drill: same blink pattern on two practice manuals has different meanings; learner cites fitted manual only.",
+        "misconception": "Wrong idea: fault codes are universal. They are manufacturer language.",
+        "paysOffAt": "Pays off at step s2 symptom record and c1.",
+        "checkQuestions": [
+          {
+            "question": "Manual missing. Fault meaning?",
+            "answer": "Unknown; obtain manual/escalate.",
+            "explanation": "Guessing codes misdirects repair."
+          },
+          {
+            "question": "What besides code is recorded?",
+            "answer": "Load, DC volts/current, timing, temperature signs.",
+            "explanation": "Conditions make code interpretable."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Settings and protection can hold output off",
+        "concept": "Battery type/low-voltage settings, output settings, breakers/fuses and overload protection per manual can prevent or trip output. Settings are checked against manual, changed only supervised.",
+        "example": "Practice case: low-voltage cut-off set for wrong battery type trips early despite healthy bank.",
+        "misconception": "Wrong idea: default settings fit every battery/load. Manual matching matters.",
+        "paysOffAt": "Pays off at step s7 settings check.",
+        "checkQuestions": [
+          {
+            "question": "Settings changed by previous hand. Action?",
+            "answer": "Compare each with manual/battery, record before changing.",
+            "explanation": "Evidence before adjustment. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Breaker trips instantly on small load. Suspect?",
+            "answer": "Short/load fault/protection fault; isolate and escalate stepwise.",
+            "explanation": "Do not repeatedly reset into fault."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "AC safety: output is mains-like energy",
+        "concept": "Inverter AC output can kill and can backfeed if wrongly connected. This pack uses practice rig loads only, suitable meters/procedures, no grid connection, no customer wiring changes.",
+        "example": "Practice rule: AC probing only if assessor procedure/meter category confirmed; otherwise load behaviour and manual indications are evidence.",
+        "misconception": "Wrong idea: battery-powered AC is safe AC. Voltage, not source, shocks.",
+        "paysOffAt": "Pays off at gate and every AC step.",
+        "checkQuestions": [
+          {
+            "question": "Meter suitability unclear. Measure AC?",
+            "answer": "No; record unmeasured and escalate procedure.",
+            "explanation": "Unknown meter/procedure stops probing."
+          },
+          {
+            "question": "Inverter output connected toward grid. Action?",
+            "answer": "Stop, isolate per emergency procedure, escalate qualified help.",
+            "explanation": "Backfeed endangers others. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Trace DC current from AC watts/efficiency/voltage",
+      "Distinguish continuous, surge, watts and VA",
+      "Explain DC sag tripping a healthy inverter",
+      "State manual fault-table discipline"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Three triage reading sets",
+    "task": "Judge DC-starved, overload/surge and internal-fault practice cases on paper.",
+    "successLooksLike": "Each verdict cites DC, load and manual evidence."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Symptom/fault record",
+      "why": "Exact indication; Manual meaning cited; Conditions recorded",
+      "artefact": "Symptom/manual record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: DC input under load",
+      "why": "Loaded terminal volts; Current measured/unmeasured honestly; Trip point recorded",
+      "artefact": "DC load-step log",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Load vs ratings",
+      "why": "W and VA both compared; Surge considered; Unknowns flagged",
+      "artefact": "Load/rating sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Settings/protection check",
+      "why": "Baseline recorded first; One change at a time; Manual cited",
+      "artefact": "Settings/protection record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Inverter fault triage: power in, load out, fault code' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: AC output measurement only with suitable meter/procedure and supervision; otherwise record unmeasured.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Symptom/fault record",
+      "Checkpoint proved: DC input under load",
+      "Checkpoint proved: Load vs ratings",
+      "Checkpoint proved: Settings/protection check",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "confirmItems": [
+      "AC measurement safety gate is sufficient",
+      "Surge/VA teaching matches manual language",
+      "Fault-code discipline is clear",
+      "Internal-fault escalation wording is firm"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Continuous rating",
+      "plainMeaning": "Sustained output limit per manual",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Surge rating",
+      "plainMeaning": "Brief starting output allowance per manual",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Power factor",
+      "plainMeaning": "Watts divided by VA",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "VA",
+      "plainMeaning": "Apparent power, volts x amps",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "DC sag",
+      "plainMeaning": "Input voltage collapse under load",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Fault indication",
+      "plainMeaning": "Light/code/beep defined by actual manual",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Triage",
+      "plainMeaning": "Evidence order locating failed link",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Backfeed",
+      "plainMeaning": "Energising a circuit/grid from wrong source",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Low-voltage cut-off",
+      "plainMeaning": "Protection stopping output at manual/battery limit",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Load step",
+      "plainMeaning": "Controlled increase of practice load",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Combined unit",
+      "plainMeaning": "Inverter with battery-charging duties in one enclosure",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    },
+    {
+      "term": "Charge settings",
+      "plainMeaning": "Manual voltage/current limits for fitted battery",
+      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "inverter-rig",
+      "title": "DC in, conversion, AC load out",
+      "caption": "Existing inverter-rig diagram fits chain triage; actual ratings from fitted manual.",
+      "altText": "Inverter rig chain diagram."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Paper triage cases offline; rig load steps need supervision/manuals.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ],
+  "sizingGuide": {
+    "title": "Inverter load and DC current sums",
+    "method": [
+      "VA = W / power factor where pf labelled/manual",
+      "Compare load W with continuous W and VA with VA rating",
+      "Motor start vs manual surge rating/duration",
+      "DC current approx = AC W / (efficiency x DC volts), efficiency labelled/manual",
+      "DC terminal volts under load prove supply"
+    ],
+    "workedExample": [
+      "800 W, pf labelled 0.8: 1,000 VA",
+      "800/(0.85 x 24) = about 39 A DC practice",
+      "Load-step sag compared with manual DC range"
+    ],
+    "selectionRules": [
+      "Never force repeated surge trips",
+      "Fix DC starvation before condemning inverter",
+      "Settings/protection from actual manual",
+      "Internal fault escalated, not opened"
+    ]
+  }
+}

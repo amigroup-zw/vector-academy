@@ -172,7 +172,7 @@ function lanesHtml(progress: SimulatorProgress): string {
       <article class="sim-lane">
         <h3>2 · Shared kit — sign-off</h3>
         <p>One rig at a centre, school or solar shop. Group practicals and assessor sign-off happen here, on real equipment.</p>
-        <p class="sim-lane-state">Jobs 1–9 checklists and evidence</p>
+        <p class="sim-lane-state">All course job checklists and evidence</p>
       </article>
       <article class="sim-lane">
         <h3>3 · Own kit</h3>
@@ -190,7 +190,7 @@ function benchPickerHtml(progress: SimulatorProgress, activeId: BenchId | null):
     <a class="sim-picker-item sim-picker-free" href="#/simulator?bench=free-lab">
       <span class="sim-picker-job">Full lab · connect on your own</span>
       <strong>Free-connect bench</strong>
-      <span class="sim-picker-state">Place every wire yourself — panels, controller, batteries, fuse, lamps, inverter. Wrong wiring has real consequences.</span>
+      <span class="sim-picker-state">Place every wire yourself — solar, pump + tank, house practice board, motor starter. Wrong wiring has real consequences.</span>
     </a>
     ${BENCHES.map((bench) => {
       const p = benchProgress(progress, bench.id);
@@ -555,7 +555,7 @@ export function renderSimulator(container: HTMLElement, benchIdRaw = ""): void {
         ? `
     <div class="sim-layout">
       <aside class="sim-instructions" aria-label="Instructions">
-        <p class="sim-bench-nav"><a href="#/simulator">← All benches</a> · <a href="#/jobs">Jobs 1–9</a></p>
+        <p class="sim-bench-nav"><a href="#/simulator">← All benches</a> · <a href="#/jobs">Jobs</a></p>
         <h2>Do it in order</h2>
         ${tasksHtml(benchTasks(bench))}
         ${s.feedback ? `<p class="sim-feedback" role="status">${esc(s.feedback)}</p>` : ""}
@@ -574,7 +574,7 @@ export function renderSimulator(container: HTMLElement, benchIdRaw = ""): void {
     </div>
     ${
       p.completed
-        ? `<article class="sim-complete" role="status"><h2>✓ Bench complete</h2><p>Recorded in simulator progress only. This does not sign off ${esc(bench.jobLabel.split(" ·")[0])} on real kit — that needs a shared/own rig and an assessor. ${summary.readyForSupervisedPractice ? "<strong>All benches complete: ready for supervised practice.</strong>" : ""}</p><p><a class="btn" href="#/simulator">Back to benches</a> <a class="btn btn-secondary" href="#/jobs">See Jobs 1–9</a></p></article>`
+        ? `<article class="sim-complete" role="status"><h2>✓ Bench complete</h2><p>Recorded in simulator progress only. This does not sign off ${esc(bench.jobLabel.split(" ·")[0])} on real kit — that needs a shared/own rig and an assessor. ${summary.readyForSupervisedPractice ? "<strong>All benches complete: ready for supervised practice.</strong>" : ""}</p><p><a class="btn" href="#/simulator">Back to benches</a> <a class="btn btn-secondary" href="#/jobs">See Jobs</a></p></article>`
         : ""
     }`
         : `<p class="sim-locked">Rig locked until theory and safety gate pass. That order is the point: understand first, then touch — even virtual kit.</p>`

@@ -371,7 +371,11 @@ export function jobPathwaySummary(): {
       state: "available" as PathwayState,
     };
   });
-  let currentAssigned = false;
+  // One "current" job per course (pathway), not one across the whole
+  // catalogue: a learner may start any course whose prerequisites are
+  // signed off, while locking still follows each pack's prerequisites
+  // wherever they sit in the global sequence.
+  const currentAssigned = new Set<string>();
   for (const entry of entries) {
     const prereqsDone = entry.pack.prerequisites.every((id) => {
       const pre = entries.find((e) => e.pack.id === id);
@@ -384,9 +388,9 @@ export function jobPathwaySummary(): {
         .map((id) => entries.find((e) => e.pack.id === id))
         .find((pre) => pre !== undefined && !pre.signedOff);
     }
-    else if (!currentAssigned) {
+    else if (!currentAssigned.has(entry.pack.pathway)) {
       entry.state = "current";
-      currentAssigned = true;
+      currentAssigned.add(entry.pack.pathway);
     }
   }
   return {
@@ -396,7 +400,111 @@ export function jobPathwaySummary(): {
   };
 }
 
-export function prototypeWarning(compact = false): string {
+/** One course: every pack sharing a pathway name, in sequence order. */
+export interface PathwayGroup<T> {
+  pathway: string;
+  items: T[];
+  firstSequence: number;
+  lastSequence: number;
+}
+
+/**
+ * Group packs (or pathway entries) by their pathway field, preserving
+ * sequence order. Courses are derived from the packs themselves, so a
+ * new course appears everywhere as soon as its packs land — nothing
+ * here hardcodes course names or job counts.
+ */
+export function groupByPathway<T extends { pathway: string; sequence: number }>(
+  packs: T[],
+): PathwayGroup<T>[] {
+  const groups = new Map<string, PathwayGroup<T>>();
+  for (const pack of [...packs].sort((a, b) => a.sequence - b.sequence)) {
+    const group = groups.get(pack.pathway);
+    if (group) {
+      group.items.push(pack);
+      group.lastSequence = pack.sequence;
+    } else {
+      groups.set(pack.pathway, {
+        pathway: pack.pathway,
+        items: [pack],
+        firstSequence: pack.sequence,
+        lastSequence: pack.sequence,
+      });
+    }
+  }
+  return [...groups.values()];
+}
+
+/** Group pathway entries by course, keeping each entry's lock state. */
+export function groupEntriesByPathway(
+  entries: PathwayEntry[],
+): PathwayGroup<PathwayEntry>[] {
+  const groups = new Map<string, PathwayGroup<PathwayEntry>>();
+  for (const entry of entries) {
+    const group = groups.get(entry.pack.pathway);
+    if (group) {
+      group.items.push(entry);
+      group.lastSequence = entry.pack.sequence;
+    } else {
+      groups.set(entry.pack.pathway, {
+        pathway: entry.pack.pathway,
+        items: [entry],
+        firstSequence: entry.pack.sequence,
+        lastSequence: entry.pack.sequence,
+      });
+    }
+  }
+  return [...groups.values()];
+}
+
+/** Stable anchor/query slug for a course, e.g. "solar-water-pumping". */
+export function pathwaySlug(pathway: string): string {
+  return pathway
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** Deep link to one course section on the jobs page. */
+export function pathwayHref(pathway: string): string {
+  return `#/jobs?course=${encodeURIComponent(pathwaySlug(pathway))}`;
+}
+
+/** "Jobs 10–15" (or "Job 10" for a single-pack course). */
+export function pathwayRangeLabel(group: {
+  firstSequence: number;
+  lastSequence: number;
+}): string {
+  return group.firstSequence === group.lastSequence
+    ? `Job ${group.firstSequence}`
+    : `Jobs ${group.firstSequence}–${group.lastSequence}`;
+}
+
+export function isHouseWiringPathway(pathway: string): boolean {
+  return /house wiring/i.test(pathway);
+}
+
+/**
+ * The honest claim for one course, shown wherever the course is
+ * offered. Every course is an unreviewed prototype; finishing one
+ * means ready for supervised practice, never approved training, a
+ * licence, or unsupervised work. House wiring is practice-board only.
+ */
+export function pathwayClaim(pathway: string): string {
+  const base =
+    "Prototype — needs practitioner review. Not approved training and not a licence: " +
+    "finishing this course means ready for supervised practice only, on a practice rig " +
+    "with a supervisor, not unsupervised work.";
+  return isHouseWiringPathway(pathway)
+    ? `${base} House wiring here is on an isolated practice board only — it does not ` +
+        "authorise work on a live house or a grid connection."
+    : base;
+}
+
+export function prototypeWarning(compact = false, pathway?: string): string {
+  const courseNote = pathway
+    ? `<p><strong>${esc(pathway)}:</strong> ${esc(pathwayClaim(pathway))}</p>`
+    : "";
   if (compact) {
     return `
     <article class="prototype-banner is-compact" role="note" data-prototype-warning>
@@ -410,6 +518,7 @@ export function prototypeWarning(compact = false): string {
           <p>Follow the equipment manuals. Do not use these packs for
           unsupervised work in a home until a practitioner has reviewed them
           on real kit.</p>
+          ${courseNote}
         </details>
       </div>
     </article>`;
@@ -422,6 +531,7 @@ export function prototypeWarning(compact = false): string {
         <p><strong>These job packs are unreviewed prototypes, not approved training.</strong>
         Work supervised, follow the equipment manuals, and treat the stop rules as final.
         Do not use them for unsupervised work in a home.</p>
+        ${courseNote}
       </div>
     </article>`;
 }
@@ -881,6 +991,8 @@ function diagramsHtml(pack: JobPack): string {
  */
 export interface PilotJobRecord {
   sequence: number;
+  /** Course (pathway) this job belongs to. */
+  pathway: string;
   jobId: string;
   title: string;
   packVersion: string;
@@ -907,7 +1019,15 @@ export function buildPilotRecord(progress: JobProgress = loadProgress()): {
   claim: string;
   jobsSignedOff: number;
   jobsTotal: number;
+  /** True only when every course's final job is signed off. */
   capstoneSignedOff: boolean;
+  courses: {
+    pathway: string;
+    jobsSignedOff: number;
+    jobsTotal: number;
+    /** Final job of this course signed off. */
+    capstoneSignedOff: boolean;
+  }[];
   jobs: PilotJobRecord[];
 } {
   const jobs = jobPacks.map((pack) => {
@@ -915,6 +1035,7 @@ export function buildPilotRecord(progress: JobProgress = loadProgress()): {
     const evidence = new Set(entry.evidence);
     return {
       sequence: pack.sequence,
+      pathway: pack.pathway,
       jobId: pack.id,
       title: pack.title,
       packVersion: pack.version,
@@ -951,7 +1072,23 @@ export function buildPilotRecord(progress: JobProgress = loadProgress()): {
       "Supervised practice-rig competence only. Not a licence, not approved training: packs are needs-practitioner-review prototypes.",
     jobsSignedOff: jobs.filter((j) => j.signedOff).length,
     jobsTotal: jobs.length,
-    capstoneSignedOff: jobs[jobs.length - 1]?.signedOff ?? false,
+    capstoneSignedOff:
+      jobs.length > 0 &&
+      groupByPathway(jobPacks).every(
+        (group) =>
+          jobs.find((j) => j.sequence === group.lastSequence)?.signedOff ??
+          false,
+      ),
+    courses: groupByPathway(jobPacks).map((group) => ({
+      pathway: group.pathway,
+      jobsSignedOff: jobs.filter(
+        (j) => j.pathway === group.pathway && j.signedOff,
+      ).length,
+      jobsTotal: group.items.length,
+      capstoneSignedOff:
+        jobs.find((j) => j.sequence === group.lastSequence)?.signedOff ??
+        false,
+    })),
     jobs,
   };
 }
@@ -965,7 +1102,7 @@ export function pilotRecordCsv(
   record: ReturnType<typeof buildPilotRecord>,
 ): string {
   const header = [
-    "learner", "centre", "exported_at", "job", "title", "pack_version",
+    "learner", "centre", "exported_at", "course", "job", "title", "pack_version",
     "review_status", "theory_gate", "safety_gate", "steps_done",
     "steps_total", "readings_done", "readings_total", "evidence_done",
     "evidence_total", "assessor", "assessor_date", "assessor_result",
@@ -973,8 +1110,8 @@ export function pilotRecordCsv(
   ];
   const rows = record.jobs.map((j) =>
     [
-      record.learnerName, record.centreName, record.exportedAt, j.sequence,
-      j.title, j.packVersion, j.reviewStatus, j.theoryGate,
+      record.learnerName, record.centreName, record.exportedAt, j.pathway,
+      j.sequence, j.title, j.packVersion, j.reviewStatus, j.theoryGate,
       j.safetyGateConfirmed, j.stepsDone, j.stepsTotal, j.readingsDone,
       j.readingsTotal, j.evidenceDone, j.evidenceTotal, j.assessorName,
       j.assessorDate, j.assessorResult, j.signedOff,
@@ -1009,7 +1146,8 @@ function pilotRecordCard(progress: JobProgress): string {
       <label for="pilot-centre-name">Centre</label>
       <input id="pilot-centre-name" type="text" data-pilot-centre value="${esc(progress.centreName)}" placeholder="Training centre name" autocomplete="off" />
     </div>
-    <p class="small"><strong>${record.jobsSignedOff} of ${record.jobsTotal} jobs signed off</strong> (assessor pass with readings and evidence recorded). Capstone: ${record.capstoneSignedOff ? "signed off" : "not signed off"}.</p>
+    <p class="small"><strong>${record.jobsSignedOff} of ${record.jobsTotal} jobs signed off</strong> (assessor pass with readings and evidence recorded).</p>
+    <ul class="outcome-list">${record.courses.map((course) => `<li>${esc(course.pathway)}: ${course.jobsSignedOff} of ${course.jobsTotal} signed off${course.capstoneSignedOff ? " · final job signed off" : ""}</li>`).join("")}</ul>
     <p class="pathway-action">
       <button type="button" class="btn btn-secondary" data-pilot-export="csv">Export CSV</button>
       <button type="button" class="btn btn-secondary" data-pilot-export="json">Export JSON</button>
@@ -1018,13 +1156,19 @@ function pilotRecordCard(progress: JobProgress): string {
   </article>`;
 }
 
-/** The pathway timeline: warning first, then jobs in sequence. */
+/**
+ * The jobs page: warning first, then every course grouped under its
+ * own heading with its honest claim, jobs in sequence inside each
+ * course. One integrated review — all courses visible, none hidden.
+ * `#/jobs?course=<slug>` (from Home/Explore/search) lands on that
+ * course section.
+ */
 export function renderJobs(container: HTMLElement): void {
   clearNextBarReveal(container);
   const progress = loadProgress();
   const { entries } = jobPathwaySummary();
-  const items = entries
-    .map((entry) => {
+  const groups = groupEntriesByPathway(entries);
+  const itemHtml = (entry: PathwayEntry): string => {
       const pack = entry.pack;
       const node =
         entry.state === "done" ? "✓" : String(pack.sequence);
@@ -1044,27 +1188,42 @@ export function renderJobs(container: HTMLElement): void {
         <span class="pathway-node" aria-hidden="true">${node}</span>
         <article class="card pathway-card">
           <p class="eyebrow"><span class="eyebrow-part">Job ${pack.sequence}</span><span class="eyebrow-part">${esc(pack.stage)}</span></p>
-          <h2>${esc(pack.title)}</h2>
+          <h3>${esc(pack.title)}</h3>
           <p class="clamp-2">${esc(pack.subtitle)}</p>
           <ul class="outcome-list">${pack.outcomeSummary.slice(0, 2).map((o) => `<li>${esc(o)}</li>`).join("")}</ul>
           ${chipsHtml(pack, entry)}
           ${
             entry.state === "locked"
-              ? `<p class="small locked-note">${LOCK_ICON} <strong>${esc(lockedLabel)}.</strong> You can preview this job, but its steps stay locked until the prerequisite checklist is finished or a named supervisor agrees an override.</p>`
+              ? `<p class="small locked-note">${LOCK_ICON} <strong>${esc(lockedLabel)}.</strong> You can preview this job, but its steps stay locked until the prerequisite job is signed off or a named supervisor agrees an override.</p>`
               : ""
           }
           <p class="pathway-action"><a class="btn${entry.state === "locked" ? " btn-locked" : entry.state === "current" ? "" : " btn-secondary"} btn-block" href="#/job?id=${encodeURIComponent(pack.id)}" aria-label="${entry.state === "locked" ? `Preview Job ${pack.sequence} (${esc(lockedLabel)}): ${esc(pack.title)}` : `${esc(buttonText)} — ${esc(pack.title)}`}">${entry.state === "locked" ? `${LOCK_ICON}<span class="btn-label">${esc(buttonText)}</span>` : `${esc(buttonText)} →`}</a></p>
         </article>
       </li>`;
+  };
+  const courseSections = groups
+    .map((group) => {
+      const signedOff = group.items.filter((e) => e.state === "done").length;
+      const slug = pathwaySlug(group.pathway);
+      return `
+      <section class="pathway-course" id="course-${esc(slug)}" data-pathway="${esc(group.pathway)}" aria-labelledby="course-${esc(slug)}-title" style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <article class="card">
+          <p class="eyebrow"><span class="eyebrow-part">${esc(pathwayRangeLabel(group))}</span><span class="eyebrow-part">Prototype course</span></p>
+          <h2 id="course-${esc(slug)}-title">${esc(group.pathway)}</h2>
+          <p class="small"><strong>${signedOff} of ${group.items.length} jobs signed off</strong> in this course.</p>
+          <p class="small">${esc(pathwayClaim(group.pathway))}</p>
+        </article>
+        <ol class="pathway">${group.items.map(itemHtml).join("")}</ol>
+      </section>`;
     })
     .join("");
 
   container.innerHTML = `
     <section class="page page-jobs">
       <div class="page-header">
-        <span class="eyebrow"><span class="eyebrow-part">Solar installer</span><span class="eyebrow-part">Prototype pathway</span></span>
+        <span class="eyebrow"><span class="eyebrow-part">Job courses</span><span class="eyebrow-part">Prototype pathways</span></span>
         <h1>Learn by doing the job</h1>
-        <p class="page-sub">Nine real jobs, in order — something working, measurements recorded, evidence you can show. Works offline.</p>
+        <p class="page-sub">${entries.length} real jobs across ${groups.length} course${groups.length === 1 ? "" : "s"}, in order — something working, measurements recorded, evidence you can show. Works offline.</p>
       </div>
       ${storageWarning()}
       ${prototypeWarning(true)}
@@ -1082,10 +1241,22 @@ export function renderJobs(container: HTMLElement): void {
       }
       ${
         entries.length
-          ? `<ol class="pathway">${items}</ol>`
+          ? courseSections
           : `<article class="card"><h2>No job packs yet</h2><p class="small">The first job packs are being prepared.</p></article>`
       }
     </section>`;
+
+  // Land on the course Home/Explore/search linked to, if any. Guarded:
+  // scrollIntoView is absent in some test/embedded environments.
+  const courseParam = new URLSearchParams(
+    window.location.hash.split("?")[1] ?? "",
+  ).get("course");
+  if (courseParam) {
+    const target = container.querySelector<HTMLElement>(
+      `#course-${courseParam.replace(/[^a-z0-9-]/gi, "")}`,
+    );
+    target?.scrollIntoView?.({ block: "start" });
+  }
 
   container.querySelectorAll<HTMLInputElement>("[data-pilot-learner], [data-pilot-centre]").forEach((input) => {
     input.addEventListener("change", () => {
@@ -1264,7 +1435,13 @@ export function renderJobPack(
   const tickedSteps = new Set(doneSteps);
   const tickedEvidence = new Set(mine.evidence);
   const checkpointsById = new Map(pack.checkpoints.map((c) => [c.id, c]));
-  const next = nextJobPack(pack.id);
+  // "Next job" stays inside the course: finishing one course must not
+  // silently enrol the learner in the next course in sequence.
+  const nextInSequence = nextJobPack(pack.id);
+  const next =
+    nextInSequence && nextInSequence.pathway === pack.pathway
+      ? nextInSequence
+      : null;
   const prerequisites = pack.prerequisites
     .map((prereqId) => jobPack(prereqId))
     .filter((p): p is JobPack => p !== null);
@@ -1462,26 +1639,26 @@ export function renderJobPack(
                     `<a class="btn" href="#/job?id=${encodeURIComponent(next.id)}" aria-label="__FULL__" title="__FULL__">__LABEL__</a>`,
                   )
                 : nextBar(
-                    "Back to the pathway →",
-                    "Back to the pathway",
-                    `<a class="btn" href="#/jobs" aria-label="__FULL__" title="__FULL__">__LABEL__</a>`,
+                    "Back to courses →",
+                    `Back to courses — ${pack.pathway} complete`,
+                    `<a class="btn" href="${pathwayHref(pack.pathway)}" aria-label="__FULL__" title="__FULL__">__LABEL__</a>`,
                   );
 
   container.innerHTML = `
     <section class="page page-job">
       <div class="page-header">
-        <span class="eyebrow"><span class="eyebrow-part">Job ${pack.sequence}</span><span class="eyebrow-part">${esc(pack.stage)}</span></span>
+        <span class="eyebrow"><span class="eyebrow-part">${esc(pack.pathway)}</span><span class="eyebrow-part">Job ${pack.sequence}</span><span class="eyebrow-part">${esc(pack.stage)}</span></span>
         <h1>${esc(pack.title)}</h1>
         <p class="page-sub">${esc(pack.subtitle)}</p>
         ${chipsHtml(pack)}
         <div class="job-actions">
           <button type="button" class="btn btn-secondary" data-job-print>Print job card</button>
-          <a class="btn btn-secondary" href="#/jobs">All jobs</a>
+          <a class="btn btn-secondary" href="${pathwayHref(pack.pathway)}">All jobs</a>
         </div>
       </div>
 
       ${storageWarning()}
-      ${pack.review.status !== "approved" ? prototypeWarning() : ""}
+      ${pack.review.status !== "approved" ? prototypeWarning(false, pack.pathway) : ""}
 
       <div class="job-sticky" aria-label="Job progress">
         <div class="job-sticky-row">
