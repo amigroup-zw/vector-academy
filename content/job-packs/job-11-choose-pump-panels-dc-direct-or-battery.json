@@ -1,0 +1,1057 @@
+{
+  "id": "job-11-choose-pump-panels-dc-direct-or-battery",
+  "version": "0.4.0",
+  "sequence": 11,
+  "stage": "Match pump and panels",
+  "title": "Choose pump and panels: DC-direct or battery",
+  "subtitle": "Match a pump curve at total dynamic head, then decide honestly whether water storage or battery storage carries the job.",
+  "pathway": "Solar Water Pumping",
+  "estimatedMinutes": 165,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "job-10-size-water-need-head-flow"
+  ],
+  "scope": {
+    "inScope": [
+      "Reading a pump curve at TDH",
+      "DC-direct vs battery storage decision",
+      "Panel power tracing from labelled assumptions",
+      "Voltage/current compatibility from labels and manuals",
+      "Recognising dry-run risk when matching source, pump and controller duties"
+    ],
+    "outOfScope": [
+      "Buying, selling or guaranteeing equipment",
+      "Borehole yield or water-quality decisions",
+      "Wiring the pump (Job 12) or plumbing (Job 13)",
+      "Proving borehole yield, safe water level or dry-run settings on a real source"
+    ],
+    "limits": [
+      "Practice labels/curves teach method; a real choice needs the actual manufacturer curve and manual.",
+      "Panel energy sums use labelled practice assumptions, never invented local solar data."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "No-kit first: printed practice curves and labels. Shared kit only to read real labels under supervision; nothing is bought or connected in this job.",
+  "customerSituation": "A small farm practice brief needs borehole water in a tank for irrigation beds and home use. Watering starts before strong sun on some days. The owner asks if a battery can avoid a bigger tank. You match pump, panels and storage on paper first.",
+  "finishedResult": "A matching sheet shows the pump curve point at TDH, required flow margin, panel power traced from labelled assumptions, voltage compatibility from labels/manuals, and a reasoned DC-direct vs battery decision. No purchase is authorised. Claim: ready for supervised practice only.",
+  "story": {
+    "continuity": "Job 10 counted litres and head for this farm brief. Job 11 now matches equipment to that sheet. Mrs Ncube's B-01 system in Jobs 1-9 taught measure-first evidence. This is a separate practice customer. It is not her home or her system.",
+    "customerGoal": "Fill the farm tank in daylight, with storage that fits early watering honestly.",
+    "handoverGoal": "Show the curve point, panel sum and storage choice, with every assumption labelled."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 50,
+      "note": "Theory gate for Choose pump and panels: DC-direct or battery: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 25,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 58,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 20,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 12,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before I choose anything, show me when the beds and home need water.",
+      "I will match the pump at head, not from the biggest flow on a box."
+    ],
+    "faultFound": [
+      "The curve point falls short at your head, so this pump cannot prove the daily fill.",
+      "A battery does not fix a weak duty point. It only changes when pumping can happen."
+    ],
+    "handover": [
+      "Here is the curve point, the panel sum and why tank or battery storage fits.",
+      "This paper match cannot prove borehole yield, dry-season level or real daily flow."
+    ],
+    "escalate": [
+      "I will not sell the cheaper undersized pump and promise water it cannot lift.",
+      "I can size the honest option, or stop and refer the choice to a practitioner.",
+      "If the source level or yield is unknown, that question must be answered first."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Duty point",
+      "example": "Practice: 320 L/h at 25 m vs 300 L/h need",
+      "why": "Proves match at head, not box maximum"
+    },
+    {
+      "field": "Duty power/current",
+      "example": "Practice curve: 90 W at duty point",
+      "why": "Feeds energy sum"
+    },
+    {
+      "field": "Label voltages",
+      "example": "Pump range, controller max, panel Voc transcribed",
+      "why": "Proves compatibility check"
+    },
+    {
+      "field": "Storage decision and timing evidence",
+      "example": "DC-direct/battery with night litres or run hours",
+      "why": "Shows decision logic"
+    },
+    {
+      "field": "Daily energy and panel sum",
+      "example": "450 Wh; 150 Wp with labelled 4 h / 0.75 assumptions",
+      "why": "Assumptions visible for replacement"
+    },
+    {
+      "field": "Unknowns and owners",
+      "example": "Curve margin judgement, real solar data, tank size",
+      "why": "Blocks false guarantees"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Printed practice pump curves",
+      "Check out and inspect: Calculator and notebook",
+      "Check out and inspect: Practice equipment labels",
+      "Check out and inspect: Job 10 sizing sheet",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Printed practice pump curves",
+      "Clean, inspect and return: Calculator and notebook",
+      "Clean, inspect and return: Practice equipment labels",
+      "Clean, inspect and return: Job 10 sizing sheet",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "DC-direct or battery: decide from timing",
+    "intro": "Storage form follows when water is needed and what stores it: tank litres or battery watt-hours.",
+    "rows": [
+      {
+        "condition": "Tank holds daily need; pumping in daylight",
+        "decision": "DC-direct candidate",
+        "evidence": "Tank litres vs counted daily litres"
+      },
+      {
+        "condition": "Water needed at night, tank covers it",
+        "decision": "DC-direct still candidate",
+        "evidence": "Night litres vs tank usable litres"
+      },
+      {
+        "condition": "No/undersized tank and night demand",
+        "decision": "Battery or bigger tank; practitioner/customer decision",
+        "evidence": "Timing gap in litres and hours"
+      },
+      {
+        "condition": "Pump must run at set times regardless of light",
+        "decision": "Battery candidate with controller duties confirmed",
+        "evidence": "Agreed run hours and usable Wh"
+      },
+      {
+        "condition": "Maintenance access is poor",
+        "decision": "Prefer simpler storage; state battery duties honestly",
+        "evidence": "Customer confirms maintenance reality"
+      },
+      {
+        "condition": "Curve/manual missing for candidate pump",
+        "decision": "No decision; obtain documents first",
+        "evidence": "Document checklist"
+      }
+    ],
+    "workedExample": [
+      "Practice need 1,500 L/day, window 5 h, TDH 25 m (Job 10).",
+      "Practice curve: 320 L/h at 25 m drawing 90 W; margin about 7%. Note the chain: Job 10 estimated about 58 W at an assumed 35% efficiency; this labelled curve draws 90 W (about 23% overall). The curve governs — estimates never override a curve.",
+      "Running the full 5 h practice window uses 90 W x 5 h = 450 Wh. At 320 L/h that window could deliver 1,600 L, above the 1,500 L practice need.",
+      "Panel sum for that full-window energy, with labelled assumptions 4 h and 0.75 derating: 150 Wp. Shorter running needs a new sum."
+    ],
+    "yourTurn": {
+      "question": "Practice assumption: pump 120 W for 4 h/day; labelled effective hours 4, derating 0.8. Panel watts?",
+      "answer": "Energy 480 Wh; 480/(4x0.8)=150 Wp, with both factors labelled practice assumptions."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "Pump runs but tank never fills",
+      "symptom": "Duty flow at TDH is below daily need divided by window, or margin was negative.",
+      "safetyFirst": "Paper fault first: do not rewire or replumb to chase it.",
+      "testOrder": [
+        "Re-read Job 10 need/window",
+        "Re-read curve flow at TDH",
+        "Check storage timing decision",
+        "Check panel energy sum assumptions"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Undersized duty point",
+          "evidence": "Curve flow at TDH below required flow"
+        },
+        {
+          "cause": "Window shorter in reality",
+          "evidence": "Pumping hours less than agreed"
+        },
+        {
+          "cause": "Head grew",
+          "evidence": "Water level lower than sizing assumption"
+        }
+      ],
+      "fix": "Correct matching sheet; equipment change is practitioner/customer decision.",
+      "proveFixed": "Revised duty point meets need with stated margin.",
+      "escalateIf": "Escalate if source yield/drawdown is the real limit."
+    },
+    {
+      "id": "f2",
+      "title": "Battery flat every morning",
+      "symptom": "Battery-run energy exceeds usable Wh, or panel energy sum was optimistic.",
+      "safetyFirst": "Do not bypass controller protections to squeeze more from the battery.",
+      "testOrder": [
+        "List battery-run hours and pump watts",
+        "Compare with labelled usable Wh",
+        "Re-trace panel Wh with assumptions",
+        "Check controller settings against manual"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Usable Wh overestimated",
+          "evidence": "Nominal Wh used in sizing"
+        },
+        {
+          "cause": "Night demand grew",
+          "evidence": "Use table changed"
+        },
+        {
+          "cause": "Charging shortfall",
+          "evidence": "Panel sum assumptions too kind"
+        }
+      ],
+      "fix": "Re-size storage/panels on paper; settings only per manual under supervision.",
+      "proveFixed": "Energy balance closes on labelled numbers.",
+      "escalateIf": "Escalate for battery health testing (Job 16) if balance closes but runtime does not."
+    },
+    {
+      "id": "f3",
+      "title": "Controller faults on bright cold mornings",
+      "symptom": "Panel Voc may exceed controller maximum in cold bright conditions.",
+      "safetyFirst": "Stop: over-voltage can damage equipment. Do not repeatedly reset.",
+      "testOrder": [
+        "Read panel Voc from label",
+        "Read controller maximum from manual",
+        "Compare with margin per manual",
+        "Record fault indication exactly"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Voc over maximum",
+          "evidence": "Label comparison fails"
+        },
+        {
+          "cause": "Wrong series configuration",
+          "evidence": "Panel wiring raises Voc"
+        },
+        {
+          "cause": "Controller fault",
+          "evidence": "Manual fault table points elsewhere"
+        }
+      ],
+      "fix": "Reconfigure/replace only as practitioner directs from manuals.",
+      "proveFixed": "Label comparison passes with manual margin.",
+      "escalateIf": "Escalate immediately if damage, heat or smell is present."
+    },
+    {
+      "id": "f4",
+      "title": "Panels matched on energy but pump will not start in weak light",
+      "symptom": "Daily Wh sum balances, yet DC-direct pump stalls at low panel output in practice records.",
+      "safetyFirst": "Do not bypass controller/start protections to force starting.",
+      "testOrder": [
+        "Check duty watts/current vs panel output conditions recorded",
+        "Read controller/pump start requirements in manual",
+        "Review storage decision: tank timing vs battery",
+        "Re-trace panel sum assumptions honestly"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Start threshold above weak-light output",
+          "evidence": "Manual start requirement evidence"
+        },
+        {
+          "cause": "Energy sum too optimistic",
+          "evidence": "Labelled assumptions not replaced by sourced data"
+        },
+        {
+          "cause": "Wrong storage form",
+          "evidence": "Timing needs battery or larger tank decision"
+        }
+      ],
+      "fix": "Practitioner matching decision: panel/controller/storage change on evidence.",
+      "proveFixed": "Start behaviour and daily delivery both proved on practice records.",
+      "escalateIf": "Escalate if manual start data unavailable."
+    },
+    {
+      "id": "f5",
+      "title": "Flow fades while the tank still calls for water",
+      "symptom": "Pump runs, flow weakens or surges, and air may appear at outlets.",
+      "safetyFirst": "Stop the pump. Do not keep restarting it to chase flow.",
+      "testOrder": [
+        "Record tank level, flow change and controller indications",
+        "Check for visible leaks or a closed valve without opening enclosures",
+        "Compare pump and controller indications with their manuals",
+        "Ask the owner when flow changed and what changed before it"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Source level falling under pumping",
+          "evidence": "Flow fades during a run, then may recover after rest"
+        },
+        {
+          "cause": "Suction air leak or blocked intake",
+          "evidence": "Surging flow or air with source level unproved"
+        },
+        {
+          "cause": "Head higher than the sizing sheet",
+          "evidence": "Weak flow from the start at the stated tank level"
+        }
+      ],
+      "fix": "Keep the pump stopped and escalate source checks to a practitioner. Do not enter a borehole or well.",
+      "proveFixed": "Restart only under practitioner direction, with flow and indications recorded.",
+      "escalateIf": "Escalate at once for heat, smell, repeated trips or unknown source level."
+    }
+  ],
+  "outcomeSummary": [
+    "Find flow at TDH on a pump curve",
+    "Decide DC-direct vs battery from use timing",
+    "Trace panel watts from daily energy and labelled assumptions",
+    "Reject equipment whose label voltage does not match"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": true
+  },
+  "canDoAfter": [
+    "Read a curve point and state its margin",
+    "Explain tank storage vs battery storage",
+    "Trace a panel-power sum with labelled derating",
+    "Write a matching sheet a practitioner can audit"
+  ],
+  "tools": [
+    {
+      "name": "Printed practice pump curves",
+      "purpose": "Read flow at TDH without a real pump",
+      "alternatives": [
+        "Supervisor-drawn practice curve, labelled as practice"
+      ],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Printed practice pump curves is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Calculator and notebook",
+      "purpose": "Trace energy and panel sums",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Calculator and notebook is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Practice equipment labels",
+      "purpose": "Read voltage/current limits exactly as printed",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Practice equipment labels is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Job 10 sizing sheet",
+      "purpose": "The need, flow and TDH being matched",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Job 10 sizing sheet is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Ruler",
+      "purpose": "Read curve values without guessing between gridlines",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Ruler is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Matching sheet (paper)",
+      "specification": "Curve point, margins, panel sum, decision and assumptions",
+      "alternatives": [],
+      "notes": "Paper evidence; no phone needed",
+      "ifMissing": "Stop the hands-on part if Matching sheet (paper) is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Practice label set",
+      "specification": "Labelled practice values only, never presented as a brand",
+      "alternatives": [],
+      "notes": "Replace with real labels on a real job",
+      "ifMissing": "Stop the hands-on part if Practice label set is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Job 10 sheet complete with assumptions labelled",
+      "Theory gate passed: curve reading and storage logic explained",
+      "No purchase or installation promised",
+      "Actual manufacturer curve/manual required before any real recommendation"
+    ],
+    "stopRules": [
+      "Stop if no pump curve or manual exists for the offered pump",
+      "Stop if label voltage range does not cover the planned supply",
+      "Stop if panel sum needs invented solar data to work",
+      "Stop if the customer demands a guarantee from practice numbers",
+      "Stop if dry-run protection duties are unclear in the pump or controller manual",
+      "Stop if the tank float is being treated as source dry-run protection"
+    ],
+    "ppe": [
+      "Closed shoes",
+      "Sun hat and drinking water if reading labels outdoors"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Re-read the Job 10 sheet aloud",
+      "action": "Confirm litres, window, flow, TDH and assumptions with the customer.",
+      "detail": "Matching to a stale sheet wastes money.",
+      "expected": "Customer confirms the sheet still describes the need.",
+      "ifNot": "Return to Job 10 and re-size.",
+      "hazard": false
+    },
+    {
+      "id": "s2",
+      "title": "Collect curves, labels and manuals",
+      "action": "Gather pump curve, voltage/current limits and controller manual.",
+      "detail": "Practice set is labelled practice; real job needs real documents.",
+      "expected": "Documents present for every candidate.",
+      "ifNot": "No curve/manual means no recommendation. Stop.",
+      "hazard": true,
+      "stopRule": "Stop if a pump is offered without a curve and manual; do not match by watts or sales talk."
+    },
+    {
+      "id": "s3",
+      "title": "Find the duty point on the curve",
+      "action": "At TDH, read curve flow with a ruler; record it.",
+      "detail": "Read twice, once by a partner if available.",
+      "expected": "Curve flow at TDH recorded with margin.",
+      "ifNot": "If TDH is beyond the curve, reject that pump.",
+      "hazard": false,
+      "checkpointId": "c1"
+    },
+    {
+      "id": "s4",
+      "title": "Check current and power at the duty point",
+      "action": "Read pump current/power at the duty point from curve/manual.",
+      "detail": "Duty power, not box maximum, feeds the energy sum.",
+      "expected": "Duty watts and amps recorded.",
+      "ifNot": "If only maximum watts exist, flag energy sum as unconfirmed.",
+      "hazard": false
+    },
+    {
+      "id": "s5",
+      "title": "Check voltage compatibility",
+      "action": "Compare pump range, controller maximum and panel Voc/operating voltage from labels.",
+      "detail": "Nominal equality is not enough.",
+      "expected": "All limits compatible on paper.",
+      "ifNot": "Any exceeded maximum rejects the combination.",
+      "hazard": true,
+      "checkpointId": "c2",
+      "stopRule": "Stop if any label maximum would be exceeded; never 'try it and see' with over-voltage."
+    },
+    {
+      "id": "s6",
+      "title": "Decide storage form from timing",
+      "action": "Ask when water is used, tank capacity, and night demand.",
+      "detail": "Use the decision guide rows in order.",
+      "expected": "DC-direct or battery decision with timing evidence.",
+      "ifNot": "If timing is unknown, present both and stop for customer decision.",
+      "hazard": false
+    },
+    {
+      "id": "s7",
+      "title": "Size storage energy if battery chosen",
+      "action": "Compute pump energy for battery-run hours; compare with labelled usable Wh.",
+      "detail": "Nominal Ah x V is not usable energy.",
+      "expected": "Usable Wh covers battery-run energy with stated margin.",
+      "ifNot": "If usable fraction is unknown, record it as a manual item to confirm.",
+      "hazard": false,
+      "checkpointId": "c3"
+    },
+    {
+      "id": "s8",
+      "title": "Trace panel power",
+      "action": "Daily Wh divided by labelled effective hours and derating.",
+      "detail": "Label both factors as practice assumptions here.",
+      "expected": "Panel Wp traced with assumptions visible.",
+      "ifNot": "If real site data is claimed without source, stop and label it.",
+      "hazard": false,
+      "checkpointId": "c4"
+    },
+    {
+      "id": "s9",
+      "title": "Check controller type duties",
+      "action": "Confirm controller duties from its manual: pump control, tank/float inputs, protections.",
+      "detail": "PWM/MPPT labels alone do not prove pump suitability.",
+      "expected": "Controller duties match the chosen storage form.",
+      "ifNot": "Manual silent on a needed duty means practitioner decision.",
+      "hazard": false
+    },
+    {
+      "id": "s10",
+      "title": "Present options with margins",
+      "action": "Show duty margin, storage decision, panel sum and unknowns.",
+      "detail": "No prices invented; costing is outside this pack.",
+      "expected": "Customer sees evidence and open items.",
+      "ifNot": "Demand for a guarantee escalates to practitioner.",
+      "hazard": false
+    },
+    {
+      "id": "s11",
+      "title": "Complete the matching sheet",
+      "action": "Record curve point, labels, sums, decision and assumptions.",
+      "detail": "Partner re-reads one curve point as a check.",
+      "expected": "Auditable matching sheet.",
+      "ifNot": "Missing label values are fetched now, not remembered.",
+      "hazard": false
+    },
+    {
+      "id": "s12",
+      "title": "Hand over limits",
+      "action": "State: matched on paper/practice labels, not bought, not wired, not guaranteed.",
+      "detail": "Next job wires a practice controller safely.",
+      "expected": "Customer repeats next step and limits.",
+      "ifNot": "Correct any belief that equipment is already approved.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Curve duty point",
+      "howToMeasure": "Ruler-read flow at TDH; compute margin over required flow.",
+      "expected": "Flow at TDH meets need with margin stated as percent.",
+      "branches": [
+        {
+          "ifYouRead": "Flow read at zero head",
+          "likelyCause": "Maximum flow mistaken for duty flow",
+          "checkNext": "Re-read at TDH",
+          "stop": false
+        },
+        {
+          "ifYouRead": "TDH beyond curve end",
+          "likelyCause": "Pump cannot reach the head",
+          "checkNext": "Reject pump",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Margin negative",
+          "likelyCause": "Curve flow below need",
+          "checkNext": "Choose larger pump or lower TDH; practitioner decides",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "TDH marked on curve",
+        "Flow read at TDH, not maximum",
+        "Margin percent stated"
+      ],
+      "commonFailures": [
+        "Reading box maximum flow",
+        "Guessing between gridlines"
+      ],
+      "remediation": "Practise on two practice curves, then re-read.",
+      "evidenceRecord": "Curve copy with duty point marked"
+    },
+    {
+      "id": "c2",
+      "title": "Label voltage compatibility",
+      "howToMeasure": "Read pump range, controller maximum, panel Voc aloud from labels.",
+      "expected": "Every maximum respected; nominal voltages agree.",
+      "branches": [
+        {
+          "ifYouRead": "Voc exceeds maximum",
+          "likelyCause": "Over-voltage risk in cold bright light",
+          "checkNext": "Reject/reconfigure; do not connect",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Nominal voltages differ",
+          "likelyCause": "Wrong equipment version",
+          "checkNext": "Reject combination",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Label unreadable",
+          "likelyCause": "Limits unknown",
+          "checkNext": "Stop until manual/label obtained",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "All three labels read",
+        "Maximums compared, not just nominal",
+        "Mismatch rejected without prompting"
+      ],
+      "commonFailures": [
+        "Trusting sales assurance",
+        "Checking operating voltage only"
+      ],
+      "remediation": "Practise, then retry: Re-do label drill with a mismatched practice set.",
+      "evidenceRecord": "Label values transcribed on matching sheet"
+    },
+    {
+      "id": "c3",
+      "title": "Storage energy sum",
+      "howToMeasure": "Battery-run Wh vs labelled usable Wh; or tank litres vs daily need for DC-direct.",
+      "expected": "Storage covers the timing gap with stated margin.",
+      "branches": [
+        {
+          "ifYouRead": "Nominal Wh used as usable",
+          "likelyCause": "Usable fraction ignored",
+          "checkNext": "Use labelled usable Wh",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Tank smaller than night need",
+          "likelyCause": "DC-direct timing fails",
+          "checkNext": "Battery or bigger tank decision",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Battery-run hours unstated",
+          "likelyCause": "Energy sum has no time base",
+          "checkNext": "Agree hours with customer",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Timing gap stated in hours/litres",
+        "Usable, not nominal, energy used",
+        "Margin stated"
+      ],
+      "commonFailures": [
+        "Amp-hours compared with watts directly",
+        "Forgetting night use"
+      ],
+      "remediation": "Practise, then retry: Redo with a different timing gap.",
+      "evidenceRecord": "Storage sum with usable-energy label"
+    },
+    {
+      "id": "c4",
+      "title": "Panel power sum",
+      "howToMeasure": "Daily Wh / (labelled effective hours x labelled derating).",
+      "expected": "Panel Wp traced; both assumptions labelled practice.",
+      "branches": [
+        {
+          "ifYouRead": "Panel Wp equals pump W by coincidence of method",
+          "likelyCause": "Hours/losses ignored",
+          "checkNext": "Redo energy method",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Solar hours presented as local fact",
+          "likelyCause": "Invented solar data",
+          "checkNext": "Label as practice assumption to replace",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Derating above 1",
+          "likelyCause": "Losses treated as gain",
+          "checkNext": "Correct derating below 1 and redo",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Daily Wh traced from duty watts x hours",
+        "Assumptions labelled",
+        "Units: Wh / h = W"
+      ],
+      "commonFailures": [
+        "Sizing panels from pump watts alone",
+        "Hiding assumptions"
+      ],
+      "remediation": "Practise, then retry: Redo with changed derating and explain direction.",
+      "evidenceRecord": "Panel sum with assumption labels"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Matching maximum flow to need",
+      "whyItMatters": "Maximum flow is at near-zero head",
+      "doInstead": "Match flow at TDH"
+    },
+    {
+      "mistake": "Adding a battery by habit",
+      "whyItMatters": "Battery adds cost, losses and maintenance duties",
+      "doInstead": "Decide storage from timing"
+    },
+    {
+      "mistake": "Using nominal Ah as usable energy",
+      "whyItMatters": "Overstates runtime and harms batteries",
+      "doInstead": "Use labelled usable Wh from manual/chemistry"
+    },
+    {
+      "mistake": "Inventing local sun hours",
+      "whyItMatters": "False precision mis-sizes panels",
+      "doInstead": "Label practice assumptions; replace with sourced data"
+    },
+    {
+      "mistake": "Ignoring Voc maximums",
+      "whyItMatters": "Cold bright over-voltage damages controllers",
+      "doInstead": "Compare every label maximum"
+    },
+    {
+      "mistake": "Treating a tank float as dry-run protection",
+      "whyItMatters": "The float reads tank level, not water left at the source.",
+      "doInstead": "Check source protection duties in the manuals separately."
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: match at the duty point, store water or electrons",
+    "intro": "A pump is chosen at one point on its curve: required flow at TDH. Storage then decides whether panels drive the pump directly or charge a battery first.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "The duty point is flow at TDH",
+        "concept": "A pump curve plots flow against head. The duty point is where required flow meets TDH from Job 10. Maximum head and maximum flow are opposite ends of the curve and never happen together.",
+        "example": "Practice curve (labelled, not a brand): at 25 m head it delivers 320 L/h drawing 90 W. Required flow from Job 10 practice numbers is 300 L/h, so margin is 20 L/h, about 7%.",
+        "misconception": "Wrong idea: maximum flow on the box is available at your head. Maximum flow is near zero head.",
+        "paysOffAt": "Pays off at step s3 and checkpoint c1, the curve-point reading.",
+        "checkQuestions": [
+          {
+            "question": "Curve gives 320 L/h at 25 m; need is 300 L/h. Margin?",
+            "answer": "20 L/h, about 7% above need.",
+            "explanation": "Margin = (320-300)/300 = about 7%. Practitioner decides if that is enough."
+          },
+          {
+            "question": "Maximum head equals TDH. Expected flow?",
+            "answer": "Near zero.",
+            "explanation": "The curve ends at maximum head; duty must sit well inside it."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "DC-direct stores water, not electricity",
+        "concept": "In DC-direct pumping, panels drive the pump when light is enough and the tank stores water for later use. Flow rises and falls with light. There is no battery to maintain, but no pumping at night and weak pumping in poor light.",
+        "example": "Practice logic: if the tank holds a full day's counted need and use can wait for daylight pumping, DC-direct fits the timing. Tank size itself is Job 13.",
+        "misconception": "Wrong idea: DC-direct means the pump runs at full flow all day. Flow follows available panel power.",
+        "paysOffAt": "Pays off at step s6 and the decision guide storage choice.",
+        "checkQuestions": [
+          {
+            "question": "Night use with a full tank: DC-direct OK?",
+            "answer": "Yes, if tank storage covers night use.",
+            "explanation": "Water storage replaces battery storage."
+          },
+          {
+            "question": "No tank, water needed on demand at night?",
+            "answer": "DC-direct alone does not fit.",
+            "explanation": "Timing, not preference, decides storage form."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "A battery stores energy and adds duties",
+        "concept": "A battery lets the pump run when panels are not producing and can steady voltage, but adds charge control, usable-capacity limits, replacement cost and maintenance. Nominal amp-hours are not all usable; the manual/chemistry decides the usable fraction.",
+        "example": "Practice assumption: a labelled 12 V, 100 Ah battery stores nominally 12 x 100 = 1,200 Wh. If the practice sheet labels usable energy as 600 Wh, use 600 Wh in sums and say why.",
+        "misconception": "Wrong idea: 100 Ah means 100 Ah can be taken out every day without harm. Usable fraction and discharge rate matter.",
+        "paysOffAt": "Pays off at step s7 and checkpoint c3, the storage-energy sum.",
+        "checkQuestions": [
+          {
+            "question": "Nominal energy of practice 24 V, 50 Ah?",
+            "answer": "1,200 Wh.",
+            "explanation": "24 x 50 = 1,200 Wh nominal, before usable-fraction limits."
+          },
+          {
+            "question": "Why label usable Wh separately?",
+            "answer": "Because nominal Wh overstates what may be drawn.",
+            "explanation": "Manual/chemistry sets the usable fraction."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Daily energy links pump watts to panel watts",
+        "concept": "Energy = power x time. Panel watts needed = daily energy divided by (effective sun hours x derating), where both factors must come from site/manual data on a real job. Here they are labelled practice assumptions only.",
+        "example": "Traced practice sum: running the full 5 h window at 90 W uses 450 Wh. With labelled practice assumptions of 4 effective hours and 0.75 derating, panel power = 450 / (4 x 0.75) = 150 Wp by energy. Energy balance is necessary, not sufficient for DC-direct. Also check array power at the weakest counted hour against manual start and duty needs. Replace both assumptions before real sizing.",
+        "misconception": "Wrong idea: panel watts must merely equal pump watts. Hours and losses decide energy balance.",
+        "paysOffAt": "Pays off at step s8 and checkpoint c4, the panel sum.",
+        "checkQuestions": [
+          {
+            "question": "90 W for 5 h is how much energy?",
+            "answer": "450 Wh.",
+            "explanation": "Energy = power x time. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Derating falls from 0.75 to 0.6. Panel watts?",
+            "answer": "They rise: 450/(4x0.6) = about 188 Wp.",
+            "explanation": "More loss needs more panel for the same energy."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Voltage must match across pump, controller and panels",
+        "concept": "Read rated voltage range, maximum input voltage and current limits from every label/manual. Panel open-circuit voltage in cold bright conditions can exceed its operating voltage; the controller/pump maximum must withstand the highest expected value per its manual.",
+        "example": "Practice labels (labelled): pump range and controller maximum are read aloud and compared with panel Voc on the practice label. Any mismatch stops the match.",
+        "misconception": "Wrong idea: nominal voltage equality is enough. Maximum voltage and current limits also bind.",
+        "paysOffAt": "Pays off at step s5 and checkpoint c2, label compatibility.",
+        "checkQuestions": [
+          {
+            "question": "Panel operating voltage fits but Voc exceeds controller maximum. Decision?",
+            "answer": "Reject or reconfigure; do not connect.",
+            "explanation": "Maximum ratings are hard limits from the manual."
+          },
+          {
+            "question": "Where do voltage limits come from?",
+            "answer": "Labels and manuals of the actual equipment.",
+            "explanation": "Never from memory or a salesperson's assurance."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Margin is a decision, not a decoration",
+        "concept": "Margin covers fouling, ageing, hotter panels, lower water level and counting error. Too little margin fails in the first hard week; too much wastes customer money. State margin numerically and let the practitioner judge it.",
+        "example": "Practice duty margin above is about 7% on flow. The matching sheet records it and flags it for practitioner judgement instead of hiding it.",
+        "misconception": "Wrong idea: exact equality on paper is a good match. Real conditions move.",
+        "paysOffAt": "Pays off at step s10 when options are presented with margins.",
+        "checkQuestions": [
+          {
+            "question": "Why state margin as a percentage?",
+            "answer": "So the practitioner/customer can judge risk openly.",
+            "explanation": "Hidden margin is hidden risk. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Name two things margin covers?",
+            "answer": "Ageing/fouling and lower pumping water level, for example.",
+            "explanation": "Any real-world drift from practice numbers."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Dry-run risk starts at matching",
+        "concept": "A pump can empty its source faster than water returns. Flow may fall, surge or stop while the pump still runs. Running without enough water can damage some pumps. The manual sets the protection method and limits. A tank float only reads tank level. It cannot prove water remains at the source.",
+        "example": "Practice brief: the tank is half full, yet flow fades and air appears. That pattern points to source or suction trouble. It does not prove the tank control failed.",
+        "misconception": "Wrong idea: a float switch protects every part of pumping. It protects only the level it can sense.",
+        "paysOffAt": "Pays off at fault f5 and checkpoint c1, before any equipment is promised.",
+        "checkQuestions": [
+          {
+            "question": "Tank float works, but flow fades with air. First thought?",
+            "answer": "Possible source or suction trouble.",
+            "explanation": "Tank level and source level are different measurements. Stop and escalate the source check."
+          },
+          {
+            "question": "Manual dry-run method is missing. What happens?",
+            "answer": "No real recommendation yet.",
+            "explanation": "Protection duties must come from the actual pump and controller manuals."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Read flow at TDH from a curve and state the margin",
+      "Explain DC-direct and battery operation and when each fits",
+      "Trace daily energy and panel watts with labelled assumptions",
+      "Reject a voltage mismatch from labels without prompting"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Match a second practice curve",
+    "task": "Repeat matching with a curve whose duty margin is negative, then one with generous margin.",
+    "successLooksLike": "Learner rejects the first and states margin/cost trade-off on the second without inventing prices."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Curve duty point",
+      "why": "TDH marked on curve; Flow read at TDH, not maximum; Margin percent stated",
+      "artefact": "Curve copy with duty point marked",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: Label voltage compatibility",
+      "why": "All three labels read; Maximums compared, not just nominal; Mismatch rejected without prompting",
+      "artefact": "Label values transcribed on matching sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Storage energy sum",
+      "why": "Timing gap stated in hours/litres; Usable, not nominal, energy used; Margin stated",
+      "artefact": "Storage sum with usable-energy label",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Panel power sum",
+      "why": "Daily Wh traced from duty watts x hours; Assumptions labelled; Units: Wh / h = W",
+      "artefact": "Panel sum with assumption labels",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Choose pump and panels: DC-direct or battery' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: Practice labels/curves teach method; a real choice needs the actual manufacturer curve and manual.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Curve duty point",
+      "Checkpoint proved: Label voltage compatibility",
+      "Checkpoint proved: Storage energy sum",
+      "Checkpoint proved: Panel power sum",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands, places as facts or solar-resource data. Practice numbers are labelled assumptions. Replace them with label, manual and site evidence. Shona glossary wording is [translation review], not yet validated.",
+    "confirmItems": [
+      "Curve-reading practice values are realistic teaching examples",
+      "DC-direct vs battery logic covers common controller duties",
+      "Panel-sum assumption labelling is unmistakable",
+      "Margin guidance wording needs practitioner threshold judgement",
+      "Dry-run matching duties checked against real pump and controller manuals",
+      "Shona glossary terms validated with Shona-speaking learners [translation review]"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Duty point",
+      "plainMeaning": "Required flow at TDH on the pump curve",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "DC-direct",
+      "plainMeaning": "Panels drive the pump directly; tank stores water",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Usable watt-hours",
+      "plainMeaning": "Energy that may actually be drawn, per manual/chemistry",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Derating",
+      "plainMeaning": "Factor below 1 allowing for losses and conditions",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Voc",
+      "plainMeaning": "Panel open-circuit voltage from its label",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Margin",
+      "plainMeaning": "How far capability exceeds need, stated openly",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Charge controller",
+      "plainMeaning": "Device managing battery charging and protections per its manual",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Nominal voltage",
+      "plainMeaning": "Nameplate voltage class, not a measured value",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Effective sun hours",
+      "plainMeaning": "Labelled assumption converting panel Wp to daily Wh; must be sourced on real jobs",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Matching sheet",
+      "plainMeaning": "Auditable record of curve point, labels, sums and decision",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Start threshold",
+      "plainMeaning": "Minimum supply conditions manual requires for pump starting",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Weak-light operation",
+      "plainMeaning": "Reduced panel output period; flow falls or pump stalls",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Dry-run protection",
+      "plainMeaning": "Manual-specified method that stops or limits a pump when source water is too low.",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "pump-system",
+      "title": "Matching is a system decision",
+      "caption": "Panel, controller, float, tank and pump in the well; pipe flow works against head. Manual terminals govern wiring.",
+      "altText": "Solar pumping system: panel to controller, float switch and tank, pump in well lifting water through pipe against head."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Printed curves/labels and paper matching sheets complete this job offline.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ],
+  "sizingGuide": {
+    "title": "Panel and storage energy sizing (assumption-labelled)",
+    "method": [
+      "Duty watts from curve at TDH, not box maximum",
+      "Daily Wh = duty watts x pumping hours",
+      "Panel Wp = daily Wh / (labelled effective hours x labelled derating)",
+      "Battery usable Wh from manual/chemistry, never nominal Ah alone",
+      "State margin percent on flow and energy"
+    ],
+    "workedExample": [
+      "Practice: 90 W x 5 h = 450 Wh/day",
+      "450 / (4 x 0.75) = 150 Wp with labelled practice assumptions",
+      "Flow margin (320-300)/300 = about 7%, flagged for practitioner judgement"
+    ],
+    "selectionRules": [
+      "Replace practice solar assumptions with sourced site/manual data before real sizing",
+      "Respect every label maximum voltage/current",
+      "Prefer water storage where timing allows; justify any battery",
+      "No curve/manual means no recommendation"
+    ]
+  },
+  "matchingGuide": {
+    "title": "Controller matching checks (read the actual manual)",
+    "rows": [
+      {
+        "check": "Maximum input voltage vs panel Voc",
+        "pwm": "PWM manual maximum must exceed panel Voc with manual margin",
+        "mppt": "MPPT manual maximum must exceed panel Voc with manual margin",
+        "record": "Both label values transcribed"
+      },
+      {
+        "check": "Battery voltage compatibility",
+        "pwm": "Controller battery setting must match bank nominal voltage per manual",
+        "mppt": "Same check; auto-detect verified, not assumed",
+        "record": "Setting recorded"
+      },
+      {
+        "check": "Pump/float-switch duties",
+        "pwm": "Confirm manual supports pump control and tank inputs if needed",
+        "mppt": "Same; MPPT label alone proves nothing about pump duties",
+        "record": "Manual page noted"
+      },
+      {
+        "check": "Current limits",
+        "pwm": "Controller current rating vs duty current from curve/manual",
+        "mppt": "Same check at duty point, not box maximum",
+        "record": "Duty amps recorded"
+      }
+    ]
+  }
+}

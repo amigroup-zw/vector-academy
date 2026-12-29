@@ -3,9 +3,10 @@
 // The no-kit simulator (#/simulator) is pilot-visible: it is the
 // phone-only lane for learners without equipment. Legacy labs stay hidden.
 //
-// The pilot is one primary pathway — Solar Installer Jobs 1–9 — plus
-// Explore and the Computer Science strand (course/module/lesson routes
-// are further guarded to Computer Science in main.ts). Legacy electrical courses,
+// The pilot shows every job course (packs grouped by pathway, one
+// integrated review) plus Explore and the Computer Science strand
+// (course/module/lesson routes are further guarded to Computer
+// Science in main.ts). Legacy electrical courses,
 // lessons, labs, projects, assessments and staff tools still exist in the
 // codebase (content is not deleted), but they are not fixed/reviewed for
 // the pilot, so they must not be visible or navigable: not in nav, not on

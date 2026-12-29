@@ -28,17 +28,18 @@
       "Practice loads plug into I-01 only, and nowhere else",
       "This job does not qualify you for house AC wiring",
       "Earthing and neutral follow the manual and supervisor only",
-      "I-01 manual order, ratings and settings always win"
+      "I-01 manual order, ratings and settings always win",
+      "Grid changeover is recognition only here: name the backfeed risk, refuse, escalate to a qualified person"
     ]
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Shared rig kit: labelled I-01 with manual, B-01 and B-02 bank, short 25 mm² DC cables, F4 and holder with stated DC and interrupt ratings, TV, fan and FR-01 practice loads, meter and DC clamp meter if the kit has one.",
-  "customerSituation": "Mrs Ncube now asks about a TV, a fan and a fridge. Those loads need AC power. Earlier jobs checked B-01, wired DC lights and grew the DC system. Job 5 left B-01 and B-02 as one battery bank. Today I-01 joins that bank on the practice rig only. Nothing connects to her house wiring. Nothing connects to the grid.",
+  "customerSituation": "Mrs Ncube now asks about a TV, a fan and a fridge. Those loads need AC power. Load shedding makes the fridge matter most. Earlier jobs checked B-01 and grew the DC system. Job 5 left B-01 and B-02 as one battery bank. Today I-01 joins that bank on the practice rig only. A neighbour has suggested feeding the house through a wall socket. That is a backfeed danger, not a shortcut. Nothing connects to her house wiring. Nothing connects to the grid. No changeover switch is fitted in this job. Theory comes before you touch the kit.",
   "finishedResult": "I-01 is connected to the B-01 and B-02 bank with short, thick DC cables. Fuse F4 protects the positive cable near the bank. The TV, fan and fridge FR-01 run as isolated practice loads. You have measured DC current against AC load. You can shut the rig down safe. You can also refuse grid, board and house wiring work clearly.",
   "story": {
-    "continuity": "Mrs Ncube's lights dimmed early. Earlier jobs checked B-01, wired DC lights, built the practice rig and grew the DC system. B-01 and B-02 now form a 120 Ah bank. Job 6 adds inverter I-01 on the rig.",
-    "customerGoal": "Mrs Ncube wants to know if a TV, fan and fridge can run, and for how long. She needs honest numbers, not a promise.",
-    "handoverGoal": "Show what I-01 proved on isolated practice loads. State what it cannot prove. Refuse grid, distribution board and house AC wiring work."
+    "continuity": "Mrs Ncube's lights dimmed early. Earlier jobs checked B-01, wired DC lights, built the practice rig and grew the DC system. B-01 and B-02 now form a 120 Ah bank. During load shedding she wants TV, fan and fridge. Job 6 adds inverter I-01 on the rig only.",
+    "customerGoal": "Mrs Ncube wants to know if a TV, fan and fridge can run. She wants to know for how long. She needs honest numbers, not a promise. She must not be sold a dangerous changeover shortcut.",
+    "handoverGoal": "Show what I-01 proved on isolated practice loads. State what it cannot prove. Refuse grid, board, socket and changeover work. Explain backfeed in plain words."
   },
   "timePlan": [
     {
@@ -70,27 +71,31 @@
   "customerScripts": {
     "start": [
       "Mrs Ncube, today I-01 runs practice loads on the rig only.",
-      "The TV, fan and fridge plug into I-01 and nowhere else.",
-      "I will not connect anything to house wiring or the grid.",
-      "First I will show you the sums for load and battery current."
+      "The TV, fan and fridge plug into I-01 only.",
+      "Nothing plugs into a wall socket.",
+      "I will not connect house wiring or the grid.",
+      "First I will show the load and battery-current sums."
     ],
     "faultFound": [
-      "I found a fault, so I have stopped and made the rig safe.",
+      "I found a fault, so I have stopped.",
+      "I have made the rig safe first.",
       "This test cannot prove why it tripped yet.",
-      "I will show you the reading and the next safe test.",
-      "I cannot prove the whole system is healthy from this one test."
+      "I will show you the reading.",
+      "Then I will show the next safe test."
     ],
     "handover": [
       "I-01 ran the TV, fan and FR-01 on the rig today.",
-      "That does not prove they will run all night at home.",
-      "Battery charge, fridge starts and daily use change the result.",
-      "The record sheet shows what we measured and what stays unknown."
+      "That does not prove they run all night at home.",
+      "Battery charge and fridge starts change the result.",
+      "I cannot prove a house changeover from this rig.",
+      "The record shows what stays unknown."
     ],
     "escalate": [
-      "That work is outside what I can do safely in this job.",
-      "I will not connect I-01 to a board, socket or grid supply.",
-      "Backfeed can make dead cables live and hurt other people.",
-      "A supervisor must decide the next step with you."
+      "I will not feed I-01 into a wall socket.",
+      "I will not fit a cheap changeover here.",
+      "Backfeed can make dead grid cables live.",
+      "That can hurt people working outside your home.",
+      "A qualified person and my supervisor must decide that work."
     ]
   },
   "recordSheet": [
@@ -403,7 +408,7 @@
       "name": "Fuse F4 and holder, near the bank",
       "specification": "F4 100 A practice only if cable, terminals and I-01 manual are all rated at or above 100 A. DC voltage and interrupt ratings must be stated.",
       "alternatives": [],
-      "notes": "Headroom sum is 78 A x 1.25 = 98 A. Unknown rating means stop.",
+      "notes": "Headroom sum is 78 A x 1.25 = 97.5 A. Unknown rating means stop.",
       "ifMissing": "Stop. Never run I-01 with F4 bypassed or replaced by wire."
     },
     {
@@ -443,7 +448,10 @@
       "Stop if F4 blows or I-01 trips more than once.",
       "Stop for damaged bank, bare cable or loose, hot terminals.",
       "Stop if a load buzzes, heats or smells on AC power.",
-      "Stop before any grid, board, house wiring or backfeed request."
+      "Stop before any grid, board, house wiring or backfeed request.",
+      "STOP if anyone asks for a socket feed, a plug-to-plug lead, or a changeover fitted in this job. Refuse. Escalate.",
+      "STOP if grid supply returns to a board or socket linked to I-01. Keep clear. Do not touch the board. Escalate.",
+      "STOP outdoor work for thunder or lightning. Move clear of the rig and metalwork."
     ],
     "ppe": [
       "Safety glasses for bank, cable and terminal work.",
@@ -529,10 +537,10 @@
       "25 mm² copper is 0.727 ohm/km, so 0.000727 ohm/m.",
       "Drop at 78 A: 2 x 0.000727 x 78 = 0.113 V, about 0.11 V.",
       "0.11 V is about 1% of 12 V. Warm cable drops a little more.",
-      "Fuse headroom: 78 A x 1.25 = 98 A, about.",
+      "Fuse headroom: 78 A x 1.25 = 97.5 A.",
       "F4 100 A practice only if cable, terminals and manual allow 100 A.",
-        "F4 DC rating at least 32 V DC practice. Interrupt rating stated and supervisor-confirmed for this bank. Unknown means no-go.",
-        "Lamp branch keeps its own FL 3 A fuse on 1.5 mm² cable. F4 100 A cannot guard lamp cable.",
+      "F4 DC rating at least 32 V DC practice. Interrupt rating stated and supervisor-confirmed for this bank. Unknown means no-go.",
+      "Lamp branch keeps its own FL 3 A fuse on 1.5 mm² cable. F4 100 A cannot guard lamp cable.",
       "Bank usable energy practice figure: 720 Wh DC.",
       "AC energy after I-01: 720 Wh x 0.85 = 612 Wh.",
       "At 150 W AC load: 612 Wh / 150 W = about 4 h."
@@ -1254,7 +1262,7 @@
   ],
   "signOff": {
     "level": "supervised",
-    "statement": "Target level: supervised. Learner explains theory first, then matches, connects and proves I-01 on isolated practice loads under supervision. Sign-off needs assessor name, date and result. Grid, board, house AC wiring and backfeed are not included.",
+    "statement": "Target level: supervised. Learner explains theory first, then matches, connects and proves I-01 on isolated practice loads under supervision. Sign-off needs assessor name, date and result. Grid, board, house AC wiring and backfeed are not included. Honest claim: ready for supervised practice only.",
     "assessorChecks": [
       "Explains theory gate ideas without prompting",
       "Matches I-01, bank and loads, or stops correctly",
@@ -1289,72 +1297,77 @@
     {
       "term": "inverter",
       "plainMeaning": "Device that changes battery DC into AC for loads like a TV.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "surge",
       "plainMeaning": "Short burst of extra power, such as a fridge motor starting.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "continuous power",
       "plainMeaning": "Power I-01 can supply all the time, here 800 W.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "pure sine",
       "plainMeaning": "Smooth AC wave, like grid power. Suits motors in this job.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "modified sine",
       "plainMeaning": "Stepped AC wave. Some motors buzz, heat or start poorly.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "efficiency",
       "plainMeaning": "Share of DC power that becomes AC power. Rest becomes heat.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "low-voltage cut-off",
       "plainMeaning": "I-01 switches off when DC input volts fall too low.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "backfeed",
       "plainMeaning": "Feeding power back into house or grid wiring. Never allowed here.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "earthing",
       "plainMeaning": "Planned fault path to earth. Design follows manual and supervisor.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "neutral",
       "plainMeaning": "One side of the AC supply. Its earth link is design work.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "overload",
       "plainMeaning": "Load asking for more power than I-01 can supply.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "voltage drop",
       "plainMeaning": "Volts lost in cable or joints when current flows.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "interrupt rating",
       "plainMeaning": "Largest fault current a fuse can safely break.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "voltage sag",
       "plainMeaning": "Voltage falling under load, then recovering at rest.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
+    },
+    {
+      "term": "Magetsi [translation review]",
+      "plainMeaning": "Possible Shona word for electricity or power, to check with local speakers. Do not teach it as final until validated.",
+      "localLanguageNote": "Shona wording needs translation review [translation review]. Do not present as final or invent a translation."
     }
   ],
   "diagrams": [

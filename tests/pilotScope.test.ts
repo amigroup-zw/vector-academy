@@ -50,19 +50,39 @@ describe("pilot scope — legacy courses/labs hidden", () => {
     }
   });
 
-  it("search indexes job packs and Computer Science, Home has no reference courses, shell has no legacy menu", () => {
+  it("search indexes job packs grouped by pathway and Computer Science, Home shows courses, shell has no legacy menu", () => {
     const main = readFileSync("src/main.ts", "utf8");
     const search = main.slice(main.indexOf("function renderSearchResults"), main.indexOf("function handleSearchRouteClick"));
     expect(search).toContain("jobPacks.map");
+    // Packs are grouped by their pathway (course) name, and each
+    // course itself is a search result linking to its jobs section.
+    expect(search).toContain("group: pack.pathway");
+    expect(search).toContain("groupByPathway(jobPacks)");
+    expect(search).toContain("pathwayHref(group.pathway)");
+    expect(search).not.toContain('group: "Solar Installer"');
     expect(search).not.toContain("allLessons()");
     expect(search).toContain("computerScienceCourses");
     expect(search).toContain("#/course");
     expect(search).not.toContain("#/lab");
     const home = main.slice(main.indexOf("function renderHome"), main.indexOf("function renderExplore"));
+    // Home shows every course, not only Solar Installer.
+    expect(home).toContain("groupEntriesByPathway(entries)");
+    expect(home).toContain("pathwayClaim(group.pathway)");
+    expect(home).toContain("pathwayHref(group.pathway)");
     expect(home).not.toContain("Reference courses");
     expect(home).not.toContain("#/learning");
     expect(home).not.toContain("#/lesson");
     expect(home).not.toContain("#/lab");
+    const explore = main.slice(main.indexOf("function renderExplore"), main.indexOf("function renderPractice"));
+    // One Explore card per course, derived from the packs.
+    expect(explore).toContain("groupByPathway(jobPacks)");
+    expect(explore).toContain("pathwayClaim(group.pathway)");
+    expect(explore).not.toContain("Jobs 1–9");
+    // No stale single-course copy anywhere in the pilot surfaces.
+    for (const source of [main, readFileSync("src/views/jobs.ts", "utf8")]) {
+      expect(source).not.toContain("Jobs 1–9");
+      expect(source).not.toContain("Nine real jobs");
+    }
     const shell = readFileSync("index.html", "utf8");
     expect(shell).toContain("Search jobs and Computer Science");
     expect(shell).not.toContain("workspaceMenu");

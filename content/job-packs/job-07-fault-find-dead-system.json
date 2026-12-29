@@ -27,16 +27,17 @@
     "limits": [
       "Practice rig only, under supervision, in this job",
       "Manuals for C-02 and I-01 win over this pack",
-      "A rig repair cannot prove Mrs Ncube's home system"
+      "A rig repair cannot prove Mrs Ncube's home system",
+      "Lightning damage and grid-side damage are recognition only: stop, keep clear, escalate"
     ]
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Shared rig kit: labelled P-01 and P-02. MPPT C-02 with manual. B-01 and B-02 as one 120 Ah bank. I-01 800 W inverter with manual. FR-01 fridge. Lamps L1 and L2. Fuses F1, F2, F3 and F4. Meter and DC clamp meter if the kit has one. Practice figures are labelled practice.",
-  "customerSituation": "Mrs Ncube says the system is dead. Nothing runs. Earlier jobs built this system step by step. Job 5 made the 120 Ah bank from B-01 and B-02. Job 6 added I-01 and proved FR-01. Now you must find why it stopped. You work on the practice rig only. Your supervisor seeds each fault round. You do not guess. You measure, in a safe order.",
+  "customerSituation": "Mrs Ncube says the system is dead. Nothing runs. A storm passed during the night. She reports a burnt smell near the equipment. That smell is a warning, not a diagnosis. Earlier jobs built this system step by step. Job 5 made the 120 Ah bank from B-01 and B-02. Job 6 added I-01 and proved FR-01. Now you must find why it stopped. You work on the practice rig only. Your supervisor seeds each fault round. You do not guess. You measure, in a safe order. Theory comes before you touch the kit.",
   "finishedResult": "You interviewed Mrs Ncube before touching kit. You wrote a measurement plan. You isolated safely, then half-split the chain. Test points T1 to T4 narrowed the fault to one part. You made one change only. You retested under the same load. The fault report states the root cause, or states honestly that you have not found it yet.",
   "story": {
-    "continuity": "Mrs Ncube's system grew job by job. B-01 and B-02 form a 120 Ah bank. P-01 and P-02 feed C-02. I-01 runs FR-01, L1 and L2. Job 7 asks why it all stopped.",
-    "customerGoal": "Mrs Ncube wants power back. She also wants honesty. She needs to know what failed, and what repair costs her in time.",
+    "continuity": "Mrs Ncube's system grew job by job. B-01 and B-02 form a 120 Ah bank. P-01 and P-02 feed C-02. I-01 runs FR-01, L1 and L2. A storm passed in the night. By morning, nothing runs. Job 7 asks why it all stopped.",
+    "customerGoal": "Mrs Ncube wants power back before food spoils. She also wants honesty. She needs to know what failed. She needs the diagnosis cost agreed before parts are guessed.",
     "handoverGoal": "Show the readings that found the fault. Show the loaded retest. Say what the test cannot prove. Refuse any bypass of protection."
   },
   "timePlan": [
@@ -68,29 +69,32 @@
   ],
   "customerScripts": {
     "start": [
-      "Mrs Ncube, tell me what stopped, and when it stopped.",
-      "What changed before that? New loads? Bad weather? Any smell?",
-      "Finding the fault takes test time. We agree that cost first.",
-      "Diagnosis time is charged even if no part is replaced.",
-      "I will write a test plan before I touch anything."
+      "Mrs Ncube, tell me what stopped, and when.",
+      "Did the storm bring lightning or a burnt smell?",
+      "What changed before that? New loads? Bad weather?",
+      "Finding the fault takes test time.",
+      "We agree that cost first. Then I write a test plan."
     ],
     "faultFound": [
       "I found a fault. The readings point to one part.",
-      "I have not found it yet. I will not guess at parts.",
+      "Or I have not found it yet. Then I will not guess.",
       "This test cannot prove the whole system is healthy.",
-      "I will show you each reading and the next safe test."
+      "Storm damage can hide in more than one part.",
+      "I will show each reading and the next safe test."
     ],
     "handover": [
-      "The repair held under the same load that failed before.",
-      "The report shows the readings before and after repair.",
-      "That cannot prove every evening at home will be covered.",
-      "If it fails again, note the time, load and weather."
+      "The repair held under the same load that failed.",
+      "The report shows readings before and after repair.",
+      "That cannot prove every evening will be covered.",
+      "If it fails again, note time, load and weather.",
+      "Note any smell, heat, or storm at the time."
     ],
     "escalate": [
-      "This fault is outside what I can prove safely here.",
-      "I will not bypass a fuse or bridge protection, ever.",
+      "I will not bypass a fuse to get lights tonight.",
       "A bypass can burn cable and start a fire.",
-      "I cannot prove it is safe, so a supervisor must decide."
+      "I will not keep resetting a tripped device.",
+      "Burnt or lightning-damaged grid parts are not mine to repair.",
+      "I cannot prove it safe, so a supervisor must decide."
     ]
   },
   "recordSheet": [
@@ -449,7 +453,9 @@
       "Stop if a manual or label needed for a test is missing.",
       "Stop before any request to bypass F1, F2, F3 or F4.",
       "Stop before roof, house wiring, grid or board work.",
-      "Stop if readings make no sense. Recheck meter and method."
+      "Stop if readings make no sense. Recheck meter and method.",
+      "STOP for burnt smell, scorch marks, melted insulation, or suspected lightning damage. Isolate the practice rig only if your supervisor directs it. Escalate.",
+      "STOP if damage reaches a grid feed, board, socket, or changeover. Do not open or rewire it. Keep people clear. Escalate."
     ],
     "ppe": [
       "Safety glasses for battery, cable and terminal work.",
@@ -1214,7 +1220,7 @@
   ],
   "signOff": {
     "level": "supervised",
-    "statement": "Target level: supervised. Learner explains theory first, then fault-finds seeded rig faults under supervision. Sign-off needs assessor name, date and result. Roof, house wiring, grid and bypass work are not included.",
+    "statement": "Target level: supervised. Learner explains theory first, then fault-finds seeded rig faults under supervision. Sign-off needs assessor name, date and result. Roof, house wiring, grid and bypass work are not included. Honest claim: ready for supervised practice only.",
     "assessorChecks": [
       "Explains symptom, cause and half-split without prompting",
       "Interviews and writes a plan before touching kit",
@@ -1248,77 +1254,82 @@
     {
       "term": "symptom",
       "plainMeaning": "What the customer sees, like dead lights. Not yet a cause.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "half-split",
       "plainMeaning": "Testing the middle of a chain to clear half at once.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "open circuit",
       "plainMeaning": "A break in the path. Current stops flowing.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "short circuit",
       "plainMeaning": "Positive joined to negative. Current surges, fuses blow.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "high resistance",
       "plainMeaning": "A poor joint that steals volts and makes heat under load.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "intermittent",
       "plainMeaning": "A fault that comes and goes with heat, load or vibration.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "root cause",
       "plainMeaning": "The real reason the fault happened, proved by tests.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "voltage drop",
       "plainMeaning": "Volts lost across a cable, fuse or joint under load.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "isolation",
       "plainMeaning": "Switching off and separating kit so work is safe.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "prove it",
       "plainMeaning": "Retest under the failing load and record the readings.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "evidence",
       "plainMeaning": "Readings and facts that point to one cause.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "test point",
       "plainMeaning": "A named place to measure, like T3 at the bank.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "seeded fault",
       "plainMeaning": "A fault set by a supervisor for safe practice.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "load test",
       "plainMeaning": "Testing while real current flows, not just at rest.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
     },
     {
       "term": "blown fuse",
       "plainMeaning": "A fuse that opened on excess current. Find why first.",
-      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated."
+      "localLanguageNote": "Ready for Shona/Ndebele translation review — not yet translated. [translation review]"
+    },
+    {
+      "term": "Dambudziko [translation review]",
+      "plainMeaning": "Possible Shona word for a problem, to check with local speakers. Do not teach it as final until validated.",
+      "localLanguageNote": "Shona wording needs translation review [translation review]. Do not present as final or invent a translation."
     }
   ],
   "diagrams": [

@@ -366,4 +366,22 @@ describe("job pack material quality (v0.4.0)", () => {
       expect(words / sentences.length, `${pack.id} avg sentence`).toBeLessThanOrEqual(24);
     }
   });
+  it("Zimbabwe realism: distinct situations/scripts, refusal and recognition depth", () => {
+    const situations = new Set(jobPacks.map((p) => JSON.stringify(p.customerSituation)));
+    const scripts = new Set(jobPacks.map((p) => JSON.stringify(p.customerScripts)));
+    expect(situations.size).toBe(jobPacks.length);
+    expect(scripts.size).toBe(jobPacks.length);
+    const all = jobPacks.map(learnerText).join(" ").toLowerCase();
+    for (const term of ["load shedding","borehole","tuckshop","church","school","workshop","lightning","changeover","dry-run"]) {
+      expect(all, term).toContain(term);
+    }
+    for (const pack of jobPacks) {
+      const text = learnerText(pack).toLowerCase();
+      expect(text, pack.id).toMatch(/refus|will not|won't|not safe|stop/);
+      for (const entry of pack.glossary) {
+        expect(entry.localLanguageNote.toLowerCase(), pack.id).toContain("[translation review]");
+      }
+    }
+  });
+
 });
