@@ -1068,6 +1068,12 @@ export function renderJobs(container: HTMLElement): void {
       </div>
       ${storageWarning()}
       ${prototypeWarning(true)}
+      <article class="card">
+        <p class="eyebrow"><span class="eyebrow-part">No kit?</span><span class="eyebrow-part">Simulator lane</span></p>
+        <h2>No equipment to try it out?</h2>
+        <p>Use the virtual rig for Jobs 1–3 and fault-finding on your phone. Simulator progress is recorded separately and never counts as assessor sign-off — that happens on a shared or own rig.</p>
+        <p><a class="btn btn-block" href="#/simulator">Open no-kit simulator →</a></p>
+      </article>
       ${pilotRecordCard(progress)}
       ${
         invalidJobPacks.length

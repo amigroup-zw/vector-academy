@@ -1,5 +1,7 @@
 // src/data/pilotScope.ts
 // Pilot scope: what a pilot learner may see.
+// The no-kit simulator (#/simulator) is pilot-visible: it is the
+// phone-only lane for learners without equipment. Legacy labs stay hidden.
 //
 // The pilot is one primary pathway — Solar Installer Jobs 1–9 — plus
 // Explore and the Computer Science strand (course/module/lesson routes
@@ -15,6 +17,7 @@ export const PILOT_ALLOWED_ROUTES: readonly string[] = [
   "#/home",
   "#/jobs",
   "#/job",
+  "#/simulator",
   "#/offline",
   "#/explore",
   "#/course",

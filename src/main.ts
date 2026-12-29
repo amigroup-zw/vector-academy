@@ -26,6 +26,8 @@ import { initAmbient3d } from "./ui/ambient3d";
 // Field design system: loaded last, authoritative for tokens, buttons,
 // cards, navigation and the job workflow. See docs/DESIGN_SYSTEM.md.
 import "./styles/field.css";
+import "./styles/simulator.css";
+import { renderSimulator } from "./views/simulator";
 import { renderLampLab } from "./views/labLamp";
 import { renderPvLab } from "./views/labPv";
 import { renderPvDesignLab } from "./views/labPvDesign";
@@ -233,6 +235,7 @@ function setTopbar(path: string, query: string): void {
     : path === "#/leaderboard" ? "Leaderboard"
     : path === "#/question" ? "Practice Question"
     : path === "#/jobs" ? "Jobs"
+     : path === "#/simulator" ? "No-kit Simulator"
     : path === "#/job" ? "Job Pack"
     : path === "#/home" ? "Learner Home"
     : path === "#/learning" ? "My Learning"
@@ -254,6 +257,7 @@ function setTopbar(path: string, query: string): void {
     : path === "#/leaderboard" ? "Learner Workspace / Leaderboard"
     : path === "#/question" ? "Learner Workspace / Practice Question"
     : path === "#/jobs" ? "Learner Workspace / Jobs"
+     : path === "#/simulator" ? "Jobs / No-kit Simulator"
     : path === "#/job" ? "Jobs / Job Pack"
     : path === "#/home" ? "Learner Workspace / Home"
     : path === "#/learning" ? "Learner Workspace / My Learning"
@@ -429,6 +433,8 @@ function renderSearchResults(query: string): void {
   // Computer Science strand. Legacy electrical courses, labs and projects
   // never surface from the command palette.
   const all: Array<{ id: string; title: string; type: string; route: string; group: string }> = [
+    { id: "no-kit-simulator", title: "No-kit simulator — try the job on a virtual rig", type: "simulator",
+      route: "#/simulator", group: "Solar Installer" },
     ...jobPacks.map((pack) => ({
       id: pack.id, title: pack.title, type: `Job ${pack.sequence}`,
       route: `#/job?id=${encodeURIComponent(pack.id)}`, group: "Solar Installer",
@@ -661,6 +667,7 @@ function route(): void | Promise<void> {
   if (path === "#/home") return renderHome();
   if (path === "#/jobs") return renderJobs(view);
   if (path === "#/job") return renderJobPack(view, params.get("id") || "");
+  if (path === "#/simulator") return renderSimulator(view, params.get("bench") || "");
   if (path === "#/learning") return renderLearning();
   if (path === "#/library") return renderLibrary();
   if (path === "#/paths") return renderPaths();
@@ -761,6 +768,12 @@ function renderHome(): void {
   view.innerHTML = `
     <section class="page">
       ${hero}
+      <article class="card">
+        <p class="eyebrow"><span class="eyebrow-part">No equipment?</span><span class="eyebrow-part">Phone only</span></p>
+        <h2>Try the job on the virtual rig</h2>
+        <p>Most learners do not own a practice rig. The no-kit simulator covers Jobs 1–3 and fault-finding: wire, probe and diagnose offline, instructions beside the rig in landscape. Finish means ready for supervised practice — real-kit sign-off still needs a shared or own rig and an assessor.</p>
+        <p><a class="btn btn-block" href="#/simulator">Open no-kit simulator →</a></p>
+      </article>
       ${prototypeWarning(true)}
       <section aria-labelledby="home-pathway-title">
         <h2 id="home-pathway-title">The pathway</h2>
@@ -783,6 +796,7 @@ function renderExplore(): void {
       <h1>Solar Installer jobs and Computer Science.</h1>
       <p class="intro">The flagship Solar Installer pathway stays primary. The Computer Science strand is live here too; legacy electrical courses, labs, projects and assessments remain hidden in the pilot.</p>
       <div class="v2-disciplines">
+        ${card("⚗", "No-kit simulator", "Jobs 1–3 and fault-finding on a virtual rig for learners without equipment. Ready for supervised practice, not a sign-off.", "#/simulator", "Phone only · offline")}
         ${card("☀", "Solar Installer", "Jobs 1–9: real solar installation and fault-finding work, with safety gates and evidence.", "#/jobs", "Jobs 1–9 available")}
         ${csCourses.map((c, i) => card(csGlyphs[i % csGlyphs.length], c.title, truncateText(c.description, 150), `#/course?id=${encodeURIComponent(c.id)}`, "Course available")).join("")}
       </div>

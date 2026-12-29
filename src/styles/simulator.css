@@ -1,0 +1,126 @@
+/* No-kit simulator — landscape-first lab.
+   Instructions beside the rig while doing it (user direction
+   2026-12-29: horizontal, read instructions while doing it).
+   Portrait stacks without clipping; rotate hint only, never a block.
+   Field tokens only; amber/red reserved for stop states. */
+
+.page-simulator { min-width: 0; }
+.sim-lanes, .sim-gate, .sim-complete, .sim-assumptions {
+  background: var(--field-surface); border: 1px solid var(--field-line);
+  border-radius: var(--field-radius); padding: 16px; box-shadow: var(--field-shadow);
+}
+.sim-lane-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .sim-lane-grid { grid-template-columns: repeat(3, 1fr); } }
+.sim-lane { border: 1px solid var(--field-line); border-radius: var(--field-radius-sm); padding: 14px; background: var(--field-surface-2); }
+.sim-lane.is-current { background: var(--field-primary-soft); border-color: var(--field-primary); }
+.sim-lane h3 { margin: 0 0 8px; }
+.sim-lane-state { font-weight: 700; color: var(--field-ink-2); }
+.sim-claim {
+  border-left: 4px solid var(--field-safety-line); background: var(--field-safety-bg);
+  color: var(--field-safety-ink); padding: 10px 12px; border-radius: 8px; font-weight: 600;
+}
+.sim-picker { display: grid; gap: 10px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .sim-picker { grid-template-columns: repeat(4, 1fr); } }
+.sim-picker-item {
+  display: flex; flex-direction: column; gap: 4px; min-height: 52px;
+  padding: 12px 14px; border: 1px solid var(--field-line); border-radius: var(--field-radius-sm);
+  background: var(--field-surface); color: var(--field-ink); text-decoration: none;
+}
+.sim-picker-item.is-active { border-color: var(--field-primary); background: var(--field-primary-soft); }
+.sim-picker-job { font-size: var(--field-text-meta); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--field-ink-2); }
+.sim-picker-state { font-size: var(--field-text-small); color: var(--field-ink-2); }
+.sim-rotate-hint { display: none; font-weight: 600; color: var(--field-ink-2); }
+@media (orientation: portrait) and (max-width: 600px) {
+  .sim-rotate-hint { display: block; }
+}
+.sim-question { border: 1px solid var(--field-line); border-radius: var(--field-radius-sm); padding: 12px; margin: 12px 0; }
+.sim-question legend { font-weight: 700; padding: 0 6px; }
+.sim-option {
+  display: flex; gap: 10px; align-items: flex-start; min-height: 52px;
+  padding: 12px; margin-top: 8px; border: 1px solid var(--field-line);
+  border-radius: var(--field-radius-sm); cursor: pointer; background: var(--field-surface);
+}
+.sim-option input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.sim-option.is-correct { border-color: var(--field-success); background: var(--field-success-soft); }
+.sim-option.is-wrong { border-color: var(--field-stop); background: var(--field-stop-bg); }
+.sim-why { color: var(--field-ink-2); margin: 10px 2px 2px; }
+.sim-safety { background: var(--field-safety-bg); border-color: var(--field-safety-line); color: var(--field-safety-ink); }
+.sim-feedback { font-weight: 600; background: var(--field-primary-soft); border-radius: 8px; padding: 10px 12px; }
+.sim-locked { font-weight: 700; }
+
+/* Landscape lab: instructions left, rig right, both visible. */
+.sim-layout { display: grid; gap: 16px; grid-template-columns: 1fr; align-items: start; min-width: 0; }
+.sim-instructions, .sim-bench {
+  background: var(--field-surface); border: 1px solid var(--field-line);
+  border-radius: var(--field-radius); padding: 16px; box-shadow: var(--field-shadow); min-width: 0;
+}
+@media (orientation: landscape) and (min-width: 700px) {
+  .sim-layout { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); }
+  .sim-instructions { position: sticky; top: calc(var(--field-topbar-h) + 72px); max-height: calc(100vh - var(--field-topbar-h) - 84px); overflow: auto; }
+  .sim-picker { grid-template-columns: repeat(4, 1fr); }
+}
+.sim-tasks { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
+.sim-tasks li { padding: 10px 12px; border: 1px solid var(--field-line); border-radius: var(--field-radius-sm); font-weight: 600; }
+.sim-tasks li.is-done { background: var(--field-success-soft); border-color: var(--field-success); color: var(--field-success); }
+.sim-log { padding-left: 22px; display: grid; gap: 6px; font-family: var(--field-font-mono); font-size: var(--field-text-small); }
+.sim-empty, .sim-note { color: var(--field-ink-2); }
+
+.sim-stop {
+  border: 2px solid var(--field-stop); background: var(--field-stop-bg); color: var(--field-stop-ink);
+  border-radius: var(--field-radius-sm); padding: 14px; margin-bottom: 14px;
+}
+.sim-stop strong { font-size: 20px; letter-spacing: .06em; }
+
+.sim-rig {
+  display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 14px 6px;
+  background: var(--field-surface-2); border: 1px solid var(--field-line); border-radius: var(--field-radius-sm);
+}
+.sim-box {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; text-align: center;
+  background: var(--field-surface); border: 2px solid var(--field-line-strong);
+  border-radius: 12px; padding: 12px 8px; font-size: var(--field-text-small);
+}
+.sim-box strong { font-size: 17px; }
+.sim-box.is-lit { border-color: var(--field-success); background: var(--field-success-soft); }
+.sim-battery { border-color: var(--field-ink); }
+.sim-panel { border-color: var(--field-primary); background: var(--field-primary-soft); }
+.sim-terminals { display: flex; justify-content: center; gap: 14px; font-style: normal; font-weight: 800; }
+.sim-terminals .is-plus { color: var(--field-stop); }
+.sim-wire { flex: 0 0 16px; align-self: center; height: 4px; background: var(--field-ink); border-radius: 2px; }
+.sim-wire.is-open { background: repeating-linear-gradient(90deg, var(--field-line-strong) 0 5px, transparent 5px 10px); }
+.sim-rig-note { flex-basis: 100%; margin: 10px 4px 0; color: var(--field-ink-2); }
+.sim-rig { flex-wrap: wrap; }
+
+.sim-controls { display: grid; gap: 10px; margin-top: 14px; }
+.sim-controls h3 { margin: 0; }
+.sim-chip-btn {
+  min-height: 52px; padding: 10px 14px; border: 1px solid var(--field-line-strong);
+  border-radius: 999px; background: var(--field-surface); color: var(--field-ink);
+  font: inherit; font-weight: 700; cursor: pointer; text-align: left;
+}
+.sim-chip-btn.is-active { background: var(--field-primary); border-color: var(--field-primary); color: #fff; }
+.sim-chip-btn:disabled { opacity: .65; cursor: default; }
+.sim-select-label { display: grid; gap: 6px; font-weight: 700; }
+.sim-select-label select, .sim-probes select {
+  min-height: 52px; font: inherit; padding: 10px; border: 1px solid var(--field-line-strong);
+  border-radius: var(--field-radius-sm); background: var(--field-surface); color: var(--field-ink); width: 100%;
+}
+.sim-order { display: grid; gap: 8px; }
+.sim-range { display: grid; gap: 8px; font-weight: 700; }
+.sim-range input { width: 100%; min-height: 48px; }
+
+.sim-meter { margin-top: 16px; border: 2px solid var(--field-ink); border-radius: var(--field-radius); padding: 14px; background: var(--field-surface); }
+.sim-meter-display {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  background: #14202e; color: #b7f0c9; border-radius: 10px; padding: 14px 16px;
+  font-family: var(--field-font-mono);
+}
+.sim-meter-value { font-size: clamp(26px, 6vw, 40px); font-weight: 800; letter-spacing: .02em; }
+.sim-meter-mode { text-transform: uppercase; font-weight: 700; }
+.sim-meter-why { color: var(--field-ink-2); }
+.sim-meter-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.sim-probes { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
+.sim-probes label { display: grid; gap: 6px; font-weight: 700; }
+@media (max-width: 430px) { .sim-probes { grid-template-columns: 1fr; } }
+.sim-assumptions summary { min-height: 52px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.sim-complete { border-color: var(--field-success); background: var(--field-success-soft); }
