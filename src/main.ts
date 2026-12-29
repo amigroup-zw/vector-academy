@@ -2648,15 +2648,49 @@ async function main(): Promise<void> {
   document.addEventListener("click", handleGlobalClicks);
   await render();
   window.addEventListener("hashchange", () => { closeTopbarMenus(); closeMoreSheet(false); Promise.resolve(route()).catch((e) => { console.error(e); view.innerHTML = `<div class="card">${alert({ tone: "error", title: "Unable to load workspace", body: String(e) })}</div>`; }); });
-  // Rotating a phone into the landscape lab must not trap the bench
-  // at the portrait scroll offset (landscape lab locks page scroll).
-  const resetLabScroll = () => {
-    if (!document.body.classList.contains("route-simulator")) return;
-    if (!window.matchMedia("(orientation: landscape) and (max-height: 500px)").matches) return;
-    requestAnimationFrame(() => resetScrollPosition(view));
+  // Landscape lab, round 2: do not trust orientation media queries
+  // or dvh in iOS in-app browsers. Measure visualViewport directly,
+  // publish --vvh/--vvw, toggle body.lab-landscape, and reset scroll
+  // on entering landscape so the bench is never trapped clipped.
+  let wasLabLandscape = false;
+  const syncViewport = () => {
+    const vv = window.visualViewport;
+    const w = Math.round(vv?.width ?? window.innerWidth);
+    const h = Math.round(vv?.height ?? window.innerHeight);
+    document.documentElement.style.setProperty("--vvh", `${h}px`);
+    document.documentElement.style.setProperty("--vvw", `${w}px`);
+    const landscape = w > h && h <= 600;
+    document.body.classList.toggle("lab-landscape", landscape);
+    document.querySelectorAll("[data-vp]").forEach((el) => {
+      el.textContent = `viewport ${w}×${h}${landscape ? " landscape" : ""}`;
+    });
+    if (landscape && !wasLabLandscape && document.body.classList.contains("route-simulator")) {
+      requestAnimationFrame(() => requestAnimationFrame(() => resetScrollPosition(view)));
+    }
+    wasLabLandscape = landscape;
   };
-  window.addEventListener("orientationchange", resetLabScroll);
-  window.addEventListener("resize", resetLabScroll);
+  syncViewport();
+  new MutationObserver(() => syncViewport()).observe(view, { childList: true });
+  window.addEventListener("orientationchange", () => { syncViewport(); setTimeout(syncViewport, 120); setTimeout(syncViewport, 400); });
+  window.addEventListener("resize", syncViewport);
+  window.visualViewport?.addEventListener("resize", syncViewport);
+  window.visualViewport?.addEventListener("scroll", syncViewport);
+  // Force SW takeover: check for a new worker on load and reload once
+  // when it takes control, so old CSS never mixes with new JS.
+  if ("serviceWorker" in navigator) {
+    let swReloaded = false;
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || swReloaded) return; // first install: no reload, no blank flash
+      try {
+        if (sessionStorage.getItem("vector-sw-reloaded")) return;
+        sessionStorage.setItem("vector-sw-reloaded", "1");
+      } catch { /* private mode */ }
+      swReloaded = true;
+      window.location.reload();
+    });
+    void navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => undefined);
+  }
 }
 
 main();

@@ -135,7 +135,7 @@
    nav over the work, instructions and rig side by side in columns
    that scroll independently, meter pinned so Measure + reading are
    always visible. Nothing may clip mid-card. */
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   body.route-simulator .bottom-nav { display: none !important; }
   body.route-simulator .topbar {
     height: 36px !important; min-height: 36px !important; padding: 0 12px !important;
@@ -172,7 +172,7 @@
   .sim-layout {
     grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
     gap: 10px; align-items: stretch;
-    height: calc(100dvh - 86px); min-height: 220px;
+    height: calc(var(--vvh, 100dvh) - 86px); min-height: 220px;
   }
   .sim-instructions, .sim-bench { padding: 10px 12px; min-height: 0; }
   .sim-instructions { overflow-y: auto; overscroll-behavior: contain; }
@@ -249,16 +249,16 @@
 .lab-colour.is-active { border-color: var(--field-primary); outline: 2px solid var(--field-primary-soft); }
 .lab-presets { display: grid; gap: 8px; margin-bottom: 12px; }
 .lab-controls { display: grid; gap: 10px; margin-top: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab { grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); }
   .lab-tools .sim-chip-btn { min-height: 38px; padding: 6px 10px; font-size: 13.5px; }
   .lab-colour { width: 30px; height: 30px; }
   .lab-controls { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   /* Free lab: whole bench visible, no scroll-away. Slim meter row. */
   .page-simulator:has(.sim-layout-lab) .prototype-banner { display: none; }
-  .sim-layout-lab { height: calc(100dvh - 52px); }
+  .sim-layout-lab { height: calc(var(--vvh, 100dvh) - 52px); }
   .sim-layout-lab .sim-bench-scroll { overflow: hidden; display: flex; flex-direction: column; }
   .sim-layout-lab .lab-svg { flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; }
   .sim-layout-lab .lab-controls, .sim-layout-lab .sim-bench-scroll > .sim-note { display: none; }
@@ -273,7 +273,7 @@
   .sim-layout-lab .lab-presets { gap: 6px; }
   .sim-layout-lab .lab-presets .sim-chip-btn { min-height: 36px; padding: 6px 10px; font-size: 13px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab .lab-status { margin: 2px 0 4px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sim-layout-lab .lab-live { display: none; }
   .sim-layout-lab .lab-controls {
@@ -286,7 +286,7 @@
   .sim-layout-lab .lab-controls select { min-height: 38px; padding: 6px; }
   .sim-layout-lab .lab-controls .sim-select-label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab { grid-template-columns: 218px minmax(0, 1fr); gap: 8px; }
   .sim-layout-lab .sim-instructions { padding: 8px 10px; }
   .sim-layout-lab .sim-instructions h2 { font-size: 15px; }
@@ -307,7 +307,7 @@
   .sim-layout-lab .sim-meter-modes .sim-chip-btn { min-height: 34px; padding: 5px 9px; font-size: 12.5px; }
   .sim-layout-lab .sim-meter .btn-block { margin-top: auto; min-height: 44px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab .lab-tools { flex-wrap: nowrap; }
   .sim-layout-lab .lab-tools .sim-chip-btn { font-size: 11.5px; padding: 4px 7px; white-space: nowrap; }
   .sim-layout-lab .lab-colour { width: 22px; height: 22px; border-width: 2px; }
@@ -322,7 +322,7 @@
   .sim-layout-lab { grid-template-columns: 320px minmax(0, 1fr); }
   .sim-layout-lab .lab-svg { max-width: 680px; margin: 0 auto; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab .lab-tools .sim-chip-btn { font-size: 11px; padding: 4px 6px; }
   .sim-layout-lab .lab-colours { gap: 4px; }
 }
@@ -342,7 +342,7 @@
 .lab-status { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
 .lab-controls .sim-chip-btn { text-align: center; white-space: normal; }
 
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab { grid-template-columns: 196px minmax(0, 1fr); gap: 8px; }
   .sim-layout-lab .sim-instructions { padding: 8px 10px 18px; }
   .sim-layout-lab .sim-instructions h2 { font-size: 15px; line-height: 1.25; }
@@ -387,7 +387,7 @@
 }
 .lab-zoom-inline { display: inline-flex; gap: 5px; align-items: center; font-weight: 700; }
 .lab-controls { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab .lab-bench {
     grid-template-columns: minmax(0, 1fr) 196px;
     grid-template-rows: auto minmax(0, 1fr);
@@ -400,11 +400,11 @@
     gap: 6px; margin: 0; overflow-y: auto; align-content: start; padding-right: 2px;
   }
   .sim-layout-lab .lab-svg { height: auto; }
-  .sim-layout-lab .lab-zoom-wrap { max-height: calc(100dvh - 108px); }
+  .sim-layout-lab .lab-zoom-wrap { max-height: calc(var(--vvh, 100dvh) - 108px); }
   .sim-layout-lab .lab-tools .sim-chip-btn { min-height: 36px; }
   .sim-layout-lab .lab-zoom-inline .sim-chip-btn { padding: 5px 8px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .page-simulator:has(.sim-layout-lab) .sim-assumptions { display: none; }
   .sim-layout-lab .sim-meter-modes { grid-template-columns: repeat(3, 1fr); }
   .sim-layout-lab .sim-meter-modes .sim-chip-btn { min-height: 36px; font-size: 12px; padding: 5px 4px; }
@@ -414,9 +414,9 @@
   .sim-layout-lab .lab-controls select { min-height: 40px; font-size: 13px; }
   .sim-layout-lab .lab-controls .sim-select-label { font-size: 12px; gap: 3px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   body.route-simulator { overflow: hidden; }
-  body.route-simulator .content { height: calc(100dvh - 36px); overflow: hidden; box-sizing: border-box; }
+  body.route-simulator .content { height: calc(var(--vvh, 100dvh) - 36px); overflow: hidden; box-sizing: border-box; }
   .page-simulator:has(.sim-layout-lab) { height: 100%; }
   .sim-layout-lab { height: 100%; min-height: 0; }
   .sim-layout-lab .lab-bench { min-height: 0; height: 100%; box-sizing: border-box; }
@@ -425,21 +425,21 @@
     position: static; background: var(--field-primary-soft); border: 0;
     font-size: 12.5px; line-height: 1.35; padding: 7px 9px; margin: 0 0 8px;
   }
-  .sim-layout-lab .lab-zoom-wrap { max-height: calc(100dvh - 100px); }
+  .sim-layout-lab .lab-zoom-wrap { max-height: calc(var(--vvh, 100dvh) - 100px); }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
-  body.route-simulator .content { height: calc(100dvh - 36px) !important; max-height: calc(100dvh - 36px) !important; }
-  .sim-layout-lab { height: calc(100dvh - 52px) !important; max-height: calc(100dvh - 52px) !important; }
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
+  body.route-simulator .content { height: calc(var(--vvh, 100dvh) - 36px) !important; max-height: calc(var(--vvh, 100dvh) - 36px) !important; }
+  .sim-layout-lab { height: calc(var(--vvh, 100dvh) - 52px) !important; max-height: calc(var(--vvh, 100dvh) - 52px) !important; }
   .sim-layout-lab .lab-controls { grid-auto-rows: min-content; align-content: start; }
   .sim-layout-lab .sim-instructions { max-height: 100%; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab .lab-tools { flex-wrap: nowrap; gap: 4px; margin-bottom: 4px; }
   .sim-layout-lab .lab-tools .sim-chip-btn { min-height: 36px; font-size: 11.5px; padding: 5px 7px; white-space: nowrap; }
   .sim-layout-lab .lab-colour { width: 24px; height: 24px; }
   .sim-layout-lab .lab-colours { gap: 3px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab .lab-zoom-inline > span { display: none; }
   .sim-layout-lab .lab-colour { width: 20px; height: 20px; border-width: 2px; }
   .sim-layout-lab .sim-meter { gap: 5px; padding: 7px; }
@@ -451,7 +451,7 @@
   .sim-layout-lab .lab-controls .sim-range input { min-height: 30px; }
   .sim-layout-lab .lab-controls { gap: 5px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab .sim-meter-value { font-size: 19px; }
   .sim-layout-lab .sim-meter-mode { font-size: 11px; }
   .sim-layout-lab .lab-controls .sim-range { display: flex; align-items: center; gap: 8px; }
@@ -460,7 +460,7 @@
   .sim-layout-lab .lab-controls .sim-select-label select { flex: 1 1 auto; min-width: 0; }
   .sim-layout-lab .lab-controls .sim-chip-btn { min-height: 40px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab .lab-controls .sim-range { white-space: nowrap; font-size: 12.5px; }
   .sim-layout-lab .lab-controls .sim-chip-btn { min-height: 36px; }
   .sim-layout-lab .lab-controls select { min-height: 36px; }
@@ -468,11 +468,11 @@
   .sim-layout-lab .sim-meter .btn-block { min-height: 38px; }
   .sim-layout-lab .lab-bench { padding: 6px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab .lab-controls .sim-chip-btn { font-size: 11.5px; white-space: nowrap; padding: 6px 4px; }
   .sim-layout-lab .lab-controls .sim-select-label { font-size: 11.5px; white-space: nowrap; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab .sim-meter-display { padding: 3px 10px; }
   .sim-layout-lab .sim-meter-modes .sim-chip-btn { min-height: 32px; }
   .sim-layout-lab .sim-meter .btn-block { min-height: 36px; }
@@ -480,7 +480,7 @@
   .sim-layout-lab .lab-controls .sim-range input { min-height: 26px; }
   .sim-layout-lab .lab-controls .sim-chip-btn, .sim-layout-lab .lab-controls select { min-height: 34px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   body.route-simulator .content { padding-top: 4px !important; }
 }
 
@@ -561,7 +561,7 @@
 .lab-term-label { font-size: 13px; font-weight: 800; stroke-width: 4px; }
 .lab-term-sign { font-size: 16px; font-weight: 900; fill: #263238; pointer-events: none; }
 .lab-wire-halo { stroke-width: 7; opacity: .55; }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .sim-layout-lab { grid-template-columns: 152px minmax(0, 1fr); gap: 6px; }
   .sim-layout-lab .sim-instructions { padding: 7px 8px 14px; }
   .sim-layout-lab .sim-instructions h2 { font-size: 14px; margin: 2px 0 6px; }
@@ -636,18 +636,18 @@
 .eq-motor-body ~ .eq-fin { fill: #78909c; }
 .lab-boards { display: grid; gap: 6px; margin-bottom: 10px; }
 .lab-boards .sim-chip-btn { text-align: left; }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   .lab-boards { grid-template-columns: 1fr 1fr; gap: 4px; }
   .lab-boards .sim-chip-btn { min-height: 34px; font-size: 11px; padding: 4px 5px; text-align: center; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
-  .sim-layout-lab .lab-svg { max-height: calc(100dvh - 104px); width: auto; max-width: 100%; margin: 0 auto; }
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
+  .sim-layout-lab .lab-svg { max-height: calc(var(--vvh, 100dvh) - 104px); width: auto; max-width: 100%; margin: 0 auto; }
 }
 
 /* --- Top-quality audit round: honesty + feedback stay visible --- */
 .lab-term.is-contact { fill: #fff8e1; }
 .lab-term-dot { fill: #455a64; pointer-events: none; }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   /* Prototype warning becomes a slim strip, never hidden. */
   .page-simulator:has(.sim-layout-lab) .prototype-banner {
     display: flex; padding: 4px 10px; margin: 0 0 6px; font-size: 11.5px; line-height: 1.3;
@@ -671,11 +671,11 @@
    Fix: page is a flex column that exactly fills the dynamic
    viewport (iOS toolbar-safe), layout flexes to remaining height,
    safe-area insets respected, scroll reset in JS on unlock/rotate. */
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   body.route-simulator .content {
     height: calc(100vh - 36px) !important;
-    height: calc(100dvh - 36px) !important;
-    max-height: calc(100dvh - 36px) !important;
+    height: calc(var(--vvh, 100dvh) - 36px) !important;
+    max-height: calc(var(--vvh, 100dvh) - 36px) !important;
     padding: 4px max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
     overflow: hidden !important;
   }
@@ -692,17 +692,17 @@
   }
   body.route-simulator .sim-layout-lab .lab-bench { height: 100%; min-height: 0; }
   body.route-simulator .sim-layout-lab .lab-zoom-wrap { max-height: 100%; }
-  body.route-simulator .sim-layout-lab .lab-svg { max-height: calc(100dvh - 150px); }
+  body.route-simulator .sim-layout-lab .lab-svg { max-height: calc(var(--vvh, 100dvh) - 150px); }
 }
 /* Narrow landscape phones (667x375, 740x360): slim rails, bench wins. */
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 760px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 760px) {
   body.route-simulator .sim-layout-lab { grid-template-columns: 128px minmax(0, 1fr); }
   body.route-simulator .sim-layout-lab .lab-bench { grid-template-columns: minmax(0, 1fr) 128px; }
   body.route-simulator .sim-layout { grid-template-columns: 128px minmax(0, 1fr); }
   body.route-simulator .sim-layout-lab .sim-instructions h2 { font-size: 13px; }
   body.route-simulator .sim-layout-lab .lab-boards .sim-chip-btn { font-size: 10.5px; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   body.route-simulator .sim-layout,
   body.route-simulator .sim-layout-lab,
   body.route-simulator .sim-instructions,
@@ -713,15 +713,92 @@
   body.route-simulator .sim-instructions { overflow-y: auto; }
   body.route-simulator .lab-controls { overflow-y: auto; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 1180px) {
   body.route-simulator .page-simulator:has(.sim-layout) {
     height: calc(100vh - 52px) !important;
-    height: calc(100dvh - 52px) !important;
-    max-height: calc(100dvh - 52px) !important;
+    height: calc(var(--vvh, 100dvh) - 52px) !important;
+    max-height: calc(var(--vvh, 100dvh) - 52px) !important;
     overflow: hidden;
   }
 }
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 760px) {
+@media (max-height: 600px) and (min-aspect-ratio: 6/5) and (max-width: 760px) {
   body.route-simulator .sim-layout-lab .lab-tools { flex-wrap: wrap; }
-  body.route-simulator .sim-layout-lab .lab-svg { max-height: calc(100dvh - 190px); }
+  body.route-simulator .sim-layout-lab .lab-svg { max-height: calc(var(--vvh, 100dvh) - 190px); }
+}
+
+/* --- Landscape round 2 (user real iPhone still broken after 046c35e) ---
+   Media queries alone cannot be trusted in iOS in-app browsers:
+   orientation/aspect may lag rotation, dvh may be unsupported or
+   include toolbar area, and a stale SW can mix old CSS with new JS.
+   JS (main.ts) measures visualViewport, sets --vvh/--vvw in px and
+   toggles body.lab-landscape; these rules key off that class and
+   the measured height, independent of orientation media queries. */
+.lab-build { font-size: 11px; font-weight: 700; color: var(--field-ink-2); margin: 8px 0 0; }
+body.lab-landscape.route-simulator { overflow: hidden; }
+body.lab-landscape.route-simulator .bottom-nav { display: none !important; }
+body.lab-landscape.route-simulator .topbar { height: 36px !important; min-height: 36px !important; padding: 0 12px !important; }
+body.lab-landscape.route-simulator .topbar-search,
+body.lab-landscape.route-simulator .topbar-actions,
+body.lab-landscape.route-simulator .topbar-crumb { display: none !important; }
+body.lab-landscape.route-simulator .content {
+  height: calc(var(--vvh, 100vh) - 36px) !important;
+  max-height: calc(var(--vvh, 100vh) - 36px) !important;
+  max-width: none; overflow: hidden !important; box-sizing: border-box;
+  padding: 4px max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+}
+body.lab-landscape .page-simulator:has(.sim-layout) {
+  height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+}
+body.lab-landscape .page-simulator:has(.sim-layout) .page-header,
+body.lab-landscape .page-simulator:has(.sim-layout) .sim-rotate-hint,
+body.lab-landscape .page-simulator:has(.sim-layout) .sim-picker,
+body.lab-landscape .page-simulator:has(.sim-layout) .sim-assumptions,
+body.lab-landscape .page-simulator:has(.sim-layout) .sim-complete { display: none !important; }
+body.lab-landscape .page-simulator:has(.sim-layout) .prototype-banner {
+  flex: none; margin: 0; padding: 3px 10px; font-size: 11.5px; line-height: 1.3;
+}
+body.lab-landscape .sim-layout, body.lab-landscape .sim-layout-lab {
+  flex: 1 1 auto; min-height: 0; height: auto !important; max-height: none !important;
+  display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 8px; align-items: stretch;
+}
+body.lab-landscape .sim-instructions { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 8px 10px 14px; }
+body.lab-landscape .sim-instructions h2 { font-size: 15px; line-height: 1.25; margin: 0 0 6px; }
+body.lab-landscape .sim-tasks li { font-size: 12.5px; line-height: 1.35; padding: 5px 8px; }
+body.lab-landscape .lab-boards { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+body.lab-landscape .lab-boards .sim-chip-btn { min-height: 34px; font-size: 11px; padding: 4px 5px; text-align: center; }
+body.lab-landscape .lab-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+body.lab-landscape .lab-presets .sim-chip-btn { min-height: 36px; font-size: 12px; padding: 5px 7px; text-align: center; }
+body.lab-landscape .sim-layout-lab .lab-bench {
+  display: grid; grid-template-columns: minmax(0, 1fr) 150px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "bench meter" "bench controls";
+  gap: 8px; padding: 6px; height: 100%; min-height: 0; box-sizing: border-box;
+}
+body.lab-landscape .sim-layout-lab .sim-bench-scroll { grid-area: bench; overflow: hidden; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+body.lab-landscape .sim-layout-lab .lab-tools { flex: none; flex-wrap: nowrap; overflow-x: auto; gap: 4px; margin-bottom: 4px; }
+body.lab-landscape .sim-layout-lab .lab-tools .sim-chip-btn { min-height: 36px; font-size: 11.5px; padding: 5px 7px; white-space: nowrap; }
+body.lab-landscape .sim-layout-lab .lab-colour { width: 22px; height: 22px; border-width: 2px; }
+body.lab-landscape .sim-layout-lab .lab-zoom-wrap { flex: 1 1 auto; min-height: 0; max-height: none; overflow: auto; }
+body.lab-landscape .sim-layout-lab .lab-svg { max-height: calc(var(--vvh, 100vh) - 150px); width: auto; max-width: 100%; margin: 0 auto; }
+body.lab-landscape .sim-layout-lab .lab-live { display: none; }
+body.lab-landscape .sim-layout-lab .sim-meter {
+  grid-area: meter; display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 7px; min-height: 0;
+}
+body.lab-landscape .sim-layout-lab .sim-meter-display { padding: 5px 10px; }
+body.lab-landscape .sim-layout-lab .sim-meter-value { font-size: 20px; }
+body.lab-landscape .sim-layout-lab .sim-meter-why, body.lab-landscape .sim-layout-lab .sim-meter .sim-note { display: none; }
+body.lab-landscape .sim-layout-lab .sim-meter-modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0; }
+body.lab-landscape .sim-layout-lab .sim-meter-modes .sim-chip-btn { min-height: 38px; font-size: 13px; padding: 5px 2px; text-align: center; }
+body.lab-landscape .sim-layout-lab .sim-meter .btn-block { min-height: 42px; margin-top: auto; }
+body.lab-landscape .sim-layout-lab .lab-controls {
+  grid-area: controls; display: grid; grid-template-columns: 1fr; gap: 5px;
+  margin: 0; overflow-y: auto; min-height: 0; align-content: start;
+}
+body.lab-landscape .sim-layout-lab .lab-controls .sim-range { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 12.5px; white-space: nowrap; }
+body.lab-landscape .sim-layout-lab .lab-controls .sim-chip-btn { min-height: 36px; font-size: 12px; padding: 5px 6px; }
+body.lab-landscape .sim-layout-lab .lab-controls select { min-height: 36px; font-size: 13px; width: 100%; }
+@media (max-width: 760px) {
+  body.lab-landscape .sim-layout, body.lab-landscape .sim-layout-lab { grid-template-columns: 128px minmax(0, 1fr); }
+  body.lab-landscape .sim-layout-lab .lab-bench { grid-template-columns: minmax(0, 1fr) 128px; }
+  body.lab-landscape .sim-layout-lab .lab-svg { max-height: calc(var(--vvh, 100vh) - 190px); }
 }

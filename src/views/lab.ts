@@ -11,6 +11,8 @@ import { PRACTICE_ASSUMPTIONS, RIG, SIMULATOR_CLAIM, meterAmpsAcrossBattery, met
 import { prototypeWarning } from "./jobs";
 import { BOARDS, BOARD_POS, BOARD_TASKS, boardArt, type BoardId } from "./courseBoards";
 
+declare const __BUILD_STAMP__: string;
+export const LAB_BUILD_STAMP = typeof __BUILD_STAMP__ !== "undefined" ? __BUILD_STAMP__ : "dev";
 function esc(v: string): string {
   return v.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 }
@@ -261,7 +263,7 @@ export function renderFreeLab(container: HTMLElement): void {
       <div class="page-header"><span class="eyebrow"><span class="eyebrow-part">Free-connect lab</span><span class="eyebrow-part">Theory before touch</span></span>
       <h1>Connect it yourself</h1><p class="page-sub">Full benches: solar, pump + tank, house practice board, motor starter. You place every wire. First, the gate.</p></div>
       ${prototypeWarning(true)}
-      <section class="sim-gate"><h2>Understand first</h2>
+      <section class="sim-gate"><h2>Understand first</h2><p class="lab-build">Lab build ${esc(LAB_BUILD_STAMP)} · <span data-vp>viewport …</span></p>
       ${GATE.map((q, qi) => `<fieldset class="sim-question"><legend>${qi + 1}. ${esc(q.q)}</legend>
         ${q.options.map((o, oi) => `<label class="sim-option${s.checked && oi === q.correct ? " is-correct" : ""}${s.checked && s.answers[q.id] === oi && oi !== q.correct ? " is-wrong" : ""}"><input type="radio" name="${q.id}" value="${oi}" data-gate="${q.id}" ${s.answers[q.id] === oi ? "checked" : ""} /><span>${esc(o)}</span></label>`).join("")}
         ${s.checked ? `<p class="sim-why">${esc(q.why)}</p>` : ""}</fieldset>`).join("")}
@@ -303,6 +305,7 @@ export function renderFreeLab(container: HTMLElement): void {
         <h3>Evidence log</h3>
         ${s.log.length ? `<ol class="sim-log">${s.log.map((l) => `<li>${esc(l)}</li>`).join("")}</ol>` : `<p class="sim-empty">Readings and events build here.</p>`}
         <p class="sim-claim">${esc(SIMULATOR_CLAIM)}</p>
+        <p class="lab-build">Lab build ${esc(LAB_BUILD_STAMP)} · <span data-vp>viewport …</span></p>
       </aside>
       <div class="sim-bench lab-bench">
         <div class="sim-bench-scroll">
