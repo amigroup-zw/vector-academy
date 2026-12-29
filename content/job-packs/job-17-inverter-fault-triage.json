@@ -16,13 +16,15 @@
       "Inverter symptom/fault indication recording",
       "DC input voltage/current under load",
       "AC load inventory vs continuous/surge ratings",
-      "Settings/protection checks per manual"
+      "Settings/protection checks per manual",
+      "Recognising storm damage, backfeed risk and unknown changeover wiring"
     ],
     "outOfScope": [
       "Opening inverter or component repair",
       "Grid connection/backfeed work",
       "Bypassing protection or alarms",
-      "Customer AC wiring alterations"
+      "Customer AC wiring alterations",
+      "Opening the inverter, installing changeover gear, or bypassing protection"
     ],
     "limits": [
       "AC output measurement only with suitable meter/procedure and supervision; otherwise record unmeasured.",
@@ -31,12 +33,12 @@
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Shared inverter rig with practice loads; no-kit learners triage recorded symptom/reading sets on paper first.",
-  "customerSituation": "An inverter trips, alarms or gives no AC output on the practice rig. A replacement has been suggested. You triage DC input, load, settings and fault indication from the manual — no enclosure opening, no bypass.",
+  "customerSituation": "A tuckshop practice brief trips when the fridge starts during load shedding. Lights stay on until the fridge motor kicks in. A bigger inverter has been suggested without tests. You triage DC supply, load, settings and fault indication first.",
   "finishedResult": "Triage report locates fault to DC supply, overload/load, settings, wiring/protection, or inverter-internal escalation, with loaded readings and manual fault meaning. Claim: ready for supervised practice only.",
   "story": {
-    "continuity": "Job 16 proved battery health; Job 17 uses that evidence so a weak DC supply is not mistaken for a dead inverter. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Battery + Inverter Service job applies that discipline to its own practice kit, not to her home.",
-    "customerGoal": "Restore AC safely by fixing the real link, or escalate internal fault with evidence.",
-    "handoverGoal": "Show DC-in, load-out and fault-code evidence behind the decision."
+    "continuity": "Job 16 proved battery evidence. This tuckshop brief uses it before blaming the inverter. Mrs Ncube's B-01 system in Jobs 1-9 taught measure-first evidence. This is a separate practice customer. It is not her home or her system.",
+    "customerGoal": "Restore fridge and lights safely, or escalate an internal fault with evidence.",
+    "handoverGoal": "Show DC input, load size, surge evidence and the manual fault meaning."
   },
   "timePlan": [
     {
@@ -67,20 +69,21 @@
   ],
   "customerScripts": {
     "start": [
-      "Before I touch anything, let me confirm the goal: Restore AC safely by fixing the real link, or escalate internal fault with evidence.",
-      "This is supervised practice work with a clear boundary: AC output measurement only with suitable meter/procedure and supervision; otherwise record unmeasured. I will stop and explain if a safety gate fails."
+      "Before we size anything, show me what runs when the fridge starts.",
+      "We check battery supply under load, fridge surge and settings before condemning the inverter."
     ],
     "faultFound": [
-      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
-      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+      "DC voltage sags hard at fridge start, while the load sits inside the rating.",
+      "That points to supply, cable or connection before it points inside the inverter."
     ],
     "handover": [
-      "Show DC-in, load-out and fault-code evidence behind the decision.",
-      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+      "Here are DC readings, load totals and the fault indication from the manual.",
+      "This triage cannot prove hidden storm damage or safe grid changeover wiring."
     ],
     "escalate": [
-      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
-      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+      "I will not bridge protection or wire the fridge around the inverter to keep trading.",
+      "That cheap bypass can overload wiring and remove fault protection.",
+      "I can prove the failed link, or stop and refer the repair."
     ]
   },
   "recordSheet": [
@@ -293,6 +296,35 @@
       "fix": "Correct settings/connection supervised per manuals or escalate unit.",
       "proveFixed": "Stable output in both states or honest escalation.",
       "escalateIf": "Escalate internal/combined-unit fault."
+    },
+    {
+      "id": "f5",
+      "title": "Trips after a storm, or generator lead can backfeed output",
+      "symptom": "Faults began with storm weather, or an improvised grid or generator connection is present.",
+      "safetyFirst": "Stop resetting. Keep clear of damaged, wet or scorched parts.",
+      "testOrder": [
+        "Record storm timing, fault indication and load at each trip",
+        "Sketch visible source leads without moving or plugging anything",
+        "Check for scorch, smell or melted insulation by sight only",
+        "Escalate isolation and changeover inspection to a qualified practitioner"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Lightning or surge damage",
+          "evidence": "New trips after storm, burnt smell or protection damage"
+        },
+        {
+          "cause": "Backfeed from grid or generator",
+          "evidence": "Improvised lead, shared socket or unclear changeover route"
+        },
+        {
+          "cause": "Fridge surge or DC sag",
+          "evidence": "Trips only at motor start, with clean wiring and no storm link"
+        }
+      ],
+      "fix": "No learner changeover repair. Qualified inspection decides isolation and safe reconnection.",
+      "proveFixed": "Triage resumes only after clearance, then DC and load steps are repeated.",
+      "escalateIf": "Escalate at once for heat, sparking, melted parts or any second source found."
     }
   ],
   "outcomeSummary": [
@@ -372,7 +404,9 @@
       "Stop for heat, smell, sparking, damaged cables/terminals",
       "Stop if AC measurement procedure/meter suitability unclear",
       "Stop repeated tripping into same overload",
-      "Stop for grid/backfeed suspicion; isolate and escalate"
+      "Stop for grid/backfeed suspicion; isolate and escalate",
+      "Stop for scorching, burnt smell or faults that began during a storm",
+      "Stop if a generator or grid lead can backfeed the inverter output"
     ],
     "ppe": [
       "Eye protection",
@@ -670,6 +704,11 @@
       "mistake": "Repeated reset into overload",
       "whyItMatters": "Damage/heat risk",
       "doInstead": "Record trip point, fix cause"
+    },
+    {
+      "mistake": "Resetting into every fridge start",
+      "whyItMatters": "Repeated trips can heat wiring and worsen storm or overload damage.",
+      "doInstead": "Stop, record the pattern, then triage supply and load."
     }
   ],
   "theoryPhase": {
@@ -795,6 +834,26 @@
             "explanation": "Backfeed endangers others. Show the working on the record sheet so the assessor can audit the reasoning."
           }
         ]
+      },
+      {
+        "id": "t7",
+        "title": "Changeover and storm faults imitate inverter faults",
+        "concept": "An inverter can trip from weak DC supply, overload, settings or internal damage. Lightning and storm damage can add hidden faults in protection and electronics. Unknown grid or generator changeover wiring can backfeed the output. Backfeed means another source energises wiring expected to be dead. Recognise those signs and stop. Triage never includes improvised changeover wiring.",
+        "example": "Practice brief: trips began after a storm, and a loose generator lead reaches the shop board. Fridge surge sums wait. The unknown source is escalated first.",
+        "misconception": "Wrong idea: a plug that fits is a safe changeover. Fit proves nothing about isolation or backfeed.",
+        "paysOffAt": "Pays off at fault f5 and the DC-input checkpoint, before reset attempts.",
+        "checkQuestions": [
+          {
+            "question": "Generator lead can reach the inverter output. Continue triage?",
+            "answer": "No. Stop and escalate the backfeed risk.",
+            "explanation": "Another source must never energise wiring expected to be dead."
+          },
+          {
+            "question": "Trips started during a storm. What changes?",
+            "answer": "Storm damage joins the cause list, and inspection is escalated.",
+            "explanation": "Hidden damage can sit in protection and electronics after a storm."
+          }
+        ]
       }
     ],
     "readyGate": [
@@ -855,74 +914,81 @@
   },
   "review": {
     "status": "needs-practitioner-review",
-    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands, places as facts or solar-resource data. Practice numbers are labelled assumptions. Replace them with label, manual and site evidence. Shona glossary wording is [translation review], not yet validated.",
     "confirmItems": [
       "AC measurement safety gate is sufficient",
       "Surge/VA teaching matches manual language",
       "Fault-code discipline is clear",
-      "Internal-fault escalation wording is firm"
+      "Internal-fault escalation wording is firm",
+      "Tuckshop fridge surge, storm and backfeed wording checked on real kit",
+      "Shona glossary terms validated with Shona-speaking learners [translation review]"
     ]
   },
   "glossary": [
     {
       "term": "Continuous rating",
       "plainMeaning": "Sustained output limit per manual",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Surge rating",
       "plainMeaning": "Brief starting output allowance per manual",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Power factor",
       "plainMeaning": "Watts divided by VA",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "VA",
       "plainMeaning": "Apparent power, volts x amps",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "DC sag",
       "plainMeaning": "Input voltage collapse under load",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Fault indication",
       "plainMeaning": "Light/code/beep defined by actual manual",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Triage",
       "plainMeaning": "Evidence order locating failed link",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Backfeed",
       "plainMeaning": "Energising a circuit/grid from wrong source",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Low-voltage cut-off",
       "plainMeaning": "Protection stopping output at manual/battery limit",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Load step",
       "plainMeaning": "Controlled increase of practice load",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Combined unit",
       "plainMeaning": "Inverter with battery-charging duties in one enclosure",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Charge settings",
       "plainMeaning": "Manual voltage/current limits for fitted battery",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Changeover",
+      "plainMeaning": "Arrangement that selects one supply source while isolating the others, per its design.",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     }
   ],
   "diagrams": [

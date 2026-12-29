@@ -31,12 +31,12 @@
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Shared isolated practice board; no-kit learners use board diagram/photo cards and prove-dead sequence cards. Board energisation, if any, is supervisor-only per board design/manual.",
-  "customerSituation": "Learners want to wire house circuits. This pathway starts and stays on an isolated practice board: wired and tested dead by learners, energised only by a supervisor under the board's design/manual if at all. It authorises no house, grid or customer wiring.",
+  "customerSituation": "Practice scenario, not a real customer: a rural home has grid, solar and a generator changeover. A relative asks you to open the home board. You refuse that work. You learn board anatomy and prove-dead on the isolated practice board only.",
   "finishedResult": "Board anatomy labelled, isolation points identified, prove-dead sequence performed on the dead board with tester proved before/after, limits stated. Claim: ready for supervised practice only, on the practice board only.",
   "story": {
-    "continuity": "Solar jobs taught DC discipline; house wiring adds AC danger and regulation limits, so the board boundary is absolute. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this House Wiring Basics job applies that discipline to its own practice kit, not to her home.",
-    "customerGoal": "Know every board part and prove dead reliably before any circuit is built.",
-    "handoverGoal": "Show anatomy map, prove-dead record and the never-live-house/grid limit."
+    "continuity": "Mrs Ncube's B-01 solar system taught measure-first evidence in Jobs 1-9. This job uses that discipline on a practice board. The rural-home scenario is labelled practice only. It is not her home, and it authorises no home work.",
+    "customerGoal": "Name every practice-board part. Prove the dead board dead, in order, twice bracketed.",
+    "handoverGoal": "Show the anatomy map and prove-dead record. State why a second supply changes nothing about the limit."
   },
   "timePlan": [
     {
@@ -67,20 +67,20 @@
   ],
   "customerScripts": {
     "start": [
-      "Before I touch anything, let me confirm the goal: Know every board part and prove dead reliably before any circuit is built.",
-      "This is supervised practice work with a clear boundary: Practice board only; this pack authorises no real installation work. I will stop and explain if a safety gate fails."
+      "Today we practise on the training board only. We will not open the rural home board in the scenario.",
+      "First I will name each part from the diagram. Then I will prove dead before touching conductors."
     ],
     "faultFound": [
-      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
-      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+      "The tester failed its re-prove, so the zero reading proves nothing. We treat the board as live.",
+      "We repeat the full sequence with a proved tester. We do not guess from a lamp being off."
     ],
     "handover": [
-      "Show anatomy map, prove-dead record and the never-live-house/grid limit.",
-      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+      "Here is the anatomy map and the bracketed prove-dead record. The board stayed dead for learner work.",
+      "This cannot prove a real home board is safe. It proves supervised practice-board skill only."
     ],
     "escalate": [
-      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
-      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+      "I will not open or test the home board for you. A second supply makes guessing more dangerous, not less.",
+      "If grid, inverter or generator wiring is involved, stop. A qualified person must assess that installation."
     ]
   },
   "recordSheet": [
@@ -164,6 +164,11 @@
         "condition": "All gates pass",
         "decision": "Dead board work under supervision",
         "evidence": "Anatomy/prove records"
+      },
+      {
+        "condition": "Scenario shows grid plus inverter or generator changeover",
+        "decision": "Recognition only; refuse home work, escalate",
+        "evidence": "Limits script and anatomy map"
       }
     ],
     "workedExample": [
@@ -293,6 +298,35 @@
       "fix": "Correct map/board supervised dead or withdraw board from use.",
       "proveFixed": "Anatomy map and board agree before circuit jobs.",
       "escalateIf": "Escalate unknown board design."
+    },
+    {
+      "id": "f5",
+      "title": "Scenario board has a second supply or changeover",
+      "symptom": "Diagram card shows grid plus inverter or generator labels.",
+      "safetyFirst": "Recognition only. Nobody opens or tests the real board.",
+      "testOrder": [
+        "Name each supply source on the card",
+        "State the backfeed risk aloud",
+        "Refuse home board work",
+        "Record escalation advice given"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Inverter still supplying circuits",
+          "evidence": "Second source label on scenario card"
+        },
+        {
+          "cause": "Generator changeover present",
+          "evidence": "Changeover handle or label shown"
+        },
+        {
+          "cause": "Failed or miswired changeover",
+          "evidence": "Cannot be proved by learners; qualified inspection needed"
+        }
+      ],
+      "fix": "No learner fix. Qualified person assesses the real installation.",
+      "proveFixed": "Learner refusal script and boundary record completed.",
+      "escalateIf": "Escalate every real second-supply or changeover request."
     }
   ],
   "outcomeSummary": [
@@ -797,6 +831,26 @@
             "explanation": "Invented regs endanger people. Show the working on the record sheet so the assessor can audit the reasoning."
           }
         ]
+      },
+      {
+        "id": "t7",
+        "title": "Second supplies and changeover: recognition only",
+        "concept": "Grid, inverter and generator supplies can each energise wiring. A changeover should select one source and prevent backfeed into another. Wrong or failed changeover can make dead-looking wiring live. Learners recognise the hazard and stop. They never test or repair real changeover wiring.",
+        "example": "Practice scenario: the rural home board has two supply labels and one changeover handle. Learners name the backfeed risk from the diagram card. Nobody opens the home board.",
+        "misconception": "Wrong idea: grid off means the house is dead. An inverter or generator may still supply circuits.",
+        "paysOffAt": "Pays off at checkpoint c1 boundary and fault f5 second-supply recognition.",
+        "checkQuestions": [
+          {
+            "question": "Grid supply is off, but an inverter is connected. House wiring dead?",
+            "answer": "Not proved. Another source may energise it.",
+            "explanation": "Recognition only here. Stop and escalate real installations to a qualified person."
+          },
+          {
+            "question": "What does a changeover prevent when working correctly?",
+            "answer": "Two sources feeding or backfeeding each other.",
+            "explanation": "Learners state the function. They do not test real changeover equipment."
+          }
+        ]
       }
     ],
     "readyGate": [
@@ -869,62 +923,72 @@
     {
       "term": "Isolated practice board",
       "plainMeaning": "Training board separated from house/grid, supervisor-controlled",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Isolation",
       "plainMeaning": "Secured disconnection at designated point",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Prove dead",
       "plainMeaning": "Bracketed absence-of-voltage testing procedure",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Proving unit",
       "plainMeaning": "Known source to prove tester works",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Line conductor",
       "plainMeaning": "Supply-potential conductor",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Neutral conductor",
       "plainMeaning": "Return conductor; can rise under fault",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Earth conductor",
       "plainMeaning": "Protective fault path",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Designated test point",
       "plainMeaning": "Manual/diagram specified proving location",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Qualified person",
       "plainMeaning": "Person authorised/competent under applicable rules; practitioner confirms",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Board-only limit",
       "plainMeaning": "No house/grid/customer wiring authorisation",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Board revision",
       "plainMeaning": "Design/diagram version identity for training board",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Designated isolation point",
       "plainMeaning": "Manual-specified secured disconnection location",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Changeover switch",
+      "plainMeaning": "Device selecting one supply source for a load",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Backfeed",
+      "plainMeaning": "Voltage pushed back into wiring from another source",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     }
   ],
   "diagrams": [

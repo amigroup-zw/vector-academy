@@ -16,13 +16,15 @@
       "End-to-end practice pumping job under assessment",
       "Service checks: electrics, pipe, tank, float, overflow",
       "Fault-find one introduced fault",
-      "Customer handover and service record"
+      "Customer handover and service record",
+      "Teaching owner dry-run stop signs and escalation during handover"
     ],
     "outOfScope": [
       "Independent customer installation",
       "Borehole/roof/elevated tank work",
       "Potability, yield or guarantee claims",
-      "Opening enclosures"
+      "Opening enclosures",
+      "Guaranteeing source yield, water quality or unsupervised installation readiness"
     ],
     "limits": [
       "Capstone pass means ready for supervised practice only.",
@@ -31,12 +33,12 @@
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Full shared practice rig; no-kit learners complete paper capstone (sheets, fault tree, handover script) and are assessed on rig when kit is available.",
-  "customerSituation": "A customer practice brief combines Jobs 10-14: counted need, matched equipment, rig wiring, pipe/tank/float, one fault to find, and a handover the customer can actually use. Assessor watches; you lead.",
+  "customerSituation": "A homestead practice brief serves home taps and a livestock trough from one tank. The owner must run it without the installer present. You lead the full service capstone under assessment. Timing, levels and fault signs must all be teachable.",
   "finishedResult": "Complete practice pumping system proved end-to-end: sizing/matching sheets, safe wiring, level control, timed flow, fault log, service notes and customer handover. Claim: ready for supervised practice only — not independent installation.",
   "story": {
-    "continuity": "Capstone of Solar Water Pumping: every earlier sheet and reading is reused and audited. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Solar Water Pumping job applies that discipline to its own practice kit, not to her home.",
-    "customerGoal": "Daily water delivered on the practice system with evidence the customer and assessor can follow.",
-    "handoverGoal": "Customer can operate, recognise faults, and state limits; assessor can audit every number."
+    "continuity": "This capstone reuses every pumping sheet for the homestead brief. Earlier jobs built each link. Mrs Ncube's B-01 system in Jobs 1-9 taught measure-first evidence. This is a separate practice customer. It is not her home or her system.",
+    "customerGoal": "Deliver daily water on the practice system, with evidence owner and assessor can follow.",
+    "handoverGoal": "Owner can operate, spot dry-run signs, state limits and know when to stop and call."
   },
   "timePlan": [
     {
@@ -67,20 +69,21 @@
   ],
   "customerScripts": {
     "start": [
-      "Before I touch anything, let me confirm the goal: Daily water delivered on the practice system with evidence the customer and assessor can follow.",
-      "This is supervised practice work with a clear boundary: Capstone pass means ready for supervised practice only. I will stop and explain if a safety gate fails."
+      "Before I energise anything, let us walk the tank, trough and daily use times.",
+      "I will audit the sheets first, then prove dead checks, water path and flow."
     ],
     "faultFound": [
-      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
-      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+      "Flow meets the sheet early, then fades with air as pumping continues.",
+      "That pattern warns of source or suction trouble. We stop before damage is done."
     ],
     "handover": [
-      "Customer can operate, recognise faults, and state limits; assessor can audit every number.",
-      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+      "Show me the stop signs, the level marks and what you will do if flow fades.",
+      "This capstone cannot prove dry-season source yield or unsupervised real installation skill."
     ],
     "escalate": [
-      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
-      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+      "I will not leave a bypassed float so the trough never runs empty.",
+      "That shortcut risks overflow and hides a pump running dry.",
+      "I can hand over safe operation, or stop sign-off and refer the source question."
     ]
   },
   "recordSheet": [
@@ -173,7 +176,7 @@
       "Capstone proves flow/levels/readings at same marks."
     ],
     "yourTurn": {
-      "question": "Capstone flow timed 270 L/h vs duty 300 L/h. Shortfall and next step?",
+      "question": "Capstone flow timed 270 L/h vs required 300 L/h. Shortfall and next step?",
       "answer": "10% shortfall; half-split electrics/hydraulics and state margin/practitioner judgement, do not hide it."
     }
   },
@@ -293,6 +296,35 @@
       "fix": "Re-size timing/storage on sheets; practitioner/customer decision.",
       "proveFixed": "Revised timing/storage sheet teach-back passed.",
       "escalateIf": "Escalate source/yield or redesign beyond practice scope."
+    },
+    {
+      "id": "f5",
+      "title": "Capstone flow fades during the duty run",
+      "symptom": "Early flow meets the sheet, then weakens or surges with air.",
+      "safetyFirst": "Stop the run. Protect the pump before protecting the assessment timetable.",
+      "testOrder": [
+        "Record start time, tank marks, flow change and indications",
+        "Check visible valves, leaks and overflow state after shutdown",
+        "Compare readings with the audited sizing and matching sheets",
+        "Escalate source level and suction condition to the assessor"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Source drawn down faster than it recovers",
+          "evidence": "Flow worsens through the run, then may recover after rest"
+        },
+        {
+          "cause": "Suction air leak or air trap",
+          "evidence": "Surging flow and air with healthy loaded electrics"
+        },
+        {
+          "cause": "Head or friction above the sheet",
+          "evidence": "Flow weak from the start, not only late in the run"
+        }
+      ],
+      "fix": "No sign-off until cause is proved or the source question is formally escalated.",
+      "proveFixed": "Repeat the full duty run at the same marks with steady flow and teach-back.",
+      "escalateIf": "Escalate for heat, smell, repeated trips or an owner who cannot state stop actions."
     }
   ],
   "outcomeSummary": [
@@ -377,7 +409,9 @@
       "Stop for any failed safety gate in Jobs 12-13",
       "Stop for heat/smell/sparking/water on electrics",
       "Stop if customer brief demands guarantee/potability/yield claim",
-      "Stop if fault requires opening enclosures or source access"
+      "Stop if fault requires opening enclosures or source access",
+      "Stop the capstone run if flow fades with air, heat, smell or changed sound",
+      "Stop sign-off if the owner cannot repeat dry-run stop actions"
     ],
     "ppe": [
       "Eye protection",
@@ -678,6 +712,11 @@
       "mistake": "Overclaiming capstone",
       "whyItMatters": "Trust/safety destroyed",
       "doInstead": "Supervised practice only"
+    },
+    {
+      "mistake": "Handing over only the start switch",
+      "whyItMatters": "The owner then restarts through dry-run warning signs.",
+      "doInstead": "Teach stop signs, records and who to call."
     }
   ],
   "theoryPhase": {
@@ -803,6 +842,26 @@
             "explanation": "Practice numbers do not transfer as facts."
           }
         ]
+      },
+      {
+        "id": "t7",
+        "title": "Handover includes knowing when to stop",
+        "concept": "Commissioning proves flow, levels, readings and controls at stated marks. It also teaches failure signs. Fading flow, air, surging, changed sound, heat or new indications can warn of dry running. The owner stops the pump and records time and tank level. Restart rules come from the manual and practitioner. Guessing helps nobody.",
+        "example": "Practice teach-back: flow fades while the trough still needs water. The owner stops, notes the tank mark and calls for help. That correct stop is part of passing.",
+        "misconception": "Wrong idea: a good handover means the owner can restart through every fault. Safe stopping is a skill.",
+        "paysOffAt": "Pays off at fault f5 and the teach-back checkpoint, before sign-off.",
+        "checkQuestions": [
+          {
+            "question": "Owner sees fading flow and air. What should happen?",
+            "answer": "Stop, record time and level, then call for help.",
+            "explanation": "Stopping protects the pump while evidence is still clear."
+          },
+          {
+            "question": "Capstone flow passes once. What remains unproved?",
+            "answer": "Source behaviour over time and unsupervised real work.",
+            "explanation": "One supervised run cannot prove dry-season yield or full installation readiness."
+          }
+        ]
       }
     ],
     "readyGate": [
@@ -863,74 +922,81 @@
   },
   "review": {
     "status": "needs-practitioner-review",
-    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands, places as facts or solar-resource data. Practice numbers are labelled assumptions. Replace them with label, manual and site evidence. Shona glossary wording is [translation review], not yet validated.",
     "confirmItems": [
       "Capstone gates match Jobs 10-14 without contradiction",
       "Introduced-fault assessment is safe/reversible",
       "Teach-back criteria are assessable",
-      "Supervised-only claim is unmistakable"
+      "Supervised-only claim is unmistakable",
+      "Owner dry-run teach-back and escalation wording checked by a practitioner",
+      "Shona glossary terms validated with Shona-speaking learners [translation review]"
     ]
   },
   "glossary": [
     {
       "term": "Commissioning",
       "plainMeaning": "Ordered proving of a system before handover",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Baseline",
       "plainMeaning": "First proved readings for later drift comparison",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Drift",
       "plainMeaning": "Change from baseline over time",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Teach-back",
       "plainMeaning": "Customer repeats operation/limits in own words",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Service record",
       "plainMeaning": "Readings, checks, faults and watch items",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Duty point",
       "plainMeaning": "Flow at TDH on curve",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Gate",
       "plainMeaning": "Check that must pass before next stage",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Assessor",
       "plainMeaning": "Person judging evidence against criteria",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Watch item",
       "plainMeaning": "Known drift/unknown to re-check",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Sign-off",
       "plainMeaning": "Recorded level with honest claim and limits",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Usable tank volume",
       "plainMeaning": "Litres between restart and stop levels actually available",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Service baseline",
       "plainMeaning": "Commissioning readings used for later drift comparison",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Source protection",
+      "plainMeaning": "Manual-specified protection against pumping when source water is too low.",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     }
   ],
   "diagrams": [

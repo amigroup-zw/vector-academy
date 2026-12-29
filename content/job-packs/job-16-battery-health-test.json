@@ -16,13 +16,15 @@
       "Battery history, inspection and connection checks",
       "Rested/loaded voltage and controlled discharge observation",
       "Amp-hour accounting for a test load",
-      "Health verdict with escalation limits"
+      "Health verdict with escalation limits",
+      "Recognising possible lightning damage and unknown grid changeover wiring"
     ],
     "outOfScope": [
       "Opening sealed batteries or adding electrolyte unless manual/trained procedure allows",
       "Deep-discharge capacity testing beyond manual limits",
       "Selling/replacing bank (Job 18)",
-      "Inverter internal repair"
+      "Inverter internal repair",
+      "Repairing storm damage, installing changeover gear, or proving hidden damage absent"
     ],
     "limits": [
       "A short load test estimates health; full capacity proof needs manual-specified procedure/time.",
@@ -31,12 +33,12 @@
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Shared practice battery/load; no-kit learners analyse recorded reading sets and trace amp-hour sums on paper first.",
-  "customerSituation": "A customer's lights/inverter cut out early and a new battery has been recommended without tests. You test the practice battery bank: history, connections, rested voltage, controlled load behaviour and recovery — no sale, no deep-discharge abuse.",
+  "customerSituation": "A rural home practice brief loses lights early during load shedding. Phones and a television share the same battery bank. A seller has blamed the battery without tests. You check history, charging, connections and load behaviour first.",
   "finishedResult": "Health report states chemistry/manual limits, rested and loaded readings, amp-hours removed in test, connection condition, and a verdict: healthy, charge/settings issue, connection fault, degraded, or escalate. Claim: ready for supervised practice only.",
   "story": {
-    "continuity": "Jobs 1-9 built solar systems; this pathway services their battery/inverter heart, starting with evidence before replacement. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Battery + Inverter Service job applies that discipline to its own practice kit, not to her home.",
-    "customerGoal": "Know whether the battery is truly degraded or being failed by charging, settings or connections.",
-    "handoverGoal": "Show readings and explain why replacement is or is not justified yet."
+    "continuity": "Jobs 1-9 built home solar systems. This rural home brief now tests the battery before condemning it. Mrs Ncube's B-01 system in Jobs 1-9 taught measure-first evidence. This is a separate practice customer. It is not her home or her system.",
+    "customerGoal": "Know if the battery is degraded, undercharged, overloaded or failed by connections.",
+    "handoverGoal": "Show readings, energy clues and why replacement is or is not justified yet."
   },
   "timePlan": [
     {
@@ -67,20 +69,21 @@
   ],
   "customerScripts": {
     "start": [
-      "Before I touch anything, let me confirm the goal: Know whether the battery is truly degraded or being failed by charging, settings or connections.",
-      "This is supervised practice work with a clear boundary: A short load test estimates health; full capacity proof needs manual-specified procedure/time. I will stop and explain if a safety gate fails."
+      "Before we blame the battery, tell me what runs during load shedding and for how long.",
+      "We check charging, settings and connections before any replacement is discussed."
     ],
     "faultFound": [
-      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
-      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+      "Voltage collapses at the lug but holds better at the post under load.",
+      "That split points to the connection, not yet to a dead battery."
     ],
     "handover": [
-      "Show readings and explain why replacement is or is not justified yet.",
-      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+      "Here are rested, loaded and recovery readings, with amp-hours removed stated.",
+      "This short test cannot prove full capacity or rule out hidden storm damage."
     ],
     "escalate": [
-      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
-      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+      "I will not fit a cheaper unmatched battery beside the old one to save money.",
+      "Mixed units can share charge badly and hide the real fault.",
+      "I can finish the evidence test, or stop and refer replacement to a practitioner."
     ]
   },
   "recordSheet": [
@@ -168,8 +171,8 @@
     ],
     "workedExample": [
       "Practice: 5 A for 2 h removes 10 Ah.",
-      "Labelled nominal 100 Ah: test depth 10% of nominal.",
-      "Sag practice 0.5 V at 10 A: apparent R 0.05 ohm.",
+      "Labelled nominal 100 Ah: 10 Ah removed is 10% of nominal, not a state-of-charge proof.",
+      "Separate practice sag step: 0.5 V sag at 10 A gives apparent R 0.05 ohm.",
       "Post vs lug split decides battery vs connection."
     ],
     "yourTurn": {
@@ -293,6 +296,35 @@
       "fix": "Correct load/charge cause or escalate fuller capacity/replacement decision.",
       "proveFixed": "Runtime/Ah evidence explains verdict.",
       "escalateIf": "Escalate BMS/internal/hazard signs."
+    },
+    {
+      "id": "f5",
+      "title": "Early cut-out began after a storm, with unknown changeover wiring",
+      "symptom": "System fails after storm weather, or unlabelled grid or generator leads are present.",
+      "safetyFirst": "Stop. Do not load-test, reset repeatedly or touch damaged or wet parts.",
+      "testOrder": [
+        "Keep people clear of damaged, wet or scorched equipment",
+        "Record storm timing, smells, marks, trips and visible damage",
+        "Photograph or sketch labels and lead routes without moving them",
+        "Escalate to a qualified practitioner before battery testing resumes"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Lightning or surge damage",
+          "evidence": "Fault starts with storm, burnt smell or repeated protection trips"
+        },
+        {
+          "cause": "Unsafe or unknown changeover wiring",
+          "evidence": "Unlabelled leads, improvised plugs or unclear grid connection"
+        },
+        {
+          "cause": "Ordinary battery or charging fault",
+          "evidence": "No storm link, no damage signs, and wiring is fully identified"
+        }
+      ],
+      "fix": "No learner repair. A qualified practitioner inspects, isolates and decides the safe route.",
+      "proveFixed": "Battery testing resumes only after written or supervisor clearance is recorded.",
+      "escalateIf": "Escalate at once for heat, sparking, melted insulation or any backfeed suspicion."
     }
   ],
   "outcomeSummary": [
@@ -372,7 +404,9 @@
       "Stop for swelling, leakage, heat, smell, damaged case/terminals",
       "Stop test at manual voltage/time limit, whichever first",
       "Stop if chemistry/manual limits unknown",
-      "Stop for sparking/loose high-current connections under load"
+      "Stop for sparking/loose high-current connections under load",
+      "Stop for burnt smell, scorch marks, melted insulation or storm-damaged cables",
+      "Stop if grid, generator or changeover wiring is unknown or looks improvised"
     ],
     "ppe": [
       "Eye protection around batteries",
@@ -671,6 +705,11 @@
       "mistake": "Selling replacement first",
       "whyItMatters": "Cause remains, new battery fails too",
       "doInstead": "Fix charge/load/connection causes"
+    },
+    {
+      "mistake": "Testing through storm damage",
+      "whyItMatters": "Damaged insulation or protection can fail under load.",
+      "doInstead": "Stop, keep people clear, and escalate inspection first."
     }
   ],
   "theoryPhase": {
@@ -721,7 +760,7 @@
         "id": "t3",
         "title": "Voltage sag reveals resistance",
         "concept": "Under load, terminal voltage falls by about I x R (internal plus connection resistance). Sag divided by current estimates apparent resistance; measuring at posts vs lugs splits battery from connection.",
-        "example": "Traced practice sum: rested 12.6 V labelled practice reading, loaded 12.1 V at 10 A, sag 0.5 V, apparent R = 0.5/10 = 0.05 ohm including connections.",
+        "example": "Traced practice sum: pre-load 12.6 V and loaded 12.1 V at 10 A are labelled practice readings. Sag is 0.5 V. Apparent R = 0.5/10 = 0.05 ohm, including connections and short-term polarisation.",
         "misconception": "Wrong idea: sag is only battery internal resistance. Loose/corroded lugs sag too.",
         "paysOffAt": "Pays off at checkpoint c2 post-vs-lug readings.",
         "checkQuestions": [
@@ -796,6 +835,26 @@
             "explanation": "Shallow test should not flatten healthy bank."
           }
         ]
+      },
+      {
+        "id": "t7",
+        "title": "Storm damage and changeover unknowns stop the test",
+        "concept": "Lightning can damage insulation, protection, chargers and electronics without clear outside marks. Burnt smell, scorching, melted parts, repeated trips or faults after a storm are warning signs. Unknown grid or generator changeover wiring adds backfeed risk. Backfeed can energise wiring expected to be dead. Recognise and stop. Do not prove safety by switching things on.",
+        "example": "Practice brief: lights failed after a storm, and an unlabelled changeover lead hangs nearby. Battery readings wait. The damaged or unknown wiring is escalated first.",
+        "misconception": "Wrong idea: no visible burn means no lightning damage. Hidden damage is exactly what a short test cannot clear.",
+        "paysOffAt": "Pays off at fault f5 and the safety gate, before load testing starts.",
+        "checkQuestions": [
+          {
+            "question": "Fault began after a storm, with burnt smell. First action?",
+            "answer": "Stop, keep clear and escalate inspection.",
+            "explanation": "Storm damage can hide inside insulation, protection and electronics."
+          },
+          {
+            "question": "Unlabelled grid changeover lead is found. Test around it?",
+            "answer": "No. Stop and escalate the unknown wiring.",
+            "explanation": "Unknown changeover wiring can backfeed circuits expected to be dead."
+          }
+        ]
       }
     ],
     "readyGate": [
@@ -856,74 +915,81 @@
   },
   "review": {
     "status": "needs-practitioner-review",
-    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands, places as facts or solar-resource data. Practice numbers are labelled assumptions. Replace them with label, manual and site evidence. Shona glossary wording is [translation review], not yet validated.",
     "confirmItems": [
       "Load-test limits/stop wording per chemistry is safe",
       "Sag/resistance teaching cannot mislead",
       "Verdict categories are assessable",
-      "BMS/lead-acid safety wording reviewed"
+      "BMS/lead-acid safety wording reviewed",
+      "Storm-damage and changeover stop wording checked by a qualified practitioner",
+      "Shona glossary terms validated with Shona-speaking learners [translation review]"
     ]
   },
   "glossary": [
     {
       "term": "State of charge",
       "plainMeaning": "How full battery is now",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Capacity",
       "plainMeaning": "Amp-hours deliverable under stated conditions",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Amp-hour",
       "plainMeaning": "Current multiplied by hours",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Rested voltage",
       "plainMeaning": "Voltage after manual rest, no load/charge",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Voltage sag",
       "plainMeaning": "Voltage fall under load",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Apparent resistance",
       "plainMeaning": "Sag divided by current, connections included",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Usable capacity",
       "plainMeaning": "Manual-allowed portion of nominal capacity",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "BMS",
       "plainMeaning": "Battery management system protection, where fitted",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Energy balance",
       "plainMeaning": "Charge in vs load out over time",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Degraded",
       "plainMeaning": "Capacity/health materially below label expectation",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Cut-out",
       "plainMeaning": "Protection stopping load at manual/battery limit",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Runtime",
       "plainMeaning": "Time load runs from usable energy at stated draw",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Lightning-damage sign",
+      "plainMeaning": "Scorch, smell, melted parts or new faults after a storm, needing escalation.",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     }
   ],
   "diagrams": [

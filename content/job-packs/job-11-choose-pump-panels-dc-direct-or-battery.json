@@ -16,12 +16,14 @@
       "Reading a pump curve at TDH",
       "DC-direct vs battery storage decision",
       "Panel power tracing from labelled assumptions",
-      "Voltage/current compatibility from labels and manuals"
+      "Voltage/current compatibility from labels and manuals",
+      "Recognising dry-run risk when matching source, pump and controller duties"
     ],
     "outOfScope": [
       "Buying, selling or guaranteeing equipment",
       "Borehole yield or water-quality decisions",
-      "Wiring the pump (Job 12) or plumbing (Job 13)"
+      "Wiring the pump (Job 12) or plumbing (Job 13)",
+      "Proving borehole yield, safe water level or dry-run settings on a real source"
     ],
     "limits": [
       "Practice labels/curves teach method; a real choice needs the actual manufacturer curve and manual.",
@@ -30,12 +32,12 @@
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "No-kit first: printed practice curves and labels. Shared kit only to read real labels under supervision; nothing is bought or connected in this job.",
-  "customerSituation": "The Job 10 sizing sheet exists. Now a pump and panels must be matched to it on paper and practice labels. The customer asks whether a battery is needed. You must answer from storage logic and curve evidence, not from what is in stock.",
+  "customerSituation": "A small farm practice brief needs borehole water in a tank for irrigation beds and home use. Watering starts before strong sun on some days. The owner asks if a battery can avoid a bigger tank. You match pump, panels and storage on paper first.",
   "finishedResult": "A matching sheet shows the pump curve point at TDH, required flow margin, panel power traced from labelled assumptions, voltage compatibility from labels/manuals, and a reasoned DC-direct vs battery decision. No purchase is authorised. Claim: ready for supervised practice only.",
   "story": {
-    "continuity": "Job 10 counted litres and TDH. Job 11 matches equipment to that sheet; Job 12 wires the chosen controller on a practice rig. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Solar Water Pumping job applies that discipline to its own practice kit, not to her home.",
-    "customerGoal": "Water in the tank daily, with storage in the form that fits use timing and budget honestly.",
-    "handoverGoal": "Show the curve point, the panel sum and why battery or no battery, with assumptions labelled."
+    "continuity": "Job 10 counted litres and head for this farm brief. Job 11 now matches equipment to that sheet. Mrs Ncube's B-01 system in Jobs 1-9 taught measure-first evidence. This is a separate practice customer. It is not her home or her system.",
+    "customerGoal": "Fill the farm tank in daylight, with storage that fits early watering honestly.",
+    "handoverGoal": "Show the curve point, panel sum and storage choice, with every assumption labelled."
   },
   "timePlan": [
     {
@@ -66,20 +68,21 @@
   ],
   "customerScripts": {
     "start": [
-      "Before I touch anything, let me confirm the goal: Water in the tank daily, with storage in the form that fits use timing and budget honestly.",
-      "This is supervised practice work with a clear boundary: Practice labels/curves teach method; a real choice needs the actual manufacturer curve and manual. I will stop and explain if a safety gate fails."
+      "Before I choose anything, show me when the beds and home need water.",
+      "I will match the pump at head, not from the biggest flow on a box."
     ],
     "faultFound": [
-      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
-      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+      "The curve point falls short at your head, so this pump cannot prove the daily fill.",
+      "A battery does not fix a weak duty point. It only changes when pumping can happen."
     ],
     "handover": [
-      "Show the curve point, the panel sum and why battery or no battery, with assumptions labelled.",
-      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+      "Here is the curve point, the panel sum and why tank or battery storage fits.",
+      "This paper match cannot prove borehole yield, dry-season level or real daily flow."
     ],
     "escalate": [
-      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
-      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+      "I will not sell the cheaper undersized pump and promise water it cannot lift.",
+      "I can size the honest option, or stop and refer the choice to a practitioner.",
+      "If the source level or yield is unknown, that question must be answered first."
     ]
   },
   "recordSheet": [
@@ -168,8 +171,8 @@
     "workedExample": [
       "Practice need 1,500 L/day, window 5 h, TDH 25 m (Job 10).",
       "Practice curve: 320 L/h at 25 m drawing 90 W; margin about 7%. Note the chain: Job 10 estimated about 58 W at an assumed 35% efficiency; this labelled curve draws 90 W (about 23% overall). The curve governs — estimates never override a curve.",
-      "Energy 90 W x 5 h = 450 Wh/day.",
-      "Panel sum with labelled assumptions 4 h and 0.75 derating: 150 Wp."
+      "Running the full 5 h practice window uses 90 W x 5 h = 450 Wh. At 320 L/h that window could deliver 1,600 L, above the 1,500 L practice need.",
+      "Panel sum for that full-window energy, with labelled assumptions 4 h and 0.75 derating: 150 Wp. Shorter running needs a new sum."
     ],
     "yourTurn": {
       "question": "Practice assumption: pump 120 W for 4 h/day; labelled effective hours 4, derating 0.8. Panel watts?",
@@ -292,6 +295,35 @@
       "fix": "Practitioner matching decision: panel/controller/storage change on evidence.",
       "proveFixed": "Start behaviour and daily delivery both proved on practice records.",
       "escalateIf": "Escalate if manual start data unavailable."
+    },
+    {
+      "id": "f5",
+      "title": "Flow fades while the tank still calls for water",
+      "symptom": "Pump runs, flow weakens or surges, and air may appear at outlets.",
+      "safetyFirst": "Stop the pump. Do not keep restarting it to chase flow.",
+      "testOrder": [
+        "Record tank level, flow change and controller indications",
+        "Check for visible leaks or a closed valve without opening enclosures",
+        "Compare pump and controller indications with their manuals",
+        "Ask the owner when flow changed and what changed before it"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Source level falling under pumping",
+          "evidence": "Flow fades during a run, then may recover after rest"
+        },
+        {
+          "cause": "Suction air leak or blocked intake",
+          "evidence": "Surging flow or air with source level unproved"
+        },
+        {
+          "cause": "Head higher than the sizing sheet",
+          "evidence": "Weak flow from the start at the stated tank level"
+        }
+      ],
+      "fix": "Keep the pump stopped and escalate source checks to a practitioner. Do not enter a borehole or well.",
+      "proveFixed": "Restart only under practitioner direction, with flow and indications recorded.",
+      "escalateIf": "Escalate at once for heat, smell, repeated trips or unknown source level."
     }
   ],
   "outcomeSummary": [
@@ -371,7 +403,9 @@
       "Stop if no pump curve or manual exists for the offered pump",
       "Stop if label voltage range does not cover the planned supply",
       "Stop if panel sum needs invented solar data to work",
-      "Stop if the customer demands a guarantee from practice numbers"
+      "Stop if the customer demands a guarantee from practice numbers",
+      "Stop if dry-run protection duties are unclear in the pump or controller manual",
+      "Stop if the tank float is being treated as source dry-run protection"
     ],
     "ppe": [
       "Closed shoes",
@@ -669,6 +703,11 @@
       "mistake": "Ignoring Voc maximums",
       "whyItMatters": "Cold bright over-voltage damages controllers",
       "doInstead": "Compare every label maximum"
+    },
+    {
+      "mistake": "Treating a tank float as dry-run protection",
+      "whyItMatters": "The float reads tank level, not water left at the source.",
+      "doInstead": "Check source protection duties in the manuals separately."
     }
   ],
   "theoryPhase": {
@@ -739,7 +778,7 @@
         "id": "t4",
         "title": "Daily energy links pump watts to panel watts",
         "concept": "Energy = power x time. Panel watts needed = daily energy divided by (effective sun hours x derating), where both factors must come from site/manual data on a real job. Here they are labelled practice assumptions only.",
-        "example": "Traced practice sum: pump draws 90 W for 5 h = 450 Wh/day. With labelled practice assumptions of 4 effective hours and 0.75 derating, panel power = 450 / (4 x 0.75) = 150 Wp by energy. Energy balance is necessary, not sufficient for DC-direct: also check array power at the weakest hour you still count pumping against the controller/pump manual start and duty requirements, or shorten the claimed window and re-size flow. Panel power = 150 Wp. Replace both assumptions before any real sizing.",
+        "example": "Traced practice sum: running the full 5 h window at 90 W uses 450 Wh. With labelled practice assumptions of 4 effective hours and 0.75 derating, panel power = 450 / (4 x 0.75) = 150 Wp by energy. Energy balance is necessary, not sufficient for DC-direct. Also check array power at the weakest counted hour against manual start and duty needs. Replace both assumptions before real sizing.",
         "misconception": "Wrong idea: panel watts must merely equal pump watts. Hours and losses decide energy balance.",
         "paysOffAt": "Pays off at step s8 and checkpoint c4, the panel sum.",
         "checkQuestions": [
@@ -792,6 +831,26 @@
             "question": "Name two things margin covers?",
             "answer": "Ageing/fouling and lower pumping water level, for example.",
             "explanation": "Any real-world drift from practice numbers."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Dry-run risk starts at matching",
+        "concept": "A pump can empty its source faster than water returns. Flow may fall, surge or stop while the pump still runs. Running without enough water can damage some pumps. The manual sets the protection method and limits. A tank float only reads tank level. It cannot prove water remains at the source.",
+        "example": "Practice brief: the tank is half full, yet flow fades and air appears. That pattern points to source or suction trouble. It does not prove the tank control failed.",
+        "misconception": "Wrong idea: a float switch protects every part of pumping. It protects only the level it can sense.",
+        "paysOffAt": "Pays off at fault f5 and checkpoint c1, before any equipment is promised.",
+        "checkQuestions": [
+          {
+            "question": "Tank float works, but flow fades with air. First thought?",
+            "answer": "Possible source or suction trouble.",
+            "explanation": "Tank level and source level are different measurements. Stop and escalate the source check."
+          },
+          {
+            "question": "Manual dry-run method is missing. What happens?",
+            "answer": "No real recommendation yet.",
+            "explanation": "Protection duties must come from the actual pump and controller manuals."
           }
         ]
       }
@@ -854,74 +913,81 @@
   },
   "review": {
     "status": "needs-practitioner-review",
-    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands, places as facts or solar-resource data. Practice numbers are labelled assumptions. Replace them with label, manual and site evidence. Shona glossary wording is [translation review], not yet validated.",
     "confirmItems": [
       "Curve-reading practice values are realistic teaching examples",
       "DC-direct vs battery logic covers common controller duties",
       "Panel-sum assumption labelling is unmistakable",
-      "Margin guidance wording needs practitioner threshold judgement"
+      "Margin guidance wording needs practitioner threshold judgement",
+      "Dry-run matching duties checked against real pump and controller manuals",
+      "Shona glossary terms validated with Shona-speaking learners [translation review]"
     ]
   },
   "glossary": [
     {
       "term": "Duty point",
       "plainMeaning": "Required flow at TDH on the pump curve",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "DC-direct",
       "plainMeaning": "Panels drive the pump directly; tank stores water",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Usable watt-hours",
       "plainMeaning": "Energy that may actually be drawn, per manual/chemistry",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Derating",
       "plainMeaning": "Factor below 1 allowing for losses and conditions",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Voc",
       "plainMeaning": "Panel open-circuit voltage from its label",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Margin",
       "plainMeaning": "How far capability exceeds need, stated openly",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Charge controller",
       "plainMeaning": "Device managing battery charging and protections per its manual",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Nominal voltage",
       "plainMeaning": "Nameplate voltage class, not a measured value",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Effective sun hours",
       "plainMeaning": "Labelled assumption converting panel Wp to daily Wh; must be sourced on real jobs",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Matching sheet",
       "plainMeaning": "Auditable record of curve point, labels, sums and decision",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Start threshold",
       "plainMeaning": "Minimum supply conditions manual requires for pump starting",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Weak-light operation",
       "plainMeaning": "Reduced panel output period; flow falls or pump stalls",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Dry-run protection",
+      "plainMeaning": "Manual-specified method that stops or limits a pump when source water is too low.",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     }
   ],
   "diagrams": [

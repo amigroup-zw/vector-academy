@@ -16,13 +16,15 @@
       "Inverter sizing from load/surge evidence",
       "Practice rig removal/replacement",
       "DC cable/protection check per manual",
-      "Settings and stepwise commissioning"
+      "Settings and stepwise commissioning",
+      "Recognising backfeed, storm damage and changeover requests as escalation triggers"
     ],
     "outOfScope": [
       "Grid-tie/backfeed connection",
       "Customer AC distribution wiring",
       "Opening/repairing inverter internals",
-      "Guaranteeing future loads not inventoried"
+      "Guaranteeing future loads not inventoried",
+      "Installing, altering or certifying grid, generator or changeover wiring"
     ],
     "limits": [
       "Upgrade size approved by practitioner from load/DC evidence; learner does not sell size.",
@@ -31,12 +33,12 @@
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Shared rig; no-kit learners size from load inventories and sequence replacement on paper first.",
-  "customerSituation": "Job 17 triage proves inverter-internal fault or a genuine load upgrade need on the practice rig. You select size on paper from load evidence, replace under supervision, update DC protection/settings, and commission stepwise. No grid work.",
+  "customerSituation": "A church hall practice brief wants lights and sound through load shedding. A bigger inverter alone has been proposed. Job 17 evidence must separate real load growth from weak DC supply. Grid or generator changeover work is outside this job.",
   "finishedResult": "Replacement/upgrade justified by load/surge/DC sums, installed on rig with manual protection/settings, commissioning load steps recorded, limits handed over. Claim: ready for supervised practice only.",
   "story": {
-    "continuity": "Battery bank proved in Job 18; inverter replacement now matches load and DC supply instead of sales size. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Battery + Inverter Service job applies that discipline to its own practice kit, not to her home.",
-    "customerGoal": "Reliable AC for agreed loads without starving DC side or encouraging overload.",
-    "handoverGoal": "Show load total, surge, DC current, protection/settings and commissioning proof."
+    "continuity": "Job 18 proved the battery bank. This church hall brief now sizes any inverter change honestly. Mrs Ncube's B-01 system in Jobs 1-9 taught measure-first evidence. This is a separate practice customer. It is not her home or her system.",
+    "customerGoal": "Run agreed lights and sound without starving the DC side or encouraging overload.",
+    "handoverGoal": "Show load total, surge, DC current, protection, settings and commissioning proof."
   },
   "timePlan": [
     {
@@ -67,20 +69,21 @@
   ],
   "customerScripts": {
     "start": [
-      "Before I touch anything, let me confirm the goal: Reliable AC for agreed loads without starving DC side or encouraging overload.",
-      "This is supervised practice work with a clear boundary: Upgrade size approved by practitioner from load/DC evidence; learner does not sell size. I will stop and explain if a safety gate fails."
+      "Before choosing a bigger inverter, list every light and sound load used together.",
+      "We size watts, VA, surge and DC current together, not from the box headline."
     ],
     "faultFound": [
-      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
-      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+      "The load fits, but DC current and cable drop rise sharply at low battery voltage.",
+      "A bigger inverter would pull harder on the same weak DC path."
     ],
     "handover": [
-      "Show load total, surge, DC current, protection/settings and commissioning proof.",
-      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+      "Here are load totals, DC sums, protection and stepwise commissioning readings.",
+      "This upgrade cannot prove grid changeover safety or hidden storm damage absent."
     ],
     "escalate": [
-      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
-      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+      "I will not wire grid or generator changeover cheaply so the hall never goes dark.",
+      "Wrong changeover can backfeed wiring and endanger people outside this hall.",
+      "I can size the inverter honestly, or stop and refer changeover work."
     ]
   },
   "recordSheet": [
@@ -173,7 +176,7 @@
       "Size W/VA/surge and DC chain together."
     ],
     "yourTurn": {
-      "question": "Practice: usable 1,800 Wh, load 900 W, eff 0.85. Ideal runtime?",
+      "question": "Practice: usable DC energy 1,800 Wh, AC load 900 W, eff 0.85. Ideal runtime?",
       "answer": "1,800x0.85/900 = 1.7 h, labelled practice assumptions."
     }
   },
@@ -293,6 +296,35 @@
       "fix": "Restore manual-correct settings supervised; re-commission stepwise.",
       "proveFixed": "Charging/load behaviour within manuals and agreed limits.",
       "escalateIf": "Escalate defective unit/battery harm signs."
+    },
+    {
+      "id": "f5",
+      "title": "Upgrade request includes improvised grid or generator changeover",
+      "symptom": "Customer wants another source connected, or storm damage is found during checks.",
+      "safetyFirst": "Stop upgrade work. Do not plug in, bridge or alter source wiring.",
+      "testOrder": [
+        "Record the request, visible leads and any damage signs",
+        "Keep people clear of scorched, wet or damaged parts",
+        "Finish only paper load and DC sums, if safe to do so",
+        "Escalate changeover design and storm inspection to a qualified practitioner"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Unsafe changeover expectation",
+          "evidence": "Shared sockets, loose leads or unclear source isolation"
+        },
+        {
+          "cause": "Lightning or surge damage",
+          "evidence": "Scorching, burnt smell or faults dating from a storm"
+        },
+        {
+          "cause": "Genuine load growth",
+          "evidence": "Clean wiring, proved DC chain and inventoried simultaneous load"
+        }
+      ],
+      "fix": "No learner changeover installation. Inverter sizing waits for qualified source clearance.",
+      "proveFixed": "Commission stepwise only after clearance, with DC readings at each load step.",
+      "escalateIf": "Escalate at once for backfeed suspicion, heat, sparking or melted insulation."
     }
   ],
   "outcomeSummary": [
@@ -377,7 +409,9 @@
       "Stop for grid/backfeed possibility",
       "Stop if DC cable/protection rating unknown",
       "Stop for reversed polarity, heat, smell, sparking",
-      "Stop if load inventory incomplete but guarantee demanded"
+      "Stop if load inventory incomplete but guarantee demanded",
+      "Stop for any request to connect grid or generator power through improvised leads",
+      "Stop if storm damage, scorching or burnt smell is found during upgrade checks"
     ],
     "ppe": [
       "Eye protection",
@@ -677,6 +711,11 @@
       "mistake": "Upgrade promised longer runtime",
       "whyItMatters": "Battery Wh unchanged",
       "doInstead": "Energy runtime handover"
+    },
+    {
+      "mistake": "Bigger inverter, same weak DC path",
+      "whyItMatters": "More AC load pulls more DC current through cable and protection.",
+      "doInstead": "Size load, battery, cable and protection as one chain."
     }
   ],
   "theoryPhase": {
@@ -787,12 +826,12 @@
         "id": "t6",
         "title": "Upgrade changes customer behaviour",
         "concept": "More available AC invites more load, faster battery depletion and charging shortfall. Handover states agreed load list, runtime energy reality and what upgrade does not fix.",
-        "example": "Practice energy sum: labelled usable 1,200 Wh at 800 W AC through eff 0.85 gives about 1,200x0.85/800=1.28 h idealised runtime, labelled practice assumptions.",
+        "example": "Practice energy sum: labelled usable DC energy 1,200 Wh, AC load 800 W, eff 0.85. Runtime is about 1,200 x 0.85 / 800 = 1.28 h, idealised. Do not apply efficiency twice to AC-deliverable energy.",
         "misconception": "Wrong idea: bigger inverter means longer runtime. Battery Wh decides runtime.",
         "paysOffAt": "Pays off at step s12 handover.",
         "checkQuestions": [
           {
-            "question": "Usable 2,400 Wh, load 600 W, eff 0.85 ideal runtime?",
+            "question": "Usable DC energy 2,400 Wh, AC load 600 W, eff 0.85. Ideal runtime?",
             "answer": "About 3.4 h.",
             "explanation": "2400x0.85/600=3.4 h, assumptions labelled."
           },
@@ -800,6 +839,26 @@
             "question": "Upgrade without battery/charging upgrade fixes runtime?",
             "answer": "No.",
             "explanation": "Energy chain unchanged. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Changeover is a boundary, not an upgrade extra",
+        "concept": "A larger inverter changes DC current, cable drop, protection and runtime. It does not authorise grid or generator connection. Changeover must isolate sources so one cannot backfeed another. Improvised leads and shared sockets cannot prove that isolation. Storm damage adds hidden faults. Recognise both, stop, and escalate to a qualified practitioner.",
+        "example": "Practice brief: hall load sums pass, then a generator lead is offered for dark evenings. Inverter work pauses. Changeover design is referred, not improvised.",
+        "misconception": "Wrong idea: if plugs match, sources can share wiring. Matching plugs prove nothing about isolation.",
+        "paysOffAt": "Pays off at fault f5 and the sizing checkpoint, before any purchase is advised.",
+        "checkQuestions": [
+          {
+            "question": "Customer asks for a generator lead into the hall board. Response?",
+            "answer": "Refuse that work and escalate changeover design.",
+            "explanation": "Improvised source connection can backfeed wiring expected to be dead."
+          },
+          {
+            "question": "Bigger inverter fits the load. What else must fit?",
+            "answer": "Battery, DC cable, protection, settings and runtime.",
+            "explanation": "AC size pulls DC current. The weakest link sets the honest limit."
           }
         ]
       }
@@ -862,74 +921,81 @@
   },
   "review": {
     "status": "needs-practitioner-review",
-    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands, places as facts or solar-resource data. Practice numbers are labelled assumptions. Replace them with label, manual and site evidence. Shona glossary wording is [translation review], not yet validated.",
     "confirmItems": [
       "DC protection/cable teaching never invents ratings",
       "Surge duration wording matches manuals",
       "Runtime sum assumptions labelled",
-      "Grid/backfeed boundary unmistakable"
+      "Grid/backfeed boundary unmistakable",
+      "Church hall load, DC chain and changeover refusal checked by a practitioner",
+      "Shona glossary terms validated with Shona-speaking learners [translation review]"
     ]
   },
   "glossary": [
     {
       "term": "Continuous rating",
       "plainMeaning": "Sustained W/VA limit per manual",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Surge duration",
       "plainMeaning": "How long surge rating may be used",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "DC chain",
       "plainMeaning": "Battery, cable, protection, charging as one limit",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Weakest link",
       "plainMeaning": "Component limiting whole system",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "No-load energise",
       "plainMeaning": "First start without AC load",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Load step",
       "plainMeaning": "Controlled commissioning load increase",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Runtime",
       "plainMeaning": "Usable Wh converted through efficiency/load",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Combined inverter-charger",
       "plainMeaning": "Unit with AC output and battery charging duties",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Margin",
       "plainMeaning": "Capability above agreed load, stated openly",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Backfeed",
       "plainMeaning": "Energising grid/circuit from wrong source",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Low-voltage cut-off",
       "plainMeaning": "Setting stopping inverter output to protect battery per manual",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Agreed load list",
       "plainMeaning": "Inventoried simultaneous loads customer accepts",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Lightning damage",
+      "plainMeaning": "Storm-linked harm to insulation, protection or electronics, sometimes hidden from sight.",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     }
   ],
   "diagrams": [

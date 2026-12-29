@@ -31,12 +31,12 @@
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Shared board with planted dead faults; paper fault-log capstone for no-kit learners, board assessment when available.",
-  "customerSituation": "Assessed board fault-finding: lighting/socket/protection faults planted dead on isolated practice board, customer pressing for house work. Diagnose dead, fix within board scope supervised, prove gate, hand over limits. Supervisor alone may energise for observation.",
+  "customerSituation": "Practice scenario, not a real customer: after a storm, a rural home reports dead sockets and a burnt smell. The family wants the board opened at once. You refuse and keep people clear. You fault-find only the isolated practice board.",
   "finishedResult": "Fault log locates each planted fault by dead evidence, fixes proved dead and by supervisor observation or not-energised record, handover states board-only/no-regulation/no-house-work limits. Claim: ready for supervised practice only.",
   "story": {
-    "continuity": "Capstone of House Wiring Basics: Jobs 21-24 safety, protection, lighting and socket methods integrated without expanding authorisation. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this House Wiring Basics job applies that discipline to its own practice kit, not to her home.",
-    "customerGoal": "Find board faults safely dead and leave customer/assessor in no doubt about limits.",
-    "handoverGoal": "Show fault evidence, proof, and refusal/escalation boundary clearly."
+    "continuity": "Jobs 21-24 built board safety, protection, lighting and sockets. Mrs Ncube's B-01 record habit closes this pathway. The storm scenario is labelled practice only. Burnt smells and storm damage mean stop, not curiosity.",
+    "customerGoal": "Half-split board faults from evidence. Hand over limits after storm-damage recognition.",
+    "handoverGoal": "Show fault log, repair proof and limits handover. Name storm signs that force escalation."
   },
   "timePlan": [
     {
@@ -67,20 +67,20 @@
   ],
   "customerScripts": {
     "start": [
-      "Before I touch anything, let me confirm the goal: Find board faults safely dead and leave customer/assessor in no doubt about limits.",
-      "This is supervised practice work with a clear boundary: Board capstone authorises supervised board practice only. I will stop and explain if a safety gate fails."
+      "A burnt smell after a storm is a stop sign. We will not open that home board.",
+      "Today we fault-find the practice board dead. We predict each reading before measuring."
     ],
     "faultFound": [
-      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
-      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+      "The evidence separates the lighting fault from the socket fault. One repair does not clear both.",
+      "We repair dead within the diagram, then re-prove the whole gate. We do not reset and hope."
     ],
     "handover": [
-      "Show fault evidence, proof, and refusal/escalation boundary clearly.",
-      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+      "Here is the fault log, before-and-after readings and limits sheet. Every repair was re-proved dead.",
+      "This cannot prove storm-damaged home wiring is safe. It proves supervised practice-board diagnosis only."
     ],
     "escalate": [
-      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
-      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+      "Scorch marks, melted insulation or a burnt smell mean stop. Keep people away from that board.",
+      "Lightning damage can hide inside equipment and cable. A qualified person must inspect before reuse."
     ]
   },
   "recordSheet": [
@@ -164,6 +164,11 @@
         "condition": "Real work/regulations requested",
         "decision": "Refuse/escalate qualified authoritative route",
         "evidence": "Limits script"
+      },
+      {
+        "condition": "Storm damage signs: scorch, smell, melted insulation",
+        "decision": "Stop, keep clear, refuse board work, escalate",
+        "evidence": "Storm recognition record"
       }
     ],
     "workedExample": [
@@ -293,6 +298,35 @@
       "fix": "Repair one fault dead at a time supervised; prove whole board gate.",
       "proveFixed": "All circuits gate-pass or faults escalated with log.",
       "escalateIf": "Escalate board design/protection common fault."
+    },
+    {
+      "id": "f5",
+      "title": "Storm damage signs at the scenario home board",
+      "symptom": "Dead sockets, scorch marks or burnt smell after lightning.",
+      "safetyFirst": "Keep people clear. Nobody opens the damaged board.",
+      "testOrder": [
+        "Stop at recognition, hands off",
+        "Keep people away from the board",
+        "Refuse reset-and-see testing",
+        "Record signs and escalation advice"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Lightning-damaged insulation",
+          "evidence": "Scorch, smell or melted plastic"
+        },
+        {
+          "cause": "Damaged protective device",
+          "evidence": "Trip behaviour changed after storm"
+        },
+        {
+          "cause": "Damaged connected equipment",
+          "evidence": "Dead or burnt-smelling appliances reported"
+        }
+      ],
+      "fix": "No learner fix. Qualified inspection before any reuse.",
+      "proveFixed": "Recognition record and escalation script completed.",
+      "escalateIf": "Escalate all storm damage signs without exception."
     }
   ],
   "outcomeSummary": [
@@ -794,6 +828,26 @@
             "explanation": "Never invent. Show the working on the record sheet so the assessor can audit the reasoning."
           }
         ]
+      },
+      {
+        "id": "t7",
+        "title": "Lightning and storm damage: recognise, stop, escalate",
+        "concept": "Lightning can damage insulation, boards and connected equipment in hidden ways. Scorch marks, melted plastic, cracked insulation and burnt smells are stop signs. A device that still works may still be damaged. Learners never open storm-damaged boards. Recognition and escalation are the skill here.",
+        "example": "Practice scenario: after a storm, sockets are dead and the board smells burnt. Learners keep people clear and refuse board work. Practice fault-finding stays on the isolated board.",
+        "misconception": "Wrong idea: if it switches on, lightning did no harm. Hidden insulation damage can fail later.",
+        "paysOffAt": "Pays off at fault f5 storm damage and checkpoint c4 limits handover.",
+        "checkQuestions": [
+          {
+            "question": "Board smells burnt after lightning. First action?",
+            "answer": "Keep clear, do not open it, escalate.",
+            "explanation": "Storm damage inspection is qualified work, not learner practice."
+          },
+          {
+            "question": "Equipment still works after a nearby strike. Proved safe?",
+            "answer": "No. Hidden damage remains possible.",
+            "explanation": "Working is not proof of safety after storm damage."
+          }
+        ]
       }
     ],
     "readyGate": [
@@ -866,62 +920,67 @@
     {
       "term": "Half-split",
       "plainMeaning": "Segment testing between last good/first bad",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Expected path",
       "plainMeaning": "Diagram-predicted continuity route",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Open circuit",
       "plainMeaning": "Broken path, no continuity",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Short circuit",
       "plainMeaning": "Unintended low-resistance connection",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "High-resistance fault",
       "plainMeaning": "Loose/damaged path heating/flickering under load",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Safety path",
       "plainMeaning": "Polarity/earth/protection evidence",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Trip log",
       "plainMeaning": "Device/timing/load/dead-test record",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Gate repeat",
       "plainMeaning": "Full dead checklist after repair",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Escalation",
       "plainMeaning": "Qualified/practitioner handover with log",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Board-only capstone",
       "plainMeaning": "Supervised practice claim, no real-work authorisation",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Masked fault",
       "plainMeaning": "Second fault hidden until first is repaired",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     },
     {
       "term": "Common segment",
       "plainMeaning": "Shared supply/earth path affecting multiple circuits",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Storm damage signs",
+      "plainMeaning": "Scorch, smell, melting or cracked insulation after lightning",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
     }
   ],
   "diagrams": [

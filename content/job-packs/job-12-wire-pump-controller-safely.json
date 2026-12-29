@@ -16,13 +16,15 @@
       "Dead wiring of panel/controller/pump on a practice rig",
       "Polarity, continuity and voltage-drop checks",
       "Fuse/protection placement per manual",
-      "Controlled first run in a container"
+      "Controlled first run in a container",
+      "Recognising dry-run signs on the rig and stopping without repeated restarts"
     ],
     "outOfScope": [
       "Borehole pump lowering or retrieval",
       "Roof panel mounting",
       "Customer house wiring or grid connection",
-      "Opening controller/pump enclosures"
+      "Opening controller/pump enclosures",
+      "Deliberately dry-running a pump, or wiring a real borehole, roof or home system"
     ],
     "limits": [
       "Rig success does not authorise a real borehole installation.",
@@ -31,12 +33,12 @@
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Shared training rig at ground level; no-kit learners do the dead-wiring diagram, drop sum and polarity drill on paper first.",
-  "customerSituation": "Job 11 matched pump, panels and controller on paper. Now wire them on a ground-level practice rig with a container of water, under supervision. This is not a borehole, roof or customer installation.",
+  "customerSituation": "A rural home practice brief has a borehole pump, controller and tank. The family wants water for cooking, washing and bathing. You wire the practice rig at ground level first. A real borehole or roof job is not authorised here.",
   "finishedResult": "Practice rig wired dead, polarity and continuity proved before energising, cable drop traced, fuse/protection fitted per manual, pump runs in a container and shuts down safely. Claim: ready for supervised practice only.",
   "story": {
-    "continuity": "Jobs 10-11 sized and matched; Job 12 proves the electrical connection on a rig before Job 13 adds pipe/tank/float. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Solar Water Pumping job applies that discipline to its own practice kit, not to her home.",
-    "customerGoal": "A pump that starts, runs and stops under control without reversed polarity or overheated cable.",
-    "handoverGoal": "Show readings: polarity, voltage at pump under load, current, and safe shutdown."
+    "continuity": "Jobs 10-11 sized and matched this rural home brief. Job 12 proves wiring on a rig before plumbing. Mrs Ncube's B-01 system in Jobs 1-9 taught measure-first evidence. This is a separate practice customer. It is not her home or her system.",
+    "customerGoal": "Start, run and stop the rig pump under control, with no reversed polarity or hot cable.",
+    "handoverGoal": "Show polarity, loaded voltage, current, dry-run stop signs and safe shutdown."
   },
   "timePlan": [
     {
@@ -67,20 +69,21 @@
   ],
   "customerScripts": {
     "start": [
-      "Before I touch anything, let me confirm the goal: A pump that starts, runs and stops under control without reversed polarity or overheated cable.",
-      "This is supervised practice work with a clear boundary: Rig success does not authorise a real borehole installation. I will stop and explain if a safety gate fails."
+      "Before power, let me confirm which terminals the manual gives for pump, panels and float.",
+      "We prove polarity dead first. Then one controlled start, with one person owning shutdown."
     ],
     "faultFound": [
-      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
-      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+      "Loaded voltage falls too far at the pump, so cable or a connection is stealing power.",
+      "I will not hide that drop by removing protection or forcing repeated starts."
     ],
     "handover": [
-      "Show readings: polarity, voltage at pump under load, current, and safe shutdown.",
-      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+      "Here are polarity, loaded voltage and current from the controlled rig run.",
+      "This rig run cannot prove a real borehole cable run, source level or home installation."
     ],
     "escalate": [
-      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
-      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+      "I will not wire the pump straight to panels to save the cost of a controller.",
+      "That shortcut can remove control and protection the manual requires.",
+      "I can wire the protected rig properly, or stop and refer the real job."
     ]
   },
   "recordSheet": [
@@ -293,6 +296,35 @@
       "fix": "Correct dead external cause supervised or escalate controller with log.",
       "proveFixed": "Clean start/stop and loaded readings recorded.",
       "escalateIf": "Escalate internal controller fault; do not open enclosure."
+    },
+    {
+      "id": "f5",
+      "title": "Pump runs, then flow stops with air or changed sound",
+      "symptom": "Flow is lost or surges while the pump still sounds powered.",
+      "safetyFirst": "Shut down at once. Keep hands off wet or damaged electrical parts.",
+      "testOrder": [
+        "Record sound, flow, indications and container or tank level",
+        "Check visible valves and pipe leaks after shutdown",
+        "Read controller indications against the manual",
+        "Confirm source or container level by a safe, approved method"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Source or container emptied",
+          "evidence": "Flow faded during the run and level is low"
+        },
+        {
+          "cause": "Air entering the suction side",
+          "evidence": "Surging flow, bubbles or loss of prime"
+        },
+        {
+          "cause": "Blocked intake or closed valve",
+          "evidence": "Weak flow with normal source level"
+        }
+      ],
+      "fix": "Do not restart until level, prime and manual conditions are proved by the supervisor.",
+      "proveFixed": "One supervised restart proves steady flow, loaded readings and normal indications.",
+      "escalateIf": "Escalate for heat, smell, sparking, repeated trips or unknown source level."
     }
   ],
   "outcomeSummary": [
@@ -379,7 +411,9 @@
       "Stop for reversed polarity, damaged insulation or loose terminals",
       "Stop for heat, smell, sparking or repeated fuse operation",
       "Stop if manual terminal identification is unclear",
-      "Stop if pump must run dry or out of its manual conditions"
+      "Stop if pump must run dry or out of its manual conditions",
+      "Stop at once if flow stops, air surges, or sound or vibration changes sharply",
+      "Stop if the rig container level is unknown before a start"
     ],
     "ppe": [
       "Eye protection when cutting/stripping cable",
@@ -680,6 +714,11 @@
       "mistake": "Running pump dry to test",
       "whyItMatters": "Can damage pump against manual",
       "doInstead": "Container/prime per manual first"
+    },
+    {
+      "mistake": "Restarting again and again when flow stops",
+      "whyItMatters": "Repeated starts can worsen dry-run or electrical damage.",
+      "doInstead": "Stop, record indications, then follow the manual or escalate."
     }
   ],
   "theoryPhase": {
@@ -805,6 +844,26 @@
             "explanation": "Layout is a safety control. Show the working on the record sheet so the assessor can audit the reasoning."
           }
         ]
+      },
+      {
+        "id": "t7",
+        "title": "Dry-run signs mean stop, not restart",
+        "concept": "Dry running means the pump runs without enough water at its inlet. Signs can include lost flow, surging, air, changed sound or vibration, heat or a controller indication. Current may rise or fall. Direction depends on pump type, so current alone cannot prove dry running. Stop first. Then read the manual indications.",
+        "example": "Practice rig: flow stops, the pump note changes and air pulses in the pipe. The correct action is shutdown and recording. It is not another start to see what happens.",
+        "misconception": "Wrong idea: low current always means dry running. Pump type and manual indications decide what current means.",
+        "paysOffAt": "Pays off at fault f5 and the first energise step, where shutdown is owned.",
+        "checkQuestions": [
+          {
+            "question": "Flow stops and pump sound changes. First action?",
+            "answer": "Stop the pump and record indications.",
+            "explanation": "Protect the pump first. Diagnosis comes after shutdown."
+          },
+          {
+            "question": "Current falls during weak flow. Does that prove dry running?",
+            "answer": "No, not by itself.",
+            "explanation": "Current direction depends on pump type. Use flow, sound, level and manual signs together."
+          }
+        ]
       }
     ],
     "readyGate": [
@@ -865,74 +924,81 @@
   },
   "review": {
     "status": "needs-practitioner-review",
-    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands, places as facts or solar-resource data. Practice numbers are labelled assumptions. Replace them with label, manual and site evidence. Shona glossary wording is [translation review], not yet validated.",
     "confirmItems": [
       "Rig layout keeps water/electrics safely separated",
       "Drop-sum practice resistance values are labelled clearly",
       "First-run/stop-signal routine is assessable",
-      "Protection teaching never implies a universal rating"
+      "Protection teaching never implies a universal rating",
+      "Rig dry-run signs and shutdown method checked on the actual training pump",
+      "Shona glossary terms validated with Shona-speaking learners [translation review]"
     ]
   },
   "glossary": [
     {
       "term": "Terminal map",
       "plainMeaning": "Manual diagram naming every connection point",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Polarity",
       "plainMeaning": "Required + and - orientation of DC connections",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Voltage drop",
       "plainMeaning": "Voltage lost in cable resistance under load",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Loop length",
       "plainMeaning": "Out-and-back conductor length",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Continuity",
       "plainMeaning": "Unbroken conducting path proved by meter dead",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Fuse",
       "plainMeaning": "Protective device that opens on fault current",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Loaded voltage",
       "plainMeaning": "Voltage measured while equipment runs",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Stall",
       "plainMeaning": "Motor powered but unable to turn",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Termination",
       "plainMeaning": "Finished conductor connection at a terminal",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Isolate",
       "plainMeaning": "Disconnect and prove safe before touching wiring",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Fault indication",
       "plainMeaning": "Light/code defined only by fitted controller manual",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Manual fault table",
       "plainMeaning": "Manufacturer table giving fault indication meanings",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Dry run",
+      "plainMeaning": "Pump running without enough water at its inlet, risking damage described in its manual.",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     }
   ],
   "diagrams": [

@@ -16,13 +16,15 @@
       "Practice pipe routing, joints and leak check",
       "Tank inlet, overflow and level marks",
       "Float switch stop/restart proof",
-      "Timed flow at the tank"
+      "Timed flow at the tank",
+      "Separating tank overflow protection from source dry-run protection"
     ],
     "outOfScope": [
       "Customer plumbing, roof tanks or climbing",
       "Borehole installation/retrieval",
       "Water treatment or potability claims",
-      "Pressurised household plumbing"
+      "Pressurised household plumbing",
+      "Climbing, entering or certifying a real elevated school tank"
     ],
     "limits": [
       "Ground-level practice tank success does not authorise elevated/customer tank work.",
@@ -31,12 +33,12 @@
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Shared ground-level tank/pipe rig; no-kit learners draw pipe route, level logic and overflow path on paper first.",
-  "customerSituation": "The practice pump runs. Now connect pipe to a practice tank, fit level control, and prove the pump stops before overflow and restarts as level falls — all at ground level, no climbing, no customer plumbing.",
+  "customerSituation": "A school practice brief fills a tank for taps, cleaning and toilets. Overflow would waste stored water and flood a walkway. You fit pipe, tank marks and float control on a ground-level rig. No learner climbs or enters a tank.",
   "finishedResult": "Practice pipe run leak-checked, tank fill/stop/restart proved by timed flow and level marks, float switch action recorded, overflow path shown. Claim: ready for supervised practice only.",
   "story": {
-    "continuity": "Job 12 proved electrics on a rig. Job 13 adds water path and level control; Job 14 fault-finds the whole pumping chain. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Solar Water Pumping job applies that discipline to its own practice kit, not to her home.",
-    "customerGoal": "Tank fills, pump stops before overflow, restarts on demand, and leaks are found by inspection not by flood.",
-    "handoverGoal": "Show level marks, stop/restart proof, timed flow and overflow route."
+    "continuity": "Job 12 proved the electrics for this school brief. Job 13 adds pipe, tank level and overflow proof. Mrs Ncube's B-01 system in Jobs 1-9 taught measure-first evidence. This is a separate practice customer. It is not her home or her system.",
+    "customerGoal": "Fill the school tank, stop before overflow, restart as level falls, and find leaks early.",
+    "handoverGoal": "Show level marks, stop and restart proof, timed flow and the overflow route."
   },
   "timePlan": [
     {
@@ -67,20 +69,21 @@
   ],
   "customerScripts": {
     "start": [
-      "Before I touch anything, let me confirm the goal: Tank fills, pump stops before overflow, restarts on demand, and leaks are found by inspection not by flood.",
-      "This is supervised practice work with a clear boundary: Ground-level practice tank success does not authorise elevated/customer tank work. I will stop and explain if a safety gate fails."
+      "Before water moves, let us agree the stop mark, restart mark and overflow route.",
+      "We prove the float dead first. Nobody climbs the tank to watch it fill."
     ],
     "faultFound": [
-      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
-      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+      "The float calls for water after the stop mark, so level control has failed.",
+      "I will not tie the float up and call that a repair."
     ],
     "handover": [
-      "Show level marks, stop/restart proof, timed flow and overflow route.",
-      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+      "Here are the level marks, timed flow and overflow proof from the rig.",
+      "This rig cannot prove a real school tank, its supports or its water quality."
     ],
     "escalate": [
-      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
-      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+      "I will not bypass the float to keep taps running through the school day.",
+      "That cheap fix risks overflow, waste and a pump running against a full tank.",
+      "I can prove the control properly, or stop and refer the tank work."
     ]
   },
   "recordSheet": [
@@ -168,9 +171,9 @@
     ],
     "workedExample": [
       "Practice rig tank usable 500 L between restart and stop levels (labelled rig value). It is smaller than the 1,500 L daily need in Jobs 10-11, so on a real job this tank size would fail the storage decision — rig size is for practice, not a recommendation.",
-      "Duty flow 300 L/h from Job 11 practice curve.",
-      "Ideal fill time 500/300 = 1.67 h, about 100 min.",
-      "Actual timed flow is recorded because head rises as tank fills."
+      "Required flow is 300 L/h. The Job 11 practice curve point is 320 L/h at head.",
+      "Ideal refill between marks at required flow: 500/300 = 1.67 h, about 100 min. At 320 L/h it would be about 94 min.",
+      "Actual timed flow is recorded, because head and flow change as level rises."
     ],
     "yourTurn": {
       "question": "Practice: 240 L to fill at timed 240 L/h. Fill time?",
@@ -293,6 +296,35 @@
       "fix": "Clear/re-route practice outlet supervised; re-time flow at stated level.",
       "proveFixed": "Outlet flow timed and level recorded.",
       "escalateIf": "Escalate contamination/tank internal issues."
+    },
+    {
+      "id": "f5",
+      "title": "Possible dry run: tank calls, but inlet flow fades and surges",
+      "symptom": "Float calls correctly, yet inlet flow weakens, pulses or carries air.",
+      "safetyFirst": "Stop the pump. Do not hold the float or bypass it to finish filling.",
+      "testOrder": [
+        "Record tank mark, flow pattern and controller indications",
+        "Inspect visible pipe joints and valves for leaks or closure",
+        "Check overflow route remains clear and dry",
+        "Escalate source level and suction checks to the supervisor"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Source level falling",
+          "evidence": "Flow fades during filling and may recover after rest"
+        },
+        {
+          "cause": "Air trap or suction leak",
+          "evidence": "Surging flow with air at high points or joints"
+        },
+        {
+          "cause": "Blocked inlet or partly closed valve",
+          "evidence": "Steady weak flow from the start"
+        }
+      ],
+      "fix": "Correct only the proved rig fault under supervision. Source work is escalated, not improvised.",
+      "proveFixed": "Refill between the same marks with steady timed flow and normal stop.",
+      "escalateIf": "Escalate for unknown source level, heat, smell or repeated controller trips."
     }
   ],
   "outcomeSummary": [
@@ -377,7 +409,9 @@
       "Stop for leaks spraying electrics or undermining the rig",
       "Stop if float wiring/rating is unclear from manual",
       "Stop if tank must be climbed or entered",
-      "Stop for contaminated water claims — this job proves level control only"
+      "Stop for contaminated water claims — this job proves level control only",
+      "Stop filling for possible dry running: fading flow, air or changed pump sound",
+      "Stop if overflow water can reach electrics, paths or foundations"
     ],
     "ppe": [
       "Eye protection cutting pipe",
@@ -677,6 +711,11 @@
       "mistake": "Claiming drinking-water safety",
       "whyItMatters": "Appearance proves nothing",
       "doInstead": "State potability limit plainly"
+    },
+    {
+      "mistake": "Calling the float a source protector",
+      "whyItMatters": "It senses tank level only, while the source can still run low.",
+      "doInstead": "Prove tank control and source protection as separate duties."
     }
   ],
   "theoryPhase": {
@@ -767,7 +806,7 @@
         "id": "t5",
         "title": "Tank volume turns flow into time",
         "concept": "Fill time = volume to fill divided by flow. Level marks convert vague 'nearly full' into litres and minutes the customer can plan around.",
-        "example": "Traced practice sum: labelled practice tank usable 500 L, flow 300 L/h, fill from empty = 500/300 = 1.67 h, about 100 min, if flow stayed constant.",
+        "example": "Traced practice sum: labelled rig volume between restart and stop marks is 500 L. At required flow 300 L/h, refill = 500/300 = 1.67 h, about 100 min. That is not fill from empty. Flow may change as head rises.",
         "misconception": "Wrong idea: tank size alone says how long filling takes. Flow at head decides.",
         "paysOffAt": "Pays off at step s10 and record sheet.",
         "checkQuestions": [
@@ -800,6 +839,26 @@
             "question": "Why screen overflow?",
             "answer": "Keep insects/debris out while keeping path open.",
             "explanation": "Screen must not block overflow flow."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Tank level is not source level",
+        "concept": "A float switch starts and stops pumping from tank level. Hysteresis stops rapid switching near one mark. Overflow is the last safety path, not normal control. None of these proves water remains at the borehole or suction source. Fading flow with air is a dry-run stop sign. It needs source or suction checks.",
+        "example": "Practice rig: the tank sits below its stop mark, so the float calls. Flow then fades and surges. The float is doing its job. The source side may not be.",
+        "misconception": "Wrong idea: the pump is safe while the tank needs water. Source level can fall while tank level is low.",
+        "paysOffAt": "Pays off at fault f5 and the fill-test checkpoint, before overflow proof is claimed.",
+        "checkQuestions": [
+          {
+            "question": "Tank needs water, but flow surges with air. Continue filling?",
+            "answer": "No. Stop and check the source side.",
+            "explanation": "A calling float does not prove source water remains."
+          },
+          {
+            "question": "What does overflow prove?",
+            "answer": "Only that excess water has a planned escape route.",
+            "explanation": "Overflow is a safety path. It is not level control or source protection."
           }
         ]
       }
@@ -862,74 +921,81 @@
   },
   "review": {
     "status": "needs-practitioner-review",
-    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands, places as facts or solar-resource data. Practice numbers are labelled assumptions. Replace them with label, manual and site evidence. Shona glossary wording is [translation review], not yet validated.",
     "confirmItems": [
       "Float hysteresis teaching matches common controller manuals",
       "Overflow/screen guidance is safe and clear",
       "Air-trap rig exercise cannot damage pump",
-      "Potability limit wording is unmistakable"
+      "Potability limit wording is unmistakable",
+      "School tank marks, overflow route and float duties checked on real kit",
+      "Shona glossary terms validated with Shona-speaking learners [translation review]"
     ]
   },
   "glossary": [
     {
       "term": "Float switch",
       "plainMeaning": "Level-operated switch that signals stop/start",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Hysteresis",
       "plainMeaning": "Deliberate gap between stop and restart levels",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Overflow",
       "plainMeaning": "Safe escape path if level control fails",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Air trap",
       "plainMeaning": "High point where air collects and blocks flow",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Priming",
       "plainMeaning": "Preparing pump/pipe with water per manual before running",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Duty flow",
       "plainMeaning": "Flow at TDH from pump curve",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Level mark",
       "plainMeaning": "Recorded tank level for stop/restart",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Weep",
       "plainMeaning": "Slow joint leak",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Contact type",
       "plainMeaning": "Whether contact opens or closes on rising level",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Fill time",
       "plainMeaning": "Volume divided by flow",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Draw-off flow",
       "plainMeaning": "Timed flow leaving tank outlet at stated level",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Airlock",
       "plainMeaning": "Trapped air restricting water path",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Low-level cut-off",
+      "plainMeaning": "Control that stops pumping at a set low level, only where the manual provides it.",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     }
   ],
   "diagrams": [

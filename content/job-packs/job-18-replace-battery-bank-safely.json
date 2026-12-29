@@ -16,13 +16,15 @@
       "Practice bank removal/replacement under supervision",
       "Series/parallel voltage/Ah tracing",
       "Polarity, protection, terminal torque per manual",
-      "Controller/inverter settings update and commissioning"
+      "Controller/inverter settings update and commissioning",
+      "Checking for storm damage and unknown changeover wiring before reconnection"
     ],
     "outOfScope": [
       "Choosing chemistry/brand for a customer",
       "Disposal/recycling decisions beyond labelling for approved route",
       "Opening batteries/BMS",
-      "Unsupervised customer replacement"
+      "Unsupervised customer replacement",
+      "Reconnecting into damaged wiring or building grid changeover arrangements"
     ],
     "limits": [
       "Replacement type/capacity approved by practitioner/manual compatibility, not learner guess.",
@@ -31,12 +33,12 @@
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Shared practice bank; no-kit learners trace configurations and sequence cards on paper first.",
-  "customerSituation": "Job 16 evidence condemns the practice battery bank and a practitioner has approved replacement type. You replace it on the rig: configuration traced, isolation, polarity, protection, settings and commissioning readings. No customer bank unsupervised.",
+  "customerSituation": "A workshop practice brief needs a condemned battery bank replaced. Tools, lights and a small compressor share the system. Job 16 evidence and practitioner approval already exist. You replace the bank on the rig, with settings and commissioning proved.",
   "finishedResult": "New practice bank installed in traced configuration, polarity/protection/settings proved, charge/load commissioning readings recorded, old bank labelled for approved disposal/return route. Claim: ready for supervised practice only.",
   "story": {
-    "continuity": "Jobs 16-17 supplied replacement evidence; Job 18 executes replacement without creating a new fault. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Battery + Inverter Service job applies that discipline to its own practice kit, not to her home.",
-    "customerGoal": "Correct voltage/capacity bank, safely connected, charging and loading within manual limits.",
-    "handoverGoal": "Show configuration sum, polarity proof, settings and first readings; explain old-bank route."
+    "continuity": "Jobs 16-17 supplied replacement evidence. This workshop brief now executes the change safely. Mrs Ncube's B-01 system in Jobs 1-9 taught measure-first evidence. This is a separate practice customer. It is not her home or her system.",
+    "customerGoal": "Fit the correct bank voltage and capacity, charge and load within manual limits.",
+    "handoverGoal": "Show configuration sum, polarity proof, settings, first readings and old-bank route."
   },
   "timePlan": [
     {
@@ -67,20 +69,21 @@
   ],
   "customerScripts": {
     "start": [
-      "Before I touch anything, let me confirm the goal: Correct voltage/capacity bank, safely connected, charging and loading within manual limits.",
-      "This is supervised practice work with a clear boundary: Replacement type/capacity approved by practitioner/manual compatibility, not learner guess. I will stop and explain if a safety gate fails."
+      "Before cables move, let us trace series and parallel sums from the labels.",
+      "We isolate in manual order, label every lead and prove polarity before loads return."
     ],
     "faultFound": [
-      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
-      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+      "Bank voltage is right, but one terminal heats under the first load step.",
+      "We stop and remake that connection properly. Heat is evidence, not a nuisance."
     ],
     "handover": [
-      "Show configuration sum, polarity proof, settings and first readings; explain old-bank route.",
-      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+      "Here are configuration, polarity, protection and settings for the new bank.",
+      "This rig change cannot prove storm-damaged wiring or an unknown changeover is safe."
     ],
     "escalate": [
-      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
-      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+      "I will not keep the best old battery and add one cheap new unit beside it.",
+      "Unmatched units can unbalance the bank and shorten its life.",
+      "I can fit the approved matched bank, or stop and refer the change."
     ]
   },
   "recordSheet": [
@@ -293,6 +296,35 @@
       "fix": "Correct settings/connection supervised or escalate supplier/practitioner.",
       "proveFixed": "Charge behaviour within manual or honest escalation.",
       "escalateIf": "Escalate defective/hazardous bank."
+    },
+    {
+      "id": "f5",
+      "title": "New bank ready, but storm damage or unknown changeover is found",
+      "symptom": "Scorched or melted parts, burnt smell, or unlabelled grid or generator leads appear.",
+      "safetyFirst": "Keep the bank isolated. Do not commission loads into unknown wiring.",
+      "testOrder": [
+        "Record damage location, smell, marks and visible lead routes",
+        "Keep people clear of damaged or wet electrical parts",
+        "Confirm isolation state without moving unknown source leads",
+        "Escalate inspection and changeover identification to a qualified practitioner"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Lightning or surge damage",
+          "evidence": "Scorching or new faults dating from storm weather"
+        },
+        {
+          "cause": "Unknown changeover wiring",
+          "evidence": "Unlabelled source leads or improvised plugs at the board"
+        },
+        {
+          "cause": "Ordinary worn connection",
+          "evidence": "Local heat at one terminal, with no storm or source confusion"
+        }
+      ],
+      "fix": "No learner repair of damaged or unknown source wiring. Qualified clearance comes first.",
+      "proveFixed": "Commission stepwise only after clearance, polarity proof and settings are recorded.",
+      "escalateIf": "Escalate at once for sparking, heat, melted insulation or backfeed suspicion."
     }
   ],
   "outcomeSummary": [
@@ -379,7 +411,9 @@
       "Stop for swelling/leak/heat/damage on old or new bank",
       "Stop if configuration/chemistry compatibility unclear",
       "Stop for sparking, reversed polarity or missing protection",
-      "Stop if torque/settings manual values unavailable where required"
+      "Stop if torque/settings manual values unavailable where required",
+      "Stop reconnection for scorching, melted insulation or storm-damage signs",
+      "Stop if grid, generator or changeover wiring cannot be identified clearly"
     ],
     "ppe": [
       "Eye protection and gloves per manual",
@@ -680,6 +714,11 @@
       "mistake": "Old bank in general waste guess",
       "whyItMatters": "Hazardous route needed",
       "doInstead": "Label for approved route"
+    },
+    {
+      "mistake": "New bank into old storm damage",
+      "whyItMatters": "Fresh energy can feed damaged insulation or protection.",
+      "doInstead": "Inspect and escalate damage before reconnection."
     }
   ],
   "theoryPhase": {
@@ -805,6 +844,26 @@
             "explanation": "Faults found small, not at full load."
           }
         ]
+      },
+      {
+        "id": "t7",
+        "title": "A new bank must not energise old damage",
+        "concept": "Battery replacement restores stored energy to every connected circuit. Storm-damaged insulation, protection or charger parts may then fail under load. Unknown grid or generator changeover wiring can backfeed the system. Inspect before reconnection. Scorching, burnt smell, melted parts or unlabelled source leads mean stop. A correct bank voltage cannot prove the rest is safe.",
+        "example": "Practice brief: new bank sums and polarity pass, but a charger lead is scorched. Commissioning stops. The damaged lead is escalated before loads return.",
+        "misconception": "Wrong idea: correct polarity means safe to energise. Damage and backfeed sit outside the polarity test.",
+        "paysOffAt": "Pays off at fault f5 and the commissioning checkpoint, before loads return.",
+        "checkQuestions": [
+          {
+            "question": "Polarity passes, but a lead is scorched. Energise?",
+            "answer": "No. Stop and escalate the damaged wiring.",
+            "explanation": "Correct polarity cannot clear storm or heat damage."
+          },
+          {
+            "question": "Unlabelled generator lead reaches the board. Next move?",
+            "answer": "Stop reconnection and escalate identification.",
+            "explanation": "Unknown changeover wiring can backfeed the new bank system."
+          }
+        ]
       }
     ],
     "readyGate": [
@@ -865,74 +924,81 @@
   },
   "review": {
     "status": "needs-practitioner-review",
-    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands, places as facts or solar-resource data. Practice numbers are labelled assumptions. Replace them with label, manual and site evidence. Shona glossary wording is [translation review], not yet validated.",
     "confirmItems": [
       "Torque/handling wording per chemistry reviewed",
       "Old-bank route wording cannot imply disposal advice",
       "Series/parallel sums correct",
-      "Settings update list covers controller/inverter"
+      "Settings update list covers controller/inverter",
+      "Workshop bank change, storm inspection and old-bank route checked in practice",
+      "Shona glossary terms validated with Shona-speaking learners [translation review]"
     ]
   },
   "glossary": [
     {
       "term": "Series",
       "plainMeaning": "Units chained + to -; voltage adds",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Parallel",
       "plainMeaning": "Units + to +, - to -; Ah adds",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Interconnect",
       "plainMeaning": "Cable linking battery units",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Torque",
       "plainMeaning": "Manual-specified terminal tightness",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Short circuit",
       "plainMeaning": "Unintended low-resistance path, huge current",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Commissioning",
       "plainMeaning": "Controlled first charge/load proof",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Compatibility",
       "plainMeaning": "Chemistry/V/Ah/BMS suitability documented",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Terminal cover",
       "plainMeaning": "Insulation guard against shorts",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Bank voltage",
       "plainMeaning": "Total voltage of configured units",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Approved route",
       "plainMeaning": "Authorised return/disposal path for old bank",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Charge acceptance",
       "plainMeaning": "Battery taking charge current within manual behaviour",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Capacity setting",
       "plainMeaning": "Controller/inverter Ah parameter matched to bank manual",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Backfeed",
+      "plainMeaning": "Another source energising wiring that should be dead or supplied from one source only.",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     }
   ],
   "diagrams": [

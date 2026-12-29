@@ -16,13 +16,15 @@
       "No-water and low-flow diagnosis on practice rig",
       "Half-split testing across six chain links",
       "Loaded voltage/current and timed-flow evidence",
-      "Escalation when fault is internal/source-related"
+      "Escalation when fault is internal/source-related",
+      "Recognising possible dry running inside a no-water fault chain"
     ],
     "outOfScope": [
       "Opening pump/controller enclosures",
       "Borehole retrieval or yield testing",
       "Customer installation repairs unsupervised",
-      "Bypassing protections or float control"
+      "Bypassing protections or float control",
+      "Entering a borehole or well, opening enclosures, or bypassing controls"
     ],
     "limits": [
       "Diagnosis on a rig does not authorise unsupervised customer repairs.",
@@ -31,12 +33,12 @@
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Shared rig with planted faults; no-kit learners work paper fault trees from recorded symptoms/readings first.",
-  "customerSituation": "A practice pumping system delivers no water or weak flow. The customer wants parts replaced immediately. Your job is evidence: prove which link in the chain failed before anything is swapped.",
+  "customerSituation": "A church hall and garden practice brief has no water before a gathering. The caretaker wants a new pump fitted at once. You test the chain in order instead. The practice system may hide an electrical, control or water-side fault.",
   "finishedResult": "Fault located by recorded tests to source/power/controller/pump/pipe/tank, fixed or escalated with evidence, flow re-timed after fix. Claim: ready for supervised practice only.",
   "story": {
-    "continuity": "Jobs 10-13 sized, matched, wired and plumbed the chain. Job 14 breaks it deliberately and teaches diagnosis. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Solar Water Pumping job applies that discipline to its own practice kit, not to her home.",
-    "customerGoal": "Water restored by finding the failed link, not by replacing parts until something works.",
-    "handoverGoal": "Show symptom, tests in order, evidence, fix and re-timed flow."
+    "continuity": "Jobs 10-13 built the pumping chain for this church brief. Job 14 now breaks it for diagnosis. Mrs Ncube's B-01 system in Jobs 1-9 taught measure-first evidence. This is a separate practice customer. It is not her home or her system.",
+    "customerGoal": "Restore water by finding the failed link, not by replacing parts until something works.",
+    "handoverGoal": "Show symptom, tests in order, evidence, fix, re-timed flow and remaining limits."
   },
   "timePlan": [
     {
@@ -67,20 +69,21 @@
   ],
   "customerScripts": {
     "start": [
-      "Before I touch anything, let me confirm the goal: Water restored by finding the failed link, not by replacing parts until something works.",
-      "This is supervised practice work with a clear boundary: Diagnosis on a rig does not authorise unsupervised customer repairs. I will stop and explain if a safety gate fails."
+      "Before parts are changed, tell me when water last flowed normally.",
+      "We test power, control, pump and pipe in order, so money is not wasted."
     ],
     "faultFound": [
-      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
-      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+      "Loaded readings stay healthy while flow is weak, so the water side leads.",
+      "That evidence does not condemn the pump yet. The next test splits pipe from source."
     ],
     "handover": [
-      "Show symptom, tests in order, evidence, fix and re-timed flow.",
-      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+      "Here is the failed link, the readings before and after, and the re-timed flow.",
+      "This diagnosis cannot prove the source will hold through a dry spell."
     ],
     "escalate": [
-      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
-      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+      "I will not bypass the float or protection just to get water for today.",
+      "A bypass can overflow the tank or hide a pump running dry.",
+      "I can keep testing safely, or stop and refer the fault with this log."
     ]
   },
   "recordSheet": [
@@ -167,13 +170,13 @@
       }
     ],
     "workedExample": [
-      "Practice symptom: pump runs, flow timed 120 L/h vs duty 300 L/h.",
+      "Practice symptom: pump runs, flow timed 120 L/h vs required 300 L/h.",
       "Shortfall = (300-120)/300 = 60%.",
       "Loaded volts/current normal, so hydraulic links lead.",
       "Air trap found, route corrected, flow re-timed at same marks."
     ],
     "yourTurn": {
-      "question": "Practice: duty 300 L/h, timed 150 L/h. Shortfall percent?",
+      "question": "Practice: required 300 L/h, timed 150 L/h. Shortfall percent?",
       "answer": "(300-150)/300 = 50% shortfall."
     }
   },
@@ -293,6 +296,35 @@
       "fix": "Locate intermittent link by logged trend; fix/escalate with evidence.",
       "proveFixed": "Sustained flow over agreed test period at same marks.",
       "escalateIf": "Escalate source/internal intermittent faults."
+    },
+    {
+      "id": "f5",
+      "title": "Possible dry run: pump runs but delivers air, then nothing",
+      "symptom": "Flow fades or surges, air appears, and pump sound or vibration changes.",
+      "safetyFirst": "Stop the pump and keep it stopped. Do not bypass float or protection.",
+      "testOrder": [
+        "Record timing, tank level, flow pattern and indications",
+        "Do dead checks on float and visible wiring under supervision",
+        "Inspect visible pipe, valves and joints for leaks or blockage",
+        "Escalate source level, intake and prime checks to a practitioner"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Source drawn down during pumping",
+          "evidence": "Flow worsens through a run and improves after rest"
+        },
+        {
+          "cause": "Suction leak or lost prime",
+          "evidence": "Air and surging with source level still unproved"
+        },
+        {
+          "cause": "Blocked intake, pipe or valve",
+          "evidence": "Weak flow from the start, with supply readings healthy"
+        }
+      ],
+      "fix": "Fix only the proved link under supervision. Unknown source condition stays escalated.",
+      "proveFixed": "Repeat timed flow at the same marks, with steady flow and normal indications.",
+      "escalateIf": "Escalate for heat, smell, sparking, repeated trips or unknown source level."
     }
   ],
   "outcomeSummary": [
@@ -372,7 +404,9 @@
       "Stop for heat, smell, sparking, water on electrics",
       "Stop before opening any enclosure",
       "Stop if source/borehole access would be needed",
-      "Stop if readings contradict manual safety limits"
+      "Stop if readings contradict manual safety limits",
+      "Stop testing by running if dry running is suspected from flow, air or sound",
+      "Stop if each restart makes indications, heat or noise worse"
     ],
     "ppe": [
       "Eye protection",
@@ -672,6 +706,11 @@
       "mistake": "Opening enclosures",
       "whyItMatters": "Internal faults need specialist/manual route",
       "doInstead": "Escalate with fault log"
+    },
+    {
+      "mistake": "Using repeated starts as a test",
+      "whyItMatters": "Each start can add damage when the source is dry.",
+      "doInstead": "Stop once, record signs, then test dead or escalate."
     }
   ],
   "theoryPhase": {
@@ -742,7 +781,7 @@
         "id": "t4",
         "title": "Low flow is a head/flow problem until proved otherwise",
         "concept": "Weak flow with normal electrics points to head rise, friction, air, blockage, worn pump or source drawdown. Timed flow plus tank level and lift re-measurement quantify it.",
-        "example": "Practice: timed flow 120 L/h vs duty 300 L/h at same marks — a 60% shortfall to explain, not a feeling.",
+        "example": "Practice: timed flow 120 L/h vs required 300 L/h at same marks. That is a 60% shortfall to explain, not a feeling.",
         "misconception": "Wrong idea: weak flow means add more panels. Electrical input may already be normal.",
         "paysOffAt": "Pays off at checkpoint c3 timed flow and scenario 2.",
         "checkQuestions": [
@@ -782,7 +821,7 @@
         "id": "t6",
         "title": "Prove the fix under same conditions",
         "concept": "A fix is proved by repeating the failed measurement: same tank marks, timed flow, loaded voltage/current. 'It runs' is not proof of duty flow.",
-        "example": "Practice proof: flow re-timed 290 L/h at same marks vs 120 L/h before fix, recorded beside loaded volts.",
+        "example": "Practice proof: flow re-timed 310 L/h at same marks vs 120 L/h before fix. That clears the 300 L/h required flow, with loaded volts recorded.",
         "misconception": "Wrong idea: noise equals water delivered. Only timed flow proves delivery.",
         "paysOffAt": "Pays off at step s11 prove-fixed.",
         "checkQuestions": [
@@ -795,6 +834,26 @@
             "question": "Why same conditions?",
             "answer": "Head/level affect flow.",
             "explanation": "Changed conditions hide incomplete fixes."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Dry running hides inside no-water faults",
+        "concept": "No water can mean no power, a control holding off, a blocked pipe or an empty source. Running tests are unsafe when dry running is suspected. Fading flow, air, surging and changed sound are stop signs. Current direction alone proves little. Pump type changes it. Dead checks and records come before another start.",
+        "example": "Practice fault: loaded voltage is present, flow pulses with air, then stops. That pattern does not condemn the motor. It tells you to stop and split source from suction.",
+        "misconception": "Wrong idea: if the pump hums, it is safe to keep trying. Sound without flow can be a damage sign.",
+        "paysOffAt": "Pays off at fault f5 and the half-split checkpoint, before parts are swapped.",
+        "checkQuestions": [
+          {
+            "question": "Pump runs, flow pulses with air, then stops. Next move?",
+            "answer": "Stop, record signs, then split source from suction.",
+            "explanation": "Repeated starts are not a safe test when dry running is possible."
+          },
+          {
+            "question": "Loaded voltage is healthy. Is the pump condemned?",
+            "answer": "No. Water-side and control links still need proof.",
+            "explanation": "Healthy supply clears one link only. Flow evidence decides the next split."
           }
         ]
       }
@@ -857,74 +916,81 @@
   },
   "review": {
     "status": "needs-practitioner-review",
-    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands, places as facts or solar-resource data. Practice numbers are labelled assumptions. Replace them with label, manual and site evidence. Shona glossary wording is [translation review], not yet validated.",
     "confirmItems": [
       "Planted faults are safe and reversible",
       "Half-split order suits common controller/pump manuals",
       "Escalation wording prevents enclosure opening",
-      "Flow-shortfall tolerance is assessable"
+      "Flow-shortfall tolerance is assessable",
+      "Dry-run fault signs and stop order checked with a pumping practitioner",
+      "Shona glossary terms validated with Shona-speaking learners [translation review]"
     ]
   },
   "glossary": [
     {
       "term": "Half-split",
       "plainMeaning": "Midpoint test eliminating half the suspects",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Chain link",
       "plainMeaning": "One necessary stage source-to-tank",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Loaded voltage",
       "plainMeaning": "Voltage while pump tries to run",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Duty flow",
       "plainMeaning": "Curve flow at TDH",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Shortfall",
       "plainMeaning": "Percent below expected flow",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Chatter",
       "plainMeaning": "Rapid repeated start/stop",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Escalate",
       "plainMeaning": "Hand to practitioner/specialist with evidence",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Fault log",
       "plainMeaning": "Symptom-test-reading-conclusion record",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Control input",
       "plainMeaning": "Float/setting signal permitting run",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Prove fixed",
       "plainMeaning": "Repeat failed measurement after repair",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Intermittent fault",
       "plainMeaning": "Fault appearing/disappearing with time, movement or level",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Trend log",
       "plainMeaning": "Readings over time showing drift or recurrence",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Dry-run sign",
+      "plainMeaning": "Flow, air, sound, heat or indication change suggesting too little source water.",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     }
   ],
   "diagrams": [

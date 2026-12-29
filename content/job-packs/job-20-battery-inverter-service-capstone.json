@@ -16,13 +16,15 @@
       "Assessed battery health and inverter triage",
       "Evidence-based repair/replacement decision on rig",
       "Settings/protection/commissioning proof",
-      "Service record and teach-back"
+      "Service record and teach-back",
+      "Recognising storm damage, backfeed risk and unknown changeover wiring"
     ],
     "outOfScope": [
       "Independent customer service work",
       "Opening battery/inverter enclosures",
       "Grid/backfeed or house wiring work",
-      "Sales guarantees/prices"
+      "Sales guarantees/prices",
+      "Certifying changeover safety, repairing storm damage, or opening enclosures"
     ],
     "limits": [
       "Capstone pass means ready for supervised practice only.",
@@ -31,12 +33,12 @@
   },
   "kitTier": "shared-training-kit",
   "kitNotes": "Full shared rig with introduced fault; paper capstone variant for no-kit learners, rig assessment when available.",
-  "customerSituation": "Assessed service visit on practice system: early cut-out complaint, battery and inverter both suspected, one introduced fault, customer pressing for replacement. You lead evidence-first service and handover.",
+  "customerSituation": "A school office practice brief cuts out early during load shedding. Lights, computers and a printer are blamed in turn. Battery and inverter are both suspected. You lead the assessed service visit and teach the limits clearly.",
   "finishedResult": "Service report proves battery health, inverter triage, any replacement justification, settings/protection, commissioning load steps, runtime/load limits and teach-back. Claim: ready for supervised practice only.",
   "story": {
-    "continuity": "Capstone of Battery + Inverter Service: Jobs 16-19 methods integrated under assessment. Continuity bridge: Mrs Ncube's B-01 solar system in Jobs 1-9 taught measure-first evidence; this Battery + Inverter Service job applies that discipline to its own practice kit, not to her home.",
-    "customerGoal": "Reliable agreed AC load with honest battery/inverter verdict and customer who understands limits.",
-    "handoverGoal": "Customer and assessor can audit every verdict from readings, manuals and sums."
+    "continuity": "This capstone integrates Jobs 16-19 for the school office brief. Evidence decides every verdict. Mrs Ncube's B-01 system in Jobs 1-9 taught measure-first evidence. This is a separate practice customer. It is not her home or her system.",
+    "customerGoal": "Run the agreed office load reliably, with an honest battery and inverter verdict.",
+    "handoverGoal": "Staff and assessor can audit verdicts, stop signs, load limits and escalation route."
   },
   "timePlan": [
     {
@@ -67,20 +69,21 @@
   ],
   "customerScripts": {
     "start": [
-      "Before I touch anything, let me confirm the goal: Reliable agreed AC load with honest battery/inverter verdict and customer who understands limits.",
-      "This is supervised practice work with a clear boundary: Capstone pass means ready for supervised practice only. I will stop and explain if a safety gate fails."
+      "Before parts are blamed, show me the load shedding routine and what runs together.",
+      "I will audit energy first, then battery, settings, connections and inverter in order."
     ],
     "faultFound": [
-      "I found evidence of the fault rather than guessing. Let me show you the reading/record that locates it.",
-      "The safe next step is the one in the fault log; I will not bypass protection or swap parts without evidence."
+      "Battery evidence holds, but DC input sags at the inverter under office load.",
+      "That clears neither box yet. It sends us to cable, connection and protection checks."
     ],
     "handover": [
-      "Customer and assessor can audit every verdict from readings, manuals and sums.",
-      "The honest claim from this job is ready for supervised practice only. Here is what this job proved, and what it cannot prove."
+      "Here is the verdict, load limit, readings and what staff must stop and report.",
+      "This visit cannot prove hidden storm damage absent or changeover wiring safe."
     ],
     "escalate": [
-      "This is beyond the safe scope of this practice job, so I am stopping and escalating with the evidence log.",
-      "I will not invent a regulation, rating, price or guarantee to fill the gap; a practitioner must confirm that part."
+      "I will not fit the cheapest battery and inverter together just to end the complaint.",
+      "Swapping both hides the fault and can leave damaged wiring energised.",
+      "I can prove the failed link, or stop and refer the service with this log."
     ]
   },
   "recordSheet": [
@@ -174,7 +177,7 @@
     ],
     "yourTurn": {
       "question": "DC input falls from labelled practice 24 V to 19 V at inverter trip, load within rating. First verdict?",
-      "answer": "DC supply/path cause first: 5 V sag under load; inverter not condemned until input proved solid."
+      "answer": "DC supply or path cause first: 5 V sag under load. Compare trip point with the manual cut-off. Inverter is not condemned until input is proved solid."
     }
   },
   "faultScenarios": [
@@ -293,6 +296,35 @@
       "fix": "Correct cause or escalate with baseline/return trend evidence.",
       "proveFixed": "Sustained agreed-load proof and watch items updated.",
       "escalateIf": "Escalate internal/hazard/recurring unexplained faults."
+    },
+    {
+      "id": "f5",
+      "title": "Service proof passes, but storm or changeover danger is found",
+      "symptom": "Scorching, burnt smell, storm-linked faults or unlabelled source leads appear.",
+      "safetyFirst": "Stop sign-off. Keep clear of damaged, wet or scorched equipment.",
+      "testOrder": [
+        "Record damage signs, storm timing and visible lead routes",
+        "State which service tests were completed and which were stopped",
+        "Keep staff away from unknown source leads and damaged parts",
+        "Escalate inspection and changeover identification to a qualified practitioner"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Lightning or surge damage",
+          "evidence": "Faults date from storm weather, with smell or scorch marks"
+        },
+        {
+          "cause": "Unknown changeover wiring",
+          "evidence": "Unlabelled grid or generator leads or improvised plugs"
+        },
+        {
+          "cause": "Ordinary service fault",
+          "evidence": "Clean identified wiring, with battery or load evidence explaining cut-out"
+        }
+      ],
+      "fix": "No learner storm or changeover repair. Qualified clearance decides the next visit.",
+      "proveFixed": "Repeat service proof and teach-back only after clearance is recorded.",
+      "escalateIf": "Escalate at once for heat, sparking, melted insulation or backfeed suspicion."
     }
   ],
   "outcomeSummary": [
@@ -377,7 +409,9 @@
       "Stop for battery/inverter heat, swelling, smell, sparking",
       "Stop for grid/backfeed suspicion",
       "Stop before opening enclosures",
-      "Stop if manuals/limits needed for verdict are missing"
+      "Stop if manuals/limits needed for verdict are missing",
+      "Stop the visit for scorching, burnt smell or faults dating from a storm",
+      "Stop if grid, generator or changeover wiring is unknown or improvised"
     ],
     "ppe": [
       "Eye protection/gloves per battery manual",
@@ -677,6 +711,11 @@
       "mistake": "Overclaiming capstone",
       "whyItMatters": "Independent work not authorised",
       "doInstead": "Supervised practice only"
+    },
+    {
+      "mistake": "Swapping both units to end pressure",
+      "whyItMatters": "The real fault can remain in wiring, settings or load growth.",
+      "doInstead": "Prove one link at a time, then intervene once."
     }
   ],
   "theoryPhase": {
@@ -802,6 +841,26 @@
             "explanation": "Specialist starts from evidence."
           }
         ]
+      },
+      {
+        "id": "t7",
+        "title": "Capstone judgement includes stopping the visit",
+        "concept": "Service evidence covers energy balance, battery health, DC supply, load and settings. Lightning and storm damage and unknown changeover wiring sit outside that proof. Scorching, burnt smell, melted parts or faults after storms need qualified inspection. Unlabelled grid or generator leads can backfeed. Recognise, record and escalate. A clean load test cannot clear hidden damage.",
+        "example": "Practice visit: office load passes, but an unlabelled generator lead reaches the board. Sign-off stops. Source wiring is escalated before staff rely on it.",
+        "misconception": "Wrong idea: passing load steps proves the whole installation safe. Hidden damage and backfeed need separate inspection.",
+        "paysOffAt": "Pays off at fault f5 and the teach-back checkpoint, before sign-off.",
+        "checkQuestions": [
+          {
+            "question": "Load test passes, but changeover wiring is unknown. Sign off?",
+            "answer": "No. Record it and escalate source inspection.",
+            "explanation": "Load proof cannot clear backfeed risk in unknown wiring."
+          },
+          {
+            "question": "Faults began after a storm. What joins the verdict?",
+            "answer": "Possible hidden storm damage, needing qualified inspection.",
+            "explanation": "Electronics and protection can carry damage without clear outside marks."
+          }
+        ]
       }
     ],
     "readyGate": [
@@ -862,74 +921,81 @@
   },
   "review": {
     "status": "needs-practitioner-review",
-    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands, places as facts or solar-resource data. Practice numbers are labelled assumptions. Replace them with label, manual and site evidence. Shona glossary wording is [translation review], not yet validated.",
     "confirmItems": [
       "Capstone integrates Jobs 16-19 without contradiction",
       "Introduced fault safe/reversible",
       "Replacement threshold assessable",
-      "Supervised-only claim unmistakable"
+      "Supervised-only claim unmistakable",
+      "School office capstone, storm stop and changeover escalation checked in practice",
+      "Shona glossary terms validated with Shona-speaking learners [translation review]"
     ]
   },
   "glossary": [
     {
       "term": "Energy balance",
       "plainMeaning": "Wh in vs Wh out over time",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Condemned link",
       "plainMeaning": "Stage proved faulty by evidence",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Converging evidence",
       "plainMeaning": "Multiple readings pointing one way",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Baseline",
       "plainMeaning": "Commissioning readings for drift comparison",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Watch item",
       "plainMeaning": "Known risk/unknown to re-check",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Teach-back",
       "plainMeaning": "Customer repeats operation/limits",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Service report",
       "plainMeaning": "Auditable history/readings/verdict record",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Escalation",
       "plainMeaning": "Specialist handover with evidence",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Agreed load",
       "plainMeaning": "Inventoried simultaneous load customer accepts",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Sign-off",
       "plainMeaning": "Supervised-level record with limits",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Settings drift",
       "plainMeaning": "Settings changed from recorded baseline over time",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     },
     {
       "term": "Return fault",
       "plainMeaning": "Same symptom recurring after service proof",
-      "localLanguageNote": "Translation review needed — do not guess a translation; add local-language wording only after validation with learners."
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Changeover switch",
+      "plainMeaning": "Device intended to select one source while isolating others, checked from its design.",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
     }
   ],
   "diagrams": [
