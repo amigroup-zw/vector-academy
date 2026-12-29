@@ -26,12 +26,14 @@ import { initAmbient3d } from "./ui/ambient3d";
 // Field design system: loaded last, authoritative for tokens, buttons,
 // cards, navigation and the job workflow. See docs/DESIGN_SYSTEM.md.
 import "./styles/field.css";
+import "./styles/simulator.css";
+import { renderSimulator } from "./views/simulator";
 import { renderLampLab } from "./views/labLamp";
 import { renderPvLab } from "./views/labPv";
 import { renderPvDesignLab } from "./views/labPvDesign";
 import { renderElectronicsLab } from "./views/labElectronics";
 import { renderLabDocs } from "./views/labDocs";
-import { jobPathwaySummary, prototypeWarning, renderJobPack, renderJobs, KIT_LABELS, LOCK_ICON, SIGN_OFF_SHORT_LABELS } from "./views/jobs";
+import { groupByPathway, groupEntriesByPathway, jobPathwaySummary, pathwayClaim, pathwayHref, pathwayRangeLabel, prototypeWarning, renderJobPack, renderJobs, KIT_LABELS, SIGN_OFF_SHORT_LABELS } from "./views/jobs";
 import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
 import { CourseSchema } from "../schemas/course";
 import type { Course } from "../schemas/course";
@@ -233,6 +235,7 @@ function setTopbar(path: string, query: string): void {
     : path === "#/leaderboard" ? "Leaderboard"
     : path === "#/question" ? "Practice Question"
     : path === "#/jobs" ? "Jobs"
+     : path === "#/simulator" ? "No-kit Simulator"
     : path === "#/job" ? "Job Pack"
     : path === "#/home" ? "Learner Home"
     : path === "#/learning" ? "My Learning"
@@ -254,6 +257,7 @@ function setTopbar(path: string, query: string): void {
     : path === "#/leaderboard" ? "Learner Workspace / Leaderboard"
     : path === "#/question" ? "Learner Workspace / Practice Question"
     : path === "#/jobs" ? "Learner Workspace / Jobs"
+     : path === "#/simulator" ? "Jobs / No-kit Simulator"
     : path === "#/job" ? "Jobs / Job Pack"
     : path === "#/home" ? "Learner Workspace / Home"
     : path === "#/learning" ? "Learner Workspace / My Learning"
@@ -425,13 +429,23 @@ function renderSearchResults(query: string): void {
   const input = document.getElementById("searchInput") as HTMLInputElement;
   const results = document.getElementById("searchResults")!;
   const q = input.value.trim().toLowerCase();
-  // Pilot scope: search indexes the Solar Installer job packs plus the
-  // Computer Science strand. Legacy electrical courses, labs and projects
-  // never surface from the command palette.
+  // Pilot scope: search indexes every job course (packs grouped by
+  // their pathway name) plus the Computer Science strand. Legacy
+  // electrical courses, labs and projects never surface from the
+  // command palette. Course entries come first so every course is
+  // visible before the result list is truncated.
+  const courseGroups = groupByPathway(jobPacks);
   const all: Array<{ id: string; title: string; type: string; route: string; group: string }> = [
+    { id: "no-kit-simulator", title: "No-kit simulator — try the job on a virtual rig", type: "simulator",
+      route: "#/simulator", group: courseGroups[0]?.pathway ?? "Job courses" },
+    ...courseGroups.map((group) => ({
+      id: `course-${group.pathway}`, title: group.pathway,
+      type: `course · ${pathwayRangeLabel(group)}`,
+      route: pathwayHref(group.pathway), group: "Job courses",
+    })),
     ...jobPacks.map((pack) => ({
       id: pack.id, title: pack.title, type: `Job ${pack.sequence}`,
-      route: `#/job?id=${encodeURIComponent(pack.id)}`, group: "Solar Installer",
+      route: `#/job?id=${encodeURIComponent(pack.id)}`, group: pack.pathway,
     })),
     ...computerScienceCourses().flatMap((course) => [
       { id: course.id, title: course.title, type: "course",
@@ -618,8 +632,8 @@ function route(): void | Promise<void> {
   resetScrollPosition(view);
   const hash = location.hash || "#/home";
   const [path, query] = hash.split("?");
-  // Pilot scope guard: Jobs 1-9 plus Explore and the Computer Science
-  // strand are reachable. Course, module and lesson routes render only
+  // Pilot scope guard: all job courses plus Explore and the Computer
+  // Science strand are reachable. Course, module and lesson routes render only
   // for Computer Science courses; legacy electrical courses, labs,
   // projects, assessments and staff routes redirect to the jobs pathway.
   const routeId = new URLSearchParams(query || "").get("id") || "";
@@ -644,6 +658,7 @@ function route(): void | Promise<void> {
   }
   const params = new URLSearchParams(query || "");
   setActiveNav(path);
+  document.body.classList.toggle("route-simulator", path === "#/simulator");
   setTopbar(path, query);
   syncAudienceVisibility();
   view.classList.toggle("is-studio", path === "#/studio");
@@ -661,6 +676,7 @@ function route(): void | Promise<void> {
   if (path === "#/home") return renderHome();
   if (path === "#/jobs") return renderJobs(view);
   if (path === "#/job") return renderJobPack(view, params.get("id") || "");
+  if (path === "#/simulator") return renderSimulator(view, params.get("bench") || "");
   if (path === "#/learning") return renderLearning();
   if (path === "#/library") return renderLibrary();
   if (path === "#/paths") return renderPaths();
@@ -698,15 +714,18 @@ function el(html: string): void { view.innerHTML = html; }
 function badgeHtml(value: string, tone: "neutral" | "success" | "warning" | "error" | "info" = "neutral"): string { return badge(value, tone); }
 
 function renderHome(): void {
-  // Pilot home: only the Solar Installer pathway. Legacy reference
-  // courses are hidden until fixed (src/data/pilotScope.ts).
+  // Pilot home: every job course, grouped by pathway. Legacy reference
+  // courses are hidden until fixed (src/data/pilotScope.ts). The hero
+  // follows the learner's next job; course cards below show the whole
+  // catalogue without listing every job on Home.
   const { entries, next, completedJobs } = jobPathwaySummary();
+  const groups = groupEntriesByPathway(entries);
   const pathwayPct = entries.length ? Math.round((completedJobs / entries.length) * 100) : 0;
 
   const hero = next
     ? `
       <article class="card home-hero">
-        <span class="eyebrow"><span class="eyebrow-part">Solar installer</span><span class="eyebrow-part">Prototype pathway</span></span>
+        <span class="eyebrow"><span class="eyebrow-part">${next.pack.pathway}</span><span class="eyebrow-part">Prototype course</span></span>
         <h1><span class="sr-only">${next.doneSteps > 0 ? "Continue" : "Start"}: Job ${next.pack.sequence} — </span>${next.pack.title}</h1>
         <p class="hero-sub">${next.pack.subtitle}</p>
         <ul class="outcome-list">${next.pack.outcomeSummary.slice(0, 2).map((o) => `<li>${o}</li>`).join("")}</ul>
@@ -720,51 +739,54 @@ function renderHome(): void {
           <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${entries.length}" aria-valuenow="${completedJobs}" aria-label="Jobs complete">
             <div class="progress-fill" style="width:${pathwayPct}%"></div>
           </div>
-          <span class="progress-label">${pathwayPct}% · ${completedJobs} of ${entries.length} complete</span>
+          <span class="progress-label">${pathwayPct}% · ${completedJobs} of ${entries.length} jobs signed off</span>
         </div>
         <p class="hero-action"><a class="btn btn-block" href="#/job?id=${encodeURIComponent(next.pack.id)}" aria-label="${next.doneSteps > 0 ? `Continue Job ${next.pack.sequence}` : `Start Job ${next.pack.sequence}`} — ${next.pack.title}">${next.doneSteps > 0 ? `Continue Job ${next.pack.sequence}` : `Start Job ${next.pack.sequence}`} →</a></p>
       </article>`
     : `
       <article class="card home-hero">
-        <span class="eyebrow"><span class="eyebrow-part">Solar installer</span><span class="eyebrow-part">Prototype pathway</span></span>
-        <h1>All ${entries.length} job checklists complete</h1>
-        <p class="hero-sub">Review any job, capture missing evidence, or practise the variations in each pack. Sign-off still needs an assessor — ticks alone do not make this supervised.</p>
-        <p class="hero-action"><a class="btn btn-block" href="#/jobs">Review the pathway →</a></p>
+        <span class="eyebrow"><span class="eyebrow-part">Job courses</span><span class="eyebrow-part">Prototype courses</span></span>
+        <h1>All ${entries.length} jobs signed off</h1>
+        <p class="hero-sub">Review any job, capture missing evidence, or practise the variations in each pack. Finishing a course means ready for supervised practice — sign-off still needs an assessor, and ticks alone do not make this supervised.</p>
+        <p class="hero-action"><a class="btn btn-block" href="#/jobs">Review the courses →</a></p>
       </article>`;
 
-  const pathwayList = entries
-    .map((entry) => {
-      const pack = entry.pack;
-      const stateLabel =
-        entry.state === "done" ? "✓ Checklist complete"
-        : entry.state === "current" ? (entry.doneSteps > 0 ? `In progress · step ${entry.doneSteps + 1} of ${entry.totalSteps}` : "Start here")
-        : entry.state === "locked" ? `Locked${entry.lockedBy ? ` — Job ${entry.lockedBy.pack.sequence} first` : ""}`
-        : "Available";
+  const courseCards = groups
+    .map((group) => {
+      const signedOff = group.items.filter((e) => e.state === "done").length;
+      const current = group.items.find((e) => e.state === "current");
+      const lockedCount = group.items.filter((e) => e.state === "locked").length;
+      const status = current
+        ? `${current.doneSteps > 0 ? "Continue" : "Start"} Job ${current.pack.sequence}: ${current.pack.title}`
+        : signedOff === group.items.length
+          ? "All jobs signed off — review any job"
+          : lockedCount === group.items.length
+            ? "Locked — finish the prerequisite job first"
+            : "Preview the jobs in this course";
       return `
-        <li class="pathway-item is-${entry.state}">
-          <span class="pathway-node" aria-hidden="true">${entry.state === "done" ? "✓" : pack.sequence}</span>
-          <article class="card pathway-card">
-            <p class="eyebrow"><span class="eyebrow-part">Job ${pack.sequence}</span><span class="eyebrow-part">${pack.stage}</span></p>
-            <h2>${pack.title}</h2>
-            <div class="chip-row">
-              <span class="chip${entry.state === "done" ? " chip-done" : entry.state === "current" ? " chip-current" : entry.state === "locked" ? " chip-locked" : ""}">${stateLabel}</span>
-              <span class="chip">About ${pack.estimatedMinutes} min</span>
-              <span class="chip">${KIT_LABELS[pack.kitTier]}</span>
-            </div>
-            ${entry.state === "locked" ? `<p class="small locked-note">${LOCK_ICON} <strong>Locked — finish Job ${entry.lockedBy?.pack.sequence ?? ""} first.</strong> Preview only until then.</p>` : ""}
-            <p class="pathway-action"><a class="btn${entry.state === "current" ? "" : entry.state === "locked" ? " btn-locked" : " btn-secondary"} btn-block" href="#/job?id=${encodeURIComponent(pack.id)}" aria-label="${entry.state === "locked" ? `Preview Job ${pack.sequence} (locked — finish Job ${entry.lockedBy?.pack.sequence ?? ""} first): ${pack.title}` : `Open Job ${pack.sequence} — ${pack.title}`}">${entry.state === "locked" ? `${LOCK_ICON}<span class="btn-label">Locked · Preview</span>` : `Open Job ${pack.sequence} →`}</a></p>
-          </article>
-        </li>`;
+        <article class="card">
+          <p class="eyebrow"><span class="eyebrow-part">${pathwayRangeLabel(group)}</span><span class="eyebrow-part">Prototype course</span></p>
+          <h3>${group.pathway}</h3>
+          <p class="small"><strong>${signedOff} of ${group.items.length} jobs signed off.</strong> ${status}.</p>
+          <p class="small muted">${pathwayClaim(group.pathway)}</p>
+          <p class="pathway-action"><a class="btn btn-secondary btn-block" href="${pathwayHref(group.pathway)}" aria-label="Open ${group.pathway} (${pathwayRangeLabel(group)})">Open course →</a></p>
+        </article>`;
     })
     .join("");
 
   view.innerHTML = `
     <section class="page">
       ${hero}
+      <article class="card">
+        <p class="eyebrow"><span class="eyebrow-part">No equipment?</span><span class="eyebrow-part">Phone only</span></p>
+        <h2>Try the job on the virtual rig</h2>
+        <p>Most learners do not own a practice rig. The no-kit lab covers solar, pumping, house-board and motor benches: wire every terminal yourself, probe and diagnose offline, instructions beside the rig in landscape. Finish means ready for supervised practice — real-kit sign-off still needs a shared or own rig and an assessor.</p>
+        <p><a class="btn btn-block" href="#/simulator">Open no-kit simulator →</a></p>
+      </article>
       ${prototypeWarning(true)}
-      <section aria-labelledby="home-pathway-title">
-        <h2 id="home-pathway-title">The pathway</h2>
-        <ol class="pathway">${pathwayList}</ol>
+      <section aria-labelledby="home-courses-title" style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <h2 id="home-courses-title">Job courses</h2>
+        <div class="grid grid-3">${courseCards}</div>
       </section>
     </section>
   `;
@@ -773,17 +795,32 @@ function renderHome(): void {
 function renderExplore(): void {
   const csCourses = computerScienceCourses();
   const csGlyphs = ["{ }", "</>", "01", "λ", "≡", "◆"];
+  const courseGlyphs: Record<string, string> = {
+    "Solar Installer and Fault-Finder": "☀",
+    "Solar Water Pumping": "≋",
+    "Battery + Inverter Service": "ϟ",
+    "House Wiring Basics": "⌂",
+    "Motor Control": "⚙",
+  };
   const card = (glyph: string, title: string, note: string, href: string, status: string): string =>
     `<a class="v2-panel v2-discipline" href="${href}">
        <div class="v2-subject-icon">${glyph}</div>
        <h3>${title}</h3><p>${note}</p><small>${status.toUpperCase()} ↗</small></a>`;
+  const courseGroups = groupByPathway(jobPacks);
   view.innerHTML = `
     <section class="page v2-explore">
       <div class="kicker">Explore</div>
-      <h1>Solar Installer jobs and Computer Science.</h1>
-      <p class="intro">The flagship Solar Installer pathway stays primary. The Computer Science strand is live here too; legacy electrical courses, labs, projects and assessments remain hidden in the pilot.</p>
+      <h1>Job courses and Computer Science.</h1>
+      <p class="intro">Every job course is visible here for one integrated review. Each is a prototype that needs practitioner review: finishing means ready for supervised practice, not approved training or a licence. The Computer Science strand is live here too; legacy electrical courses, labs, projects and assessments remain hidden in the pilot.</p>
       <div class="v2-disciplines">
-        ${card("☀", "Solar Installer", "Jobs 1–9: real solar installation and fault-finding work, with safety gates and evidence.", "#/jobs", "Jobs 1–9 available")}
+        ${card("⚗", "No-kit simulator", "Solar, pump, house-board and motor benches on a virtual rig for learners without equipment. Ready for supervised practice, not a sign-off.", "#/simulator", "Phone only · offline")}
+        ${courseGroups.map((group) => card(
+          courseGlyphs[group.pathway] ?? "⚒",
+          group.pathway,
+          `${pathwayRangeLabel(group)}: ${group.items.length} real jobs with theory before touch, safety gates and evidence. ${pathwayClaim(group.pathway)}`,
+          pathwayHref(group.pathway),
+          `${pathwayRangeLabel(group)} · prototype`,
+        )).join("")}
         ${csCourses.map((c, i) => card(csGlyphs[i % csGlyphs.length], c.title, truncateText(c.description, 150), `#/course?id=${encodeURIComponent(c.id)}`, "Course available")).join("")}
       </div>
     </section>`;
@@ -2473,7 +2510,7 @@ async function renderOffline(): Promise<void> {
       <div class="page-header"><div><span class="eyebrow">Offline platform</span><h1 class="page-title">Offline and synchronisation centre</h1><p class="page-sub">Local content availability, pending activity and device status.</p></div></div>
       <div class="grid grid-3">
         <article class="card"><h2 class="card-title">Connectivity</h2><p>${online ? "Online" : "Offline"}</p><p class="small muted">The PWA shell and bundled content are available without a network request.</p></article>
-        <article class="card"><h2 class="card-title">Solar Installer pathway</h2><p>Jobs 1–9 bundled</p><p class="small muted">Job packs are stored on this device and open without a connection.</p></article>
+        <article class="card"><h2 class="card-title">Job courses</h2><p>${groupByPathway(jobPacks).map((g) => `${g.pathway} (${pathwayRangeLabel(g)})`).join(" · ")}</p><p class="small muted">Job packs are stored on this device and open without a connection.</p></article>
         <article class="card"><h2 class="card-title">Pilot record</h2><p>Evidence and sign-off export live on the Jobs screen.</p><a class="btn btn-secondary" href="#/jobs">Open jobs</a></article>
       </div>
       <article class="card">

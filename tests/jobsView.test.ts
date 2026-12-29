@@ -7,6 +7,11 @@ import {
   nextBarShouldShow,
   parseJobProgress,
   pilotRecordCsv,
+  groupByPathway,
+  groupEntriesByPathway,
+  jobPathwaySummary,
+  pathwayClaim,
+  pathwayHref,
   renderJobPack,
   renderJobs,
 } from "../src/views/jobs";
@@ -226,6 +231,17 @@ describe("gating, focus and honesty states", () => {
     }
     expect(containers[2]!.innerHTML).toContain(">Fuse<");
     expect(containers[2]!.querySelectorAll("[data-job-guide]").length).toBeGreaterThanOrEqual(6);
+    // Jobs 10-30 draw their own equipment, not reused solar diagrams.
+    expect(containers[9]!.innerHTML).toContain(">Tank + float<");
+    expect(containers[9]!.innerHTML).toContain(">Well / borehole<");
+    expect(containers[20]!.innerHTML).toContain(">ISOLATED PRACTICE BOARD ONLY<");
+    expect(containers[20]!.innerHTML).toContain(">RCD<");
+    expect(containers[25]!.innerHTML).toContain(">Contactor<");
+    expect(containers[25]!.innerHTML).toContain(">Nameplate<");
+    for (const c of containers.slice(9)) {
+      expect(c.innerHTML).not.toContain("reused as a thinking aid");
+      expect(c.innerHTML).not.toContain("Practitioner to confirm a pumping diagram");
+    }
     // Label floor: viewBox 640 wide at ~340px => scale 0.53, so font-size
     // 26 renders at ~13.8px; nothing smaller may ship.
     for (const container of containers) {
@@ -746,11 +762,77 @@ describe("Jobs 4-9 diagrams: labels fit, terminals separate, fuses drawn", () =>
     expect(labels).toContain("Practice rig only. Not a licence.");
   });
 
-  it("jobs list says nine real jobs", () => {
+  it("jobs list groups packs by pathway with a claim per course", () => {
     const container = document.createElement("div");
     renderJobs(container);
-    expect(container.innerHTML).toContain("Nine real jobs, in order");
-    expect(container.querySelectorAll(".pathway-item")).toHaveLength(9);
+    const groups = groupByPathway(jobPacks);
+    expect(container.innerHTML).toContain(
+      `${jobPacks.length} real jobs across ${groups.length} course`,
+    );
+    expect(container.querySelectorAll(".pathway-item")).toHaveLength(jobPacks.length);
+    const sections = [...container.querySelectorAll<HTMLElement>(".pathway-course")];
+    expect(sections.map((el) => el.dataset.pathway)).toEqual(
+      groups.map((g) => g.pathway),
+    );
+    for (const [index, section] of sections.entries()) {
+      const group = groups[index]!;
+      expect(section.querySelector("h2")?.textContent).toBe(group.pathway);
+      expect(section.querySelectorAll(".pathway-item")).toHaveLength(group.items.length);
+      // Honest claim per course, before its jobs are offered.
+      expect(section.textContent).toContain("needs practitioner review");
+      expect(section.textContent).toContain("ready for supervised practice");
+      expect(section.textContent).toContain("not a licence");
+      if (/house wiring/i.test(group.pathway)) {
+        expect(section.textContent).toContain("isolated practice board only");
+        expect(section.textContent).toContain("does not authorise work on a live house");
+      }
+    }
+    // Prototype warning still precedes the first course.
+    expect(container.innerHTML.indexOf("data-prototype-warning")).toBeLessThan(
+      container.innerHTML.indexOf("pathway-course"),
+    );
+  });
+
+  it("final catalogue on the jobs page: 30 jobs, five course headings", () => {
+    const container = document.createElement("div");
+    renderJobs(container);
+    expect(container.querySelectorAll(".pathway-item")).toHaveLength(30);
+    expect(
+      [...container.querySelectorAll(".pathway-course h2")].map((h) => h.textContent),
+    ).toEqual([
+      "Solar Installer and Fault-Finder",
+      "Solar Water Pumping",
+      "Battery + Inverter Service",
+      "House Wiring Basics",
+      "Motor Control",
+    ]);
+    expect(container.innerHTML).toContain("Jobs 10–15");
+    expect(container.innerHTML).toContain("Jobs 21–25");
+    expect(container.innerHTML).toContain("isolated practice board only");
+  });
+
+  it("locking follows prerequisites across courses; one current per course", () => {
+    const { entries } = jobPathwaySummary();
+    for (const group of groupEntriesByPathway(entries)) {
+      expect(
+        group.items.filter((e) => e.state === "current").length,
+        group.pathway,
+      ).toBeLessThanOrEqual(1);
+    }
+    // Nothing signed off: every pack with prerequisites is locked by
+    // an earlier-sequence pack, in whichever course that pack sits.
+    for (const entry of entries) {
+      if (entry.pack.prerequisites.length) {
+        expect(entry.state, entry.pack.id).toBe("locked");
+        expect(entry.lockedBy!.pack.sequence).toBeLessThan(entry.pack.sequence);
+        expect(entry.pack.prerequisites).toContain(entry.lockedBy!.pack.id);
+      } else {
+        expect(entry.state, entry.pack.id).toBe("current");
+      }
+    }
+    expect(pathwayHref("House Wiring Basics")).toBe("#/jobs?course=house-wiring-basics");
+    expect(pathwayClaim("House Wiring Basics")).toContain("isolated practice board only");
+    expect(pathwayClaim("Motor Control")).not.toContain("practice board");
   });
 });
 
@@ -811,11 +893,21 @@ describe("pilot clean-up: identity, export, sign-off integrity", () => {
     const record = buildPilotRecord();
     expect(record.learnerName).toBe("T. Moyo");
     expect(record.jobsSignedOff).toBe(1);
-    expect(record.jobsTotal).toBe(9);
+    expect(record.jobsTotal).toBe(jobPacks.length);
     expect(record.capstoneSignedOff).toBe(false);
+    expect(record.courses.map((c) => c.pathway)).toEqual(
+      groupByPathway(jobPacks).map((g) => g.pathway),
+    );
+    expect(record.courses[0]).toMatchObject({
+      jobsSignedOff: 1,
+      jobsTotal: groupByPathway(jobPacks)[0]!.items.length,
+      capstoneSignedOff: false,
+    });
+    expect(record.jobs[0]?.pathway).toBe(jobPacks[0]!.pathway);
     expect(record.claim).toContain("Not a licence");
     const csv = pilotRecordCsv(record);
-    expect(csv.split("\n")).toHaveLength(11); // header + 9 jobs + trailing
+    expect(csv.split("\n")).toHaveLength(jobPacks.length + 2); // header + jobs + trailing
+    expect(csv.split("\n")[0]).toContain("course");
     expect(csv).toContain("T. Moyo");
     expect(csv).toContain("needs-practitioner-review");
     const container = document.createElement("div");

@@ -47,6 +47,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { id: "home", route: "#/home", label: "Home", icon: "home" },
       { id: "jobs", route: "#/jobs", label: "Jobs (prototype)", icon: "check", aliases: ["#/job"] },
+      { id: "simulator", route: "#/simulator", label: "No-kit simulator", icon: "flask" },
       { id: "explore", route: "#/explore", label: "Explore", icon: "grid", aliases: ["#/course", "#/module", "#/lesson"] },
       { id: "offline", route: "#/offline", label: "Offline Centre", icon: "offline" },
     ],
@@ -64,7 +65,7 @@ export const bottomTabs: NavItem[] = [
     route: "#/jobs",
     label: "Jobs",
     icon: "check",
-    aliases: ["#/job"],
+    aliases: ["#/job", "#/simulator"],
   },
   { id: "tab-explore", route: "#/explore", label: "Explore", icon: "grid", aliases: ["#/course", "#/module", "#/lesson"] },
   { id: "tab-offline", route: "#/offline", label: "Offline", icon: "offline" },

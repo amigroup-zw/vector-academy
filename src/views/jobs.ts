@@ -371,7 +371,11 @@ export function jobPathwaySummary(): {
       state: "available" as PathwayState,
     };
   });
-  let currentAssigned = false;
+  // One "current" job per course (pathway), not one across the whole
+  // catalogue: a learner may start any course whose prerequisites are
+  // signed off, while locking still follows each pack's prerequisites
+  // wherever they sit in the global sequence.
+  const currentAssigned = new Set<string>();
   for (const entry of entries) {
     const prereqsDone = entry.pack.prerequisites.every((id) => {
       const pre = entries.find((e) => e.pack.id === id);
@@ -384,9 +388,9 @@ export function jobPathwaySummary(): {
         .map((id) => entries.find((e) => e.pack.id === id))
         .find((pre) => pre !== undefined && !pre.signedOff);
     }
-    else if (!currentAssigned) {
+    else if (!currentAssigned.has(entry.pack.pathway)) {
       entry.state = "current";
-      currentAssigned = true;
+      currentAssigned.add(entry.pack.pathway);
     }
   }
   return {
@@ -396,7 +400,111 @@ export function jobPathwaySummary(): {
   };
 }
 
-export function prototypeWarning(compact = false): string {
+/** One course: every pack sharing a pathway name, in sequence order. */
+export interface PathwayGroup<T> {
+  pathway: string;
+  items: T[];
+  firstSequence: number;
+  lastSequence: number;
+}
+
+/**
+ * Group packs (or pathway entries) by their pathway field, preserving
+ * sequence order. Courses are derived from the packs themselves, so a
+ * new course appears everywhere as soon as its packs land — nothing
+ * here hardcodes course names or job counts.
+ */
+export function groupByPathway<T extends { pathway: string; sequence: number }>(
+  packs: T[],
+): PathwayGroup<T>[] {
+  const groups = new Map<string, PathwayGroup<T>>();
+  for (const pack of [...packs].sort((a, b) => a.sequence - b.sequence)) {
+    const group = groups.get(pack.pathway);
+    if (group) {
+      group.items.push(pack);
+      group.lastSequence = pack.sequence;
+    } else {
+      groups.set(pack.pathway, {
+        pathway: pack.pathway,
+        items: [pack],
+        firstSequence: pack.sequence,
+        lastSequence: pack.sequence,
+      });
+    }
+  }
+  return [...groups.values()];
+}
+
+/** Group pathway entries by course, keeping each entry's lock state. */
+export function groupEntriesByPathway(
+  entries: PathwayEntry[],
+): PathwayGroup<PathwayEntry>[] {
+  const groups = new Map<string, PathwayGroup<PathwayEntry>>();
+  for (const entry of entries) {
+    const group = groups.get(entry.pack.pathway);
+    if (group) {
+      group.items.push(entry);
+      group.lastSequence = entry.pack.sequence;
+    } else {
+      groups.set(entry.pack.pathway, {
+        pathway: entry.pack.pathway,
+        items: [entry],
+        firstSequence: entry.pack.sequence,
+        lastSequence: entry.pack.sequence,
+      });
+    }
+  }
+  return [...groups.values()];
+}
+
+/** Stable anchor/query slug for a course, e.g. "solar-water-pumping". */
+export function pathwaySlug(pathway: string): string {
+  return pathway
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** Deep link to one course section on the jobs page. */
+export function pathwayHref(pathway: string): string {
+  return `#/jobs?course=${encodeURIComponent(pathwaySlug(pathway))}`;
+}
+
+/** "Jobs 10–15" (or "Job 10" for a single-pack course). */
+export function pathwayRangeLabel(group: {
+  firstSequence: number;
+  lastSequence: number;
+}): string {
+  return group.firstSequence === group.lastSequence
+    ? `Job ${group.firstSequence}`
+    : `Jobs ${group.firstSequence}–${group.lastSequence}`;
+}
+
+export function isHouseWiringPathway(pathway: string): boolean {
+  return /house wiring/i.test(pathway);
+}
+
+/**
+ * The honest claim for one course, shown wherever the course is
+ * offered. Every course is an unreviewed prototype; finishing one
+ * means ready for supervised practice, never approved training, a
+ * licence, or unsupervised work. House wiring is practice-board only.
+ */
+export function pathwayClaim(pathway: string): string {
+  const base =
+    "Prototype — needs practitioner review. Not approved training and not a licence: " +
+    "finishing this course means ready for supervised practice only, on a practice rig " +
+    "with a supervisor, not unsupervised work.";
+  return isHouseWiringPathway(pathway)
+    ? `${base} House wiring here is on an isolated practice board only — it does not ` +
+        "authorise work on a live house or a grid connection."
+    : base;
+}
+
+export function prototypeWarning(compact = false, pathway?: string): string {
+  const courseNote = pathway
+    ? `<p><strong>${esc(pathway)}:</strong> ${esc(pathwayClaim(pathway))}</p>`
+    : "";
   if (compact) {
     return `
     <article class="prototype-banner is-compact" role="note" data-prototype-warning>
@@ -410,6 +518,7 @@ export function prototypeWarning(compact = false): string {
           <p>Follow the equipment manuals. Do not use these packs for
           unsupervised work in a home until a practitioner has reviewed them
           on real kit.</p>
+          ${courseNote}
         </details>
       </div>
     </article>`;
@@ -422,6 +531,7 @@ export function prototypeWarning(compact = false): string {
         <p><strong>These job packs are unreviewed prototypes, not approved training.</strong>
         Work supervised, follow the equipment manuals, and treat the stop rules as final.
         Do not use them for unsupervised work in a home.</p>
+        ${courseNote}
       </div>
     </article>`;
 }
@@ -801,6 +911,101 @@ function diagramSvg(diagram: JobPackDiagram): string {
       <circle cx="250" cy="630" r="8" fill="${amber}"/><circle cx="250" cy="670" r="8" fill="${amber}"/>
     </svg>`;
   }
+  if (diagram.kind === "pump-system") {
+    return `<svg ${common} viewBox="0 0 640 660">
+      <rect x="30" y="40" width="190" height="120" rx="10" fill="#1d4e89" stroke="${ink}" stroke-width="3"/>
+      <path d="M77 40 V160 M125 40 V160 M172 40 V160 M30 80 H220 M30 120 H220" stroke="#9fc3e8" stroke-width="3"/>
+      <text x="125" y="195" text-anchor="middle" font-size="28" font-weight="700">Panel</text>
+      <path d="M220 75 H300" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M220 130 H300" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="300" y="45" width="170" height="140" rx="14" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="385" y="95" text-anchor="middle" font-size="28" font-weight="700">Pump</text>
+      <text x="385" y="130" text-anchor="middle" font-size="28" font-weight="700">controller</text>
+      <text x="385" y="165" text-anchor="middle" font-size="26">PV in · pump out</text>
+      <path d="M470 80 H545 V150" fill="none" stroke="${amber}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="480" y="150" width="130" height="150" rx="12" fill="#dff1fb" stroke="${ink}" stroke-width="3"/>
+      <path d="M480 215 H610" stroke="#2f7fc4" stroke-width="5"/>
+      <circle cx="545" cy="200" r="17" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="545" y="340" text-anchor="middle" font-size="28" font-weight="700">Tank + float</text>
+      <path d="M385 185 V470 H300" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M340 185 V510 H300" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="70" y="420" width="230" height="190" rx="14" fill="#dff1fb" stroke="${ink}" stroke-width="3"/>
+      <path d="M70 475 H300" stroke="#2f7fc4" stroke-width="5"/>
+      <rect x="140" y="500" width="90" height="70" rx="18" fill="#37474f"/>
+      <text x="185" y="545" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">PUMP</text>
+      <text x="185" y="645" text-anchor="middle" font-size="28" font-weight="700">Well / borehole</text>
+      <path d="M255 500 V360 H545 V300" fill="none" stroke="#2f7fc4" stroke-width="9" stroke-linecap="round"/>
+      <text x="330" y="345" text-anchor="middle" font-size="26" font-weight="700">Pipe: flow against head</text>
+      <path d="M95 420 V215" stroke="${amber}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M95 215 L80 245 H110 Z" fill="${amber}"/>
+      <text x="60" y="330" font-size="26" font-weight="700">Head</text>
+      <circle cx="220" cy="75" r="8" fill="${red}"/><circle cx="300" cy="75" r="8" fill="${red}"/>
+      <circle cx="385" cy="185" r="8" fill="${red}"/><circle cx="300" cy="470" r="8" fill="${red}"/>
+      <circle cx="545" cy="150" r="8" fill="${amber}"/>
+    </svg>`;
+  }
+  if (diagram.kind === "house-board") {
+    return `<svg ${common} viewBox="0 0 640 660">
+      <rect x="30" y="30" width="580" height="600" rx="18" fill="#f7f3ea" stroke="${ink}" stroke-width="4"/>
+      <text x="320" y="82" text-anchor="middle" font-size="30" font-weight="700" fill="${red}">ISOLATED PRACTICE BOARD ONLY</text>
+      <rect x="60" y="120" width="170" height="110" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="145" y="165" text-anchor="middle" font-size="27" font-weight="700">Isolated</text>
+      <text x="145" y="200" text-anchor="middle" font-size="27" font-weight="700">supply</text>
+      <path d="M230 150 H300 M230 195 H300" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="300" y="115" width="110" height="120" rx="10" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="355" y="165" text-anchor="middle" font-size="27" font-weight="700">Breaker</text>
+      <text x="355" y="200" text-anchor="middle" font-size="26">overload</text>
+      <path d="M410 150 H480 M410 195 H480" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="480" y="115" width="110" height="120" rx="10" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="535" y="165" text-anchor="middle" font-size="29" font-weight="700">RCD</text>
+      <text x="535" y="200" text-anchor="middle" font-size="26">earth fault</text>
+      <path d="M535 235 V320 H180 V390 M355 235 V320" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="180" cy="450" r="52" fill="#fff7cc" stroke="${amber}" stroke-width="4"/>
+      <polyline points="180,420 160,445 200,460 160,480 180,500" fill="none" stroke="${amber}" stroke-width="6" stroke-linejoin="round"/>
+      <text x="180" y="545" text-anchor="middle" font-size="28" font-weight="700">Lamp + switch</text>
+      <rect x="390" y="390" width="150" height="110" rx="14" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <circle cx="440" cy="435" r="11" fill="${ink}"/><circle cx="490" cy="435" r="11" fill="${ink}"/>
+      <rect x="457" y="462" width="16" height="24" fill="${ink}"/>
+      <text x="465" y="545" text-anchor="middle" font-size="28" font-weight="700">Socket</text>
+      <path d="M535 320 H465 V390" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M145 230 V585 H580" fill="none" stroke="#2e7d32" stroke-width="7" stroke-linecap="round"/>
+      <text x="360" y="620" text-anchor="middle" font-size="26" font-weight="700">Earth bar · prove dead before touch</text>
+      <circle cx="230" cy="150" r="8" fill="${red}"/><circle cx="300" cy="150" r="8" fill="${red}"/>
+      <circle cx="410" cy="150" r="8" fill="${red}"/><circle cx="480" cy="150" r="8" fill="${red}"/>
+      <circle cx="180" cy="390" r="8" fill="${red}"/><circle cx="465" cy="390" r="8" fill="${red}"/>
+    </svg>`;
+  }
+  if (diagram.kind === "motor-starter") {
+    return `<svg ${common} viewBox="0 0 640 660">
+      <rect x="40" y="50" width="180" height="100" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="130" y="95" text-anchor="middle" font-size="27" font-weight="700">Low-voltage</text>
+      <text x="130" y="130" text-anchor="middle" font-size="27" font-weight="700">supply</text>
+      <path d="M220 85 H285 M220 125 H285" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="330" cy="85" r="38" fill="#c1271b"/>
+      <text x="330" y="95" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">STOP</text>
+      <circle cx="430" cy="85" r="38" fill="#2e7d32"/>
+      <text x="430" y="95" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">START</text>
+      <path d="M364 85 H396 M464 85 H540 V210 H470" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <rect x="300" y="180" width="170" height="150" rx="14" fill="#eef3f6" stroke="${ink}" stroke-width="3"/>
+      <text x="385" y="230" text-anchor="middle" font-size="28" font-weight="700">Contactor</text>
+      <text x="385" y="268" text-anchor="middle" font-size="26">coil + contacts</text>
+      <text x="385" y="305" text-anchor="middle" font-size="26">seal-in aux</text>
+      <rect x="300" y="370" width="170" height="90" rx="12" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="385" y="408" text-anchor="middle" font-size="27" font-weight="700">Overload</text>
+      <text x="385" y="440" text-anchor="middle" font-size="26">set from nameplate</text>
+      <path d="M385 330 V370 M385 460 V540 H300" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="170" cy="540" r="72" fill="#fff" stroke="${ink}" stroke-width="4"/>
+      <text x="170" y="562" text-anchor="middle" font-size="56" font-weight="700">M</text>
+      <text x="170" y="645" text-anchor="middle" font-size="28" font-weight="700">Motor + load</text>
+      <rect x="40" y="250" width="190" height="130" rx="10" fill="#fff" stroke="${ink}" stroke-width="3"/>
+      <text x="135" y="292" text-anchor="middle" font-size="26" font-weight="700">Nameplate</text>
+      <text x="135" y="328" text-anchor="middle" font-size="26">V · A · kW · rpm</text>
+      <text x="135" y="360" text-anchor="middle" font-size="26">read, don't guess</text>
+      <path d="M130 150 V250" stroke="${muted}" stroke-width="5" stroke-dasharray="8 8"/>
+      <circle cx="220" cy="85" r="8" fill="${red}"/><circle cx="540" cy="85" r="8" fill="${red}"/>
+      <circle cx="385" cy="330" r="8" fill="${red}"/><circle cx="300" cy="540" r="8" fill="${red}"/>
+    </svg>`;
+  }
   return `<svg ${common} viewBox="0 0 640 770">
     <path d="M214 100 H230 M320 100 H360 V200 H400" fill="none" stroke="${red}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M214 155 H270 V270 H400" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -881,6 +1086,8 @@ function diagramsHtml(pack: JobPack): string {
  */
 export interface PilotJobRecord {
   sequence: number;
+  /** Course (pathway) this job belongs to. */
+  pathway: string;
   jobId: string;
   title: string;
   packVersion: string;
@@ -907,7 +1114,15 @@ export function buildPilotRecord(progress: JobProgress = loadProgress()): {
   claim: string;
   jobsSignedOff: number;
   jobsTotal: number;
+  /** True only when every course's final job is signed off. */
   capstoneSignedOff: boolean;
+  courses: {
+    pathway: string;
+    jobsSignedOff: number;
+    jobsTotal: number;
+    /** Final job of this course signed off. */
+    capstoneSignedOff: boolean;
+  }[];
   jobs: PilotJobRecord[];
 } {
   const jobs = jobPacks.map((pack) => {
@@ -915,6 +1130,7 @@ export function buildPilotRecord(progress: JobProgress = loadProgress()): {
     const evidence = new Set(entry.evidence);
     return {
       sequence: pack.sequence,
+      pathway: pack.pathway,
       jobId: pack.id,
       title: pack.title,
       packVersion: pack.version,
@@ -951,7 +1167,23 @@ export function buildPilotRecord(progress: JobProgress = loadProgress()): {
       "Supervised practice-rig competence only. Not a licence, not approved training: packs are needs-practitioner-review prototypes.",
     jobsSignedOff: jobs.filter((j) => j.signedOff).length,
     jobsTotal: jobs.length,
-    capstoneSignedOff: jobs[jobs.length - 1]?.signedOff ?? false,
+    capstoneSignedOff:
+      jobs.length > 0 &&
+      groupByPathway(jobPacks).every(
+        (group) =>
+          jobs.find((j) => j.sequence === group.lastSequence)?.signedOff ??
+          false,
+      ),
+    courses: groupByPathway(jobPacks).map((group) => ({
+      pathway: group.pathway,
+      jobsSignedOff: jobs.filter(
+        (j) => j.pathway === group.pathway && j.signedOff,
+      ).length,
+      jobsTotal: group.items.length,
+      capstoneSignedOff:
+        jobs.find((j) => j.sequence === group.lastSequence)?.signedOff ??
+        false,
+    })),
     jobs,
   };
 }
@@ -965,7 +1197,7 @@ export function pilotRecordCsv(
   record: ReturnType<typeof buildPilotRecord>,
 ): string {
   const header = [
-    "learner", "centre", "exported_at", "job", "title", "pack_version",
+    "learner", "centre", "exported_at", "course", "job", "title", "pack_version",
     "review_status", "theory_gate", "safety_gate", "steps_done",
     "steps_total", "readings_done", "readings_total", "evidence_done",
     "evidence_total", "assessor", "assessor_date", "assessor_result",
@@ -973,8 +1205,8 @@ export function pilotRecordCsv(
   ];
   const rows = record.jobs.map((j) =>
     [
-      record.learnerName, record.centreName, record.exportedAt, j.sequence,
-      j.title, j.packVersion, j.reviewStatus, j.theoryGate,
+      record.learnerName, record.centreName, record.exportedAt, j.pathway,
+      j.sequence, j.title, j.packVersion, j.reviewStatus, j.theoryGate,
       j.safetyGateConfirmed, j.stepsDone, j.stepsTotal, j.readingsDone,
       j.readingsTotal, j.evidenceDone, j.evidenceTotal, j.assessorName,
       j.assessorDate, j.assessorResult, j.signedOff,
@@ -1009,7 +1241,8 @@ function pilotRecordCard(progress: JobProgress): string {
       <label for="pilot-centre-name">Centre</label>
       <input id="pilot-centre-name" type="text" data-pilot-centre value="${esc(progress.centreName)}" placeholder="Training centre name" autocomplete="off" />
     </div>
-    <p class="small"><strong>${record.jobsSignedOff} of ${record.jobsTotal} jobs signed off</strong> (assessor pass with readings and evidence recorded). Capstone: ${record.capstoneSignedOff ? "signed off" : "not signed off"}.</p>
+    <p class="small"><strong>${record.jobsSignedOff} of ${record.jobsTotal} jobs signed off</strong> (assessor pass with readings and evidence recorded).</p>
+    <ul class="outcome-list">${record.courses.map((course) => `<li>${esc(course.pathway)}: ${course.jobsSignedOff} of ${course.jobsTotal} signed off${course.capstoneSignedOff ? " · final job signed off" : ""}</li>`).join("")}</ul>
     <p class="pathway-action">
       <button type="button" class="btn btn-secondary" data-pilot-export="csv">Export CSV</button>
       <button type="button" class="btn btn-secondary" data-pilot-export="json">Export JSON</button>
@@ -1018,13 +1251,19 @@ function pilotRecordCard(progress: JobProgress): string {
   </article>`;
 }
 
-/** The pathway timeline: warning first, then jobs in sequence. */
+/**
+ * The jobs page: warning first, then every course grouped under its
+ * own heading with its honest claim, jobs in sequence inside each
+ * course. One integrated review — all courses visible, none hidden.
+ * `#/jobs?course=<slug>` (from Home/Explore/search) lands on that
+ * course section.
+ */
 export function renderJobs(container: HTMLElement): void {
   clearNextBarReveal(container);
   const progress = loadProgress();
   const { entries } = jobPathwaySummary();
-  const items = entries
-    .map((entry) => {
+  const groups = groupEntriesByPathway(entries);
+  const itemHtml = (entry: PathwayEntry): string => {
       const pack = entry.pack;
       const node =
         entry.state === "done" ? "✓" : String(pack.sequence);
@@ -1044,30 +1283,51 @@ export function renderJobs(container: HTMLElement): void {
         <span class="pathway-node" aria-hidden="true">${node}</span>
         <article class="card pathway-card">
           <p class="eyebrow"><span class="eyebrow-part">Job ${pack.sequence}</span><span class="eyebrow-part">${esc(pack.stage)}</span></p>
-          <h2>${esc(pack.title)}</h2>
+          <h3>${esc(pack.title)}</h3>
           <p class="clamp-2">${esc(pack.subtitle)}</p>
           <ul class="outcome-list">${pack.outcomeSummary.slice(0, 2).map((o) => `<li>${esc(o)}</li>`).join("")}</ul>
           ${chipsHtml(pack, entry)}
           ${
             entry.state === "locked"
-              ? `<p class="small locked-note">${LOCK_ICON} <strong>${esc(lockedLabel)}.</strong> You can preview this job, but its steps stay locked until the prerequisite checklist is finished or a named supervisor agrees an override.</p>`
+              ? `<p class="small locked-note">${LOCK_ICON} <strong>${esc(lockedLabel)}.</strong> You can preview this job, but its steps stay locked until the prerequisite job is signed off or a named supervisor agrees an override.</p>`
               : ""
           }
           <p class="pathway-action"><a class="btn${entry.state === "locked" ? " btn-locked" : entry.state === "current" ? "" : " btn-secondary"} btn-block" href="#/job?id=${encodeURIComponent(pack.id)}" aria-label="${entry.state === "locked" ? `Preview Job ${pack.sequence} (${esc(lockedLabel)}): ${esc(pack.title)}` : `${esc(buttonText)} — ${esc(pack.title)}`}">${entry.state === "locked" ? `${LOCK_ICON}<span class="btn-label">${esc(buttonText)}</span>` : `${esc(buttonText)} →`}</a></p>
         </article>
       </li>`;
+  };
+  const courseSections = groups
+    .map((group) => {
+      const signedOff = group.items.filter((e) => e.state === "done").length;
+      const slug = pathwaySlug(group.pathway);
+      return `
+      <section class="pathway-course" id="course-${esc(slug)}" data-pathway="${esc(group.pathway)}" aria-labelledby="course-${esc(slug)}-title" style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <article class="card">
+          <p class="eyebrow"><span class="eyebrow-part">${esc(pathwayRangeLabel(group))}</span><span class="eyebrow-part">Prototype course</span></p>
+          <h2 id="course-${esc(slug)}-title">${esc(group.pathway)}</h2>
+          <p class="small"><strong>${signedOff} of ${group.items.length} jobs signed off</strong> in this course.</p>
+          <p class="small">${esc(pathwayClaim(group.pathway))}</p>
+        </article>
+        <ol class="pathway">${group.items.map(itemHtml).join("")}</ol>
+      </section>`;
     })
     .join("");
 
   container.innerHTML = `
     <section class="page page-jobs">
       <div class="page-header">
-        <span class="eyebrow"><span class="eyebrow-part">Solar installer</span><span class="eyebrow-part">Prototype pathway</span></span>
+        <span class="eyebrow"><span class="eyebrow-part">Job courses</span><span class="eyebrow-part">Prototype pathways</span></span>
         <h1>Learn by doing the job</h1>
-        <p class="page-sub">Nine real jobs, in order — something working, measurements recorded, evidence you can show. Works offline.</p>
+        <p class="page-sub">${entries.length} real jobs across ${groups.length} course${groups.length === 1 ? "" : "s"}, in order — something working, measurements recorded, evidence you can show. Works offline.</p>
       </div>
       ${storageWarning()}
       ${prototypeWarning(true)}
+      <article class="card">
+        <p class="eyebrow"><span class="eyebrow-part">No kit?</span><span class="eyebrow-part">Simulator lane</span></p>
+        <h2>No equipment to try it out?</h2>
+        <p>Use the free-connect lab — solar, pump, house-board and motor benches — on your phone. Simulator progress is recorded separately and never counts as assessor sign-off — that happens on a shared or own rig.</p>
+        <p><a class="btn btn-block" href="#/simulator">Open no-kit simulator →</a></p>
+      </article>
       ${pilotRecordCard(progress)}
       ${
         invalidJobPacks.length
@@ -1076,10 +1336,22 @@ export function renderJobs(container: HTMLElement): void {
       }
       ${
         entries.length
-          ? `<ol class="pathway">${items}</ol>`
+          ? courseSections
           : `<article class="card"><h2>No job packs yet</h2><p class="small">The first job packs are being prepared.</p></article>`
       }
     </section>`;
+
+  // Land on the course Home/Explore/search linked to, if any. Guarded:
+  // scrollIntoView is absent in some test/embedded environments.
+  const courseParam = new URLSearchParams(
+    window.location.hash.split("?")[1] ?? "",
+  ).get("course");
+  if (courseParam) {
+    const target = container.querySelector<HTMLElement>(
+      `#course-${courseParam.replace(/[^a-z0-9-]/gi, "")}`,
+    );
+    target?.scrollIntoView?.({ block: "start" });
+  }
 
   container.querySelectorAll<HTMLInputElement>("[data-pilot-learner], [data-pilot-centre]").forEach((input) => {
     input.addEventListener("change", () => {
@@ -1258,7 +1530,13 @@ export function renderJobPack(
   const tickedSteps = new Set(doneSteps);
   const tickedEvidence = new Set(mine.evidence);
   const checkpointsById = new Map(pack.checkpoints.map((c) => [c.id, c]));
-  const next = nextJobPack(pack.id);
+  // "Next job" stays inside the course: finishing one course must not
+  // silently enrol the learner in the next course in sequence.
+  const nextInSequence = nextJobPack(pack.id);
+  const next =
+    nextInSequence && nextInSequence.pathway === pack.pathway
+      ? nextInSequence
+      : null;
   const prerequisites = pack.prerequisites
     .map((prereqId) => jobPack(prereqId))
     .filter((p): p is JobPack => p !== null);
@@ -1456,26 +1734,26 @@ export function renderJobPack(
                     `<a class="btn" href="#/job?id=${encodeURIComponent(next.id)}" aria-label="__FULL__" title="__FULL__">__LABEL__</a>`,
                   )
                 : nextBar(
-                    "Back to the pathway →",
-                    "Back to the pathway",
-                    `<a class="btn" href="#/jobs" aria-label="__FULL__" title="__FULL__">__LABEL__</a>`,
+                    "Back to courses →",
+                    `Back to courses — ${pack.pathway} complete`,
+                    `<a class="btn" href="${pathwayHref(pack.pathway)}" aria-label="__FULL__" title="__FULL__">__LABEL__</a>`,
                   );
 
   container.innerHTML = `
     <section class="page page-job">
       <div class="page-header">
-        <span class="eyebrow"><span class="eyebrow-part">Job ${pack.sequence}</span><span class="eyebrow-part">${esc(pack.stage)}</span></span>
+        <span class="eyebrow"><span class="eyebrow-part">${esc(pack.pathway)}</span><span class="eyebrow-part">Job ${pack.sequence}</span><span class="eyebrow-part">${esc(pack.stage)}</span></span>
         <h1>${esc(pack.title)}</h1>
         <p class="page-sub">${esc(pack.subtitle)}</p>
         ${chipsHtml(pack)}
         <div class="job-actions">
           <button type="button" class="btn btn-secondary" data-job-print>Print job card</button>
-          <a class="btn btn-secondary" href="#/jobs">All jobs</a>
+          <a class="btn btn-secondary" href="${pathwayHref(pack.pathway)}">All jobs</a>
         </div>
       </div>
 
       ${storageWarning()}
-      ${pack.review.status !== "approved" ? prototypeWarning() : ""}
+      ${pack.review.status !== "approved" ? prototypeWarning(false, pack.pathway) : ""}
 
       <div class="job-sticky" aria-label="Job progress">
         <div class="job-sticky-row">

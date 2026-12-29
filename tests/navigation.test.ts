@@ -51,6 +51,9 @@ describe("navigation model", () => {
     // Pathway-first: Jobs owns a tab, including a single job pack.
     expect(isTabRoute("#/jobs")).toBe(true);
     expect(isTabRoute("#/job?id=job-01-multimeter-battery-checks")).toBe(true);
+    // The no-kit simulator belongs to Jobs, so Jobs lights up — not More.
+    expect(isTabRoute("#/simulator")).toBe(true);
+    expect(matchesRoute(navItemById("tab-jobs")!, "#/simulator?bench=meter-battery")).toBe(true);
     // Explore owns the Computer Science course routes.
     expect(isTabRoute("#/explore")).toBe(true);
     expect(isTabRoute("#/lesson?id=cs-l1")).toBe(true);

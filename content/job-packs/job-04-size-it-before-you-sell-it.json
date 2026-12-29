@@ -12,11 +12,11 @@
     "job-03-panel-controller-battery-rig"
   ],
   "story": {
-    "continuity": "Mrs Ncube's lights dim early. Job 1 checked B-01. Job 2 wired L1 and L2. Job 3 charged B-01 on rig R-01. Job 4 asks the bigger question. Is the system big enough for her real loads?",
-    "customerGoal": "Mrs Ncube wants lights, TV, a fan, phones and a fridge. She wants a price she can trust. She also wants no flat battery every morning.",
-    "handoverGoal": "Show the load list, the sums and the limits. Say clearly what the paper size cannot prove. Agree cloudy-day load cuts, or a bigger bank, before any sale."
+    "continuity": "Mrs Ncube's lights dim early. Jobs 1 to 3 checked B-01, wired L1 and L2, and charged B-01 on rig R-01. Now she asks a bigger question. Could one system run her home loads and keep drinks cold for a small tuckshop idea? Job 4 sizes her stated home loads on paper. Any tuckshop load needs its own audit line. It is not hidden inside the home total.",
+    "customerGoal": "Mrs Ncube wants lights, TV, a fan, phones, a router and fridge FR-01 at home. She wants a price she can trust. She wants no flat battery every morning. The tuckshop idea must not quietly steal home energy.",
+    "handoverGoal": "Show the load list, the sums and the limits. Say what the paper size cannot prove. Agree cloudy-day load cuts, or a bigger bank, before any sale."
   },
-  "customerSituation": "Mrs Ncube asks for a bigger system. She wants four lamps, a TV, a fan, phone charging, a router and fridge FR-01. A seller has quoted a small kit. You must check the quote on paper first. You will audit her loads honestly. You will size panel, battery and controller from practice label cards. Battery B-01 and its pair B-02 are the bank on paper. Panels P-01 and P-02 are the panel pair on paper. You install nothing in this job. You promise nothing the sums cannot support.",
+  "customerSituation": "Mrs Ncube asks for a bigger system. Load shedding makes her fridge and evening light matter more. She wants four lamps, a TV, a fan, phone charging, a router and fridge FR-01. She also wonders about cold drinks for a small tuckshop. A seller has quoted a small kit for everything. You must check that quote on paper first. The practice load list covers her stated home loads only. Tuckshop use would add loads and hours. It must be counted separately before any promise. Battery B-01 and its pair B-02 are the bank on paper. Panels P-01 and P-02 are the panel pair on paper. Practice figures are labelled assumptions. You install nothing in this job. You promise nothing the sums cannot support.",
   "finishedResult": "You have a signed load audit totalling 600 Wh per day. You have shown 800 Wh per day after practice losses. You have checked usable battery energy of 720 Wh. You have specified a 280 W class panel pair. You have specified a 30 A class controller, subject to manual limits. You have told Mrs Ncube the cloudy-day limit plainly. She has accepted load cuts, or chosen a bigger bank. No kit was sold on a guess.",
   "outcomeSummary": [
     "Load audit done honestly, item by item, with hours",
@@ -221,20 +221,32 @@
   },
   "customerScripts": {
     "start": [
-      "Mrs Ncube, today we size on paper first. No installation, and no price until sums are done.",
-      "I need your real evening habits. Honest hours protect your battery and your money."
+      "Mrs Ncube, today we size on paper first.",
+      "No installation, and no price until sums are done.",
+      "I need your real evening habits.",
+      "Tell me home use and tuckshop use separately.",
+      "Honest hours protect your battery and your money."
     ],
     "faultFound": [
-      "The quote is short by these watt-hours. Here is the gap, line by line.",
-      "This paper size cannot prove fridge starting. Job 6 must check surge before any promise."
+      "The quote is short by these watt-hours.",
+      "Here is the gap, line by line.",
+      "This paper size cannot prove fridge starting.",
+      "Job 6 must check surge before any promise.",
+      "Tuckshop drinks are not in this total yet."
     ],
     "handover": [
-      "Your load is 600 Wh per day. With losses, the system must make 800 Wh.",
-      "The bank gives 0.9 day autonomy. Cloudy days need the load cuts we agreed."
+      "Your stated home load is 600 Wh per day.",
+      "With losses, the system must make 800 Wh.",
+      "The bank gives 0.9 day autonomy on practice figures.",
+      "Cloudy days need the load cuts we agreed.",
+      "I cannot prove the tuckshop idea fits this size."
     ],
     "escalate": [
-      "I cannot prove this design covers your demand. I must ask my supervisor before selling.",
-      "If labels or manuals are missing, I must stop. Guessing sizes wastes your money."
+      "I will not sell the small kit as enough.",
+      "A cheap quote that fails nightly is not cheap.",
+      "I cannot prove this design covers extra tuckshop load.",
+      "We audit that load first, or we leave it out.",
+      "My supervisor must check before any sale."
     ]
   },
   "recordSheet": [
@@ -1068,7 +1080,7 @@
   ],
   "signOff": {
     "level": "supervised",
-    "statement": "Target level: supervised. Learner audits loads and sizes on paper under supervision. Sign-off needs assessor name, date and result. Installation, fridge surge guarantees and yield promises are not included.",
+    "statement": "Target level: supervised. Learner audits loads and sizes on paper under supervision. Sign-off needs assessor name, date and result. Installation, fridge surge guarantees and yield promises are not included. Honest claim: ready for supervised practice only.",
     "assessorChecks": [
       "Explains watts versus watt-hours without prompting",
       "Audits loads with honest hours and future loads noted",
@@ -1112,7 +1124,8 @@
     "limits": [
       "Practice factors are teaching assumptions, not site data",
       "Manual limits beat every practice rule",
-      "Future loads need a new audit"
+      "Future loads need a new audit",
+      "Tuckshop or other new loads are never folded into the home total without their own audit lines"
     ]
   },
   "kitTier": "shared-training-kit",
@@ -1121,72 +1134,77 @@
     {
       "term": "load audit",
       "plainMeaning": "A list of every load, its watts and honest hours per day.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "watt-hour",
       "plainMeaning": "Energy used over time. Watts multiplied by hours gives watt-hours.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "depth of discharge",
       "plainMeaning": "The share of battery energy you take out before recharging.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "autonomy",
       "plainMeaning": "How long the battery alone carries the load, in days.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "peak sun hours",
       "plainMeaning": "A day of sun squashed into hours of full-strength sun.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "diversity",
       "plainMeaning": "Not every load runs at once. It affects peak power, not daily energy.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "efficiency",
       "plainMeaning": "Useful energy out, divided by energy in. Losses lower it.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "surge",
       "plainMeaning": "A short, high power demand, such as a fridge starting.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "amp-hour",
       "plainMeaning": "Battery charge capacity. Multiply by volts to get watt-hours.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "usable capacity",
       "plainMeaning": "Energy you may take out safely, after depth of discharge limits.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "nominal capacity",
       "plainMeaning": "Total nameplate energy, before usable limits are applied.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "derate",
       "plainMeaning": "A factor that cuts ideal output to expected real output.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "load",
       "plainMeaning": "Anything that uses electrical energy, such as a lamp or TV.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
     },
     {
       "term": "controller class",
       "plainMeaning": "Controller size band, such as 30 A class, checked against manual limits.",
-      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation."
+      "localLanguageNote": "Awaiting Shona and Ndebele translation review. Do not guess a translation. [translation review]"
+    },
+    {
+      "term": "Musha [translation review]",
+      "plainMeaning": "Possible Shona word for a home or homestead, to check with local speakers. Do not teach it as final until validated.",
+      "localLanguageNote": "Shona wording needs translation review [translation review]. Do not present as final or invent a translation."
     }
   ],
   "diagrams": [
