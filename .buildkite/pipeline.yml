@@ -47,6 +47,9 @@ steps:
         vercel build --token="$$VERCEL_TOKEN"
         url="$$(vercel deploy --prebuilt --token="$$VERCEL_TOKEN" --meta githubCommitRef="$$BRANCH" --meta githubCommitSha="$$SHA" --meta deploySource=buildkite)"
         echo "Preview deployment for $$BRANCH: $$url"
+        alias_name="vector-academy-git-$$(echo "$$BRANCH" | tr '/' '-' | tr -cd 'a-zA-Z0-9-')-ami-group.vercel.app"
+        vercel alias set "$$url" "$$alias_name" --token="$$VERCEL_TOKEN"
+        echo "Branch preview link: https://$$alias_name"
         if [ "$$BRANCH" = "redesign/job-first-v1" ]; then
           vercel alias set "$$url" vector-academy-git-redesign-job-first-v1-ami-group.vercel.app --token="$$VERCEL_TOKEN"
           echo "Pilot link updated: https://vector-academy-git-redesign-job-first-v1-ami-group.vercel.app"
