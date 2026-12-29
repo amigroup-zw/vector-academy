@@ -2648,6 +2648,15 @@ async function main(): Promise<void> {
   document.addEventListener("click", handleGlobalClicks);
   await render();
   window.addEventListener("hashchange", () => { closeTopbarMenus(); closeMoreSheet(false); Promise.resolve(route()).catch((e) => { console.error(e); view.innerHTML = `<div class="card">${alert({ tone: "error", title: "Unable to load workspace", body: String(e) })}</div>`; }); });
+  // Rotating a phone into the landscape lab must not trap the bench
+  // at the portrait scroll offset (landscape lab locks page scroll).
+  const resetLabScroll = () => {
+    if (!document.body.classList.contains("route-simulator")) return;
+    if (!window.matchMedia("(orientation: landscape) and (max-height: 500px)").matches) return;
+    requestAnimationFrame(() => resetScrollPosition(view));
+  };
+  window.addEventListener("orientationchange", resetLabScroll);
+  window.addEventListener("resize", resetLabScroll);
 }
 
 main();

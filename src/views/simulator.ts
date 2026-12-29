@@ -853,6 +853,7 @@ function wire(container: HTMLElement, bench: Bench): void {
           });
         }
         renderSimulator(container, bench.id);
+        requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior }));
         return;
       }
       if (action === "reset-bench") {

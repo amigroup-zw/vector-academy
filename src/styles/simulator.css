@@ -660,3 +660,68 @@
   .sim-layout-lab .lab-colour { width: 26px; height: 26px; }
   .sim-layout-lab .lab-tools .sim-chip-btn { min-height: 38px; }
 }
+
+/* --- Real-phone landscape fix (user 2026-12-30: "It doesn't work
+   when I turn the phone sideways") ---
+   Cause: gate page is scrolled down when the lab unlocks / phone
+   rotates; landscape then set overflow:hidden on a page whose
+   scroll offset was already >0, trapping the bench clipped under
+   the topbar with dead space below and no way to scroll back.
+   Banner + assumptions also overflowed the fixed-height layout.
+   Fix: page is a flex column that exactly fills the dynamic
+   viewport (iOS toolbar-safe), layout flexes to remaining height,
+   safe-area insets respected, scroll reset in JS on unlock/rotate. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  body.route-simulator .content {
+    height: calc(100vh - 36px) !important;
+    height: calc(100dvh - 36px) !important;
+    max-height: calc(100dvh - 36px) !important;
+    padding: 4px max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+    overflow: hidden !important;
+  }
+  body.route-simulator .page-simulator:has(.sim-layout) {
+    height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 6px;
+  }
+  body.route-simulator .page-simulator:has(.sim-layout) .prototype-banner { flex: none; margin: 0; }
+  body.route-simulator .page-simulator:has(.sim-layout) .sim-assumptions,
+  body.route-simulator .page-simulator:has(.sim-layout) .sim-complete { display: none; }
+  body.route-simulator .sim-layout,
+  body.route-simulator .sim-layout-lab {
+    flex: 1 1 auto; min-height: 0;
+    height: auto !important; max-height: none !important;
+  }
+  body.route-simulator .sim-layout-lab .lab-bench { height: 100%; min-height: 0; }
+  body.route-simulator .sim-layout-lab .lab-zoom-wrap { max-height: 100%; }
+  body.route-simulator .sim-layout-lab .lab-svg { max-height: calc(100dvh - 150px); }
+}
+/* Narrow landscape phones (667x375, 740x360): slim rails, bench wins. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 760px) {
+  body.route-simulator .sim-layout-lab { grid-template-columns: 128px minmax(0, 1fr); }
+  body.route-simulator .sim-layout-lab .lab-bench { grid-template-columns: minmax(0, 1fr) 128px; }
+  body.route-simulator .sim-layout { grid-template-columns: 128px minmax(0, 1fr); }
+  body.route-simulator .sim-layout-lab .sim-instructions h2 { font-size: 13px; }
+  body.route-simulator .sim-layout-lab .lab-boards .sim-chip-btn { font-size: 10.5px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  body.route-simulator .sim-layout,
+  body.route-simulator .sim-layout-lab,
+  body.route-simulator .sim-instructions,
+  body.route-simulator .lab-bench,
+  body.route-simulator .sim-bench-scroll,
+  body.route-simulator .lab-controls,
+  body.route-simulator .sim-meter { min-height: 0 !important; }
+  body.route-simulator .sim-instructions { overflow-y: auto; }
+  body.route-simulator .lab-controls { overflow-y: auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  body.route-simulator .page-simulator:has(.sim-layout) {
+    height: calc(100vh - 52px) !important;
+    height: calc(100dvh - 52px) !important;
+    max-height: calc(100dvh - 52px) !important;
+    overflow: hidden;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 760px) {
+  body.route-simulator .sim-layout-lab .lab-tools { flex-wrap: wrap; }
+  body.route-simulator .sim-layout-lab .lab-svg { max-height: calc(100dvh - 190px); }
+}

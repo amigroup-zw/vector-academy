@@ -422,6 +422,12 @@ function wireGate(container: HTMLElement): void {
       s.feedback = "Gate passed. Bench is yours — wire it yourself.";
     } else s.feedback = ok ? "Theory passed. Confirm the safety gate." : "Not yet — read the why under each question.";
     renderFreeLab(container);
+    // The gate is scrolled down at unlock; the landscape bench locks
+    // page scroll, so start it at the top or it stays clipped.
+    if (s.gatePassed) requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+      document.querySelector(".content")?.scrollTo({ top: 0, left: 0 });
+    });
   });
 }
 
