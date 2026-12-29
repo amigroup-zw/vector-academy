@@ -44,19 +44,19 @@ const GATE = [
 ];
 
 const POS: Record<TerminalId, [number, number]> = {
-  "p1+": [38, 72], "p1-": [96, 72], "p2+": [38, 168], "p2-": [96, 168],
+  "p1+": [28, 82], "p1-": [106, 82], "p2+": [28, 178], "p2-": [106, 178],
   "cpv+": [176, 36], "cpv-": [176, 76], "cb+": [228, 104], "cb-": [288, 104],
   "cl+": [340, 36], "cl-": [340, 76],
-  "b1+": [422, 72], "b1-": [480, 72], "b2+": [422, 168], "b2-": [480, 168],
-  f1a: [196, 188], f1b: [232, 188], s1a: [308, 188], s1b: [344, 188],
-  "l1+": [422, 212], "l1-": [480, 212], "l2+": [422, 300], "l2-": [480, 300],
-  "i+": [228, 316], "i-": [288, 316],
+  "b1+": [412, 82], "b1-": [490, 82], "b2+": [412, 178], "b2-": [490, 178],
+  f1a: [186, 196], f1b: [242, 196], s1a: [298, 196], s1b: [354, 196],
+  "l1+": [412, 224], "l1-": [490, 224], "l2+": [412, 306], "l2-": [490, 306],
+  "i+": [220, 328], "i-": [296, 328],
 };
 // Terminal name sits outside its box, never over the value line.
 const LABEL_OFF: Partial<Record<TerminalId, [number, number, string]>> = {
   "p1+": [0, 28, "middle"], "p1-": [0, 28, "middle"], "p2+": [0, 28, "middle"], "p2-": [0, 28, "middle"],
   "b1+": [0, 28, "middle"], "b1-": [0, 28, "middle"], "b2+": [0, 28, "middle"], "b2-": [0, 28, "middle"],
-  "cpv+": [-16, 5, "end"], "cpv-": [-16, 5, "end"], "cl+": [16, 5, "start"], "cl-": [16, 5, "start"],
+  "cpv+": [0, -19, "middle"], "cpv-": [0, 30, "middle"], "cl+": [0, -19, "middle"], "cl-": [0, 30, "middle"],
   "cb+": [0, 28, "middle"], "cb-": [0, 28, "middle"],
   f1a: [0, 28, "middle"], f1b: [0, 28, "middle"], s1a: [0, 28, "middle"], s1b: [0, 28, "middle"],
   "i+": [0, -18, "middle"], "i-": [0, -18, "middle"],
@@ -66,7 +66,9 @@ const WIRE_HEX: Record<WireColour, string> = { red: "#c62828", black: "#212121",
 
 type LabResult = ReturnType<typeof solveLab>;
 function plate(x:number,y:number,w:number,title:string,sub:string):string{
-  return `<g class="eq-plate"><rect x="${x}" y="${y}" width="${w}" height="22" rx="5"/><text x="${x+w/2}" y="${y+9}" text-anchor="middle" class="eq-title">${esc(title)}</text><text x="${x+w/2}" y="${y+19}" text-anchor="middle" class="eq-sub">${esc(sub)}</text></g>`;
+  // Wide components: one readable nameplate line. Narrow: two lines.
+  if (w>=110) return `<g class="eq-plate"><rect x="${x}" y="${y}" width="${w}" height="20" rx="5"/><text x="${x+w/2}" y="${y+14}" text-anchor="middle" class="eq-title">${esc(title)} · ${esc(sub)}</text></g>`;
+  return `<g class="eq-plate"><rect x="${x}" y="${y}" width="${w}" height="26" rx="5"/><text x="${x+w/2}" y="${y+11}" text-anchor="middle" class="eq-title">${esc(title)}</text><text x="${x+w/2}" y="${y+23}" text-anchor="middle" class="eq-sub">${esc(sub)}</text></g>`;
 }
 function panelArt(x:number,y:number,id:string,r:LabResult,s:LabSettings):string{
   const covered=s.panelCovered, shaded=s.shaded&&id==='P-01';
@@ -78,7 +80,7 @@ function panelArt(x:number,y:number,id:string,r:LabResult,s:LabSettings):string{
     <rect x="${x}" y="${y}" width="118" height="44" rx="4" class="eq-panel-frame"/>${cells}
     ${covered?`<path d="M ${x+2} ${y+40} L ${x+58} ${y+3} L ${x+116} ${y+40} Z" class="eq-cover"/><text x="${x+59}" y="${y+34}" text-anchor="middle" class="eq-cover-label">COVERED</text>`:''}
     ${!covered&&sun>0.05?`<circle cx="${x+106}" cy="${y+9}" r="${4+sun*4}" class="eq-sun"/>`:''}
-    ${plate(x,y+44,118,`${id} panel`,covered?'covered':`${shaded?'shade ':''}${Math.round(sun*100)}% · ${(id==='P-01'?r.panel1Amps:r.panel2Amps)}A`)}
+    ${plate(x,y+44,118,id,covered?'covered':`${shaded?'shade ':''}${Math.round(sun*100)}%`)}
   </g>`;
 }
 function batteryArt(x:number,y:number,id:string,soc:number,volts:number,amps:number):string{
@@ -90,7 +92,7 @@ function batteryArt(x:number,y:number,id:string,soc:number,volts:number,amps:num
     <text x="${x+59}" y="${y+35}" text-anchor="middle" class="eq-batt-text">${id} · 12V</text>
     <rect x="${x+14}" y="${y+41}" width="90" height="5" rx="2.5" class="eq-soc-bg"/>
     <rect x="${x+14}" y="${y+41}" width="${Math.max(0,Math.min(90,soc*0.9)).toFixed(0)}" height="5" rx="2.5" class="eq-soc ${soc<30?'is-low':''}"/>
-    ${plate(x,y+49,118,`${id} battery`,`${volts.toFixed(1)}V · ${Math.round(soc)}%`)}
+    ${plate(x,y+49,118,id,`${Math.round(soc)}%`)}
   </g>`;
 }
 function controllerArt(r:LabResult,s:LabSettings):string{
@@ -115,7 +117,7 @@ function fuseArt(s:LabSettings):string{
     ${none?`<text x="214" y="162" text-anchor="middle" class="eq-none">NO FUSE</text>`:
     `<rect x="196" y="151" width="36" height="12" rx="6" class="eq-glass ${blown?'is-blown':''}"/>
      ${blown?`<path d="M198 157 H210 M218 157 H230" class="eq-element is-blown"/><circle cx="214" cy="157" r="4" class="eq-scorch"/>`:`<path d="M198 157 Q206 151 214 157 T230 157" class="eq-element"/>`}`}
-    ${plate(176,174,76,'F1 fuse',blown?'BLOWN — tap it':none?'holder empty':`${s.fuseRatingA}A fitted`)}
+    ${plate(176,174,76,'F1',blown?'BLOWN':none?'empty':`${s.fuseRatingA}A`)}
   </g>`;
 }
 function switchArt(s:LabSettings):string{
@@ -126,7 +128,7 @@ function switchArt(s:LabSettings):string{
     <line x1="308" y1="164" x2="${closed?344:336}" y2="${closed?164:146}" class="eq-lever"/>
     <circle cx="${closed?344:336}" cy="${closed?164:146}" r="7" class="eq-knob"/>
     <text x="326" y="152" text-anchor="middle" class="eq-switch-state">${closed?'ON':'OFF'}</text>
-    ${plate(288,174,76,'S1 switch',closed?'closed':'open')}
+    ${plate(288,174,76,'S1',closed?'closed':'open')}
   </g>`;
 }
 function lampArt(x:number,y:number,id:string,lamp:LabResult['lamp1']):string{
@@ -136,7 +138,7 @@ function lampArt(x:number,y:number,id:string,lamp:LabResult['lamp1']):string{
     <path d="M ${x+42} ${y+38} C ${x+34} ${y+18} ${x+44} ${y+4} ${x+59} ${y+4} C ${x+74} ${y+4} ${x+84} ${y+18} ${x+76} ${y+38} Z" class="eq-bulb ${lamp.lit?'is-lit':''}"/>
     <path d="M ${x+50} ${y+34} L ${x+54} ${y+20} L ${x+59} ${y+28} L ${x+64} ${y+20} L ${x+68} ${y+34}" class="eq-filament ${lamp.lit?'is-lit':''}"/>
     <rect x="${x+48}" y="${y+38}" width="22" height="9" rx="2" class="eq-screwbase"/>
-    ${plate(x,y+50,118,`${id} lamp 6 W`,lamp.lit?`${lamp.brightnessPct}% · ${lamp.volts}V`:'dark')}
+    ${plate(x,y+50,118,`${id} 6W`,lamp.lit?`${lamp.brightnessPct}%`:'dark')}
   </g>`;
 }
 function inverterArt(r:LabResult,s:LabSettings):string{
@@ -192,9 +194,9 @@ function benchSvg(): string {
     const sel = s.selected === t;
     return `<g class="lab-terminal ${sel ? "is-selected" : ""}" data-terminal="${t}" role="button" tabindex="0" aria-label="Terminal ${esc(TERMINAL_LABELS[t])}, ${r.volts[t]} volts">
       <circle cx="${x}" cy="${y}" r="26" class="lab-term-hit" />
-      <circle cx="${x}" cy="${y}" r="11" class="lab-term ${plus ? "is-plus" : "is-minus"}" />
-      <path d="M ${x-6} ${y} H ${x+6} M ${x} ${y-6} V ${y+6}" class="lab-term-slot"/>
-      <text x="${x + (LABEL_OFF[t]?.[0] ?? 0)}" y="${y + (LABEL_OFF[t]?.[1] ?? -17)}" text-anchor="${LABEL_OFF[t]?.[2] ?? "middle"}" class="lab-term-label">${esc(t.replace("cpv", "PV").replace("cb", "B").replace("cl", "L").toUpperCase())}</text>
+      <circle cx="${x}" cy="${y}" r="12" class="lab-term ${plus ? "is-plus" : "is-minus"}" />
+      <text x="${x}" y="${y+5}" text-anchor="middle" class="lab-term-sign">${plus ? "+" : "−"}</text>
+      ${/^(p1|p2|b1|b2|l1|l2|i)[+-]$|^(f1|s1)[ab]$/.test(t) ? "" : `<text x="${x + (LABEL_OFF[t]?.[0] ?? 0)}" y="${y + (LABEL_OFF[t]?.[1] ?? -19)}" text-anchor="${LABEL_OFF[t]?.[2] ?? "middle"}" class="lab-term-label">${esc(t.replace("cpv", "PV").replace("cb", "BAT").replace("cl", "LOAD").toUpperCase())}</text>`}
     </g>`;
   }).join("");
   return `<svg class="lab-svg" viewBox="0 0 528 364" style="width:${s.zoom}%" role="application" aria-label="Free-connect practice bench with real equipment. Tap two terminals to place a wire."><defs><radialGradient id="eq-glow-grad"><stop offset="0%" stop-color="#ffe082"/><stop offset="100%" stop-color="#ffe082" stop-opacity="0"/></radialGradient></defs>${wires}${equipment}${probeLead(s.red,'#c62828')}${probeLead(s.black,'#212121')}${terminals}</svg>`;
