@@ -16,7 +16,7 @@ describe("navigation model", () => {
   });
 
   it("keeps the tab bar to the four primary destinations", () => {
-    expect(bottomTabs.map((t) => t.label)).toEqual(["Home", "Courses", "Labs", "Progress"]);
+    expect(bottomTabs.map((t) => t.label)).toEqual(["Home", "Jobs", "Explore", "Offline"]);
   });
 
   it("reaches every destination from the More sheet", () => {
@@ -38,19 +38,27 @@ describe("navigation model", () => {
   });
 
   it("marks the owning destination as active for a route", () => {
-    const paths = navItemById("paths");
+    const paths = navItemById("explore");
     expect(paths).toBeDefined();
-    expect(matchesRoute(paths!, "#/paths")).toBe(true);
+    expect(matchesRoute(paths!, "#/explore")).toBe(true);
     expect(matchesRoute(paths!, "#/lesson")).toBe(true);
-    expect(matchesRoute(paths!, "#/lesson?id=ef-l1")).toBe(true);
+    expect(matchesRoute(paths!, "#/course?id=cs-1")).toBe(true);
     expect(matchesRoute(paths!, "#/home")).toBe(false);
   });
 
   it("gives the phone tabs the routes they cover", () => {
     expect(isTabRoute("#/home")).toBe(true);
-    expect(isTabRoute("#/lesson?id=ef-l1")).toBe(true);
-    expect(isTabRoute("#/lab?id=lamp-12v-open-fuse")).toBe(true);
-    expect(isTabRoute("#/attempt?id=1")).toBe(true);
+    // Pathway-first: Jobs owns a tab, including a single job pack.
+    expect(isTabRoute("#/jobs")).toBe(true);
+    expect(isTabRoute("#/job?id=job-01-multimeter-battery-checks")).toBe(true);
+    // The no-kit simulator belongs to Jobs, so Jobs lights up — not More.
+    expect(isTabRoute("#/simulator")).toBe(true);
+    expect(matchesRoute(navItemById("tab-jobs")!, "#/simulator?bench=meter-battery")).toBe(true);
+    // Explore owns the Computer Science course routes.
+    expect(isTabRoute("#/explore")).toBe(true);
+    expect(isTabRoute("#/lesson?id=cs-l1")).toBe(true);
+    expect(isTabRoute("#/lab?id=lamp-12v-open-fuse")).toBe(false);
+    expect(isTabRoute("#/attempt?id=1")).toBe(false);
     // Everything else belongs in the More sheet.
     expect(isTabRoute("#/profile")).toBe(false);
     expect(isTabRoute("#/notes")).toBe(false);
@@ -61,7 +69,6 @@ describe("navigation model", () => {
     const sheet = document.createElement("nav");
     renderMoreSheet(sheet);
     const staff = sheet.querySelector('[data-nav-item="studio"]');
-    expect(staff).not.toBeNull();
-    expect(staff!.closest("[data-audience]")).not.toBeNull();
+    expect(staff).toBeNull();
   });
 });

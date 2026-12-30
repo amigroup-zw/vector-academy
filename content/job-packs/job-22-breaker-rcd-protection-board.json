@@ -1,0 +1,996 @@
+{
+  "id": "job-22-breaker-rcd-protection-board",
+  "version": "0.4.0",
+  "sequence": 22,
+  "stage": "Protection on the board",
+  "title": "Breaker and RCD protection on the practice board",
+  "subtitle": "Overcurrent vs residual current: what each device sees, what it cannot do, tested only as board manual allows.",
+  "pathway": "House Wiring Basics",
+  "estimatedMinutes": 150,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "job-21-prove-dead-practice-board-anatomy"
+  ],
+  "scope": {
+    "inScope": [
+      "Breaker/fuse overcurrent function on board",
+      "RCD residual-current function and limits",
+      "Load current tracing from labelled practice values",
+      "Supervisor-controlled board protection observation"
+    ],
+    "outOfScope": [
+      "Selecting protection for real installations",
+      "Regulation/code compliance claims",
+      "Live fault creation by learners",
+      "House/grid work"
+    ],
+    "limits": [
+      "Ratings/settings from board design/manual/practitioner only; no sizing tables invented.",
+      "Protection never authorises live working or house wiring."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Shared isolated board; no-kit learners use device label cards and current sums. Any energised protection test is supervisor-only per board manual.",
+  "customerSituation": "Practice scenario, not a real customer: a tuckshop breaker trips during trading. The owner asks for a bigger breaker, or no RCD, to keep selling. You refuse both shortcuts. You study protection only on the isolated practice board.",
+  "finishedResult": "Protection map states each device type/rating from labels/manual, fault it detects, fault it misses, load-current sum, and supervisor test result or honest not-tested record. Board only. Claim: ready for supervised practice only.",
+  "story": {
+    "continuity": "Job 21 proved dead and named the board. Mrs Ncube's B-01 evidence habit still applies here. The tuckshop scenario is labelled practice only. Trading pressure never changes a protection rating.",
+    "customerGoal": "Explain breaker and RCD jobs separately. Refuse oversizing and bypass requests with evidence.",
+    "handoverGoal": "Show the protection map and fault-type matrix. State what each device cannot protect against."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 45,
+      "note": "Theory gate for Breaker and RCD protection on the practice board: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 22,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 52,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 18,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 13,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "We will not fit a bigger breaker to stop tripping. First we find why protection operated.",
+      "Today is practice-board work only. I will trace load current and residual current separately."
+    ],
+    "faultFound": [
+      "The readings point to one fault family, not both. Let me show you which device saw what.",
+      "Tripping is evidence, not an obstacle. Bypassing it would hide the fault and raise fire risk."
+    ],
+    "handover": [
+      "Here is the protection map, the sums and the trip evidence. Ratings came from labels and the manual.",
+      "This cannot prove the tuckshop wiring is safe. It proves supervised practice-board reasoning only."
+    ],
+    "escalate": [
+      "I will not bypass the RCD or oversize the breaker. That cheap fix can leave cable or people unprotected.",
+      "Keep the circuit off and call a qualified person. I can hand over the readings we recorded."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Device identity/rating source",
+      "example": "Label/manual transcription",
+      "why": "Function authority"
+    },
+    {
+      "field": "Protected circuit map",
+      "example": "Device to board circuit/load",
+      "why": "Coverage proof"
+    },
+    {
+      "field": "Load current sum",
+      "example": "Labelled V/W, I=P/V, pf caveat",
+      "why": "Overload evidence"
+    },
+    {
+      "field": "Fault/device matrix",
+      "example": "Seen/missed faults incl blind spots",
+      "why": "Understanding proof"
+    },
+    {
+      "field": "Earth continuity dead",
+      "example": "Path vs diagram",
+      "why": "Fault-path evidence"
+    },
+    {
+      "field": "Supervisor test/not-tested",
+      "example": "Method/result or reason",
+      "why": "Honest test record"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Board diagram/manual and device labels",
+      "Check out and inspect: Calculator/notebook",
+      "Check out and inspect: Multimeter for dead continuity only unless supervisor procedure states",
+      "Check out and inspect: Labels/marker",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Board diagram/manual and device labels",
+      "Clean, inspect and return: Calculator/notebook",
+      "Clean, inspect and return: Multimeter for dead continuity only unless supervisor procedure states",
+      "Clean, inspect and return: Labels/marker",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Which fault, which device, what next?",
+    "intro": "Match fault family to device function; ratings/tests only from board manual/practitioner.",
+    "rows": [
+      {
+        "condition": "Delayed trip, high load total",
+        "decision": "Overload: reduce load/dead inspect, never uprate by guess",
+        "evidence": "Current sum/timing"
+      },
+      {
+        "condition": "Instant trip, fault signs",
+        "decision": "Short/fault: isolate, dead fault-find, escalate",
+        "evidence": "Trip record"
+      },
+      {
+        "condition": "RCD trip, modest load",
+        "decision": "Residual leakage/cross-connection dead checks",
+        "evidence": "Fault log recorded on the sheet"
+      },
+      {
+        "condition": "Line-neutral shock risk",
+        "decision": "RCD blind spot; isolation/prove-dead discipline",
+        "evidence": "Blind-spot matrix"
+      },
+      {
+        "condition": "Rating selection for real work",
+        "decision": "Refuse/escalate practitioner/authoritative rules",
+        "evidence": "Limits script"
+      },
+      {
+        "condition": "Manual test fails",
+        "decision": "Board unprotected; supervisor withdraw/escalate",
+        "evidence": "Test record"
+      },
+      {
+        "condition": "Owner asks to bypass RCD or fit bigger breaker",
+        "decision": "Refuse; keep off, record evidence, escalate",
+        "evidence": "Refusal script and trip record"
+      }
+    ],
+    "workedExample": [
+      "Labelled practice voltage 230 V for arithmetic only.",
+      "460 W load: 460/230 = 2 A.",
+      "Residual example line 5.00 A neutral 4.97 A: 30 mA difference arithmetic.",
+      "Actual ratings read from board labels/manual."
+    ],
+    "yourTurn": {
+      "question": "Line 4.00 A, neutral 4.00 A, load overheating cable. RCD or breaker function?",
+      "answer": "Breaker overcurrent function; residual is 4.00-4.00 = 0 A, so RCD sees no imbalance."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "Breaker trips after load runs a while",
+      "symptom": "Delayed trip under load on board observation.",
+      "safetyFirst": "Supervisor controls board; learners do not reset repeatedly.",
+      "testOrder": [
+        "Record load/current sum",
+        "Trip timing/manual characteristic",
+        "Dead inspection for damage/loose terminals",
+        "Load reduction decision supervised"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Overload",
+          "evidence": "Current total over design/rating"
+        },
+        {
+          "cause": "Loose terminal heating",
+          "evidence": "Dead inspection signs"
+        },
+        {
+          "cause": "Fault developing",
+          "evidence": "Trip at falling load"
+        }
+      ],
+      "fix": "Reduce load/fix dead fault supervised; never uprate breaker by guess.",
+      "proveFixed": "Stable board load within design or escalated.",
+      "escalateIf": "Escalate repeated/unexplained trips."
+    },
+    {
+      "id": "f2",
+      "title": "RCD trips with no obvious overload",
+      "symptom": "Residual device operates, load current modest.",
+      "safetyFirst": "Supervisor board control; dead fault-find only.",
+      "testOrder": [
+        "Record loads connected",
+        "Dead insulation/continuity checks only as manual allows",
+        "Earth/neutral confusion inspection dead",
+        "Supervisor manual test sequence"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Earth leakage fault",
+          "evidence": "Residual path evidence"
+        },
+        {
+          "cause": "Neutral-earth cross-connection",
+          "evidence": "Dead continuity mismatch"
+        },
+        {
+          "cause": "Device fault",
+          "evidence": "Manual test evidence"
+        }
+      ],
+      "fix": "Correct dead wiring fault supervised or escalate device.",
+      "proveFixed": "Supervisor test passes per manual or honest escalation.",
+      "escalateIf": "Escalate internal/device/unknown faults."
+    },
+    {
+      "id": "f3",
+      "title": "Protection does not trip in supervisor test",
+      "symptom": "Manual test fails or device damaged.",
+      "safetyFirst": "Board treated unprotected; supervisor isolates/escalates.",
+      "testOrder": [
+        "Record exact test/result",
+        "Inspect device/labels dead",
+        "Check board design/manual procedure",
+        "Remove from service decision supervisor"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Device failed",
+          "evidence": "Manual test no operation"
+        },
+        {
+          "cause": "Wrong test method",
+          "evidence": "Procedure mismatch"
+        },
+        {
+          "cause": "Supply/board fault",
+          "evidence": "Test conditions invalid"
+        }
+      ],
+      "fix": "Supervisor replaces/escalates board protection; learners do not bypass.",
+      "proveFixed": "Manual test passes or board withdrawn.",
+      "escalateIf": "Escalate any unprotected energisation request."
+    },
+    {
+      "id": "f4",
+      "title": "Protection trips with no load connected in supervisor observation",
+      "symptom": "Breaker/RCD operates on energised board with loads off.",
+      "safetyFirst": "Learners clear; supervisor isolates; dead fault-find only.",
+      "testOrder": [
+        "Record device/timing/conditions",
+        "Dead short/separation/earth checks manual allows",
+        "Inspect board damage/moisture/contamination dead",
+        "Supervisor manual device test/withdraw decision"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Board wiring short/leakage",
+          "evidence": "Dead continuity evidence"
+        },
+        {
+          "cause": "Device failed",
+          "evidence": "Manual test evidence"
+        },
+        {
+          "cause": "Moisture/damage",
+          "evidence": "Inspection signs"
+        }
+      ],
+      "fix": "Correct dead board fault supervised or withdraw protection/board.",
+      "proveFixed": "Supervisor manual test passes or board withdrawn.",
+      "escalateIf": "Escalate unknown board/protection fault."
+    }
+  ],
+  "outcomeSummary": [
+    "Distinguish overcurrent from residual current",
+    "Trace load current P/V with labelled practice values",
+    "State RCD blind spots",
+    "Record supervisor test or not-tested honestly"
+  ],
+  "guideRequirements": {
+    "sizing": true,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Read device labels/manual function",
+    "Explain breaker trip causes",
+    "Explain RCD imbalance operation",
+    "Refuse rating selection for real work"
+  ],
+  "tools": [
+    {
+      "name": "Board diagram/manual and device labels",
+      "purpose": "Type/rating/function authority",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Board diagram/manual and device labels is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Calculator/notebook",
+      "purpose": "Load current sums",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Calculator/notebook is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Multimeter for dead continuity only unless supervisor procedure states",
+      "purpose": "Dead checks",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Multimeter for dead continuity only unless supervisor procedure states is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Labels/marker",
+      "purpose": "Protection map",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Labels/marker is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Prove-dead tester/proving unit",
+      "purpose": "Job 21 sequence before touching",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Prove-dead tester/proving unit is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Isolated practice board with breaker/RCD",
+      "specification": "Design/manual present",
+      "alternatives": [],
+      "notes": "Unknown device/rating stops energised observation",
+      "ifMissing": "Stop the hands-on part if Isolated practice board with breaker/RCD is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Protection map sheet",
+      "specification": "Device, fault seen/missed, test record",
+      "alternatives": [],
+      "notes": "Paper evidence",
+      "ifMissing": "Stop the hands-on part if Protection map sheet is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Job 21 prove-dead passed; board dead for learner work",
+      "Theory gate: overcurrent vs residual explained",
+      "Device labels/manual in hand",
+      "Supervisor controls any energisation/test"
+    ],
+    "stopRules": [
+      "Stop for unknown device type/rating/manual",
+      "Stop learner-created live faults",
+      "Stop damaged protection/board",
+      "Stop real-installation rating/regulations questions: escalate practitioner"
+    ],
+    "ppe": [
+      "Eye protection",
+      "Insulated tools per board manual; dry hands"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Prove dead and boundary",
+      "action": "Job 21 isolation/prove-dead; board-only limit restated.",
+      "detail": "Supervisor controls energisation.",
+      "expected": "Dead board, valid record.",
+      "ifNot": "Failed prove stops touching.",
+      "hazard": true,
+      "stopRule": "Stop if prove-dead sequence fails or board state doubtful."
+    },
+    {
+      "id": "s2",
+      "title": "Identify protection devices from labels/manual",
+      "action": "Breaker/fuse/RCD/combined type, rating, poles, test button.",
+      "detail": "Transcribe exactly; unknown stops energised work.",
+      "expected": "Protection identity record.",
+      "ifNot": "Unknown device escalates.",
+      "hazard": false,
+      "checkpointId": "c1"
+    },
+    {
+      "id": "s3",
+      "title": "Map protected circuits",
+      "action": "Which board circuit/load each device protects per diagram.",
+      "detail": "Dead continuity where needed.",
+      "expected": "Protection map drafted.",
+      "ifNot": "Diagram/board mismatch investigated dead.",
+      "hazard": false
+    },
+    {
+      "id": "s4",
+      "title": "Trace load current",
+      "action": "Labelled practice/board voltage and load watts; I=P/V per load and total.",
+      "detail": "Power factor caveat for motor/electronic loads: label current governs.",
+      "expected": "Current sum traced.",
+      "ifNot": "Unlabelled load current unknown, not zero.",
+      "hazard": false,
+      "checkpointId": "c2"
+    },
+    {
+      "id": "s5",
+      "title": "Imbalance arithmetic drill",
+      "action": "Line-neutral difference examples; compare with labelled RCD rating arithmetic only.",
+      "detail": "No live leakage created.",
+      "expected": "Residual sums correct.",
+      "ifNot": "Rating guessed from memory corrected to label.",
+      "hazard": false
+    },
+    {
+      "id": "s6",
+      "title": "Fault-card sorting",
+      "action": "Overload, short, earth leakage, line-neutral contact, upstream fault: predict device response.",
+      "detail": "Blind spots stated aloud.",
+      "expected": "Fault/device matrix complete.",
+      "ifNot": "Misprediction re-taught.",
+      "hazard": false,
+      "checkpointId": "c3"
+    },
+    {
+      "id": "s7",
+      "title": "Dead earth/continuity checks",
+      "action": "Earth path and conductor continuity dead vs diagram.",
+      "detail": "Prove-dead maintained.",
+      "expected": "Continuity record.",
+      "ifNot": "Open earth stops circuit energisation decision.",
+      "hazard": false,
+      "checkpointId": "c4"
+    },
+    {
+      "id": "s8",
+      "title": "Supervisor protection observation",
+      "action": "Only board-manual test (e.g. RCD test button) by supervisor; learners observe/record.",
+      "detail": "No learner live fault creation.",
+      "expected": "Test result or not-tested reason recorded.",
+      "ifNot": "Abnormal result escalates; board state supervisor-controlled.",
+      "hazard": true,
+      "stopRule": "Stop observation if board manual does not allow test or device/board damaged."
+    },
+    {
+      "id": "s9",
+      "title": "Trip-cause diagnosis drill",
+      "action": "Given trip timing/load/fault cards, choose overload/short/residual/settings cause and next safe test.",
+      "detail": "Dead tests first.",
+      "expected": "Diagnosis logic recorded.",
+      "ifNot": "Bigger-breaker answer rejected.",
+      "hazard": false
+    },
+    {
+      "id": "s10",
+      "title": "Protection map completion",
+      "action": "Device, rating source, fault seen/missed, circuit, test record.",
+      "detail": "Partner audits labels.",
+      "expected": "Complete protection map.",
+      "ifNot": "Missing rating source completed from label/manual.",
+      "hazard": false
+    },
+    {
+      "id": "s11",
+      "title": "Refusal script for real rating selection",
+      "action": "Customer asks breaker size for house; refuse/escalate practitioner/authoritative rules.",
+      "detail": "No invented regulation/table.",
+      "expected": "Clear escalation.",
+      "ifNot": "Hesitation re-taught.",
+      "hazard": false
+    },
+    {
+      "id": "s12",
+      "title": "Hand over protection limits",
+      "action": "Teach-back breaker/RCD functions, blind spots, board-only claim.",
+      "detail": "Assessor checks blind spots.",
+      "expected": "Handover complete.",
+      "ifNot": "Correct protection-equals-safe belief.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Device identity/rating source",
+      "howToMeasure": "Labels/manual transcribed; function matched.",
+      "expected": "Type/rating/circuit correctly mapped.",
+      "branches": [
+        {
+          "ifYouRead": "RCD/breaker confused",
+          "likelyCause": "Function error",
+          "checkNext": "Re-teach fault families",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Rating from memory",
+          "likelyCause": "Invented value",
+          "checkNext": "Transcribe label/manual",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Combined device assumed",
+          "likelyCause": "Manual function unproved",
+          "checkNext": "Read device manual",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Label exact",
+        "Function correct",
+        "Circuit mapped"
+      ],
+      "commonFailures": [
+        "Rating tables invented",
+        "Test button as full proof"
+      ],
+      "remediation": "Practise, then retry: Device card drill.",
+      "evidenceRecord": "Protection identity record"
+    },
+    {
+      "id": "c2",
+      "title": "Load current sum",
+      "howToMeasure": "I=P/V labelled values; totals vs board design load only.",
+      "expected": "Current traced; pf/label caveat stated.",
+      "branches": [
+        {
+          "ifYouRead": "Voltage assumed national fact",
+          "likelyCause": "Unlabelled assumption",
+          "checkNext": "Use board label/practice label",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Motor pf ignored",
+          "likelyCause": "Current underestimated",
+          "checkNext": "Use label current",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Total exceeds board design",
+          "likelyCause": "Overload risk",
+          "checkNext": "Supervisor load decision",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Units traced",
+        "Label voltage source",
+        "Unknowns flagged"
+      ],
+      "commonFailures": [
+        "Watts compared with amps",
+        "Bigger breaker fix"
+      ],
+      "remediation": "Practise, then retry: Current sum drills.",
+      "evidenceRecord": "Load current sheet"
+    },
+    {
+      "id": "c3",
+      "title": "Blind-spot matrix",
+      "howToMeasure": "Fault cards predicted by device function.",
+      "expected": "Overload/short/residual/line-neutral/upstream correctly sorted.",
+      "branches": [
+        {
+          "ifYouRead": "RCD for overload claimed",
+          "likelyCause": "Imbalance confusion",
+          "checkNext": "Re-teach difference vs magnitude",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Breaker for small leakage claimed",
+          "likelyCause": "Overcurrent threshold confusion",
+          "checkNext": "Compare fault size/function",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Line-neutral shock RCD claimed",
+          "likelyCause": "Blind spot missed",
+          "checkNext": "Re-teach balanced path",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Each fault sorted",
+        "Blind spots stated",
+        "No live-work permission claimed"
+      ],
+      "commonFailures": [
+        "Protection equals safety",
+        "Test button overclaim"
+      ],
+      "remediation": "Practise, then retry: Fault-card repeat.",
+      "evidenceRecord": "Fault/device matrix"
+    },
+    {
+      "id": "c4",
+      "title": "Earth continuity/test record",
+      "howToMeasure": "Dead earth continuity; supervisor test or not-tested record.",
+      "expected": "Earth path proved dead; test honesty maintained.",
+      "branches": [
+        {
+          "ifYouRead": "Earth open",
+          "likelyCause": "Fault path broken",
+          "checkNext": "Stop energisation decision, dead repair supervised",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Test invented",
+          "likelyCause": "False evidence",
+          "checkNext": "Record not tested/escalate",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Learner live fault proposed",
+          "likelyCause": "Dangerous method",
+          "checkNext": "Refuse, manual method only",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Dead continuity recorded",
+        "Supervisor test boundary",
+        "Honest not-tested option"
+      ],
+      "commonFailures": [
+        "Creating earth fault",
+        "Ignoring open earth"
+      ],
+      "remediation": "Practise, then retry: Dead continuity repeat.",
+      "evidenceRecord": "Earth/test record"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "RCD replaces breaker",
+      "whyItMatters": "Balanced overload invisible",
+      "doInstead": "Match device to fault family"
+    },
+    {
+      "mistake": "Bigger breaker for trips",
+      "whyItMatters": "Cable protection removed",
+      "doInstead": "Load/dead fault/design decision"
+    },
+    {
+      "mistake": "Test button proves installation",
+      "whyItMatters": "Mechanism only",
+      "doInstead": "Manual test scope stated"
+    },
+    {
+      "mistake": "Creating live faults",
+      "whyItMatters": "Danger/board damage",
+      "doInstead": "Supervisor manual methods only"
+    },
+    {
+      "mistake": "Inventing ratings/regulations",
+      "whyItMatters": "False authority",
+      "doInstead": "Label/manual/practitioner only"
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: two fault families, two guardians",
+    "intro": "Breakers watch current magnitude through a circuit; RCDs watch current leaking out of the intended loop. Confusing them leaves faults unguarded.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "Overload and short circuit are overcurrent",
+        "concept": "Overload is too much legitimate load current heating cable; short circuit is unintended low-resistance path with very large current. Breaker/fuse opens circuit per its manual characteristic to limit cable/fire damage.",
+        "example": "Traced practice sum: labelled practice board voltage 230 V for arithmetic only, load 460 W, current = 460/230 = 2 A. Read actual board label; do not assume supply voltage.",
+        "misconception": "Wrong idea: breaker protects appliance from all faults. It primarily protects circuit cable against overcurrent per design.",
+        "paysOffAt": "Pays off at step s4 load sum and c2.",
+        "checkQuestions": [
+          {
+            "question": "920 W at labelled practice 230 V: current?",
+            "answer": "4 A.",
+            "explanation": "920/230=4 A. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Breaker trips instantly vs after minutes. Clues?",
+            "answer": "Instant suggests short/high fault; delayed suggests overload, per manual characteristic.",
+            "explanation": "Timing is diagnostic evidence. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "RCD watches imbalance, not load size",
+        "concept": "RCD compares line and neutral current; difference is residual current leaking via earth/person/fault. It must trip by its rated residual current and may trip from half of it: a healthy 30 mA RCD can trip at 15-30 mA, so standing leakage plus one more appliance can cross the line — a design/load problem, not automatically a faulty RCD. Balanced overload through line/neutral is invisible to RCD alone.",
+        "example": "Practice logic: line 5.00 A, neutral 4.97 A labelled practice readings, residual 0.03 A = 30 mA arithmetic example only; actual device rating read from label/manual.",
+        "misconception": "Wrong idea: RCD replaces breaker. Overload still needs overcurrent device unless combined device manual states both functions.",
+        "paysOffAt": "Pays off at step s5 imbalance drill and c3.",
+        "checkQuestions": [
+          {
+            "question": "Line 3 A neutral 3 A, cable overheating. RCD trip?",
+            "answer": "No imbalance; breaker function needed.",
+            "explanation": "RCD sees difference, not magnitude."
+          },
+          {
+            "question": "Residual arithmetic: 2.00-1.98 A?",
+            "answer": "0.02 A = 20 mA.",
+            "explanation": "Difference is residual. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "RCD blind spots must be stated",
+        "concept": "RCD may not protect line-neutral shock (balanced), overload, short circuit without earth leakage, or faults upstream of device. Test button proves mechanism per manual, not whole installation safety.",
+        "example": "Practice fault cards sorted: earth leakage, overload, line-neutral contact, upstream fault — device response predicted from function.",
+        "misconception": "Wrong idea: RCD makes any contact safe. It limits some shock duration/risk, never permission.",
+        "paysOffAt": "Pays off at checkpoint c3 blind-spot teach-back.",
+        "checkQuestions": [
+          {
+            "question": "Person between line and neutral: RCD?",
+            "answer": "May see balanced current and not trip.",
+            "explanation": "Blind spot must be known. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Test button passed proves what?",
+            "answer": "Device mechanism responds per manual test.",
+            "explanation": "Not wiring/earth/every fault. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Ratings coordinate cable, load and device",
+        "concept": "Protection rating must coordinate with cable capacity, load, fault levels and device characteristics by design/manual/practitioner. This pack invents no rating tables or regulation values.",
+        "example": "Practice board rating is transcribed from label and compared only with board design load; learner does not select real rating.",
+        "misconception": "Wrong idea: bigger breaker stops nuisance trips safely. It may leave cable unprotected.",
+        "paysOffAt": "Pays off at step s3 label audit and decision guide.",
+        "checkQuestions": [
+          {
+            "question": "Breaker trips on overload. Fit bigger?",
+            "answer": "Never without design/practitioner; cable may overheat.",
+            "explanation": "Trip is protection evidence. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Rating authority here?",
+            "answer": "Board design/manual/practitioner.",
+            "explanation": "No invented tables. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Earth path enables some protection to work",
+        "concept": "Protective earth gives fault current a path so breaker/RCD can detect exposed-metal faults quickly. Broken earth can leave metal live until person provides path; dead continuity checks matter.",
+        "example": "Practice board earth continuity proved dead from load earth terminal to board earth bar against diagram.",
+        "misconception": "Wrong idea: earth wire is spare/optional. It is fault safety path.",
+        "paysOffAt": "Pays off at step s7 dead earth continuity and c4.",
+        "checkQuestions": [
+          {
+            "question": "Earth open, line faults to metal case. Risk?",
+            "answer": "Case may stay live, protection may not operate until contact.",
+            "explanation": "Earth continuity is safety evidence."
+          },
+          {
+            "question": "Earth normal load current?",
+            "answer": "No; neutral returns load.",
+            "explanation": "Earth is protective only. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Testing protection follows board manual only",
+        "concept": "RCD test button, instrument tests and breaker checks are performed only as board design/manual/supervisor procedure allows. Learners never create live earth faults or short circuits to 'see it trip'.",
+        "example": "Practice record states supervisor test method/result or 'not tested — board procedure does not allow learner test'.",
+        "misconception": "Wrong idea: creating a fault is best proof. It is dangerous and can damage board.",
+        "paysOffAt": "Pays off at step s8 supervisor observation.",
+        "checkQuestions": [
+          {
+            "question": "Learner short-circuit test allowed?",
+            "answer": "Never in this pack.",
+            "explanation": "Manual/supervisor methods only."
+          },
+          {
+            "question": "Not tested recorded how?",
+            "answer": "Honestly, with reason and escalation.",
+            "explanation": "Invented pass is failure. Show the working on the record sheet so the assessor can audit the reasoning."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Protection does not stop backfeed or lightning surge",
+        "concept": "Breakers respond to overcurrent. RCDs respond to residual imbalance. Neither device makes backfeed safe. Neither device is lightning protection by itself. Storm damage, scorch marks or burnt smells mean stop and escalate. Practice-board tests never prove a real building safe.",
+        "example": "Practice scenario: a tuckshop owner wants the RCD bypassed after a storm trip. Learners refuse, keep the circuit off and record evidence. Nobody resets repeatedly to test luck.",
+        "misconception": "Wrong idea: a bigger breaker plus an RCD covers every danger. Each device sees only its own fault family.",
+        "paysOffAt": "Pays off at fault f2 RCD trip and checkpoint c4 protection limits.",
+        "checkQuestions": [
+          {
+            "question": "Does an RCD make generator backfeed safe?",
+            "answer": "No. Backfeed is a separate supply hazard.",
+            "explanation": "Stop and escalate. Protection devices do not authorise improvised supplies."
+          },
+          {
+            "question": "Burnt smell after a storm trip. Reset and see?",
+            "answer": "No. Keep off, keep clear, escalate.",
+            "explanation": "Hidden storm damage can fail again under load."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Explain overload, short circuit and residual leakage",
+      "Trace I=P/V with labelled values",
+      "State three RCD/breaker blind spots",
+      "Name rating authority: board manual/practitioner"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Fault-card and current drills",
+    "task": "Sort fault cards and trace currents without board energisation.",
+    "successLooksLike": "Blind spots and sums correct."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Device identity/rating source",
+      "why": "Label exact; Function correct; Circuit mapped",
+      "artefact": "Protection identity record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: Load current sum",
+      "why": "Units traced; Label voltage source; Unknowns flagged",
+      "artefact": "Load current sheet",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Blind-spot matrix",
+      "why": "Each fault sorted; Blind spots stated; No live-work permission claimed",
+      "artefact": "Fault/device matrix",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Earth continuity/test record",
+      "why": "Dead continuity recorded; Supervisor test boundary; Honest not-tested option",
+      "artefact": "Earth/test record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Breaker and RCD protection on the practice board' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: Ratings/settings from board design/manual/practitioner only; no sizing tables invented.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Device identity/rating source",
+      "Checkpoint proved: Load current sum",
+      "Checkpoint proved: Blind-spot matrix",
+      "Checkpoint proved: Earth continuity/test record",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands or solar-resource data; practice numbers are labelled assumptions to replace with label/manual/site evidence. Glossary translation review needed, not yet translated.",
+    "confirmItems": [
+      "Protection functions/blind spots accurate",
+      "No rating/regulation table implied",
+      "Supervisor test boundary matches board manual",
+      "Labelled voltage arithmetic cannot be read as supply fact"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Overload",
+      "plainMeaning": "Excess load current heating circuit",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Short circuit",
+      "plainMeaning": "Unintended low-resistance fault path",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Residual current",
+      "plainMeaning": "Line-neutral current difference leaking elsewhere",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "RCD",
+      "plainMeaning": "Residual current device per label/manual",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Breaker",
+      "plainMeaning": "Overcurrent protective device per label/manual",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Blind spot",
+      "plainMeaning": "Fault a device cannot detect",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Earth path",
+      "plainMeaning": "Protective conductor route for fault current",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Trip characteristic",
+      "plainMeaning": "Manual time/current response of device",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Combined device",
+      "plainMeaning": "Single device with manual-stated multiple functions",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Not tested",
+      "plainMeaning": "Honest record when procedure does not allow test",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "No-load trip",
+      "plainMeaning": "Protection operating without connected load, fault evidence",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Device failure",
+      "plainMeaning": "Protection not responding as manual test requires",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Oversize breaker",
+      "plainMeaning": "Breaker rated above what cable and design allow",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    },
+    {
+      "term": "Standing leakage",
+      "plainMeaning": "Small normal residual current from connected equipment",
+      "localLanguageNote": "[translation review] Shona wording not yet validated. Do not guess a translation. Add Shona only after review with learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "house-board",
+      "title": "Protection sits in supply path to loads",
+      "caption": "Isolated practice board only: supply, breaker, RCD, lamp and socket, earth bar below. Prove dead before touch; never a live house.",
+      "altText": "Isolated house-wiring practice board with supply, breaker, RCD, lamp, socket and earth bar."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Cards/sums offline; board observation supervisor-controlled.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ],
+  "sizingGuide": {
+    "title": "Load current tracing (not protection selection)",
+    "method": [
+      "Read board label voltage; practice arithmetic labels its voltage",
+      "I = P/V for resistive labelled loads; label current governs motor/electronic loads",
+      "Sum simultaneous currents",
+      "Compare only with board design/manual load",
+      "Protection rating selection is practitioner/design decision"
+    ],
+    "workedExample": [
+      "460 W / labelled practice 230 V = 2 A",
+      "Residual 5.00-4.97 = 0.03 A arithmetic example",
+      "Actual device ratings transcribed from labels"
+    ],
+    "selectionRules": [
+      "Never uprate protection to stop trips",
+      "Match device function to fault family",
+      "Earth continuity proved dead",
+      "Manual/supervisor test only"
+    ]
+  }
+}

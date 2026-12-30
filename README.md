@@ -7,13 +7,22 @@ An offline-first learning platform for practical electrical engineering, built o
 The platform is a progressive web application. It runs entirely in the browser, stores learner
 records locally in IndexedDB, and needs no server.
 
+> **Job-first redesign (prototype).** VECTOR is being redesigned around practical skill for
+> learners in Zimbabwe: one flagship *Solar Installer and Fault-Finder* pathway made of job
+> packs — real jobs with safety gates, measurement checkpoints and evidence — instead of
+> lessons to read. Nine job packs (multimeter and battery checks through sizing, bigger
+> rig, inverter, fault-finding, service visit and an observed capstone) are in
+> `content/job-packs/` and reachable in the app at `#/jobs`. They are unreviewed
+> prototypes, not yet a replacement for the
+> published courses below. See [`docs/REDESIGN_JOB_FIRST.md`](docs/REDESIGN_JOB_FIRST.md).
+
 ---
+
+> The Computer Science strand is live in Explore, with practice-first courses and in-platform code playgrounds.
 
 ## What is in the programme
 
 Nine courses, ninety structured lesson documents, ninety-six learning activities, twenty-five
-
-> The Computer Science strand is live in Explore, with practice-first courses and in-platform code playgrounds.
 competencies and twelve pathway stages.
 
 | Course | Level | Strand | Lessons |

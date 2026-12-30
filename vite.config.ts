@@ -3,6 +3,7 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  define: { __BUILD_STAMP__: JSON.stringify(new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC") },
   root: ".",
   base: "./",
   build: {
@@ -57,9 +58,14 @@ export default defineConfig({
         ],
       },
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,css,html,json,png,svg,ico}"],
         globIgnores: ["**/VECTOR/**", "**/node_modules/**", "**/dist/**"],
-        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // 30 job packs (5 courses) ship in the main bundle for offline use;
+        // precache limit must cover it or offline install silently breaks.
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         // The early-access page is a separate, standalone experience and must
         // never be intercepted by the app's navigation fallback.
         navigateFallbackDenylist: [/^\/(early-access|ea)/],

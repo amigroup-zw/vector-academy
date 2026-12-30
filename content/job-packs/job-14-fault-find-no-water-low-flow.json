@@ -1,0 +1,1010 @@
+{
+  "id": "job-14-fault-find-no-water-low-flow",
+  "version": "0.4.0",
+  "sequence": 14,
+  "stage": "Fix the pumping chain",
+  "title": "Fault-find no water and low flow",
+  "subtitle": "Half-split the chain — source, power, controller, pump, pipe, tank — safest and cheapest tests first.",
+  "pathway": "Solar Water Pumping",
+  "estimatedMinutes": 165,
+  "difficulty": "intermediate",
+  "prerequisites": [
+    "job-13-pipe-tank-float-switch-basics"
+  ],
+  "scope": {
+    "inScope": [
+      "No-water and low-flow diagnosis on practice rig",
+      "Half-split testing across six chain links",
+      "Loaded voltage/current and timed-flow evidence",
+      "Escalation when fault is internal/source-related",
+      "Recognising possible dry running inside a no-water fault chain"
+    ],
+    "outOfScope": [
+      "Opening pump/controller enclosures",
+      "Borehole retrieval or yield testing",
+      "Customer installation repairs unsupervised",
+      "Bypassing protections or float control",
+      "Entering a borehole or well, opening enclosures, or bypassing controls"
+    ],
+    "limits": [
+      "Diagnosis on a rig does not authorise unsupervised customer repairs.",
+      "Internal electronic/pump faults are escalated, not opened."
+    ]
+  },
+  "kitTier": "shared-training-kit",
+  "kitNotes": "Shared rig with planted faults; no-kit learners work paper fault trees from recorded symptoms/readings first.",
+  "customerSituation": "A church hall and garden practice brief has no water before a gathering. The caretaker wants a new pump fitted at once. You test the chain in order instead. The practice system may hide an electrical, control or water-side fault.",
+  "finishedResult": "Fault located by recorded tests to source/power/controller/pump/pipe/tank, fixed or escalated with evidence, flow re-timed after fix. Claim: ready for supervised practice only.",
+  "story": {
+    "continuity": "Jobs 10-13 built the pumping chain for this church brief. Job 14 now breaks it for diagnosis. Mrs Ncube's B-01 system in Jobs 1-9 taught measure-first evidence. This is a separate practice customer. It is not her home or her system.",
+    "customerGoal": "Restore water by finding the failed link, not by replacing parts until something works.",
+    "handoverGoal": "Show symptom, tests in order, evidence, fix, re-timed flow and remaining limits."
+  },
+  "timePlan": [
+    {
+      "phase": "Understand first",
+      "minutes": 50,
+      "note": "Theory gate for Fault-find no water and low flow: explain before touching kit."
+    },
+    {
+      "phase": "Before you start",
+      "minutes": 25,
+      "note": "Boundary, manuals/labels, safety gate, kit check."
+    },
+    {
+      "phase": "Do the job",
+      "minutes": 58,
+      "note": "Steps in order; hazard stop rules apply throughout."
+    },
+    {
+      "phase": "Prove it",
+      "minutes": 20,
+      "note": "Checkpoints, fault scenarios and evidence records."
+    },
+    {
+      "phase": "Hand over",
+      "minutes": 12,
+      "note": "Teach-back, limits, record sheet and sign-off."
+    }
+  ],
+  "customerScripts": {
+    "start": [
+      "Before parts are changed, tell me when water last flowed normally.",
+      "We test power, control, pump and pipe in order, so money is not wasted."
+    ],
+    "faultFound": [
+      "Loaded readings stay healthy while flow is weak, so the water side leads.",
+      "That evidence does not condemn the pump yet. The next test splits pipe from source."
+    ],
+    "handover": [
+      "Here is the failed link, the readings before and after, and the re-timed flow.",
+      "This diagnosis cannot prove the source will hold through a dry spell."
+    ],
+    "escalate": [
+      "I will not bypass the float or protection just to get water for today.",
+      "A bypass can overflow the tank or hide a pump running dry.",
+      "I can keep testing safely, or stop and refer the fault with this log."
+    ]
+  },
+  "recordSheet": [
+    {
+      "field": "Symptom and conditions",
+      "example": "Silent/running, tank level, indications",
+      "why": "Starts evidence chain"
+    },
+    {
+      "field": "Chain map and test order",
+      "example": "Six links, midpoint test first",
+      "why": "Shows method"
+    },
+    {
+      "field": "Loaded volts/current",
+      "example": "At pump, vs label",
+      "why": "Splits electrical chain"
+    },
+    {
+      "field": "Timed flow before/after",
+      "example": "Same marks, L/h conversion",
+      "why": "Quantifies fault and fix"
+    },
+    {
+      "field": "Condemned link and evidence",
+      "example": "Link named with readings",
+      "why": "Prevents parts-swapping"
+    },
+    {
+      "field": "Escalation/fix and limits",
+      "example": "What was done or handed up",
+      "why": "Honest boundary"
+    }
+  ],
+  "kitCheck": {
+    "checkOut": [
+      "Check out and inspect: Multimeter",
+      "Check out and inspect: DC clamp meter if available",
+      "Check out and inspect: Bucket and stopwatch",
+      "Check out and inspect: Torch",
+      "Confirm manuals/labels/diagrams for this job are present before starting."
+    ],
+    "checkIn": [
+      "Clean, inspect and return: Multimeter",
+      "Clean, inspect and return: DC clamp meter if available",
+      "Clean, inspect and return: Bucket and stopwatch",
+      "Clean, inspect and return: Torch",
+      "Report any damaged/missing kit on the record sheet before leaving."
+    ]
+  },
+  "decisionGuide": {
+    "title": "Next test must split the chain",
+    "intro": "Choose tests by information gained per risk/cost: observe, measure loaded, prove dead, then repair.",
+    "rows": [
+      {
+        "condition": "Pump silent",
+        "decision": "Loaded voltage at pump splits upstream vs pump",
+        "evidence": "Volts/current record"
+      },
+      {
+        "condition": "Pump runs weak",
+        "decision": "Timed flow + loaded electrics split hydraulic vs electrical",
+        "evidence": "Flow and reading pair"
+      },
+      {
+        "condition": "Float suspected",
+        "decision": "Dead continuity proof, never live bypass",
+        "evidence": "Contact record"
+      },
+      {
+        "condition": "Protection operated",
+        "decision": "Dead fault-find; manual rating only",
+        "evidence": "Protection state log"
+      },
+      {
+        "condition": "Internal fault indicated",
+        "decision": "Escalate with log; do not open enclosure",
+        "evidence": "Manual fault indication"
+      },
+      {
+        "condition": "Fix applied",
+        "decision": "Repeat failed test same conditions",
+        "evidence": "Before/after evidence"
+      }
+    ],
+    "workedExample": [
+      "Practice symptom: pump runs, flow timed 120 L/h vs required 300 L/h.",
+      "Shortfall = (300-120)/300 = 60%.",
+      "Loaded volts/current normal, so hydraulic links lead.",
+      "Air trap found, route corrected, flow re-timed at same marks."
+    ],
+    "yourTurn": {
+      "question": "Practice: required 300 L/h, timed 150 L/h. Shortfall percent?",
+      "answer": "(300-150)/300 = 50% shortfall."
+    }
+  },
+  "faultScenarios": [
+    {
+      "id": "f1",
+      "title": "No water, pump silent",
+      "symptom": "Tank empty, pump does not run when float calls.",
+      "safetyFirst": "Isolate before wiring checks; never bypass float/protection.",
+      "testOrder": [
+        "Observe float/fault indications",
+        "Measure controller input power",
+        "Dead-prove float/control",
+        "Measure loaded voltage at pump"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "No input power",
+          "evidence": "Input volts absent/low"
+        },
+        {
+          "cause": "Float holding off",
+          "evidence": "Dead contact never calls"
+        },
+        {
+          "cause": "Controller output absent",
+          "evidence": "Input good, float calls, output zero"
+        }
+      ],
+      "fix": "Fix condemned link within scope or escalate controller/pump internal fault.",
+      "proveFixed": "Pump runs, stop/restart proved, flow timed.",
+      "escalateIf": "Escalate internal faults, source failure, or any heat/smell."
+    },
+    {
+      "id": "f2",
+      "title": "Pump runs, flow weak",
+      "symptom": "Water trickles; tank fills too slowly.",
+      "safetyFirst": "Shut down if pump runs dry/stalls against manual.",
+      "testOrder": [
+        "Time flow at stated level",
+        "Measure loaded volts/current",
+        "Re-check lift/tank marks",
+        "Inspect air traps/blockages/joints"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Head higher than sized",
+          "evidence": "Lift/marks differ from Job 10 sheet"
+        },
+        {
+          "cause": "Air/blockage",
+          "evidence": "Surging or visible restriction"
+        },
+        {
+          "cause": "Electrical starvation",
+          "evidence": "Loaded volts collapse, current abnormal"
+        }
+      ],
+      "fix": "Correct head/pipe/air/electrical cause; one change at a time.",
+      "proveFixed": "Re-timed flow near duty at same marks.",
+      "escalateIf": "Escalate source drawdown/yield or worn-pump internal diagnosis."
+    },
+    {
+      "id": "f3",
+      "title": "Intermittent running/chatter",
+      "symptom": "Pump starts/stops unpredictably or rapidly.",
+      "safetyFirst": "Shut down chatter to protect kit; isolate for dead checks.",
+      "testOrder": [
+        "Observe level/float movement",
+        "Dead-prove float contact stability",
+        "Check terminations dead",
+        "Check controller settings/manual delays"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Float bobbing/no hysteresis",
+          "evidence": "Chatter at one level mark"
+        },
+        {
+          "cause": "Loose termination",
+          "evidence": "Intermittent continuity dead"
+        },
+        {
+          "cause": "Weak supply collapse",
+          "evidence": "Loaded volts fall on start"
+        }
+      ],
+      "fix": "Restore hysteresis, remake terminations, correct supply cause supervised.",
+      "proveFixed": "Single start/stop per level cycle.",
+      "escalateIf": "Escalate controller internal/setting uncertainty."
+    },
+    {
+      "id": "f4",
+      "title": "Fault returns after apparent fix",
+      "symptom": "Flow restored briefly, then no-water/low-flow symptom repeats.",
+      "safetyFirst": "Shut down if dry/stall/heat; reopen fault log, do not swap parts.",
+      "testOrder": [
+        "Compare before/after readings same conditions",
+        "Check intermittent connection/float movement dead",
+        "Review source level/drawdown trend",
+        "Inspect pipe/air/blockage recurrence"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Intermittent termination",
+          "evidence": "Continuity varies dead"
+        },
+        {
+          "cause": "Source drawdown",
+          "evidence": "Flow decays with pumping time"
+        },
+        {
+          "cause": "Float/control intermittence",
+          "evidence": "Contact state flickers dead"
+        }
+      ],
+      "fix": "Locate intermittent link by logged trend; fix/escalate with evidence.",
+      "proveFixed": "Sustained flow over agreed test period at same marks.",
+      "escalateIf": "Escalate source/internal intermittent faults."
+    },
+    {
+      "id": "f5",
+      "title": "Possible dry run: pump runs but delivers air, then nothing",
+      "symptom": "Flow fades or surges, air appears, and pump sound or vibration changes.",
+      "safetyFirst": "Stop the pump and keep it stopped. Do not bypass float or protection.",
+      "testOrder": [
+        "Record timing, tank level, flow pattern and indications",
+        "Do dead checks on float and visible wiring under supervision",
+        "Inspect visible pipe, valves and joints for leaks or blockage",
+        "Escalate source level, intake and prime checks to a practitioner"
+      ],
+      "likelyCauses": [
+        {
+          "cause": "Source drawn down during pumping",
+          "evidence": "Flow worsens through a run and improves after rest"
+        },
+        {
+          "cause": "Suction leak or lost prime",
+          "evidence": "Air and surging with source level still unproved"
+        },
+        {
+          "cause": "Blocked intake, pipe or valve",
+          "evidence": "Weak flow from the start, with supply readings healthy"
+        }
+      ],
+      "fix": "Fix only the proved link under supervision. Unknown source condition stays escalated.",
+      "proveFixed": "Repeat timed flow at the same marks, with steady flow and normal indications.",
+      "escalateIf": "Escalate for heat, smell, sparking, repeated trips or unknown source level."
+    }
+  ],
+  "outcomeSummary": [
+    "Half-split source-to-tank chain in safe order",
+    "Distinguish electrical no-run from hydraulic low-flow",
+    "Use loaded readings and timed flow as evidence",
+    "Escalate internal/source faults honestly"
+  ],
+  "guideRequirements": {
+    "sizing": false,
+    "matching": false
+  },
+  "canDoAfter": [
+    "Write a test order before touching kit",
+    "Prove which link failed",
+    "Refuse parts-swapping without evidence",
+    "Prove fix by re-timed flow"
+  ],
+  "tools": [
+    {
+      "name": "Multimeter",
+      "purpose": "Loaded voltage and dead continuity/polarity",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Multimeter is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "DC clamp meter if available",
+      "purpose": "Running current without breaking circuit",
+      "alternatives": [
+        "Record current unmeasured if absent"
+      ],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if DC clamp meter if available is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Bucket and stopwatch",
+      "purpose": "Timed flow before/after fix",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Bucket and stopwatch is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Torch",
+      "purpose": "Inspect joints, float, labels from safe ground",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Torch is missing or damaged; do not improvise a substitute that changes safety or readings."
+    },
+    {
+      "name": "Fault log notebook",
+      "purpose": "Symptom, test, reading, conclusion per step",
+      "alternatives": [],
+      "ifMissing": "Do the no-kit/paper version or stop the hands-on part if Fault log notebook is missing or damaged; do not improvise a substitute that changes safety or readings."
+    }
+  ],
+  "materials": [
+    {
+      "name": "Practice rig with planted faults",
+      "specification": "Supervisor-set faults, labelled after diagnosis",
+      "alternatives": [],
+      "notes": "Paper fault trees if no rig",
+      "ifMissing": "Stop the hands-on part if Practice rig with planted faults is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    },
+    {
+      "name": "Manuals for controller/pump",
+      "specification": "Fault indications and limits",
+      "alternatives": [],
+      "notes": "No manual means escalate internal faults",
+      "ifMissing": "Stop the hands-on part if Manuals for controller/pump is missing, damaged or unlabelled; complete the paper/no-kit version and record the gap."
+    }
+  ],
+  "safety": {
+    "gate": [
+      "Theory gate passed: six-link chain and half-split explained",
+      "Shutdown/isolation method agreed",
+      "Manuals and Job 10-13 records available",
+      "No bypassing protection/float to 'test'"
+    ],
+    "stopRules": [
+      "Stop for heat, smell, sparking, water on electrics",
+      "Stop before opening any enclosure",
+      "Stop if source/borehole access would be needed",
+      "Stop if readings contradict manual safety limits",
+      "Stop testing by running if dry running is suspected from flow, air or sound",
+      "Stop if each restart makes indications, heat or noise worse"
+    ],
+    "ppe": [
+      "Eye protection",
+      "Closed shoes; dry hands for electrical tests"
+    ]
+  },
+  "steps": [
+    {
+      "id": "s1",
+      "title": "Record symptom exactly",
+      "action": "Customer words plus observed: silent/running, flow, tank level, fault lights.",
+      "detail": "Photograph/sketch indications; paper log counts.",
+      "expected": "Symptom record with conditions.",
+      "ifNot": "Vague symptom is clarified before tests.",
+      "hazard": false
+    },
+    {
+      "id": "s2",
+      "title": "Map the six-link chain",
+      "action": "Draw source-power-controller-pump-pipe-tank; mark known-good evidence.",
+      "detail": "No-kit paper map first.",
+      "expected": "Chain map with suspects listed.",
+      "ifNot": "Missing records are noted as unknowns.",
+      "hazard": false
+    },
+    {
+      "id": "s3",
+      "title": "Safety and isolation check",
+      "action": "Confirm shutdown, dry electrics, no bypasses, manuals present.",
+      "detail": "Heat/smell/sparking stops diagnosis.",
+      "expected": "Safe rig or stopped job.",
+      "ifNot": "Unsafe condition escalates immediately.",
+      "hazard": true,
+      "stopRule": "Stop for heat, smell, sparking or water on electrics; isolate and escalate."
+    },
+    {
+      "id": "s4",
+      "title": "Split electrical vs hydraulic",
+      "action": "Observe: pump commanded? running? water moving? float calling?",
+      "detail": "One observation cuts chain in half.",
+      "expected": "Fault class recorded: no-run or low-flow.",
+      "ifNot": "Contradiction means re-observe, do not guess.",
+      "hazard": false,
+      "checkpointId": "c1"
+    },
+    {
+      "id": "s5",
+      "title": "Measure supply at controller input",
+      "action": "Loaded/source voltage at input while run is commanded.",
+      "detail": "Compare with label/manual range.",
+      "expected": "Input power proved or condemned.",
+      "ifNot": "Absent input moves tests upstream to source/panels/battery.",
+      "hazard": true,
+      "stopRule": "Stop live probing if terminals are wet, damaged or unidentified."
+    },
+    {
+      "id": "s6",
+      "title": "Prove float/control inputs dead",
+      "action": "Isolate; continuity-test float rise/fall; check settings vs manual.",
+      "detail": "Never bypass float live.",
+      "expected": "Control link proved or condemned.",
+      "ifNot": "Unclear manual setting escalates.",
+      "hazard": false,
+      "checkpointId": "c4"
+    },
+    {
+      "id": "s7",
+      "title": "Measure loaded voltage/current at pump",
+      "action": "Volts at pump while commanded; clamp current if available.",
+      "detail": "Compare with label and Job 12 records.",
+      "expected": "Pump electrical feed proved or condemned.",
+      "ifNot": "Over-current/heat: shut down immediately.",
+      "hazard": true,
+      "checkpointId": "c2",
+      "stopRule": "Stop immediately for over-current, heat, smell or stalled pump."
+    },
+    {
+      "id": "s8",
+      "title": "Time flow and re-check head",
+      "action": "Bucket timing at stated tank level; re-measure lift/marks.",
+      "detail": "Compare with duty flow from Job 11.",
+      "expected": "Flow shortfall quantified.",
+      "ifNot": "Unmarked bucket/volume stops flow claim.",
+      "hazard": false,
+      "checkpointId": "c3"
+    },
+    {
+      "id": "s9",
+      "title": "Inspect pipe/tank path",
+      "action": "Joints, air traps, blockages, inlet, overflow, float freedom from safe ground.",
+      "detail": "No climbing, no tank entry.",
+      "expected": "Hydraulic link proved or condemned.",
+      "ifNot": "Access needing climbing/entry escalates.",
+      "hazard": true,
+      "stopRule": "Stop if inspection requires climbing or entering tank/source."
+    },
+    {
+      "id": "s10",
+      "title": "Decide fix or escalate from evidence",
+      "action": "Name failed link, evidence, fix within scope or escalation reason.",
+      "detail": "No parts swap without condemned link.",
+      "expected": "Decision recorded before repair.",
+      "ifNot": "Internal/source fault escalates with log.",
+      "hazard": false
+    },
+    {
+      "id": "s11",
+      "title": "Fix within scope and prove",
+      "action": "Correct wiring/pipe/float/setting fault under supervision; repeat failed tests same conditions.",
+      "detail": "One change at a time.",
+      "expected": "Flow/readings restored and recorded.",
+      "ifNot": "Fix not proved means fault remains open.",
+      "hazard": false
+    },
+    {
+      "id": "s12",
+      "title": "Hand over fault log",
+      "action": "Explain cause, evidence, fix, limits and watch items.",
+      "detail": "Customer repeats what to report if symptom returns.",
+      "expected": "Log handed over; rig safe.",
+      "ifNot": "Correct any 'new pump guaranteed' misunderstanding.",
+      "hazard": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "c1",
+      "title": "Fault class split",
+      "howToMeasure": "Observe commanded/running/flow/float states.",
+      "expected": "No-run vs low-flow class recorded with evidence.",
+      "branches": [
+        {
+          "ifYouRead": "Pump silent, float calling",
+          "likelyCause": "Power/controller/pump electrical",
+          "checkNext": "Loaded voltage tests",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Pump runs, weak flow",
+          "likelyCause": "Hydraulic/head/source",
+          "checkNext": "Timed flow/head checks",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Indications contradict observation",
+          "likelyCause": "Fault light/setting misread",
+          "checkNext": "Manual fault table",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "States observed, not assumed",
+        "Class recorded",
+        "Next test splits chain"
+      ],
+      "commonFailures": [
+        "Replacing parts first",
+        "Bypassing float"
+      ],
+      "remediation": "Practise, then retry: Paper fault-tree drill, then rig symptom.",
+      "evidenceRecord": "Symptom/class record"
+    },
+    {
+      "id": "c2",
+      "title": "Loaded pump voltage/current",
+      "howToMeasure": "Volts at pump commanded; current vs label.",
+      "expected": "Feed proved/condemned numerically.",
+      "branches": [
+        {
+          "ifYouRead": "Correct volts, zero current",
+          "likelyCause": "Open pump/internal fault",
+          "checkNext": "Escalate; do not open",
+          "stop": true
+        },
+        {
+          "ifYouRead": "Volts collapse under load",
+          "likelyCause": "High-resistance path/weak source",
+          "checkNext": "Split path dead/loaded safely",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Current above label",
+          "likelyCause": "Stall/overload/wrong voltage",
+          "checkNext": "Shut down immediately",
+          "stop": true
+        }
+      ],
+      "passCriteria": [
+        "Loaded, not off-load, volts",
+        "Label limit stated",
+        "Current measured or honestly unmeasured"
+      ],
+      "commonFailures": [
+        "Off-load proof only",
+        "Holding stalled pump powered"
+      ],
+      "remediation": "Practise, then retry: Repeat on planted high-resistance fault.",
+      "evidenceRecord": "Loaded reading pair"
+    },
+    {
+      "id": "c3",
+      "title": "Timed flow shortfall",
+      "howToMeasure": "Volume/time at stated tank level vs duty flow.",
+      "expected": "Shortfall percent quantified.",
+      "branches": [
+        {
+          "ifYouRead": "Flow near duty",
+          "likelyCause": "Hydraulics healthy; look at timing/storage",
+          "checkNext": "Re-check need/window",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Flow far below duty",
+          "likelyCause": "Head/air/blockage/source/pump wear",
+          "checkNext": "Hydraulic test order",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Flow surging",
+          "likelyCause": "Air/priming",
+          "checkNext": "Route/suction inspection",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Same marks as duty comparison",
+        "Conversion shown",
+        "Tank level recorded"
+      ],
+      "commonFailures": [
+        "Sound as flow proof",
+        "Unmarked bucket"
+      ],
+      "remediation": "Practise, then retry: Re-time after one correction.",
+      "evidenceRecord": "Before/after flow record"
+    },
+    {
+      "id": "c4",
+      "title": "Control input proof",
+      "howToMeasure": "Dead float continuity rise/fall; settings vs manual.",
+      "expected": "Control link proved/condemned without bypass.",
+      "branches": [
+        {
+          "ifYouRead": "Contact never changes",
+          "likelyCause": "Float faulty/stuck",
+          "checkNext": "Replace under supervision",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Contact opposite manual",
+          "likelyCause": "Wrong type/configuration",
+          "checkNext": "Supervisor/manual decision",
+          "stop": false
+        },
+        {
+          "ifYouRead": "Settings differ from manual",
+          "likelyCause": "Configuration fault",
+          "checkNext": "Restore manual setting supervised",
+          "stop": false
+        }
+      ],
+      "passCriteria": [
+        "Dead proof recorded",
+        "Manual page noted",
+        "No bypass used"
+      ],
+      "commonFailures": [
+        "Live bypass test",
+        "Guessing settings"
+      ],
+      "remediation": "Practise, then retry: Dead-prove a second float type.",
+      "evidenceRecord": "Control proof record"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "mistake": "Swapping pump first",
+      "whyItMatters": "Most expensive guess, often innocent",
+      "doInstead": "Half-split with readings"
+    },
+    {
+      "mistake": "Bypassing float/protection",
+      "whyItMatters": "Removes overflow/fault protection",
+      "doInstead": "Dead-prove control inputs"
+    },
+    {
+      "mistake": "Off-load voltage proof",
+      "whyItMatters": "Path losses hide until load",
+      "doInstead": "Measure loaded at pump"
+    },
+    {
+      "mistake": "Sound equals fixed",
+      "whyItMatters": "Delivery unproved",
+      "doInstead": "Re-time flow same conditions"
+    },
+    {
+      "mistake": "Opening enclosures",
+      "whyItMatters": "Internal faults need specialist/manual route",
+      "doInstead": "Escalate with fault log"
+    },
+    {
+      "mistake": "Using repeated starts as a test",
+      "whyItMatters": "Each start can add damage when the source is dry.",
+      "doInstead": "Stop once, record signs, then test dead or escalate."
+    }
+  ],
+  "theoryPhase": {
+    "title": "Understand first: one chain, six links, half-split tests",
+    "intro": "No-water can be electrical, hydraulic or control. Test the middle of the chain first and let each reading cut the suspect list in half.",
+    "sections": [
+      {
+        "id": "t1",
+        "title": "The chain: source, power, controller, pump, pipe, tank",
+        "concept": "Water needs every link: source water present, electrical power available, controller permitting run, pump turning, pipe open, tank able to accept. One failed link gives the same customer symptom: no water.",
+        "example": "Practice symptom 'pump silent, tank empty' could be power, controller, float or pump; first tests split electrical from hydraulic.",
+        "misconception": "Wrong idea: no water means pump failed. Pump is one of six links.",
+        "paysOffAt": "Pays off at step s2 chain map and every fault scenario.",
+        "checkQuestions": [
+          {
+            "question": "Pump runs, no flow at tank. Which links move up?",
+            "answer": "Source, pump hydraulics, pipe, tank inlet.",
+            "explanation": "Electrical run is proved; water path is suspect."
+          },
+          {
+            "question": "Pump silent. First split?",
+            "answer": "Power/controller/float vs pump.",
+            "explanation": "Loaded voltage at pump splits the chain."
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Half-split beats random testing",
+        "concept": "Test a midpoint: voltage at pump while commanded to run. Present and correct points downstream/pump; absent points upstream power/controller/float. Each test should eliminate about half the suspects.",
+        "example": "Practice readings: supply present at controller input, zero at pump output, float calling for water — controller/input link is isolated without swapping parts.",
+        "misconception": "Wrong idea: start by replacing the most expensive part. Evidence first, parts last.",
+        "paysOffAt": "Pays off at steps s4-s7 test order.",
+        "checkQuestions": [
+          {
+            "question": "Why test midpoint first?",
+            "answer": "One reading eliminates half the chain.",
+            "explanation": "Random tests waste time and money."
+          },
+          {
+            "question": "Reading contradicts symptom story. Trust what?",
+            "answer": "The meter, after proving meter/leads.",
+            "explanation": "Stories guide; measurements decide."
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Loaded readings tell the truth",
+        "concept": "Voltage off-load can look healthy through a corroded/loose connection and collapse under pump current. Measure at the pump while it tries to run; compare current with label.",
+        "example": "Practice pair: 24 V labelled supply off-load, 17 V at pump under load — drop is in cable/terminations/controller path, to be split further dead.",
+        "misconception": "Wrong idea: battery/panel voltage present means pump is fed. Path losses hide off-load.",
+        "paysOffAt": "Pays off at checkpoint c2 loaded voltage/current.",
+        "checkQuestions": [
+          {
+            "question": "Off-load volts good, loaded volts collapse. Suspect?",
+            "answer": "High-resistance path or weak source.",
+            "explanation": "Split path with further loaded/dead tests safely."
+          },
+          {
+            "question": "Current zero with correct loaded voltage?",
+            "answer": "Open pump circuit/internal fault; escalate, do not open.",
+            "explanation": "Voltage present, no current means open path."
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Low flow is a head/flow problem until proved otherwise",
+        "concept": "Weak flow with normal electrics points to head rise, friction, air, blockage, worn pump or source drawdown. Timed flow plus tank level and lift re-measurement quantify it.",
+        "example": "Practice: timed flow 120 L/h vs required 300 L/h at same marks. That is a 60% shortfall to explain, not a feeling.",
+        "misconception": "Wrong idea: weak flow means add more panels. Electrical input may already be normal.",
+        "paysOffAt": "Pays off at checkpoint c3 timed flow and scenario 2.",
+        "checkQuestions": [
+          {
+            "question": "Current normal, flow half duty. Next checks?",
+            "answer": "Head, air, blockage, source level.",
+            "explanation": "Hydraulic links before electrical changes."
+          },
+          {
+            "question": "Why record tank level with flow?",
+            "answer": "Head changes with level.",
+            "explanation": "Flow comparisons need same conditions."
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Control faults imitate pump faults",
+        "concept": "Float stuck, wrong contact, controller setting or protection state can hold a healthy pump off. Prove control inputs dead and settings against manual before condemning pump.",
+        "example": "Practice: float dead proof shows contact never changes; pump and power later prove healthy.",
+        "misconception": "Wrong idea: bypass float to see if pump runs. Bypass removes overflow protection.",
+        "paysOffAt": "Pays off at step s6 control proof and scenario 3.",
+        "checkQuestions": [
+          {
+            "question": "Safe float test?",
+            "answer": "Dead continuity while moving float, per manual.",
+            "explanation": "Never bypass live as a shortcut."
+          },
+          {
+            "question": "Protection operated. Meaning?",
+            "answer": "Fault message, not inconvenience.",
+            "explanation": "Find cause dead; manual rating only."
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Prove the fix under same conditions",
+        "concept": "A fix is proved by repeating the failed measurement: same tank marks, timed flow, loaded voltage/current. 'It runs' is not proof of duty flow.",
+        "example": "Practice proof: flow re-timed 310 L/h at same marks vs 120 L/h before fix. That clears the 300 L/h required flow, with loaded volts recorded.",
+        "misconception": "Wrong idea: noise equals water delivered. Only timed flow proves delivery.",
+        "paysOffAt": "Pays off at step s11 prove-fixed.",
+        "checkQuestions": [
+          {
+            "question": "Pump sounds normal after fix. Proof complete?",
+            "answer": "No; re-time flow at same marks.",
+            "explanation": "Sound is not delivery. Show the working on the record sheet so the assessor can audit the reasoning."
+          },
+          {
+            "question": "Why same conditions?",
+            "answer": "Head/level affect flow.",
+            "explanation": "Changed conditions hide incomplete fixes."
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Dry running hides inside no-water faults",
+        "concept": "No water can mean no power, a control holding off, a blocked pipe or an empty source. Running tests are unsafe when dry running is suspected. Fading flow, air, surging and changed sound are stop signs. Current direction alone proves little. Pump type changes it. Dead checks and records come before another start.",
+        "example": "Practice fault: loaded voltage is present, flow pulses with air, then stops. That pattern does not condemn the motor. It tells you to stop and split source from suction.",
+        "misconception": "Wrong idea: if the pump hums, it is safe to keep trying. Sound without flow can be a damage sign.",
+        "paysOffAt": "Pays off at fault f5 and the half-split checkpoint, before parts are swapped.",
+        "checkQuestions": [
+          {
+            "question": "Pump runs, flow pulses with air, then stops. Next move?",
+            "answer": "Stop, record signs, then split source from suction.",
+            "explanation": "Repeated starts are not a safe test when dry running is possible."
+          },
+          {
+            "question": "Loaded voltage is healthy. Is the pump condemned?",
+            "answer": "No. Water-side and control links still need proof.",
+            "explanation": "Healthy supply clears one link only. Flow evidence decides the next split."
+          }
+        ]
+      }
+    ],
+    "readyGate": [
+      "Name six chain links in order",
+      "Choose a first test that splits the chain",
+      "Separate no-run faults from low-flow faults",
+      "State escalation limits without prompting"
+    ]
+  },
+  "practiceVariation": {
+    "title": "Three planted faults",
+    "task": "Diagnose one electrical, one control, one hydraulic planted fault in random order.",
+    "successLooksLike": "Each fault log names link/evidence before any fix is attempted."
+  },
+  "evidence": [
+    {
+      "id": "e1",
+      "capture": "Checkpoint evidence: Fault class split",
+      "why": "States observed, not assumed; Class recorded; Next test splits chain",
+      "artefact": "Symptom/class record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e2",
+      "capture": "Checkpoint evidence: Loaded pump voltage/current",
+      "why": "Loaded, not off-load, volts; Label limit stated; Current measured or honestly unmeasured",
+      "artefact": "Loaded reading pair",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e3",
+      "capture": "Checkpoint evidence: Timed flow shortfall",
+      "why": "Same marks as duty comparison; Conversion shown; Tank level recorded",
+      "artefact": "Before/after flow record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    },
+    {
+      "id": "e4",
+      "capture": "Checkpoint evidence: Control input proof",
+      "why": "Dead proof recorded; Manual page noted; No bypass used",
+      "artefact": "Control proof record",
+      "withoutCamera": "Copy the same readings/decision onto the paper record sheet; paper evidence counts in full."
+    }
+  ],
+  "signOff": {
+    "level": "supervised",
+    "statement": "Target level: supervised. Learner completes 'Fault-find no water and low flow' under supervision, theory gate first, evidence recorded. Honest claim: ready for supervised practice only. Limit: Diagnosis on a rig does not authorise unsupervised customer repairs.",
+    "assessorChecks": [
+      "Explains theory ready-gate without prompting",
+      "States scope limits and honest claim before starting",
+      "Checkpoint proved: Fault class split",
+      "Checkpoint proved: Loaded pump voltage/current",
+      "Checkpoint proved: Timed flow shortfall",
+      "Checkpoint proved: Control input proof",
+      "Fault scenario diagnosed by evidence, safest tests first",
+      "Record sheet complete; handover teach-back passed"
+    ]
+  },
+  "review": {
+    "status": "needs-practitioner-review",
+    "note": "Draft for practitioner review before learner use. No invented Zimbabwe regulations, prices, brands, places as facts or solar-resource data. Practice numbers are labelled assumptions. Replace them with label, manual and site evidence. Shona glossary wording is [translation review], not yet validated.",
+    "confirmItems": [
+      "Planted faults are safe and reversible",
+      "Half-split order suits common controller/pump manuals",
+      "Escalation wording prevents enclosure opening",
+      "Flow-shortfall tolerance is assessable",
+      "Dry-run fault signs and stop order checked with a pumping practitioner",
+      "Shona glossary terms validated with Shona-speaking learners [translation review]"
+    ]
+  },
+  "glossary": [
+    {
+      "term": "Half-split",
+      "plainMeaning": "Midpoint test eliminating half the suspects",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Chain link",
+      "plainMeaning": "One necessary stage source-to-tank",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Loaded voltage",
+      "plainMeaning": "Voltage while pump tries to run",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Duty flow",
+      "plainMeaning": "Curve flow at TDH",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Shortfall",
+      "plainMeaning": "Percent below expected flow",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Chatter",
+      "plainMeaning": "Rapid repeated start/stop",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Escalate",
+      "plainMeaning": "Hand to practitioner/specialist with evidence",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Fault log",
+      "plainMeaning": "Symptom-test-reading-conclusion record",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Control input",
+      "plainMeaning": "Float/setting signal permitting run",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Prove fixed",
+      "plainMeaning": "Repeat failed measurement after repair",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Intermittent fault",
+      "plainMeaning": "Fault appearing/disappearing with time, movement or level",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Trend log",
+      "plainMeaning": "Readings over time showing drift or recurrence",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    },
+    {
+      "term": "Dry-run sign",
+      "plainMeaning": "Flow, air, sound, heat or indication change suggesting too little source water.",
+      "localLanguageNote": "[translation review] Shona wording is not validated yet. Do not guess it. Add it only after review with Shona-speaking learners."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "kind": "pump-system",
+      "title": "Split the chain, do not swap parts",
+      "caption": "Panel, controller, float, tank and pump in the well; pipe flow works against head. Manual terminals govern wiring.",
+      "altText": "Solar pumping system: panel to controller, float switch and tank, pump in well lifting water through pipe against head."
+    }
+  ],
+  "offlineNotes": [
+    "Download or print this pack, diagrams and record sheet before the session; no signal is assumed.",
+    "Paper fault trees from recorded readings work offline; rig diagnosis needs supervision.",
+    "Paper records count as evidence without a camera, signal or phone power."
+  ]
+}

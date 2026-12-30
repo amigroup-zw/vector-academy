@@ -1,4 +1,4 @@
-﻿import "./styles/vector.css";
+import "./styles/vector.css";
 import "./styles/theme.css";
 import "./styles/premium.css";
 // Version 2 visual language: warm ivory, deep navy, strong blue and lime.
@@ -10,25 +10,30 @@ import "katex/dist/katex.min.css";
 // diagrams. Loaded after the base layers so it is authoritative for technical
 // figures, and before the mobile layer so phone rules remain authoritative.
 import "./styles/engineering.css";
-// Cisco-inspired academy shell: navy navigation rail, warm paper canvas and
-// hard-offset technical panels. Loaded after the engineering layer and before
-// the mobile layer so phone rules remain authoritative.
+// Cisco-style shell layer from main.
 import "./styles/cisco-ui.css";
 // The mobile layer is imported last on purpose: it is the only stylesheet
 // allowed to override the desktop shell on a phone.
 import "./styles/mobile.css";
-// The motion layer is imported last of all: it is the single authority on
-// how the interface moves.
+// Lenis smooth-scroll layer from main.
 import "lenis/dist/lenis.css";
+// The motion layer is the single authority on how the interface moves.
 import "./styles/motion.css";
+// Ambient 3D layer from main.
 import "./styles/ambient3d.css";
 import { initUiMotion } from "./ui/uiMotion";
 import { initAmbient3d } from "./ui/ambient3d";
+// Field design system: loaded last, authoritative for tokens, buttons,
+// cards, navigation and the job workflow. See docs/DESIGN_SYSTEM.md.
+import "./styles/field.css";
+import "./styles/simulator.css";
+import { renderSimulator } from "./views/simulator";
 import { renderLampLab } from "./views/labLamp";
 import { renderPvLab } from "./views/labPv";
 import { renderPvDesignLab } from "./views/labPvDesign";
 import { renderElectronicsLab } from "./views/labElectronics";
 import { renderLabDocs } from "./views/labDocs";
+import { groupByPathway, groupEntriesByPathway, jobPathwaySummary, pathwayClaim, pathwayHref, pathwayRangeLabel, prototypeWarning, renderJobPack, renderJobs, KIT_LABELS, SIGN_OFF_SHORT_LABELS } from "./views/jobs";
 import scenarioJson from "../content/scenarios/lamp-12v-open-fuse.json";
 import { CourseSchema } from "../schemas/course";
 import type { Course } from "../schemas/course";
@@ -37,6 +42,8 @@ import { listAttempts, getAttempt, initStorage, getProgress, setProgress, getNot
 import { installCoursePackage, removeCoursePackage, getCoursePackage, verifyCoursePackage } from "./packageStore";
 import { icon, icons, type IconName } from "./ui/icons";
 import { isTabRoute, matchesRoute, navItemById, renderBottomNav, renderMoreSheet, renderSidebarNav } from "./ui/navigation";
+import { isPilotRoute, PILOT_HOME_ROUTE } from "./data/pilotScope";
+import { jobPacks } from "./data/jobPacks";
 import { moveNavIndicator, observeNavIndicator, runExit } from "./ui/motion";
 import { badge, emptyState, progressBar, progressText, alert, formatDate, formatDateTime } from "./ui/components";
 import { engineeringCompetencies, labs, virtualLabs, pathways, subjectRegister } from "./data/program";
@@ -131,6 +138,12 @@ function courseForModule(moduleId: string): Course | null {
   }
   return null;
 }
+function isComputerScienceCourse(course: Course | null | undefined): boolean {
+  return Boolean(course?.vector.strand.startsWith("Computer Science"));
+}
+function computerScienceCourses(): Course[] {
+  return courses.filter((course) => isComputerScienceCourse(course));
+}
 function labHref(labId: string | undefined): string | null {
   if (!labId) return null;
   return resolveLabHref(labId);
@@ -221,6 +234,9 @@ function setTopbar(path: string, query: string): void {
     : path === "#/practice" ? "Practice Studio"
     : path === "#/leaderboard" ? "Leaderboard"
     : path === "#/question" ? "Practice Question"
+    : path === "#/jobs" ? "Jobs"
+     : path === "#/simulator" ? "No-kit Simulator"
+    : path === "#/job" ? "Job Pack"
     : path === "#/home" ? "Learner Home"
     : path === "#/learning" ? "My Learning"
     : path === "#/library" ? "Course Library"
@@ -240,6 +256,9 @@ function setTopbar(path: string, query: string): void {
     : path === "#/practice" ? "Learner Workspace / Practice Studio"
     : path === "#/leaderboard" ? "Learner Workspace / Leaderboard"
     : path === "#/question" ? "Learner Workspace / Practice Question"
+    : path === "#/jobs" ? "Learner Workspace / Jobs"
+     : path === "#/simulator" ? "Jobs / No-kit Simulator"
+    : path === "#/job" ? "Jobs / Job Pack"
     : path === "#/home" ? "Learner Workspace / Home"
     : path === "#/learning" ? "Learner Workspace / My Learning"
     : path === "#/library" ? "Learner Workspace / Course Library"
@@ -325,12 +344,12 @@ function renderNotifications(): void {
   const node = document.getElementById("notificationList");
   if (!node) return;
   const items: string[] = [];
-  const next = allLessons().find((l) => !isLessonComplete(l.id));
-  if (next) items.push(`<button class="menu-item" type="button" data-route="#/lesson?id=${next.id}"><span data-nav-icon="activity"></span><span class="grow">${next.title}</span><span class="badge">Next</span></button>`);
-  if (progress.completedLabs.length) items.push(`<div class="menu-item" style="cursor:default"><span data-nav-icon="check"></span><span class="grow">Practical evidence recorded for ${progress.completedLabs.join(", ")}</span></div>`);
-  if (courseCompleted()) items.push(`<div class="menu-item" style="cursor:default"><span data-nav-icon="check"></span><span class="grow">Course content completed</span></div>`);
+  // Pilot scope: notifications point at the next job only — no legacy
+  // lessons, labs or courses.
+  const { next } = jobPathwaySummary();
+  if (next) items.push(`<button class="menu-item" type="button" data-route="#/job?id=${encodeURIComponent(next.pack.id)}"><span data-nav-icon="activity"></span><span class="grow">Job ${next.pack.sequence} — ${next.pack.title}</span><span class="badge">Next</span></button>`);
   items.push(`<div class="menu-item" style="cursor:default"><span data-nav-icon="offline"></span><span class="grow">Offline learning shell available</span></div>`);
-  node.innerHTML = items.length ? items.join("") : `<div class="menu-item" style="cursor:default"><span data-nav-icon="info"></span><span class="grow">No new notifications</span></div>`;
+  node.innerHTML = items.join("");
 }
 
 function isCommandPaletteOpen(): boolean {
@@ -410,9 +429,33 @@ function renderSearchResults(query: string): void {
   const input = document.getElementById("searchInput") as HTMLInputElement;
   const results = document.getElementById("searchResults")!;
   const q = input.value.trim().toLowerCase();
-  const all: Array<{ id: string; title: string; type: string; route: string; group: string }> = allLessons().map((l) => ({ id: l.id, title: l.title, type: l.type, route: `#/lesson?id=${l.id}`, group: "Lessons" }));
-  all.push({ id: labs[0]?.id ?? "lamp", title: labs[0]?.title ?? "Practical lab", type: "lab", route: "#/lab?id=lamp-12v-open-fuse", group: "Practice" });
-  for (const c of courses) all.push({ id: c.id, title: c.title, type: "course", route: `#/course?id=${c.id}`, group: "Course" });
+  // Pilot scope: search indexes every job course (packs grouped by
+  // their pathway name) plus the Computer Science strand. Legacy
+  // electrical courses, labs and projects never surface from the
+  // command palette. Course entries come first so every course is
+  // visible before the result list is truncated.
+  const courseGroups = groupByPathway(jobPacks);
+  const all: Array<{ id: string; title: string; type: string; route: string; group: string }> = [
+    { id: "no-kit-simulator", title: "No-kit simulator — try the job on a virtual rig", type: "simulator",
+      route: "#/simulator", group: courseGroups[0]?.pathway ?? "Job courses" },
+    ...courseGroups.map((group) => ({
+      id: `course-${group.pathway}`, title: group.pathway,
+      type: `course · ${pathwayRangeLabel(group)}`,
+      route: pathwayHref(group.pathway), group: "Job courses",
+    })),
+    ...jobPacks.map((pack) => ({
+      id: pack.id, title: pack.title, type: `Job ${pack.sequence}`,
+      route: `#/job?id=${encodeURIComponent(pack.id)}`, group: pack.pathway,
+    })),
+    ...computerScienceCourses().flatMap((course) => [
+      { id: course.id, title: course.title, type: "course",
+        route: `#/course?id=${encodeURIComponent(course.id)}`, group: "Computer Science" },
+      ...course.modules.flatMap((module) => module.lessons.map((lesson) => ({
+        id: lesson.id, title: lesson.title, type: "lesson",
+        route: `#/lesson?id=${encodeURIComponent(lesson.id)}`, group: course.title,
+      }))),
+    ]),
+  ];
   const filtered = q ? all.filter((x) => `${x.title} ${x.group} ${x.type}`.toLowerCase().includes(q)) : all;
   if (!filtered.length) {
     results.innerHTML = `<div class="empty"><strong>No results</strong><p>Try a broader term such as “fuse”, “safety” or “measurement”.</p></div>`;
@@ -588,12 +631,34 @@ function route(): void | Promise<void> {
   // of the view as well: on a phone the shell can be its own scroll box.
   resetScrollPosition(view);
   const hash = location.hash || "#/home";
+  const [path, query] = hash.split("?");
+  // Pilot scope guard: all job courses plus Explore and the Computer
+  // Science strand are reachable. Course, module and lesson routes render only
+  // for Computer Science courses; legacy electrical courses, labs,
+  // projects, assessments and staff routes redirect to the jobs pathway.
+  const routeId = new URLSearchParams(query || "").get("id") || "";
+  const csCourse =
+    path === "#/course" ? courseById(routeId)
+    : path === "#/module" ? courseForModule(routeId)
+    : path === "#/lesson" ? courseForLesson(routeId)
+    : undefined;
+  if ((path === "#/course" || path === "#/module" || path === "#/lesson") && !isComputerScienceCourse(csCourse)) {
+    if (location.hash !== PILOT_HOME_ROUTE) location.hash = PILOT_HOME_ROUTE;
+    return renderJobs(view);
+  }
+  if (!isPilotRoute(path)) {
+    if (location.hash !== PILOT_HOME_ROUTE) location.hash = PILOT_HOME_ROUTE;
+    return renderJobs(view);
+  }
   progress.lastRoute = hash; saveProgress(progress);
   const sheetProgress = document.getElementById("sheetProgress");
-  if (sheetProgress) sheetProgress.textContent = `${progress.completedLessons.length} / ${allLessons().length}`;
-  const [path, query] = hash.split("?");
+  if (sheetProgress) {
+    const summary = jobPathwaySummary();
+    sheetProgress.textContent = `${summary.completedJobs} / ${summary.entries.length}`;
+  }
   const params = new URLSearchParams(query || "");
   setActiveNav(path);
+  document.body.classList.toggle("route-simulator", path === "#/simulator");
   setTopbar(path, query);
   syncAudienceVisibility();
   view.classList.toggle("is-studio", path === "#/studio");
@@ -609,6 +674,9 @@ function route(): void | Promise<void> {
   if (path === "#/leaderboard") return renderLeaderboard();
   if (path === "#/question") return renderQuestion();
   if (path === "#/home") return renderHome();
+  if (path === "#/jobs") return renderJobs(view);
+  if (path === "#/job") return renderJobPack(view, params.get("id") || "");
+  if (path === "#/simulator") return renderSimulator(view, params.get("bench") || "");
   if (path === "#/learning") return renderLearning();
   if (path === "#/library") return renderLibrary();
   if (path === "#/paths") return renderPaths();
@@ -646,170 +714,116 @@ function el(html: string): void { view.innerHTML = html; }
 function badgeHtml(value: string, tone: "neutral" | "success" | "warning" | "error" | "info" = "neutral"): string { return badge(value, tone); }
 
 function renderHome(): void {
-  const lessons = allLessons();
-  const done = progress.completedLessons.length;
-  const next = lessons.find((l) => !isLessonComplete(l.id)) ?? lessons[0];
-  const nextCourse = next ? courseForLesson(next.id) : null;
-  const activeCourse = nextCourse ?? primaryCourse;
-  const activeLessons = activeCourse.modules.flatMap((m) => m.lessons);
-  const activeDone = activeLessons.filter((l) => isLessonComplete(l.id)).length;
-  const activePct = activeLessons.length ? Math.round((activeDone / activeLessons.length) * 100) : 0;
-  const module = activeCourse.modules.find((m) => next && m.lessons.some((l) => l.id === next.id)) ?? activeCourse.modules[0];
-  const nextHref = next?.type === "lab" && next.labId ? `#/lab?id=${next.labId}` : `#/lesson?id=${next?.id ?? ""}`;
-  const today = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-  const startedCourses = courses
-    .map((c) => {
-      const cls = c.modules.flatMap((m) => m.lessons);
-      const complete = cls.filter((l) => isLessonComplete(l.id)).length;
-      return { course: c, complete, total: cls.length, pct: cls.length ? Math.round((complete / cls.length) * 100) : 0 };
+  // Pilot home: every job course, grouped by pathway. Legacy reference
+  // courses are hidden until fixed (src/data/pilotScope.ts). The hero
+  // follows the learner's next job; course cards below show the whole
+  // catalogue without listing every job on Home.
+  const { entries, next, completedJobs } = jobPathwaySummary();
+  const groups = groupEntriesByPathway(entries);
+  const pathwayPct = entries.length ? Math.round((completedJobs / entries.length) * 100) : 0;
+
+  const hero = next
+    ? `
+      <article class="card home-hero">
+        <span class="eyebrow"><span class="eyebrow-part">${next.pack.pathway}</span><span class="eyebrow-part">Prototype course</span></span>
+        <h1><span class="sr-only">${next.doneSteps > 0 ? "Continue" : "Start"}: Job ${next.pack.sequence} — </span>${next.pack.title}</h1>
+        <p class="hero-sub">${next.pack.subtitle}</p>
+        <ul class="outcome-list">${next.pack.outcomeSummary.slice(0, 2).map((o) => `<li>${o}</li>`).join("")}</ul>
+        <div class="chip-row">
+          <span class="chip">${next.pack.estimatedMinutes} min</span>
+          <span class="chip">${KIT_LABELS[next.pack.kitTier]}</span>
+          <span class="chip">Target: ${SIGN_OFF_SHORT_LABELS[next.pack.signOff.level]}</span>
+          ${next.doneSteps > 0 ? `<span class="chip">Step ${next.doneSteps + 1} of ${next.totalSteps}</span>` : ""}
+        </div>
+        <div class="progress-row">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="${entries.length}" aria-valuenow="${completedJobs}" aria-label="Jobs complete">
+            <div class="progress-fill" style="width:${pathwayPct}%"></div>
+          </div>
+          <span class="progress-label">${pathwayPct}% · ${completedJobs} of ${entries.length} jobs signed off</span>
+        </div>
+        <p class="hero-action"><a class="btn btn-block" href="#/job?id=${encodeURIComponent(next.pack.id)}" aria-label="${next.doneSteps > 0 ? `Continue Job ${next.pack.sequence}` : `Start Job ${next.pack.sequence}`} — ${next.pack.title}">${next.doneSteps > 0 ? `Continue Job ${next.pack.sequence}` : `Start Job ${next.pack.sequence}`} →</a></p>
+      </article>`
+    : `
+      <article class="card home-hero">
+        <span class="eyebrow"><span class="eyebrow-part">Job courses</span><span class="eyebrow-part">Prototype courses</span></span>
+        <h1>All ${entries.length} jobs signed off</h1>
+        <p class="hero-sub">Review any job, capture missing evidence, or practise the variations in each pack. Finishing a course means ready for supervised practice — sign-off still needs an assessor, and ticks alone do not make this supervised.</p>
+        <p class="hero-action"><a class="btn btn-block" href="#/jobs">Review the courses →</a></p>
+      </article>`;
+
+  const courseCards = groups
+    .map((group) => {
+      const signedOff = group.items.filter((e) => e.state === "done").length;
+      const current = group.items.find((e) => e.state === "current");
+      const lockedCount = group.items.filter((e) => e.state === "locked").length;
+      const status = current
+        ? `${current.doneSteps > 0 ? "Continue" : "Start"} Job ${current.pack.sequence}: ${current.pack.title}`
+        : signedOff === group.items.length
+          ? "All jobs signed off — review any job"
+          : lockedCount === group.items.length
+            ? "Locked — finish the prerequisite job first"
+            : "Preview the jobs in this course";
+      return `
+        <article class="card">
+          <p class="eyebrow"><span class="eyebrow-part">${pathwayRangeLabel(group)}</span><span class="eyebrow-part">Prototype course</span></p>
+          <h3>${group.pathway}</h3>
+          <p class="small"><strong>${signedOff} of ${group.items.length} jobs signed off.</strong> ${status}.</p>
+          <p class="small muted">${pathwayClaim(group.pathway)}</p>
+          <p class="pathway-action"><a class="btn btn-secondary btn-block" href="${pathwayHref(group.pathway)}" aria-label="Open ${group.pathway} (${pathwayRangeLabel(group)})">Open course →</a></p>
+        </article>`;
     })
-    .sort((a, b) => b.complete - a.complete);
-  const learningItems = startedCourses.slice(0, 3);
+    .join("");
 
   view.innerHTML = `
-    <section class="page v2-home">
-      <div class="v2-home-intro">
-        <div>
-          <div class="v2-day">${today} &nbsp;·&nbsp; Your next step starts here</div>
-          <h1>Good afternoon.</h1>
-          <p class="intro">A little more understanding today. A stronger engineer tomorrow.</p>
-        </div>
-      </div>
-
-      <div class="v2-home-grid">
-        <article class="v2-resume">
-          <div class="v2-resume-top">
-            <div class="v2-resume-tag">Continue your learning</div>
-            <h2>${activeCourse.title}</h2>
-            <p>${truncateText(activeCourse.description, 220)}</p>
-            <div class="v2-resume-meta">
-              <span>~${activeLessons.reduce((n, l) => n + (l.estimatedMinutes ?? 0), 0)} min</span>
-              <span>${activeLessons.length} lessons</span>
-              <span>${activePct === 100 ? "Complete" : activeDone ? "In progress" : "Not started"}</span>
-            </div>
-            <div class="v2-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${activePct}" aria-label="Course progress"><i style="width:${activePct}%"></i></div>
-          </div>
-          <div class="v2-resume-bottom">
-            <a class="btn" href="${nextHref}">${activeDone ? "Return to course" : "Start learning"} →</a>
-            <small>${activePct}% completed · ${next ? next.title : "Course complete"}</small>
-          </div>
-        </article>
-
-        <article class="v2-panel v2-today">
-          <div>
-            <div class="v2-today-head"><span>Today's focus</span><b class="v2-pill">${next?.estimatedMinutes ?? 5} MIN</b></div>
-            <div class="number">01 <small>small win today</small></div>
-            <h3>${next ? next.title : "Review your progress."}</h3>
-            <p>${next?.outcomes?.[0] ?? "Continue the next lesson and keep the thread of understanding alive."}</p>
-          </div>
-          <a class="btn btn-secondary" href="${nextHref}">Continue learning →</a>
-        </article>
-      </div>
-
-      <div class="v2-home-below">
-        <section>
-          <div class="v2-heading-row" style="margin-top:0"><h3>Pick up your progress</h3><a href="#/learning">View all learning →</a></div>
-          <div class="v2-learning-list">
-            ${learningItems.map(({ course: c, complete, total, pct }) => {
-              const cls = c.modules.flatMap((m) => m.lessons);
-              const nextLesson = cls.find((l) => !isLessonComplete(l.id));
-              return `<a class="v2-panel v2-learning-item" href="${nextLesson ? `#/lesson?id=${nextLesson.id}` : `#/course?id=${c.id}`}">
-                <div class="v2-subject-icon">${c.id === primaryCourse.id ? "ϟ" : c.subjectCategory?.toLowerCase().includes("math") ? "∑" : "⌁"}</div>
-                <div class="v2-item-copy">
-                  <small>${c.subjectCategory ?? c.vector.strand} · ${complete ? "In progress" : "Course available"}</small>
-                  <b>${c.title}</b>
-                  <span>${complete}/${total} lessons complete${nextLesson ? ` · Next: ${nextLesson.title}` : ""}</span>
-                </div>
-                <span class="v2-item-end">${complete ? `${pct}%` : "Explore →"}</span>
-              </a>`;
-            }).join("")}
-          </div>
-        </section>
-        <aside class="v2-right-col">
-          <article class="v2-panel v2-challenge">
-            <div class="v2-tag">The weekly engineering problem</div>
-            <h3>Can you predict the voltage across each resistor?</h3>
-            <p>A two-resistor series circuit. Work from first principles, show your reasoning, then check your result.</p>
-            <div class="v2-challenge-foot"><small>4 questions · 8 minutes</small><a href="#/question" class="v2-item-end">Take it →</a></div>
-          </article>
-          <article class="v2-panel v2-league">
-            <div class="v2-league-head"><h3>Among your peers</h3><a href="#/leaderboard">Full table →</a></div>
-            <div class="empty" style="padding:14px;border-radius:12px">
-              <strong style="font-size:11px;display:block;margin-bottom:4px">No shared league yet</strong>
-              <span class="small muted">Vector has no backend ranking service. Your local progress: ${done} of ${lessons.length} activities complete.</span>
-            </div>
-          </article>
-        </aside>
-      </div>
+    <section class="page">
+      ${hero}
+      <article class="card">
+        <p class="eyebrow"><span class="eyebrow-part">No equipment?</span><span class="eyebrow-part">Phone only</span></p>
+        <h2>Try the job on the virtual rig</h2>
+        <p>Most learners do not own a practice rig. The no-kit lab covers solar, pumping, house-board and motor benches: wire every terminal yourself, probe and diagnose offline, instructions beside the rig in landscape. Finish means ready for supervised practice — real-kit sign-off still needs a shared or own rig and an assessor.</p>
+        <p><a class="btn btn-block" href="#/simulator">Open no-kit simulator →</a></p>
+      </article>
+      ${prototypeWarning(true)}
+      <section aria-labelledby="home-courses-title" style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <h2 id="home-courses-title">Job courses</h2>
+        <div class="grid grid-3">${courseCards}</div>
+      </section>
     </section>
   `;
 }
 
 function renderExplore(): void {
-  const subjects = subjectRegister.subjects;
-  const featured = courses.find((c) => c.id === "electrical-fundamentals") ?? primaryCourse;
-  const computerScienceCourses = courses.filter((c) => c.vector.strand.startsWith("Computer Science"));
-  const subjectGlyphs = ["ϟ", "⌘", "⌁", "∑", "{ }", "⚙"];
-  const csGlyphs = ["{ }", "</>", "◈", "⌨", "▤", "☕", "◆"];
-
-  const disciplineCard = (glyph: string, title: string, note: string, courseId: string | null, status: string): string =>
-    `<a class="v2-panel v2-discipline" href="${courseId ? `#/course?id=${courseId}` : "#/learning"}">
-      <div class="v2-subject-icon">${glyph}</div>
-      <h3>${title}</h3>
-      <p>${note}</p>
-      <small>${status.toUpperCase()} ↗</small>
-    </a>`;
-
+  const csCourses = computerScienceCourses();
+  const csGlyphs = ["{ }", "</>", "01", "λ", "≡", "◆"];
+  const courseGlyphs: Record<string, string> = {
+    "Solar Installer and Fault-Finder": "☀",
+    "Solar Water Pumping": "≋",
+    "Battery + Inverter Service": "ϟ",
+    "House Wiring Basics": "⌂",
+    "Motor Control": "⚙",
+  };
+  const card = (glyph: string, title: string, note: string, href: string, status: string): string =>
+    `<a class="v2-panel v2-discipline" href="${href}">
+       <div class="v2-subject-icon">${glyph}</div>
+       <h3>${title}</h3><p>${note}</p><small>${status.toUpperCase()} ↗</small></a>`;
+  const courseGroups = groupByPathway(jobPacks);
   view.innerHTML = `
     <section class="page v2-explore">
-      <div class="kicker">Find your next area of mastery</div>
-      <h1>Explore engineering and computing.</h1>
-      <p class="intro">Structured learning for people who want to understand how things work — and how to build them.</p>
-
-      <div class="v2-filters" role="group" aria-label="Filter disciplines">
-        <span class="v2-filter selected">All disciplines</span>
-        ${subjects.slice(0, 5).map((s) => `<span class="v2-filter">${s.title.split(" ")[0]}</span>`).join("")}
-        ${computerScienceCourses.length ? `<span class="v2-filter">Computer Science</span>` : ""}
-      </div>
-
-      <div class="v2-heading-row"><h3>Choose a discipline</h3><span class="muted small">Explore by subject area</span></div>
+      <div class="kicker">Explore</div>
+      <h1>Job courses and Computer Science.</h1>
+      <p class="intro">Every job course is visible here for one integrated review. Each is a prototype that needs practitioner review: finishing means ready for supervised practice, not approved training or a licence. The Computer Science strand is live here too; legacy electrical courses, labs, projects and assessments remain hidden in the pilot.</p>
       <div class="v2-disciplines">
-        ${subjects.slice(0, 5).map((s, i) => {
-          const status = s.status === "authored" ? "Explore courses" : s.status === "partially-authored" ? "In development" : "Mapped";
-          return disciplineCard(subjectGlyphs[i % subjectGlyphs.length], s.title, s.note, s.courseId, status);
-        }).join("")}
+        ${card("⚗", "No-kit simulator", "Solar, pump, house-board and motor benches on a virtual rig for learners without equipment. Ready for supervised practice, not a sign-off.", "#/simulator", "Phone only · offline")}
+        ${courseGroups.map((group) => card(
+          courseGlyphs[group.pathway] ?? "⚒",
+          group.pathway,
+          `${pathwayRangeLabel(group)}: ${group.items.length} real jobs with theory before touch, safety gates and evidence. ${pathwayClaim(group.pathway)}`,
+          pathwayHref(group.pathway),
+          `${pathwayRangeLabel(group)} · prototype`,
+        )).join("")}
+        ${csCourses.map((c, i) => card(csGlyphs[i % csGlyphs.length], c.title, truncateText(c.description, 150), `#/course?id=${encodeURIComponent(c.id)}`, "Course available")).join("")}
       </div>
-
-      ${computerScienceCourses.length ? `
-        <div class="v2-heading-row" style="margin-top:22px">
-          <h3>Computer Science</h3>
-          <span class="muted small">Write and run code in your browser</span>
-        </div>
-        <div class="v2-disciplines">
-          ${computerScienceCourses.map((c, i) => disciplineCard(
-            csGlyphs[i % csGlyphs.length],
-            c.title,
-            truncateText(c.description, 150),
-            c.id,
-            "Course available",
-          )).join("")}
-        </div>` : ""}
-
-      <div class="v2-heading-row"><h3>Recommended for your next step</h3></div>
-      <article class="v2-panel v2-feature-course">
-        <div class="v2-feature-main">
-          <div class="kicker">Foundations · Electrical engineering</div>
-          <h3>${featured.title}</h3>
-          <p>${truncateText(featured.description, 260)}</p>
-          <a class="btn" href="#/course?id=${featured.id}">View learning path →</a>
-        </div>
-        <div class="v2-feature-side">
-          <div><strong>${String(featured.modules.flatMap((m) => m.lessons).length).padStart(2, "0")}</strong><small>structured lessons</small></div>
-          <div><strong>${featured.estimatedHours}h</strong><small>estimated learning time</small></div>
-        </div>
-      </article>
-    </section>
-  `;
+    </section>`;
 }
 
 function renderPractice(): void {
@@ -2496,8 +2510,8 @@ async function renderOffline(): Promise<void> {
       <div class="page-header"><div><span class="eyebrow">Offline platform</span><h1 class="page-title">Offline and synchronisation centre</h1><p class="page-sub">Local content availability, pending activity and device status.</p></div></div>
       <div class="grid grid-3">
         <article class="card"><h2 class="card-title">Connectivity</h2><p>${online ? "Online" : "Offline"}</p><p class="small muted">The PWA shell and bundled content are available without a network request.</p></article>
-        <article class="card"><h2 class="card-title">Local course package</h2><p>${pkg ? "Installed" : "Bundled"}</p><p class="small muted">SHA-256 integrity can be checked from the course library.</p></article>
-        <article class="card"><h2 class="card-title">Local activity</h2><p>${progress.completedLessons.length} lessons · ${progress.completedLabs.length} labs</p><a class="btn btn-secondary" href="#/competencies">Review evidence</a></article>
+        <article class="card"><h2 class="card-title">Job courses</h2><p>${groupByPathway(jobPacks).map((g) => `${g.pathway} (${pathwayRangeLabel(g)})`).join(" · ")}</p><p class="small muted">Job packs are stored on this device and open without a connection.</p></article>
+        <article class="card"><h2 class="card-title">Pilot record</h2><p>Evidence and sign-off export live on the Jobs screen.</p><a class="btn btn-secondary" href="#/jobs">Open jobs</a></article>
       </div>
       <article class="card">
         <h2 class="card-title">Learner data portability</h2>
@@ -2571,16 +2585,11 @@ async function main(): Promise<void> {
   }
   const moreSheetList = document.getElementById("moreSheetList");
   if (moreSheetList) renderMoreSheet(moreSheetList);
-  // The desktop rail uses the same navigation model as the tab bar and sheet.
+  // Desktop Cisco-style rail uses the same navigation model as the tabs.
   const sidebarNav = document.getElementById("sidebarNav");
   if (sidebarNav) renderSidebarNav(sidebarNav);
-
-  // Optional GSAP/Lenis runtime: pointer-only polish and wheel smoothing.
-  // It is inert for reduced-motion readers, and touch scrolling stays native.
+  // Optional GSAP/Lenis motion and ambient 3D from main.
   initUiMotion();
-
-  // Optional ambient 3D lattice in the top bar. It is desktop-only,
-  // pointer-only and absent entirely for reduced-motion readers.
   initAmbient3d();
 
   // The view (and lab roots) are re-rendered on every route change, which
@@ -2639,6 +2648,49 @@ async function main(): Promise<void> {
   document.addEventListener("click", handleGlobalClicks);
   await render();
   window.addEventListener("hashchange", () => { closeTopbarMenus(); closeMoreSheet(false); Promise.resolve(route()).catch((e) => { console.error(e); view.innerHTML = `<div class="card">${alert({ tone: "error", title: "Unable to load workspace", body: String(e) })}</div>`; }); });
+  // Landscape lab, round 2: do not trust orientation media queries
+  // or dvh in iOS in-app browsers. Measure visualViewport directly,
+  // publish --vvh/--vvw, toggle body.lab-landscape, and reset scroll
+  // on entering landscape so the bench is never trapped clipped.
+  let wasLabLandscape = false;
+  const syncViewport = () => {
+    const vv = window.visualViewport;
+    const w = Math.round(vv?.width ?? window.innerWidth);
+    const h = Math.round(vv?.height ?? window.innerHeight);
+    document.documentElement.style.setProperty("--vvh", `${h}px`);
+    document.documentElement.style.setProperty("--vvw", `${w}px`);
+    const landscape = w > h && h <= 600;
+    document.body.classList.toggle("lab-landscape", landscape);
+    document.querySelectorAll("[data-vp]").forEach((el) => {
+      el.textContent = `viewport ${w}×${h}${landscape ? " landscape" : ""}`;
+    });
+    if (landscape && !wasLabLandscape && document.body.classList.contains("route-simulator")) {
+      requestAnimationFrame(() => requestAnimationFrame(() => resetScrollPosition(view)));
+    }
+    wasLabLandscape = landscape;
+  };
+  syncViewport();
+  new MutationObserver(() => syncViewport()).observe(view, { childList: true });
+  window.addEventListener("orientationchange", () => { syncViewport(); setTimeout(syncViewport, 120); setTimeout(syncViewport, 400); });
+  window.addEventListener("resize", syncViewport);
+  window.visualViewport?.addEventListener("resize", syncViewport);
+  window.visualViewport?.addEventListener("scroll", syncViewport);
+  // Force SW takeover: check for a new worker on load and reload once
+  // when it takes control, so old CSS never mixes with new JS.
+  if ("serviceWorker" in navigator) {
+    let swReloaded = false;
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || swReloaded) return; // first install: no reload, no blank flash
+      try {
+        if (sessionStorage.getItem("vector-sw-reloaded")) return;
+        sessionStorage.setItem("vector-sw-reloaded", "1");
+      } catch { /* private mode */ }
+      swReloaded = true;
+      window.location.reload();
+    });
+    void navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => undefined);
+  }
 }
 
 main();
